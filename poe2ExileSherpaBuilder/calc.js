@@ -1,0 +1,226 @@
+// DPS 추정기. 단일 대상, 명중 1회 기준. PoB 공식(증가 합산 → 증폭 곱 → 치명 → 저항)을 따른다
+// 적: 원소 저항 [화염, 냉기, 번개, 카오스], 방어도·회피 증가 %, 레벨. 피나클 수치는 poe2db 1.0
+const FOE = [
+  { k: '15티어 맵 일반 몬스터', e: 'Tier 15 map monster', g: 0, r: [0, 0, 0, 0], a: 0, ev: 0, lv: 79 },
+  { k: '15티어 맵 보스', e: 'Tier 15 map boss', g: 0, r: [30, 30, 30, 0], a: 0, ev: 0, lv: 79 },
+  { k: '재의 중재자', e: 'The Arbiter of Ash', g: 1, r: [45, -15, 0, 0], a: 20, ev: 0, lv: 74 },
+  { k: '신성의 중재자', e: 'The Arbiter of Divinity', g: 1, r: [-15, 0, 45, 0], a: 40, ev: 0, lv: 79 },
+  { k: '하나인 우리, 제쉬트', e: 'Xesht, We That Are One', g: 1, r: [15, 15, 15, 0], a: 0, ev: 0, lv: 79 },
+  { k: '연무 속의 왕', e: 'King in the Mists', g: 1, r: [0, 0, 0, 0], a: 20, ev: 40, lv: 80 },
+  { k: '쿨레막의 그릇', e: 'Vessel of Kulemak', g: 1, r: [0, 0, 0, 0], a: 50, ev: 0, lv: 79 },
+  { k: '보닥', e: 'The Bodach', g: 1, r: [0, 0, 0, 0], a: 75, ev: 0, lv: 79 },
+  { k: '변이', e: 'The Aberration', g: 1, r: [45, 45, 0, 0], a: 50, ev: 0, lv: 79 },
+  { k: '큰까마귀 협잡꾼', e: 'Raven Trickster', g: 1, r: [0, 0, 0, 0], a: 15, ev: 0, lv: 79 }];
+function makeCalc(D, E) {
+  const ELS = ['fire', 'cold', 'lightning'], TY = ['physical', 'fire', 'cold', 'lightning', 'chaos'];
+  const STRICT = new Set(['none', 'bow', 'crossbow', 'spear', 'quarterstaff', 'mace', 'sword', 'dagger', 'shape', 'unarmed', 'twohand', 'onehand', 'dual', 'shield', 'parry', 'focus', 'minion', 'companion', 'totem', 'trap', 'hazard', 'grenade', 'plant', 'channel', 'meta', 'fissure', 'slam', 'projectile', 'spell', 'attack', 'melee', 'herald', 'banner', 'dot', 'darkness', 'warcry', 'detonator']);
+  const memo = new Map();
+  const types = t => { const f = TY.filter(e => t.includes(e)); return f.length ? f : /elemental/.test(t) ? ELS : null; };
+  // 옵션 한 줄 → 계산용 항목. c=조건부
+  // 조건부 옵션의 종류. ON에 켜 둔 종류는 기본 DPS에도 넣는다
+  const ON = {}, CG = t => /\brage\b/i.test(t) ? 'rage' : /stunned|heavy stun/i.test(t) ? 'hs' : /shocked|ignited|chilled|frozen|burning|bleeding|poisoned|ailment|jagged|sundered|broken armour/i.test(t) ? 'ail' : /critical/i.test(t) ? 'crit' : /warcry|empower/i.test(t) ? 'cry' : 'etc';
+  const parse = (txt, P) => { const L = parse0(txt, P); if (L.some(m => m.c)) { const g = CG(txt); for (const m of L) if (m.c && !m.g) m.g = g; } return L; };
+  function parse0(txt, P) {
+    if (/^(bonded|overgrown totems|first trap|second trap|third trap|red|green|blue): /i.test(txt)) return []; if (/^storm and plant spells: /i.test(txt)) { if (!P.g || !P.g.st.some(z => /^(Storm|Plant)$/i.test(z))) return []; txt = txt.slice(24); }
+    let t = txt.toLowerCase().replace(/\((-?[\d.]+)-([\d.]+)\)/g, (m, a, b) => String((+a + +b) / 2)); const out = [];
+    if (P.minion) { if (P.g && P.g.st.includes('Companion')) t = t.replace(/\bcompanions? (have|has|deals?|gains?) /, 'minions deal '); if (!/minion/.test(t)) return out; t = t.replace(/minions (have|deal|gain) /, ''); }
+    else if (/^enemies in your presence have no elemental resistances$/.test(t)) { out.push({ k: 'nores', v: 1, c: P.k.melee ? 0 : 1 }); return out; }
+    else if (/^(minions|companions|allies in your presence|enemies|totems|herald skills|triggered|banner)/.test(t) && !(P.k.totem && /^totems/.test(t))) { const m = t.match(/enemies in your presence have -(\d+)% to (fire|cold|lightning)/); if (m) out.push({ k: 'pen', t: [m[2]], v: +m[1] }); return out; }
+    { let m; if (m = t.match(/^([\d.]+)% (?:surpassing )?chance for .*slams?.* to cause an aftershock|^slams have ([\d.]+)% chance to cause an additional aftershock/)) { if (P.k.slam && !/empowered/.test(t) && !(/mace/.test(t) && !P.k.mace) && !(/shapeshift/.test(t) && !P.k.shape)) out.push({ k: 'aft', v: +(m[1] || m[2]), c: 0 }); return out; }
+      if (/^slam skills you use yourself cause an additional aftershock/.test(t)) { if (P.k.slam) out.push({ k: 'aft', v: 100, c: 0 }); return out; }
+      if (/^every second slam skill you use/.test(t)) { if (P.k.slam && !(/shapeshift/.test(t) && !P.k.shape)) out.push({ k: 'bup', v: 50, c: 0 }); return out; }
+      if (m = t.match(/^ancestrally boosted attacks deal ([\d.]+)% increased damage/)) { if (P.k.slam && P.k.attack) out.push({ k: 'binc', v: +m[1], c: 0 }); return out; } }
+    if (/^(you have )?no critical damage bonus|critical hits deal no|have no critical damage bonus$/.test(t) && !/against you|enem/.test(t)) return [{ k: 'cdm', v: -100, c: 0 }];
+    if (/\brage\b/.test(t) && !P.minion) { let m;
+      if (m = t.match(/^([+-]?[\d.]+) (?:to )?maximum rage( while shapeshifted| while wielding an axe)?$/)) { if (!(m[2] && /shape/.test(m[2]) && !P.k.shape) && !(m[2] && /axe/.test(m[2]))) out.push({ k: 'rmax', v: +m[1], c: 0 }); return out; }
+      if (/^100% more maximum rage$/.test(t)) return [{ k: 'rmaxm', v: 100, c: 0 }]; if (/^no rage effect$/.test(t)) return [{ k: 'reffm', v: -100, c: 0 }]; if (m = t.match(/^([\d.]+)% less effects of rage$/)) return [{ k: 'reffm', v: -m[1], c: 0 }];
+      if (/^(gain [\d.]+ rage (on|when your|per second)|regenerate [\d.]+%? .*rage per second)/.test(t) && !(/axe/.test(t)) && !(/melee/.test(t) && !P.k.melee)) return [{ k: 'rsrc', v: 1, c: 1, g: 'rage' }];
+      if (m = t.match(/^every (?:(\d+|five) )?rage also grants (?:you )?(.*)$/)) return parse0(m[2], P).map(q => ({ ...q, c: 1, g: 'rage', rp: m[1] === 'five' ? 5 : +m[1] || 1 })); }
+    if (/thorns|damage taken|against you|on you\b|you take|taken from|prevented|recouped/.test(t)) return out;
+    let c = /\brecently\b|\bif you|\bwhile\b|\bagainst\b|\bwhen\b|past \d|\bvs\b|opening blow|ambush|consum|further than|within \d|after \d|up to|\bper\b|for each|affected by|targets with/.test(t) ? 1 : 0;
+    for (const [re, key] of E.GATES) if (STRICT.has(key) && re.test(t) && !P.k[key] && !(P.minion && /attack|spell|melee|projectile|area/.test(key))) return out;
+    if (/while (surrounded|sprinting|on low life)|on low life|ambush/.test(t)) return out;
+    const add = (k, v, x = {}) => out.push({ k, v, c, ...x }); let m;
+    if (m = t.match(/adds ([\d.]+) to ([\d.]+) (\w+) damage/)) add('flat', (+m[1] + +m[2]) / 2, { t: [m[3]] });
+    else if (m = t.match(/([\d.]+)% of (\w+) damage (?:is )?converted to (\w+)/)) { if (TY.includes(m[2]) || m[2] === 'elemental') add('conv', +m[1], { t: [m[3]], f: m[2] }); }
+    else if (m = t.match(/gain (?:additional )?([\d.]+)% of (\w+ )?damage as extra (\w+)/)) { const f = TY.includes((m[2] || '').trim()) ? m[2].trim() : null, e = m[3] === 'a' ? P.mainEl === 'physical' || P.mainEl === 'chaos' ? 'fire' : P.mainEl : m[3]; if (TY.includes(e)) add('gain', +m[1], { t: [e], f }); }
+    else if (m = t.match(/^(?:fragment )?skills fire (an?|\d+|two) additional projectiles?(?: if .*)?$/)) add('proj', m[1] === 'two' ? 2 : /^an?$/.test(m[1]) ? 1 : +m[1]);
+    else if (m = t.match(/penetrates ([\d.]+)%/)) add('pen', +m[1], { t: types(t.replace('penetrat', '')) || ELS });
+    else if (m = t.match(/\+([\d.]+) to level of all (.*)skills/)) { const q = m[2], g = P.g.g.toLowerCase(); const need = q.split(/[ ,]+/).filter(z => z && z !== 'and' && z !== 'gem' && z !== 'corrupted'); const rq = t.match(/with an? (strength|dexterity|intelligence)/); if (rq ? P.g.r[['strength', 'dexterity', 'intelligence'].indexOf(rq[1])] > 0 : need.every(z => z === 'spell' ? P.k.spell : z === 'minion' ? P.minion : z === 'attack' ? P.k.attack : g.includes(z) || P.k[z]) || q.trim() === P.g.n.toLowerCase()) add('lvl', +m[1]); }
+    else if (m = t.match(/^([\d.]+)% (increased|reduced) (flammability magnitude|chance to ignite)$/)) add('flam', m[2] === 'reduced' ? -m[1] : +m[1]);
+    else if (m = t.match(/^(damaging ailments|ignites?|bleeding|poisons?)(?: you inflict)?(?: on \w+ targets)? deals? damage ([\d.]+)% faster(?: per .*)?$/)) { if (/ on \w+ targets/.test(t)) c = 1; add('fast', +m[2], { a: /^ign/.test(m[1]) ? 'ignite' : /^poi/.test(m[1]) ? 'poison' : m[1] === 'bleeding' ? 'bleed' : 'all' }); }
+    else if (/^flammability magnitude is doubled$/.test(t)) add('flamm', 100);
+    else if (m = t.match(/^([\d.]+)% (increased|reduced|more|less) (?:duration of )?(ignite, shock and chill|damaging ailments?|ailments|ignite|bleeding|poisons?)(?: duration)?(?: you inflict)?(?: on enemies)?(?: against .*)?$/) && /duration/.test(t) && m) { const v = /reduced|less/.test(m[2]) ? -m[1] : +m[1]; add(/more|less/.test(m[2]) ? 'adum' : 'adur', v, { a: /^ignite/.test(m[3]) ? 'ignite' : /^poison/.test(m[3]) ? 'poison' : m[3] === 'bleeding' ? 'bleed' : 'all' }); }
+    else if (m = t.match(/^([\d.]+)% (increased|reduced) (?:crossbow )?reload speed$/)) { if (P.weapon === 'crossbow') add('rls', m[2] === 'reduced' ? -m[1] : +m[1]); }
+    else if (m = t.match(/^([\d.]+)% chance when you reload a crossbow to be immediate$/)) { if (P.weapon === 'crossbow') add('irl', +m[1]); }
+    else if (m = t.match(/([\d.]+)% (increased|reduced) (?:magnitude of |effect of )(.*)/)) { const v = m[2] === 'reduced' ? -m[1] : +m[1]; for (const a of ['poison', 'bleeding', 'ignite']) if (m[3].includes(a) || /^(damaging )?ailments/.test(m[3])) add('mag', v, { a: a === 'bleeding' ? 'bleed' : a }); }
+    else if (m = t.match(/\+?([\d.]+)% to critical hit chance/)) add('ccb', +m[1]);
+    else if (m = t.match(/\+([\d.]+)% to critical damage bonus/)) add('cdb', +m[1]);
+    else if (/critical/.test(t) && (m = t.match(/([\d.]+)% (increased|reduced) (.*)/))) { const v = m[2] === 'reduced' ? -m[1] : +m[1]; if (/critical (\w+ )?damage bonus/.test(m[3])) add('cd', v); else if (/critical hit chance/.test(m[3])) add('cc', v); else if (/damage/.test(m[3]) && !/magnitude/.test(m[3])) add('inc', v, { t: types(m[3]) }); }
+    else if (m = t.match(/([\d.]+)% (increased|reduced) (.*?)(speed)/)) { const v = m[2] === 'reduced' ? -m[1] : +m[1], w = m[3]; if (/movement|projectile|warcry|reload|recharge/.test(w)) return out; const f = types(t.slice(t.indexOf('speed'))); if (f && !f.some(e => (P.el[e] || 0) >= .45)) return out; if (/skill /.test(w) || /attack/.test(w) && (P.k.attack || P.minion) || /cast/.test(w) && P.k.spell) add('spd', v); }
+    else if (m = t.match(/^([\d.]+)% (more|less) (maximum|minimum) physical attack damage$/)) { if (P.k.attack) add('mm', (m[2] === 'less' ? -1 : 1) * m[1], { t: [m[3]] }); }
+    else if (m = t.match(/([\d.]+)% more (.*)damage/)) add('more', +m[1], { t: types(m[2]) });
+    else if (m = t.match(/([\d.]+)% (increased|reduced) (.*?)damage(?! bonus)/)) add('inc', m[2] === 'reduced' ? -m[1] : +m[1], { t: types(m[3]) });
+    else if (m = t.match(/([\d.]+)% (increased|reduced) cooldown recovery/)) add('cdr', m[2] === 'reduced' ? -m[1] : +m[1]);
+    else if (m = t.match(/([\d.]+)% chance to poison/)) add('chp', +m[1]); else if (m = t.match(/([\d.]+)% chance to inflict bleeding/)) add('chb', +m[1]);
+    else if (m = t.match(/\+([\d.]+) to accuracy/)) add('acc', +m[1]); else if (m = t.match(/([\d.]+)% increased accuracy/)) add('acci', +m[1]); else if (/accuracy rating is doubled/.test(t)) out.push({ k: 'hit', v: 1 });
+    return out;
+  }
+  const P1 = (txt, P) => { const m = P._m || (P._m = new Map()); let r = m.get(txt); if (!r) m.set(txt, r = parse(txt, P)); return r; };
+  function supMods(s, P) {
+    const o = [], G = (e, v, c) => { if (P.k.attack || !/attack/.test(e[1] || '')) o.push({ k: 'gain', v, t: [e[0]], f: null, c }); };
+    for (const [x, v] of s.s) { // 문구만으로 못 읽는 젬: PoB SkillStatMap과 같은 방식
+      if (x === 'slam_aftershock_chance_%' && P.k.slam) o.push({ k: 'aft', v, c: 0 }); else if (x === 'ancestral_slam_interval_duration' && P.k.slam) o.push({ k: 'bcd', v: v / 1000, c: 0 }); else if (x === 'double_ancestral_boost_effect') o.push({ k: 'beff', v: 1, c: 0 });
+      else if (x === 'support_charged_shots_%_damage_to_gain_as_lightning') G(['lightning'], v / 3, 0); else if (/innervate_buff_grant|thrill_of_the_kill_buff_grant/.test(x)) G(['lightning', 'attack'], v, 1); else if (/ice_bite_buff_grant/.test(x)) G(['cold', 'attack'], v, 1); else if (/blazing_crits_gain/.test(x)) G(['fire', 'attack'], v, 1); else if (/static_charge_%_damage_gained_as_lightning/.test(x)) G(['lightning', 'attack'], v * 4, 1);
+      else if (x === 'feeding_frenzy_minion_damage_+%_final' && P.minion) o.push({ k: 'more', v, t: null, c: 0 }); else if (/retreating_assault_projectile_damage/.test(x) && P.k.projectile || /advancing_assault_melee_damage/.test(x) && P.k.melee) o.push({ k: 'more', v, t: null, c: 1 }); else if (/culmination_damage_\+%_final_per_combo/.test(x)) o.push({ k: 'more', v: v * 10, t: null, c: 1 }); else if (x === 'gain_x_rage_on_melee_hit' && P.k.attack) o.push({ k: 'rsrc', v: 1, c: 1, g: 'rage' });
+    }
+    for (const [x, v] of s.s) {
+      if (/forked_projectile_damage|after_chaining|culmination|retreating|advancing|feeding_frenzy/.test(x)) continue;
+      if (!v) { if (/cannot_crit/.test(x)) o.push({ k: 'nocrit' }); continue; }
+      const c = /_if_|_when_|_vs_|_while_|against|_per_|consume|recent|enraged|perfect|distance|matching|momentum|after|unique_spells/.test(x) ? 1 : 0; let m;
+      if (/_final/.test(x) && /damage/.test(x) && !/pin_|stun|freeze_mult|taken|_life_|per_combo|per_stage|cap$|retreating|advancing|splinter|aftershock|echo|used_by|repeat_use|spectral|ailment_|effect/.test(x)) {
+        let t = /cold_and_lightning/.test(x) ? ['cold', 'lightning'] : /fire_and_lightning/.test(x) ? ['fire', 'lightning'] : /cold_and_fire|fire_and_cold/.test(x) ? ['cold', 'fire'] : /elemental/.test(x) ? ELS : /chaos/.test(x) ? ['chaos'] : /physical/.test(x) ? ['physical'] : null;
+        if (/damage_over_time/.test(x)) { o.push({ k: 'dotm', v, c }); continue; } if (/projectile/.test(x) && !P.k.projectile || /area/.test(x) && !P.k.area || /minion/.test(x) && !P.minion || /melee/.test(x) && !P.k.melee) continue;
+        if (c && v < 0) continue;
+        o.push({ k: 'more', v: /_per_/.test(x) ? v * 3 : v, t, c });
+      } else if (m = x.match(/(poison|bleed\w*|ignite)_effect_\+%_final/)) o.push({ k: 'magm', a: m[1].slice(0, 5) === 'bleed' ? 'bleed' : m[1], v, c });
+      else if (/speed_?\+%_final/.test(x) && /attack|cast|skill/.test(x) && !/cooldown|projectile/.test(x)) o.push({ k: 'spdm', v, c }); else if (/^(base_)?(attack|cast|skill)_speed_\+%$/.test(x)) { if (/cast/.test(x) ? P.k.spell : /attack/.test(x) ? P.k.attack || P.minion : 1) o.push({ k: 'spd', v, c }); }
+      else if (m = x.match(/^non_skill_base_(all|fire|cold|lightning|physical)_damage_%_to_gain_as_(\w+?)(_with_attacks.*)?$/)) { if (TY.includes(m[2])) o.push({ k: 'gain', v, t: [m[2]], f: m[1] === 'all' ? null : m[1], c: m[3] ? 1 : c }); }
+      else if (/critical_strike_chance_\+%_final/.test(x)) o.push({ k: 'ccm', v, c }); else if (/critical_strike_chance_\+%$/.test(x)) o.push({ k: 'cc', v, c }); else if (x === 'base_critical_strike_multiplier_+') o.push({ k: 'cdb', v, c }); else if (/critical_strike_multiplier_\+%_final$/.test(x) && !/inevit/.test(x)) o.push({ k: 'cdm', v, c }); else if (/inevitable_criticals_critical_strike_chance_\+%_cap/.test(x)) o.push({ k: 'cc', v: v / 2, c: 1 });
+      else if (m = x.match(/penetrate_(\w+?)_resist/)) o.push({ k: 'pen', v, t: m[1] === 'elemental' ? ELS : [m[1]], c }); else if (m = x.match(/^supported_(\w+)_skill_gem_level_\+$/)) { if (m[1] === 'active' || P.k[m[1]] || m[1] === P.mainEl) o.push({ k: 'lvl', v }); }
+      else if (/chance_to_poison/.test(x)) o.push({ k: 'chp', v }); else if (/chance_to_inflict_bleeding/.test(x)) o.push({ k: 'chb', v }); else if (/additional_poison_stacks/.test(x)) o.push({ k: 'pst', v }); else if (/^base_cooldown_speed_\+%$/.test(x)) o.push({ k: 'cdr', v }); else if (/^base_cooldown_speed_\+%_final/.test(x)) o.push({ k: 'cdrm', v });
+    } return o;
+  }
+  const BL = (r, z) => z.glv || Math.max(1, GL.filter(x => x <= r.o.lv).length), bt = (k, l) => D.BT[k][Math.min(l, D.BT[k].length) - 1];
+  const BUFF = { 'War Banner': P => P.k.attack && !P.minion ? [{ k: 'more', v: 25, c: 1, g: 'ban' }, { k: 'spd', v: 25, c: 1, g: 'ban' }, { k: 'acci', v: 50, c: 1, g: 'ban' }] : [], Berserk: (P, r, M, b, z) => [{ k: 'reff', v: bt('rage', BL(r, z)), c: 0 }], 'Eternal Rage': () => [{ k: 'rsrc', v: 1, c: 1, g: 'rage' }], 'Freezing Mark': () => [{ k: 'gain', v: 30, t: ['cold'], c: 1, g: 'curse' }], Vulnerability: (P, r, M, b, z) => [{ k: 'ignA', v: bt('vul', BL(r, z)) * (b ? .5 : 1), c: 1, g: 'curse' }], 'Withering Presence': () => [{ k: 'more', v: 50, t: ['chaos'], c: 1, g: 'curse' }], Attrition: () => [{ k: 'more', v: 30, c: 1 }], 'Elemental Conflux': P => [{ k: 'more', v: 20, t: ELS, c: 1 }], 'Charge Regulation': () => [{ k: 'spd', v: 19, c: 1 }, { k: 'cc', v: 30, c: 1 }], Archmage: (P, r, M) => [{ k: 'gain', v: 4 * M / 100, t: ['lightning'] }], 'Pain Offering': () => [{ k: 'spd', v: 29, c: 1 }, { k: 'inc', v: 58, c: 1 }], 'Voltaic Mark': () => [{ k: 'gain', v: 30, t: ['lightning'], c: 1, g: 'curse' }], 'Elemental Weakness': (P, r, M, b) => [{ k: 'pen', v: b ? 29 : 59, t: ELS, c: 1, g: 'curse' }], Despair: (P, r, M, b) => [{ k: 'pen', v: b ? 24 : 49, t: ['chaos'], c: 1, g: 'curse' }] };
+  const ASC = { 42416: [{ k: 'more', v: 20, c: 1 }], 2516: [{ k: 'more', v: 40, c: 1 }], 58932: [{ k: 'more', v: 30 }], 26085: [{ k: 'gain', v: 30, t: ['chaos'] }], 12799: [{ k: 'more', v: 15 }], 35187: [{ k: 'spd', v: 40, c: 1 }], 55796: [{ k: 'more', v: 25, c: 1 }], 22050: [{ k: 'fast', a: 'poison', v: 30 }], 29074: [{ k: 'pst2' }], 37046: [{ k: 'more', v: 15, c: 1 }], 46535: [{ k: 'more', v: 20, c: 1 }], 59372: [{ k: 'more', v: 25, c: 1, g: 'hs' }], 63713: [{ k: 'critres' }], 26383: [{ k: 'ccset', v: 15 }], 52001: [{ k: 'more', v: 20, c: 1 }], 8867: [{ k: 'spd', v: 15 }] };
+  const VAR = /Ignited Ground|Infused|Enhanced|Enraged|Empowered|Frenzy|Vs |Perfect|Third|Fourth|Final|Consum|Secondary/;
+  // 함성: 강화 횟수와 재사용 대기시간으로 유지율을 구한다. r.cry = 함성을 쓰는 무기 세트의 패시브와 장비
+  const CRYS = { 'Infernal Cry': 1, 'Seismic Cry': 1 };
+  // 육중한 형체(타이탄): 능력치 노드를 뺀 소형 패시브 효과 +50%
+  const SMALL = r => r.A.order.includes(30115) ? 1.5 : 1, SCM = new WeakMap(), scm = m => { if (m.v === undefined) return m; let z = SCM.get(m); if (!z) SCM.set(m, z = { ...m, v: m.v * 1.5 }); return z; };
+  function txt(r, o, nodes, E0, uni) {
+    const sm = SMALL(r), L = []; for (const i of nodes) { const n = E.N.get(i); for (const s of n._s || n.s) L.push(sm > 1 && n.t === 0 ? D.S[s][0].replace(/\d+(?:\.\d+)?(?=%)/g, v => v * sm) : D.S[s][0]); } for (const i of r.A.order) { const n = E.AN[r.o.asc].get(i), p = r.A.pick(i); for (const s of p !== null ? n.e.o[p][1] : n.s) L.push(D.S[s][0]); } for (const q of r.J || []) L.push(...q.lines);
+    for (const s of E0) { const u = uni && uni[s.id], im = imOf(s, u); L.push(...(im ? im.lines : u ? u.m.map(i => D.S[i][0]) : s.mods.map(m => m[0]))); } return L;
+  }
+  function cry(r, o, nodes, z) {
+    if (!r.P.k.attack || r.P.minion || (z.g.n === 'Infernal Cry' ? !r.P.g.st.includes('Melee') && !r.P.g.mt.includes('Melee') : !r.P.k.slam)) return null;
+    const c = r.cry && r.cry.g === z.g.n ? r.cry : null, A = txt(r, o, c ? c.nodes : nodes, c ? c.E : r.E, c ? c.uni : o.uni), B = c ? txt(r, o, nodes, r.E, o.uni) : A, v = m => ((+m[1]) + (+(m[2] || m[1]))) / 2; let cdr = 0, spd = 0, pow = 0, ex = 0; const N0 = '\\(?([\\d.]+)(?:-([\\d.]+))?\\)?%';
+    for (const l of A) { let m; if (m = l.match(new RegExp('^' + N0 + ' increased (?:Warcry )?Cooldown Recovery Rate$', 'i'))) cdr += v(m); else if (m = l.match(new RegExp('^' + N0 + ' increased Warcry Speed$', 'i'))) spd += v(m); else if (m = l.match(new RegExp('^' + N0 + ' increased total Power counted', 'i'))) pow += v(m); else if (/^Warcries Empower an additional Attack/i.test(l)) ex += 1; else if (m = l.match(/^Warcries have (\d+)% chance to Empower (\d+) additional/i)) ex += m[1] * m[2] / 100; }
+    let inc = 0, gf = 0; for (const l of B) { let m; if (m = l.match(/^Empowered Attacks deal \(?([\d.]+)(?:-([\d.]+))?\)?% increased Damage/i)) inc += v(m); else if (m = l.match(/^Empowered Attacks Gain ([\d.]+)% of Damage as Extra/i)) gf += +m[1]; }
+    const sup = [...(z.sup || []), ...(z.lin || [])].map(q => q.s), st = k => sup.reduce((a, s) => a + s.s.filter(q => q[0] === k).reduce((b, q) => b + q[1], 0), 0), echo = st('base_warcry_echo_X_times'), keep = st('chance_for_exerted_attacks_to_not_reduce_count_%'); cdr += st('support_cooldown_reduction_cooldown_recovery_+%');
+    const p = (o.boss > 0 ? 20 : 10) * (1 + pow / 100) * (echo ? .5 : 1), base = Math.floor(Math.min(50, p) / 10) || (o.boss > 0 ? 1 : 0), cnt = (base + ex) * (1 + echo) / (1 - Math.min(75, keep) / 100), cd = 8 / (1 + cdr / 100), cast = .8 / (1 + spd / 100), gl = z.glv || Math.max(1, GL.filter(x => x <= r.o.lv).length);
+    return { k: 'cry', cnt, cyc: cd + cast, cd, cast, inc, gain: z.g.n === 'Infernal Cry' ? 29 + gl : 0, gain2: gf, aft: z.g.n === 'Seismic Cry' ? 1 : 0, by: sup.some(s => s.s.some(q => /warcry_bypass_cooldown/.test(q[0]))), v: 0 };
+  }
+  // "민첩 20당 1%"처럼 능력치에 비례하는 옵션은 실제 능력치로 바꿔서 센다
+  function perStat(t, r) {
+    const m = t.match(/^(.*?) per (?:(\d+) )?(strength|dexterity|intelligence|maximum life|maximum mana|spirit)(?:, up to a maximum of (\d+)%)?$/i); if (!m) return t; const at = D.C[r.o.cls].at, A = r.at3 || { str: at[0] + 5 * (r.cnt ? r.cnt[0] : 0), dex: at[1] + 5 * (r.cnt ? r.cnt[1] : 0), int: at[2] + 5 * (r.cnt ? r.cnt[2] : 0), life: 1800, mana: 600 }, k = m[3].toLowerCase(), v = k === 'spirit' ? r.S && r.S.tot || 100 : k === 'maximum life' ? A.life : k === 'maximum mana' ? A.mana : A[k.slice(0, 3)], n = Math.floor(v / (+m[2] || 1)), cap = m[4] ? +m[4] : Infinity; if (!(n > 0)) return '';
+    return m[1].replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, (q, a, b) => String((+a + +b) / 2)).replace(/\d+(?:\.\d+)?/g, q => String(+Math.min(cap, q * n).toFixed(2)));
+  }
+  function sources(r, o, nodes) {
+    const P = r.P, PS = t => P1(/ per /i.test(t) ? perStat(t, r) : t, P), S = [], push = (n, id, L, q = 1) => { if (L.length) S.push({ n, id, L: q === 1 ? L : L.map(m => m.v === undefined ? m : { ...m, v: m.v * q }) }); };
+    const sm = SMALL(r); for (const i of nodes) { const n = E.N.get(i), M = (n._s || n.s).flatMap(z => PS(D.S[z][0])); push('패시브', i, sm > 1 && n.t === 0 ? M.map(scm) : M); }
+    for (const i of r.A.order) { const n = E.AN[r.o.asc].get(i), p = r.A.pick(i); push('전직', i, [...(ASC[i] ? (i == 52001 && !P.k.trap && !P.k.grenade ? [] : i == 2516 || i == 58932 || i == 26383 ? (P.k.spell ? ASC[i] : []) : ASC[i]) : (p !== null ? n.e.o[p][1] : n.s).flatMap(z => PS(D.S[z][0])))]); }
+    let W = null; if (r.J && r.J.length) push('주얼', 0, r.J.flatMap(q => q.lines).flatMap(x => PS(x)));
+    for (const s of r.E) {
+      if (s.name === '보조 무기') { const u2 = (o.uni && o.uni[s.id]) || null, i2 = imOf(s, u2), L2 = i2 ? i2.lines : u2 ? u2.m.map(z => D.S[z][0]) : s.mods.map(m => m[0]), q2 = u2 || i2 ? 1 : o.q, M2 = [...L2, ...(rnOf(s, i2, u2) || [])].filter(x => !/^(adds [\d(].* damage$|[\d.()-]+% increased (physical damage|attack speed|critical hit chance)$|\+[\d.()-]+% to critical hit chance$)/i.test(x)).flatMap(x => PS(x)); push('장비', s.id, q2 === 1 ? M2 : M2.map(m => m.k === 'lvl' ? { ...m, v: Math.round(m.v * q2) } : { ...m, v: m.v * q2 })); continue; } const u = (o.uni && o.uni[s.id]) || null, wpn = s.id === 'Weapon 1'; const im = imOf(s, u); let L = im ? im.lines : u ? u.m.map(z => D.S[z][0]) : s.mods.map(m => m[0]); const q = u || im ? 1 : o.q; const R0 = rnOf(s, im, u); if (R0) L = [...L, ...(q === 1 ? R0 : R0.map(x => x.replace(/\d+(?:\.\d+)?/g, v => String(v / q))))];
+      const RF = rfOf(s, u), wb = RF && RF.w || D.WB[u ? u.b : s.base[0]] || D.WB[s.base[0]]; if (wpn && P.k.attack && !P.minion && wb) {
+        const b = wb; const w = W = { d: { physical: (b[0][0] + b[0][1]) / 2, fire: (b[1][0] + b[1][1]) / 2, cold: (b[2][0] + b[2][1]) / 2, lightning: (b[3][0] + b[3][1]) / 2, chaos: (b[4][0] + b[4][1]) / 2 }, ip: 0, is: 0, lo: b[0][1] ? b[0][0] / (b[0][0] + b[0][1]) : .4, rg: { physical: [...b[0]], fire: [...b[1]], cold: [...b[2]], lightning: [...b[3]], chaos: [...b[4]] }, r: b[5], cc: b[6], rl: b[7], n: u ? u.k || u.n : s.base[1] };
+        L = L.filter(x => { const t = x.toLowerCase().replace(/\((-?[\d.]+)-([\d.]+)\)/g, (m, a, b) => String((+a + +b) / 2)); let m; if (m = t.match(/^adds ([\d.]+) to ([\d.]+) (\w+) damage$/)) { if (w.rg[m[3]]) { w.rg[m[3]][0] += +m[1]; w.rg[m[3]][1] += +m[2]; } w.d[m[3]] += (+m[1] + +m[2]) / 2 * q; return false; } if (m = t.match(/^([\d.]+)% increased physical damage$/)) { w.ip += m[1] * q; return false; } if (m = t.match(/^([\d.]+)% increased attack speed$/)) { w.is += m[1] * q; return false; } if (m = t.match(/^\+([\d.]+)% to critical hit chance$/)) { w.cc += m[1] * q; return false; } if (m = t.match(/^([\d.]+)% increased critical hit chance$/)) { w.cc *= 1 + m[1] / 100; return false; } return true; });
+        w.d.physical *= (1 + w.ip / 100) * (im ? 1 + im.qual / 100 : 1.2);
+      }
+      const lv = L.flatMap(x => PS(x)); push('장비', s.id, lv.map(m => m.k === 'lvl' ? { ...m, v: Math.round(m.v * q) } : { ...m, v: m.v * q }));
+    }
+    if (P.k.attack && !P.minion && !W) W = { d: { physical: r.o.lv >= 60 ? 60 : 4 + r.o.lv }, r: 1.65, cc: 5, is: 0, lo: .4, n: '맨손' };
+    r.U.main.forEach(z => push('보조 젬', z.s.n, supMods(z.s, P)));
+    const mana = (34 + 4 * r.o.lv + 2 * (D.C[r.o.cls].at[2] + 5 * r.cnt[2] + 40) + 220 * o.q) * 1.3;
+    for (const z of [...r.S.use, ...r.F]) { const f = BUFF[z.g.n]; if (f) push('버프', z.g.n, f(P, r, mana, o.boss > 0, z)); if (!P.minion && [...(z.sup || []), ...(z.lin || [])].some(q => q.s.s.some(w => /^(warcry_grant_X_rage|gain_x_rage)/.test(w[0])))) push('버프', z.g.n, [{ k: 'rsrc', v: 1, c: 1, g: 'rage' }]); if (CRYS[z.g.n] && r.F.includes(z)) { const q = cry(r, o, nodes, z); if (q) push('버프', z.g.n, [q]); } }
+    return { S, W };
+  }
+  const GL = [1, 3, 6, 10, 14, 18, 22, 26, 31, 36, 41, 46, 52, 58, 64, 66, 72, 78, 84, 90];
+  function run(r, o, L, W, part, cond) {
+    const P = r.P, g = P.g, c = part.min ? g.c.m.g : g.c, p = part.p, M0 = L.filter(m => cond || !m.c || ON[m.g || 'etc']), S1 = k => M0.reduce((s, m) => s + (m.k === k ? m.v : 0), 0), P1m = k => M0.reduce((s, m) => s * (m.k === k ? 1 + m.v / 100 : 1), 1), RG = M0.some(m => m.k === 'rsrc') ? Math.floor(Math.max(0, 30 + S1('rmax')) * P1m('rmaxm') * (1 + S1('reff') / 100) * P1m('reffm')) : 0, M = RG || M0.some(m => m.rp) ? [...M0.filter(m => !m.rp || RG).map(m => m.rp ? { ...m, v: m.v * Math.floor(RG / m.rp) } : m), ...(RG && r.P.k.attack && !r.P.minion ? [{ k: 'more', v: RG, t: null, c: 0 }] : [])] : M0; const sum = (k, t) => { let v = 0; for (const m of M) if (m.k === k && (!t || !m.t || m.t.includes(t))) v += m.v; return v; }, mul = (k, t) => { let v = 1; for (const m of M) if (m.k === k && (!t || !m.t || m.t.includes(t))) v *= Math.max(.05, 1 + m.v / 100); return v; };
+    const glv = Math.min(40, Math.max(1, Math.round((r.gl || Math.max(1, GL.filter(x => x <= r.o.lv).length)) + sum('lvl')))), at = a => a[Math.min(glv, a.length) - 1] || 0, K = n => p.k.filter(z => z[0] === n).reduce((a, z) => a + z[1], 0);
+    const dmg = { physical: 0, fire: 0, cold: 0, lightning: 0, chaos: 0 }; let rate, cc, wpn = false;
+    if (part.min) { const m = g.c.m, bv = D.AD[Math.min(100, glv * 2) - 1] * m.dm * (m.ig ? 1 : m.at); if (p.at) { dmg.physical = bv * (p.bm ? at(p.bm) : 1); rate = 1 / m.at; } else { for (const t in p.d) dmg[t] += (at(p.d[t][0]) + at(p.d[t][1])) / 2; rate = 1 / (c.ct || 1); } cc = m.cc; }
+    else if (p.bm && W) { wpn = true; const b = at(p.bm); for (const t of TY) dmg[t] = ((W.d[t] || 0) + sum('flat', t) * +M.some(m => m.k === 'flat' && m.t.includes(t))) * b; for (const t in p.d) dmg[t] += (at(p.d[t][0]) + at(p.d[t][1])) / 2; rate = W.r * (1 + W.is / 100) * (1 + c.as / 100); cc = W.cc; }
+    else { for (const t in p.d) if (p.d[t][0].length) dmg[t] += (at(p.d[t][0]) + at(p.d[t][1])) / 2; rate = 1 / (c.ct || 1); cc = p.cc || 0; }
+    const cv = {}; let ct = 0; for (const t of [...ELS, 'chaos']) { cv[t] = K('active_skill_base_physical_damage_%_to_convert_to_' + t); ct += cv[t]; } if (ct) { const ph = dmg.physical, f = ct > 100 ? 100 / ct : 1; for (const t in cv) { dmg[t] += ph * cv[t] * f / 100; } dmg.physical = ph * (1 - Math.min(100, ct) / 100); }
+    const CV = M.filter(m => m.k === 'conv' && TY.includes(m.t[0])); if (CV.length) { const s0 = { ...dmg }; for (const f of TY) { const L = CV.filter(m => m.f === f || m.f === 'elemental' && ELS.includes(f)), q = L.reduce((a, m) => a + m.v, 0); if (!q || !s0[f]) continue; const z = q > 100 ? 100 / q : 1; for (const m of L) { dmg[f] -= s0[f] * m.v * z / 100; dmg[m.t[0]] += s0[f] * m.v * z / 100; } } }
+    // 함성으로 강화된 공격의 평균: 유지율만큼만 반영
+    let aftC = 0, incC = 0; const CR = M.filter(m => m.k === 'cry'), GC = []; if (CR.length && !part.min) { let s0 = rate * (1 + sum('spd') / 100) * mul('spdm'); if (c.aa) s0 = 1 / (1 / s0 + c.aa); for (const m of CR) { const up = cond && m.by ? 1 : Math.min(1, m.cnt / Math.max(.1, s0) / m.cyc); if (!cond) m.up1 = up; if (m.gain) GC.push(['fire', m.gain * up]); if (m.gain2) GC.push(['cold', m.gain2 * up]); if (m.aft && cond) aftC += 100 * up; incC = Math.max(incC, m.inc * up); } }
+    const b0 = { ...dmg }, tot = TY.reduce((a, t) => a + b0[t], 0); for (const m of M) if (m.k === 'gain') dmg[m.t[0]] += (m.f ? b0[m.f] : tot) * m.v / 100; for (const [t, v] of GC) dmg[t] += tot * v / 100;
+    let fin = 1; for (const [k, v] of p.k) if (/^(active_skill_damage|support_\w+_damage)_\+%_final$/.test(k)) fin *= 1 + v / 100; if (P.k.dual && K('active_skill_damage_+%_final_while_dual_wielding')) fin *= 1 + K('active_skill_damage_+%_final_while_dual_wielding') / 100; const SG = p.sg ? Math.floor((p.sg + sum('proj')) * (p.sgd && P.k.dual ? p.sgd : 1)) : 0, both = (P.k.dual && K('display_skill_hits_with_both_weapons_when_dual_wielding') ? 2 : 1) * (SG ? Math.min(ON.ph || Math.ceil(SG / 2), SG) : 1), sg = SG;
+    const pre = {}; for (const t of TY) pre[t] = dmg[t] * Math.max(0, 1 + (sum('inc', t) + incC) / 100) * mul('more', t) * fin; if (wpn && M.some(m => m.k === 'mm')) pre.physical *= W.lo * (1 + sum('mm', 'minimum') / 100) + (1 - W.lo) * (1 + sum('mm', 'maximum') / 100);
+    if (M.some(m => m.k === 'ccset') && P.k.spell) cc = Math.max(cc, 15); const no = M.some(m => m.k === 'nocrit') || !P.crit && (r.nocrit || false); const cch = no ? 0 : Math.min(100, (cc + sum('ccb')) * (1 + sum('cc') / 100) * mul('ccm')) / 100, cb = (100 + sum('cdb')) * (1 + sum('cd') / 100) * mul('cdm') / 100, cm = 1 + cch * cb;
+    const foe = FOE[o.boss] || FOE[1], rs = { fire: foe.r[0], cold: foe.r[1], lightning: foe.r[2], chaos: foe.r[3] }, NR = M.some(m => m.k === 'nores') && ELS.forEach(t => { rs[t] = Math.min(0, rs[t]); }), lvE = !foe.g && r.o.lv < 65 ? r.o.lv : foe.lv; let hit = 0; const by = {}; const cr = M.some(m => m.k === 'critres');
+    for (const t of TY) { let f; if (t === 'physical') { const A = Math.max(0, D.MA[lvE - 1] * (1 + foe.a / 100) - sum('ignA')); f = 1 - (pre[t] ? A / (A + 10 * pre[t]) : 0); by[t] = pre[t] * f * cm; } else { const R = rs[t], e = 1 - Math.max(t === 'chaos' ? -60 : Math.min(0, R), R - sum('pen', t)) / 100; f = e; by[t] = cr && t !== 'chaos' ? pre[t] * (e * (1 - cch) + (1 - Math.min(0, R) / 100) * cch * (1 + cb)) : pre[t] * f * cm; } hit += by[t]; }
+    const sh = cond && by.lightning > hit * .3 ? 1.2 : 1; hit *= sh;
+    rate *= (1 + sum('spd') / 100) * mul('spdm'); if (c.aa) rate = 1 / (1 / rate + c.aa); let lim = ''; if (wpn && W.rl && D.BC[g.n]) { const L0 = D.BC[g.n], n = (L0[Math.min(glv, L0.length) - 1] || 1) + K('base_number_of_crossbow_bolts'), rt = W.rl / Math.max(.1, 1 + (sum('spd') + sum('rls')) / 100) * (1 - Math.min(100, sum('irl')) / 100); rate = n / (n / rate + rt); lim = `볼트 ${n}발, 재장전 ${rt.toFixed(2)}초 포함`; } const spd = rate;
+    if (c.cd) { const u = 1 / (c.cd / ((1 + sum('cdr') / 100) * mul('cdrm'))); if (u < rate) { rate = u; lim = '재사용 대기시간'; } } const eq = K('base_number_of_earthquakes_allowed'); if (eq && /After/.test(p.l)) { const u = eq / (K('base_skill_detonation_time') / 1000); if (u < rate) { rate = u; lim = '균열 개수 제한'; } }
+    let hc = 1; if (wpn) { const acc = (6 * r.o.lv + 6 * (D.C[r.o.cls].at[1] + 5 * r.cnt[1] + 20) + sum('acc')) * (1 + sum('acci') / 100), ev = D.ME[lvE - 1] * (1 + foe.ev / 100); hc = M.some(m => m.k === 'hit') ? 1 : Math.max(.05, Math.min(1, acc * 1.25 / (acc + ev * .3))); }
+    // 여진과 선조의 강화(강타 전용): 기본 30% 증폭, 전쟁의 주먹 III은 효과 2배, 발동 주기만큼만 반영
+    let sl = 1; if (P.k.slam && !part.min) { const bcd = M.find(m => m.k === 'bcd'), up = Math.min(1, sum('bup') / 100 + (bcd ? Math.min(1, 1 / spd / bcd.v) : 0)); if (up) { const bi = sum('binc'); sl *= 1 + up * ((1 + .3 * (1 + sum('beff'))) * (1 + bi / (100 + sum('inc', 'physical'))) - 1); } if (g.n !== 'Earthquake') sl *= 1 + (sum('aft') + aftC) / 100; }
+    const nh = p.nh || K('display_statset_no_hit_damage') > 0, cloud = nh && /Gas Cloud/.test(p.l), burst = nh && /Poison Burst/.test(p.l), grd = /Ignited Ground/.test(p.l), mult = nh || grd ? 0 : sl, dps = hit * rate * hc * both * mult, x = {}; const av = { p: (pre.physical + pre.chaos) * cm, b: pre.physical * cm, i: pre.fire * cm };
+    // PoB와 같은 순서: 확률 x 지속시간 x 명중 횟수로 평균 중첩을 구하고, 겹칠수록 큰 피해와 치명타 쪽으로 당긴다
+    const lot = t => { const q = wpn && W.rg && W.rg[t]; return q && q[1] > 0 ? q[0] / (q[0] + q[1]) : wpn ? W.lo : .4; }, am = (k, a) => M.reduce((s, m) => s + (m.k === k && (m.a === a || m.a === 'all') ? m.v : 0), 0) / 100, amm = (k, a) => M.reduce((s, m) => s * (m.k === k && (m.a === a || m.a === 'all') ? 1 + m.v / 100 : 1), 1);
+    const ail = (a, base, per, dur0, ch, n, one) => { if (ch <= 0 || base <= 0) return; const mg = 1 + am('mag', a), mm = amm('magm', a) * (1 + (a === 'ignite' ? K('active_skill_ignite_effect_+%_final') : 0) / 100), fast = 1 + am('fast', a), dur = dur0 * Math.max(0, 1 + am('adur', a)) * amm('adum', a) / fast, ev = rate * hc * both * (mult || sl), st = one ? 1 : ch * ev * dur, sp = st / n, roll = sp > 1 ? (st - (n - 1) / 2) / (st + 1) : .5, lo = lot(a === 'ignite' ? 'fire' : 'physical'), rg = 2 * (lo + (1 - 2 * lo) * roll), cc2 = 1 - Math.pow(1 - cch, Math.max(sp, 1)); x[a] = base * rg * (1 + cc2 * cb) * per * mg * mm * fast * Math.min(st, n) * (a === 'ignite' ? 1 - rs.fire / 100 : a === 'poison' ? 1 - rs.chaos / 100 : 1); };
+    if (grd) ail('ignite', pre.fire, .2, 5, 1, 1, 1);
+    else if (cloud || burst) { let n = 1 + sum('pst'); if (M.some(m => m.k === 'pst2')) n *= 2; ail('poison', (pre.physical + pre.chaos) * (1 + K('active_skill_poison_effect_+%_final') / 100), .2, M.some(m => m.k === 'pst2') ? 2 : 4, 1, n, cloud); }
+    if (!nh && !grd) { const pc = K('global_poison_on_hit') ? 1 : Math.min(1, sum('chp') / 100); let n = 1 + sum('pst') + (P.k.dual ? K('number_of_additional_poison_stacks_while_dual_wielding') : 0); if (M.some(m => m.k === 'pst2')) n *= 2; const pe = 1 + K('active_skill_poison_effect_+%_final') / 100; ail('poison', (pre.physical + pre.chaos) * pe, .2, M.some(m => m.k === 'pst2') ? 2 : 4, pc, n); ail('bleed', pre.physical, .3, 8, Math.min(1, (K('global_bleed_on_hit') ? 100 : 0 + sum('chb')) / 100), 1);
+      if (pre.fire > 0 && !K('never_ignite')) { const f1 = q => q / D.AT[lvE - 1] * 20 * (1 + sum('flam') / 100) * mul('flamm'), av1 = f1(pre.fire * cm), oth = av1 * Math.max(rate * hc * both * mult * 8 - 1, 0); ail('ignite', pre.fire, .2, 5, (Math.min(100, f1(pre.fire) + oth) * (1 - cch) + Math.min(100, f1(pre.fire * (1 + cb)) + oth) * cch) / 100, 1); } }
+    for (const t in p.dot) if (p.dot[t].length) { const v = at(p.dot[t]) / 60; x.dot = (x.dot || 0) + v * (1 + sum('inc', t) / 100) * mul('more', t) * mul('dotm') * (t === 'chaos' ? 1 + (sum('pen', 'chaos')) / 100 : t === 'physical' ? 1 : 1 - Math.max(Math.min(0, rs[t]), rs[t] - sum('pen', t)) / 100); }
+    const cnt = g.n === 'Wolf Pack' ? 3 + Math.floor((glv - 1) / 6) : part.min && r.S.main ? r.S.main.n : 1, ex = Object.values(x).reduce((a, b) => a + b, 0); return { sg, sl, hit, dps: (dps + ex) * cnt, hd: dps * cnt, x, cch, cb, rate, spd, hc, glv, lim, by, sh, cnt, both };
+  }
+  const mix = (a, b, w) => a > 0 && b > 0 ? Math.pow(a, 1 - w) * Math.pow(b, w) : a * (1 - w) + b * w;
+  function parts(g) { if (g.c.m) return g.c.m.g.p.map(p => ({ min: 1, p, l: g.c.m.n })); return g.c.p.filter(p => p.bm || Object.keys(p.d).some(t => p.d[t][0].length) || Object.keys(p.dot).length).map(p => ({ p, l: p.l })); }
+  function calc(r, o, nodes) {
+    r.nocrit = nodes.some(i => E.N.get(i).n === 'Resolute Technique'); const { S, W } = sources(r, o, nodes), L = S.flatMap(s => s.L), ps = parts(r.P.g); if (!ps.length) return null;
+    const R = ps.map((p, i) => ({ i, l: p.l, a: run(r, o, L, W, p, false), b: run(r, o, L, W, p, true) })); let m = o.part != null && R[o.part] ? o.part : R.reduce((b, x) => x.a.dps > R[b].a.dps && !VAR.test(x.l) ? x.i : b, 0);
+    const X = R[m]; const wo = f => { const Q = S.filter(s => !f(s)).flatMap(s => s.L); return [run(r, o, Q, W, ps[m], false).dps, run(r, o, Q, W, ps[m], true).dps]; };
+    return { R, m, a: X.a, b: X.b, W, S, gain: f => { const [p, q] = wo(f); return [X.a.dps / Math.max(1, p) - 1, X.b.dps / Math.max(1, q) - 1]; } };
+  }
+  // 단계별 보조 젬: 소켓 수(쥬얼러 오브 25/45/65)와 미가공 보조 젬 드롭 레벨(1/16/33/45/55)로 나눈다
+  const STG = [[1, 2, 1], [16, 2, 2], [25, 3, 2], [33, 3, 3], [45, 4, 4], [55, 4, 5], [65, 5, 5]], root = n => n.replace(/ (I|II|III|IV|V)$/, '').replace(/^Pure /, '');
+  function lower(s, tier, g) { if (s.L) return null; if (s.T > 0 && s.T <= tier) return s; const L = D.P.filter(q => q.f === s.f && !q.L && q.T > 0 && q.T <= tier && root(q.n) === root(s.n) && E.fits(g, q)); return L.sort((a, b) => b.T - a.T)[0] || null; }
+  function stages(r) {
+    const g = r.P.g, need = GL[Math.max(0, (g.T || 1) - 1)], o = { boss: 1, q: .75, uni: false }, nodes = r.T.order, r0 = { ...r, U: { main: [], alt: [], lin: [] } }, ps = parts(g); let f = () => 1, base = [];
+    if (ps.length) { r.nocrit = nodes.some(i => E.N.get(i).n === 'Resolute Technique'); const { S, W } = sources(r0, o, nodes); base = S.flatMap(s => s.L); const m = ps.map((p, i) => [VAR.test(p.l) && ps.length > 1 ? -1 : run(r, o, base, W, p, false).dps, i]).sort((a, b) => b[0] - a[0])[0][1]; f = L => mix(run(r, o, L, W, ps[m], false).dps, run(r, o, L, W, ps[m], true).dps, .4) || 1; }
+    const pick = (cand, n) => { const out = [], F = new Set(); let L = base, cur = f(L); while (out.length < n) { let b = null, bs = -1e9; for (const z of cand) { const k = z.s.f || z.s.n; if (F.has(k)) continue; const M = supMods(z.s, r.P), v = Math.min(80, (f([...L, ...M]) / cur - 1) * 100), sc = v + (z.pct || 0) * .25 + (z.fin ? 25 : 0); if (sc > bs) { bs = sc; b = { ...z, M }; } } if (!b) break; F.add(b.s.f || b.s.n); out.push(b); L = [...L, ...b.M]; cur = f(L); } return out; };
+    const last = pick(r.U.main.map(z => ({ ...z, fin: 1 })), 5), pool = [...r.U.main.map(z => ({ ...z, fin: 1 })), ...r.U.alt], rows = []; let prev = [];
+    for (let i = 0; i < STG.length; i++) {
+      const [lv, n, t] = STG[i], end = STG[i + 1] ? STG[i + 1][0] - 1 : 100; if (end < need) continue;
+      const cand = []; for (const z of pool) { const q = lower(z.s, t, g); if (q && !cand.some(c => c.s.f === q.f)) cand.push({ s: q, pct: z.pct, fin: z.fin }); } let sel = i === STG.length - 1 && cand.filter(c => c.fin).length >= last.length ? last.map(z => ({ s: lower(z.s, t, g) || z.s })) : pick(cand, n);
+      if (sel.length < n) { const F = new Set(sel.map(z => z.s.f)); const more = D.P.filter(s => !s.L && s.T > 0 && s.T <= t && !F.has(s.f) && E.fits(g, s)).map(s => ({ s, v: E.supScore(s, r.P, g), pct: 0 })).filter(z => z.v > 8).sort((a, b) => b.v - a.v).slice(0, 10); sel = [...sel, ...pick(more, n - sel.length)]; }
+      const st = sel.map(z => ({ s: z.s, ch: !prev.some(p => p.s.n === z.s.n) ? prev.some(p => p.s.f === z.s.f) ? 2 : 1 : 0 })); if (rows.length && st.length === prev.length && st.every(z => !z.ch)) { rows[rows.length - 1].to = end; continue; }
+      rows.push({ lv: Math.max(lv, need), to: end, n, t, g: st }); prev = st;
+    }
+    return { need, rows, order: last };
+  }
+  // 고유가 주는 스킬의 1회 피해. 발동 빈도는 알 수 없어 DPS에 더하지 않는다
+  function granted(r, name, o, nodes, me) {
+    const G = D.GS[name]; if (!G || !G.c.p.length) return null; const g = { n: name, g: G.g, st: G.st, d: G.d, w: '', ty: '', mt: [], r: [0, 0, 0], sp: 0, c: G.c };
+    const P = E.profile(r.o, g); if (P.minion) return null; P.weapon = r.P.weapon; P.crit = r.P.crit; const q = { ...r, P, gl: me && me.lv > 1 ? me.lv : 0, U: { main: (me ? me.sup : []).filter(s => !s.L).map(s => ({ s, v: 0, pct: 0 })), alt: [], lin: [] } }; const x = calc(q, o, nodes); return x && x.a.hit > 0 ? { hit: x.a.hit * x.a.hc, cd: G.c.cd || 0, by: x.a.by, b: x.b.hit * x.b.hc, sl: x.a.sl, glv: x.a.glv } : null;
+  }
+  // 보조 젬을 실제 DPS 증가량으로 다시 고른다
+  function pickSup(r) {
+    const ps = parts(r.P.g); if (!ps.length) return null; const o = { boss: 1, q: .75, uni: false }, nodes = r.T.order, keep = r.U; r.U = { main: [], alt: [], lin: [] }; r.nocrit = nodes.some(i => E.N.get(i).n === 'Resolute Technique'); const { S, W } = sources(r, o, nodes), base = S.flatMap(s => s.L);
+    const f = L => Math.max(...ps.map(p => mix(run(r, o, L, W, p, false).dps, run(r, o, L, W, p, true).dps, .26)));
+    const C = D.P.filter(s => !s.L && s.T > 0 && E.fits(r.P.g, s)).map(s => ({ s, v: E.supScore(s, r.P, r.P.g), M: supMods(s, r.P) })).map(z => ({ ...z, cd: z.M.some(m => m.c) && !z.M.some(m => !m.c && m.v > 0) })).filter(z => z.v > 3).sort((a, b) => b.v - a.v).slice(0, 26), F = new Set(), out = []; let L = base, cur = f(L); if (!(cur > 0)) { r.U = keep; return null; }
+    while (out.length < 8) { let b = null, bs = -1; for (const z of C) { const fm = z.s.f || z.s.n; if (F.has(fm) || z.cd && out.filter(q => q.cd).length >= 1 && out.length < 5 || /Attunement/.test(z.s.n) && out.some(q => /Attunement/.test(q.s.n))) continue; const g = (f([...L, ...z.M]) / cur - 1) * E.PRAC(z.s), sc = g * 100 * .8 + z.v * .2 * E.PRAC(z.s); if (z.v > -5 && sc > bs) { bs = sc; b = z; } } if (!b || bs < 1) break; F.add(b.s.f || b.s.n); out.push(b); if (out.length <= 5) { L = [...L, ...b.M]; cur = f(L); } }
+    return { main: out.slice(0, 5), alt: out.slice(5, 8), lin: keep.lin };
+  }
+  // 옵션 묶음 하나를 더했을 때의 가치: DPS 증가율 + 방어·유틸 점수
+  function nodeVal(r, lineScore, o1) {
+    const ps = parts(r.P.g); if (!ps.length) return null; const o = o1 || { boss: 1, q: .75, uni: false }, P = r.P, nodes = r.T.order; r.nocrit = nodes.some(i => E.N.get(i).n === 'Resolute Technique'); const { S, W } = sources(r, o, nodes), base = S.flatMap(s => s.L);
+    const m = ps.map((p, i) => [run(r, o, base, W, p, false).dps, i]).filter(z => !VAR.test(ps[z[1]].l)).sort((a, b) => b[0] - a[0])[0], p = ps[m ? m[1] : 0], f = L => mix(run(r, o, L, W, p, false).dps, run(r, o, L, W, p, true).dps, .4), cur = f(base); if (!(cur > 0)) return null;
+    const have = new Set(nodes.map(i => (E.N.get(i)._s || E.N.get(i).s).join())), memo = new Map();
+    return st => { const k = st.join(); let v = memo.get(k); if (v !== undefined) return v; v = 0; const M = []; for (const i of st) { const L = P1(D.S[i][0], P); if (L.length) M.push(...L); else { const q = lineScore(D.S[i][0], P); v += q; } } if (M.length) { let g; if (have.has(k)) { const B = base.slice(); let ok = 1; for (const x of M) { let j = B.indexOf(x); if (j < 0 && SCM.has(x)) j = B.indexOf(SCM.get(x)); if (j < 0) ok = 0; else B.splice(j, 1); } g = ok ? cur / Math.max(1, f(B)) - 1 : f([...base, ...M]) / cur - 1; } else g = f([...base, ...M]) / cur - 1; v += g * 100 * 4.6 * P.offW; } memo.set(k, v); return v; };
+  }
+  function objective(r, lineScore, o1) {
+    const ps = parts(r.P.g); if (!ps.length) return null; const o = o1 || { boss: 1, q: .75, uni: false }, P = r.P, nodes = r.T.order; r.nocrit = nodes.some(i => E.N.get(i).n === 'Resolute Technique'); const { S, W } = sources(r, o, nodes), L = S.flatMap(s => s.L); let b = 0; ps.forEach(p => { if (!VAR.test(p.l) || ps.length === 1) b = Math.max(b, mix(run(r, o, L, W, p, false).dps, run(r, o, L, W, p, true).dps, .4)); }); if (!(b > 0)) return null;
+    let d = 0; for (const i of nodes) { const n = E.N.get(i); if (n.t === 4) d += 14; else if (n.t !== 3) for (const s of n._s || n.s) if (!P1(D.S[s][0], P).length) d += lineScore(D.S[s][0], P); } return 460 * P.offW * Math.log(b) + d;
+  }
+  return { ON, mix, cry, FOE, GL, parts, stages, granted, objective, nodeVal, calc, pickSup, parse, supMods };
+}
+if (typeof module !== 'undefined') module.exports = makeCalc;

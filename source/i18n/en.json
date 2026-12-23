@@ -1439,5 +1439,7 @@
 "빌드 §개§를 넣었어요.§": "Added § builds§.§",
 "자리가 없어서 §개는 못 넣었어요.": "§ didn't fit and were skipped.",
 "1발 (기본, PoB와 같음)": "1 projectile (default, same as PoB)",
-"§발 (절반)": "§ projectiles (half)"
+"§발 (절반)": "§ projectiles (half)",
+"첫 화면으로": "Home page",
+"게임 자료 § 기준": "Game data as of §"
 }

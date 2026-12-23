@@ -202,9 +202,11 @@ function makeEngine(D, ASC, SPI) {
   const stats = (ids, P) => ids.reduce((a, i) => a + lineScore(D.S[i][0], P), 0);
   const KEY = { "Chaos Inoculation": [P => P.def.length === 1 && P.k.es && P.k.dummy, 0], "Resolute Technique": [P => !P.crit && P.k.attack && !P.minion && P.k.martial && P.k.melee, 26], "Iron Reflexes": [() => 0, 0], "Hollow Palm Technique": [P => P.weapon === 'unarmed', 90], "Avatar of Fire": [() => 0, 0], "Arcane Archery": [() => 0, 0] };
 
+  // 계산으로 비교해 볼 핵심 노드와 최소 조건. 나머지는 장비나 조작을 통째로 바꿔야 해서 자동으로 넣지 않는다
+  const KEYT = [["Resolute Technique", P => P.k.attack && !P.minion && P.k.martial], ["Avatar of Fire", P => !P.minion && (P.el.fire || 0) > 0], ["Wildsurge Incantation", P => P.k.spell && P.g.st.some(z => /^(Storm|Plant)$/i.test(z)) && !P.g.st.includes('Duration')], ["Blackflame Covenant", P => P.k.spell && P.g.st.includes('Fire') && !P.dotMain], ["Chaos Inoculation", P => P.def.includes('es')], ["Mind Over Matter", P => !P.def.includes('es') && P.k.spell], ["Hollow Palm Technique", P => P.weapon === 'unarmed']];
   function tree(P, o, dv, its = 14) {
     const C = D.C[o.cls], start = C.st, val = new Map(), info = n => (n.e.w && (n.e.w[C.n] || n.e.w[o.asc])) || null;
-    for (const n of N.values()) { const w = info(n); const st = w ? w[1] : n.s; n._s = st; n._n = w && w[0] !== n.n ? w[0] : n.n; n._k = w ? w[2] || n.k : n.k; let v = n.t === 5 ? 0 : n.t === 4 ? 14 : n.t === 3 ? 1.2 : dv ? dv(st) : stats(st, P); if (n.t === 2) { const k = KEY[n.n], u = P.U.s; v = o.keys && o.keys.includes(n.n) ? -60 : u ? (pctOf(u.K, n._n) >= 45 ? 95 : -60) : k && k[0](P) ? k[1] : -60; } val.set(n.id, v); }
+    for (const n of N.values()) { const w = info(n); const st = w ? w[1] : n.s; n._s = st; n._n = w && w[0] !== n.n ? w[0] : n.n; n._k = w ? w[2] || n.k : n.k; let v = n.t === 5 ? 0 : n.t === 4 ? 14 : n.t === 3 ? 1.2 : dv ? dv(st) : stats(st, P); if (n.t === 2) { const k = KEY[n.n], u = P.U.s; v = o.keys && o.keys.includes(n.n) ? -60 : o.fk && o.fk[n.n] ? o.fk[n.n] : u ? (pctOf(u.K, n._n) >= 45 ? 95 : -60) : k && k[0](P) ? k[1] : -60; } val.set(n.id, v); }
     const pts = Math.min(123, (o.lv - 1) + Math.round(24 * Math.min(1, o.lv / 65)));
     if (its < 0) return { order: o.imN.filter(i => N.has(i)), val, pts, start };
     const S = new Set([start]); let left = pts;
@@ -217,7 +219,7 @@ function makeEngine(D, ASC, SPI) {
         const lim = Math.min(left, 11);
         for (let d = 0; d <= lim; d++) {
           const nx = []; for (const u of buckets[d] || []) for (const v of N.get(u).a) {
-            const nv = N.get(v); if (!nv || nv.t === 5 || nv.t === 2 && val.get(v) < 0 || S.has(v) || allow && !allow.has(v)) continue;
+            const nv = N.get(v); if (!nv || nv.e.uc || nv.t === 5 || nv.t === 2 && val.get(v) < 0 || S.has(v) || allow && !allow.has(v)) continue;
             const ng = gain.get(u) + val.get(v); const dv = dist.get(v);
             if (dv === undefined) { dist.set(v, d + 1); gain.set(v, ng); prev.set(v, u); nx.push(v); } else if (dv === d + 1 && ng > gain.get(v)) { gain.set(v, ng); prev.set(v, u); }
           } buckets[d + 1] = nx;
@@ -425,6 +427,13 @@ function makeEngine(D, ASC, SPI) {
       const keep = () => { const s = opt.objective(R, lineScore); if (s === null) return false; if (!best || s > best.s) best = { s, T: R.T, U: R.U, at: R.at, cnt: R.cnt }; return true; };
       if (keep()) for (let i = 0; i < 4; i++) { const v = opt.nodeVal(R, lineScore), q = pv; if (!v) break; const m = q && i !== 1 ? st => (v(st) + q(st)) / 2 : v; pv = m; R.T = tree(P, o, m, i === 3 ? 12 : 4); attrs(); R.U = pick5(R, U0); keep(); }
       if (best) Object.assign(R, { T: best.T, U: best.U, at: best.at, cnt: best.cnt });
+      // 핵심 노드: 하나씩 넣어 패시브를 다시 짜 보고, 피해와 생존을 합쳐 실제로 나아질 때만 쓴다
+      if (best && pv) {
+        const val = () => { const s = opt.objective(R, lineScore); if (s === null) return -1e9; let k = 0; for (const i of R.T.order) { const n = N.get(i); if (n.t === 2) for (const z of n.s) k += lineScore(D.S[z][0], P); } const d = opt.pool ? opt.pool(R) : 0; return s - k + (d > 0 ? 460 * P.defW * .5 * Math.log(d) : 0); };
+        const cur = () => ({ T: R.T, at: R.at, cnt: R.cnt, U: R.U }), has = new Set(R.T.order.map(i => N.get(i).n)); let b0 = val(), bk = cur(), fk = {}; R.ky = [];
+        for (const [name, ok] of KEYT) { if (has.has(name) || !ok(P) || o.keys && o.keys.includes(name)) continue; const f2 = { ...fk, [name]: 260 }; Object.assign(R, bk); R.T = tree(P, { ...o, fk: f2 }, pv, 4); if (!R.T.order.some(i => N.get(i).n === name)) continue; attrs(); R.U = pick5(R, U0); const v = val(); if (v > b0 + 4) { R.ky.push([name, v - b0]); b0 = v; bk = cur(); fk = f2; } }
+        Object.assign(R, bk);
+      }
     }
     return R;
   }
@@ -436,6 +445,6 @@ function makeEngine(D, ASC, SPI) {
     const k = JSON.stringify([o.cls, o.asc, o.main, o.lv, o.style, o.weapon, o.du, o.uni, o.uni === 2 ? o.uw : 0, o.boost, o.im, o.imN]); if (last && last.k === k) return cpR({ ...last.R, o: { ...o, keys: last.R.o.keys } });
     const R = generate(o); last = { k, R: cpR(R) }; return R;
   }
-  return { make, FRIEND, SPI: sp, subSup, tree, usage, pctOf, extra, effects, COND, BOOST, MINN, PRAC, opt, GATES, fits, supScore, N, AN, HOME, isMain, hands, weaponsFor, generate, supports, profile, W, D, lineScore, stats };
+  return { make, KEYT, FRIEND, SPI: sp, subSup, tree, usage, pctOf, extra, effects, COND, BOOST, MINN, PRAC, opt, GATES, fits, supScore, N, AN, HOME, isMain, hands, weaponsFor, generate, supports, profile, W, D, lineScore, stats };
 }
 if (typeof module !== 'undefined') module.exports = makeEngine;

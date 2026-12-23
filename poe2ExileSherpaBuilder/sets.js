@@ -43,7 +43,7 @@ function makeSets(D, E, K) {
     const S = new Set(T0), seq = [];
     while (left > 0) {
       const dist = new Map(), gain = new Map(), prev = new Map(); let cur = [...S]; for (const s of S) { dist.set(s, 0); gain.set(s, 0); }
-      for (let d = 1; d <= Math.min(left, 11); d++) { const nx = []; for (const u of cur) for (const v of N.get(u).a) { const n = N.get(v); if (!n || n.t === 5 || n.t === 2 || n.t === 4 || S.has(v) || ban.has(v)) continue; const g = gain.get(u) + val(v), q = dist.get(v); if (q === undefined) { dist.set(v, d); gain.set(v, g); prev.set(v, u); nx.push(v); } else if (q === d && g > gain.get(v)) { gain.set(v, g); prev.set(v, u); } } cur = nx; }
+      for (let d = 1; d <= Math.min(left, 11); d++) { const nx = []; for (const u of cur) for (const v of N.get(u).a) { const n = N.get(v); if (!n || n.e.uc || n.t === 5 || n.t === 2 || n.t === 4 || S.has(v) || ban.has(v)) continue; const g = gain.get(u) + val(v), q = dist.get(v); if (q === undefined) { dist.set(v, d); gain.set(v, g); prev.set(v, u); nx.push(v); } else if (q === d && g > gain.get(v)) { gain.set(v, g); prev.set(v, u); } } cur = nx; }
       let b = null, br = .05; for (const [v, d] of dist) { if (!d) continue; const r = gain.get(v) / (d + .6); if (r > br) { br = r; b = v; } } if (b === null) break;
       const p = []; for (let v = b; !S.has(v); v = prev.get(v)) p.unshift(v); for (const v of p) { S.add(v); seq.push(v); } left -= p.length;
     } return seq;

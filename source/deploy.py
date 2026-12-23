@@ -9,6 +9,7 @@ for f in ['app.js','app.en.js']+[x for x in T if x.endswith('.js') and x not in(
     T[f]=re.sub(r"fetch\('([\w.]+\.json)'\)",lambda m:f"fetch('{m[1]}?v={h[m[1]]}')",T[f]); h[f]=hashlib.md5(T[f].encode()).hexdigest()[:8]
 T['boot.js']=T['boot.js'].replace("'app.en.js' : 'app.js'",f"'app.en.js?v={h['app.en.js']}' : 'app.js?v={h['app.js']}'"); assert '?v=' in T['boot.js']; h['boot.js']=hashlib.md5(T['boot.js'].encode()).hexdigest()[:8]
 T['index.html'],n=re.subn(r'src="([\w.]+\.js)"',lambda m:f'src="{m[1]}?v={h[m[1]]}"',T['index.html']); assert n>=10,n
+T['index.html']=re.sub(r'href="([\w.]+\.json)"',lambda m:f'href="{m[1]}?v={h[m[1]]}"',T['index.html'])
 for f in BIN: T['index.html']=T['index.html'].replace('"'+f+'"',f'"{f}?v={h[f]}"')
 for f in os.listdir('landing'): shutil.copy('landing/'+f,O+'../'+f)
 for f in T: open(O+f,'w',encoding='utf-8').write(T[f])
@@ -19,3 +20,6 @@ open(O+'../.nojekyll','w').close(); print(len(T),n)
 S=O+'../source/'; shutil.rmtree(S,ignore_errors=True); os.makedirs(S)
 shutil.copytree('src',S+'src'); shutil.copytree('i18n',S+'i18n',ignore=shutil.ignore_patterns('__pycache__')); [shutil.copy(f,S+f) for f in ['bld.sh','deploy.py']]
 open(S+'README.md','w').write('# 원본\n\n화면 코드는 `src/app/*.js`(순서대로 이어 붙임), 모양은 `src/style.css`, 틀은 `src/index.html`이에요. 계산 코드(engine.js, calc.js 등)와 자료는 `poe2ExileSherpaBuilder/`에 있는 것이 원본이에요.\n')
+
+shutil.copytree('tools',S+'tools',ignore=shutil.ignore_patterns('__pycache__')); [shutil.copy(f,S+'tools/'+f) for f in ['update.sh','ex.py','luap.py','build.py','calcdata.py','fixups.py','uc.py','uqfl.py']]
+open(S+'README.md','a').write('\n패치 때 자료 갱신은 `tools/update.sh`: PoB 자료를 받아 다시 만들고, 달라진 항목과 PoB 대조 결과를 보여 줘요.\n')

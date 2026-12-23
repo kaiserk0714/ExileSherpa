@@ -75,7 +75,6 @@
 "는 스킬 부여나 자동 발동 같은 고정 효과의 조건을 이 빌드가 채우는 고유,": ": this build meets the condition of its fixed effect, such as a granted or triggered skill.",
 "선택": "Optional",
 "은 유저 7% 이상이 쓰는 고유예요.": ": used by 7% or more of players.",
-"데이터: Path of Building Community(PoE2) v0.27.0, 실제 사용률: poe.ninja (Conquerors of Wraeclast), 한글 이름과 보스 수치: PoE2DB, Exiled Exchange 2. 공식 번역을 찾지 못한 일부 문장은 직접 옮겼어요. 모두 감사드려요. 게임 데이터의 권리는 Grinding Gear Games에 있어요. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.": "Data: Path of Building Community (PoE2) v0.27.0. Usage: poe.ninja (Conquerors of Wraeclast). Korean names and boss values: PoE2DB, Exiled Exchange 2. Thank you all. Game data belongs to Grinding Gear Games. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.",
 "PoB 코드가 없으면 poe.ninja에서 받으세요": "No PoB code? Get one from poe.ninja",
 "계정 연결하기": "Connect your account",
 "처음 한 번만 하면 돼요. 열린 페이지에서 연결을 누르고, 게임할 때 쓰는 계정으로 로그인해 허용하세요.": "Only needed once. On the page that opens, press Connect, log in with the account you play on, and allow access.",
@@ -103,7 +102,6 @@
 "보조 젬 단계는 두 가지로 나눠요. 소켓은 기본 2칸이고 하위·상위·완벽한 쥬얼러 오브(25·45·65레벨부터 드롭)로 3·4·5칸이 돼요. 미가공 보조 젬 1~5레벨은 지역 레벨 1·16·33·45·55부터 떨어져요. 보조 스킬과 정신력 스킬의 보조 젬은 그 스킬의 효과에 맞는 순서예요.": "Supports progress in two ways. Skills start with 2 sockets; Lesser, Greater and Perfect Jeweller's Orbs (from levels 25, 45, 65) make 3, 4 and 5. Uncut Support Gems level 1-5 drop from area level 1, 16, 33, 45 and 55. Supports for other and spirit skills are ordered by how well they match what the skill does.",
 "은 추천 희귀보다 DPS가 10% 이상 오르거나 고정 효과가 맞물리면서 DPS도 오르는 고유,": " uniques give at least 10% more DPS than the suggested rare, or have effects that fit and also raise DPS;",
 "은 DPS가 조금 오르는 고유예요.": " uniques give a small DPS gain.",
-"데이터: Path of Building Community(PoE2) v0.27.0, 한글 이름과 보스 수치: PoE2DB, Exiled Exchange 2. 공식 번역을 찾지 못한 일부 문장은 직접 옮겼어요. 모두 감사드려요. 게임 데이터의 권리는 Grinding Gear Games에 있어요. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.": "Data: Path of Building Community (PoE2) v0.27.0. Korean names and boss values: PoE2DB, Exiled Exchange 2. Some lines without an official translation were translated by hand. Thanks to all of them. Game data belongs to Grinding Gear Games. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.",
 "초기화": "Reset",
 "새 빌드 만들기": "Make a new build",
 "위에서 직업, 전직, 주력 스킬을 차례로 고르면 빌드가 만들어져요.": "Pick a class, ascendancy and main skill at the top, in that order, to make a build.",
@@ -115,5 +113,6 @@
 "전체를 파일로 내보내기": "Export all to a file",
 "파일에서 불러오기": "Import from a file",
 "저장함 파일 고르기": "Choose a saved-builds file",
-"계산 중…": "Calculating…"
+"계산 중…": "Calculating…",
+"데이터: Path of Building Community(PoE2) v0.27.0, 한글 이름과 보스 수치: PoE2DB, Exiled Exchange 2. 공식 번역을 찾지 못한 일부 문장은 직접 옮겼어요. 모두 감사드려요. 게임 데이터와 젬 그림의 권리는 Grinding Gear Games에 있고, 그림은 Grinding Gear Games 이미지 서버에서 불러와요. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.": "Data: Path of Building Community (PoE2) v0.27.0. Korean names and boss values: PoE2DB, Exiled Exchange 2. Some lines without an official translation were translated by hand. Thanks to all of them. Game data belongs to Grinding Gear Games. Gem icons belong to Grinding Gear Games and load from its image server. This product isn't affiliated with or endorsed by Grinding Gear Games in any way."
 }

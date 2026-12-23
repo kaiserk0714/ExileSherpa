@@ -1,5 +1,11 @@
 // 부위에 실제로 낀 아이템: 수치를 고친 고유, 불러온 내 장비 순. 없으면 null
 function imOf(s, u) { return u && s.imu && s.imu.u === u ? s.imu : s.im && (u ? s.im.u === u : !s.im.u) ? s.im : null; }
+// 칼란드라의 손길: 반대쪽 반지를 그대로 한 번 더 낀 것으로 본다. 둘 다 칼란드라면 투영할 게 없다
+const MIRN = "Kalandra's Touch";
+function mirE(E, uni) {
+  uni = uni || {}; const s = E.find(s => /^Ring [12]$/.test(s.id) && uni[s.id] && uni[s.id].n === MIRN), o = s && E.find(z => z !== s && /^Ring [12]$/.test(z.id)); if (!s || !o || uni[o.id] && uni[o.id].n === MIRN) return { E, uni };
+  const u = { ...uni }; if (uni[o.id]) u[s.id] = uni[o.id]; else delete u[s.id]; const E2 = E.map(z => z === s ? { ...o, id: s.id, name: s.name, mir: o.id } : z); E2.swap = E.swap; return { E: E2, uni: u };
+}
 // 룬벼림: 베이스가 바뀐 장비. 지금 낀 것과 이름이 같을 때만 쓴다
 function rfKey(s, u) { const im = imOf(s, u); return im && im === s.im && !s.cu && im.rar !== 'NONE' ? im.name + '|' + im.base : u ? 'u:' + u.n : s.cu ? 'ri' : 'rec'; }
 function rfOf(s, u) { return s.rf && s.rf.k === rfKey(s, u) ? s.rf : null; }
@@ -32,6 +38,8 @@ function makeEngine(D, ASC, SPI) {
   const CF = { 'Two Handed Sword': 'sword2', Sword: 'sword1', 'Two Handed Mace': 'mace2', Mace: 'mace1', Dagger: 'dagger', Bow: 'bow', Crossbow: 'crossbow', Spear: 'spear', Quarterstaff: 'quarterstaff', Staff: 'staff', Wand: 'wand', Sceptre: 'sceptre', Talisman: 'talisman', Unarmed: 'unarmed', Trap: 'trap', 'Trap Tool': 'trap' };
   const cfg = n => { const p = n.split(' / '), d = /^Dual /.test(p[0]); return { w: CF[p[0].replace(/^Dual /, '')], dual: d, shield: /Shield|Buckler/.test(p[1] || '') }; };
   const pctOf = (L, n) => { const z = (L || []).find(z => z[0] === n); return z ? z[1] : 0; };
+  // 한 손 무기의 반대 손: s 방패, d 쌍수
+  const hands = (g, w) => !/^(sword1|mace1)$/.test(w) ? [] : /Shield/.test(g.w || '') ? ['s'] : /Dual/.test(g.w || '') ? ['d'] : ['s', 'd'];
   const weaponsFor = (g, cls, asc) => { const L = weapons0(g, cls), u = asc && usage(asc, g.n).s; if (!u) return L; const s = {}; for (const [n, p] of u.w) { const c = cfg(n); if (c.w) s[c.w] = (s[c.w] || 0) + p; } return [...L].sort((a, b) => (s[b] || 0) - (s[a] || 0)); };
   const weapons0 = (g, cls) => {
     const s = new Set(g.st), r = g.w, home = HOME[cls];
@@ -73,7 +81,7 @@ function makeEngine(D, ASC, SPI) {
     if (/trap/.test(d)) on('trap'); if (/corpse/.test(d)) on('corpse'); if (/impale/.test(d)) on('impale'); if (/darkness/.test(d)) on('darkness'); if (/armour/.test(d) && k.attack) on('abreak', .8);
     const opts = weaponsFor(g0 ? D.G[o.main] : g, cls, o.asc), weapon = o.im && o.weapon || (opts.includes(o.weapon) ? o.weapon : opts[0]); const cf = U.s && U.s.w.map(z => ({ ...cfg(z[0]), n: z[0], p: z[1] })).find(z => z.w === weapon && z.p >= 3);
     on(weapon.replace(/[12]$/, '')); if (/mace2|sword2|staff|quarterstaff|bow|crossbow|talisman/.test(weapon)) on('twohand'); else if (weapon !== 'unarmed') on('onehand');
-    const shield = o.im ? o.im.sh : /Shield/.test(g.w) || (cf ? cf.shield && weapon !== 'spear' : (weapon === 'mace1') || (weapon === 'sword1' && !/Dual/.test(g.w))), dual = o.im ? o.im.du : !shield && (cf ? cf.dual : /dagger|sword1/.test(weapon)); if (shield) on('shield'); else if (dual) on('dual');
+    const du = !o.im && o.du && hands(g, weapon).includes('d'), shield = o.im ? o.im.sh : du ? false : /Shield/.test(g.w) || (cf ? cf.shield && weapon !== 'spear' : (weapon === 'mace1') || (weapon === 'sword1' && !/Dual/.test(g.w))), dual = o.im ? o.im.du : du || !shield && (cf ? cf.dual : /dagger|sword1/.test(weapon)); if (shield) on('shield'); else if (dual) on('dual');
     if (!['wand', 'staff', 'sceptre'].includes(weapon)) on('martial');
     const def = DEFENCE[cls]; def.forEach(z => on(z)); if (def.includes('ev') && def.includes('es')) on('evES'); if (def.includes('ar') && def.includes('es')) on('arES');
     const dotMain = k.dot && !s.has('Hit') && !k.attack; const ail = k.poison === 1 || k.bleed === 1;
@@ -386,6 +394,6 @@ function makeEngine(D, ASC, SPI) {
     }
     return R;
   }
-  return { FRIEND, SPI: sp, subSup, tree, usage, pctOf, extra, effects, COND, BOOST, MINN, PRAC, opt, GATES, fits, supScore, N, AN, HOME, isMain, weaponsFor, generate, supports, profile, W, D, lineScore, stats };
+  return { FRIEND, SPI: sp, subSup, tree, usage, pctOf, extra, effects, COND, BOOST, MINN, PRAC, opt, GATES, fits, supScore, N, AN, HOME, isMain, hands, weaponsFor, generate, supports, profile, W, D, lineScore, stats };
 }
 if (typeof module !== 'undefined') module.exports = makeEngine;

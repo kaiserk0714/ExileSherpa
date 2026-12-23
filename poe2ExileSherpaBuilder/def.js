@@ -2,6 +2,7 @@
 function makeDef(D, E) {
   const mid = s => s.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, (m, a, b) => String((+a + +b) / 2)), PC = { Helmet: 'h', 'Body Armour': 'b', Gloves: 'g', Boots: 't', 'Weapon 2': 's' };
   return function (r, nodes, uni, RS, dn) {
+    const MR = mirE(r.E, uni); uni = MR.uni;
     const P = r.P, at = D.C[r.o.cls].at, A = { str: at[0] + 5 * r.cnt[0], dex: at[1] + 5 * r.cnt[1], int: at[2] + 5 * r.cnt[2] }, F = { life: 0, mana: 0, es: 0, ar: 0, ev: 0, wd: 0 }, I = { wd: 0, life: 0, mana: 0, es: 0, ar: 0, ev: 0 }, M = { life: 1, mana: 1, es: 1, ar: 1, ev: 1 }, SL = {}, K = new Set(), cond = [], AP = { str: 0, dex: 0, int: 0 }, whE = [], PL = [];
     const part = { h: [0, 0, 0], b: [0, 0, 0], g: [0, 0, 0], t: [0, 0, 0], s: [0, 0, 0] }, KN = { life: 'life', mana: 'mana', 'energy shield': 'es', armour: 'ar', evasion: 'ev', 'evasion rating': 'ev', 'runic ward': 'wd' };
     const put = (k, v) => { for (const w of k.split(/, | and /)) if (KN[w]) I[KN[w]] += v; };
@@ -26,7 +27,7 @@ function makeDef(D, E) {
     const small = r.A.order.includes(30115); for (const i of nodes) { const n = E.N.get(i); if (n.t === 2) kn(n); for (const s of n._s || n.s) line(D.S[s][0], small && n.t === 0 ? 1.5 : 1); }
     for (const i of r.A.order) { const n = E.AN[r.o.asc].get(i), p = r.A.pick(i); for (const s of p !== null ? n.e.o[p][1] : n.s) line(D.S[s][0], 1); }
     if (r.IM) for (const l of r.IM.ql) line(l, 1); for (const q of r.J || []) for (const l of q.lines) line(l, 1);
-    let ward = 0; for (const s of r.E) {
+    let ward = 0; for (const s of MR.E) {
       const u = uni[s.id], im = imOf(s, u); let L = im ? im.lines : u ? u.m.map(i => D.S[i][0]) : s.mods.map(m => m[0]); const R0 = rnOf(s, im, u); if (R0) L = [...L, ...R0]; if (u) for (const f of E.effects(u)) if (f.ty === 'key') { kn(f.key); for (const i of f.key.s) line(D.S[i][0], 1); }
       const pc = PC[s.id], rb = im && im.raw && im.raw.split('\n').slice(1, 6).map(z => z.trim()).find(z => D.DF[z]), bn = rb ? rb : u ? u.b : s.base && s.base[0], RF = rfOf(s, u), df = pc && (RF && RF.d || D.DF[bn]); if (RF && RF.wd) ward += Math.round(RF.wd * (1 + (im ? im.qual : 20) / 100)); if (df) {
         const f = [0, 0, 0]; let inc = [0, 0, 0]; L = L.filter(x => { const t = mid(x).toLowerCase(); let m; if (m = t.match(/^\+([\d.]+) to (armour|evasion rating|maximum energy shield)$/)) { f[{ armour: 0, 'evasion rating': 1, 'maximum energy shield': 2 }[m[2]]] += +m[1]; return false; } if (m = t.match(/^([\d.]+)% increased (armour|evasion rating|energy shield|evasion|armour and evasion|armour and energy shield|evasion and energy shield|armour, evasion and energy shield|armour and evasion rating)$/)) { m[2].split(/, | and /).forEach(z => { const k = { armour: 0, evasion: 1, 'evasion rating': 1, 'energy shield': 2 }[z]; if (k !== undefined) inc[k] += +m[1]; }); return false; } return true; });

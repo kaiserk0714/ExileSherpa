@@ -100,6 +100,7 @@ function makeCalc(D, E) {
   // 육중한 형체(타이탄): 능력치 노드를 뺀 소형 패시브 효과 +50%
   const SMALL = r => r.A.order.includes(30115) ? 1.5 : 1, SCM = new WeakMap(), scm = m => { if (m.v === undefined) return m; let z = SCM.get(m); if (!z) SCM.set(m, z = { ...m, v: m.v * 1.5 }); return z; };
   function txt(r, o, nodes, E0, uni) {
+    ({ E: E0, uni } = mirE(E0, uni));
     const sm = SMALL(r), L = []; for (const i of nodes) { const n = E.N.get(i); for (const s of n._s || n.s) L.push(sm > 1 && n.t === 0 ? D.S[s][0].replace(/\d+(?:\.\d+)?(?=%)/g, v => v * sm) : D.S[s][0]); } for (const i of r.A.order) { const n = E.AN[r.o.asc].get(i), p = r.A.pick(i); for (const s of p !== null ? n.e.o[p][1] : n.s) L.push(D.S[s][0]); } for (const q of r.J || []) L.push(...q.lines);
     for (const s of E0) { const u = uni && uni[s.id], im = imOf(s, u); L.push(...(im ? im.lines : u ? u.m.map(i => D.S[i][0]) : s.mods.map(m => m[0]))); } return L;
   }
@@ -118,11 +119,13 @@ function makeCalc(D, E) {
     return m[1].replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, (q, a, b) => String((+a + +b) / 2)).replace(/\d+(?:\.\d+)?/g, q => String(+Math.min(cap, q * n).toFixed(2)));
   }
   function sources(r, o, nodes) {
+    const MR = mirE(r.E, o.uni);
     const P = r.P, PS = t => P1(/ per /i.test(t) ? perStat(t, r) : t, P), S = [], push = (n, id, L, q = 1) => { if (L.length) S.push({ n, id, L: q === 1 ? L : L.map(m => m.v === undefined ? m : { ...m, v: m.v * q }) }); };
     const sm = SMALL(r); for (const i of nodes) { const n = E.N.get(i), M = (n._s || n.s).flatMap(z => PS(D.S[z][0])); push('패시브', i, sm > 1 && n.t === 0 ? M.map(scm) : M); }
     for (const i of r.A.order) { const n = E.AN[r.o.asc].get(i), p = r.A.pick(i); push('전직', i, [...(ASC[i] ? (i == 52001 && !P.k.trap && !P.k.grenade ? [] : i == 2516 || i == 58932 || i == 26383 ? (P.k.spell ? ASC[i] : []) : ASC[i]) : (p !== null ? n.e.o[p][1] : n.s).flatMap(z => PS(D.S[z][0])))]); }
     let W = null; if (r.J && r.J.length) push('주얼', 0, r.J.flatMap(q => q.lines).flatMap(x => PS(x)));
-    for (const s of r.E) {
+    if (MR.E !== r.E) o = { ...o, uni: MR.uni };
+    for (const s of MR.E) {
       if (s.name === '보조 무기') { const u2 = (o.uni && o.uni[s.id]) || null, i2 = imOf(s, u2), L2 = i2 ? i2.lines : u2 ? u2.m.map(z => D.S[z][0]) : s.mods.map(m => m[0]), q2 = u2 || i2 ? 1 : o.q, M2 = [...L2, ...(rnOf(s, i2, u2) || [])].filter(x => !/^(adds [\d(].* damage$|[\d.()-]+% increased (physical damage|attack speed|critical hit chance)$|\+[\d.()-]+% to critical hit chance$)/i.test(x)).flatMap(x => PS(x)); push('장비', s.id, q2 === 1 ? M2 : M2.map(m => m.k === 'lvl' ? { ...m, v: Math.round(m.v * q2) } : { ...m, v: m.v * q2 })); continue; } const u = (o.uni && o.uni[s.id]) || null, wpn = s.id === 'Weapon 1'; const im = imOf(s, u); let L = im ? im.lines : u ? u.m.map(z => D.S[z][0]) : s.mods.map(m => m[0]); const q = u || im ? 1 : o.q; const R0 = rnOf(s, im, u); if (R0) L = [...L, ...(q === 1 ? R0 : R0.map(x => x.replace(/\d+(?:\.\d+)?/g, v => String(v / q))))];
       const RF = rfOf(s, u), wb = RF && RF.w || D.WB[u ? u.b : s.base[0]] || D.WB[s.base[0]]; if (wpn && P.k.attack && !P.minion && wb) {
         const b = wb; const w = W = { d: { physical: (b[0][0] + b[0][1]) / 2, fire: (b[1][0] + b[1][1]) / 2, cold: (b[2][0] + b[2][1]) / 2, lightning: (b[3][0] + b[3][1]) / 2, chaos: (b[4][0] + b[4][1]) / 2 }, ip: 0, is: 0, lo: b[0][1] ? b[0][0] / (b[0][0] + b[0][1]) : .4, rg: { physical: [...b[0]], fire: [...b[1]], cold: [...b[2]], lightning: [...b[3]], chaos: [...b[4]] }, r: b[5], cc: b[6], rl: b[7], n: u ? u.k || u.n : s.base[1] };

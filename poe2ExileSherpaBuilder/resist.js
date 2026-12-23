@@ -13,6 +13,7 @@ function makeRes(D, E) {
   }
   // 희귀 장비에서 얻는 저항을 뺀 나머지
   function fixed(r, nodes, slots, uni) {
+    ({ E: slots, uni } = mirE(slots, uni));
     const mine = s => !!imOf(s, uni[s.id]), GI = [0, 0, 0, 0], R = { pen: [-60, -60, -60, 0], quest: [10, 10, 10, 0], tree: [0, 0, 0, 0], asc: [0, 0, 0, 0], uniq: [0, 0, 0, 0], base: [0, 0, 0, 0] }, F = { mx: [0, 0, 0, 0], z: [0, 0, 0, 0] }, S = i => D.S[i][0];
     for (const i of nodes) { const n = E.N.get(i); if (n.t === 0 && r.A.order.includes(30115)) { for (const s of n._s || n.s) { const q = [0, 0, 0, 0]; line(S(s), q, F, 1); q.forEach((v, j) => R.tree[j] += Math.trunc(v * 1.5)); } } else for (const s of n._s || n.s) line(S(s), R.tree, F, 1); }
     for (const i of r.A.order) { const n = E.AN[r.o.asc].get(i), p = r.A.pick(i); for (const s of p !== null ? n.e.o[p][1] : n.s) line(S(s), R.asc, F, 1); }
@@ -21,7 +22,7 @@ function makeRes(D, E) {
     for (const s of slots) { const R0 = rnOf(s, imOf(s, uni[s.id]), uni[s.id]); if (R0) for (const l of R0) line(l, GI, F, 1); } if (F.mf) { F.mx[1] += F.mx[0]; F.mx[2] += F.mx[0]; } if (r.IM && r.IM.q.length) { R.quest = [0, 0, 0, 0]; for (const l of r.IM.ql) line(l, R.quest, F, 0); } const cap = F.mx.map(v => F.set || Math.min(90, 75 + v)); return { R, F, cap, GI };
   }
   const total = (X, g) => { const f = [0, 1, 2, 3].map(i => Object.values(X.R).reduce((a, v) => a + v[i], 0) + g[i] + X.GI[i]); if (X.F.fx) { const v = Math.floor((f[0] - X.R.pen[0]) * X.F.fx); f[1] += v; f[2] += v; } if (X.F.dbl) f[3] *= 2; return f.map((v, i) => X.F.z[i] ? 0 : v); };
-  const gearOf = (slots, uni) => { const g = [0, 0, 0, 0]; for (const s of slots) if (!uni[s.id] && !(s.im && !s.im.u)) for (const m of s.mods) { const q = m[0].match(RL); if (q) g[NE.indexOf(q[1])] += parseInt(m[0].slice(1)); } return g; };
+  const gearOf = (E0, U0) => { const { E: slots, uni } = mirE(E0, U0), g = [0, 0, 0, 0]; for (const s of slots) if (!uni[s.id] && !(s.im && !s.im.u)) for (const m of s.mods) { const q = m[0].match(RL); if (q) g[NE.indexOf(q[1])] += parseInt(m[0].slice(1)); } return g; };
   function place(C, n) { const left = new Map(C.map(c => [c, c.n])), out = new Map(C.map(c => [c, []])); for (const t of [0, 1, 2, 3].sort((a, b) => n[b] - n[a])) { const L = C.filter(c => left.get(c) > 0).sort((a, b) => left.get(b) - left.get(a)).slice(0, n[t]); if (L.length < n[t]) return null; for (const c of L) { left.set(c, left.get(c) - 1); out.get(c).push(t); } } return out; }
   // sets: [{nodes, slots, uni}] 세트마다. 두 세트 모두 최대치를 채우도록 낮은 쪽에 맞춘다
   function solve(r, sets) {

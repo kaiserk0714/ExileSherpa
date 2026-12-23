@@ -2,6 +2,7 @@
 function makeSpirit(D, E) {
   const TY = { herald: g => g.st.includes('Herald'), companion: g => g.st.includes('Companion'), minion: g => g.st.some(t => /Minion/.test(t)), meta: g => g.st.includes('Meta'), remnant: g => g.st.includes('GeneratesRemnants'), totem: g => g.st.includes('SummonsTotem'), buff: g => g.st.includes('Buff') || !g.st.includes('Minion') };
   function lines(r, nodes, slots, uni) {
+    ({ E: slots, uni } = mirE(slots, uni));
     const L = [], G = []; for (const i of nodes) { const n = E.N.get(i); for (const s of n._s || n.s) L.push(D.S[s][0]); } for (const i of r.A.order) { const n = E.AN[r.o.asc].get(i), p = r.A.pick(i); for (const s of p !== null ? n.e.o[p][1] : n.s) L.push(D.S[s][0]); }
     for (const q of r.J || []) L.push(...q.lines); for (const s of slots) { const u = uni[s.id], im = imOf(s, u); const l = im ? im.lines : u ? u.m.map(i => D.S[i][0]) : s.mods.map(m => m[0]); if (im && im.spv) { G.push(im.spv); L.push(...l.filter(z => !/spirit$/i.test(z))); } else L.push(...l); } return { L, G };
   }

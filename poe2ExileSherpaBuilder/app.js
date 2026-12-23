@@ -708,8 +708,9 @@ document.addEventListener('click', async e => {
 });
 // 모자란 저항을 룬만 바꿔서 채운다. 무기는 건드리지 않고, 저항이 아닌 룬도 저항 룬으로 바꿀 수 있다
 const RSR = [['Desert Rune', 0], ['Glacial Rune', 1], ['Storm Rune', 2]];
+// 완벽한 룬(22%)은 구하기 어려워 자동으로 끼우지 않는다. 직접 고를 때만 쓴다
 function rnFix() {
-  const lv = n => { const z = RNS.get(n); return z ? Math.max(...z[2].map(e => e[2])) : 999; }, tier = b => ['Perfect ', 'Greater ', '', 'Lesser '].map(p => p + b).find(n => RNS.has(n) && lv(n) <= S.lv), C = RSR.map(([b, i]) => ({ n: tier(b), i })).filter(z => z.n), T0 = r.E.filter(s => !/^(Weapon 1|Ring|Amulet|Belt)/.test(s.id) && rkOf(s).includes('armour') && !(s.im && s.im.rar === 'NONE') && s.name !== '보조 무기');
+  const lv = n => { const z = RNS.get(n); return z ? Math.max(...z[2].map(e => e[2])) : 999; }, tier = b => ['Greater ', '', 'Lesser '].map(p => p + b).find(n => RNS.has(n) && lv(n) <= S.lv), C = RSR.map(([b, i]) => ({ n: tier(b), i })).filter(z => z.n), T0 = r.E.filter(s => !/^(Weapon 1|Ring|Amulet|Belt)/.test(s.id) && rkOf(s).includes('armour') && !(s.im && s.im.rar === 'NONE') && s.name !== '보조 무기');
   let R = {}; const E1 = () => { const q = r.E.map(s => R[s.id] ? rnPut({ ...s, rn: undefined }, R[s.id]) : s); q.swap = r.E.swap; return q; }, miss = E2 => { const a = RR0.solve({ ...r, E: E2 }, [{ nodes, slots: E2, uni: WU }])[0]; return [0, 1, 2].reduce((p, i) => p + Math.max(0, a.cap[i] - a.t[i]), 0); }, d0 = X ? X.a.dps : 0; let cur = miss(r.E), n = 0; const m0 = cur;
   while (cur > 0 && n++ < 12) { let b = null; for (const s of T0) { const L = R[s.id] || rnCur(s), mx = rnMax(s); for (const c of C) for (let k = 0; k < Math.max(L.length + (L.length < mx ? 1 : 0), 1); k++) { if (k >= mx) continue; const q = [...L]; q[k] = c.n; const sv = R; R = { ...R, [s.id]: q }; const m = miss(E1()); if (m < cur && (!b || m < b.m || m === b.m && k >= L.length)) b = { m, R }; R = sv; } } if (!b) break; R = b.R; cur = b.m; }
   return { R, m0, m1: cur, d: d0 };

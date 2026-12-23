@@ -1512,5 +1512,8 @@
 "보조 젬도 같이: §": "Comes with supports: §",
 "위에서부터 차례로 켜세요. 숫자는 기본 §에 더해 필요한 누적 정신력이에요. DPS에는 넣지 않았어요.": "Turn these on from the top. Numbers are the total extra Spirit you need on top of the base §. Not counted in DPS.",
 "추천 정신력 스킬": "Recommended Spirit skills",
-"캠페인 § + 장비·패시브 § = 총 §": "Campaign § + gear and passives § = § total"
+"캠페인 § + 장비·패시브 § = 총 §": "Campaign § + gear and passives § = § total",
+"주얼을 끼우세요. 추천 주얼은 장비 탭의 주얼에 있어요.": "Socket a jewel. Recommended jewels are under Jewels in the Gear tab.",
+"언제 발동하는지 보고 고르세요. DPS에는 넣지 않아요.": "Choose by when they trigger. Not counted in DPS.",
+"착용 장비": "Equipped gear"
 }

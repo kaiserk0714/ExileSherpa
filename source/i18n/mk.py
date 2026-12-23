@@ -29,4 +29,4 @@ print('고정 문구 빠짐',[t for t in S if t not in ST][:5])
 pre='''// 한국어판에서 자동으로 만든 영어판. 직접 고치지 않는다
 { const M=%s, H=/[가-힣]/, tr=t=>{const k=t.trim(),v=M[k];return v===undefined?t:t.replace(k,()=>v)}, w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT), L=[]; while(w.nextNode()) L.push(w.currentNode); for(const n of L) if(H.test(n.data)&&!/^(SCRIPT|STYLE)$/.test(n.parentNode.tagName)) n.data=tr(n.data); for(const e of document.querySelectorAll('[aria-label],[placeholder],[title]')) for(const a of ['aria-label','placeholder','title']) if(H.test(e.getAttribute(a)||'')) e.setAttribute(a,tr(e.getAttribute(a))); document.title='POE2 Build Maker'; }
 '''%json.dumps(ST,ensure_ascii=False)
-open(W+'app.en.js','w').write(pre+a); print('빠진 문구',len(miss),sorted(miss)[:40])
+open(W+'app.en.js','w').write(pre+a); print('빠진 문구',len(miss),sorted(miss)[:200])

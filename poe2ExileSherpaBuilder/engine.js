@@ -34,7 +34,8 @@ function prep(D, E, r, nodes, E0, uni0) {
   const E2 = E1.map(s => xSlot(s, uni[s.id], D, cnt)); E2.swap = E0.swap; let N2 = nodes; const jl = [];
   for (const q of r.J || []) { const c = q.lines.map(l => l.match(/(?:by the line of|in tribute to) (\w+)/i)).find(Boolean); jl.push(...xLines(q.lines, q.inf, 0, cnt));
     if (c && E.N.get(q.node) && CONQ[c[1].toLowerCase()]) { const a = E.N.get(q.node), R = 1.2 * (JRAD[((q.raw || '').match(/^Radius: (.+)$/m) || [0, 'very large'])[1].trim().toLowerCase()] || 1500), H = nodes.filter(i => { const n = E.N.get(i); return n.t === 2 && (n.x - a.x) ** 2 + (n.y - a.y) ** 2 <= R * R; }); if (H.length) { const h = new Set(H); N2 = N2.filter(i => !h.has(i)); for (const i of H) jl.push(...CONQ[c[1].toLowerCase()]); } } }
-  return { E: E2, uni, nodes: N2, jl, asc: r.A.hide && r.A.hide.length ? r.A.order.filter(i => !r.A.hide.includes(i)) : r.A.order };
+  const noB = E2.some(s => uni[s.id] && imOf(s, uni[s.id]) === null && uni[s.id].m.some(i => /^Can't use Body Armour/.test(D.S[i][0]))), E3 = noB ? E2.filter(s => s.id !== 'Body Armour') : E2; E3.swap = E0.swap;
+  return { E: E3, uni, nodes: N2, jl, asc: r.A.hide && r.A.hide.length ? r.A.order.filter(i => !r.A.hide.includes(i)) : r.A.order };
 }
 // 룬벼림: 베이스가 바뀐 장비. 지금 낀 것과 이름이 같을 때만 쓴다
 function rfKey(s, u) { const im = imOf(s, u); return im && im === s.im && !s.cu && im.rar !== 'NONE' ? im.name + '|' + im.base : u ? 'u:' + u.n : s.cu ? 'ri' : 'rec'; }

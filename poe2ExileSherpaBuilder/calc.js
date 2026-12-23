@@ -88,15 +88,22 @@ function makeCalc(D, E) {
     return out;
   }
   const P1 = (txt, P) => { const m = P._m || (P._m = new Map()); let r = m.get(txt); if (!r) m.set(txt, r = parse(txt, P)); return r; };
-  function supMods(s, P) {
+  function supMods(s, P, nO = -1) { // nO: 같은 스킬에 꽂은 다른 보조 젬 수
     const o = [], G = (e, v, c) => { if (P.k.attack || !/attack/.test(e[1] || '')) o.push({ k: 'gain', v, t: [e[0]], f: null, c }); };
     for (const [x, v] of s.s) { // 문구만으로 못 읽는 젬: PoB SkillStatMap과 같은 방식
       if (x === 'slam_aftershock_chance_%' && P.k.slam) o.push({ k: 'aft', v, c: 0 }); else if (x === 'ancestral_slam_interval_duration' && P.k.slam) o.push({ k: 'bcd', v: v / 1000, c: 0 }); else if (x === 'double_ancestral_boost_effect') o.push({ k: 'beff', v: 1, c: 0 });
       else if (x === 'support_charged_shots_%_damage_to_gain_as_lightning') G(['lightning'], v / 3, 0); else if (/innervate_buff_grant|thrill_of_the_kill_buff_grant/.test(x)) G(['lightning', 'attack'], v, 1); else if (/ice_bite_buff_grant/.test(x)) G(['cold', 'attack'], v, 1); else if (/blazing_crits_gain/.test(x)) G(['fire', 'attack'], v, 1); else if (/static_charge_%_damage_gained_as_lightning/.test(x)) G(['lightning', 'attack'], v * 4, 1);
       else if (x === 'feeding_frenzy_minion_damage_+%_final' && P.minion) o.push({ k: 'more', v, t: null, c: 0 }); else if (/retreating_assault_projectile_damage/.test(x) && P.k.projectile || /advancing_assault_melee_damage/.test(x) && P.k.melee) o.push({ k: 'more', v, t: null, c: 1 }); else if (/culmination_damage_\+%_final_per_combo/.test(x)) o.push({ k: 'more', v: v * 10, t: null, c: 1 }); else if (x === 'gain_x_rage_on_melee_hit' && P.k.attack) o.push({ k: 'rsrc', v: 1, c: 1, g: 'rage' });
+      // 조건부 효과: 켜진 상태를 "조건 충족 시"에 넣는다. PoB도 같은 stat을 DPS로 읽는다
+      else if (/^support_minion_pact_damage_|^support_executioner_damage_vs_enemies_on_low_life/.test(x) && !P.minion || x === 'grenade_hit_damage_+%_final_per_500_ms_stopped_cap' && P.g.st.includes('Grenade')) o.push({ k: 'more', v, t: null, c: 1 });
+      else if (x === 'support_melee_damage_+%_final_vs_higher_percent_life_target' && P.k.melee) o.push({ k: 'more', v: -20, t: null, c: 0 }, { k: 'more', v: ((1 + v / 100) / .8 - 1) * 100, t: null, c: 1 }); // 격돌: 내 생명력 비율이 더 높으면 감폭
+      else if (x === 'support_cast_speed_+%_per_num_unique_spells_cast_in_last_8_seconds' && P.k.spell) o.push({ k: 'spd', v: v * 2, c: 1 }); else if (/^totem_skill_(attack|cast)_speed_\+%$/.test(x) && P.g.st.includes('SummonsTotem') && (/attack/.test(x) ? P.k.attack : P.k.spell)) o.push({ k: 'spd', v, c: 0 });
+      else if (/^support_swift_affliction_non_ailment_damage_over_time|^support_chaotic_assassination_damage_over_time|^support_drained_ailment_damage_over_time/.test(x)) o.push({ k: 'dotm', v, c: 1 });
+      else if (x === 'gain_%_damage_as_lighting_per_mana_flask_charge_consumed') o.push({ k: 'gain', v: v * Math.floor(75 * (s.s.find(q => q[0].startsWith('consume_%_of_maximum_mana_flask'))?.[1] || 0) / 100), t: ['lightning'], f: null, c: 1 }); else if (x === 'critical_strike_chance_+%_per_5_rage') o.push({ k: 'cc', v: v * 3, c: 1, g: 'rage' });
+      else if (/^supported_active_skill_gem_level_\+_if_(no|one|two)_other/.test(x) && nO === { no: 0, one: 1, two: 2 }[x.match(/_if_(no|one|two)/)[1]]) o.push({ k: 'lvl', v });
     }
     for (const [x, v] of s.s) {
-      if (/forked_projectile_damage|after_chaining|culmination|retreating|advancing|feeding_frenzy/.test(x)) continue;
+      if (/forked_projectile_damage|after_chaining|culmination|retreating|advancing|feeding_frenzy|minion_pact|executioner|percent_life_target|unique_spells|totem_skill_|swift_affliction_non|chaotic_assassination_damage|drained_ailment|per_500_ms/.test(x)) continue;
       if (/^(base_)?deal_no_(elemental|chaos|physical|fire|cold|lightning)_damage$|^base_deal_no_chaos_damage$/.test(x)) { const q = x.match(/no_(\w+)_damage/)[1]; o.push({ k: 'zero', v: 1, t: q === 'elemental' ? ELS : [q], c: 0 }); continue; } if (!v) { if (/cannot_crit/.test(x)) o.push({ k: 'nocrit' }); continue; }
       const c = /_if_|_when_|_vs_|_while_|against|_per_|consume|recent|enraged|perfect|distance|matching|momentum|after|unique_spells/.test(x) ? 1 : 0; let m;
       if (/heft_maximum_physical/.test(x)) { o.push({ k: 'mx', v, t: ['physical'], c: 0 }); continue; } if (/close_combat_attack_damage/.test(x)) { if (P.k.attack) o.push({ k: 'more', v: v * .6, t: null, c: 0 }, { k: 'more', v: ((1 + v / 100) / (1 + v * .006) - 1) * 100, t: null, c: 1 }); continue; }
@@ -161,7 +168,7 @@ function makeCalc(D, E) {
     }
     if (W && W2 && P.k.dual) W = twoW(W, W2);
     if (P.k.attack && !P.minion && !W) W = { d: { physical: r.o.lv >= 60 ? 60 : 4 + r.o.lv }, r: 1.65, cc: 5, is: 0, lo: .4, n: '맨손' };
-    r.U.main.forEach(z => push('보조 젬', z.s.n, supMods(z.s, P)));
+    r.U.main.forEach(z => push('보조 젬', z.s.n, supMods(z.s, P, r.U.main.length - 1)));
     const mana = (34 + 4 * r.o.lv + 2 * (D.C[r.o.cls].at[2] + 5 * r.cnt[2] + 40) + 220 * o.q) * 1.3;
     let cl = null; const lvB = g => { cl = cl || txt(r, o, nodes, r.E, o.uni); let n = 0; const tg = (g.g + ', ' + g.st.join(', ')).toLowerCase(); for (const l of cl) { const m = l.match(/^\+\(?(\d+)(?:-(\d+)\))? to Level of all (.*?) ?Skill(?:s| Gems)$/i); if (m && m[3].toLowerCase().split(/[ ,]+/).every(w => !w || w === 'and' || tg.includes(w))) n += (+m[1] + +(m[2] || m[1])) / 2; } return Math.round(n); };
     const ci = (z, mk) => { cl = cl || txt(r, o, nodes, r.E, o.uni); let q = mk ? 0 : 10; for (const l of cl) { const m = l.match(mk === 2 ? /^Offering Skills have \(?([\d.]+)(?:-([\d.]+)\))?% increased Buff effect$/i : mk ? /^\(?([\d.]+)(?:-([\d.]+)\))?% increased Effect of your Mark Skills$/i : /^\(?([\d.]+)(?:-([\d.]+)\))?% increased Curse Magnitudes$/i); if (m) q += (+m[1] + +(m[2] || m[1])) / 2; } for (const y of [...(z.sup || []), ...(z.lin || [])]) for (const w of y.s.s) if (!mk && w[0] === 'curse_effect_+%' || mk === 2 && /^offering_spells_effect_\+%/.test(w[0])) q += w[1]; return 1 + q / 100; };

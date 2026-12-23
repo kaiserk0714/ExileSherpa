@@ -6,6 +6,7 @@ for l in open('/home/claude/src/ee2/renderer/public/data/en/items.ndjson'):
     if l.strip():
         i=json.loads(l)
         if i.get('namespace')=='GEM' and (i.get('icon') or '').startswith(B): M[i['refName']]=i['icon'][len(B):]
+for n,u in json.load(open('/home/claude/w/icons_extra.json')).items(): M.setdefault(n,u) # 다른 공개 도구 자료에서 채운 주소
 F=collections.defaultdict(set)
 for s in D['P']:
     if s['n'] in M and not s['L']: F[s['f'] or s['n']].add(M[s['n']])

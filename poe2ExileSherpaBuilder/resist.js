@@ -13,11 +13,11 @@ function makeRes(D, E) {
   }
   // 희귀 장비에서 얻는 저항을 뺀 나머지
   function fixed(r, nodes, slots, uni) {
-    ({ E: slots, uni } = mirE(slots, uni));
+    const Z = prep(D, E, r, nodes, slots, uni); slots = Z.E; uni = Z.uni; nodes = Z.nodes;
     const mine = s => !!imOf(s, uni[s.id]), GI = [0, 0, 0, 0], R = { pen: [-60, -60, -60, 0], quest: [10, 10, 10, 0], tree: [0, 0, 0, 0], asc: [0, 0, 0, 0], uniq: [0, 0, 0, 0], base: [0, 0, 0, 0] }, F = { mx: [0, 0, 0, 0], z: [0, 0, 0, 0] }, S = i => D.S[i][0];
     for (const i of nodes) { const n = E.N.get(i); if (n.t === 0 && r.A.order.includes(30115)) { for (const s of n._s || n.s) { const q = [0, 0, 0, 0]; line(S(s), q, F, 1); q.forEach((v, j) => R.tree[j] += Math.trunc(v * 1.5)); } } else for (const s of n._s || n.s) line(S(s), R.tree, F, 1); }
-    for (const i of r.A.order) { const n = E.AN[r.o.asc].get(i), p = r.A.pick(i); for (const s of p !== null ? n.e.o[p][1] : n.s) line(S(s), R.asc, F, 1); }
-    if (r.J && r.J.length) { R.jew = [0, 0, 0, 0]; for (const q of r.J) for (const l of q.lines) line(l, R.jew, F, 0); }
+    for (const i of Z.asc) { const n = E.AN[r.o.asc].get(i), p = r.A.pick(i); for (const s of p !== null ? n.e.o[p][1] : n.s) line(S(s), R.asc, F, 1); }
+    if (Z.jl.length) { R.jew = [0, 0, 0, 0]; for (const l of Z.jl) line(l, R.jew, F, 0); }
     for (const s of slots) { const u = uni[s.id]; if (mine(s)) { for (const l of imOf(s, u).lines) line(l, u ? R.uniq : GI, F, 1); if (u) for (const f of E.effects(u)) if (f.ty === 'key') for (const i of f.key.s) line(S(i), R.uniq, F, 1); } else if (u) { for (const i of u.m) line(S(i), R.uniq, F, 1); for (const f of E.effects(u)) if (f.ty === 'key') for (const i of f.key.s) line(S(i), R.uniq, F, 1); } else if (s.base && IMP[s.base[0]]) line(IMP[s.base[0]], R.base, F, 0); }
     for (const s of slots) { const R0 = rnOf(s, imOf(s, uni[s.id]), uni[s.id]); if (R0) for (const l of R0) line(l, GI, F, 1); } if (F.mf) { F.mx[1] += F.mx[0]; F.mx[2] += F.mx[0]; } if (r.IM && r.IM.q.length) { R.quest = [0, 0, 0, 0]; for (const l of r.IM.ql) line(l, R.quest, F, 0); } const cap = F.mx.map(v => F.set || Math.min(90, 75 + v)); return { R, F, cap, GI };
   }

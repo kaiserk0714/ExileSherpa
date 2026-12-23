@@ -1,0 +1,79 @@
+1|POE2 Build Maker
+3|Loading game data…
+4|Class
+5|Ascendancy
+6|Main skill
+7|Search skills
+8|Search by skill name or element
+9|Weapon
+10|Style
+11|Damage
+12|Balanced
+13|Defence
+14|Target level
+15|Lang / 언어
+16|한글
+17|Weapon, style, level, language
+18|Copy PoB code
+19|Import PoB
+20|Saved
+21|Game file
+22|Save this build in your browser and open it again any time.
+23|Name
+24|Save this build
+25|Close
+26|In PoB, open Import/Export Build, press Generate and paste the code here.
+27|PoB code
+28|Import
+29|Cancel
+30|No PoB? Copy a code from poe.ninja
+31|Name#1234
+32|Account name
+33|Open poe.ninja
+34|Click your character, copy the Path of Building code at the top right and paste it above.
+35|Weapon set
+36|My passives only
+37|Search by passive name or effect
+38|Search passives
+39|Points taken
+40|Offence
+41|Defence
+42|Attributes
+43|Jewel socket
+44|To swap
+45|Suggested
+46|Set 1 only
+47|Set 2 only
+48|Numbers are the order to take them. Names and effects are in the list under the same number.
+49|Passive tree map
+50|Zoom in
+51|Zoom out
+52|Fit
+53|How to check your character
+54| and paste your PoB code.
+55|Check
+56| tab: start with the red items. The Swap button applies right away and can be undone.
+57|Gear
+58| tab: click a slot to try runes, rares and uniques, then find them on trade.
+59| tab: see which damage you are weakest to.
+60|Before changing things, keep a copy in 
+61|.
+62|Put it in PoB
+63|Copy the PoB code and paste it into Import/Export Build in Path of Building (PoE2). The tree, skills and gear are filled in.
+64|Put it in the game
+65|Unzip the game file into Documents\My Games\Path of Exile 2\BuildPlanner.
+66|Copy build summary
+67|How DPS is calculated
+68|The tier 15 map boss uses PoB's default boss (30% elemental resistance), and pinnacle bosses use the resistances and armour listed on poe2db. Bosses with several forms use the first one. It takes weapon and gem level values and applies increases, multipliers, elemental conversion, crits, penetration, enemy resistance and armour, and hit chance. It assumes one target hit once per use. Overlapping projectiles, heralds, banners and withered stacks are not included. Ignite, bleeding and poison include chance, duration and stacks, and crossbows include bolt count and reload time. Damage that needs a detonation, like Gas Arrow's explosion, is assumed to go off every shot. Turn on conditions that are usually up, like rage or heavy stun, in the DPS tab. Skills from gear are shown per use at the bottom of the DPS tab. It was compared with PoB on two imported characters, but other skills may differ.
+69|How suggestions work
+70|Ascendancy, supports, spirit skills, keystones, crit and weapons follow current-league usage on poe.ninja first. If fewer than 30 players share your ascendancy and skill, they are calculated instead and the page says so. Regular passives are scored by DPS gain and defence. Usage is from the day it was collected and does not update by itself. Spirit assumes only the 100 from campaign rewards.
+71|Support gem steps
+72|Supports have two parts. Skills start with 2 sockets, and Lesser, Greater and Perfect Jeweller's Orbs (from levels 25, 45 and 65) raise that to 3, 4 and 5. Uncut Support Gems level 1 to 5 drop from area levels 1, 16, 33, 45 and 55. Supports for other skills and spirit skills are in the order players of the same build use them.
+73|Unique labels
+74|Core
+75|: used by 25% or more of players.
+76|Synergy
+77|: this build meets the condition of its fixed effect, such as a granted or triggered skill.
+78|Optional
+79|: used by 7% or more of players.
+80|Data: Path of Building Community (PoE2) v0.27.0. Usage: poe.ninja (Conquerors of Wraeclast). Korean names and boss values: PoE2DB, Exiled Exchange 2. Thank you all. Game data belongs to Grinding Gear Games. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.

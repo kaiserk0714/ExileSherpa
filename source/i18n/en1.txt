@@ -1,0 +1,592 @@
+1|Fire
+2|Cold
+3|Lightning
+4|Chaos
+5|Physical
+9|Weapon set 2
+10|Loading game data… §MB
+11|Could not load the data. Please refresh.
+12|Results
+13|Build
+14|Guide
+15|Check
+16|Defence
+17|Ascendancy
+18|Passives
+19|Skills
+20|Spirit
+21|Gear
+22|Weapon sets
+23|Leveling
+24|Help
+25|§ users
+26|Any weapon
+27|Popular with § players (poe.ninja)
+28|Skills that fit §
+29|Other skills
+30|No results.
+31|
+32|
+33|no change
+34|Core
+35|Synergy
+36|Optional
+37|a boss
+38|normal monsters
+39|a level § area (character level §)
+40|Based on what §3 §1 § players use.
+41|Few players use this setup, so it uses data from §2 §1 players with the same skill.
+42|Not enough player data for this setup, so it was calculated.
+43|Based on real usage
+44|Calculated
+45|, crit
+46|Level §, §, §§
+47|Expected DPS vs §
+48|§ with conditions met
+49|Aftershock
+50|Ambush
+51|Arcane wave
+52|Area damage
+53|Arrow hit
+54|Barrage
+55|Attack
+56|Base
+57|Base attack
+58|Beam
+59|Blade
+60|Blood explosion
+61|Blood pool
+62|Blood wave
+63|Blood-empowered attack
+64|Bolt
+65|Buff
+66|Caltrops
+67|Charged bolt
+68|Cold-infused
+69|Collision
+70|Combustion
+71|Crystal
+72|Culling
+73|Damage over time
+74|Dash
+75|Detonation
+76|Drill spin
+77|Ember
+78|Empowered
+79|Empowered blade
+80|Enraged
+81|Eruption
+82|Explosion
+83|Extraction
+84|Final explosion
+85|Final strike
+86|Fire bomb
+87|Fire-infused
+88|Fire arrow
+89|First slam
+90|Fissure
+91|Footstep
+92|Forge slam
+93|Fourth strike
+94|Frenzy charge spent
+95|Gale
+96|Gas cloud
+97|Gas explosion
+98|Ice bolt
+101|Ice shard
+102|Ice explosion
+103|Ignited ground
+104|Impact
+105|First hit
+106|Jagged ground eruption
+107|Large meteor
+108|Lightning bolt
+109|Lightning-infused
+110|Lodged spear
+111|Lava spray
+112|Melee hit
+113|Small grenade
+114|Moonbeam
+115|Normal dash
+116|Normal strike
+117|Oil ground
+118|Perfect dash
+119|Poison burst
+120|First explosion
+121|Main grenade
+122|Projectile
+123|Projectile damage
+124|Wave
+125|Pustule
+126|Primed spin
+127|Sand disc
+128|Sand-empowered attack
+129|Second slam
+130|Serpent
+131|Shard
+132|Shield wave
+133|Shockwave
+134|Shrapnel
+135|Slam
+136|Small explosion
+137|Small meteor
+138|Spear hit
+139|Soulfire
+140|Spirit
+141|Stab
+142|Stealth
+143|Strike
+144|Storm shockwave
+145|Third strike
+146|Throw
+147|Trap
+148|Vile eruption
+149|Vine
+150|Volcanic step
+151|vs armour-broken enemies
+152|vs dazed enemies
+153|vs frozen enemies
+154|Wall
+155|Whirlwind
+156|This skill has no damage of its own, so DPS cannot be calculated.
+157|Poison
+158|Bleeding
+159|Ignite
+160|Skill damage over time
+161|Weapon modifiers
+162|Support gems
+163|Jewels
+164|Buffs
+165|All passives
+166|Calculation settings
+167|Enemy
+168|Area at current level
+169|Tier 15 map
+170|Pinnacle boss
+171|Rare gear quality
+172|Unique items
+173|Only uniques used by 40%+ of players
+174|All rares
+175|As chosen in the Gear tab
+176|Attack to calculate
+177|§ resistance §%
+178|0% elemental and chaos resistance
+179|, armour −§% damage
+180|, evasion −§% hits
+181|, monster level §
+182|Calculated with the real stats on your imported gear.
+183|Rare gear quality is how much of the target stats in the Gear tab you have.
+184|This skill has § separate hits, so pick one at a time.
+185|Key numbers
+186|Damage per hit
+187|Uses
+188|Casts
+189|§ per second
+190|Crit chance
+191|Crit damage
+192|×
+193|Hit chance
+194|Gem level
+195|Aftershock and Ancestral Boost
+196|Minions
+197|§
+198|Damage breakdown
+199|§/s
+200|Crit recently
+201|Shocked enemy
+202|This is with every conditional bonus like these plus marks, curses and a 20% shock active. Real fights land between the two numbers.
+203|What raises your DPS
+204|Conditional
+205|Not in DPS
+206|Remove §
+207|Remove
+208|Close
+209|Add support
+210|Close suggestions
+211|Suggested supports
+212|Reset
+213|Add a support to §
+214|Search support gems
+215|No support gems
+216|No player data for supports here.
+217|§ players
+218|All players
+219|Skills placed inside: §
+220|From §2 §1
+221|Most §1 use no supports.
+222|Lineage (drop or trade)
+223|Uncut Support level §
+224|Can't be made any more
+225|Spirit +§
+226|§% more reservation
+227|Spirit §
+228|Spirit § (base § + supports §)
+229|With more spirit: §
+230|Uncut § Gem level §+, from character level §
+231|2 sockets by default
+232|3 sockets with a Lesser Jeweller's Orb
+233|4 sockets with a Greater Jeweller's Orb
+234|5 sockets with a Perfect Jeweller's Orb
+235|Summon §, 
+236|or more
+237|Level §§: § support sockets (§). Socket from the top down.
+238|New
+239|Swap
+240|§% of players
+241|Other skills
+242|Suggested skills
+243|Your main skill is enough.
+244|Add a skill
+245|Search by skill name or element
+246|Body armour
+247|Spirit up to about +50
+248|Amulet
+249|Spirit up to about +50; § has +10 to 15 built in
+250|Weapon with 100 spirit built in (on top of the base 100)
+251|+20 on some bases
+252|Ascendancy passive
+253|Gained from body armour evasion and energy shield instead of gear spirit
+254|+1 per 25 maximum life
+255|Active spirit skills
+256|Skills that fit in your base § spirit
+257|Campaign § + gear and passives § = § total. Includes extra reservation from supports and reservation efficiency.
+258|Campaign rewards only. You can run these with no gear.
+259|Over the limit by §.
+260|§ used of §
+261|Short by § spirit.
+262|At this level you need spirit from gear to run these.
+263|§ used, § left
+264|Add a spirit skill
+265|Search heralds, banners…
+266|Suggested skills you don't have
+267|If you get more spirit from gear
+268|Add them from the top down. The number is the total spirit needed on top of the base §. Supports that add reservation are listed separately. Not included in DPS or exports.
+269|Gear +§
+270|No more skills to suggest.
+271|Where to get spirit
+272|Taken
+273|Not taken
+274|§ ascendancy tree
+275|Zoom in
+276|Zoom out
+277|Fit
+278|§/§ points
+279|Edited
+280|As imported
+281|As suggested
+282|Undo
+283|Click a passive on the tree or in the list to take or remove it.
+284|Ascendancy counts from level 24.
+285|All players of this ascendancy
+286|% is the share of §2 §1 who take it.
+287|Free choice
+288|§ points so far
+289|§ passives with unlock conditions
+290|Grants skill
+291|Triggers
+292|Damage conversion
+293|Special effect
+294|Keystone
+295|Life
+296|Fire resistance
+297|Cold resistance
+298|Lightning resistance
+299|Chaos resistance
+300|Movement speed
+304|Used by §3% of §2 §1 players.
+305|Used by §2% of §1 players with the same skill.
+306|§% of players actually use it.
+307|condition
+308|When the § condition is met,
+309|§ triggers automatically.
+310|lets you use its skill. That skill is why you wear it.
+311|§2% of §1 players
+312|
+313|
+314|
+315|really use §.
+316|trigger
+317|Each § deals about
+318|Cooldown § s.
+319|, or §2 hits of §1.§3 How often you §4 it depends on the fight, so it is not in the DPS above.
+320|This skill's effect is not in the DPS.
+321| (taking it on the tree would cost § more points here)
+322|. You can spend the points you had on this keystone elsewhere
+323|§ for free, without passive points§.
+324| The tripled attribute requirement is covered by "Ignore Strength Requirements of main hand Weapon".
+325|You can hold a two-handed weapon in one hand, so the other hand can take a shield, sceptre or second two-hander.§
+326|. Most common weapon setup: §
+327|§1% of players with this skill use §2§3§4
+328|You can deal no damage other than fire, so don't use it as your main weapon unless you're a fire build.
+329|Fits this build: §
+330|Elemental
+331|Converts §3% of §1 damage to §2. Swap §4-only passives and supports to §5 ones.
+332|This goes in the weapon swap slot (weapon set 2). Keep your main weapon and only use this one's skill or effect. Not in the DPS.
+333|Its stats fit this build.
+334|stun buildup
+335|freeze buildup
+336|shock
+337|block chance
+338|charges
+339|rage
+340|warcry
+341|Ring
+342|Belt
+343|Boots
+344|Gloves
+345|Helmet
+346|Quiver
+347|Shield
+348|Buckler
+349|Focus
+350|Charm
+351|Bow
+352|Crossbow
+353|Spear
+354|Quarterstaff
+355|One-hand mace
+356|Two-hand mace
+357|One-hand sword
+358|Two-hand sword
+359|Dagger
+360|Talisman
+361|Wand
+362|Staff
+363|Sceptre
+364|Trap tool
+365|Unarmed
+366|Two §s
+367|Rare
+368|Magic
+369|Normal
+370|Wearing
+371|Wear
+372|Why use it
+373|What you give up
+374|without the granted skill, 
+375|§DPS on base stats
+376|(vs rares at §% quality)
+377|You lose nothing big compared with a rare.
+378|Also get
+379|§ passives and supports. Pressing Wear rebuilds the passives toward this.
+380|Fixed effects
+381|Only plain stats.
+382|Other stats
+383|Open on poe2db
+384|My rare
+385|Empty
+386|§ found
+387|§2 uniques fit the § slot
+388|, showing 20. Type more to narrow it down
+389|level § needed
+390|, §% of players
+391|DPS § vs now
+392|§ resistance
+393|Immune
+394|Takes no chaos damage
+395| in 
+396|§§% short
+397|, §% over
+398|Capped§
+399|Endgame penalty
+400|Campaign rewards taken
+401|Fixed campaign rewards
+402|Unique items
+403|Base item stats
+404|Rare and magic gear stats
+405|Rare gear stats
+406|Total
+407|Maximum
+408|Your imported gear is short on resistances. Make it up with gear stats, runes and jewels.
+409|Too many uniques to cap with the rare slots alone. Swap one unique for a rare, or use runes and jewels.
+410|Elemental resistances come first; chaos only gets the slots that are left.
+411|Resistances
+412|Show how it adds up
+413|Charms and conditional stats are
+414|Charms, conditional stats and optional campaign rewards are
+415|These are the real numbers on your imported gear. §
+416|This is with rares at the resistance shown for each slot. Runes, jewels, charms, conditional stats and optional campaign rewards are
+417|§ not included. Resistances from skill gems are only brief effects like banners, so they are left out too.
+418|Overview
+419|Suggested uniques
+420|Jewels and charms
+421|Click a slot to change it right below.
+422|Twice corrupted
+423|Corrupted
+424|Res §
+425|Unique, §: §
+426|§% wear a rare
+427|No suggested unique
+428|(swap slot)
+429|What weapons players use
+430|This build doesn't need uniques. Use rares everywhere.
+431|, wearing
+432|, level §
+433|My jewels
+434|Not enough player data for this setup.
+435|Jewels players use
+436|My jewels are in the DPS. Radius jewel effects and charms are not.
+437|Jewels and charms are not in the DPS.
+438|Set 
+439|Main skill
+440|Skills in this build
+441|Popular with § players
+442|How to set this up in game
+443|Click I and II on the weapon slot in your inventory and equip a weapon in each set.
+444|In the skill window, pick a skill and tick weapon set I or II as in the table above. If you tick only one, the game swaps to that set when you use the skill.
+445|Take the shared passives first, then choose a set at the top right of the passive tree and take that set's passives.
+446|Set points come from Books of Specialisation and use up normal points too.
+447|Split into weapon sets 1 and 2
+448|Your main skill uses set 1 and a second attack uses set 2. Each set has its own weapon and up to 24 passive points. Set 1 stays as it is now, so your main DPS doesn't drop.
+449|Turn on weapon set 2
+450|This build has no attack to use in set 2.
+451|Turn off weapon set 2
+452|§-only passives
+453|§ points
+454|Only small passives, no notables.
+455|, § attribute passives
+456|§ small passives§
+457|Main skill. Change it in the top bar and the Gear tab.
+458|Utility
+459|Search set 2 skills
+460|Weapon type
+461|(§% of players)
+462|
+463|
+464|warcry speed, cooldown and warcry effect
+465|cooldown, duration and effect
+466|The passives are your imported set 2.
+467|§ set 2 passive points were picked for that.
+468|There is nothing worth swapping near this tree.
+469|§1 is not here for direct damage, so this looks at §3 instead of DPS. §4§5
+470|Splitting passives takes § DPS from
+471|(§).
+472|Both skills want nearly the same passives, so splitting gains nothing. Share them all.
+473|You don't have weapon set points at this level yet.
+474|Set for each skill
+475|Click to change it. Your choice goes into the PoB code. Keep spirit skills on in both sets.
+476|Can't be used with §
+477|§ weapon set
+478|Both
+479|Splitting passives
+480|§ shared points + up to § per set
+481|Show on the tree
+482|§ changes set 1 § DPS by
+483|Empowers § attacks each time, cooldown § s, cast § s. §% of attacks are empowered.
+484|Of that, passives only in set 2 add §.
+485|Set 2-only passives barely change this number.
+486|With rage skipping the cooldown
+487|With conditions met
+488|you get close to that value.
+489|§ own points
+490|Weapon set §§
+491|Could not download the stat data. Check your connection and press again.
+492| and § more
+493|Gems §§
+494|Uniques §
+495|§ passives
+496|My imported character
+497|Passives, gems and gear are used as they are.
+498|Switch to the suggested build
+499|This build has no ascendancy, so the ascendancy tree is empty.
+500|Left out because it's not in our data: §
+501|Switched to the suggested build for the same ascendancy and skill.
+502|Paste a PoB code.
+503|Loading…
+504|Imported § build.
+505|This code could not be processed. Your current build is unchanged.
+506|Import
+507|Needs fixing
+508|Worth a look
+509|
+510|
+511|
+512|armour break
+513|exposure
+514|channelling
+515|Synergy: §
+516|§ synergy: §.
+517|Used by §%.
+518|Make it from an Uncut Support Gem level §.
+519|You have § unspent passive points
+520|Based on level § and campaign rewards. The swap button below fills them with the best passives first.
+521|You have § empty jewel sockets
+522|Put jewels in. The ones players use are in the Gear tab under Jewels and charms.
+523|There are better passives for the same points
+524|Only adds § DPS
+525|Adds nothing to this skill's DPS
+526|If you took it for defence on purpose, leave it.
+527|Remove it and move to the suggested passives.
+528|Almost no one uses the keystone §1
+529|Unless you have a combo in mind, check it again.
+530|§ slot is empty
+531|Look for § and resistances.
+532|Equip something.
+533|current rare
+534|§: swap § for the suggested rare§
+535|. If you wear the unique for its special effect, keep it.
+536|Look for: §§
+537|You can't hold a two-hander with an off-hand item
+538|You need the keystone Giant's Blood. Wear the gloves Treefingers or take Giant's Blood on the tree.
+539|energy shield
+540|§ has no §
+541|Get § on your next §1.
+542|Your boots have no movement speed
+543|Get boots with 30%+ movement speed.
+544|§: swap your rare for §
+545|Used by §%. See why in the Gear tab first.
+546|Resistances too low: §
+547|Swap § first, they have few resistances, or use runes.
+548|Fill them with runes and jewels.
+549|§ gem is level §
+550|At your level it can go up to §.
+551|§ supports: put § in an empty socket
+552|§ empty sockets. §
+553|§ supports: swap § for §
+554|You don't have §2, used by §1%
+555|Try it if you have a spare skill slot.
+556|§ spirit left: turn on §
+557|Uses § spirit. §% of players run it.
+558|§ set 2 points left
+559|These points are spent in set 1 but not in set 2. The swap button below fills them.
+560|(set 1 § DPS §)
+561|Changing set 2 passives would suit § better§
+562|Changing set 2 passives: § DPS §
+563|Remove: §.
+564|Take: §.
+565|Moves § small passives.
+566|Your active skills are § over your spirit (§/§)
+567|This includes extra reservation from supports. If they all run in game, you have spirit PoB doesn't list, like runes or charms.
+568|You need § more spirit to run it.
+569|Your spirit is enough to run it.
+570|§ unspent ascendancy points
+571|Finish the ascendancy trial and spend them. The order is in the Ascendancy tab.
+572|§: only §% take it
+573|Compare it with §1, which many players take.
+574|Try the suggested item
+575|Swap
+576|Turn on
+577|Swap set 2 passives
+578|Try it on
+579|Fix with runes
+580|Show
+581|Back to the imported build
+582|Refund §, take §
+583|Swapping only the bad ones keeps your § synergy passives.
+584|Spend remaining points
+585|Swap only the bad ones
+586|Swap to the full suggested tree
+587|§ passives near a radius jewel were kept, since their effect can't be calculated.
+588|Your current tree is good. Nothing to change.
+589|Checking your build…
+590|Needs fixing
+591|Worth a look
+592|§
+593|§ weak passives
+594|§ defensive passives have a better spot
+595|§ things need fixing
+596|Nothing seriously wrong
+597|Nothing to fix
+598|Fix passives now
+599|Red means a problem the numbers confirm. Yellow may be taste or convenience, so skip it if you chose it for movement or survival. Gear and supports are checked for the main skill in weapon set 1.
+600|§ warnings

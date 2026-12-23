@@ -205,6 +205,7 @@ function makeEngine(D, ASC, SPI) {
     const C = D.C[o.cls], start = C.st, val = new Map(), info = n => (n.e.w && (n.e.w[C.n] || n.e.w[o.asc])) || null;
     for (const n of N.values()) { const w = info(n); const st = w ? w[1] : n.s; n._s = st; n._n = w && w[0] !== n.n ? w[0] : n.n; n._k = w ? w[2] || n.k : n.k; let v = n.t === 5 ? 0 : n.t === 4 ? 14 : n.t === 3 ? 1.2 : dv ? dv(st) : stats(st, P); if (n.t === 2) { const k = KEY[n.n], u = P.U.s; v = o.keys && o.keys.includes(n.n) ? -60 : u ? (pctOf(u.K, n._n) >= 45 ? 95 : -60) : k && k[0](P) ? k[1] : -60; } val.set(n.id, v); }
     const pts = Math.min(123, (o.lv - 1) + Math.round(24 * Math.min(1, o.lv / 65)));
+    if (its < 0) return { order: o.imN.filter(i => N.has(i)), val, pts, start };
     const S = new Set([start]); let left = pts;
     const small = n => Math.max(0, val.get(n));
     const grow = (S, left, allow) => {
@@ -406,7 +407,7 @@ function makeEngine(D, ASC, SPI) {
     return L.flatMap(n => { const u = D.U.find(q => q.n === n && !q.alt); return u ? effects(u).filter(f => f.ty === 'key').map(f => f.key.n) : []; });
   }
   function generate(o) {
-    const P = profile(o); P.boost = o.boost && o.boost.length ? o.boost : null; P._c = new Map(); o.keys = gkeys(P, o); let T = tree(P, o, null, 5); const A = ascend(P, o), notable = A.order.map(i => AN[o.asc].get(i).n);
+    const P = profile(o); P.boost = o.boost && o.boost.length ? o.boost : null; P._c = new Map(); o.keys = gkeys(P, o); let T = tree(P, o, null, o.imN ? -1 : 5); const A = ascend(P, o), notable = A.order.map(i => AN[o.asc].get(i).n);
     const ex = { cut: notable.includes('A Solid Plan') ? .5 : 1 };
     const S = spirit(P, o, ex), U0 = supports(P, P.g), E = gear(P, o), F = friends(P); if (notable.includes('Lead me through Grace...')) for (const s of E) s.mods = s.mods.filter(m => !/Spirit/.test(m[0]));
     const wsub = z => ({ ...z, ...subSup(o.asc, z.g) }); S.use = S.use.map(wsub); S.add = S.add.map(wsub); const fr = F.map(wsub);
@@ -416,6 +417,8 @@ function makeEngine(D, ASC, SPI) {
     const R = { o, P, T, A, S, U: U0, E, F: fr, at, cnt };
     // 실제 DPS 증가량으로 패시브를 다시 고른다 (관통 과잉·치명 불균형 방지)
     const attrs = () => { R.cnt = [0, 0, 0]; R.at = {}; let c = 0; for (const id of R.T.order) if (N.get(id).t === 3) { c++; let b = 0, bd = -1e9; w.forEach((x, i) => { const d = x / sum * c - R.cnt[i]; if (d > bd) { bd = d; b = i; } }); R.cnt[b]++; R.at[id] = b; } };
+    // 불러온 캐릭터는 실제로 찍은 패시브를 쓰므로 추천 경로를 짜지 않는다
+    if (o.imN) { if (opt.pickSup) R.U = pick5(R, U0); return R; }
     if (opt.pickSup) {
       R.U = pick5(R, U0); let best = null, pv = null;
       const keep = () => { const s = opt.objective(R, lineScore); if (s === null) return false; if (!best || s > best.s) best = { s, T: R.T, U: R.U, at: R.at, cnt: R.cnt }; return true; };
@@ -424,6 +427,14 @@ function makeEngine(D, ASC, SPI) {
     }
     return R;
   }
-  return { FRIEND, SPI: sp, subSup, tree, usage, pctOf, extra, effects, COND, BOOST, MINN, PRAC, opt, GATES, fits, supScore, N, AN, HOME, isMain, hands, weaponsFor, generate, supports, profile, W, D, lineScore, stats };
+  // 같은 조건으로 다시 부르면 앞서 만든 결과를 복사해 준다. D의 객체는 그대로 가리킨다
+  const DO = new WeakSet([D.G, D.P, D.U].flat()); let last = null;
+  const cp = v => { if (!v || typeof v !== 'object' || DO.has(v)) return v; if (Array.isArray(v)) { const a = v.map(cp); if (v.swap) a.swap = cp(v.swap); return a; } const pt = Object.getPrototypeOf(v); if (pt !== Object.prototype) return v; const o = {}; for (const k in v) o[k] = cp(v[k]); return o; };
+  const cpR = R => { const q = { ...R, P: { ...R.P }, o: { ...R.o } }; for (const k of ['T', 'A', 'S', 'U', 'E', 'F', 'at', 'cnt']) q[k] = cp(R[k]); return q; };
+  function make(o) {
+    const k = JSON.stringify([o.cls, o.asc, o.main, o.lv, o.style, o.weapon, o.du, o.uni, o.uni === 2 ? o.uw : 0, o.boost, o.im, o.imN]); if (last && last.k === k) return cpR({ ...last.R, o: { ...o, keys: last.R.o.keys } });
+    const R = generate(o); last = { k, R: cpR(R) }; return R;
+  }
+  return { make, FRIEND, SPI: sp, subSup, tree, usage, pctOf, extra, effects, COND, BOOST, MINN, PRAC, opt, GATES, fits, supScore, N, AN, HOME, isMain, hands, weaponsFor, generate, supports, profile, W, D, lineScore, stats };
 }
 if (typeof module !== 'undefined') module.exports = makeEngine;

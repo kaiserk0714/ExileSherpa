@@ -1,7 +1,7 @@
 // ---- 스킬 탭: 왼쪽 장착 스킬, 가운데 선택한 스킬, 오른쪽 젬 찾기
 // 화면 상태만 여기 둔다. 빌드 자료(S.gm, S.gs, S.ak, S.dk, S.ed)와 계산은 원래 함수를 그대로 쓴다
-const GU = { sel: '', slot: -1, pend: '', tab: 'rec', q: '', f: '', n: 30, shut: {} }, GC = { x: null, m: new Map() };
-const memo = (k, f) => { if (GC.x !== X) { GC.x = X; GC.m.clear(); } if (!GC.m.has(k)) GC.m.set(k, f()); return GC.m.get(k); };
+const GU = { sel: '', slot: -1, pend: '', tab: 'rec', q: '', f: '', n: 30, shut: {} }, GC = { x: null, s: null, m: new Map() };
+const memo = (k, f) => { if (GC.x !== X || GC.s !== SYN) { GC.x = X; GC.s = SYN; GC.m.clear(); } if (!GC.m.has(k)) GC.m.set(k, f()); return GC.m.get(k); };
 // 그림: 속성 색 바탕에 스킬 종류를 나타내는 기호
 const GI = { atk: 'M5 19 16 8M14 4l6 0 0 6-4 4-6-6ZM4 15l5 5', bow: 'M6 3c8 2 12 8 13 15M6 3l13 15M4 20 14 10M14 10h-4M14 10v4', spell: 'M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2Z', cry: 'M4 10v4h3l5 4V6L7 10ZM15.5 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11', move: 'M5 6l6 6-6 6M13 6l6 6-6 6', def: 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6Z', mark: 'M12 5a7 7 0 1 0 .01 0ZM12 2v6M12 16v6M2 12h6M16 12h6', buff: 'M12 4a8 8 0 1 0 .01 0ZM12 8.500a3.500 3.500 0 1 0 .01 0Z', mini: 'M12 4a3.500 3.500 0 1 0 .01 0ZM5 20c0-5 3-8 7-8s7 3 7 8Z' };
 const gKind = g => { const h = (...t) => t.some(x => g.st.includes(x)); return h('Travel') || /Travel/.test(g.g) ? 'move' : h('Warcry') ? 'cry' : h('CreatesMinion', 'Minion') ? 'mini' : h('Mark', 'AppliesCurse') ? 'mark' : gDef(g) ? 'def' : E.isMain(g) ? g.st.includes('RangedAttack') ? 'bow' : g.st.includes('Attack') ? 'atk' : 'spell' : 'buff'; };

@@ -62,7 +62,7 @@ function synBox() {
   return `<section class="syn"><h3>이 빌드의 시너지</h3><p class="dim">켜 둔 시너지에 필요한 노드, 보조 젬, 장비는 DPS가 낮아도 빼라고 하지 않고, 추천할 때도 더 높게 쳐요. 틀리면 눌러서 바꾸세요.</p><div class="row">${on.map(z => `<button class="syb on" data-sy="${z.k}" aria-pressed="true"><b>${E.COND[z.k]}</b><small>${esc(w(z)) || '직접 켬'}</small></button>`).join('') || '<span class="dim">뚜렷한 시너지를 찾지 못했어요. 아래에서 골라 주세요.</span>'}</div><div class="row syo">${off.map(k => `<button class="btn" data-sy="${k}" aria-pressed="false">+ ${E.COND[k]}</button>`).join('')}</div></section>`;
 }
 function advise() {
-  SYN = AV.themes(r, nodes, WU, S.syn); ADV = null; clearTimeout(advT); if (!IM) { if (S.tab === 'chk') { S.tab = 'dps'; tabs(); } marks(); chk(); return; }
+  SYN = AV.themes(r, nodes, WU, S.syn); ADV = null; clearTimeout(advT); if (!IM) { if (S.tab === 'chk') { S.tab = 'dps'; tabs(); } marks(); chk(); gems(); return; }
   marks(); chk(); advT = setTimeout(() => { try { ADV = AV.check(r, nodes, WU, S, RSV, X, isD, WS, SYN); } catch (e) { console.error(e); ADV = { W: [], tr: null }; } marks(); chk(); asc(); gems(); spi(); gear(); sets(); info(); paint(); }, 30);
 }
 const snap = () => JSON.stringify({ ed: S.ed || {}, uw: S.uw, ws: S.ws, xu: S.xu || {}, ak: S.ak || [], dk: S.dk || [], gs: S.gs || {}, ri: S.ri || {}, aa: S.aa || null, ap: S.ap || {}, rn: S.rn || {}, iv: S.iv || {}, sn: S.sn || {}, fg: S.fg || {}, jw: S.jw || {} });

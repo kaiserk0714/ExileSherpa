@@ -1,5 +1,5 @@
 // ---- 구역 나누기: 제목(h3)마다 상자 하나로 묶는다
-const BOXT = ['chk', 'dps', 'def', 'spi', 'gear', 'ws', 'lvl', 'help'], isH = e => e.tagName === 'H3' || e.classList.contains('row') && e.firstElementChild?.tagName === 'H3' && !e.closest('.pan');
+const BOXT = ['chk', 'dps', 'def', 'gear', 'ws', 'lvl', 'help'], isH = e => e.tagName === 'H3' || e.classList.contains('row') && e.firstElementChild?.tagName === 'H3' && !e.closest('.pan');
 function box1(P) {
   if (!P) return; let cur = null; for (const e of [...P.children]) {
     if (cur && e.matches('.avl')) { cur.append(e); continue; }

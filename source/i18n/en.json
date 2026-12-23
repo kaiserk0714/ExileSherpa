@@ -1507,5 +1507,10 @@
 "현재 DPS": "Current DPS",
 "저주·징표": "Curse or mark",
 "DPS는 평소와 조건을 다 채웠을 때를 함께 본 값이에요.": "DPS weighs both normal and all-conditions-met values.",
-"DPS, §§의 시너지를 합쳐서 고른 순서예요.§": "Ordered by DPS and synergy with §§.§"
+"DPS, §§의 시너지를 합쳐서 고른 순서예요.§": "Ordered by DPS and synergy with §§.§",
+"§ 남음": "§ left",
+"보조 젬도 같이: §": "Comes with supports: §",
+"위에서부터 차례로 켜세요. 숫자는 기본 §에 더해 필요한 누적 정신력이에요. DPS에는 넣지 않았어요.": "Turn these on from the top. Numbers are the total extra Spirit you need on top of the base §. Not counted in DPS.",
+"추천 정신력 스킬": "Recommended Spirit skills",
+"캠페인 § + 장비·패시브 § = 총 §": "Campaign § + gear and passives § = § total"
 }

@@ -1437,5 +1437,7 @@
 "저장함에서 내보낸 파일이 아니에요.": "This isn't a file exported from Saved builds.",
 "이미 다 있는 빌드예요. 새로 넣은 건 없어요.": "You already have all of these. Nothing was added.",
 "빌드 §개§를 넣었어요.§": "Added § builds§.§",
-"자리가 없어서 §개는 못 넣었어요.": "§ didn't fit and were skipped."
+"자리가 없어서 §개는 못 넣었어요.": "§ didn't fit and were skipped.",
+"1발 (기본, PoB와 같음)": "1 projectile (default, same as PoB)",
+"§발 (절반)": "§ projectiles (half)"
 }

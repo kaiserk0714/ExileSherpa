@@ -11,11 +11,12 @@ const AFFI = {"greater aegis affinity": ["energy_shield", ["15% of Elemental Dam
 const CONQ = {"vorana": ["Gain no inherent bonus from Strength", "1% increased Energy Shield per 2 Strength"], "medved": ["Gain no inherent bonus from Dexterity", "1% increased Armour per 2 Dexterity"], "olroth": ["Gain no inherent bonus from Intelligence", "1% increased Evasion Rating per 2 Intelligence"], "amanamu": ["When taking damage from Hits, 20% of Life Loss is prevented, then 150% of Life Loss prevented this way is Lost over 4 seconds"], "kulemak": ["You deal 1% more Damage per 2 total Power of your Undead Minions", "Undead Minions have 25% less maximum Life"], "kurgal": ["Mana Recovery from Regeneration Overflows maximum Mana", "50% less Mana Regeneration Rate"], "tecrod": ["Regenerate 1 Life per second per 16 Life spent in the past 4 seconds", "20% more Life Cost of Skills"], "ulaman": ["Projectiles do one of the following at random:", "Fork an additional time", "Chain an additional time", "Chain from Terrain an additional time", "Cannot collide with targets"]}, JRAD = { small: 1000, medium: 1150, large: 1300, 'very large': 1500 };
 const LEGA = { amethyst: [['+#% to Chaos Resistance', 45]], basalt: [['#% increased Armour', 150]], bismuth: [['+#% to all Elemental Resistances', 45]], diamond: [['#% increased Critical Hit Chance', 75]], granite: [['+# to Armour', 2000]], jade: [['+# to Evasion Rating', 2000]], quicksilver: [['#% increased Movement Speed', 30]], ruby: [['+#% to Fire Resistance', 60], ['+#% to Maximum Fire Resistance', 5]], sapphire: [['+#% to Cold Resistance', 60], ['+#% to Maximum Cold Resistance', 5]], silver: [['#% increased Skill Speed', 30]], stibnite: [['#% increased Evasion Rating', 150]], sulphur: [['#% increased Damage', 60]], topaz: [['+#% to Lightning Resistance', 60], ['+#% to Maximum Lightning Resistance', 5]] };
 const SPL = /^Allocates |per Socket filled$|Affinity$|^Legacy of |^Remembrancing |^Glorifying the defilement/i, mulL = (l, k) => l.replace(/\d+(?:\.\d+)?/g, v => String(Math.floor(v * k + .001)));
-let NOTA = null;
+let NOTA = null, KEYA = null; const isKey = l => KEYA && KEYA.get(l.toLowerCase());
 function xLines(L, inf, n, cnt) {
-  if (!L.some(l => SPL.test(l)) && !(inf && inf.some(z => z.cs))) return L; const out = [], G = {}; let eff = 0;
+  if (!L.some(l => SPL.test(l) || isKey(l)) && !(inf && inf.some(z => z.cs))) return L; const out = [], G = {}; let eff = 0;
   L.forEach((l0, i) => { const k = inf && inf[i] && inf[i].cs, l = k ? mulL(l0, k) : l0; let m;
     if (m = l.match(/^Allocates (.+)$/)) { const q = NOTA && NOTA.get(m[1].toLowerCase()); if (q) out.push(...q); else out.push(l); return; }
+    if (isKey(l)) { out.push(...isKey(l)); return; }
     if (/ per Socket filled$/i.test(l)) { if (n) out.push(mulL(l.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, (q, a, b) => String((+a + +b) / 2)).replace(/ per Socket filled$/i, ''), n)); return; }
     if (m = l.match(/^Grants (\w+ \w+ Affinity)$/i)) { const q = AFFI[m[1].toLowerCase()]; if (q) { const c = cnt ? cnt(q[0]) : 9; out.push(...q[1].filter((z, j) => j < c)); } return; }
     if (m = l.match(/^Legacy of (\w+)$/i)) { const k = m[1].toLowerCase(); G[k] = (G[k] || 0) + 1; return; } if (m = l.match(/^All Mage's Legacies have \(?(\d+)(?:-(\d+)\)?)?% increased effect per duplicate/i)) eff = (+m[1] + +(m[2] || m[1])) / 2;
@@ -44,7 +45,7 @@ function rnOf(s, im, u) { const a = rnOf0(s, im), f = rfOf(s, u); return f && f.
 // 빌드 추천 엔진: D(게임 데이터) → generate({cls,asc,main,lv,style,weapon})
 function makeEngine(D, ASC, SPI) {
   const N = new Map(D.N.map(n => [n[0], { id: n[0], x: n[1], y: n[2], t: n[3], n: n[4], k: n[5], s: n[6], a: n[7], i: n[8], e: n[9] || {} }]));
-  NOTA = new Map(); for (const n of N.values()) if (n.t === 1) NOTA.set(n.n.toLowerCase(), n.s.map(s => D.S[s][0]));
+  KEYA = new Map(); for (const n of N.values()) if (n.t === 2) KEYA.set(n.n.toLowerCase(), n.s.map(s => D.S[s][0])); NOTA = new Map(); for (const n of N.values()) if (n.t === 1) NOTA.set(n.n.toLowerCase(), n.s.map(s => D.S[s][0]));
   const AN = {}; for (const a in D.A) AN[a] = new Map(D.A[a].map(n => [n[0], { id: n[0], x: n[1], y: n[2], t: n[3], n: n[4], k: n[5], s: n[6], a: n[7], i: n[8], e: n[9] || {} }]));
   const wt = {}; for (const l of ASC.trim().split('\n')) { const [i, w, k] = l.split('|'); wt[i] = { w, k }; }
   const sp = SPI.trim().split('\n').map(l => { const [n, w, k, r] = l.split('|'); return { n, w, k, r }; });

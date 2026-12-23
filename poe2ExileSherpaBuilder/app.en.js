@@ -18,7 +18,7 @@ if (self.claude?.use) claude.use('downloads').then(x => dl = x).catch(() => {});
 
 async function boot() {
   try {
-    const res = await fetch('data.json?v=6548a2e7'); if (!res.ok) throw 0; const rd = res.body.getReader(), ch = []; let n = 0;
+    const res = await fetch('data.json?v=74d917d8'); if (!res.ok) throw 0; const rd = res.body.getReader(), ch = []; let n = 0;
     for (;;) { const { done, value } = await rd.read(); if (done) break; ch.push(value); n += value.length; $('load').textContent = `Loading game data… ${(n / 1048576).toFixed(1)}MB`; }
     D = JSON.parse(await new Blob(ch).text())[0];
   } catch (e) { $('load').textContent = 'Could not load the data. Please refresh.'; return; }
@@ -320,7 +320,7 @@ function dropIM() { IM = null; PK = null; delete S.p0; S.pob = ''; S.ed = {}; HS
 async function loadKO() { if (!KOI) { const q = await fetch('ko.json?v=7544a3e1'); if (!q.ok) throw IMPE('Could not download the stat data. Check your connection and press again.'); KOI = await q.json(); IP = makeImport(D, E, KOI); } }
 let PK = null; const pk2 = () => !!(IM && IM.pw === 2 && WS && WS.x && WS.c.g.n === IM.main && r.P.g.n === IM.main), hX = () => pk2() ? WS.x : X, PBK = ['cls', 'asc', 'main', 'lv', 'weapon', 'uni', 'uw', 'ed', 'ws', 'xu', 'ak', 'dk', 'gs', 'ri', 'aa', 'ap', 'rn', 'iv', 'sn', 'fg', 'jw'], pbN = o => JSON.stringify(PBK.map(k => { const v = o[k]; return v && typeof v === 'object' && !Object.keys(v).length ? null : v ?? null; })), same0 = () => !!(IM && S.pob && S.p0 && pbN(S) === pbN(JSON.parse(S.p0)));
 function pkSet() {
-  PK = null; const v = IM?.st.CombinedDPS || IM?.st.TotalDPS; if (!IM || !(v > 0) && !IM.pk || !IM.sure || !S.p0) return; const keep = JSON.stringify(S), put = q => { const k0 = { pob: S.pob, p0: S.p0, lang: S.lang }; for (const k in S) delete S[k]; Object.assign(S, q, k0); };
+  PK = null; const z0 = IM?.st || {}, av = z0.AverageDamage > 0 && Math.abs(z0.CombinedDPS / z0.AverageDamage - 1) < .001 && z0.TotalDPS > 0 && z0.TotalDPS !== z0.CombinedDPS, v = av ? z0.TotalDPS : z0.CombinedDPS || z0.TotalDPS; if (!IM || !(v > 0) && !IM.pk || !IM.sure || !S.p0) return; const keep = JSON.stringify(S), put = q => { const k0 = { pob: S.pob, p0: S.p0, lang: S.lang }; for (const k in S) delete S[k]; Object.assign(S, q, k0); };
   try { put(JSON.parse(S.p0)); if (D.G[S.main].n === IM.main) { IM.sa = 0; gen(1); if (IM.st.Spirit > 0) IM.sa = IM.st.Spirit - (IM.st.SpiritUnreserved || 0) - r.S.spent; const x = hX(), q = x && [x.a.dps, x.b.dps]; if (q && q[0] > 0 && !(v > 0)) PK = { ...IM.pk, g: IM.main, v: q[IM.pk.c] * IM.pk.k, own: 1 }; else if (q && q[0] > 0) { const L = q.map(z => Math.abs(Math.log(v / z))), c = L[1] < L[0] ? 1 : 0; PK = { k: v / q[c], c, g: IM.main, v }; } } } catch (e) { console.warn(e); } put(JSON.parse(keep));
 }
 async function loadPob(code, boot) {
@@ -653,10 +653,10 @@ function grantBox() {
 }
 // ---- 켜 둘 조건
 const CNL = { rage: ['Maximum rage', 'Keeping rage at maximum'], hs: ['Enemy heavily stunned', 'Enemies that are heavily stunned'], ail: ['Enemy ailments', 'Enemies that are ignited, chilled, shocked, bleeding…'], crit: ['Crit recently', 'Crit recently and other crit conditions'], cry: ['Warcries and empowered attacks', 'Empowered attacks after a warcry'], ban: ['Banner planted', 'With War Banner planted'], curse: ['Curses, marks, withered', 'Enemies that are cursed, marked or withered'], etc: ['Other conditions', 'Killed recently, enemies nearby, buffs…'] };
-function cnBox() { if (!X) return ''; const h = {}; for (const s of X.S) for (const m of s.L) if (m.c) h[m.g || 'etc'] = 1; const L = Object.keys(CNL).filter(k => h[k] || S.cn?.[k]); if (!L.length) return ''; return `<h3 style="margin-top:20px">What is usually true in fights</h3><p class="dim">Turning these on changes the DPS and suggestions above.</p><div class="row">${L.map(k => `<button class="btn${S.cn?.[k] ? ' on' : ''}" data-cn="${k}" aria-pressed="${!!S.cn?.[k]}" title="${CNL[k][1]}">${CNL[k][0]}</button>`).join('')}</div>`; }
-const phBox = () => { const n = X && X.a.sg; if (!(n > 1)) return ''; const O = [...new Set([1, Math.ceil(n / 4), Math.ceil(n / 2), Math.ceil(n * .75), n])], v = Math.min(S.ph || Math.ceil(n / 2), n); return `<label>Projectiles that hit at once<select id="d-ph">${opts(O.map(k => [k, k === n ? `All ${n} (point blank)` : k === Math.ceil(n / 2) ? `${k} (half, default)` : `${k}`]), O.includes(v) ? v : O[0])}</select></label>`; };
+function cnBox() { if (!X) return ''; const h = {}; for (const s of X.S) for (const m of s.L) if (m.c) h[m.g || 'etc'] = 1; const L = Object.keys(CNL).filter(k => k !== 'curse' && (h[k] || S.cn?.[k])); if (!L.length) return ''; return `<h3 style="margin-top:20px">What is usually true in fights</h3><p class="dim">Turning these on changes the DPS and suggestions above.</p><div class="row">${L.map(k => `<button class="btn${S.cn?.[k] ? ' on' : ''}" data-cn="${k}" aria-pressed="${!!S.cn?.[k]}" title="${CNL[k][1]}">${CNL[k][0]}</button>`).join('')}</div>`; }
+const phBox = () => { const n = X && X.a.sg; if (!(n > 1)) return ''; const O = [...new Set([1, Math.ceil(n / 4), Math.ceil(n / 2), Math.ceil(n * .75), n])], v = Math.min(S.ph || 1, n); return `<label>Projectiles that hit at once<select id="d-ph">${opts(O.map(k => [k, k === n ? `All ${n} (point blank)` : k === 1 ? '1 projectile (default, same as PoB)' : k === Math.ceil(n / 2) ? `${k} projectiles (half)` : `${k}`]), O.includes(v) ? v : O[0])}</select></label>`; };
 document.addEventListener('change', e => { if (e.target.id !== 'd-ph') return; S.ph = +e.target.value; save(); draw1(); $('d-ph')?.focus(); });
-const cnSync = () => { for (const k in K.ON) delete K.ON[k]; for (const k in S.cn || {}) if (S.cn[k]) K.ON[k] = 1; K.ON.ph = S.ph || 0; };
+const cnSync = () => { for (const k in K.ON) delete K.ON[k]; for (const k in S.cn || {}) if (S.cn[k]) K.ON[k] = 1; K.ON.ph = S.ph || 0; K.ON.cf = IM && IM.cfg && Object.keys(IM.cfg).length ? IM.cfg : null; };
 // ---- 생존 탭
 let DFN = null; const defOf = () => DFN(r, nodes, WU, RSV && RSV[0]);
 function defv() {

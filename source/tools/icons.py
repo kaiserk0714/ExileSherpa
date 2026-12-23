@@ -1,4 +1,4 @@
-# 젬 아이콘 주소: GGG 이미지 서버(web.poecdn.com) 주소만 모아 icons.json으로 만든다. 그림 파일은 저장하지 않는다
+# 젬 아이콘 주소: GGG 이미지 서버(web.poecdn.com) 주소를 먼저 쓰고, 없으면 poe2db 주소를 써서 icons.json으로 만든다. 그림 파일은 저장하지 않는다
 import json,collections
 B='https://web.poecdn.com/gen/image/'
 D=json.load(open('/home/claude/w/pub/data.json'))[0]; M={}
@@ -18,5 +18,6 @@ for k in 'GP':
         if n in M: o[n]=M[n]
         elif k=='P' and len(F[x['f'] or n])==1 and not x['L']: o[n]=next(iter(F[x['f'] or n])); fam+=1
 print({k:(sum(x['n'] in o for x in D[k]),len(D[k])) for k in 'GP'},'같은 계열로 채움',fam)
+P2=json.load(open('/home/claude/w/icons_poe2db.json')); n2=[x['n'] for k in 'GP' for x in D[k] if x['n'] not in o and x['n'] in P2]; o.update((n,P2[n]) for n in n2); print('poe2db에서 불러오는 것',len(n2),'그림 없음',sum(x['n'] not in o for k in 'GP' for x in D[k])) # GGG 주소가 없는 젬만
 u=sorted(set(o.values())); ix={v:i for i,v in enumerate(u)}
 json.dump({'u':u,'g':{n:ix[v] for n,v in o.items()}},open('/home/claude/w/pub/icons.json','w'),separators=(',',':'))

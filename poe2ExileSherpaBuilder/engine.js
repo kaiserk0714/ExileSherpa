@@ -297,7 +297,7 @@ function makeEngine(D, ASC, SPI) {
   }
 
   function spirit(P, o, extra) {
-    const mainSp = P.g.sp || 0, camp = o.lv >= 65 ? 100 : o.lv >= 45 ? 60 : o.lv >= 12 ? 30 : 0, eff = extra.cut || 1, budget = camp;
+    const mainSp = P.g.sp || 0, camp = o.qp ? (o.lv >= 58 ? 100 : o.lv >= 40 ? 60 : o.lv >= 11 ? 30 : 0) : o.lv >= 65 ? 100 : o.lv >= 45 ? 60 : o.lv >= 12 ? 30 : 0, eff = extra.cut || 1, budget = camp;
     const has = r => !r || P.k[r] && !P.minion;
     const ju = P.U.e, jl = ju ? ju.p.map(([n, p]) => { const g = D.G.find(q => q.n === n), z = sp.find(q => q.n === n); return g && g.sp > 0 && g.n !== P.g.n && p >= 3 ? { g, v: p, pct: p, k: z ? z.k : '', c: Math.ceil(g.sp * eff), w: z ? z.w : '' } : null; }).filter(Boolean) : [];
     const L = sp.filter(z => has(z.r) && !jl.some(q => q.g.n === z.n)).map(z => { const g = D.G.find(q => q.n === z.n); return g && g.n !== P.g.n ? { g, v: evalW(z.w, P), k: z.k, c: Math.ceil(g.sp * eff), w: z.w } : null; }).filter(z => z && z.v >= 5 && (!P.minion || /undead|minion/.test(z.w)));
@@ -454,7 +454,7 @@ function makeEngine(D, ASC, SPI) {
     let z = a; if (a.v < b.v * w) { const c = g(o.style + '2'); if (c && c.v > z.v) z = c; if (b.v > z.v) z = b; } const P = z.r.P; if (z !== a) { P.offW = a.r.P.offW; P.defW = a.r.P.defW; P.svW = a.r.P.svW; P._c.clear(); } z.r.o = { ...z.r.o, style: o.style }; return z.r;
   }
   function make(o) {
-    const k = JSON.stringify([o.cls, o.asc, o.main, o.lv, o.style, o.weapon, o.du, o.uni, o.uni === 2 ? o.uw : 0, o.boost, o.im, o.imN]); if (last && last.k === k) return cpR({ ...last.R, o: { ...o, keys: last.R.o.keys } });
+    const k = JSON.stringify([o.cls, o.asc, o.main, o.lv, o.qp, o.style, o.weapon, o.du, o.uni, o.uni === 2 ? o.uw : 0, o.boost, o.im, o.imN]); if (last && last.k === k) return cpR({ ...last.R, o: { ...o, keys: last.R.o.keys } });
     const R = !o.imN && opt.rate && /^(off|def)$/.test(o.style) ? styled(o) : generate(o); last = { k, R: cpR(R) }; return R;
   }
   return { make, KEYT, FRIEND, SPI: sp, subSup, tree, usage, pctOf, extra, effects, COND, BOOST, MINN, PRAC, opt, GATES, fits, supScore, N, AN, HOME, isMain, hands, weaponsFor, generate, supports, profile, W, D, lineScore, stats };

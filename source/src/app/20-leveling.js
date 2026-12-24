@@ -1,5 +1,6 @@
 // ---- 육성 탭: 레벨 순서대로 할 일
-const lvP = L => Math.min(123, L - 1 + Math.round(24 * Math.min(1, L / 65))), lvAt = k => { let L = 1; while (L < 100 && lvP(L) < k) L++; return L; }, gemLv = g => K.GL[Math.max(1, g.T || 1) - 1] || 1, supLv = [1, 1, 16, 33, 45, 55];
+// 가이드에서는 구간 끝 레벨까지 나오는 필수 퀘스트를 모두 끝낸 것으로 센다
+const gqW = L => GQ.reduce((a, [, Q]) => a + Q.reduce((b, q) => b + (q[3] === 'pt' && q[4] <= L ? 2 : 0), 0), 0), lvW = L => GM ? gqW(L) : ZZ.avail(L), lvP = L => GM ? Math.min(123, L - 1 + gqW(L)) : Math.min(123, L - 1 + Math.round(24 * Math.min(1, L / 65))), lvAt = k => { let L = 1; while (L < 100 && lvP(L) < k) L++; return L; }, gemLv = g => K.GL[Math.max(1, g.T || 1) - 1] || 1, supLv = [1, 1, 16, 33, 45, 55];
 // 주력 스킬을 쓰기 전까지 쓸 스킬: 같은 무기로, 더 일찍 쓸 수 있는 것
 const UTL = new Set(['Shroud', 'Engage', 'Frost Bomb', 'Frost Wall', 'Toxic Growth', 'Tempest Bell', 'Rending Dash', 'Shield Wall', 'Leap Slam', 'Storm Lance', 'Perfect Strike', 'Bone Cage', 'Shadow Assault', 'Cobra Lash', 'Bloodhound\'s Mark', 'Living Bomb', 'Blood Hunt', 'Dark Effigy', 'Devour']);
 function earlyOf(need) {

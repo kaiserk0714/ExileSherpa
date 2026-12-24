@@ -1,3 +1,11 @@
+# 1.10.4 | 2026-12-24 | Improved
+## Leveling guide
+- All gear slots start empty and the author fills them in: removed recommended gear, uniques, rare jewels and the suggested weapon for set 2
+- Add gear with Make a rare yourself and the unique search, plus a Clear all gear button
+- Every required quest up to the end level of a range counts as done: weapon set passives, Spirit, resistances, life, mana and charm slot
+- Removed quest check boxes
+- Fill recommended skills moved from the top row to the skill screen: add skill, add Spirit skill, add recommended
+
 # 1.10.3 | 2026-12-24 | Fix
 ## Leveling guide
 - Recommended rares no longer get resistances higher than the range's level allows

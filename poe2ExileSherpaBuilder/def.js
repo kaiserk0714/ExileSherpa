@@ -46,7 +46,7 @@ function makeDef(D, E) {
     const kn = n => { K.add(n.n); };
     const small = r.A.order.includes(30115); for (const i of nodes) { const n = E.N.get(i); if (n.t === 2) kn(n); for (const s of n._s || n.s) line(D.S[s][0], small && n.t === 0 ? 1.5 : 1); }
     for (const i of Z.asc) { const n = E.AN[r.o.asc].get(i), p = r.A.pick(i); for (const s of p !== null ? n.e.o[p][1] : n.s) line(D.S[s][0], 1); }
-    if (r.IM) for (const l of r.IM.ql) line(l, 1); for (const l of Z.jl) line(l, 1); if (r.xL) for (const l of r.xL) line(l, 1);
+    if (r.IM) for (const l of r.IM.ql) line(l, 1); else if (r.gy) for (const [q, l] of [[15, '+20 to maximum Life'], [46, '5% increased maximum Mana'], [55, '5% increased maximum Life']]) if (r.o.lv >= q) line(l, 1); for (const l of Z.jl) line(l, 1); if (r.xL) for (const l of r.xL) line(l, 1);
     let bes = 0, RA = 1; for (const i of Z.asc) { const n = E.AN[r.o.asc].get(i), p = r.A.pick(i); for (const s of p !== null ? n.e.o[p][1] : n.s) { const t = D.S[s][0]; let m; if (m = t.match(/^Gain additional maximum Life equal to (\d+)% of the Item Energy Shield on Equipped Body Armour/)) bes = +m[1]; if (m = t.match(/^(\d+)% increased bonuses gained from Equipped Rings and Amulets$/)) RA = 1 + m[1] / 100; } }
     let ward = 0, pen = 0; for (const s of Z.E) {
       const u = uni[s.id], im = imOf(s, u); let L = im ? im.lines : u ? u.m.map(i => D.S[i][0]) : s.mods.map(m => m[0]); const R0 = rnOf(s, im, u); if (R0) L = [...L, ...R0]; if (u) for (const f of E.effects(u)) if (f.ty === 'key') { kn(f.key); for (const i of f.key.s) line(D.S[i][0], 1); }

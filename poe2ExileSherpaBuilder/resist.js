@@ -14,7 +14,7 @@ function makeRes(D, E) {
   // 희귀 장비에서 얻는 저항을 뺀 나머지
   function fixed(r, nodes, slots, uni) {
     const Z = prep(D, E, r, nodes, slots, uni); slots = Z.E; uni = Z.uni; nodes = Z.nodes;
-    const mine = s => !!imOf(s, uni[s.id]), GI = [0, 0, 0, 0], R = { pen: [-60, -60, -60, 0], quest: [10, 10, 10, 0], tree: [0, 0, 0, 0], asc: [0, 0, 0, 0], uniq: [0, 0, 0, 0], base: [0, 0, 0, 0] }, F = { mx: [0, 0, 0, 0], z: [0, 0, 0, 0] }, S = i => D.S[i][0]; if (r.gy) { const l = r.o.lv, p = -10 * [15, 32, 45, 54, 60, 65].filter(v => l > v).length; R.pen = [p, p, p, 0]; R.quest = [l > 37 ? 10 : 0, l > 2 ? 10 : 0, l > 30 ? 10 : 0, 0]; }
+    const mine = s => !!imOf(s, uni[s.id]), GI = [0, 0, 0, 0], R = { pen: [-60, -60, -60, 0], quest: [10, 10, 10, 0], tree: [0, 0, 0, 0], asc: [0, 0, 0, 0], uniq: [0, 0, 0, 0], base: [0, 0, 0, 0] }, F = { mx: [0, 0, 0, 0], z: [0, 0, 0, 0] }, S = i => D.S[i][0]; if (r.gy) { const l = r.o.lv, p = -10 * [15, 32, 45, 54, 60, 65].filter(v => l > v).length; R.pen = [p, p, p, 0]; R.quest = [l >= 37 ? 10 : 0, l >= 2 ? 10 : 0, l >= 30 ? 10 : 0, 0]; }
     for (const i of nodes) { const n = E.N.get(i); if (n.t === 0 && r.A.order.includes(30115)) { for (const s of n._s || n.s) { const q = [0, 0, 0, 0]; line(S(s), q, F, 1); q.forEach((v, j) => R.tree[j] += Math.trunc(v * 1.5)); } } else for (const s of n._s || n.s) line(S(s), R.tree, F, 1); }
     for (const i of Z.asc) { const n = E.AN[r.o.asc].get(i), p = r.A.pick(i); for (const s of p !== null ? n.e.o[p][1] : n.s) line(S(s), R.asc, F, 1); }
     if (Z.jl.length) { R.jew = [0, 0, 0, 0]; for (const l of Z.jl) line(l, R.jew, F, 0); }

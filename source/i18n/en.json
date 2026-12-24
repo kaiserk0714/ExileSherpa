@@ -2515,5 +2515,16 @@
 "추천 스킬 채우기": "Fill recommended skills",
 "PoB로 불러온 구간에는 추천 스킬을 채울 수 없어요.": "Recommended skills cannot be added to a range imported from PoB.",
 "§레벨까지 나오는 추천 스킬과 보조 젬을 채웠어요. 마음에 안 들면 되돌리기를 누르세요.": "Filled in recommended skills and supports available by level §. Press Undo if you do not like it.",
-"더 채울 추천 스킬이 없어요.": "No more recommended skills to add."
+"더 채울 추천 스킬이 없어요.": "No more recommended skills to add.",
+"누르면 이 부위 장비를 등록할 수 있어요": "Click to add the item for this slot",
+"만든 희귀 장비 수정": "Edit the rare you made",
+"이 구간에 쓰는 장비를 부위마다 직접 등록하세요. 등록하지 않은 부위는 비어 있어요.": "Add the gear for this range slot by slot. Slots you do not fill stay empty.",
+"이 부위는 비어 있어요. 고유는 아래에서 찾아 끼우고, 희귀는 직접 만들어 끼우세요.": "This slot is empty. Find a unique below, or make a rare yourself.",
+"캐릭터에 영구로 남는 보상만 모았어요. 가이드는 구간 끝 레벨까지 나오는 필수 퀘스트를 모두 완료한 것으로 계산해요.": "Only permanent character rewards. The guide assumes every required quest up to the end level of a range is done.",
+"필수 퀘스트 §개 완료": "§ required quests done",
+"희귀 § 만들기": "Make a rare: §",
+"희귀 장비 직접 만들기": "Make a rare yourself",
+"장비 모두 비우기": "Clear all gear",
+"이 구간 장비를 모두 비웠어요. 되돌리기로 살릴 수 있어요.": "Cleared all gear in this range. Undo brings it back.",
+"추천 스킬 추가": "Add recommended"
 }

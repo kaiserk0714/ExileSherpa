@@ -14,7 +14,7 @@ function wornBox(s) {
   const U = n('U'), mv = U.filter(o => !/^Grants Skill/i.test(o.L[0].l) && toks(o.L[0].src || '').some(q => q.r)), fx = U.filter(o => !mv.includes(o));
   return `<section class="gb"><h3>착용 중인 장비</h3><div class="gi"><div class="chps">${chip(none ? esc(name) : dlk(u ? u.n : s.base?.[0] || '', name, rqS(s, u)), 'nm')}${none ? '' : own ? chip(c === 2 ? '더블 타락' : c ? '타락함' : '타락 안 함', c ? 'cor' : '') : `<button class="chp ${c ? 'cor' : ''}" data-cor="${esc(s.id)}" aria-pressed="${!!c}" title="눌러서 바꾸기">${c ? '타락함' : '타락 안 함'}</button>`}${ql !== null && !none ? chip(`퀄리티 ${ql}%`) : ''}${im && im.cat && !none ? chip(`촉매 ${im.cat[1]}%`) : ''}${own && own.ilv ? chip(`아이템 레벨 ${own.ilv}`) : ''}${rfOf(s, u) ? chip('룬벼림', 'fg') : ''}${!own && !none && !u ? chip(s.cu ? '시뮬레이션한 희귀' : '추천 목표') : ''}</div>
   ${sec('기본 옵션', n('I'), '')}${sec('타락 옵션', n('C'), 'cr')}${sec('접두', P, 'px', 3)}${sec('접미', Q, 'sx', 3)}${sec(u ? '' : '기타 옵션', n(''), '')}${mv.length ? `<h4>수치가 변하는 옵션</h4>${mv.map(o => rowH(o, 1)).join('')}` : ''}${fx.length ? `<h4>고정 효과</h4>${fx.map(o => rowH(o, 0)).join('')}` : ''}
-  ${mirBox(s, u)}${none ? '<p class="dim">이 부위는 비어 있어요. 아래 추천 장비에서 골라 끼우세요.</p>' : `<p class="dim">${u ? '' : AF ? 'T1이 가장 높은 티어예요. ' : '티어를 불러오는 중이에요. '}${ed ? '숫자를 고치면 DPS와 저항이 바로 다시 계산돼요.' : `추천 목표예요(완성도 100% 수치, DPS에는 ${Math.round(S.q * 100)}%로 계산). 숫자를 바꾸려면 희귀 장비 시뮬레이션을 누르세요.`}</p>`}${iv ? `<button class="lk" data-ivr="${esc(s.id)}">처음 수치로</button>` : ''}</div></section>`;
+  ${mirBox(s, u)}${none ? `<p class="dim">${GM ? '이 부위는 비어 있어요. 고유는 아래에서 찾아 끼우고, 희귀는 직접 만들어 끼우세요.' : '이 부위는 비어 있어요. 아래 추천 장비에서 골라 끼우세요.'}</p>` : `<p class="dim">${u ? '' : AF ? 'T1이 가장 높은 티어예요. ' : '티어를 불러오는 중이에요. '}${ed ? '숫자를 고치면 DPS와 저항이 바로 다시 계산돼요.' : `추천 목표예요(완성도 100% 수치, DPS에는 ${Math.round(S.q * 100)}%로 계산). 숫자를 바꾸려면 희귀 장비 시뮬레이션을 누르세요.`}</p>`}${iv ? `<button class="lk" data-ivr="${esc(s.id)}">처음 수치로</button>` : ''}</div></section>`;
 }
 function runeBox(s) {
   const q = skInfo(s); if (!q || s.im && s.im.rar === 'NONE' && !uOf(s) && !s.cu) return ''; const cur = rnCur(s), nmR = n => T(KOI?.R?.[n] || RNS?.get(n)?.[1], n), own = ownW(s) && !S.rn?.[s.id], sum = own ? (s.im.rl || []).filter(l => !/^Bonded: /i.test(l)) : s.rn || s.rnx || [], bond = own ? s.im.bond || [] : [], id = esc(s.id);
@@ -98,11 +98,11 @@ function gRecBox(s) {
 let afT = 0; function slotPanel(s) {
   if ((!AF || !RNS) && !afT) { afT = 1; Promise.all([loadAF(), loadRN()]).then(() => { afT = 2; if (gsel !== null) rbUp(); }).catch(() => { afT = 2; say('티어 자료를 받지 못했어요. 새로고침하면 다시 받아요.'); }); }
   if (!KOI || !AF) return `<section class="pan" id="pan" aria-label="${esc(sn(s))}"><div class="row"><h2>${esc(sn(s))}</h2><span class="gr"></span><button class="btn" data-x="1">닫기</button></div><p class="dim">${afT === 2 ? '장비 자료를 받지 못했어요. 새로고침하세요.' : '장비 정보를 불러오는 중이에요.'}</p></section>`;
-  const A = advOf('gear').filter(z => z.key === s.id), rb = rbBox(s), rbO = RB && RB.slot === s.id, rn = runeBox(s) + forgeBox(s);
+  const A = GM ? [] : advOf('gear').filter(z => z.key === s.id), rb = rbBox(s), rbO = RB && RB.slot === s.id, rn = runeBox(s) + forgeBox(s);
   return `<section class="pan gp" id="pan" aria-label="${esc(sn(s))}"><div class="row"><h2>${esc(sn(s))}</h2><span class="gr dim">예상 DPS <b class="up">${esc($('big').querySelector('b')?.textContent || '')}</b></span>${trSet(s)}${IM ? `<button class="btn" data-un="1"${HS.length ? '' : ' disabled'}>되돌리기</button>` : ''}<button class="btn" data-x="1">닫기</button></div>${A.length ? `<ul class="avl">${A.map(z => advLi(z)).join('')}</ul>` : ''}
   <div class="g2">${wornBox(s)}<div class="g2r">${rn}<div class="gbt">${rbO ? '' : rb}</div></div></div>${rbO ? rb : ''}
   <section class="gb"><h3>고유 아이템 찾기</h3><div class="gi"><input id="uxq" value="${esc(uq)}" placeholder="고유·효과 검색" aria-label="${esc(sn(s))} 고유 검색" autocomplete="off"><div id="uxl">${uq ? uFind(s) : ''}</div></div></section>
-  ${gRecBox(s)}</section>`;
+  ${GM ? '' : gRecBox(s)}</section>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-orw]'); if (!b) return; const id = b.dataset.orw; rbGo(() => { const m = {}; for (const k in WU) if (k !== id) m[k] = WU[k].n; S.uni = 2; S.uw = m; if (S.ri?.[id]) S.ri = { ...S.ri, [id]: { ...S.ri[id], on: 0 } }; ES().rr = { ...S.ed.rr, [id]: 1 }; }); });
 // 보조 젬이 하는 일 한 줄

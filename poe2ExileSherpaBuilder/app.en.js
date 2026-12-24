@@ -1768,7 +1768,7 @@ const gyGr = h => { const P = h.replace(/^<div class="gy-fm">|<\/div>$/g, '').sp
 const gyBx = (g, k) => { const [, n, ph] = GYT.find(z => z[0] === k), v = g.it?.[k] || ''; return gyV ? v.trim() ? `<section class="gbx gi-${k}"><h3>${n}</h3>${gyGr(gyFm(v))}</section>` : '' : `<div class="gbx gi-${k}"><h3>${n}</h3>${gyEdH(`data-it="${k}" aria-label="${n}"`, v, ph)}</div>`; };
 function gyIntro() {
   const t = $('t-gin'), g = gyG(), k = `${gyI}:${gyV}:${S.lang}:${gyL.length}`; if (aiAsk && t.dataset.k && t.dataset.k !== k) aiAsk = 0; if (!gyV && t.dataset.k === k && t.contains(document.activeElement)) return; t.dataset.k = k;
-  t.innerHTML = `${gyV ? '' : aiBar() + '<p class="gi-h"><b>Type @ and a name</b> to list skills, support gems, passives and ascendancy nodes. Pick with ↑↓ and Enter to insert the icon and name. Example: @Arc</p>'}${gyV && !gyIt(g) ? '<section class="gbx"><p class="dim">The author has not written an introduction.</p></section>' : `<div class="gin">${gyBx(g, 'd')}${gyBx(g, 'p')}<div class="gi-3">${gyBx(g, 'g')}${gyBx(g, 'b')}${gyBx(g, 'r')}</div></div>`}`;
+  t.innerHTML = `${gyV ? '' : aiBar() + '<p class="gi-h"><b>Type @ and a name</b> to list skills, support gems, passives and ascendancy nodes. Pick with ↑↓ and Enter to insert the icon and name. Example: @Arc</p>'}${gyV && !gyIt(g) ? '<section class="gbx"><p class="dim">The author has not written an introduction.</p></section>' : `<div class="gin">${gyBx(g, 'd')}${gyBx(g, 'r')}${gyBx(g, 'p')}<div class="gi-3">${gyBx(g, 'g')}${gyBx(g, 'b')}</div></div>`}`;
 }
 
 // ---- 위쪽 구간 줄

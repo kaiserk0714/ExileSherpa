@@ -1,6 +1,6 @@
 // ---- 불러온 빌드 점검
 let ADV = null, HS = [], advT = 0;
-const RECK = { chk: '점검' }, tri = (lv, t) => `<svg class="tri t${lv}" viewBox="0 0 20 18" role="img" aria-label="${t || (lv === 2 ? '고쳐야 해요' : '확인해 보세요')}"><path d="M10 1 19 17H1Z"/><path class="bang" d="M10 6.5v5M10 13.4v1.4"/></svg>`;
+const RECK = { chk: '분석' }, tri = (lv, t) => `<svg class="tri t${lv}" viewBox="0 0 20 18" role="img" aria-label="${t || (lv === 2 ? '고쳐야 해요' : '확인해 보세요')}"><path d="M10 1 19 17H1Z"/><path class="bang" d="M10 6.5v5M10 13.4v1.4"/></svg>`;
 const ES = () => S.ed || (S.ed = {}), EDC = z => T(z[1], z[0]), won = n => S.lang === 'en' ? n : n, eul = w => { const j = josa(w); return j === '이' ? '을' : j === '가' ? '를' : '을(를)'; };
 const recMods = s => s.rec ? s.rec.mods.filter(m => !RR0.RL.test(m[0])).slice(0, 3).map(EDC).join(', ') : '';
 // 경고 한 줄: [문제, 바꿀 방향]
@@ -36,7 +36,7 @@ const advBtn = (w, i) => w.key === 'res' && w.m[1].some(z => z[0] < 3) ? '<butto
 const advLi = (w, go) => { const [a, b] = advTx(w), i = ADV.W.indexOf(w); return `<li class="av a${w.lv}">${tri(w.lv)}<div class="gr"><b>${esc(a)}</b><span>${esc(b)}</span></div>${go ? `<button class="lk" data-ag="${i}">보기</button>` : ''}${advBtn(w, i)}</li>`; };
 const advBox = (t, f) => { const L = advOf(t).filter(f || (() => 1)).sort((a, b) => b.lv - a.lv || b.g - a.g); return L.length ? `<ul class="avl">${L.map(w => advLi(w)).join('')}</ul>` : ''; };
 const TN2 = { tree: '패시브', gear: '장비', gem: '스킬', spi: '정신력', asc: '전직', ws: '무기 세트' };
-// 점검 탭: 왼쪽 고칠 것, 가운데 고른 항목, 오른쪽 지금 상태
+// 분석 탭: 왼쪽 고칠 것, 가운데 고른 항목, 오른쪽 지금 상태
 let CK = ''; const ckK = w => `${w.t}|${Array.isArray(w.key) ? w.key.join() : w.key}|${w.m[0]}`;
 function ckL() {
   const W = [...ADV.W].sort((a, b) => b.lv - a.lv || b.g - a.g), tn = W.filter(w => w.t === 'tree' && w.m[0] === 'node'), p = ADV.tr?.part, now = X ? X.a.dps : 0, O = [];
@@ -59,7 +59,7 @@ function chk() {
   el.innerHTML = `<div class="zrc">${A}</div><div class="zrc">${z ? ckD(z) : ''}${spPan(4)}</div><div class="zrc">${C}</div>`; el.scrollTop = t;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-ck]'); if (!b) return; CK = b.dataset.ck; chk(); [...document.querySelectorAll('[data-ck]')].find(q => q.dataset.ck === CK)?.focus({ preventScroll: true }); });
-function marks() { for (const [i, t] of TABS) { const b = $('b-' + i); if (!b) continue; if (i === 'chk') b.hidden = !IM; const L = i === 'chk' ? [] : advOf(i), red = L.filter(w => w.lv === 2).length; b.innerHTML = t + (L.length ? ` ${tri(red ? 2 : 1, `경고 ${red || L.length}개`)}<small class="tc${red ? '' : ' y'}">${red || L.length}</small>` : ''); } }
+function marks() { for (const [i, t] of TABS) { const b = $('b-' + i); if (!b) continue; if (i === 'chk') b.hidden = !IM; const L = i === 'chk' || gyOn(i) ? [] : advOf(i), red = L.filter(w => w.lv === 2).length; b.innerHTML = t + (L.length ? ` ${tri(red ? 2 : 1, `경고 ${red || L.length}개`)}<small class="tc${red ? '' : ' y'}">${red || L.length}</small>` : ''); } gyCnt(); mgUp(); /* 계산이 끝나면 가이드 화면도 새로 그린다. 글을 쓰는 중이면 두고, 비어 있으면 채운다 */ if (gyOn(S.tab)) { const q = $('t-' + S.tab); if (!q.firstChild || !q.contains(document.activeElement)) guide(); } }
 let SYN = { L: [], on: new Set(), near: new Set() };
 const SYK = ['stun', 'warcry', 'rage', 'ignite', 'freeze', 'shock', 'bleed', 'poison', 'crit', 'block', 'charge', 'minion'];
 function synBox() {
@@ -78,6 +78,6 @@ function advAct(d) {
   if (d.prc !== undefined) { if (+d.prc) { const z = ADV.tr.rec; redo(() => { ES().nx = z.L; S.ed.rp = 1; S.ws = { ...S.ws, ns: 1 }; }); say(`패시브만 추천으로 바꿨어요. 환불 ${z.del.length}점, 새로 ${z.add.length}점.`); } else { redo(() => { S.ed = { ...S.ed }; delete S.ed.nx; delete S.ed.rp; S.ws = { ...S.ws }; delete S.ws.ns; }); say('패시브만 내 것으로 돌렸어요.'); } return; }
   if (d.un !== undefined) { if (+d.un) { const q = JSON.parse(HS.pop()); S.ed = q.ed; S.uw = q.uw; S.ws = q.ws; S.xu = q.xu; S.ak = q.ak; S.dk = q.dk; S.gs = q.gs; S.mg = q.mg || {}; S.gq = q.gq || {}; S.sg = q.sg; S.ri = q.ri; S.aa = q.aa; S.ap = q.ap; S.rn = q.rn; S.iv = q.iv; S.sn = q.sn; S.fg = q.fg; S.jw = q.jw; } else { HS.push(snap()); S.ed = {}; S.ak = []; S.dk = []; S.gs = {}; S.mg = {}; S.gq = {}; S.sg = null; S.aa = null; S.ap = {}; S.rn = {}; S.iv = {}; S.sn = {}; S.fg = {}; S.jw = {}; riOff(); S.uw = {}; for (const k in IM.slots) if (IM.slots[k].u && !/Swap/.test(k)) S.uw[k] = IM.slots[k].u.n; S.ws = { ...S.ws }; delete S.ws.ns; delete S.ws.b2; } gen(1); say(+d.un ? '한 단계 되돌렸어요.' : '처음 불러온 빌드로 돌아왔어요.'); return; }
   if (d.ag !== undefined) { const w = ADV.W[+d.ag]; const tb = w.t === 'spi' ? 'gem' : w.t; S.tab = tb; if (tb === 'gem') GU.sel = w.t === 'spi' && r.S.use[0] ? r.S.use[0].g.n : ''; if (w.t === 'gear') { gtab = 'all'; const i = r.E.findIndex(s => s.id === w.key); gsel = i >= 0 ? i : null; gear(); } if (w.t === 'tree') { tset = 1; shown = nodes.length; nf = advOf('tree').some(q => typeof q.key === 'number') ? 4 : 0; sel = typeof w.key === 'number' ? w.key : null; tip(sel ? E.N.get(sel) : null); info(); } if (w.t === 'asc' && typeof w.key === 'number') { asel = w.key; asc(); } save(); tabs(); marks(); $('b-' + tb).focus(); if (tb === 'tree' && sel) { size(); pGo(sel, 1); } if (w.t === 'gear') $('pan')?.scrollIntoView({ block: 'nearest' }); return; }
-  if (d.ax !== undefined) { const w = ADV.W[+d.ax], a = w.act, m = advTx(w)[0]; redo(() => { if (a.rr) { ES().rr = { ...S.ed.rr, [a.rr]: 1 }; delete S.uw[a.rr]; } if (a.gx) ES().gx = a.gx; if (a.b2) S.ws = { ...S.ws, b2: a.b2 }; if (a.sx) { S.dk = (S.dk || []).filter(n => n !== a.sx); S.ak = [...(S.ak || []).filter(n => n !== a.sx), a.sx]; } if (a.u) { S.uw = { ...S.uw, [a.u[0]]: a.u[1] }; } }); say('바꿔서 다시 계산했어요. 되돌리기는 점검 탭에 있어요.'); }
+  if (d.ax !== undefined) { const w = ADV.W[+d.ax], a = w.act, m = advTx(w)[0]; redo(() => { if (a.rr) { ES().rr = { ...S.ed.rr, [a.rr]: 1 }; delete S.uw[a.rr]; } if (a.gx) ES().gx = a.gx; if (a.b2) S.ws = { ...S.ws, b2: a.b2 }; if (a.sx) { S.dk = (S.dk || []).filter(n => n !== a.sx); S.ak = [...(S.ak || []).filter(n => n !== a.sx), a.sx]; } if (a.u) { S.uw = { ...S.uw, [a.u[0]]: a.u[1] }; } }); say('바꿔서 다시 계산했어요. 되돌리기는 분석 탭에 있어요.'); }
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-prc],[data-fx],[data-un],[data-ag],[data-ax],[data-sy]'); if (b && !b.disabled) { e.stopPropagation(); advAct(b.dataset); } }, true);

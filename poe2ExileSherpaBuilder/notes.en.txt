@@ -1,3 +1,7 @@
+# 1.21.1 | 2026-12-25 | Improved
+## Write in the Passive comments window
+- You can write about the whole passive tree at the top of the window, with your node comments listed below.
+
 # 1.21.0 | 2026-12-25 | Improved
 ## All passive comments in one place
 - The guide passive tab now has a Passive comments button that lists every node with a comment, ready to read and edit.

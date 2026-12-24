@@ -5,7 +5,7 @@ const nicBad = u => { const i = NIC?.u.findIndex(p => u.endsWith(`/${p}.webp`));
 // 지도용: 둥글게 자른 그림. 아직 안 왔으면 0을 돌려주고, 오면 다시 그린다
 function nicC(id) {
   const u = nicU(id); if (!u) return 0; let z = NIM.get(u); if (z) return z.c || 0; z = { c: 0 }; NIM.set(u, z); const im = new Image(); im.decoding = 'async';
-  im.onload = () => { const c = document.createElement('canvas'), n = c.width = c.height = 96, g = c.getContext('2d'); g.beginPath(); g.arc(n / 2, n / 2, n / 2, 0, 7); g.clip(); g.drawImage(im, 0, 0, n, n); z.c = c; paint(); }; im.onerror = () => { nicBad(u); paint(); }; im.src = u; return 0;
+  im.onload = () => { const c = document.createElement('canvas'), n = c.width = c.height = Math.max(96, Math.min(192, im.naturalWidth || 96)), g = c.getContext('2d'); g.beginPath(); g.arc(n / 2, n / 2, n / 2, 0, 7); g.clip(); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, n, n); z.c = c; paint(); }; im.onerror = () => { nicBad(u); paint(); }; im.src = u; return 0;
 }
 // 글 안에 넣는 그림. no를 주면 귀퉁이에 번호를 붙인다
 const nicH = (id, no, c = '') => { const u = nicU(id); return u ? `<span class="nic" style="--rc:${c || 'var(--ac)'}"><img src="${u}" alt="" width="40" height="40" loading="lazy">${no ? `<b>${no}</b>` : ''}</span>` : no ? `<span class="no"${c ? ` style="--rc:${c}"` : ''}>${no}</span>` : ''; };

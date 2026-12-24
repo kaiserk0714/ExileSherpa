@@ -1,3 +1,10 @@
+# 1.17.7 | 2026-12-25 | Improved
+## Save time in My guides
+- Each guide shows when it was last saved, down to the second.
+- The most recently saved guide comes first, five per page, with [1] [2] below for more.
+- Open and Delete are now stacked on the left.
+- Passive and ascendancy node pictures no longer look washed out; nodes you have not taken are clear and have a border.
+
 # 1.17.6 | 2026-12-25 | Improved
 ## Guide count
 - The number of saved guides now shows as "My guides - [2]".

@@ -1,3 +1,8 @@
+# 1.17.8 | 2026-12-25 | Improved
+## Attribute node colours
+- Attribute nodes take the colour of the chosen attribute: red Strength, green Dexterity, blue Intelligence, with a white border.
+- Zoom in to see S, D or I inside the node.
+
 # 1.17.7 | 2026-12-25 | Improved
 ## Save time in My guides
 - Each guide shows when it was last saved, down to the second.

@@ -7,6 +7,8 @@ let raf = 0; const paint = () => { if (!raf) raf = requestAnimationFrame(() => {
 function edge(n, m) { const A = arc(n, m); cx.moveTo(sx(n), sy(n)); if (A) cx.arc(sx(A), sy(A), A.r * vw.z, A.p, A.p + A.d, A.d < 0); else cx.lineTo(sx(m), sy(m)); }
 // 번호표: 주요 노드마다 하나. 서로 겹치면 밀어내고 원래 자리와 선으로 잇는다
 let BD = []; function badges(L) { BD = L.map((n, i) => ({ n, no: i + 1 })); }
+// 능력치 노드: 고른 능력치 색(힘 빨강, 민첩 녹색, 지능 파랑). 확대하면 글자도 넣는다
+const ATC = ['#ff6b5e', '#4fd97a', '#5b9dff'], ATN = () => S.lang === 'en' ? ['S', 'D', 'I'] : ['힘', '민', '지'], atOf = i => (plE() ? plAt1(i) : tset === 2 && WS?.q?.at?.[i] !== undefined ? WS.q.at[i] : r.at[i] ?? S.gp?.at?.[i]) ?? gpAb();
 // 안 찍은 노드 그림의 밝기. 검은 바탕 위에 올려서 뿌옇지 않게 한다
 const NDA = .82;
 function render() {
@@ -17,9 +19,9 @@ function render() {
   const RR = [34, 62, 86, 34, 60, 110];
   for (const n of E.N.values()) {
     const h = all.has(n.id), o = on.has(n.id); if (n.hid || !vis(n) || mine && !h) continue; const x = sx(n), y = sy(n); if (PA.has(n.id)) { const q = Math.max([4, 7, 7, 4, 6, 9][n.t], RR[n.t] * z); cx.fillStyle = '#33404a'; cx.strokeStyle = '#7fd0ff'; cx.lineWidth = 2; cx.setLineDash([4, 3]); cx.beginPath(); cx.arc(x, y, q, 0, 7); cx.fill(); cx.stroke(); cx.setLineDash([]); if (sel === n.id) { cx.strokeStyle = '#fff'; cx.lineWidth = 3; cx.beginPath(); cx.arc(x, y, q + 5, 0, 7); cx.stroke(); } continue; }
-    const q = Math.max(h ? [3, 5, 6, 2.6, 6, 11][n.t] : [.9, 2.2, 3, .9, 2, 4][n.t], RR[n.t] * z); cx.beginPath();
+    const q = Math.max(h ? [3, 5, 6, 2.6, 6, 11][n.t] : [.9, 2.2, 3, .9, 2, 4][n.t], RR[n.t] * z, o && n.t === 3 ? Math.max(5, 60 * z) : 0); cx.beginPath();
     if (n.t === 4 || n.t === 2 && !(q >= 6 && nicC(n.id))) { cx.moveTo(x, y - q); cx.lineTo(x + q, y); cx.lineTo(x, y + q); cx.lineTo(x - q, y); cx.closePath(); } else cx.arc(x, y, q, 0, 7);
-    cx.fillStyle = o ? (n.t === 5 ? '#fff6ee' : n.t === 3 ? '#a3b0c2' : n.t === 4 ? '#ff9ac2' : rcol(rolOf(n).ax)) : h ? '#5d6b7e' : n.t ? '#6d7a8d' : '#434e5c'; cx.fill(); { const pc = n.t < 3 && q >= 6 && nicC(n.id); if (pc) { cx.fillStyle = '#000'; cx.fill(); cx.globalAlpha = o ? 1 : NDA; cx.drawImage(pc, x - q, y - q, q * 2, q * 2); cx.globalAlpha = 1; cx.strokeStyle = o ? rcol(rolOf(n).ax) : '#8c9bb0'; cx.lineWidth = o ? Math.max(2, 9 * z) : Math.max(1.5, 6 * z); cx.beginPath(); cx.arc(x, y, q, 0, 7); cx.stroke(); } } if (sOf(n.id)) { cx.globalAlpha = o ? 1 : .45; cx.strokeStyle = SETC[sOf(n.id)]; cx.lineWidth = o ? Math.max(2, 14 * z) : 1.5; cx.beginPath(); cx.arc(x, y, q + Math.max(2, 10 * z), 0, 7); cx.stroke(); cx.globalAlpha = 1; }
+    cx.fillStyle = o ? (n.t === 5 ? '#fff6ee' : n.t === 3 ? ATC[atOf(n.id)] : n.t === 4 ? '#ff9ac2' : rcol(rolOf(n).ax)) : h ? '#5d6b7e' : n.t ? '#6d7a8d' : '#434e5c'; cx.fill(); if (o && n.t === 3) { cx.strokeStyle = '#fff'; cx.lineWidth = Math.max(1.2, 8 * z); cx.stroke(); if (q >= 7.5) { cx.fillStyle = '#0d1014'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = `700 ${Math.round(q * 1.15)}px 'IBM Plex Sans KR',sans-serif`; cx.fillText(ATN()[atOf(n.id)], x, y + q * .06); } } { const pc = n.t < 3 && q >= 6 && nicC(n.id); if (pc) { cx.fillStyle = '#000'; cx.fill(); cx.globalAlpha = o ? 1 : NDA; cx.drawImage(pc, x - q, y - q, q * 2, q * 2); cx.globalAlpha = 1; cx.strokeStyle = o ? rcol(rolOf(n).ax) : '#8c9bb0'; cx.lineWidth = o ? Math.max(2, 9 * z) : Math.max(1.5, 6 * z); cx.beginPath(); cx.arc(x, y, q, 0, 7); cx.stroke(); } } if (sOf(n.id)) { cx.globalAlpha = o ? 1 : .45; cx.strokeStyle = SETC[sOf(n.id)]; cx.lineWidth = o ? Math.max(2, 14 * z) : 1.5; cx.beginPath(); cx.arc(x, y, q + Math.max(2, 10 * z), 0, 7); cx.stroke(); cx.globalAlpha = 1; }
     if (sel === n.id) { cx.strokeStyle = '#fff'; cx.lineWidth = 3; cx.beginPath(); cx.arc(x, y, q + 5, 0, 7); cx.stroke(); }
   }
   if (plE()) { const v = plLv(), { f } = plR(); if (!(plK() && v === f)) { cx.strokeStyle = '#fff'; cx.lineWidth = 2.5; for (const o of plAll()) { const n = o[1] === v && E.N.get(o[0]); if (n && vis(n)) { cx.beginPath(); cx.arc(sx(n), sy(n), Math.max([5, 8, 10, 5, 8, 9][n.t], RR[n.t] * z) + 5, 0, 7); cx.stroke(); } } } }

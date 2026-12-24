@@ -1,3 +1,12 @@
+# 1.10.6 | 2026-12-24 | New
+## Leveling guide: wear recommended gear
+- On the gear screen, 'Wear recommended gear' fills empty slots with gear usable in that range.
+- Mods are chosen for the main skill, ascendancy and allocated passives. Range 1 gets only 1-2 essential mods; later ranges get more mods and resistances.
+- Gear you set yourself is never changed. Press Undo if you don't like the result.
+- Each slot is marked Essential or Nice to have.
+- Charms are filled to match the belt's charm slots, and allocated jewel sockets get jewels.
+- Missing resistance is now shown against each range's target (20%, 40%, 60%, 75%). Range 1 has no target.
+
 # 1.10.5 | 2026-12-24 | Improved
 ## Gear
 - Resistances now fit on one line on both the build and guide screens; click it for the breakdown

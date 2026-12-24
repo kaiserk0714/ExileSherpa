@@ -52,12 +52,13 @@ const gyST = { a: ['추가', 'pl'], c: ['변경', 'c'], x: ['교체', 'c'], k: [
 function gyFz() { S.gp = { n: [...nodes], at: Object.fromEntries(nodes.filter(i => E.N.get(i).t === 3).map(i => [i, r.at[i] ?? 0])) }; S.aa = [...r.A.order]; if (!S.gm) S.gm = r.U.main.map(q => q.s.n); S.only = [...r.F, ...r.S.use].filter(z => !inPar(z) && !z.px).map(z => z.g.n); }
 const gyTrim = (L, m) => { const on = new Set(L), O = [], seen = new Set([r.T.start]), q = [r.T.start]; while (q.length && O.length < m) for (const v of E.N.get(q.shift()).a) if (on.has(v) && !seen.has(v)) { seen.add(v); O.push(v); q.push(v); } return O.slice(0, m); };
 // 구간 끝 레벨을 낮추면 그 레벨에 못 쓰는 것을 뺀다. 뺀 것을 알려 주는 글을 돌려준다
+const gyNn = l => l.replace(/\([\d.]+-[\d.]+\)|[\d.]+/g, '#').replace('Slots', 'Slot');
 function gyCap() {
   if (IM) return ''; const O = [], G = n => { const g = gyGem(n); return !g || lvOk(gemLv(g)); }, P = n => { const s = gySup(n); return !s || lvOk(gsLv(s)); }, f = (L, ok, nm) => Array.isArray(L) ? L.filter(n => ok(n) || (O.push(nm(n)), 0)) : L, gN = n => gn(gyGem(n)), sN = n => gn(gySup(n));
   if (!S.nm && !lvOk(gemLv(D.G[S.main]))) { O.push(gn(D.G[S.main])); const g = gyS1(D.C[S.cls].n); if (g) { S.main = D.G.indexOf(g); S.weapon = GST[D.C[S.cls].n][1]; S.gm = []; } }
   S.only = f(S.only, G, gN); S.ak = f(S.ak, G, gN); S.gm = f(S.gm, P, sN); for (const [k, ok, nm] of [['gs', P, sN], ['mg', G, gN]]) if (S[k]) S[k] = Object.fromEntries(Object.entries(S[k]).filter(z => G(z[0])).map(([n, L]) => [n, f(L, ok, nm)]));
   if (S.uw) S.uw = Object.fromEntries(Object.entries(S.uw).filter(([, n]) => { const u = mU(n); return !u || lvOk(u.l) || (O.push(gn(u)), 0); }));
-  if (S.ri && KOI) S.ri = Object.fromEntries(Object.entries(S.ri).map(([id, z]) => { const hi = z.on && (!lvOk(KOI.B[z.b]?.[2]) || AF?.B[z.b] && z.l.some(l => { const h = affT(affs(z.b), [{ l, src: '' }], ''); return h && h.v && !lvOk(h.t[0]); })); if (hi) O.push(T(KOI.B[z.b]?.[0], z.b)); return [id, hi ? { ...z, on: 0 } : z]; }));
+  if (S.ri && KOI) S.ri = Object.fromEntries(Object.entries(S.ri).map(([id, z]) => { const hi = z.on && (!lvOk(KOI.B[z.b]?.[2]) || AF?.B[z.b] && z.l.some((l, i) => { if (i < (AF.I[z.b] || []).length && gyNn(AF.I[z.b][i]) === gyNn(l)) return false; const h = affT(affs(z.b), [{ l, src: '' }], ''); return h && h.v && !lvOk(h.t[0]); })); if (hi) O.push(T(KOI.B[z.b]?.[0], z.b)); return [id, hi ? { ...z, on: 0 } : z]; }));
   if (S.rn && RNS) S.rn = Object.fromEntries(Object.entries(S.rn).map(([id, L]) => [id, f(L, n => { const z = RNS.get(n); return !z || lvOk(Math.min(...z[2].map(e => e[2]))); }, n => T(RNS.get(n)[1], n))]));
   if (S.ch) S.ch = Object.fromEntries(Object.entries(S.ch).map(([k, c]) => { if (!c || c.im) return [k, c]; const n = c.u ? chU(c.u)?.l : chLv(c); return lvOk(n) ? [k, c] : (O.push(chNm(c)), [k, 0]); }));
   { const m = lvP(S.lv), n = S.gp?.n; if (n && n.length > m) { S.gp = { ...S.gp, n: gyTrim(n, m) }; if (S.ws?.gw) S.ws = { ...S.ws, gw: [[], []] }; O.push(`패시브 ${n.length - m}점`); } }
@@ -254,7 +255,8 @@ list: () => { glD = -1; glU = 0; glDraw(); $('gld').showModal(); }, lopen: async
       n1 = r.U.main.length + [...r.F, ...r.S.use].filter(z => !inPar(z) && !z.px).reduce((a, z) => a + 1 + sp(z).length, 0);
     } finally { gyFx = 0; } g.tm = D.G[S.main].n; gyUT = Date.now(); gyPut(1); gySum(); if (nm0) gyNmOut(); form(); tabs(); fit(); say(n1 > n0 ? `${lv}레벨까지 나오는 추천 스킬과 보조 젬을 채웠어요. 마음에 안 들면 되돌리기를 누르세요.` : '더 채울 추천 스킬이 없어요.');
   },
-  nogear: () => { gyAll(); gyUT = Date.now(); for (const k of ['uw', 'ri', 'rn', 'iv', 'sn', 'fg', 'xu']) S[k] = {}; S.ed = { ...S.ed }; delete S.ed.rr; S.uni = 2; RB = null; gsel = null; gen(1); gyPut(1); gySum(); gear(); guide(); say('이 구간 장비를 모두 비웠어요. 되돌리기로 살릴 수 있어요.'); },
+  recgear: () => grGo(document.querySelector('[data-gd=recgear]')),
+  nogear: () => { gyAll(); gyUT = Date.now(); for (const k of ['uw', 'ri', 'rn', 'iv', 'sn', 'fg', 'xu', 'jw']) S[k] = {}; S.ch = null; S.ed = { ...S.ed }; delete S.ed.rr; S.uni = 2; RB = null; gsel = null; gen(1); gyPut(1); gySum(); gear(); guide(); say('이 구간 장비를 모두 비웠어요. 되돌리기로 살릴 수 있어요.'); },
   quest: () => tabGo('gq'),
   copy: async () => { gyFlush(); const c = aiHead(gyG()) + await gyEnc(gyG()); copy(c, `가이드 코드를 복사했어요 (${c.length.toLocaleString()}자). 받은 사람은 가이드 불러오기에 붙여 넣으면 돼요.`); }, imp: () => gyDlg()
 };

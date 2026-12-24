@@ -2528,5 +2528,19 @@
 "이 구간 장비를 모두 비웠어요. 되돌리기로 살릴 수 있어요.": "Cleared all gear in this range. Undo brings it back.",
 "추천 스킬 추가": "Add recommended",
 "§% 초과": "§% over",
-"계산 내역": "Breakdown"
+"계산 내역": "Breakdown",
+"PoB로 불러온 구간에는 추천 장비를 채울 수 없어요.": "Recommended gear can't be filled in a range loaded from PoB.",
+"§레벨까지 낄 수 있는 추천 장비를 채웠어요: §. 부위를 누르면 고칠 수 있어요.": "Filled in recommended gear usable up to level §: §. Click a slot to change it.",
+"고르는 중…": "Choosing…",
+"빈 부위가 없어서 채울 것이 없어요.": "There are no empty slots to fill.",
+"있으면 좋음": "Nice to have",
+"장비 §개": "§ gear",
+"장비 자료를 받지 못했어요. 다시 눌러 주세요.": "Couldn't load the gear data. Press it again.",
+"주얼 §개": "§ jewels",
+"추천 장비 착용": "Wear recommended gear",
+"추천 장비는 주력 스킬에 맞춰 골라요. 스킬 화면에서 주력 스킬을 먼저 고르세요.": "Recommended gear depends on the main skill. Choose a main skill on the skill screen first.",
+"추천 장비를 고르지 못했어요. 다시 눌러 주세요.": "Couldn't choose recommended gear. Press it again.",
+"호신부 §개 (칸 §개)": "§ charms (§ slots)",
+"구간 목표 §%까지 §% 부족": "§% range target, short by §%",
+"구간 목표 §% 충족": "meets §% range target"
 }

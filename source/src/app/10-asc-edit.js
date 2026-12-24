@@ -1,6 +1,6 @@
 // ---- 전직 노드 직접 찍고 빼기 (S.aa 찍은 노드, S.ap 선택지)
 const aM = () => E.AN[S.asc], aSt = () => [...aM().values()].find(n => n.t === 5).id, aCost = L => L.filter(i => !aM().get(i).e.f).length;
-const aMax = () => Math.max(S.lv < 24 ? 0 : S.lv < 45 ? 2 : S.lv < 60 ? 4 : S.lv < 75 ? 6 : 8, IM && IM.asc === S.asc ? aCost(IM.an) : 0);
+const aMax = () => Math.max(S.lv < 24 ? 0 : S.lv < 45 ? 2 : S.lv < 60 ? 4 : S.lv < 75 ? 6 : 8, !GM && IM && IM.asc === S.asc ? aCost(IM.an) : 0);
 // 시작점에서 이어진 것만 남긴다
 function aLink(L) { const m = aM(), F = new Set(L), ok = new Set([aSt()]), q = [aSt()]; while (q.length) for (const v of m.get(q.shift())?.a || []) if (F.has(v) && !ok.has(v)) { ok.add(v); q.push(v); } return L.filter(i => ok.has(i)); }
 const aDel = (L, id) => aLink(L.filter(i => i !== id));

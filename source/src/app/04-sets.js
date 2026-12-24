@@ -1,5 +1,5 @@
 // ---- 무기 세트
-const RM = n => S.lang === 'en' ? 'Set ' + n : '세트 ' + n, SETC = ['', '#ff6b6b', '#5fe08a'], SETS = () => S.ws.on && WS && WS.B.length ? { 1: new Set(WS.A), 2: new Set(WS.B) } : null;
+const RM = n => S.lang === 'en' ? 'Set ' + n : '세트 ' + n, SETC = ['', '#ff6b6b', '#5fe08a'], SETS = () => S.ws.on && WS && (WS.B.length || S.ws.gw && WS.A.length) ? { 1: new Set(WS.A), 2: new Set(WS.B) } : null;
 function wsList() {
   const q = $('wsq').value.trim().toLowerCase().replace(/\s/g, ''), O = WS.c.O, row = g => `<button data-wk="${esc(g.n)}" class="${g === WS.c.g && !WS.sg ? 'on' : ''}"><span class="gr">${esc(gn(g))}</span><small class="el" style="--e:${EC[elOf(g)]}">${ek(elOf(g))}</small><small class="dim wp">${g === r.P.g ? '주력 스킬' : users(g.n) >= E.MINN ? `${users(g.n).toLocaleString()}명 사용` : (r.F.find(z => z.g === g)?.pct ? `유저 ${r.F.find(z => z.g === g).pct}%` : '')}</small></button>`, f = L => L.filter(g => !q || (g.k.replace(/\s/g, '') + ' ' + g.n.toLowerCase().replace(/\s/g, '') + ' ' + EKK[elOf(g)]).includes(q)).map(row).join(''), a = f(O.A), b = f(O.B), c = f(O.C);
   const s0 = sgW() ? `<p>무기가 주는 스킬</p><button data-wk="@sig" class="${WS.sg ? 'on' : ''}"><span class="gr">힘의 부적</span><small class="dim wp">부적만 깔고 세트 1로 공격</small></button>` : '';

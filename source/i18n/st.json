@@ -148,16 +148,13 @@
 "저장해 두기": "Save it",
 "바꾸기 전 빌드를 저장함에 넣어 두면 언제든 다시 열 수 있어요.": "Save a build before changing it so you can open it again any time.",
 "저장함 열기": "Open Saves",
-"1장부터 엔드게임까지 레벨 구간별로 무엇을 바꾸는지 적는 곳이에요. 구간은 마음대로 나누고 합칠 수 있어요.": "Write what changes at each level range, from Act 1 to endgame. Split and merge ranges as you like.",
 "현재 빌드 가져오기": "Copy current build",
 "로 지금 빌드를 넣거나,": "fills in the current build.",
 "앞 구간 복사해 오기": "Copy previous range",
 "로 가져와서 바뀐 것만 고치세요.": "lets you edit only what changes.",
-"추가, 변경, 유지, 제외는 앞 구간과 비교해서 자동으로 붙어요.": "New, changed, kept and dropped labels come from comparing with the previous range.",
 "적는 대로 이 브라우저에 저장돼요. 방문 기록이나 쿠키를 지우면 같이 지워지니": "What you write is saved in this browser. Clearing history or cookies deletes it, so keep a copy with",
 "가이드 코드 복사": "Copy guide code",
 "로 따로 보관하세요.": ".",
-"가이드 코드는 ESG1-으로 시작하고, PoB 코드와는 달라요. 받은 코드는": "Guide codes start with ESG1- and are not PoB codes. Paste one you received into",
 "에 넣으세요.": ".",
 "위쪽의 PoB 코드 복사를 누르세요.": "Press Copy PoB code at the top.",
 "Path of Building(PoE2)에서 Import/Export Build를 여세요.": "Open Import/Export Build in Path of Building (PoE2).",
@@ -210,5 +207,10 @@
 "5레벨 젬": "Level 5 gem",
 "지역 55레벨부터 드롭": "Drops from area level 55",
 "분석 탭은 불러온 캐릭터에서 고칠 곳을 심한 순서로 보여 줘요. 바꾸기를 누르면 바로 반영되고 되돌릴 수 있어요.": "The Analysis tab lists what to fix on an imported character, worst first. Swap applies right away and can be undone.",
-"분석 탭 열기": "Open Analysis"
+"분석 탭 열기": "Open Analysis",
+"구간 하나가 빌드 하나예요. 화면은 빌드 구성과 같고, 여기서 바꿔도 빌드 구성의 빌드는 그대로예요.": "Each range is its own build. The screens work like Build setup, and changes here leave the build in Build setup alone.",
+"노란 상자는 작성자 코멘트예요. 추가, 변경, 교체, 유지는 앞 구간과 비교해서 자동으로 붙어요.": "Yellow boxes are author comments. New, changed, swapped and kept labels come from comparing with the previous range.",
+"가이드 코드는 ESG2-로 시작하고, PoB 코드와는 달라요. 예전 ESG1- 코드도 열려요. 받은 코드는": "Guide codes start with ESG2- and are not PoB codes. Older ESG1- codes also open. Paste one you received into",
+"패시브 노드를 누르면 능력치(힘, 민첩, 지능)와 무기 세트(공용, 세트 1만, 세트 2만)를 고를 수 있어요.": "Click a passive node to choose its attribute (Str, Dex, Int) and weapon set (both, set 1 only, set 2 only).",
+"장비는 부위마다 추천 목록을 만들어 두고 껴 보기로 그 구간의 DPS와 저항을 비교하세요.": "For gear, keep a recommended list per slot and use Try on to compare DPS and resistances in that range."
 }

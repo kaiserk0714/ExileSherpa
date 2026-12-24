@@ -1,3 +1,17 @@
+# 1.3.0 | 2026-12-24 | New feature
+The leveling guide now uses the same screens as Build setup, and you can make your own magic charms.
+## Leveling guide
+- Each range is its own build: edit ascendancy, passives, skills, gear and weapon sets on the same screens as Build setup
+- Author comments on ascendancy nodes, passive nodes, skills (why and how), support gems and gear slots
+- Passives: choose Str, Dex or Int on attribute nodes, and set each node to both sets, set 1 only or set 2 only
+- Gear: a recommended list per slot, with Try on to see DPS and resistances at that range's level
+- New, changed, swapped and kept labels compared with the previous range
+- Guides you already wrote and ESG1- codes are moved to the new screens
+## Charms
+- Make a magic charm: choose base type, 1 prefix, 1 suffix, tier and value to see its duration and charge use
+- Search unique charms by name or effect
+- Equipped charms show under Equipped gear and are included in the PoB code
+
 # 1.2.0 | 2026-12-24 | Game patch 1.0.1, New feature
 Passive tree, ascendancy, ring and amulet changes from game patch 1.0.1 are in.
 ## Applied from game patch 1.0.1

@@ -66,11 +66,6 @@ function jwTab() {
   const uq1 = box('고유 주얼', 'DPS가 많이 오르는 순서', un.map(z => jUR(z)).join('') + (un.length ? '<p class="dim">옵션이 무작위인 고유 주얼은 끼워도 DPS에 안 들어가요. 우물의 심장과 믿음의 분광기는 옵션을 고르면 들어가요.</p>' : ''));
   return `<div class="jg"><div>${lib}${rec}</div><div>${jsBox()}${uq1}</div></div>`;
 }
-// 호신부
-function chTab() {
-  const L = D.U.filter(u => u.sl === '호신부' && !u.alt).sort((a, b) => gn(a).localeCompare(gn(b), 'ko'));
-  return `<section class="gb"><div class="gh"><h3>고유 호신부</h3><span>언제 발동하는지 보고 고르세요. DPS에는 넣지 않아요.</span></div><div class="gi chg">${L.map(u => `<div class="opt"><div class="gr"><b class="nl u">${esc(fulN(u))}</b><small class="ef">${u.m.map(i => esc(jrg(T(D.S[i][1], D.S[i][0])))).join('<br>')}</small></div>${tuA(u).replace('class="lk', 'class="btn')}</div>`).join('')}</div></section>`;
-}
 // 착용 장비의 주얼 칸
 function jwOv() { const K0 = jSock(), n = K0.filter(jAt).length; return `<h3 class="jvh">주얼</h3><div class="row jvr"><span class="gr dim">${K0.length ? `끼운 주얼 ${n} / ${K0.length}칸. 칸을 누르면 패시브에서 바꿀 수 있어요.` : '찍은 주얼 칸이 없어요. 패시브에서 분홍색 마름모 칸을 찍으면 주얼을 끼울 수 있어요.'}</span><button class="btn" data-jtab="1">주얼 관리</button></div>${K0.length || (r.J || []).some(q => q.sin) ? `<div class="doll">${K0.map((i, k) => { const q = jAt(i), J = q && jJ(q); return `<button class="gc g-${J ? jcl(J) : 'em'}${J && J.u ? ' uq' : ''}" data-jnd="${i}"><span class="row"><small class="dim gr">주얼 칸 ${k + 1}</small></span><b class="${J && J.u ? 'u' : ''}">${J ? esc(jnm(J)) : '비어 있음'}</b><span class="ds">${J ? jLs(J) : '누르면 주얼을 고를 수 있어요'}</span></button>`; }).join('')}${(r.J || []).filter(q => q.sin).map(q => { const J = jJ(q); return `<div class="gc zg2c g-${jcl(J)}${J.u ? ' uq' : ''}"><span class="row"><small class="dim gr">추가 주얼 칸 (트리 밖)</small></span><b class="${J.u ? 'u' : ''}">${esc(jnm(J))}</b><span class="ds">${jLs(J)}</span></div>`; }).join('')}</div>` : ''}`; }
 // 패시브에서 주얼 칸을 눌렀을 때

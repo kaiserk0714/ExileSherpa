@@ -11,8 +11,9 @@ function metaIn() {
 const kidsOf = z => z && isMeta(z.g) ? (z.inner || []).map(q => q.g) : [], inPar = z => !!(z.par && !z.px);
 // 생성된 빌드에 직접 더하고 뺀 것을 얹는다
 function manual() {
+  /* 가이드 구간은 쓰는 스킬을 고정해 둔다 */ const ONLY = !IM && S.only ? new Set([...S.only, ...(S.ak || [])]) : null; if (ONLY) { r.F = r.F.filter(z => ONLY.has(z.g.n)); r.S.use = r.S.use.filter(z => ONLY.has(z.g.n)); }
   const dk = new Set(S.dk || []); r.F = r.F.filter(z => !dk.has(z.g.n)); r.S.use = r.S.use.filter(z => !dk.has(z.g.n));
-  for (const n of S.ak || []) { const g = D.G.find(g => g.n === n); if (!g || g === r.P.g || [...r.F, ...r.S.use].some(z => z.g === g)) continue; const o = r.S.add.find(z => z.g === g && !z.main), z = o || { g, k: '', c: g.sp, ...E.subSup(S.asc, g) }; r.S.add = r.S.add.filter(q => q !== o); (g.sp > 0 ? r.S.use : r.F).push(z); }
+  for (const n of ONLY ? [...ONLY].filter(n => !dk.has(n)) : S.ak || []) { const g = D.G.find(g => g.n === n); if (!g || g === r.P.g || [...r.F, ...r.S.use].some(z => z.g === g)) continue; const o = r.S.add.find(z => z.g === g && !z.main), z = o || { g, k: '', c: g.sp, ...E.subSup(S.asc, g) }; r.S.add = r.S.add.filter(q => q !== o); (g.sp > 0 ? r.S.use : r.F).push(z); }
   metaIn();
   for (const z of [...r.F, ...r.S.use]) { const L = S.gs?.[z.g.n]; if (!L) continue; const P = L.map(n => D.P.find(s => s.n === n)).filter(Boolean).map(s => ({ s, pct: 0 })); z.sup = P.filter(q => !q.s.L); z.lin = P.filter(q => q.s.L); z.man = 1; z.sn = z.sn || 1; }
   if (S.gm) { const all = [...r.U.main, ...r.U.alt, ...r.U.lin], L = S.gm.map(n => D.P.find(s => s.n === n)).filter(Boolean), F = new Set(L.map(s => s.f || s.n)); r.U = { main: L.map(s => all.find(z => z.s === s) || { s, v: 0, pct: 0 }), alt: all.filter(z => !z.s.L && !F.has(z.s.f || z.s.n)).slice(0, 4), lin: r.U.lin.filter(z => !L.includes(z.s)) }; }

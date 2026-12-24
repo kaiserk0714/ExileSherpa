@@ -1,3 +1,12 @@
+# 1.12.0 | 2026-12-24 | New
+## Splitting passives between weapon sets
+- From range 4 (level 22) of the leveling guide, Fill passives splits points into shared, set 1 and set 2. Set 1 follows the main skill; set 2 follows curses, marks and warcries added to that range.
+- Equip recommended gear now fills the set 2 weapon and off-hand, and you can craft set 2 items yourself.
+- The gear screen shows set 1 and set 2 weapons side by side.
+- Added Split into sets 1 and 2 and Merge sets buttons on the passive screen.
+## Commonly used uniques
+- Recommended gear now starts with the unique items and charms often used by each ascendancy and skill, based on 326 public 1.0 builds from PoB Archives.
+
 # 1.11.1 | 2026-12-24 | Improved
 ## Uniques in recommended gear
 - Recommended gear was almost always rare. From level 6 it now adds 1-2 useful uniques per range when there are any.

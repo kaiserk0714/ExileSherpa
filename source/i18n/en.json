@@ -2572,5 +2572,18 @@
 "4~6장": "Acts 4-6",
 "고유를 구하기 전까지 쓸 희귀 장비예요.": "A rare to use until you get the unique.",
 "맵핑용. 희귀 몬스터를 잡으면 그 몬스터의 옵션을 잠깐 얻어서 맵을 도는 속도가 빨라져요. 비싸요.": "For mapping. Killing a rare monster gives you its modifiers for a while, which speeds up clearing. Expensive.",
-"보스와 생존까지 두루 쓰는 허리띠. 유산 4개가 항상 켜져 있어요. 유산은 무작위로 붙으니 저항, 이동 속도, 스킬 속도, 피해를 확인하고 사세요. 비싸요.": "An all-round belt for bosses and survival. Its four legacies are always on. They roll randomly, so check for resistances, movement speed, skill speed and damage before buying. Expensive."
+"보스와 생존까지 두루 쓰는 허리띠. 유산 4개가 항상 켜져 있어요. 유산은 무작위로 붙으니 저항, 이동 속도, 스킬 속도, 피해를 확인하고 사세요. 비싸요.": "An all-round belt for bosses and survival. Its four legacies are always on. They roll randomly, so check for resistances, movement speed, skill speed and damage before buying. Expensive.",
+"§ 노드를 공용으로 바꾸고 § 노드는 뺐어요. 되돌리려면 뒤로가기를 누르세요.": "§ nodes are now shared and § nodes were removed. Press Back to undo.",
+"§ 무기를 바꿨어요.": "§ weapon changed.",
+"§§ 만들기": "Make §§",
+"공용 §점, § §점(§), § §점(§)으로 나눠 찍었어요. 노드를 누르면 공용이나 다른 세트로 바꿀 수 있어요.": "Allocated § shared, § § points (§) and § § points (§). Click a node to change its set.",
+"남은 패시브 포인트를 공용으로 채웠어요.": "Filled the remaining points as shared nodes.",
+"세트 1·2로 나누기": "Split into sets 1 and 2",
+"세트 2로 쓸 스킬이 이 구간에 없어요. 스킬 화면에서 저주, 징표, 함성 같은 스킬을 넣고 다시 누르세요.": "This range has no skill for set 2. Add a curse, mark or warcry on the skill screen and press it again.",
+"세트 합치기": "Merge sets",
+"세트로 나눌 포인트가 없어요. 이 구간에서 찍은 노드를 몇 개 빼고 다시 누르세요.": "No points to split. Remove a few nodes allocated in this range and press it again.",
+"아직 무기 세트 포인트가 없는 레벨이에요.": "No weapon set points at this level yet.",
+"§ 무기 §개": "§ weapons: §",
+"이 전직이 가장 많이 쓰는 허리띠예요.": "The belt this ascendancy uses most.",
+"공용 장비": "Shared gear"
 }

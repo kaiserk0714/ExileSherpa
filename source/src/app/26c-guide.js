@@ -49,7 +49,7 @@ function gyFlow(i, o, n) {
   }
 }
 // 빈 구간이 앞 구간에서 이어받는 것: 전직, 패시브, 무기 세트 전용 패시브
-const gyIn = p => { const m = p?.sm; if (!m) return {}; const at = { ...p.st.gp?.at, ...m.at }, w = m.a?.length || m.b?.length; return { gp: { n: [...m.ps], at }, aa: [...m.as], ap: { ...p.st.ap, ...m.ap }, ...(w ? { ws: { ...gyClone(p.st.ws || { on: 1 }), im: 0, gw: [[...m.a], [...m.b]] } } : {}) }; };
+const gyIn = p => { const m = p?.sm; if (!m) return {}; const at = { ...p.st.gp?.at, ...m.at }, w = m.a?.length || m.b?.length; return { gp: { n: [...m.ps], at }, aa: [...m.as], ap: { ...p.st.ap, ...m.ap }, ...(w ? { ws: { ...gyClone(p.st.ws || { on: 1 }), im: 0, u: undefined, r: undefined, gw: [[...m.a], [...m.b]] } } : {}) }; };
 const gyPrev = () => { for (let j = gyQ - 1; j >= 0; j--) if (gyG().sg[j].sm) return gyG().sg[j].sm; return null; };
 const gyST = { a: ['추가', 'pl'], c: ['변경', 'c'], x: ['교체', 'c'], k: ['유지', 'k'] }, gyTag = k => gyST[k] ? ` <span class="gy-st ${gyST[k][1]}">${gyST[k][0]}</span>` : '';
 // 고정: 자동으로 짠 빌드가 나중에 달라지지 않게 노드, 전직, 스킬을 적어 둔다
@@ -260,7 +260,7 @@ list: () => { glD = -1; glU = 0; glDraw(); $('gld').showModal(); }, lopen: async
     } finally { gyFx = 0; } g.tm = D.G[S.main].n; gyUT = Date.now(); gyPut(1); gySum(); if (nm0) gyNmOut(); form(); tabs(); fit(); say(n1 > n0 ? `${lv}레벨까지 나오는 추천 스킬과 보조 젬을 채웠어요. 마음에 안 들면 되돌리기를 누르세요.` : '더 채울 추천 스킬이 없어요.');
   },
   recgear: () => grGo(document.querySelector('[data-gd=recgear]')),
-  nogear: () => { gyAll(); gyUT = Date.now(); for (const k of ['uw', 'ri', 'rn', 'iv', 'sn', 'fg', 'xu', 'jw', 'os']) S[k] = {}; S.ch = null; S.ed = { ...S.ed }; delete S.ed.rr; S.uni = 2; RB = null; gsel = null; gen(1); gyPut(1); gySum(); gear(); guide(); say('이 구간 장비를 모두 비웠어요. 되돌리기로 살릴 수 있어요.'); },
+  nogear: () => { gyAll(); gyUT = Date.now(); for (const k of ['uw', 'ri', 'rn', 'iv', 'sn', 'fg', 'xu', 'jw', 'os']) S[k] = {}; S.ch = null; S.ws = { ...S.ws, r: undefined, u: undefined }; S.ed = { ...S.ed }; delete S.ed.rr; S.uni = 2; RB = null; gsel = null; gen(1); gyPut(1); gySum(); gear(); guide(); say('이 구간 장비를 모두 비웠어요. 되돌리기로 살릴 수 있어요.'); },
   quest: () => tabGo('gq'),
   copy: async () => { gyFlush(); const c = aiHead(gyG()) + await gyEnc(gyG()); copy(c, `가이드 코드를 복사했어요 (${c.length.toLocaleString()}자). 받은 사람은 가이드 불러오기에 붙여 넣으면 돼요.`); }, imp: () => gyDlg()
 };

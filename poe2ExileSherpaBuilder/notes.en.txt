@@ -1,3 +1,8 @@
+# 1.14.2 | 2026-12-25 | New
+## Double-click passive nodes
+- Double-click an allocated node to remove it, or an unallocated node to allocate it. Works in the build and in the leveling guide.
+- Distant nodes are allocated together with the path. Removing a node also removes nodes it cuts off; press Back to undo.
+
 # 1.14.1 | 2026-12-25 | Fix
 ## Leveling guide: changes apply from the chosen level
 - Changing the main skill now applies only from the level it becomes usable. Earlier levels keep the old skill, and the range splits there.

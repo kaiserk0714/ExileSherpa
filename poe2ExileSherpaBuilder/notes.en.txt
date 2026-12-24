@@ -1,3 +1,7 @@
+# 1.10.5 | 2026-12-24 | Improved
+## Gear
+- Resistances now fit on one line on both the build and guide screens; click it for the breakdown
+
 # 1.10.4 | 2026-12-24 | Improved
 ## Leveling guide
 - All gear slots start empty and the author fills them in: removed recommended gear, uniques, rare jewels and the suggested weapon for set 2

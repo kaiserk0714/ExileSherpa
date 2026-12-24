@@ -200,8 +200,8 @@ function gyIntro() {
 
 // ---- 위쪽 구간 줄
 function guide() {
-  if (!D || !E) return; const ing = !!(GM && S.tab === 'gin'), on = !!(GM && GTI[S.tab]) || ing; if (GM || S.tab === 'gq') gyLoad(); const B = document.body.classList; B.toggle('gy9', on); const nw = on && !!gyG().nw; B.toggle('gynw', nw); B.toggle('gye', nw || on && !ing && !!gyE); B.toggle('gyv', on && !!gyV); B.toggle('gym', !!GM); B.toggle('gyh', !!(GM && S.hand)); $('gyb').hidden = !on; $('gyx').hidden = !(nw || on && !ing && gyE); for (const i of ['lv', 'cls', 'asc', 'skb', 'wep', 'sty']) if (!S.nw) $(i).disabled = i === 'lv' ? !!GM : !!(GM && gyV); $('lv').parentNode.title = GM ? '구간의 끝 레벨로 계산해요' : '';
-  if ($('gyTc') && !on) $('gyTc').innerHTML = '', $('gyTc').dataset.k = ''; if (S.tab === 'gq') $('t-gq').innerHTML = gyQuest(); if (!on) return; gyDraw(); if (nw) { gyStart(); return; } if (ing) gyIntro();
+  if (!D || !E) return; const ing = !!(GM && S.tab === 'gin'), on = !!(GM && GTI[S.tab]) || ing; if (GM || S.tab === 'gq') gyLoad(); const B = document.body.classList; B.toggle('gy9', on); const nw = on && !!gyG().nw, nq = !!(GM && gyL && gyG().nw); B.toggle('gynw', nq); B.toggle('gye', nw || on && !ing && !!gyE); B.toggle('gyv', on && !!gyV); B.toggle('gym', !!GM); B.toggle('gyh', !!(GM && S.hand)); $('gyb').hidden = !on; $('gyx').hidden = !(nw || on && !ing && gyE); for (const i of ['lv', 'cls', 'asc', 'skb', 'wep', 'sty']) if (!S.nw) $(i).disabled = i === 'lv' ? !!GM : !!(GM && gyV); $('lv').parentNode.title = GM ? '구간의 끝 레벨로 계산해요' : '';
+  if ($('gyTc') && !on) $('gyTc').innerHTML = '', $('gyTc').dataset.k = ''; if (S.tab === 'gq') $('t-gq').innerHTML = gyQuest(); if (nq && !on) for (const i of ['cls', 'asc', 'skb', 'wep', 'sty']) $(i).disabled = true; if (!on) return; gyDraw(); if (nw) { gyStart(); return; } if (ing) gyIntro();
 }
 // 새 가이드: 직업, 전직만 고르고 시작한다. 주력 스킬은 쓸 수 있는 레벨의 구간에서 고른다
 let gyC9 = ''; function gyStart() {

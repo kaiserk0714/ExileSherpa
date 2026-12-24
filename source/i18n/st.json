@@ -214,7 +214,6 @@
 "구간을 누르면 빈 화면이 열려요. 직업, 전직, 주력 스킬부터 고르고 전직, 패시브, 스킬, 장비, 무기 세트를 직접 채우세요. 빌드 구성의 빌드는 바뀌지 않아요.": "Click a range to start with a blank build. Choose class, ascendancy and main skill, then fill in ascendancy, passives, skills, gear and weapon sets. The build in Build setup does not change.",
 "패시브는 트리에서 노드를 누르면 바로 찍혀요. 찍은 노드를 다시 누르면 능력치, 무기 세트를 바꾸거나 뺄 수 있어요.": "Click a node on the tree to take it. Click a taken node again to change its attribute or weapon set, or to remove it.",
 "앞 구간에서 찍은 전직과 패시브는 뒤 구간에 자동으로 들어가요. 앞 구간에서 빼면 뒤 구간에서도 빠져요. 스킬과 장비는 구간마다 따로 고르고, 필요하면 앞 구간에서 가져오세요.": "Ascendancy and passives you take in one range carry over to later ranges. Removing them removes them there too. Skills and gear are chosen per range; copy them from the previous range if you need.",
-"앞 구간에서 찍은 전직과 패시브는 뒤 구간에 자동으로 들어가요. 앞 구간에서 빼면 뒤 구간에서도 빠져요. 스킬과 장비는 구간마다 따로 골라요.": "Ascendancy and passives you take in one range carry over to later ranges. Removing them removes them there too. Skills and gear are chosen per range.",
 "추천 빌드 채우기는 그 구간 레벨까지 나오는 젬, 소켓, 장비와 얻는 포인트만큼만 채워요. 소켓 수는 스킬 화면에서 스킬마다 바꿀 수 있어요.": "Fill recommended build uses only the gems, sockets, gear and points available up to that range's level. Change the socket count per skill in the Skills tab.",
 "글을 쓰다가": "While writing, type",
 "@와 이름": "@ and a name",
@@ -232,5 +231,6 @@
 "장비는 부위마다 추천 목록을 만들어 두고 착용으로 그 구간의 DPS와 저항을 비교하세요.": "For gear, keep a recommended list per slot and use Equip to compare DPS and resistances in that range.",
 "장비 탭에서 칸을 누르고 장비 메뉴를 열면 새로 만들기, 고유, 룬으로 바꿔 볼 수 있어요. 마음에 들면 거래소에서 바로 찾으세요.": "In Gear, click a slot and open the Gear menu to craft new items, swap in uniques or change runes. If you like the result, find it on trade.",
 "더블클릭": "Double-click",
-"노드 찍기·빼기": "to allocate or remove a node"
+"노드 찍기·빼기": "to allocate or remove a node",
+"전직은 앞 구간에서 찍으면 뒤 구간에도 들어가요. 패시브는 구간이 아니라 단계로 나눠요. 단계는 주력 스킬이나 무기가 바뀌는 레벨에서 자동으로 나뉘고, 레벨 막대로 몇 레벨에 어떤 노드를 찍는지 볼 수 있어요. 스킬과 장비는 구간마다 따로 골라요.": "Ascendancy nodes taken in one range carry over to later ranges. Passives are split by stage, not by range. Stages split automatically where the main skill or weapon changes, and the level slider shows which node to take at each level. Skills and gear are picked per range."
 }

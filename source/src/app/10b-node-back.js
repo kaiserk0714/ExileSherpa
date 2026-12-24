@@ -1,10 +1,10 @@
 // ---- 전직, 패시브: 방금 찍거나 뺀 것을 한 단계씩 되돌리고(뒤로가기), 남은 포인트를 추천 노드로 채운다
 // NB: 화면(빌드 구성, 가이드 구간)과 종류별 기록. 앞뒤 차이만 적어서, 그사이 다른 구간에서 넘어온 노드는 건드리지 않는다
 const NB = new Map(), nbK = k => `${GM ? `${gyI}:${gyQ}` : 'b'}|${k}|${S.cls}${k === 'a' ? S.asc : ''}`, nbL = k => NB.get(nbK(k)) || [], nbD = (a, b) => { const A = new Set(a), B = new Set(b); return [b.filter(x => !A.has(x)), a.filter(x => !B.has(x))]; };
-function nbPut(k, a, b) { const L = nbL(k), z = {}; for (const q in a) z[q] = nbD(a[q], b[q]); if (!Object.values(z).some(q => q[0].length || q[1].length)) return; L.push(z); if (L.length > 60) L.shift(); NB.set(nbK(k), L); }
+function nbPut(k, a, b) { if (k === 'p' && plE()) return; const L = nbL(k), z = {}; for (const q in a) z[q] = nbD(a[q], b[q]); if (!Object.values(z).some(q => q[0].length || q[1].length)) return; L.push(z); if (L.length > 60) L.shift(); NB.set(nbK(k), L); }
 const nbInv = (cur, [add, del]) => { const D = new Set(add), c = cur.filter(x => !D.has(x)), h = new Set(c); return [...c, ...del.filter(x => !h.has(x))]; };
 // 기록이 없으면(새로고침한 뒤) 가이드에서는 이 구간에서 마지막에 찍은 노드를 뺀다
-const nbLast = k => { if (!GM || gyV || gyE || !gyL) return 0; const p = gyPrev(); if (k === 'a') { const P = new Set(p?.as || []); return r.A.order.filter(i => aM().get(i).t === 1 && !P.has(i)).pop() || 0; } const P = new Set([...(p?.ps || []), ...(p?.b || [])]), g = gpNow(); return [...nodes, ...g.B].filter(i => !P.has(i)).pop() || 0; }, nbHas = k => nbL(k).length > 0 || nbLast(k) > 0;
+const nbLast = k => { if (!GM || gyV || gyE || !gyL) return 0; const p = gyPrev(); if (k === 'a') { const P = new Set(p?.as || []); return r.A.order.filter(i => aM().get(i).t === 1 && !P.has(i)).pop() || 0; } const P = new Set([...(p?.ps || []), ...(p?.b || [])]), g = gpNow(); return [...nodes, ...g.B].filter(i => !P.has(i)).pop() || 0; }, nbHas = k => k === 'p' && plE() ? plUok() : nbL(k).length > 0 || nbLast(k) > 0;
 const aSet = N => { nbPut('a', { L: r.A.order }, { L: N }); aGo(() => { S.aa = N; asel = null; }); };
 // 빌드 구성의 패시브는 원래 저장 방식(불러온 빌드는 S.ed.nx, 추천 빌드는 S.gp)을 그대로 쓴다
 function nbCom(L) { if (IM) { HS.push(snap()); if (HS.length > 30) HS.shift(); ES().nx = [...L]; } else S.gp = { at: {}, ...S.gp, n: [...L] }; nodes = [...L]; r.T = { ...r.T, order: [...L] }; applyGp(); save(); shown = nodes.length; draw1(); if (sel) tip(E.N.get(sel)); paint(); }

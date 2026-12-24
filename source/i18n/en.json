@@ -2563,5 +2563,11 @@
 "아이템 레벨": "Item level",
 "착용 레벨": "Required level",
 "착용 레벨 §": "Required level §",
-"착용 레벨 §§": "Required level §§"
+"착용 레벨 §§": "Required level §§",
+"■ 소개글\\n(어떤 빌드이고 누구에게 맞는지 두세 문장)\\n▶ 1구간 (1장 시작, 1~5레벨)\\n- 스킬: (주력 스킬과 보조 젬, 같이 쓰는 스킬, 쓰는 순서)\\n- 전직: (찍는 노드와 이유)\\n- 패시브: (먼저 찍는 노드와 이유)\\n- 장비: (무기와 챙길 것)\\n(구간마다 똑같이 반복. 그 구간에 없는 줄은 빼기)\\n\\n■ 중요 포인트\\n▶ 스킬\\n- (세 줄 이하)\\n▶ 전직\\n- (세 줄 이하)\\n▶ 패시브\\n- (세 줄 이하)\\n▶ 장비\\n- (세 줄 이하)\\n\\n■ 장점\\n- (다섯 줄 이하)\\n\\n■ 단점\\n- (다섯 줄 이하)\\n\\n■ 시작 전 준비\\n- (젬, 장비, 화폐)": "■ Introduction\\n(two or three sentences on what the build is and who it suits)\\n▶ Range 1 (Act 1 start, levels 1-5)\\n- Skills: (main skill and supports, other skills, order of use)\\n- Ascendancy: (nodes and why)\\n- Passives: (nodes to take first and why)\\n- Gear: (weapon and what to look for)\\n(repeat for every range, leaving out lines that do not apply)\\n\\n■ Key points\\n▶ Skills\\n- (up to three lines)\\n▶ Ascendancy\\n- (up to three lines)\\n▶ Passives\\n- (up to three lines)\\n▶ Gear\\n- (up to three lines)\\n\\n■ Pros\\n- (up to five lines)\\n\\n■ Cons\\n- (up to five lines)\\n\\n■ Before you start\\n- (gems, gear, currency)",
+"1장 시작": "Act 1 start",
+"1~2장": "Acts 1-2",
+"2~3장": "Acts 2-3",
+"3~4장": "Acts 3-4",
+"4~6장": "Acts 4-6"
 }

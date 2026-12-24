@@ -1,3 +1,10 @@
+# 1.11.0 | 2026-12-24 | Improved
+## Leveling guide ranges follow skill gem levels
+- New guides split where new main skills unlock: 1-5, 6-13, 14-21, 22-30, 31-40, 41-51, 52-64, 65-89, 90-100.
+- Supports and spirit skills that unlock partway through a range show their level, such as 'from level 16'.
+- Recommended gear follows the new ranges. Range 1 (1-5) uses one mod per item.
+- Guides you already wrote keep their ranges.
+
 # 1.10.11 | 2026-12-24 | New
 ## Required level and item level on gear
 - Gear cards, slot details and the item maker now show the required level and item level.

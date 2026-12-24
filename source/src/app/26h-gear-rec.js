@@ -1,7 +1,7 @@
 // ---- 추천 장비 착용: 구간 레벨, 주력 스킬, 이미 찍은 패시브와 전직에 맞춰 빈 부위만 채운다
 // 구간이 낮을수록 줄 수를 적게, 높을수록 저항을 많이 본다. 티어는 그 레벨에 붙을 수 있는 가장 높은 것보다 한 단계 낮게 잡는다
 // [끝 레벨, 무기 줄 수, 다른 부위 줄 수, 원소 저항 목표, 카오스 목표, 저항 1% 값어치, 피해 1% 값어치, 생명력 1% 값어치, 고유 최대 개수, 호신부 칸]
-const GRC = [[15, 2, 2, 0, 0, 0, 1, 1, 0, 1], [32, 3, 2, 20, 0, .35, 1, 1, 0, 1], [54, 3, 3, 40, 0, .6, .9, 1.1, 1, 2], [65, 4, 4, 60, 0, 1, .7, 1.3, 1, 2], [89, 4, 4, 75, 30, 1.3, .6, 1.4, 1, 3], [100, 5, 5, 75, 60, 1.3, .8, 1.2, 2, 3]];
+const GRC = [[5, 1, 1, 0, 0, 0, 1, 1, 0, 1], [15, 2, 2, 0, 0, 0, 1, 1, 0, 1], [32, 3, 2, 20, 0, .35, 1, 1, 0, 1], [54, 3, 3, 40, 0, .6, .9, 1.1, 1, 2], [65, 4, 4, 60, 0, 1, .7, 1.3, 1, 2], [89, 4, 4, 75, 30, 1.3, .6, 1.4, 1, 3], [100, 5, 5, 75, 60, 1.3, .8, 1.2, 2, 3]];
 const GRX = /Modifiers? allowed|Socketed Items|Rarity of Items|Maximum Quality|Skill Slot|Abyssal|variant:/, GRN = /to (?:Fire|Cold|Lightning|Chaos|all Elemental)|maximum (?:Life|Mana|Energy Shield)$|Regeneration|Leech|per enemy|per Enemy|Flask|Charm|Duration of|Duration on|Stun Threshold|Thorns|Light Radius|Rarity|Attribute Requirements|Movement Speed|to Spirit|Revive|Remnant/i;
 // 고가 고유는 넣지 않는다
 const GRU = new Set(['Headhunter', 'Mageblood', "Kalandra's Touch", 'Temporalis', 'Astramentis', 'Heart of the Well', 'Prism of Belief', 'From Nothing', 'Against the Darkness', "Megalomaniac", 'The Adorned', "Mahuxotl's Machination", 'Morior Invictus', 'Rite of Passage', "Mirrored Tablet"]);

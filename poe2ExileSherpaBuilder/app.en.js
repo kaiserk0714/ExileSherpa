@@ -1762,11 +1762,13 @@ document.addEventListener('click', e => { if (GM && e.target.closest('[data-un]'
 
 // ---- 가이드 설명: 구간에 들어가기 전에 읽는 소개. g.it = { d, p, g, b, r }
 const GYT = [['d', 'Introduction', 'What the build is, who it suits, and how to read this guide'], ['p', 'Key points', 'What readers must know first. Start a line with - to make a list'], ['g', 'Pros', 'What this build does well'], ['b', 'Cons', 'Weak spots and things to watch'], ['r', 'Before you start', 'Gear, gems and currency worth having ready']], gyIt = g => GYT.some(([k]) => g.it?.[k]?.trim());
+// 읽는 화면: ▶ 제목이 둘 이상이면 제목마다 묶어서 옆으로 나란히 놓는다
+const gyGr = h => { const P = h.replace(/^<div class="gy-fm">|<\/div>$/g, '').split(/(?=<h4>)/), top = P[0].startsWith('<h4>') ? '' : P.shift(); return P.length < 2 ? h : `<div class="gy-fm">${top}<div class="gy-gx">${P.map(x => `<div>${x}</div>`).join('')}</div></div>`; };
 // 한 칸. 읽는 화면에서는 적은 칸만 보여 준다
-const gyBx = (g, k) => { const [, n, ph] = GYT.find(z => z[0] === k), v = g.it?.[k] || ''; return gyV ? v.trim() ? `<section class="gbx gi-${k}"><h3>${n}</h3>${gyFm(v)}</section>` : '' : `<div class="gbx gi-${k}"><h3>${n}</h3>${gyEdH(`data-it="${k}" aria-label="${n}"`, v, ph)}</div>`; };
+const gyBx = (g, k) => { const [, n, ph] = GYT.find(z => z[0] === k), v = g.it?.[k] || ''; return gyV ? v.trim() ? `<section class="gbx gi-${k}"><h3>${n}</h3>${gyGr(gyFm(v))}</section>` : '' : `<div class="gbx gi-${k}"><h3>${n}</h3>${gyEdH(`data-it="${k}" aria-label="${n}"`, v, ph)}</div>`; };
 function gyIntro() {
   const t = $('t-gin'), g = gyG(), k = `${gyI}:${gyV}:${S.lang}:${gyL.length}`; if (aiAsk && t.dataset.k && t.dataset.k !== k) aiAsk = 0; if (!gyV && t.dataset.k === k && t.contains(document.activeElement)) return; t.dataset.k = k;
-  t.innerHTML = `${gyV ? '' : aiBar() + '<p class="gi-h"><b>Type @ and a name</b> to list skills, support gems, passives and ascendancy nodes. Pick with ↑↓ and Enter to insert the icon and name. Example: @Arc</p>'}${gyV && !gyIt(g) ? '<section class="gbx"><p class="dim">The author has not written an introduction.</p></section>' : `<div class="gin">${gyBx(g, 'd')}<div class="gi-c">${gyBx(g, 'p')}<div class="gi-2">${gyBx(g, 'g')}${gyBx(g, 'b')}</div>${gyBx(g, 'r')}</div></div>`}`;
+  t.innerHTML = `${gyV ? '' : aiBar() + '<p class="gi-h"><b>Type @ and a name</b> to list skills, support gems, passives and ascendancy nodes. Pick with ↑↓ and Enter to insert the icon and name. Example: @Arc</p>'}${gyV && !gyIt(g) ? '<section class="gbx"><p class="dim">The author has not written an introduction.</p></section>' : `<div class="gin">${gyBx(g, 'd')}${gyBx(g, 'p')}<div class="gi-3">${gyBx(g, 'g')}${gyBx(g, 'b')}${gyBx(g, 'r')}</div></div>`}`;
 }
 
 // ---- 위쪽 구간 줄

@@ -178,7 +178,7 @@ const gyGr = h => { const P = h.replace(/^<div class="gy-fm">|<\/div>$/g, '').sp
 const gyBx = (g, k) => { const [, n, ph] = GYT.find(z => z[0] === k), v = g.it?.[k] || ''; return gyV ? v.trim() ? `<section class="gbx gi-${k}"><h3>${n}</h3>${gyGr(gyFm(v))}</section>` : '' : `<div class="gbx gi-${k}"><h3>${n}</h3>${gyEdH(`data-it="${k}" aria-label="${n}"`, v, ph)}</div>`; };
 function gyIntro() {
   const t = $('t-gin'), g = gyG(), k = `${gyI}:${gyV}:${S.lang}:${gyL.length}`; if (aiAsk && t.dataset.k && t.dataset.k !== k) aiAsk = 0; if (!gyV && t.dataset.k === k && t.contains(document.activeElement)) return; t.dataset.k = k;
-  t.innerHTML = `${gyV ? '' : aiBar() + '<p class="gi-h"><b>@와 이름을 치면</b> 스킬, 보조 젬, 패시브, 전직 노드 목록이 떠요. ↑↓와 Enter로 고르면 아이콘과 이름이 들어가요. 예: @연쇄 번개</p>'}${gyV && !gyIt(g) ? '<section class="gbx"><p class="dim">작성자가 적은 가이드 설명이 없어요.</p></section>' : `<div class="gin">${gyBx(g, 'd')}${gyBx(g, 'r')}${gyBx(g, 'p')}<div class="gi-3">${gyBx(g, 'g')}${gyBx(g, 'b')}</div></div>`}`;
+  t.innerHTML = `${gyV ? '' : aiBar() + '<p class="gi-h"><b>@와 이름을 치면</b> 등록된 스킬, 보조 젬, 고유 아이템, 패시브, 전직 노드가 전부 떠요. ↑↓와 Enter로 고르면 글에 들어가요. 예: @연쇄 번개</p>'}${gyV && !gyIt(g) ? '<section class="gbx"><p class="dim">작성자가 적은 가이드 설명이 없어요.</p></section>' : `<div class="gin">${gyBx(g, 'd')}${gyBx(g, 'r')}${gyBx(g, 'p')}<div class="gi-3">${gyBx(g, 'g')}${gyBx(g, 'b')}</div></div>`}`;
 }
 
 // ---- 위쪽 구간 줄

@@ -2,7 +2,7 @@
 let aiAsk = 0, aiOld = null;
 const aiSeg = g => g.sg.map((s, i) => ({ s, i, m: s.st && s.sm && (s.sm.sk?.length || s.sm.ps?.length || s.sm.as?.length) ? s.sm : null })).filter(z => z.m);
 function aiText(g) {
-  const L = aiSeg(g), tk = (t, k) => `{{${t}:${k}}}`, no = z => `${z.i + 1}구간`, U = n => D.U.find(u => u.n === n), un = u => T(u.k, u.n), big = a => a.map(i => E.N.get(i)).filter(n => n && (n.t === 1 || n.t === 2)), F = L[L.length - 1], main = z => z.m.sk[0]?.[0], li = (h, a, n = 99) => a.length ? `- ${h}: ${a.slice(0, n).join(', ')}` : '', J = a => a.filter(Boolean).join('\n');
+  const L = aiSeg(g), tk = (t, k) => `{{${t}:${k}}}`, no = z => `${z.i + 1}구간`, U = n => D.U.find(u => u.n === n), un = u => tk('u', u.n), big = a => a.map(i => E.N.get(i)).filter(n => n && (n.t === 1 || n.t === 2)), F = L[L.length - 1], main = z => z.m.sk[0]?.[0], li = (h, a, n = 99) => a.length ? `- ${h}: ${a.slice(0, n).join(', ')}` : '', J = a => a.filter(Boolean).join('\n');
   const s2 = z => Object.entries(z.s.st.ws?.on ? z.s.st.ws.set || {} : {}).filter(([k, v]) => v === 2 && gyGem(k)).map(([k]) => k), uq = z => [...new Set(Object.values(z.m.gr || {}).map(q => U(q[0])).filter(Boolean))], asN = i => { const n = mAN(+i)?.[0]; return n && (n.t === 1 || n.t === 2); };
   // 소개글
   const a = g.sg[0].f, b = g.sg[g.sg.length - 1].t, o = [`${tk('g', main(F))} 위주로 키우는 ${cn(g.a)} 레벨링 가이드예요. ${a}레벨부터 ${b}레벨까지 ${g.sg.length}구간으로 나눴어요.`]; let p = null;

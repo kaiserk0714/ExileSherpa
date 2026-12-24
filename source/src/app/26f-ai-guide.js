@@ -10,15 +10,15 @@ function aiDoc(g) {
     const A = m.as.filter(i => !oa.has(i)).map(i => mAN(+i)?.[0]).filter(n => n && (n.t === 1 || n.t === 2)); if (A.length) o.push('새로 찍는 전직 노드'); for (const n of A) o.push(`  [${nm(n)}]${ef(n) ? `: ${ef(n)}` : ''}${cm('asc:' + n.id)}`); if (s.cm?.asc?.trim()) o.push(`  작성자 설명: ${aiPl(s.cm.asc.trim())}`);
     const N = m.ps.filter(i => !on.has(i)).map(i => E.N.get(i)).filter(n => n && (n.t === 1 || n.t === 2)); if (N.length) o.push(`새로 찍는 패시브 (이 구간까지 ${m.ps.length}점)`); for (const n of N) o.push(`  [${nm(n)}]${ef(n) ? `: ${ef(n)}` : ''}${cm('n:' + n.id)}`); if (s.cm?.tree?.trim()) o.push(`  작성자 설명: ${aiPl(s.cm.tree.trim())}`);
     if (m.a?.length || m.b?.length) o.push(`무기 세트 전용 패시브: 세트 1에 ${m.a.length}점, 세트 2에 ${m.b.length}점`);
-    const Q = Object.entries(m.gr || {}).map(([id, q]) => [id, U(q[0])]).filter(z => z[1] && P?.gr?.[z[0]]?.[0] !== z[1].n); for (const [id, u] of Q) o.push(`고유 장비: ${T(u.k, u.n)}${u.l > 1 ? ` (${u.l}레벨부터 착용)` : ''}${cm('gear:' + id)}`); if (s.cm?.gear?.trim()) o.push(`장비 설명: ${aiPl(s.cm.gear.trim())}`); p = { m };
+    const Q = Object.entries(m.gr || {}).map(([id, q]) => [id, U(q[0])]).filter(z => z[1] && P?.gr?.[z[0]]?.[0] !== z[1].n); for (const [id, u] of Q) o.push(`고유 장비: [${T(u.k, u.n)}]${u.l > 1 ? ` (${u.l}레벨부터 착용)` : ''}${cm('gear:' + id)}`); if (s.cm?.gear?.trim()) o.push(`장비 설명: ${aiPl(s.cm.gear.trim())}`); p = { m };
   }
   return o.join('\n');
 }
 // AI가 답을 쓰는 모양
 const aiFm = () => `■ 소개글\n(어떤 빌드이고 누구에게 맞는지 두세 문장)\n▶ 1구간 (1장, 1~15레벨)\n- 스킬: (주력 스킬과 보조 젬, 같이 쓰는 스킬, 쓰는 순서)\n- 전직: (찍는 노드와 이유)\n- 패시브: (먼저 찍는 노드와 이유)\n- 장비: (무기와 챙길 것)\n(구간마다 똑같이 반복. 그 구간에 없는 줄은 빼기)\n\n■ 중요 포인트\n▶ 스킬\n- (세 줄 이하)\n▶ 전직\n- (세 줄 이하)\n▶ 패시브\n- (세 줄 이하)\n▶ 장비\n- (세 줄 이하)\n\n■ 장점\n- (다섯 줄 이하)\n\n■ 단점\n- (다섯 줄 이하)\n\n■ 시작 전 준비\n- (젬, 장비, 화폐)`;
 // 가이드 코드 위에 붙이는 안내. 코드는 항상 맨 끝에 둔다
-const aiHead = g => `[Exile Sherpa 레벨링 가이드] ${gyTtl(g)}\n사이트: ${AIU}\n여는 법: 레벨링 가이드의 가이드 불러오기에 이 글을 통째로 붙여 넣으세요.\nAI에게: 맨 아래 코드에서 앞의 다섯 글자(하이픈까지)를 빼고 base64url 디코딩, zlib 압축 해제, JSON 순서로 풀어 readme 항목을 읽으세요. 가이드 내용이 글로 들어 있어요. 못 풀었으면 지어내지 말고 못 풀었다고 알려 주세요.\n푼 다음에는 readme에 있는 내용만으로 가이드 설명을 아래 모양 그대로 써 주세요. ■와 ▶ 제목을 지키고, 괄호 설명은 내용으로 바꾸고, 스킬과 노드 이름은 readme에 적힌 대로 [ ] 안에 쓰고, 표와 굵은 글씨 없이 답만 주세요.\n\n${aiFm()}\n\n`;
-const aiAsk9 = g => `[Exile Sherpa 레벨링 가이드] ${AIU}\n너는 패스 오브 엑자일 2 레벨링 가이드 작가야. 아래 가이드 내용만 보고 처음 하는 사람도 알기 쉽게 다섯 부분을 써 줘.\n\n지킬 것\n- 아래 답 모양의 ■와 ▶ 제목을 그대로 지켜. 괄호 안 설명은 내용으로 바꿔 써.\n- 소개글은 구간마다 ▶ 제목을 달아 나누고, 중요 포인트는 스킬, 전직, 패시브, 장비로 나눠. 여러 종류를 한 줄에 섞지 마.\n- 스킬, 젬, 노드 이름은 아래에 적힌 대로 [ ] 안에 써.\n- 아래에 없는 장비, 수치, 효과는 지어내지 마. 확실하지 않으면 빼.\n- 표, 굵은 글씨, 링크는 쓰지 말고 답만 써.\n\n답 모양\n${aiFm()}\n\n가이드 내용\n${aiDoc(g)}\n`;
+const aiHead = g => `[Exile Sherpa 레벨링 가이드] ${gyTtl(g)}\n사이트: ${AIU}\n여는 법: 레벨링 가이드의 가이드 불러오기에 이 글을 통째로 붙여 넣으세요.\nAI에게: 맨 아래 코드에서 앞의 다섯 글자(하이픈까지)를 빼고 base64url 디코딩, zlib 압축 해제, JSON 순서로 풀어 readme 항목을 읽으세요. 가이드 내용이 글로 들어 있어요. 못 풀었으면 지어내지 말고 못 풀었다고 알려 주세요.\n푼 다음에는 readme에 있는 내용만으로 가이드 설명을 아래 모양 그대로 써 주세요. ■와 ▶ 제목을 지키고, 괄호 설명은 내용으로 바꾸고, 스킬, 노드, 고유 아이템 이름은 readme에 적힌 대로 [ ] 안에 쓰고, 표와 굵은 글씨 없이 답만 주세요.\n\n${aiFm()}\n\n`;
+const aiAsk9 = g => `[Exile Sherpa 레벨링 가이드] ${AIU}\n너는 패스 오브 엑자일 2 레벨링 가이드 작가야. 아래 가이드 내용만 보고 처음 하는 사람도 알기 쉽게 다섯 부분을 써 줘.\n\n지킬 것\n- 아래 답 모양의 ■와 ▶ 제목을 그대로 지켜. 괄호 안 설명은 내용으로 바꿔 써.\n- 소개글은 구간마다 ▶ 제목을 달아 나누고, 중요 포인트는 스킬, 전직, 패시브, 장비로 나눠. 여러 종류를 한 줄에 섞지 마.\n- 스킬, 젬, 노드, 고유 아이템 이름은 아래에 적힌 대로 [ ] 안에 써.\n- 아래에 없는 장비, 수치, 효과는 지어내지 마. 확실하지 않으면 빼.\n- 표, 굵은 글씨, 링크는 쓰지 말고 답만 써.\n\n답 모양\n${aiFm()}\n\n가이드 내용\n${aiDoc(g)}\n`;
 // AI가 준 답을 다섯 칸으로 나눈다
 const aiHd = () => [['d', ['소개글', '소개', 'introduction']], ['p', ['중요 포인트', '중요포인트', '핵심 포인트', 'key points']], ['g', ['장점', 'pros']], ['b', ['단점', 'cons']], ['r', ['시작 전 준비', '시작전 준비', '준비물', 'before you start']]];
 function aiParse(t) {

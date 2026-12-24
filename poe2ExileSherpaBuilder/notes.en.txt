@@ -1,3 +1,10 @@
+# 1.11.1 | 2026-12-24 | Improved
+## Uniques in recommended gear
+- Recommended gear was almost always rare. From level 6 it now adds 1-2 useful uniques per range when there are any.
+- The endgame (90-100) belt is Headhunter, with Mageblood and a rare belt also listed in the recommended order.
+- Slots with a unique also list a rare or magic item to use until you get it.
+- Mageblood can now be picked in the unique finder. Its four legacies count toward DPS and resistances.
+
 # 1.11.0 | 2026-12-24 | Improved
 ## Leveling guide ranges follow skill gem levels
 - New guides split where new main skills unlock: 1-5, 6-13, 14-21, 22-30, 31-40, 41-51, 52-64, 65-89, 90-100.

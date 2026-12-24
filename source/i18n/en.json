@@ -2569,5 +2569,8 @@
 "1~2장": "Acts 1-2",
 "2~3장": "Acts 2-3",
 "3~4장": "Acts 3-4",
-"4~6장": "Acts 4-6"
+"4~6장": "Acts 4-6",
+"고유를 구하기 전까지 쓸 희귀 장비예요.": "A rare to use until you get the unique.",
+"맵핑용. 희귀 몬스터를 잡으면 그 몬스터의 옵션을 잠깐 얻어서 맵을 도는 속도가 빨라져요. 비싸요.": "For mapping. Killing a rare monster gives you its modifiers for a while, which speeds up clearing. Expensive.",
+"보스와 생존까지 두루 쓰는 허리띠. 유산 4개가 항상 켜져 있어요. 유산은 무작위로 붙으니 저항, 이동 속도, 스킬 속도, 피해를 확인하고 사세요. 비싸요.": "An all-round belt for bosses and survival. Its four legacies are always on. They roll randomly, so check for resistances, movement speed, skill speed and damage before buying. Expensive."
 }

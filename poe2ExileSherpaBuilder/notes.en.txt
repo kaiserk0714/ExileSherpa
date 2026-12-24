@@ -1,3 +1,15 @@
+# 1.3.1 | 2026-12-24 | Improved
+You can now write a leveling guide from scratch, choosing everything yourself.
+## Leveling guide
+- Clicking a range opens a blank build right away: choose ascendancy, passives, skills, gear and weapon sets yourself
+- Change class, ascendancy, main skill and weapon inside the guide. Changing ascendancy keeps passives, skills and gear
+- Click a node on the tree to take it, for both sets, set 1 only or set 2 only
+- Choose the set 2 skill directly from a list
+- Resistances use the campaign penalty for the range's level
+## Skills
+- Change main skill in the Skills tab: make another skill the main one, or replace it with a new one
+- Imported characters keep their passives and gear when the main skill changes
+
 # 1.3.0 | 2026-12-24 | New feature
 The leveling guide now uses the same screens as Build setup, and you can make your own magic charms.
 ## Leveling guide

@@ -28,9 +28,12 @@ function xSlot(s, u, D, cnt) {
   const im = imOf(s, u); if (im) { const L = xLines(im.lines, im.inf, filled(s, im), cnt); if (L === im.lines) return s; const i2 = { ...im, lines: L }; return im === s.imu ? { ...s, imu: i2 } : { ...s, im: i2 }; }
   if (!u) return s; const L0 = u.m.map(i => D.S[i][0]), L = xLines(L0, null, filled(s, null), cnt); return L === L0 ? s : { ...s, imu: { u, name: u.n, base: u.b, lines: L, tr: [], qual: 20, rl: [], rn: [], raw: '' } };
 }
+// 친화력: 태그가 맞는 옵션이 붙은 장비 수. 불러온 장비는 PoB 태그로, 직접 고른 장비는 문구로 센다
+const AFRE = { ailment: 'ignite|shock|chill|freeze|bleed|poison|ailment', aura: 'aura|in your presence|allies', caster: 'spell|cast speed', critical: 'critical', curse: 'curse', energy_shield: 'energy shield', resistance: 'resistance', fire: 'fire|all elemental resist', cold: 'cold|all elemental resist', lightning: 'lightning|all elemental resist', attack: 'attack|accuracy' };
+function affCnt(D, E1, uni) { const TG = {}; return t => TG[t] ??= E1.filter(s => { const u = uni[s.id], im = imOf(s, u); if (im && im.inf && im.inf.some(z => z.tg)) return im.inf.some(z => (z.tg || '').split(',').includes(t)); const re = new RegExp(AFRE[t] || t, 'i'); return (im ? im.lines : u ? u.m.map(i => D.S[i][0]) : s.mods.map(m => m[0])).some(l => re.test(l)); }).length; }
 // 계산에 넣기 전에 장비, 주얼, 노드를 실제로 적용되는 모습으로 바꾼다
 function prep(D, E, r, nodes, E0, uni0) {
-  const { E: E1, uni } = mirE(E0, uni0), TG = {}, cnt = t => TG[t] ??= E1.filter(s => { const u = uni[s.id], im = imOf(s, u), re = new RegExp(t.replace(/_/g, ' '), 'i'); return (im ? im.lines : u ? u.m.map(i => D.S[i][0]) : s.mods.map(m => m[0])).some(l => re.test(l)); }).length;
+  const { E: E1, uni } = mirE(E0, uni0), cnt = affCnt(D, E1, uni);
   const E2 = E1.map(s => xSlot(s, uni[s.id], D, cnt)); E2.swap = E0.swap; let N2 = nodes; const jl = [];
   for (const q of r.J || []) { const c = q.lines.map(l => l.match(/(?:by the line of|in tribute to) (\w+)/i)).find(Boolean); jl.push(...xLines(q.lines, q.inf, 0, cnt).flatMap(l => {
       // 친화: 해당 태그의 옵션이 붙은 장비 수만큼 앞에서부터 효과를 받는다

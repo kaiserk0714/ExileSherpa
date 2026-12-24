@@ -1,3 +1,8 @@
+# 1.13.6 | 2026-12-25 | New
+## Pale Sovereign's Demand: choose affinities
+- Pick the Lesser, Moderate and Greater affinities on your jewel. Greater can be None.
+- Each affinity shows its bonuses and how many your gear turns on. Active bonuses count toward DPS and resistances.
+
 # 1.13.5 | 2026-12-24 | Fix
 ## Korean mod text
 - Mods that still showed in English on the Korean site are now translated.

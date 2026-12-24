@@ -2732,5 +2732,18 @@
 "노란 테두리가 활성화된 주얼 슬롯 §개예요.": "Your § active jewel sockets are ringed in yellow.",
 "붉은 테두리 주얼은 활성화된 슬롯이 없어서 계산에 안 들어가요. 패시브에서 주얼 슬롯을 더 찍으세요.": "Jewels ringed in red have no active socket, so they aren't counted. Allocate more jewel sockets on the tree.",
 "패시브 노드 확인": "View on passive tree",
-"활성화 주얼 슬롯:": "Active jewel sockets:"
+"활성화 주얼 슬롯:": "Active jewel sockets:",
+", 효과": ", bonuses",
+"§ 옵션이 붙은 장비": "Items with § mods:",
+"§ 친화력": "§ affinity",
+"§/§개": "§/§",
+"가지고 있는 주얼에 적힌 친화력을 고르세요. 장비에 맞는 태그의 옵션이 많을수록 효과가 위에서부터 더 켜져요.": "Pick the affinities on your jewel. Bonuses turn on from the top, one for each equipped item with a matching mod.",
+"고르세요": "Choose",
+"상태 이상": "ailment",
+"속도": "speed",
+"아직 친화력을 안 골라서 계산에 안 들어가요.": "No affinities chosen yet, so this jewel isn't counted.",
+"옵션이 무작위인 고유 주얼은 끼워도 DPS에 안 들어가요. 우물의 심장, 믿음의 분광기, 창백한 군주의 요구는 옵션을 고르면 들어가요.": "Unique jewels with random mods don't count toward DPS. Heart of the Well, Prism of Belief and Pale Sovereign's Demand count once you pick their mods.",
+"중위": "Moderate",
+"친화력 고르기": "Choose affinities",
+"하위 친화력과 중위 친화력을 고르세요.": "Choose a Lesser and a Moderate affinity."
 }

@@ -32,7 +32,7 @@ const trSet = s => { const z = trS(), q = (f, n, L) => `<label>${n}<select data-
 function trDlg() {
   const z = trS(), sel = (f, n, L, sub) => `<label class="tsf"><span><b>${n}</b>${sub ? `<small>${sub}</small>` : ''}</span><select data-tf="${f}">${trOpt(L, z[f])}</select></label>`, chk = (f, n, sub) => `<label class="tsf"><span><b>${n}</b><small>${sub}</small></span><input type="checkbox" data-tf="${f}"${z[f] ? ' checked' : ''}></label>`;
   $('tsb').innerHTML = `<h3>어디서 찾을까요</h3>${sel('s', '서버', trSV)}${sel('l', '리그', TLG)}${sel('st', '구매 방식', [['securable', '즉시 구매만'], ['available', '즉시 구매 + 직접 거래'], ['online', '직접 거래 (접속 중)'], ['any', '전부']])}<div class="tsf"><span><b>최대 가격</b><small>비워 두면 제한이 없어요</small></span><span class="tsp"><input type="number" min="0" step="any" data-tf="mx" value="${esc(z.mx)}" placeholder="제한 없음" aria-label="최대 가격"><select data-tf="cu" aria-label="화폐">${trOpt([['exalted', '엑잘티드 오브'], ['divine', '디바인 오브'], ['chaos', '카오스 오브']], z.cu)}</select></span></div>
-  <h3>희귀 장비 조건</h3>${sel('n', '맞아야 하는 옵션 개수', trN(), '넣은 옵션보다 많으면 전부로 찾아요')}${sel('p', '옵션 수치', [100, 90, 80, 70, 60, 50].map(p => [p, `넣은 값의 ${p}% 이상`]))}${chk('base', '같은 베이스만', '끄면 방어 종류가 같은 다른 베이스도 찾아요')}${chk('lv', '내가 낄 수 있는 레벨만', `목표 레벨 ${S.lv} 이하만 찾아요`)}`;
+  <h3>희귀 장비 조건</h3>${sel('n', '최소 일치 옵션', trN(), '넣은 옵션보다 많으면 전부로 찾아요')}${sel('p', '옵션 수치', [100, 90, 80, 70, 60, 50].map(p => [p, `넣은 값의 ${p}% 이상`]))}${chk('base', '같은 베이스만', '끄면 방어 종류가 같은 다른 베이스도 찾아요')}${chk('lv', '내가 낄 수 있는 레벨만', `목표 레벨 ${S.lv} 이하만 찾아요`)}`;
 }
 $('trb').onclick = () => { trDlg(); $('tsd').showModal(); }; $('tsx').onclick = () => $('tsd').close(); $('tsr').onclick = () => { S.tr = {}; save(); trDlg(); if (r) rbUp(); };
 // 누르는 순간의 수치로 주소를 새로 만든다

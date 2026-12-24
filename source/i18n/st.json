@@ -118,5 +118,12 @@
 "찍은 노드": "Nodes taken",
 "노드 거르기": "Filter nodes",
 "고른 노드": "Selected node",
-"유틸": "Utility"
+"유틸": "Utility",
+"선택 노드": "Selected node",
+"할당 노드": "Nodes taken",
+"할당 포인트": "Points taken",
+"교체 노드": "To swap",
+"스킬·속성 검색": "Search by skill name or element",
+"노드·효과 검색": "Search by passive name or effect",
+"캐릭터 점검 순서": "How to check your character"
 }

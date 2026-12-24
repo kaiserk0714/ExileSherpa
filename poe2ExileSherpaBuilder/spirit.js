@@ -14,19 +14,29 @@ function makeSpirit(D, E) {
       const t = m[8] ? 'minion' : m[2] || m[7], f = t && t !== 'skills' ? TY[t] : null; if (t && t !== 'skills' && !f) continue; if (f && f(g) === !!(m[1] || m[6])) continue; const v = num(m[3], m[4]); if (m[5] === 'increased') inc += v; else if (m[5] === 'reduced') inc -= v; else more *= 1 + (m[5] === 'more' ? v : -v) / 100; }
     return { inc: Math.max(-99, inc), more, less };
   }
-  const cost = (g, sup, L) => { if (sup.some(s => s.n === "Atziri's Communion")) return 0; const e = eff(L, g), add = sup.reduce((a, s) => a + (s.a || 0), 0), mul = sup.reduce((a, s) => a * (1 + (s.rm || 0) / 100), 1); return Math.max(0, Math.round((g.sp + add) * mul * e.less / (1 + e.inc / 100) / e.more)); };
+  const cost = (g, sup, L, rq = 0) => { if (sup.some(s => s.n === "Atziri's Communion")) return 0; const e = eff(L, g), add = sup.reduce((a, s) => a + (s.a || 0), 0), mul = sup.reduce((a, s) => a * (1 + (s.rm || 0) / 100), 1); return Math.max(0, Math.round((g.sp + add) * mul * e.less / (1 + (e.inc + rq) / 100) / e.more)); };
+  // 무기 세트마다 켜진 스킬만 더한다. 게임에서도 정신력은 세트마다 따로 점유한다
+  function bySet(r, S, L, cost, rq) {
+    const M = r.IM, ws = r.ws || {}, B = M.act.get('Blasphemy'), on = !!(ws.on && ws.im), mask = n => on ? ws.set && ws.set[n] || ws.sp && ws.sp[n] || 3 : 3, sp = q => !q ? 0 : (q.spv || 0) + q.lines.reduce((a, l) => { const m = l.match(/^\+(\d+) to Spirit$/i); return a + (m && !q.spv ? +m[1] : 0); }, 0);
+    S.ls = S.use.map(z => ({ g: z.g, c: z.c, v: mask(z.g.n) })); if (S.main) S.ls.push({ g: r.P.g, c: S.main.c, v: 3 });
+    // 신성 모독은 안에 넣은 저주 하나마다 60을 점유한다
+    if (B && r.F.some(z => z.g === B.g)) { const n = B.G.act.filter(a => a.g.st.includes('AppliesCurse')).length; if (n) S.ls.push({ g: B.g, c: cost({ st: B.g.st, sp: 60 * n }, B.sup, L, rq(B.g)), v: mask('Blasphemy') }); }
+    const sa = Math.abs(M.sa || 0) > 1 ? M.sa : 0, W = k => ['Weapon 1', 'Weapon 2'].reduce((a, i) => a + sp(M.slots[i + k]), 0), sw = M.slots['Weapon 1 Swap'] || M.slots['Weapon 2 Swap'], t1 = S.tot, t2 = on && sw ? t1 - W('') + W(' Swap') : t1;
+    S.sa = sa; S.all = S.ls.reduce((a, z) => a + z.c, 0) + sa; S.sets = [t1, t2].map((t, i) => { const l = S.ls.filter(z => z.v & (i + 1)); return { t, l, s: l.reduce((a, z) => a + z.c, 0) + sa }; }); if (!on) S.sets.pop();
+    const w = S.sets.reduce((a, b) => b.s - b.t > a.s - a.t ? b : a); S.at = S.sets.indexOf(w) + 1; S.tot = w.t; S.gear = w.t - S.budget; return w.s;
+  }
   function apply(r, nodes, uni, half) {
-    const S = r.S, { L, G } = lines(r, nodes, r.E, uni), im = !!r.IM, xt = s => s.a > 0 || s.rm > 0; let flat = 0, inc = 0; for (const l of L) { let m; if (m = l.match(/^\+\(?(\d+)(?:-(\d+))?\)? to Spirit$/i)) flat += Math.floor(num(m[1], m[2])); else if (m = l.match(/^\(?(\d+)(?:-(\d+))?\)?% increased Spirit$/i)) inc += num(m[1], m[2]); }
+    const S = r.S, { L, G } = lines(r, nodes, r.E, uni), im = !!r.IM, xt = s => s.a > 0 || s.rm > 0, rq = g => im ? (g.rq || 0) * ((r.IM.act.get(g.n) || {}).q || 0) : 0; let flat = 0, inc = 0; for (const l of L) { let m; if (m = l.match(/^\+\(?(\d+)(?:-(\d+))?\)? to Spirit$/i)) flat += Math.floor(num(m[1], m[2])); else if (m = l.match(/^\(?(\d+)(?:-(\d+))?\)?% increased Spirit$/i)) inc += num(m[1], m[2]); }
     S.gear = Math.floor((S.budget + flat + G.reduce((a, b) => a + b, 0)) * (1 + inc / 100)) - S.budget;
     // 무기 세트마다 전직 효과가 다르면 적은 쪽에 맞춘다
     if (im && r.IM.h2 && (r.IM.h2.length || r.IM.h1.length) && !half) { const q = { ...r, A: { ...r.A, hide: r.IM.h2 }, S: { ...S, use: [], add: [], main: null } }; apply(q, nodes, uni, 1); S.gear = Math.min(S.gear, q.S.gear); } S.tot = im ? S.budget + S.gear : S.budget; let spent = 0;
     if (S.main) { S.main.c = cost(r.P.g, r.U.main.map(z => z.s), L) * S.main.n; spent += S.main.c; } const all = z => [...(z.sup || []), ...(z.lin || [])].map(q => q.s);
-    for (const z of [...S.use, ...S.add]) if (!z.main) { if (!z.s0) { z.s0 = z.sup || []; z.l0 = z.lin || []; } z.sup = (im || z.man) && S.use.includes(z) ? z.s0 : z.s0.filter(q => !xt(q.s)); z.lin = (im || z.man) && S.use.includes(z) ? z.l0 : z.l0.filter(q => !xt(q.s)); z.xs = []; z.b = cost(z.g, [], L); z.c = cost(z.g, all(z), L); }
+    for (const z of [...S.use, ...S.add]) if (!z.main) { if (!z.s0) { z.s0 = z.sup || []; z.l0 = z.lin || []; } z.sup = (im || z.man) && S.use.includes(z) ? z.s0 : z.s0.filter(q => !xt(q.s)); z.lin = (im || z.man) && S.use.includes(z) ? z.l0 : z.l0.filter(q => !xt(q.s)); z.xs = []; z.b = cost(z.g, [], L, rq(z.g)); z.c = cost(z.g, all(z), L, rq(z.g)); }
     for (const z of S.use) spent += z.c;
     // 추천 빌드: 추가 점유가 있는 보조 젬은 정신력이 남을 때만 꽂는다
     if (!im) for (const z of S.use) if (!z.man) for (const k of ['s0', 'l0']) for (const q of z[k]) if (xt(q.s)) { const c = cost(z.g, [...all(z), q.s], L) - z.c; if (spent + c <= S.budget) { z[k === 's0' ? 'sup' : 'lin'].push(q); z.c += c; spent += c; } else z.xs.push({ ...q, c }); }
     for (const z of S.add) if (!z.main) for (const q of [...z.s0, ...z.l0]) if (xt(q.s)) z.xs.push({ ...q, c: cost(z.g, [...all(z), q.s], L) - z.c }); else z.main && 0;
-    if (im && r.IM.sa) spent += r.IM.sa; S.spent = spent; S.left = Math.max(0, S.tot - spent); let need = Math.max(0, spent - S.budget); const free = Math.max(0, S.budget - spent); need = need || -free; for (const z of S.add) z.need = Math.max(0, need += z.c);
+    if (im) spent = bySet(r, S, L, cost, rq); S.spent = spent; S.left = Math.max(0, S.tot - spent); let need = Math.max(0, spent - S.budget); const free = Math.max(0, S.budget - spent); need = need || -free; for (const z of S.add) z.need = Math.max(0, need += z.c);
   }
   return { apply, cost, eff, lines };
 }

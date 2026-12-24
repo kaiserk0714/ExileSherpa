@@ -30,7 +30,7 @@ function aAct(n) {
   const W = aSwaps(n.id); return `<div class="aab"><p>${c}점이 필요한데 ${left}점 남았어요.${W.length ? ' 무엇을 빼고 찍을까요?' : aMax() ? ' 다른 노드를 두 개 이상 빼야 찍을 수 있어요.' : ' 전직 포인트는 레벨 24부터 반영돼요.'}</p>${W.map(z => `<div class="opt"><div class="gr"><b>${esc(aNm(z.lost))}</b>${addD(z.d)}</div><button class="btn" data-xs="${n.id}" data-xi="${z.i}">빼고 찍기</button></div>`).join('')}</div>`;
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-xa],[data-xd],[data-xs],[data-xo],[data-xr]'); if (!b) return; const d = b.dataset, L = r.A.order, set = N => aGo(() => { S.aa = N; });
+  const b = e.target.closest('[data-xa],[data-xd],[data-xs],[data-xo],[data-xr]'); if (!b) return; const d = b.dataset, L = r.A.order, set = aSet;
   if (d.xr) { aGo(() => { S.aa = null; S.ap = {}; }); return; }
   if (d.xa) { const id = +d.xa, N = aAdd(L, id); if (!N) return; if (aCost(N) > aMax()) { asel = id; asc(); document.querySelector('.asl .wear')?.scrollIntoView({ block: 'nearest' }); return; } set(N); }
   if (d.xd) set(aCut(L, +d.xd)); if (d.xs) set(aAdd(aCut(L, +d.xi), +d.xs)); if (d.xo) { aGo(() => { S.ap = { ...S.ap, [d.xo]: +d.xi }; }); }

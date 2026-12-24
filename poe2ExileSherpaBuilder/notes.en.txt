@@ -1,3 +1,11 @@
+# 1.3.4 | 2026-12-24 | New feature
+The ascendancy and passive screens now have Fill recommended and Step back buttons.
+## Ascendancy and passives (Build setup and Leveling guide)
+- Step back: undo your last node one step at a time, whether you took it or removed it
+- Fill recommended: keeps the nodes you took and fills only the remaining points
+## Leveling guide
+- Range names: 1 Act 1, 2 Act 2, 3 Act 3, 4 Act 4, 5 Acts 5-6, 6 Early maps, 7 Endgame
+
 # 1.3.3 | 2026-12-24 | Improved
 In the Leveling guide, ascendancy and passives now carry over to later ranges.
 ## Leveling guide

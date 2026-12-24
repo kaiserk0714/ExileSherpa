@@ -2294,5 +2294,13 @@
 "§레벨까지 나오는 것으로 추천 빌드를 채웠어요. §마음에 안 들면 되돌리기를 누르세요.": "Filled a recommended build with what is available up to level §. §Use Undo if you do not like it.",
 "§레벨부터 나와요": "From level §",
 "앞 구간에서 찍은 노드는 그대로 뒀어요.": "Nodes from earlier ranges were kept.",
-"추천 빌드 채우기": "Fill recommended build"
+"추천 빌드 채우기": "Fill recommended build",
+"남은 전직 포인트를 추천 노드로 채웠어요.": "Filled the remaining ascendancy points with recommended nodes.",
+"남은 패시브 포인트를 추천 노드로 채웠어요.": "Filled the remaining passive points with recommended nodes.",
+"남은 포인트로 더 채울 추천 노드가 없어요.": "No recommended nodes left for the remaining points.",
+"뒤로가기": "Step back",
+"불러온 대로 되돌리기": "Back to imported",
+"추천 전직 채우기": "Fill recommended",
+"추천 패시브 채우기": "Fill recommended",
+"맵핑 시작": "Early maps"
 }

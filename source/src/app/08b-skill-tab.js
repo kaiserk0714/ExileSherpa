@@ -50,8 +50,7 @@ function gLeft(c) {
   const cat = (k, t, n, h) => `<details class="gct" data-gct="${k}"${GU.shut[k] ? '' : ' open'}><summary><b>${t}</b><small>${n}</small></summary>${h}</details>`;
   return cat('m', '주력 스킬', '', card(r.P.g, null, `${ek(r.P.mainEl)}, ${KN[gKind(r.P.g)]}`, r.U.main)) +
     cat('s', '보조 스킬', `${r.F.length}개`, [...r.F].sort((a, b) => OD.indexOf(gKind(a.g)) - OD.indexOf(gKind(b.g))).map(z => card(z.g, z, E.isMain(z.g) ? `${ek(elOf(z.g))}, ${KN[gKind(z.g)]}` : KN[gKind(z.g)], sup(z))).join('') || '<p class="dim">아직 없어요.</p>') +
-    cat('p', '정신력 스킬', `${sa ? tri(sa.lv) + ' ' : ''}<span class="${over ? 'dn' : ''}">정신력 ${s.spent}/${s.tot}</span>`, spBar() + (s.use.map(z => card(z.g, z, `점유 ${z.c}, 켜 둠`, sup(z))).join('') || '<p class="dim">켜 둔 스킬이 없어요.</p>') + '<button class="btn gadd" data-gsp="1">정신력 스킬 추가</button>') +
-    `<button class="btn gadd" data-gtab="skill">스킬 추가</button>`;
+    cat('p', '정신력 스킬', `${sa ? tri(sa.lv) + ' ' : ''}<span class="${over ? 'dn' : ''}">정신력 ${s.spent}/${s.tot}</span>`, spBar() + (s.use.map(z => card(z.g, z, `점유 ${z.c}, 켜 둠`, sup(z))).join('') || '<p class="dim">켜 둔 스킬이 없어요.</p>'));
 }
 const gLv = g => { const me = IM && IM.act.get(g.n); return me && me.lv || (g === r.P.g && X ? X.a.glv : Math.max(1, K.GL.filter(x => x <= S.lv).length)); };
 
@@ -96,7 +95,7 @@ function gems() {
   const t = $('t-gem'); if (!r || S.nw || S.tab !== 'gem') return;
   if (!$('gL')) t.innerHTML = `<aside id="gL" aria-label="장착 스킬"></aside><div id="gC"></div><aside id="gR" aria-label="보조 젬과 스킬 찾기"><div class="grh"><input type="search" id="gq" placeholder="보조 젬, 스킬, 태그 검색" aria-label="보조 젬, 스킬, 태그 검색" autocomplete="off"><div id="gtb" role="tablist"></div><div id="gfl" role="group" aria-label="속성 필터"></div><div id="gtg" role="status"></div></div><div id="gls"></div></aside>`;
   const f = gKey(document.activeElement), P = ['gL', 'gC', 'gls'].map(i => [i, $(i).scrollTop]), c0 = GU.sel, c = gCur(); if (c0 !== GU.sel || GU.slot >= c.L.length) { GU.slot = -1; GU.pend = ''; }
-  $('gL').innerHTML = gLeft(c); $('gC').innerHTML = gMid(c); gRight(c); for (const [i, y] of P) $(i).scrollTop = y;
+  $('gL').innerHTML = gLeft(c); $('gC').innerHTML = gMid(c) + '<div class="gadr"><button class="btn" data-gsp="1">정신력 스킬 추가</button><button class="btn" data-gtab="skill">스킬 추가</button></div>'; gRight(c); for (const [i, y] of P) $(i).scrollTop = y;
   if (f && f !== '#gq') { const a = t.querySelector(f); if (a && !a.disabled) a.focus({ preventScroll: true }); else { const b = $('gC').querySelector('h2 a'); b?.focus({ preventScroll: true }); } }
 }
 $('t-gem').addEventListener('toggle', e => { const k = e.target.dataset?.gct; if (k) GU.shut[k] = !e.target.open; }, true);

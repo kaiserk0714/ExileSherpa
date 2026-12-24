@@ -51,7 +51,7 @@ function makeImport(D, E, KO) {
     for (const q of [...Object.values(M.slots)]) if (q.uq && !q.u) W.items.add(q.name); return M;
   }
   const ON = { Shield: q => q.su === 'Evasion' ? '버클러' : '방패', Focus: () => '집중구', Quiver: () => '화살통' };
-  const SLN = { 'Weapon 1': ['무기', '무기'], Helmet: ['투구', '투구'], 'Body Armour': ['갑옷', '갑옷'], Gloves: ['장갑', '장갑'], Boots: ['장화', '장화'], Amulet: ['목걸이', '목걸이'], 'Ring 1': ['반지 1', '반지'], 'Ring 2': ['반지 2', '반지'], Belt: ['허리띠', '허리띠'] };
+  const SLN = { 'Weapon 1': ['무기', '무기'], Helmet: ['투구', '투구'], 'Body Armour': ['갑옷', '갑옷'], Gloves: ['장갑', '장갑'], Boots: ['장화', '장화'], Amulet: ['목걸이', '목걸이'], 'Ring 1': ['반지 1', '반지'], 'Ring 2': ['반지 2', '반지'], 'Ring 3': ['반지 3', '반지'], Belt: ['허리띠', '허리띠'] };
   const hand = (q, w) => { const o = q[w ? 'Weapon 2 Swap' : 'Weapon 2']; return { sh: !!o && o.ty === 'Shield', du: !!o && !/Shield|Focus|Quiver/.test(o.ty) }; };
   function slot(q, id, s0, P) {
     const nm = id === 'Weapon 2' ? (ON[q.ty] ? [ON[q.ty](q), '보조'] : ['보조 무기', '무기']) : SLN[id], s = s0 || { id, name: nm[0], sl: nm[1], use: [], uni: [], mods: [], base: null, key: q.key }, U = [...s.uni]; if (q.u && !U.some(z => z.u === q.u)) U.unshift({ u: q.u, tier: 3, pct: E.pctOf(s.use, q.u.n), n: P.U.e ? P.U.e.n : 0, sc: 0, F: E.effects(q.u), hit: [], bad: 0 });
@@ -70,7 +70,7 @@ function makeImport(D, E, KO) {
     // 메타 젬(신성 모독, 치명타 시 시전 등)에 꽂힌 스킬 젬은 그 젬에 딸린 것으로 표시한다. px: 전직이나 장비가 주는 스킬에 꽂힌 것
     for (const z of [...r.F, ...r.S.use]) { const G = M.act.get(z.g.n)?.G; if (!G) continue; const p = G.act.find(a => a.g.st.includes('Meta')); if (p && p.g !== z.g) z.par = p.g.n; else if (!p && G.src && G.nm) { z.par = G.nm; z.px = 1; } }
     { const G = me && me.G, p = G && G.act.find(a => a.g.st.includes('Meta')); r.mpar = p && p.g !== P.g ? p.g.n : ''; }
-    const old = r.E, out = []; for (const id of ['Weapon 1', 'Weapon 2', 'Helmet', 'Body Armour', 'Gloves', 'Boots', 'Amulet', 'Ring 1', 'Ring 2', 'Belt']) { const q = M.slots[id], s = old.find(z => z.id === id); if (q) out.push(slot(q, id, s && (id !== 'Weapon 2' || !ON[q.ty] || ON[q.ty](q) === s.name) ? s : null, P)); else if (s && !/^Weapon/.test(id)) out.push({ ...s, base: ['', '', 0], mods: [], m0: undefined, rec: { base: s.base, mods: s.m0 || s.mods }, im: { rar: 'NONE', lines: [], tr: [], u: null, ty: '', qual: 0 } }); }
+    const old = r.E, out = []; for (const id of ['Weapon 1', 'Weapon 2', 'Helmet', 'Body Armour', 'Gloves', 'Boots', 'Amulet', 'Ring 1', 'Ring 2', 'Belt', 'Ring 3']) { const q = M.slots[id], s = old.find(z => z.id === id); if (q) out.push(slot(q, id, s && (id !== 'Weapon 2' || !ON[q.ty] || ON[q.ty](q) === s.name) ? s : null, P)); else if (s && !/^Weapon/.test(id)) out.push({ ...s, base: ['', '', 0], mods: [], m0: undefined, rec: { base: s.base, mods: s.m0 || s.mods }, im: { rar: 'NONE', lines: [], tr: [], u: null, ty: '', qual: 0 } }); }
     out.swap = old.swap; r.E = out; r.J = M.jew.map(q => ({ ...q, tr: q.lines.map(l => [l, ko(l) || l]) })); r.R0 = R0;
     // 점검에서 고친 내용
     r.skN = Math.max(ed.sk || r.U.main.length, ed.gx && !ed.sk ? ed.gx.length : 0);

@@ -23,5 +23,5 @@ S=O+'../source/'; shutil.rmtree(S,ignore_errors=True); os.makedirs(S)
 shutil.copytree('src',S+'src'); shutil.copytree('i18n',S+'i18n',ignore=shutil.ignore_patterns('__pycache__')); [shutil.copy(f,S+f) for f in ['bld.sh','deploy.py']]
 open(S+'README.md','w').write('# 원본\n\n화면 코드는 `src/app/*.js`(순서대로 이어 붙임), 모양은 `src/style.css`, 틀은 `src/index.html`이에요. 계산 코드(engine.js, calc.js 등)와 자료는 `poe2ExileSherpaBuilder/`에 있는 것이 원본이에요.\n')
 
-shutil.copytree('tools',S+'tools',ignore=shutil.ignore_patterns('__pycache__')); [shutil.copy(f,S+'tools/'+f) for f in ['update.sh','ex.py','luap.py','build.py','calcdata.py','fixups.py','uc.py','uqfl.py','icons.py','icons_extra.json','icons_poe2db.json']]
+shutil.copytree('tools',S+'tools',ignore=shutil.ignore_patterns('__pycache__')); [shutil.copy(f,S+'tools/'+f) for f in ['update.sh','ex.py','luap.py','build.py','calcdata.py','fixups.py','uc.py','uqfl.py','icons.py','icons_extra.json','icons_poe2db.json','iicons.py','item_icons.json','shic.txt']]
 open(S+'README.md','a').write('\n패치 때 자료 갱신은 `tools/update.sh`: PoB 자료를 받아 다시 만들고, 달라진 항목과 PoB 대조 결과를 보여 줘요.\n')

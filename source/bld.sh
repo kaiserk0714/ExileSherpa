@@ -14,5 +14,6 @@ import json
 D=json.load(open('data.json')); json.dump([u.pop('raw') for u in D[0]['U']],open('pub/uraw.json','w'),ensure_ascii=False,separators=(',',':')); json.dump(D,open('pub/data.json','w'),ensure_ascii=False,separators=(',',':'))
 P
 python3 icons.py
+python3 -W ignore iicons.py > /tmp/iic.log
 cp boot.js app.en.js app.js index.html engine.js calc.js def.js spirit.js resist.js import.js export.js advise.js sets.js roles.js rf.json jewel.json pub/
 curl -sI localhost:8123 | head -1 | grep -q 200 || { (cd pub; setsid nohup python3 -m http.server 8123 >/dev/null 2>&1 &); sleep 1; }

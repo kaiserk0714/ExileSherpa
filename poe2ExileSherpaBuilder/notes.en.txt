@@ -1,3 +1,19 @@
+# 1.13.0 | 2026-12-24 | New
+## Gear screen now works like the in-game inventory
+- Equipment slots are laid out as in the game, with item art. Click a slot to see an in-game style tooltip with base stats, requirements, implicits, runes, prefixes and suffixes.
+- Armour, damage and other numbers include mods, runes and quality.
+- The Gear menu lets you edit, change runes, swap gear, craft new items, pick uniques or clear a slot.
+- The two crafting tools are now one Gear simulation window that shows the finished item while you build it.
+- Set 1 and Set 2 buttons above the weapon slots switch between weapon sets. You can now craft Set 2 weapons in Build mode too.
+- Added life and mana flask slots. Recovery is shown for reference and is not part of the defence numbers.
+## Jewels and slots opened by ascendancies
+- Jewels are now square slots. The next slot opens when all are filled, and jewels beyond your allocated sockets get a red border.
+- Ritualist's third ring and extra charm slot, and the Lich phylactery jewel, open when the node is allocated.
+## Weapon Sets menu moved
+- Pick weapons in Gear, and the Set 2 skill and per-skill sets in Skills, Weapon Sets.
+## Fixes
+- Fixed a blank screen after refreshing with a crafted jewel equipped.
+
 # 1.12.0 | 2026-12-24 | New
 ## Splitting passives between weapon sets
 - From range 4 (level 22) of the leveling guide, Fill passives splits points into shared, set 1 and set 2. Set 1 follows the main skill; set 2 follows curses, marks and warcries added to that range.

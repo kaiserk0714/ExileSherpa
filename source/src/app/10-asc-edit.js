@@ -17,6 +17,11 @@ function applyAsc() {
   if (S.aa) { const m = aM(); let L = aLink(S.aa.filter(i => m.has(i))); while (L.length && aCost(L) > aMax()) L = aLink(L.slice(0, -1)); r.A = { ...r.A, order: L, pt: aCost(L), man: 1 }; }
   if (S.ap && Object.keys(S.ap).length) r.A = { ...r.A, p0: r.A.pick, pick: aPick(), man: 1 };
 }
+// 전직 노드로 열리는 반지 칸
+function applyOpen() { const on = r.A.order.includes(34785), i = r.E.findIndex(s => s.id === 'Ring 3'), sw = r.E.swap, s = r.E.find(s => s.id === 'Ring 2'); if (!on && i >= 0) r.E = r.E.filter(s => s.id !== 'Ring 3'); if (on && i < 0 && s) r.E = [...r.E, IM ? { ...s, id: 'Ring 3', name: '반지 3', uni: [], base: ['', '', 0], mods: [], m0: undefined, im0: undefined, rec: s.rec || { base: s.base, mods: s.m0 || s.mods }, im: { rar: 'NONE', lines: [], tr: [], u: null, ty: '', qual: 0 } } : { ...s, id: 'Ring 3', name: '반지 3', uni: [...s.uni] }]; r.E.swap = sw; }
+// 빌드 구성에서 비운 부위 (S.mt)
+const mtOff = id => { if (S.mt?.[id]) { S.mt = { ...S.mt }; delete S.mt[id]; } };
+function applyMt() { if (!S.mt || !Object.keys(S.mt).length) return; const sw = r.E.swap; r.E = r.E.map(s => S.mt[s.id] && !S.uw?.[s.id] && !S.ri?.[s.id]?.on ? { ...s, og: s.og || s, base: ['', '', 0], mods: [], m0: undefined, rec: s.rec || { base: s.base, mods: s.m0 || s.mods }, im: { rar: 'NONE', lines: [], tr: [], u: null, ty: '', qual: 0 } } : s); r.E.swap = sw; }
 const aDps = (L, ap) => { const x = { ...r.A, order: L }; if (ap) { const o = S.ap; S.ap = { ...o, ...ap }; const f = aPick(), c = {}; for (const i of L) c[i] = f(i); S.ap = o; x.pick = i => c[i]; } return addRun({ A: x }); };
 // 포인트가 모자랄 때 빼고 찍을 후보
 function aSwaps(id) { const L = r.A.order, m = aM(), O = [], on = new Set(); for (const i of L) { if (m.get(i).t !== 1 || m.get(i).e.f) continue; const K0 = aCut(L, i), N = aAdd(K0, id); if (!N || aCost(N) > aMax()) continue; const lost = L.filter(j => !N.includes(j) && m.get(j).t === 1), k = lost.join(); if (on.has(k) || !lost.length) continue; on.add(k); O.push({ i, N, lost, d: aDps(N) }); } return O.sort((a, b) => a.lost.length - b.lost.length || b.d - a.d); }

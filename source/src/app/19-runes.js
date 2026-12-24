@@ -9,7 +9,7 @@ const SKU = { 'Morior Invictus': [4, 1], "Atziri's Splendour": [6, 0], 'The Brin
 const uOf = s => { if (S.uni !== 2) return WU[s.id] || null; const n = S.uw?.[s.id]; return n ? WU[s.id]?.n === n ? WU[s.id] : D.U.find(u => u.n === n && !u.alt) || D.U.find(u => u.n === n) || null : null; }, ownW = (s, u = uOf(s)) => { const im = imOf(s, u); return im && im === s.im && !s.cu && im.rar !== 'NONE' ? im : null; };
 const itK = (s, u = uOf(s)) => { const im = ownW(s, u); return im ? im.name + '|' + im.base : u ? 'u:' + u.n : s.cu ? 'ri' : 'rec'; }, snOf = s => { const z = S.sn?.[s.id]; return z && z.k === itK(s) ? z : null; };
 function skInfo(s) { // n: 지금 칸 수, b: 타락 없이 되는 최대, mx: 타락까지 해서 되는 최대, c: 타락 여부
-  if (!rkOf(s).length) return null; const u = uOf(s), im = ownW(s, u), t = (u ? u.ty : (s.key || '').split('|')[0]), sp = u && SKU[u.n], b0 = sp ? sp[0] : SK2.test(t) ? 2 : 1, z = snOf(s), own = im ? im.sk : 0, c0 = im && im.cor || 0, b = c0 ? own : Math.max(b0, own), mx = c0 || !b || sp && !sp[1] ? b : b + 1, n = Math.min(mx, z && z.n !== undefined ? z.n : im ? own : b0);
+  if (!rkOf(s).length) return null; const u = uOf(s), im = ownW(s, u), t = (u ? u.ty : (s.key || '').split('|')[0]), sp = u && SKU[u.n], f3 = foSk(s, u), b0 = f3 || (sp ? sp[0] : SK2.test(t) ? 2 : 1), z = snOf(s), own = im ? im.sk : 0, c0 = im && im.cor || 0, b = c0 ? own : Math.max(b0, own), mx = c0 || !b || sp && !sp[1] ? b : b + 1, n = Math.min(mx, z && z.n !== undefined ? z.n : im && !f3 ? own : b0);
   return { n, b, b0, mx, c: c0 || (z && z.c || n > b ? 1 : 0), lk: c0 ? 1 : 0, im, own };
 }
 // 룬 소켓 추가·빼기: 타락하지 않으면 기본 소켓까지만 늘린다. id가 RB면 시뮬레이션 중인 장비

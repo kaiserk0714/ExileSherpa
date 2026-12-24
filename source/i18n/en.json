@@ -2723,5 +2723,8 @@
 "심연 옵션은 아이템마다 1개만 붙어요. 지금 있는 심연 옵션을 먼저 빼세요.": "An item can have only 1 desecrated mod. Remove the current one first.",
 "고정 옵션": "Implicit",
 "타락": "Corrupted",
-"고유 옵션": "Unique mods"
+"고유 옵션": "Unique mods",
+"룬숙련": "Runemastered",
+"이 고유는 룬벼림 결과가 자료에 없어요.": "No runeforging result is listed for this unique.",
+"이 고유는 룬벼림 결과가 §가지예요. 원하는 결과를 고르세요.": "This unique has § runeforging results. Pick the one you want."
 }

@@ -1,3 +1,9 @@
+# 1.13.3 | 2026-12-24 | Improved
+## Runeforged gear in the tooltip
+- Runeforged items now show Runic Ward and their new implicit mods, and the name says Runeforged or Runemastered.
+- Each unique now lists only its own runeforging results. Results from other uniques on the same base used to be mixed in.
+- A runeforged "Has 3 Sockets" mod now gives the item 3 rune sockets.
+
 # 1.13.2 | 2026-12-24 | Improved
 ## Item art in lists
 - Unique, charm, flask, jewel and suggested gear lists now show item art.

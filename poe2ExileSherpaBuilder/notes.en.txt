@@ -1,3 +1,7 @@
+# 1.17.4 | 2026-12-25 | Improved
+## Import PoB from the guide screen
+- Import PoB now also shows in Import & save on guide screens. It opens in View build and leaves your guide unchanged.
+
 # 1.17.3 | 2026-12-25 | Improved
 ## Clearer leveling guide button names
 - The menu now reads Write new guide, My guides, Import, Export guide. Export guide is the former Copy guide code.

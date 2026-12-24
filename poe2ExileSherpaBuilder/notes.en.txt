@@ -1,3 +1,10 @@
+# 1.15.1 | 2026-12-25 | Improved
+## Fewer buttons on the passive screen
+- One button is left: fill recommended passives. Use Undo at the top to go back.
+- Pick Basic, Set 1 or Set 2 once. It shows that tree, and new nodes go there.
+- Click a node to read it. Double-click to take or remove it.
+- Click an attribute node to pick Strength, Dexterity or Intelligence right there.
+
 # 1.15.0 | 2026-12-25 | New
 ## Leveling guide: passives by stage
 - Passives are now split only where the main skill or weapon changes, not at every range. Use + Stage to split one yourself.

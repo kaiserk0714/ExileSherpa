@@ -1,3 +1,11 @@
+# 1.10.0 | 2026-12-24 | New
+## Leveling guide
+- A new guide starts by choosing a class and an ascendancy
+- You can write a guide without a main skill; once you pick one, later ranges use it too
+- The main skill list shows the level each skill needs, with unusable ones listed separately
+- Deleting every guide takes you back to the first step
+- Empty guides no longer show in the list or the count
+
 # 1.9.8 | 2026-12-24 | New
 ## Leveling guide
 - My guides button: see every guide you wrote, open or delete it

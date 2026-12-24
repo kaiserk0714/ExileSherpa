@@ -1,6 +1,7 @@
-# 1.19.1 | 2026-12-25 | Improved
+# 1.19.2 | 2026-12-25 | Improved
 ## Narrower menu buttons
 - Import & save, Settings and Guides & share are narrower.
+- The DPS number now comes first, with its two notes stacked beside it.
 
 # 1.19.0 | 2026-12-25 | Improved
 ## New passive layout in View build

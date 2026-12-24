@@ -1,3 +1,7 @@
+# 1.17.6 | 2026-12-25 | Improved
+## Guide count
+- The number of saved guides now shows as "My guides - [2]".
+
 # 1.17.5 | 2026-12-25 | Improved
 ## Shorter title line
 - The title now shows only class, ascendancy and level, such as "Duelist - Master at Arms : LEVEL-90".

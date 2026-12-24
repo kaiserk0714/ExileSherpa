@@ -1,3 +1,10 @@
+# 1.9.3 | 2026-12-24 | Improvement
+## About this guide
+- AIs are now asked to split the introduction by range and the key points into skills, ascendancy, passives and gear
+- Lines starting with ▶ show as small headings on the reading screen
+- Removed stray backslashes from AI answers
+- New layout for the five boxes: each grows with its own text, with pros and cons side by side
+
 # 1.9.2 | 2026-12-24 | Fix
 ## About this guide
 - Fixed hint text floating outside its box when scrolling

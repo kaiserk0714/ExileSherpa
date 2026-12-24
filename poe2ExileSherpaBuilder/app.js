@@ -2771,6 +2771,9 @@ addEventListener('resize', () => cbShut()); { const g0 = guide; guide = function
 const amD = document.createElement('dialog'); amD.id = 'amd'; amD.className = 'dl'; amD.setAttribute('aria-labelledby', 'amh'); document.body.append(amD);
 let amC = 'Witch', amA = '', amM = '', amPw = 0, amB = 0;
 const amMx = [3, 3, 3, 3, 3, 3, 4, 4, 5], amW = g => E.weaponsFor(g, amC, amA), amMain = () => D.G.filter(g => E.isMain(g) && !(g.sp > 0) && K.parts(g).length && amW(g).length), amIx = () => D.C.findIndex(c => c.n === amC);
+// 전직마다 추천하는 주력 스킬 3가지. 공개된 1.0 빌드 순위에 나오는 것을 먼저 넣고, 모자라면 그 전직의 무기와 속성에 맞는 것으로 채웠다 (2026-12-25)
+const AMR = { Deadeye: 'Ice Shot|Lightning Arrow|Tornado Shot', Pathfinder: 'Gas Arrow|Poisonburst Arrow|Toxic Growth', Amazon: 'Lightning Spear|Explosive Spear|Twister', 'Spirit Walker': 'Lightning Spear|Twister|Primal Strikes', Ritualist: 'Lightning Spear|Whirling Slash|Explosive Spear', Titan: 'Sunder|Earthshatter|Boneshatter', Warbringer: 'Shield Wall|Earthquake|Boneshatter', 'Smith of Kitava': 'Shield Wall|Molten Blast|Forge Hammer', 'Master at Arms': 'Cyclone|Eviscerate|Worldcutter', Knight: 'Eviscerate|Perforate|Shield Wall', Tactician: 'Permafrost Bolts|Fragmentation Rounds|Stormblast Bolts', Witchhunter: 'Permafrost Bolts|Explosive Grenade|Gas Grenade', 'Gemling Legionnaire': 'Oil Grenade|Incendiary Shot|Explosive Grenade', Oracle: 'Thrashing Vines|Entangle|Volcano', Shaman: 'Volcano|Rampage|Furious Slam', Infernalist: 'Essence Drain|Raise Zombie|Fireball', 'Blood Mage': 'Bonestorm|Essence Drain|Comet', Lich: 'Essence Drain|Bonestorm|Hexblast', 'Abyssal Lich': 'Essence Drain|Thrashing Vines|Bonestorm', Stormweaver: 'Spark|Comet|Arc', Chronomancer: 'Comet|Snap|Spark', 'Disciple of Varashta': 'Thrashing Vines|Spark|Comet', Assassin: 'Viper Strike|Blade of Night|Ethereal Knives', Infiltrator: 'Concussive Trap|Cluster Trap|Poison Trap', 'Martial Artist': 'Falling Thunder|Storm Wave|Tempest Flurry', Invoker: 'Ice Strike|Tempest Flurry|Falling Thunder', 'Acolyte of Chayula': 'Poisonburst Arrow|Null Trap|Ice Strike' };
+const amRc = () => { const M = amMain(); return (AMR[amA] || '').split('|').map(n => M.find(g => g.n === n)).filter(Boolean); };
 // 시작점에서 노드까지의 거리
 function amDs(s) { const o = new Map([[s, 0]]), q = [s]; while (q.length) { const u = q.shift(); for (const v of E.N.get(u)?.a || []) { const n = E.N.get(v); if (!n || o.has(v) || n.t === 5 || n.t === 2 && 0) continue; o.set(v, o.get(u) + 1); if (n.t !== 2) q.push(v); } } return o; }
 // 직업마다 이름과 효과가 바뀌는 노드가 있다
@@ -2790,7 +2793,7 @@ function amPr() {
 
 직업: ${cn(amC)}
 전직: ${cn(amA)}
-주력 스킬: ${mg ? gn(mg) : '이 전직에 잘 맞는 것으로 네가 골라'}
+주력 스킬: ${mg ? gn(mg) : ''}
 방향: 처음 하는 사람도 따라 할 수 있게, 비싼 고유 없이
 
 [먼저 할 일]
@@ -2799,9 +2802,10 @@ function amPr() {
 
 [지킬 것]
 - 구간은 9개로 고정: 1구간 1~5, 2구간 6~13, 3구간 14~21, 4구간 22~30, 5구간 31~40, 6구간 41~51, 7구간 52~64, 8구간 65~89, 9구간 90~100레벨. 각 구간의 끝 레벨까지 열리는 것만 써.
+- 주력 스킬은 ${mg ? gn(mg) : ''}. 1구간 말고는 다른 스킬로 바꾸지 마.
 - 스킬, 보조 젬, 전직, 패시브 이름은 맨 아래 목록에 있는 것만 글자 그대로 써. 목록에 없는 이름은 쓰지 마.
 - 보조 젬은 그 스킬에 실제로 끼울 수 있는 것만. 스킬 하나에 1~6구간은 3개까지, 7~8구간은 4개까지, 9구간은 5개까지.
-- 1구간 주력은 시작할 때 받는 ${S1 ? gn(S1) : '스킬'}. 원하는 주력 스킬은 열리는 구간부터 써.
+- 1구간 주력은 시작할 때 받는 ${S1 ? gn(S1) : '스킬'}. ${mg ? gn(mg) : ''} 스킬은 열리는 구간부터 주력으로 써.
 - 정신력 스킬은 점유 정신력의 합이 2~3구간 30, 4~6구간 60, 7구간부터 100을 넘지 않게.
 - 전직 점수는 누적으로 4~5구간 2점, 6구간 4점, 7구간 6점, 8구간부터 8점. 노드는 새로 찍는 구간에만 적어.
 - 패시브 점수는 누적으로 구간 순서대로 4, 16, 26, 37, 49, 66, 85, 112, 123점. 목록의 숫자는 시작점에서 그 노드까지 드는 점수야. 가까운 노드끼리 이어서 찍고, 새로 찍는 주요 노드만 순서대로 적어. 사이의 작은 노드는 사이트가 자동으로 이어 줘.
@@ -2920,14 +2924,15 @@ function amOpen() { if (S.cls >= 0 && D.C[S.cls] && !gyG()?.nw) { amC = D.C[S.cl
 function amDraw(t = '') {
   const c = D.C.find(c => c.n === amC) || D.C[0]; amC = c.n; if (!c.as_.some(a => a[0] === amA)) amA = c.as_[0][0]; const L = amMain().sort((a, b) => gn(a).localeCompare(gn(b), 'ko')); if (!L.some(g => g.n === amM)) amM = ''; const op = (v, n, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(n)}</option>`, ab = (h, n) => `<a class="btn on" data-am="cp" href="${h}" target="_blank" rel="noopener noreferrer">${n}</a>`;
   amD.innerHTML = `<div class="amt"><h2 id="amh">새 가이드 작성-AI</h2><button type="button" class="btn" data-am="x" aria-label="닫기">✕</button></div>
-  <div class="ams"><b>1. 빌드 고르기</b><div class="amg"><label>직업<select id="am-c">${D.C.map(z => op(z.n, cn(z.n), z.n === amC)).join('')}</select></label><label>전직<select id="am-a">${c.as_.map(a => op(a[0], cn(a[0]), a[0] === amA)).join('')}</select></label><label>주력 스킬<select id="am-m">${op('', 'AI가 추천', !amM)}${L.map(g => op(g.n, gn(g), g.n === amM)).join('')}</select></label></div></div>
-  <div class="ams"><b>2. AI에게 보내기</b><div class="gi-ab">${ab('https://chatgpt.com/', '챗GPT')}${ab('https://claude.ai/new', '클로드')}${ab('https://gemini.google.com/app', '제미나이')}<button type="button" class="btn" data-am="cp">복사만 하기</button><button type="button" class="btn" data-am="pw" aria-expanded="${!!amPw}">${amPw ? '프롬프트 접기' : '프롬프트 보기'}</button></div><p id="am-s" role="status">누르면 프롬프트가 복사되고 그 AI가 새 탭으로 열려요. 거기에 붙여 넣으세요.</p>${amPw ? `<textarea id="am-p" spellcheck="false" aria-label="프롬프트">${esc(amPr())}</textarea>` : ''}</div>
+  <div class="ams"><b>1. 빌드 고르기</b><div class="amg"><label>직업<select id="am-c">${D.C.map(z => op(z.n, cn(z.n), z.n === amC)).join('')}</select></label><label>전직<select id="am-a">${c.as_.map(a => op(a[0], cn(a[0]), a[0] === amA)).join('')}</select></label><label>주력 스킬<select id="am-m">${op('', '아래 추천에서 고르기', !amM)}${L.map(g => op(g.n, gn(g), g.n === amM)).join('')}</select></label></div><p>${amM ? '추천 스킬이에요. 다른 것을 누르면 바뀌어요.' : `${esc(cn(amA))}에 추천하는 주력 스킬이에요. 하나를 고르세요.`}</p><div class="amr" role="group" aria-label="추천 주력 스킬">${amRc().map(g => `<button type="button" data-am="rc" data-v="${esc(g.n)}" class="${amM === g.n ? 'on' : ''}" aria-pressed="${amM === g.n}"><span class="amri">${gIc(g)}<b>${esc(gn(g))}</b></span><small>${gemLv(g)}레벨부터, ${esc(wn(amW(g)[0]))}</small><span>${esc((S.lang === 'en' ? g.d : TIPS?.G?.[g.n]) || g.d)}</span></button>`).join('')}</div><p class="dn" id="am-n" role="alert"></p></div>
+  <div class="ams"><b>2. AI에게 보내기</b><div class="gi-ab">${ab('https://chatgpt.com/', '챗GPT')}${ab('https://claude.ai/new', '클로드')}${ab('https://gemini.google.com/app', '제미나이')}<button type="button" class="btn" data-am="cp">복사만 하기</button><button type="button" class="btn" data-am="pw" aria-expanded="${!!amPw}">${amPw ? '프롬프트 접기' : '프롬프트 보기'}</button></div><p id="am-s" role="status">누르면 프롬프트가 복사되고 그 AI가 새 탭으로 열려요. 거기에 붙여 넣으세요.</p>${amPw && amM ? `<textarea id="am-p" spellcheck="false" aria-label="프롬프트">${esc(amPr())}</textarea>` : ''}</div>
   <div class="ams"><b>3. AI 답 붙여넣기</b><textarea id="am-t" spellcheck="false" placeholder="AI가 쓴 답을 통째로 붙여 넣으세요" aria-label="AI 답 붙여넣기">${esc(t)}</textarea><p class="dn" id="am-e" role="alert"></p><div class="gi-ab"><button type="button" class="btn on" data-am="go">가이드 만들기</button><button type="button" class="btn" data-am="x">닫기</button></div></div>`;
 }
 amD.addEventListener('change', e => { const v = e.target.value, i = e.target.id; if (!/^am-[cam]$/.test(i)) return; if (i === 'am-c') { amC = v; amA = amM = ''; } else if (i === 'am-a') amA = v; else amM = v; amDraw($('am-t').value); $(i).focus(); });
 amD.addEventListener('cancel', e => { if (amB) e.preventDefault(); });
 amD.addEventListener('click', async e => {
-  const b = e.target.closest('[data-am]'), k = b?.dataset.am; if (!b || amB) return; if (k === 'x') { amD.close(); return; } if (k === 'pw') { amPw = !amPw; amDraw($('am-t').value); amD.querySelector('[data-am=pw]').focus(); return; }
+  const b = e.target.closest('[data-am]'), k = b?.dataset.am; if (!b || amB) return; if (k === 'x') { amD.close(); return; } if (k === 'pw' && amM) { amPw = !amPw; amDraw($('am-t').value); amD.querySelector('[data-am=pw]').focus(); return; }
+  if (k === 'rc') { amM = b.dataset.v; amDraw($('am-t').value); amD.querySelector(`[data-v="${amM}"]`)?.focus(); return; } if (!amM && (k === 'cp' || k === 'pw')) { e.preventDefault(); $('am-n').textContent = '주력 스킬을 먼저 고르세요. 고른 스킬에 맞춰 프롬프트를 만들어요.'; $('am-n').scrollIntoView({ block: 'nearest' }); amD.querySelector('[data-am=rc]')?.focus(); return; }
   if (k === 'cp') { const t = $('am-p')?.value || amPr(), ok = () => { $('am-s').textContent = `프롬프트를 복사했어요 (${t.length.toLocaleString()}자). AI에 붙여 넣고, 받은 답을 3번 칸에 넣으세요.`; }; try { await navigator.clipboard.writeText(t); ok(); } catch (x) { amPw = 1; amDraw($('am-t').value); $('am-p').value = t; $('am-p').select(); if (document.execCommand('copy')) ok(); else $('am-s').textContent = '자동 복사가 안 돼요. 아래 프롬프트를 직접 복사하세요.'; } return; }
   if (k !== 'go') return; const t = $('am-t').value, o = amRead(t), n = o.sg.filter(s => s.m || s.k.length || s.t.length).length; if (!t.trim()) { $('am-e').textContent = 'AI가 쓴 답을 먼저 붙여 넣으세요.'; $('am-t').focus(); return; } if (!n) { $('am-e').textContent = '답에서 구간을 찾지 못했어요. AI 답을 처음부터 끝까지 복사했는지, 위에서 복사한 프롬프트로 받은 답인지 확인하세요.'; return; }
   if (gyL.length >= GYM && !gyL.some(gyMt)) { $('am-e').textContent = `가이드는 ${GYM}개까지 둘 수 있어요. 가이드 리스트에서 안 쓰는 것을 지우세요.`; return; }

@@ -3062,5 +3062,13 @@
 "프롬프트": "Prompt",
 "프롬프트 보기": "Show prompt",
 "프롬프트 접기": "Hide prompt",
-"프롬프트를 복사했어요 (§자). AI에 붙여 넣고, 받은 답을 3번 칸에 넣으세요.": "Copied the prompt (§ characters). Paste it into the AI, then put the answer in box 3."
+"프롬프트를 복사했어요 (§자). AI에 붙여 넣고, 받은 답을 3번 칸에 넣으세요.": "Copied the prompt (§ characters). Paste it into the AI, then put the answer in box 3.",
+"- 1구간 주력은 시작할 때 받는 §. § 스킬은 열리는 구간부터 주력으로 써.": "- The Main skill of range 1 is §, which you get at the start. Use § as the Main skill from the range where it unlocks.",
+"- 주력 스킬은 §. 1구간 말고는 다른 스킬로 바꾸지 마.": "- The Main skill is §. Do not change it to another skill except in range 1.",
+"§레벨부터, §": "From level §, §",
+"§에 추천하는 주력 스킬이에요. 하나를 고르세요.": "Suggested main skills for §. Choose one.",
+"아래 추천에서 고르기": "Choose below",
+"주력 스킬을 먼저 고르세요. 고른 스킬에 맞춰 프롬프트를 만들어요.": "Choose a main skill first. The prompt is written for that skill.",
+"추천 스킬이에요. 다른 것을 누르면 바뀌어요.": "Suggested skills. Press another to switch.",
+"추천 주력 스킬": "Suggested main skills"
 }

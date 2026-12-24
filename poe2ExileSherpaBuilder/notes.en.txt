@@ -1,3 +1,8 @@
+# 1.22.1 | 2026-12-25 | Improved
+## New guide with AI: main skill suggestions
+- The AI no longer picks the main skill on its own. Each ascendancy shows three suggested skills, and you choose one before continuing.
+- The prompt now tells the AI to keep that main skill.
+
 # 1.22.0 | 2026-12-25 | Added
 ## New guide with AI
 - The guide menu now has New guide with AI. Pick a class, ascendancy and main skill, and it writes the prompt for ChatGPT, Claude or Gemini.

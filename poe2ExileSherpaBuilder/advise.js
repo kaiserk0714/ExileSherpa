@@ -45,14 +45,14 @@ function makeAdvise(D, E, K, Z, RO) {
     // 처음부터 다시 짠 트리. 주얼은 새 주얼 칸으로 옮겨 센다
     let full = null; vf = v0; for (let t = 0; t < 3; t++) { const T = E.tree(r.P, { ...r.o, lv: r.o.lv }, vf, t === 2 ? 10 : 4), L = T.order.slice(0, pt), s = ob(L); if (s !== null && (!full || s > full.s)) full = { L, s }; const v = K.nodeVal(at(L), E.lineScore, o); if (!v) break; const a = vf; vf = st => (a(st) + v(st)) / 2; }
     const sv = L => K.surv ? K.surv.run(at(L), L, o.uni) : 1, sv0 = sv(nodes), good = z => { if (free > 0 && !z.del.length) return true; if (!z.x || !x0) return false; const d = K.mix(z.x.a.dps, z.x.b.dps, .4) / K.mix(x0.a.dps, x0.b.dps, .4) - 1; return r.P.svW > 1 ? z.sv >= .03 && d > -.15 : r.P.svW > .5 ? d >= .02 && z.sv >= -.03 || z.sv >= .03 && d >= -.01 : d >= .02 && z.sv >= -.25; };
-    const pack = z => { if (!z) return null; const S = new Set(z.L), B = new Set(nodes); const del = nodes.filter(i => !S.has(i)), add = z.L.filter(i => !B.has(i)); return { L: z.L, del, add, x: dps(z.L), s: z.s, sv: sv0 > 0 ? sv(z.L) / sv0 - 1 : 0, df: RO.diff(del, add) }; };
+    const pack = z => { if (!z) return null; const S = new Set(z.L), B = new Set(nodes); const del = nodes.filter(i => !S.has(i)), add = z.L.filter(i => !B.has(i)); const x = dps(z.L); return { L: z.L, del, add, x, d: x && x0 ? x.a.dps / Math.max(1, x0.a.dps) - 1 : 0, s: z.s, sv: sv0 > 0 ? sv(z.L) / sv0 - 1 : 0, df: RO.diff(del, add) }; };
     const q = pack(best), f = pack(full); const up = (z, k) => z.x && x0 && (free > 0 && !z.del.length || K.mix(z.x.a.dps, z.x.b.dps, .4) > K.mix(x0.a.dps, x0.b.dps, .4) * k);
     return { rec: f && f.x ? f : null, x0, o0, free, rad, kept, why, GR, val: memo(v0), part: q && (q.del.length || q.add.length) && good(q) ? q : null, full: f && up(f, 1.05) && f.s > (best ? best.s : o0) + 12 && f.del.length ? f : null };
   }
   function check(r, nodes, WU, S, RSV, X, isD, Z2, SY) {
     const on = SY ? SY.on : new Set(); r.P.boost = on.size ? [...new Set([...(S.boost || []), ...on])] : r.P.boost;
-    const M = r.IM, o = { boss: S.boss, q: .75, uni: WU, part: X ? X.m : null, pts: Math.round(r.o.lv - 1 + 24 * Math.min(1, r.o.lv / 65)) }, W = [], put = (t, lv, key, m, f, g = 0, act = null) => W.push({ t, lv, key, m, f, g, act }), P = r.P, U = P.U.e, u = P.U.s, now = sc(X), endg = r.o.lv >= 65;
-    const run = q => sc(K.calc({ ...r, ...q }, o, nodes));
+    const M = r.IM, o = { boss: S.boss || 1, q: .75, uni: WU, part: X ? X.m : null, pts: Math.round(r.o.lv - 1 + 24 * Math.min(1, r.o.lv / 65)) }, W = [], put = (t, lv, key, m, f, g = 0, act = null) => W.push({ t, lv, key, m, f, g, act }), P = r.P, U = P.U.e, u = P.U.s, endg = r.o.lv >= 65;
+    const run = q => sc(K.calc({ ...r, ...q }, o, nodes)), now = S.boss || !X ? sc(X) : run({});
     // 패시브
     const tr = plan(r, nodes, o, M, S.ws.ns, on); if (tr) {
       if (tr.free > 0) put('tree', endg ? 2 : 1, 'free', ['free', tr.free], null); const es = nodes.filter(i => N.get(i).t === 4 && !r.J.some(q => q.node === i)); if (es.length) put('tree', 1, 'sock', ['sock', es.length], null);

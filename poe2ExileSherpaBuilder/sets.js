@@ -77,7 +77,14 @@ function makeSets(D, E, K) {
   }
   // 무기 요구가 분명한 스킬만 세트를 가린다: 1, 2, 3(둘 다)
   function fit(g, r, w) { if (!g.w || /Any|Shield|Unarmed|Melee/.test(g.w)) return true; return wf(g, r).includes(w); }
-  function setOf(g, r, Z, ws) { const v = ws.set && ws.set[g.n]; if (v) return v; if (g === r.P.g) return g === Z.c.g ? 3 : 1; if (g === Z.c.g) return 2; const a = fit(g, r, r.P.weapon), b = fit(g, r, Z.c.w); return a === b ? 3 : a ? 1 : 2; }
-  return { better, util, grow, build, setOf, fit, wtype, avail, isW, options };
+  // 세트 나누기: 때리는 주력은 세트 1, 버프·디버프는 세트 2, 늘 켜져 있거나 저절로 나가는 것은 둘 다
+  const SUP2 = ['Warcry', 'AppliesCurse', 'Mark', 'Banner', 'Offering', 'Buff'], auto = (g, r) => { const q = r.IM && r.IM.act.get(g.n), G = q && q.G; return !!G && (/^Tree:/.test(G.src) || G.act.some(z => z.g !== g && (z.g.sp > 0 || z.g.st.includes('Meta')))); };
+  function split(g, r, Z, ws) {
+    const v = ws.set && ws.set[g.n]; if (v) return [v, 'set']; const a = fit(g, r, r.P.weapon), b = fit(g, r, Z.c.w);
+    if (g === r.P.g) return g === Z.c.g ? [3, 'main'] : [1, 'main']; if (g.sp > 0 || g.st.includes('Persistent')) return [3, 'on']; if (auto(g, r)) return [3, 'auto'];
+    const w = ws.best && ws.best[g.n]; if (w) return [w, 'wep']; if (g === Z.c.g) return [2, util(g) ? 'buff' : 'sub']; if (a !== b) return [a ? 1 : 2, 'fit']; if (a && !g.st.includes('Movement') && !g.st.includes('Travel') && SUP2.some(t => g.st.includes(t))) return [2, 'buff']; return [3, 'any'];
+  }
+  function setOf(g, r, Z, ws) { return split(g, r, Z, ws)[0]; }
+  return { better, util, grow, build, setOf, split, fit, wtype, avail, isW, options };
 }
 if (typeof module !== 'undefined') module.exports = makeSets;

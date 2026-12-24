@@ -40,13 +40,13 @@ const TN2 = { tree: '패시브', gear: '장비', gem: '스킬', spi: '정신력'
 let CK = ''; const ckK = w => `${w.t}|${Array.isArray(w.key) ? w.key.join() : w.key}|${w.m[0]}`;
 function ckL() {
   const W = [...ADV.W].sort((a, b) => b.lv - a.lv || b.g - a.g), tn = W.filter(w => w.t === 'tree' && w.m[0] === 'node'), p = ADV.tr?.part, now = X ? X.a.dps : 0, O = [];
-  for (const lv of [2, 1]) { const n = tn.filter(w => w.lv === lv); if (n.length) O.push({ k: 'node' + lv, lv, w: n[0], n, t: '패시브', a: `옮기면 더 좋아지는 패시브 ${n.length}개`, b: n.map(w => nm(E.N.get(w.key))).join(', '), g: p && now ? p.x.a.dps / now - 1 : 0, sv: p ? p.sv : 0 }); }
+  for (const lv of [2, 1]) { const n = tn.filter(w => w.lv === lv); if (n.length) O.push({ k: 'node' + lv, lv, w: n[0], n, t: '패시브', a: `옮기면 더 좋아지는 패시브 ${n.length}개`, b: n.map(w => nm(E.N.get(w.key))).join(', '), g: p && now ? p.d : 0, sv: p ? p.sv : 0 }); }
   for (const w of W) if (!tn.includes(w)) { const [a, b] = advTx(w); O.push({ k: ckK(w), lv: w.lv, w, t: TN2[w.t], a: a.replace(/ \(DPS [^)]*\)$/, ''), b, g: w.g, df: ['res', 'life', 'move'].includes(w.m[0]) }); } return O.sort((a, b) => b.lv - a.lv || b.g - a.g);
 }
 function ckD(z) {
   const w = z.w, i = ADV.W.indexOf(w), now = X ? X.a.dps : 0, p = ADV.tr?.part, see = `<button class="btn" data-ag="${i}">${z.t} 탭에서 보기</button>`; let h = `<div class="zrt">${esc(z.a)}</div>`, act = advBtn(w, i).replace('class="btn"', 'class="btn go"');
   if (z.g > .005 && now) h += `<div class="zrk k2">${rBig('지금 DPS', fm(now))}${rBig('바꾸면', `${fm(now * (1 + z.g))} (${spc(z.g)})`, 'up')}</div>`;
-  if (z.n) { const big = L => L.map(q => E.N.get(q)).filter(q => q.t === 1 || q.t === 2).map(nm).join(', '); h += z.n.map(q => { const [a, b] = advTx(q); return `<p><b>${esc(a)}</b><br><span class="dim">${esc(b)}</span></p>`; }).join(''); if (p) { act = `<button class="btn go" data-fx="part">${p.del.length ? '효율 낮은 노드만 바꾸기' : '남은 포인트 찍기'}</button>`; h += axRows({ d: now ? p.x.a.dps / now - 1 : 0, s: p.sv, df: p.df }) + `<p class="dim">환불 ${p.del.length}점, 새로 ${p.add.length}점${big(p.add) ? `. 찍을 것: ${esc(big(p.add))}` : ''}</p>`; } } else h += `<p>${esc(z.b)}</p>`;
+  if (z.n) { const big = L => L.map(q => E.N.get(q)).filter(q => q.t === 1 || q.t === 2).map(nm).join(', '); h += z.n.map(q => { const [a, b] = advTx(q); return `<p><b>${esc(a)}</b><br><span class="dim">${esc(b)}</span></p>`; }).join(''); if (p) { act = `<button class="btn go" data-fx="part">${p.del.length ? '효율 낮은 노드만 바꾸기' : '남은 포인트 찍기'}</button>`; h += axRows({ d: now ? p.d : 0, s: p.sv, df: p.df }) + `<p class="dim">환불 ${p.del.length}점, 새로 ${p.add.length}점${big(p.add) ? `. 찍을 것: ${esc(big(p.add))}` : ''}</p>`; } } else h += `<p>${esc(z.b)}</p>`;
   return rP('고른 항목', z.t, `${h}<div class="zrbt">${act}${see}</div>`);
 }
 function chk() {

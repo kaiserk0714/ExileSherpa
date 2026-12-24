@@ -51,7 +51,7 @@ function ckD(z) {
   return rP('선택 항목', z.t, `${h}<div class="zrbt">${act}${see}</div>`);
 }
 function chk() {
-  const el = $('t-chk'); if (S.tab !== 'chk') return; if (!IM) { el.innerHTML = ''; return; } if (!ADV) { if (!el.firstElementChild) el.innerHTML = '<p class="dim">빌드를 점검하는 중…</p>'; return; }
+  const el = $('t-chk'); if (S.tab !== 'chk') return; if (!IM) { ckH(el); return; } if (!ADV) { if (!el.firstElementChild) el.innerHTML = '<p class="dim">빌드를 점검하는 중…</p>'; return; }
   const O = ckL(), e = S.ed || {}, d = rDf(), x = hX(), H = hits(d)[0], s = r.S, sec = (lv, t) => { const L = O.filter(z => z.lv === lv); return L.length ? `<h4>${t} ${L.length}개</h4>${L.map(z => `<button class="ci c${lv}${z.k === CK ? ' on' : ''}" data-ck="${esc(z.k)}" aria-pressed="${z.k === CK}"><span class="gr"><b>${esc(z.a)}</b><small>${z.t}</small></span>${z.g > .005 ? `<b class="up">DPS ${spc(z.g)}</b>` : z.df ? '<b class="dim">생존</b>' : ''}</button>`).join('')}` : ''; };
   if (!O.some(z => z.k === CK)) CK = O.length ? O[0].k : ''; const z = O.find(q => q.k === CK), un = `<span class="zrbt"><button class="btn" data-un="1"${HS.length ? '' : ' disabled'}>되돌리기</button>${HS.length || Object.keys(e).length ? '<button class="btn" data-un="0">불러온 상태로</button>' : ''}</span>`;
   const A = `<section class="zrp"><div class="zrh"><h3>개선 항목</h3>${un}</div><div class="zrb">${O.length ? sec(2, '필수 개선') + sec(1, '검토 권장') + '<p class="dim">빨간색은 계산으로 확인되는 문제이고, 노란색은 취향이나 편의 때문일 수 있는 것이에요. 일부러 고른 것이면 넘어가도 돼요. 장비와 보조 젬 점검은 무기 세트 1의 주력 스킬 기준이에요.</p>' : '<p>고칠 곳을 찾지 못했어요.</p>'}</div></section>`;
@@ -59,7 +59,7 @@ function chk() {
   el.innerHTML = `<div class="zrc">${A}</div><div class="zrc">${z ? ckD(z) : ''}${spPan(4)}</div><div class="zrc">${C}</div>`; el.scrollTop = t;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-ck]'); if (!b) return; CK = b.dataset.ck; chk(); [...document.querySelectorAll('[data-ck]')].find(q => q.dataset.ck === CK)?.focus({ preventScroll: true }); });
-function marks() { for (const [i, t] of TABS) { const b = $('b-' + i); if (!b) continue; if (i === 'chk') b.hidden = !IM; const L = i === 'chk' || GM || gyOn(i) ? [] : advOf(i), red = L.filter(w => w.lv === 2).length; b.innerHTML = t + (L.length ? ` ${tri(red ? 2 : 1, `경고 ${red || L.length}개`)}<small class="tc${red ? '' : ' y'}">${red || L.length}</small>` : ''); } mgUp(); }
+function marks() { for (const [i, t] of TABS) { const b = $('b-' + i); if (!b) continue; const L = i === 'chk' || GM || gyOn(i) ? [] : advOf(i), red = L.filter(w => w.lv === 2).length; b.innerHTML = t + (L.length ? ` ${tri(red ? 2 : 1, `경고 ${red || L.length}개`)}<small class="tc${red ? '' : ' y'}">${red || L.length}</small>` : ''); } mgUp(); }
 let SYN = { L: [], on: new Set(), near: new Set() };
 const SYK = ['stun', 'warcry', 'rage', 'ignite', 'freeze', 'shock', 'bleed', 'poison', 'crit', 'block', 'charge', 'minion'];
 function synBox() {
@@ -67,7 +67,7 @@ function synBox() {
   return rP('빌드 시너지', '누르면 켜고 꺼요', `<div class="zrsy">${on.map(z => `<button class="syb on" data-sy="${z.k}" aria-pressed="true"><b>${E.COND[z.k]}</b><small>${esc(w(z)) || '직접 켬'}</small></button>`).join('') || '<span class="dim">뚜렷한 시너지를 찾지 못했어요. 아래에서 골라 주세요.</span>'}</div><div class="zrsy">${off.map(k => `<button class="btn" data-sy="${k}" aria-pressed="false">${E.COND[k]}</button>`).join('')}</div><p class="dim">켜 둔 시너지에 필요한 노드, 보조 젬, 장비는 DPS가 낮아도 빼라고 하지 않고, 추천할 때도 더 높게 쳐요.</p>`);
 }
 function advise() {
-  SYN = AV.themes(r, nodes, WU, S.syn); ADV = null; clearTimeout(advT); if (!IM) { if (S.tab === 'chk') { S.tab = 'dps'; tabs(); } marks(); chk(); gems(); return; }
+  SYN = AV.themes(r, nodes, WU, S.syn); ADV = null; clearTimeout(advT); if (!IM) { marks(); chk(); gems(); return; }
   marks(); chk(); advT = setTimeout(() => { try { ADV = AV.check(r, nodes, WU, S, RSV, X, isD, WS, SYN); ADV.W.push(...plWarn()); } catch (e) { console.error(e); ADV = { W: [], tr: null }; } marks(); rDraw(); asc(); gems(); gear(); sets(); info(); paint(); }, 30);
 }
 const snap = () => JSON.stringify({ main: S.main, weapon: S.weapon, ed: S.ed || {}, uw: S.uw, ws: S.ws, xu: S.xu || {}, ak: S.ak || [], dk: S.dk || [], gs: S.gs || {}, mg: S.mg || {}, gq: S.gq || {}, sg: S.sg ?? null, ri: S.ri || {}, aa: S.aa || null, ap: S.ap || {}, rn: S.rn || {}, iv: S.iv || {}, sn: S.sn || {}, fg: S.fg || {}, jw: S.jw || {}, ch: S.ch || {}, fl: S.fl || null, jx: S.jx || [], sj: S.sj || null, mt: S.mt || {}, so: S.so || null });

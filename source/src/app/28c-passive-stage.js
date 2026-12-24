@@ -1,5 +1,5 @@
 // ---- 레벨링 가이드 패시브 단계: 패시브는 구간마다가 아니라, 주력 스킬이나 무기가 바뀌는 레벨에서만 나눈다
-// 단계의 첫 구간에 pl = { n: [[노드, 3 공용·1 세트 1·2 세트 2, 1 직접 찍음]...] 찍는 순서, at 능력치, ws 세트 2 설정, c 직업, au 자동으로 나눔, e 손댐 }을 적는다
+// 단계의 첫 구간에 pl = { n: [[노드, 3 공용·1 세트 1·2 세트 2, 2 직접 찍음(1은 예전 표시라 추천으로 본다)]...] 찍는 순서, at 능력치, ws 세트 2 설정, c 직업, au 자동으로 나눔, e 손댐 }을 적는다
 // 구간마다의 패시브는 여기에서 그 구간 끝 레벨까지를 잘라 만든다. 구간의 np = 1은 "여기서 자동으로 나누지 않기"
 var plV9 = null, plK9 = 0, plKq = '', plBz = 0, plU = [], plM9 = '', plWs = false;
 function plOn(g = GM && gyL && gyG()) { return !!g && !g.nw && !g.op && !g.sg.some(z => z.st && z.st.pob !== undefined && z.st.pob !== ''); }
@@ -38,7 +38,7 @@ function plMig(g) {
   B.forEach((b, j) => {
     const Z = L.slice(b, B[j + 1] ?? L.length), F = Z.filter(z => z.st && z.sm?.ps), q = F[F.length - 1], c = Z.find(z => z.st)?.st.cls ?? Math.max(0, D.C.findIndex(z => z.n === g.c)), au = j ? { au: 1 } : {}; if (!q || !(q.sm.ps.length || q.sm.b?.length)) { L[b].pl = plNew(c, pv, au); return; }
     const a = new Set(q.sm.a || []), W = new Map([...q.sm.ps.map(i => [i, a.has(i) ? 1 : 3]), ...(q.sm.b || []).map(i => [i, 2])]), O = [...new Set([...F.flatMap(z => [...z.sm.ps, ...(z.sm.b || [])]), ...W.keys()])].filter(i => W.has(i)), P = new Set(pv ? pv.n.map(z => z[0]) : []); if (F.length > 1 && (many = 1)) lost += new Set(F.flatMap(z => [...z.sm.ps, ...(z.sm.b || [])]).filter(i => !W.has(i))).size;
-    const w = q.st.ws; L[b].pl = pv = { n: O.map(i => [i, W.get(i), 1]), at: { ...q.st.gp?.at, ...q.sm.at }, ...(w?.on ? { ws: { on: 1, sk2: w.sk2, w: w.w } } : {}), c, e: 1, ...au };
+    const w = q.st.ws; L[b].pl = pv = { n: O.map(i => [i, W.get(i), 0]), at: { ...q.st.gp?.at, ...q.sm.at }, ...(w?.on ? { ws: { on: 1, sk2: w.sk2, w: w.w } } : {}), c, e: 1, ...au };
     for (const z of Z.slice(1)) if (z.cm) { plNc(z, L[b]); if (z.cm.tree?.trim()) L[b].cm = { ...L[b].cm, tree: [L[b].cm?.tree, z.cm.tree].filter(Boolean).join('\n') }; for (const k of Object.keys(z.cm)) if (k === 'tree' || k.startsWith('n:')) delete z.cm[k]; }
   });
   if (many) gyPush({ k: 'a', i: gyI, q: gyQ, L: old }); if (lost) { plM9 = `구간마다 찍어 둔 패시브를 단계로 합쳤어요. 앞 구간에만 있던 노드 ${lost}개는 빠졌고, 되돌리기를 누르면 예전 방식으로 돌아가요.`; setTimeout(() => { if (plM9) { say(plM9); plM9 = ''; } }, 900); }
@@ -66,8 +66,8 @@ function plFol(k) { const L = gyG().sg, K = plKs(L); let p = L[k].pl; for (const
 function plDone(k) { plFol(k); plPut9(1); plLive(1); gyStore(); info(); guide(); paint(); }
 function plCommit(C, A, B) {
   const k = plK(), p = plP(k), v = plLv(), O = plAll(k), lv = new Map(O.map(o => [o[0], o[1]])), W = new Map([...C.map(i => [i, 3]), ...A.map(i => [i, 1]), ...B.map(i => [i, 2])]), had = new Set(p.n.map(z => z[0]).filter(i => lv.has(i))); plSnap();
-  const N = p.n.filter(z => had.has(z[0]) && W.has(z[0])).map(z => z[1] === W.get(z[0]) ? z : [z[0], W.get(z[0]), 1]), add = [...W.keys()].filter(i => !had.has(i)); let x = N.length; if (v < plR(k).t) { x = 0; N.forEach((z, i) => { if (lv.get(z[0]) <= v) x = i + 1; }); }
-  N.splice(x, 0, ...add.map(i => [i, W.get(i), 1])); p.at = { ...p.at }; for (const i of add) if (E.N.get(i).t === 3) p.at[i] = S.gp?.at?.[i] ?? p.at[i] ?? gpAb(); for (const i in p.at) if (!W.has(+i)) delete p.at[i]; p.n = N; p.e = 1; if ((A.length || B.length) && S.ws.sk2) p.ws = { on: 1, sk2: S.ws.sk2, w: S.ws.w };
+  const N = p.n.filter(z => had.has(z[0]) && W.has(z[0])).map(z => z[1] === W.get(z[0]) ? z : [z[0], W.get(z[0]), 2]), add = [...W.keys()].filter(i => !had.has(i)); let x = N.length; if (v < plR(k).t) { x = 0; N.forEach((z, i) => { if (lv.get(z[0]) <= v) x = i + 1; }); }
+  N.splice(x, 0, ...add.map(i => [i, W.get(i), 2])); p.at = { ...p.at }; for (const i of add) if (E.N.get(i).t === 3) p.at[i] = S.gp?.at?.[i] ?? p.at[i] ?? gpAb(); for (const i in p.at) if (!W.has(+i)) delete p.at[i]; p.n = N; p.e = 1; if ((A.length || B.length) && S.ws.sk2) p.ws = { on: 1, sk2: S.ws.sk2, w: S.ws.w };
   if (add.length) { const q = plAll(k).find(o => o[0] === add[add.length - 1]), l = q ? Math.max(plR(k).f, q[1]) : 0; if (l > v) { plV9 = l; setTimeout(() => say(`${v}레벨까지는 포인트를 다 써서 ${l}레벨에 찍어요.`), 0); } } plDone(k);
 }
 function plAtt(L, v) { const p = plP(); plSnap(); p.at = { ...p.at, ...Object.fromEntries(L.map(i => [i, v])) }; p.e = 1; plDone(plK()); }
@@ -76,7 +76,7 @@ function plBack() { if (!plUok()) return; const z = plU.pop(), P = JSON.parse(z.
 
 // ---- 추천으로 채우기. 직접 찍은 노드와 그 길은 두고, 나머지를 그 단계의 끝 레벨에 맞춰 다시 고른다
 function plKeep(p, t) {
-  const s = plStart(p.c), g = plSp(plO(p, t)), h = new Set(p.n.filter(z => z[2]).map(z => z[0])), way = (L, base) => { const on = new Set(L), pv = new Map(base.map(i => [i, 0])), q = [...base]; while (q.length) { const u = q.shift(); for (const v of E.N.get(u).a) if (on.has(v) && !pv.has(v)) { pv.set(v, u); q.push(v); } } const o = new Set(); for (const i of L) if (h.has(i)) for (let v = i; v && !o.has(v) && pv.get(v) !== 0; v = pv.get(v)) o.add(v); return o; };
+  const s = plStart(p.c), g = plSp(plO(p, t)), h = new Set(p.n.filter(z => z[2] === 2).map(z => z[0])), way = (L, base) => { const on = new Set(L), pv = new Map(base.map(i => [i, 0])), q = [...base]; while (q.length) { const u = q.shift(); for (const v of E.N.get(u).a) if (on.has(v) && !pv.has(v)) { pv.set(v, u); q.push(v); } } const o = new Set(); for (const i of L) if (h.has(i)) for (let v = i; v && !o.has(v) && pv.get(v) !== 0; v = pv.get(v)) o.add(v); return o; };
   const a = way(g.A, [s, ...g.C]), b = way(g.B, [s, ...g.C]); for (const i of [...a, ...b]) for (const v of E.N.get(i).a) if (g.C.includes(v) && !h.has(v)) { h.add(v); break; } const c = way(g.C, [s]); return { C: g.C.filter(i => c.has(i)), A: g.A.filter(i => a.has(i)), B: g.B.filter(i => b.has(i)) };
 }
 function plGen(K9) {
@@ -98,17 +98,17 @@ function plOrd(C, A, B, st) {
     const i = P.shift() ?? C.find(i => !got.has(i) && nx(i)); if (i === undefined) break; got.add(i); O.push(i); const W = lvW(Math.min(100, l)); for (const [L, g] of S9) for (let q = 1; q && g.size < W;) { q = 0; const x = L.find(i => !g.has(i) && E.N.get(i).a.some(v => got.has(v) || g.has(v))); if (x !== undefined) { g.add(x); q = 1; } }
   } return O;
 }
-const plNow9 = p => p.n.map(z => z[0] + ':' + z[1]).sort();
+const plSy = () => ({ off: '화력', bal: '균형', def: '생존' })[S.style] || '균형', plNow9 = p => p.n.map(z => z[0] + ':' + z[1]).sort();
 async function plFill(all) {
-  if (gyB || !plE()) return; const g = gyG(), L = g.sg, k0 = plK(), v0 = plV9, K9 = all ? plKs(L) : [k0], q0 = gyQ, R = []; let no = 0, n = 0; const b9 = K9.map(k => JSON.stringify(plNow9(L[k].pl))).join(); gyFlush(); plSnap(); const hand = JSON.parse(S0);
+  if (gyB || !plE()) return; const g = gyG(), L = g.sg, k0 = plK(), v0 = plV9, K9 = all ? plKs(L) : [k0], q0 = gyQ, R = []; let no = 0, n = 0; const b9 = K9.map(k => JSON.stringify(plNow9(L[k].pl))).join(); gyFlush(); plSnap(); const hand = JSON.parse(S0), sy = S.style;
   try {
     for (const k of K9) {
-      const p = L[k].pl, { t } = plR(k); const e9 = plEnd(L, k); let i = e9; while (i >= k && !(L[i].st && L[i].sm?.sk?.length > 1)) i--; if (i < k) { i = e9; while (i > 0 && !L[i].st) i--; } const st = L[i].st; if (!st || st.nm || st.cls !== p.c) { no++; continue; } gyFx = 1; await gyState({ ...hand, ...gyRaw(g, gyClone(st)), lv: t, gp: { n: [], at: {} }, ws: { ...gyClone(st.ws || { on: 0 }), ...(st.ws?.gw ? { gw: [[], []] } : {}) } }); gyB = 1;
-      const h = new Set(p.n.filter(z => z[2]).map(z => z[0])), z = plGen(plKeep(p, t)), w = (I, w) => I.map(i => [i, w, h.has(i) ? 1 : 0]); p.n = [...w(z.C, 3), ...w(z.A, 1), ...w(z.B, 2)]; const at = {}; for (const i in z.at) at[i] = h.has(+i) && p.at?.[i] !== undefined ? p.at[i] : z.at[i]; p.at = at; if (z.ws) p.ws = z.ws; p.e = 1; n++; R.push([k, z]);
+      const p = L[k].pl, { t } = plR(k); const e9 = plEnd(L, k); let i = e9; while (i >= k && !(L[i].st && L[i].sm?.sk?.length > 1)) i--; if (i < k) { i = e9; while (i > 0 && !L[i].st) i--; } const st = L[i].st; if (!st || st.nm || st.cls !== p.c) { no++; continue; } gyFx = 1; await gyState({ ...hand, ...gyRaw(g, gyClone(st)), style: sy, lv: t, gp: { n: [], at: {} }, ws: { ...gyClone(st.ws || { on: 0 }), ...(st.ws?.gw ? { gw: [[], []] } : {}) } }); gyB = 1;
+      const h = new Set(p.n.filter(z => z[2] === 2).map(z => z[0])), z = plGen(plKeep(p, t)), w = (I, w) => I.map(i => [i, w, h.has(i) ? 2 : 0]); p.n = [...w(z.C, 3), ...w(z.A, 1), ...w(z.B, 2)]; const at = {}; for (const i in z.at) at[i] = h.has(+i) && p.at?.[i] !== undefined ? p.at[i] : z.at[i]; p.at = at; if (z.ws) p.ws = z.ws; p.e = 1; n++; R.push([k, z]);
     }
   } catch (e) { console.error(e); } finally { gyFx = 0; gyB = 0; }
-  gyQ = q0; await gyOpenSeg(); plK9 = k0; plKq = `${gyI}|${gyQ}`; plV9 = v0; gyFlush(); info(); guide(); fit(); paint(); const z = R.length === 1 && R[0][1];
-  const nc = n && b9 === K9.map(k => JSON.stringify(plNow9(gyG().sg[k].pl))).join(); say(nc ? '포인트를 다 써서 더 채울 노드가 없어요. 새로 받으려면 시작점 옆 노드를 더블클릭해서 뺀 다음 누르세요.' : !n ? '주력 스킬이 없어서 채우지 못했어요. 스킬 화면에서 주력 스킬을 먼저 고르세요.' : z ? `추천 패시브를 레벨 순서대로 채웠어요. 직접 찍은 노드는 그대로예요.` : `추천 패시브를 모든 단계에 채웠어요. 직접 찍은 노드는 그대로예요.${no ? ` 주력 스킬이 없는 단계 ${no}개는 비워 뒀어요.` : ''}`);
+  for (const z of L) if (z.st) z.st.style = sy; gyQ = q0; await gyOpenSeg(); plK9 = k0; plKq = `${gyI}|${gyQ}`; plV9 = v0; gyFlush(); info(); guide(); fit(); paint(); const z = R.length === 1 && R[0][1];
+  const nc = n && b9 === K9.map(k => JSON.stringify(plNow9(gyG().sg[k].pl))).join(); say(nc ? '포인트를 다 써서 더 채울 노드가 없어요. 새로 받으려면 시작점 옆 노드를 더블클릭해서 뺀 다음 누르세요.' : !n ? '주력 스킬이 없어서 채우지 못했어요. 스킬 화면에서 주력 스킬을 먼저 고르세요.' : z ? `${plSy()} 성향의 추천 패시브를 채웠어요. 직접 찍은 노드는 그대로예요.` : `${plSy()} 성향의 추천 패시브를 모든 단계에 채웠어요. 직접 찍은 노드는 그대로예요.${no ? ` 주력 스킬이 없는 단계 ${no}개는 비워 뒀어요.` : ''}`);
 }
 { const f0 = nbFill; nbFill = function (k) { if (k === 'm') { gyFlush(); delete gyG().op; plU = []; gyOpenSeg(); return; } if (!plE() || k === 'a') return f0(k); plFill(k === 'all'); }; const b0 = nbBack; nbBack = function (k) { return k === 'p' && plE() ? plBack() : b0(k); }; }
 

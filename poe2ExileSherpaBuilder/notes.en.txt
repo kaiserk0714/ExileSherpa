@@ -1,3 +1,11 @@
+# 1.16.0 | 2026-12-25 | New
+## Menu: My Build and Leveling Guide
+- Build Analysis and Build are now one group, My Build. It holds the build you imported from PoB or had recommended here.
+- The leveling guide now has Analysis, DPS and Defence too, calculated for the range you picked.
+- Analysis is always shown. It lists what is missing, such as unspent points, empty gear and low resistances. In the guide it also compares DPS by range.
+## Recommended passives follow the style
+- Change the style at the top (offence, balanced, defence) and press the fill button. Every stage is filled for that style. Nodes you double-clicked yourself are kept.
+
 # 1.15.2 | 2026-12-25 | New
 ## Attribute totals on the passive screen
 - Strength, Dexterity and Intelligence from attribute nodes are shown above the tree. They follow the level slider and the selected set.

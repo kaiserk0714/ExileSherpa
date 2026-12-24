@@ -206,7 +206,6 @@
 "지역 45레벨부터 드롭": "Drops from area level 45",
 "5레벨 젬": "Level 5 gem",
 "지역 55레벨부터 드롭": "Drops from area level 55",
-"분석 탭은 불러온 캐릭터에서 고칠 곳을 심한 순서로 보여 줘요. 바꾸기를 누르면 바로 반영되고 되돌릴 수 있어요.": "The Analysis tab lists what to fix on an imported character, worst first. Swap applies right away and can be undone.",
 "분석 탭 열기": "Open Analysis",
 "노란 상자는 작성자 코멘트예요. 추가, 변경, 교체, 유지는 앞 구간과 비교해서 자동으로 붙어요.": "Yellow boxes are author comments. New, changed, swapped and kept labels come from comparing with the previous range.",
 "가이드 코드는 ESG2-로 시작하고, PoB 코드와는 달라요. 예전 ESG1- 코드도 열려요. 받은 코드는": "Guide codes start with ESG2- and are not PoB codes. Older ESG1- codes also open. Paste one you received into",
@@ -232,5 +231,8 @@
 "장비 탭에서 칸을 누르고 장비 메뉴를 열면 새로 만들기, 고유, 룬으로 바꿔 볼 수 있어요. 마음에 들면 거래소에서 바로 찾으세요.": "In Gear, click a slot and open the Gear menu to craft new items, swap in uniques or change runes. If you like the result, find it on trade.",
 "더블클릭": "Double-click",
 "노드 찍기·빼기": "to allocate or remove a node",
-"전직은 앞 구간에서 찍으면 뒤 구간에도 들어가요. 패시브는 구간이 아니라 단계로 나눠요. 단계는 주력 스킬이나 무기가 바뀌는 레벨에서 자동으로 나뉘고, 레벨 막대로 몇 레벨에 어떤 노드를 찍는지 볼 수 있어요. 스킬과 장비는 구간마다 따로 골라요.": "Ascendancy nodes taken in one range carry over to later ranges. Passives are split by stage, not by range. Stages split automatically where the main skill or weapon changes, and the level slider shows which node to take at each level. Skills and gear are picked per range."
+"전직은 앞 구간에서 찍으면 뒤 구간에도 들어가요. 패시브는 구간이 아니라 단계로 나눠요. 단계는 주력 스킬이나 무기가 바뀌는 레벨에서 자동으로 나뉘고, 레벨 막대로 몇 레벨에 어떤 노드를 찍는지 볼 수 있어요. 스킬과 장비는 구간마다 따로 골라요.": "Ascendancy nodes taken in one range carry over to later ranges. Passives are split by stage, not by range. Stages split automatically where the main skill or weapon changes, and the level slider shows which node to take at each level. Skills and gear are picked per range.",
+"분석 탭은 고칠 곳을 심한 순서로 보여 줘요. 불러온 캐릭터는 바꾸기를 누르면 바로 반영되고 되돌릴 수 있어요.": "The Analysis tab lists what to fix, worst first. For an imported character, changes apply at once and can be undone.",
+"구간을 누르면 빈 화면이 열려요. 직업, 전직, 주력 스킬부터 고르고 전직, 패시브, 스킬, 장비, 무기 세트를 직접 채우세요. 내 빌드에 있는 빌드는 바뀌지 않아요.": "Click a range to start with a blank build. Choose class, ascendancy and main skill, then fill in ascendancy, passives, skills, gear and weapon sets. Your build in My Build does not change.",
+"구간은 주력 스킬이 새로 열리는 레벨(1, 6, 14, 22, 31, 41, 52)마다 나뉘어 있고, 65부터는 맵핑, 90부터는 엔드게임이에요. 구간을 누르면 빈 화면이 열려요. 직업, 전직, 주력 스킬부터 고르고 전직, 패시브, 스킬, 장비, 무기 세트를 직접 채우세요. 내 빌드에 있는 빌드는 바뀌지 않아요.": "Ranges start at the levels where new main skills unlock (1, 6, 14, 22, 31, 41, 52); from 65 it is mapping and from 90 endgame. Click a range to start with a blank build. Choose class, ascendancy and main skill, then fill in ascendancy, passives, skills, gear and weapon sets. Your build in My Build does not change."
 }

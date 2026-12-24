@@ -2942,5 +2942,9 @@
 "코멘트가 있어요": "Has a comment",
 "아직 코멘트가 없어요": "No comment yet",
 "쓰는 대로 저장돼요.": "Saved as you type.",
-"완료": "Done"
+"완료": "Done",
+"패시브 코멘트": "Passive comments",
+"전체 설명": "Overview",
+"지금은 안 찍은 노드": "Not allocated now",
+"아직 코멘트를 적은 노드가 없어요. 노드 오른쪽의 코멘트 버튼을 눌러 쓰세요.": "No node comments yet. Use the Comment button to the right of a node."
 }

@@ -2157,7 +2157,7 @@ function gpHead() {
   $('tct').innerHTML = `<b class="${use > m ? 'dn' : ''}">${use}/${m}점</b> <span>${tag2(1)} <span class="${x(g.A.length)}">${g.A.length}/${lim}</span></span> <span>${tag2(2)} <span class="${x(g.B.length)}">${g.B.length}/${lim}</span></span>`;
   if (pe) plHead(); $('gpT').innerHTML = `${use > m ? `<p class="dn">${S.lv}레벨에 얻는 포인트보다 많아요.</p>` : ''}${all.length && !pe ? `<div class="gpb"><b>트리 성향</b><span class="gpx">${['d', 's', 'u'].map(k => `<i style="flex:${z.c[k]};background:${rcol(k)}"></i>`).join('')}</span><span>DPS ${pc('d')}%</span><span>생존 ${pc('s')}%</span><span>유틸 ${pc('u')}%</span></div>` : ''}${!pe && (atL.length || p) ? `<div class="gpb">${atL.length ? `<b>능력치 노드</b><span>${ab.map((t, i) => `${t} ${at[i]}`).join(', ')}</span>` : ''}${p ? `<b>앞 구간과 비교</b><span class="gy-st pl">추가 ${all.filter(i => !P.has(i)).length}</span><span class="gy-st k">유지 ${all.filter(i => P.has(i)).length}</span>${out.length ? `<span class="gy-st r">제외 ${out.length}</span>` : ''}` : ''}</div>` : ''}${big.length && !pe ? gyOut(big, i => nm(E.N.get(i))) : ''}`;
   $('gpB').hidden = !!gyV || pe; $('gpB').innerHTML = gyV || pe ? '' : `<b>노드를 누르면</b><div class="gy-sg9" role="group" aria-label="노드를 누르면">${[[3, '기본으로 찍기'], [1, `${RM(1)}만`], [2, `${RM(2)}만`], [0, '설명만']].map(([v, t]) => `<button data-gpm="${v}" class="${gpM === v ? 'on s' + v : ''}" aria-pressed="${gpM === v}">${t}</button>`).join('')}</div>${atL.length ? `<div class="gpg"><b>능력치 노드</b><div class="gy-sg9" role="group" aria-label="능력치 노드 한꺼번에">${ab.map((t, i) => `<button data-gba="${i}">모두 ${t}</button>`).join('')}</div></div>` : ''}`;
-  const c = $('gyTc'), k = `${gyI}:${pe ? 's' + plK() : gyQ}:${gyV}:${S.lang}`; if (!c.contains(document.activeElement) || c.dataset.k !== k) { c.innerHTML = gyCm('tree', pe ? '이 단계 패시브 코멘트' : '이 구간 패시브 코멘트', '어느 방향으로 찍는지 쓰세요'); c.dataset.k = k; }
+  cbBtn();
   if (sel) tip(E.N.get(sel));
 }
 // 가이드에 들어오고 나갈 때 화면 틀을 바꾼다
@@ -2742,18 +2742,29 @@ addEventListener('resize', () => { if (document.body.classList.contains('bvp') !
 // ---- 패시브 노드 코멘트: 목록에는 단추만 두고, 누르면 지도 쪽에 작은 창을 띄워 쓰고 본다
 function gyCb(id) { const has = gpCmt(E.N.get(id)); return gyV && !has ? '' : `<button type="button" class="btn cbt${has ? ' has' : ''}" data-cq="${id}" aria-haspopup="dialog" title="${has ? '코멘트가 있어요' : gyV ? '' : '아직 코멘트가 없어요'}">코멘트</button>`; }
 let cbN = 0, cbV = ''; const CB = document.createElement('div'); CB.id = 'cbp'; CB.hidden = true; CB.setAttribute('role', 'dialog'); CB.setAttribute('aria-labelledby', 'cbh'); document.body.append(CB);
-const cbVal = () => cmS('n:').cm?.['n:' + cbN] || '';
-function cbShut(f) { if (CB.hidden) return; const id = cbN, ch = cbVal() !== cbV; CB.hidden = true; CB.innerHTML = ''; cbN = 0; if (ch && r && GM && S.tab === 'tree') { info(); if (sel) tip(E.N.get(sel)); } if (f) document.querySelector(`[data-cq="${id}"]`)?.focus({ preventScroll: true }); }
+// 코멘트가 적힌 노드: 찍은 순서대로, 지금은 빠진 노드는 맨 뒤에
+const cbSnap = () => JSON.stringify(cmS('n:').cm || {});
+function cbIds() { const o = cmS('n:').cm || {}, all = plE() ? plAll().map(q => q[0]) : [...gpNow().C, ...gpNow().A, ...gpNow().B], p = new Map(all.map((id, i) => [id, i])); return Object.keys(o).filter(k => k.startsWith('n:') && o[k].trim()).map(k => +k.slice(2)).filter(id => E.N.get(id)).sort((a, b) => (p.get(a) ?? 1e9) - (p.get(b) ?? 1e9)).map(id => [id, p.has(id)]); }
+const cbTree = () => (cmS('tree').cm?.tree || '').trim();
+function cbBtn() { const c = $('gyTc'), n = cbIds().length, h = gyV && !n && !cbTree() ? '' : `<button type="button" class="btn cbl" data-cq="all" aria-haspopup="dialog"><span>패시브 코멘트</span><b>${n}</b></button>`; if (c.dataset.h !== h || !c.firstChild && h) { c.innerHTML = h; c.dataset.h = h; } }
+function cbShut(f) { if (CB.hidden) return; const id = cbN, ch = cbSnap() !== cbV; CB.hidden = true; CB.innerHTML = ''; cbN = 0; if (ch && r && GM && S.tab === 'tree') { info(); if (sel) tip(E.N.get(sel)); } if (f) document.querySelector(`[data-cq="${id}"]`)?.focus({ preventScroll: true }); }
+function cbPut(q) { const l = $('tL').getBoundingClientRect(), w = CB.offsetWidth, h = CB.offsetHeight, x = l.left - w - 12; CB.style.left = Math.max(8, x > 8 ? x : (innerWidth - w) / 2) + 'px'; CB.style.top = Math.max(8, Math.min(q.top - 12, innerHeight - h - 12)) + 'px'; }
+const cbFoot = () => gyV ? '' : '<div class="cbf"><span>쓰는 대로 저장돼요.</span><button type="button" class="btn on" data-cx="1">완료</button></div>';
+function cbAll(b) {
+  cbShut(); cbN = 'all'; cbV = cbSnap(); const L = cbIds(), t = cbTree(), lv = new Map(plE() ? plAll().map(o => [o[0], Math.max(plR().f, o[1])]) : []);
+  CB.innerHTML = `<div class="cbh"><h3 id="cbh">패시브 코멘트</h3><button type="button" class="btn" data-cx="1" aria-label="닫기">✕</button></div><div class="cba">${t ? `<div class="cbi"><div class="cbn"><b>전체 설명</b></div>${gyCm('tree', '전체 설명', '어느 방향으로 찍는지 쓰세요')}</div>` : ''}${L.map(([id, on]) => `<div class="cbi"><div class="cbn">${nicH(id)}<b>${esc(nm(E.N.get(id)))}</b>${on ? lv.has(id) ? `<i>${lv.get(id)}레벨</i>` : '' : '<i>지금은 안 찍은 노드</i>'}</div>${gyCm('n:' + id, '코멘트', '이 노드를 찍는 이유')}</div>`).join('')}${t || L.length ? '' : '<p class="dim">아직 코멘트를 적은 노드가 없어요. 노드 오른쪽의 코멘트 버튼을 눌러 쓰세요.</p>'}</div>${t || L.length ? cbFoot() : ''}`;
+  CB.className = 'al'; CB.hidden = false; cbPut(b.getBoundingClientRect()); CB.querySelector('[data-cx]').focus();
+}
 function cbOpen(id, b) {
-  cbShut(); const n = E.N.get(id); if (!n) return; cbN = id; cbV = cbVal();
-  CB.innerHTML = `<div class="cbh">${nicH(id)}<h3 id="cbh">${esc(nm(n))}</h3><button type="button" class="btn" data-cx="1" aria-label="닫기">✕</button></div>${gyCm('n:' + id, '코멘트', '이 노드를 찍는 이유')}${gyV ? '' : '<div class="cbf"><span>쓰는 대로 저장돼요.</span><button type="button" class="btn on" data-cx="1">완료</button></div>'}`;
-  CB.hidden = false; const q = b.getBoundingClientRect(), l = $('tL').getBoundingClientRect(), w = CB.offsetWidth, h = CB.offsetHeight, x = l.left - w - 12; CB.style.left = Math.max(8, x > 8 ? x : (innerWidth - w) / 2) + 'px'; CB.style.top = Math.max(8, Math.min(q.top - 12, innerHeight - h - 12)) + 'px';
+  cbShut(); const n = E.N.get(id); if (!n) return; cbN = id; cbV = cbSnap(); CB.className = '';
+  CB.innerHTML = `<div class="cbh">${nicH(id)}<h3 id="cbh">${esc(nm(n))}</h3><button type="button" class="btn" data-cx="1" aria-label="닫기">✕</button></div>${gyCm('n:' + id, '코멘트', '이 노드를 찍는 이유')}${cbFoot()}`;
+  CB.hidden = false; cbPut(b.getBoundingClientRect());
   const t = CB.querySelector('gy-ed'); if (t) { t.focus(); const e = mLen(t); try { t.setSelectionRange(e, e); } catch (x) {} } else CB.querySelector('[data-cx]').focus();
 }
-document.addEventListener('click', e => { if (e.target.closest('[data-cx]')) { cbShut(1); return; } const b = e.target.closest('[data-cq]'); if (!b || !GM) return; e.stopPropagation(); const id = +b.dataset.cq; if (cbN === id) cbShut(1); else cbOpen(id, document.querySelector(`#tL [data-cq="${id}"]`) || b); });
+document.addEventListener('click', e => { if (e.target.closest('[data-cx]')) { cbShut(1); return; } const b = e.target.closest('[data-cq]'); if (!b || !GM) return; e.stopPropagation(); const id = b.dataset.cq === 'all' ? 'all' : +b.dataset.cq; if (cbN === id) cbShut(1); else if (id === 'all') cbAll(b); else cbOpen(id, document.querySelector(`#tL [data-cq="${id}"]`) || b); });
 document.addEventListener('pointerdown', e => { if (!CB.hidden && !e.target.closest('#cbp,#mpop,[data-cq]')) cbShut(); }, true);
 CB.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); cbShut(1); } });
-CB.addEventListener('input', () => { for (const b of document.querySelectorAll(`[data-cq="${cbN}"]`)) b.classList.toggle('has', !!cbVal().trim()); });
+document.addEventListener('input', e => { if (CB.hidden || !CB.contains(e.target)) return; for (const b of document.querySelectorAll('[data-cq]:not([data-cq="all"])')) b.classList.toggle('has', gpCmt(E.N.get(+b.dataset.cq))); cbBtn(); });
 addEventListener('resize', () => cbShut()); { const g0 = guide; guide = function () { const v = g0.apply(this, arguments); if (!CB.hidden && !(GM && S.tab === 'tree')) cbShut(); return v; }; }
 // ---- 내보내기
 const copy = async (t, m) => { try { await navigator.clipboard.writeText(t); say(m); } catch (e) { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'width:100%;height:120px'; a.readOnly = true; $('msg').textContent = '자동 복사가 막혀 있어요. 아래 내용을 직접 복사하세요.'; $('msg').append(a); a.select(); } };

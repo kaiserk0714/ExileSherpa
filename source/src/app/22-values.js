@@ -46,6 +46,7 @@ function rowH(o, ed) {
 document.addEventListener('change', e => {
   const t = e.target; if (t.dataset?.sok !== undefined) { const s = r.E.find(s => s.id === t.dataset.sok); RO = null; rbGo(() => { const n = +t.value, k = itK(s); S.sn = { ...S.sn, [s.id]: { k, n } }; if (S.rn?.[s.id] && S.rn[s.id].length > n) S.rn = { ...S.rn, [s.id]: S.rn[s.id].slice(0, n) }; else if (ownW(s) && rnCur(s).length > n) S.rn = { ...S.rn, [s.id]: rnCur(s).slice(0, n) }; }); document.querySelector('[data-sok]')?.focus({ preventScroll: true }); return; }
   if (t.dataset?.iv === undefined) return; const [i, j] = t.dataset.iv.split('-').map(Number), s = r.E[gsel], v = +t.value; if (!s) return; const row = rowsOf(s).flatMap(o => o.L).find(z => z.i === i); if (!row) return; if (t.value.trim() === '' || !Number.isFinite(v)) { t.value = numsOf(row.l)[j]; return; } if (v === numsOf(row.l)[j]) return;
+  { const b0 = imOf(s, uOf(s))?.base || s.base?.[0]; if (GM && !uOf(s) && AF?.B[b0]) { const h = affT(affs(b0), [{ l: setNum(row.l, j, v), src: '' }], ''); if (h && h.v && !lvOk(h.t[0])) { t.value = numsOf(row.l)[j]; lvSay(`T${h.n}`, h.t[0]); return; } } }
   const l = setNum(row.l, j, v), k = itK(s), old = X ? X.a.dps : 0;
   rbGo(() => {
     if (s.cu) { S.ri = { ...S.ri, [s.id]: { ...S.ri[s.id], l: s.im.lines.map((q, x) => (s.im.inf?.[x]?.i ?? x) === i ? l : q) } }; return; }

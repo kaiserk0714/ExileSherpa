@@ -8,7 +8,7 @@ function wsList() {
 const wsPop = o => { const p = $('wsp'); if (!p) return; p.hidden = !o; $('ws-sk').setAttribute('aria-expanded', o); if (o) { $('wsq').value = ''; wsList(); $('wsq').focus(); } };
 const tag2 = n => `<span class="ws${n}">${RM(n)}</span>`;
 // 왼손·오른손 칸: 세트마다 따로 고른다
-const HN = id => id === 'Weapon 1' ? '왼쪽 칸 (주 무기)' : '오른쪽 칸 (보조)', wOth = (s, L) => { const h = new Set(L.map(z => z.u.n)); return D.U.filter(u => !u.alt && !h.has(u.n) && canU(u, s)).sort((a, b) => gn(a).localeCompare(gn(b))); };
+const HN = id => id === 'Weapon 1' ? '왼쪽 칸 (주 무기)' : '오른쪽 칸 (보조)', wOth = (s, L) => { const h = new Set(L.map(z => z.u.n)); return D.U.filter(u => !u.alt && !h.has(u.n) && canU(u, s) && lvOk(u.l)).sort((a, b) => gn(a).localeCompare(gn(b))); };
 const wOp = (v, t, on, c) => `<option value="${esc(v)}" class="q-${c || 'em'}"${on ? ' selected' : ''}>${esc(t)}</option>`, wUni = (s, L, cur) => { const O = wOth(s, L), f = (u, p) => wOp('u:' + u.n, fulN(u) + (p ? ` (유저 ${p}%)` : ''), cur === u.n, 'u'); return (L.length ? `<optgroup label="추천 고유">${L.map(z => f(z.u, z.pct)).join('')}</optgroup>` : '') + (O.length ? `<optgroup label="다른 고유">${O.map(u => f(u)).join('')}</optgroup>` : ''); };
 function ws1Sel(id) {
   const s = r.E.find(s => s.id === id); if (!s) return id === 'Weapon 1' ? '' : `<label>${HN(id)}<select disabled><option>비어 있음</option></select></label>`;

@@ -1,3 +1,12 @@
+# 1.10.2 | 2026-12-24 | Improved
+## Leveling guide
+- Nothing above the end level of a range can be added: passive points, weapon set points, skills, supports, uniques, rare bases and tiers, runes, charms and jewels
+- Things you cannot use yet are hidden, or shown with the level they need and disabled
+- Lowering a range's level removes what no longer fits and tells you what was removed
+- Recommended rares use bases and tiers that fit the range
+- Fill recommended build is now Fill recommended skills: it adds only skills and supports and leaves ascendancy, passives and gear alone
+- Fixed the Equip button on recommended rares doing nothing in hand-written ranges
+
 # 1.10.1 | 2026-12-24 | Improved
 ## Leveling guide
 - Range 1 of a new guide starts with the skill gem and weapon type your class gets before the first town

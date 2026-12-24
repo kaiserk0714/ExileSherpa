@@ -2503,5 +2503,17 @@
 "직업에 따라 들어가요": "Set by class",
 "직업 아래에 적힌 것은 첫 마을에 가기 전에 받는 스킬 젬이에요. 1구간은 이 젬으로 시작하고, 원하는 주력 스킬은 쓸 수 있는 레벨의 구간에서 바꾸면 돼요.": "Under each class is the skill gem you get before the first town. Range 1 starts with it; switch to your main skill in the range where you can use it.",
 "첫 마을 전에 받는 젬": "Gem you get before the first town",
-"첫 마을에서 렌리에게 미가공 스킬 젬(1레벨)을 하나 더 받아요.": "Renly in the first town gives you one more Uncut Skill Gem (Level 1)."
+"첫 마을에서 렌리에게 미가공 스킬 젬(1레벨)을 하나 더 받아요.": "Renly in the first town gives you one more Uncut Skill Gem (Level 1).",
+"(§레벨부터)": "(level §)",
+"§: §레벨부터 쓸 수 있어요. 이 구간은 §레벨까지예요.": "§ needs level §. This range ends at level §.",
+"§레벨까지 얻는 무기 세트 포인트는 §점이에요.": "By level § you get § weapon set points.",
+"§레벨까지 얻는 패시브는 §점이에요. §점 모자라요. 다른 노드를 빼거나 다음 구간에서 찍으세요.": "By level § you get § passive points. You are § short. Remove other nodes or take this one in a later range.",
+"§레벨에 못 쓰는 것을 뺐어요: §§. 되돌리기로 살릴 수 있어요.": "Removed what level § cannot use: §§. Undo brings it back.",
+"§레벨에 쓸 수 있는 베이스와 티어로 낮췄어요. 확인하고 착용을 다시 누르세요.": "Lowered to a base and tiers level § can use. Check it and press Equip again.",
+"외": "and more",
+"패시브 §점": "§ passive points",
+"추천 스킬 채우기": "Fill recommended skills",
+"PoB로 불러온 구간에는 추천 스킬을 채울 수 없어요.": "Recommended skills cannot be added to a range imported from PoB.",
+"§레벨까지 나오는 추천 스킬과 보조 젬을 채웠어요. 마음에 안 들면 되돌리기를 누르세요.": "Filled in recommended skills and supports available by level §. Press Undo if you do not like it.",
+"더 채울 추천 스킬이 없어요.": "No more recommended skills to add."
 }

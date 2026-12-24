@@ -38,7 +38,7 @@ const mineS = s => !!(s.im && !s.im.u), rarn = s => s.cu ? '내 희귀' : mineS(
 let uq = '';
 const canU = (u, s) => { if (u.alt || u.sl !== s.sl) return false; const n = s.name; if (s.id === 'Weapon 1' || n === '보조 무기') return u.ty + '|' + (u.su || '') === s.key; if (n === '화살통') return u.ty === 'Quiver'; if (n === '집중구') return u.ty === 'Focus'; if (n === '방패') return u.ty === 'Shield' && u.su !== 'Evasion'; if (n === '버클러') return u.ty === 'Shield' && u.su === 'Evasion'; return true; };
 function uFind(s) {
-  const nz = t => t.toLowerCase().replace(/\s/g, ''), q = nz(uq), P = E.pctOf, A = D.U.filter(u => canU(u, s)), hit = u => { if (nz(`${u.k || ''} ${u.n} ${u.bk || ''} ${u.b}`).includes(q)) return 2; return u.m.some(i => nz(`${D.S[i][1] || ''} ${D.S[i][0]}`).includes(q)) ? 1 : 0; };
+  const nz = t => t.toLowerCase().replace(/\s/g, ''), q = nz(uq), P = E.pctOf, A = D.U.filter(u => canU(u, s) && lvOk(u.l)), hit = u => { if (nz(`${u.k || ''} ${u.n} ${u.bk || ''} ${u.b}`).includes(q)) return 2; return u.m.some(i => nz(`${D.S[i][1] || ''} ${D.S[i][0]}`).includes(q)) ? 1 : 0; };
   const L = A.map(u => ({ u, h: q ? hit(u) : 1, p: P(s.use, u.n) })).filter(z => z.h).sort((a, b) => b.h - a.h || b.p - a.p || gn(a.u).localeCompare(gn(b.u), 'ko')), M = L.slice(0, 20);
   return `<p class="dim">${q ? `${L.length}개 찾았어요` : `${sn(s)}에 낄 수 있는 고유 ${L.length}개`}${L.length > 20 ? ', 20개만 보여요. 더 입력하면 좁혀져요' : ''}</p>${M.map(({ u, p }) => { const on = WU[s.id] === u, x = !on && X && s.name !== '보조 무기' ? K.calc(r, { boss: S.boss, q: S.q, part, uni: { ...WU, [s.id]: u } }, nodes) : null, d = x ? x.a.dps / Math.max(1, X.a.dps) - 1 : 0, m = q ? u.m.filter(i => nz(`${D.S[i][1] || ''} ${D.S[i][0]}`).includes(q)) : [], ef = [...new Set([...m, ...E.effects(u).map(f => f.i), ...u.m])].slice(0, 3); return `<div class="opt${on ? ' on' : ''}"><div class="gr"><b class="u">${esc(gn(u))}</b> <small class="dim">${esc(T(u.bk, u.b))}${u.l > S.lv ? `, <span class="dn">레벨 ${u.l} 필요</span>` : ''}${p ? `, 유저 ${p}%` : ''}</small>${x && Math.abs(d) >= .005 ? ` <small class="${d < 0 ? 'dn' : 'up'}">지금보다 DPS ${spc(d)}</small>` : ''}<small class="ef">${ef.map(i => esc(st(i))).join('<br>')}</small></div>${tuA(u)}<button class="btn${on ? ' on' : ''}" data-w="${esc(u.n)}" data-sl="${esc(s.id)}" data-ua="1" aria-pressed="${on}">${on ? '착용 중' : '착용'}</button></div>`; }).join('')}`;
 }
@@ -78,9 +78,9 @@ $('t-gear').addEventListener('click', e => {
   else if (d.o) { uop = uop === d.o ? null : d.o; gear(); foc(`[data-o="${CSS.escape(d.o)}"]`); }
   else if (d.u2) { gsel = 0; uop = d.u2; gear(); foc(`[data-o="${CSS.escape(d.u2)}"]`); R.querySelector('.odet')?.scrollIntoView({ block: 'nearest' }); }
   else if (d.w !== undefined) {
-    const id = d.sl, on = (WU[id]?.n || '') === d.w; const cu = S.ri?.[id]?.on; if (on && !d.w && !cu) return; if (cu) S.ri = { ...S.ri, [id]: { ...S.ri[id], on: 0 } }; if (d.ua && !on && !REC[id].some(z => z.u.n === d.w)) S.xu = { ...S.xu, [id]: [...(S.xu?.[id] || []), d.w] }; const n = on ? '' : d.w, m = {}; for (const k in WU) m[k] = WU[k].n; if (n) m[id] = n; else delete m[id];
+    const id = d.sl, on = (WU[id]?.n || '') === d.w; const cu = S.ri?.[id]?.on; if (on && !d.w && !cu && !(GM && S.hand && !S.ed?.rr?.[id])) return; if (cu) S.ri = { ...S.ri, [id]: { ...S.ri[id], on: 0 } }; if (d.ua && !on && !REC[id].some(z => z.u.n === d.w)) S.xu = { ...S.xu, [id]: [...(S.xu?.[id] || []), d.w] }; const n = on ? '' : d.w, m = {}; for (const k in WU) m[k] = WU[k].n; if (n) m[id] = n; else delete m[id];
     const B = new Set(); for (const s of r.E) for (const z of REC[s.id]) if (m[s.id] === z.u.n && !(z === REC[s.id][0] && z.tier === 1 && z.pct >= 40)) bkeys(z).forEach(k => B.add(k));
-    const y = scrollY; S.uni = 2; S.uw = m; S.boost = [...B]; gen(1); gear(); scrollTo(0, y); foc(`[data-sl="${CSS.escape(id)}"][data-w="${CSS.escape(n)}"]`);
+    const y = scrollY; S.uni = 2; S.uw = m; if (GM && S.hand && !d.w) S.ed = { ...S.ed, rr: { ...S.ed?.rr, [id]: 1 } }; S.boost = [...B]; gen(1); gear(); scrollTo(0, y); foc(`[data-sl="${CSS.escape(id)}"][data-w="${CSS.escape(n)}"]`);
   }
 });
 // 판의 노드는 누를 때마다 찍거나 뺀다. 목록은 판에서 어디인지 보여 주기만 한다

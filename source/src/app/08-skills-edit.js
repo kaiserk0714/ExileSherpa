@@ -1,9 +1,19 @@
 // ---- 스킬·보조 젬 직접 추가
 const nzt = t => t.toLowerCase().replace(/\s/g, '');
+// 스킬 젬을 꽂아 쓰는 메타 젬. 무엇을 꽂을 수 있는지
+const has2 = (g, ...t) => t.every(k => g.st.includes(k)), isMeta = g => g.st.includes('Meta');
+const MTK = { Blasphemy: ['저주', g => has2(g, 'AppliesCurse') && !has2(g, 'Mark')], 'Hand of Chayula': ['징표·저주', g => has2(g, 'AppliesCurse') || has2(g, 'Mark')], 'Spell Totem': ['주문', g => has2(g, 'Spell', 'Totemable') && !has2(g, 'Cooldown')], 'Ancestral Warrior Totem': ['철퇴 스킬', g => has2(g, 'Attack') && /Mace/.test(g.w) && !has2(g, 'Channel')], 'Mortar Cannon': ['유탄', g => has2(g, 'Grenade')], 'Projected Mirage': ['투사체 공격', g => has2(g, 'Attack', 'Projectile')], "Weaver's Trap": ['덫', g => has2(g, 'ThrowsTrap')], Pounce: ['징표', g => has2(g, 'Mark')], 'Ferocious Roar': ['함성', g => has2(g, 'Warcry')], 'Feral Invocation': ['변신 공격', g => has2(g, 'Attack', 'Shapeshift')] }, mtK = p => MTK[p.n] || ['주문', g => has2(g, 'Spell', 'Triggerable')], mtOk = (p, g) => !(g.sp > 0) && !isMeta(g) && mtK(p)[1](g);
+// 메타 젬마다 꽂힌 스킬 젬을 맞춘다. S.mg: 직접 넣고 뺀 결과
+function metaIn() {
+  const P = [...r.F, ...r.S.use].filter(z => isMeta(z.g) && !z.par), on = new Set(P.map(z => z.g.n)); for (const p of P) { const n = p.g.n, L = S.mg?.[n] || [...(r.mpar === n ? [r.P.g.n] : []), ...r.F.filter(z => z.par === n).map(z => z.g.n), ...(IM ? [] : (p.inner || []).map(q => q.g.n))]; r.F = r.F.filter(z => z.par !== n || L.includes(z.g.n)); p.inner = L.map(k => D.G.find(g => g.n === k)).filter(Boolean).map(g => ({ g })); for (const q of p.inner) if (q.g !== r.P.g) { const z = r.F.find(z => z.g === q.g); if (z) { z.par = n; delete z.px; } else r.F.push({ g: q.g, k: '', c: 0, sup: [], lin: [], inner: [], par: n }); } }
+  r.F = r.F.filter(z => !z.par || z.px || on.has(z.par));
+}
+const kidsOf = z => z && isMeta(z.g) ? (z.inner || []).map(q => q.g) : [], inPar = z => !!(z.par && !z.px);
 // 생성된 빌드에 직접 더하고 뺀 것을 얹는다
 function manual() {
   const dk = new Set(S.dk || []); r.F = r.F.filter(z => !dk.has(z.g.n)); r.S.use = r.S.use.filter(z => !dk.has(z.g.n));
   for (const n of S.ak || []) { const g = D.G.find(g => g.n === n); if (!g || g === r.P.g || [...r.F, ...r.S.use].some(z => z.g === g)) continue; const o = r.S.add.find(z => z.g === g && !z.main), z = o || { g, k: '', c: g.sp, ...E.subSup(S.asc, g) }; r.S.add = r.S.add.filter(q => q !== o); (g.sp > 0 ? r.S.use : r.F).push(z); }
+  metaIn();
   for (const z of [...r.F, ...r.S.use]) { const L = S.gs?.[z.g.n]; if (!L) continue; const P = L.map(n => D.P.find(s => s.n === n)).filter(Boolean).map(s => ({ s, pct: 0 })); z.sup = P.filter(q => !q.s.L); z.lin = P.filter(q => q.s.L); z.man = 1; z.sn = z.sn || 1; }
   if (S.gm) { const all = [...r.U.main, ...r.U.alt, ...r.U.lin], L = S.gm.map(n => D.P.find(s => s.n === n)).filter(Boolean), F = new Set(L.map(s => s.f || s.n)); r.U = { main: L.map(s => all.find(z => z.s === s) || { s, v: 0, pct: 0 }), alt: all.filter(z => !z.s.L && !F.has(z.s.f || z.s.n)).slice(0, 4), lin: r.U.lin.filter(z => !L.includes(z.s)) }; }
 }
@@ -17,6 +27,7 @@ function recSkL() {
   return [...M].map(([g, p]) => { const on = have.has(g), z = { g, k: '', c: g.sp, sup: [], lin: [], ...E.subSup(S.asc, g) }, d = on ? (() => { const v = X ? X.gain(s => s.n === '버프' && s.id === g.n) : [0, 0]; return v[0]; })() : addRun(g.sp > 0 ? { S: { ...r.S, use: [...r.S.use, z] } } : { F: [...r.F, z] }); return { g, p, on, d }; }).map(z => ({ ...z, sy: AV.sMatch(z.g, SYN.on) || (z.g.st.includes('Warcry') && SYN.on.has('warcry') ? 'warcry' : '') })).sort((a, b) => (b.p + Math.max(0, b.d) * 200 + (b.sy ? 15 : 0)) - (a.p + Math.max(0, a.d) * 200 + (a.sy ? 15 : 0))).filter(z => !z.on).slice(0, 12);
 }
 const addGo = f => { if (IM) { HS.push(snap()); if (HS.length > 30) HS.shift(); } f(); const y = scrollY, sc = TABS.map(([i]) => [i, $('t-' + i).scrollTop]); gen(1); for (const [i, v] of sc) $('t-' + i).scrollTop = v; scrollTo(0, y); };
+document.addEventListener('click', e => { const b = e.target.closest('[data-kin],[data-kout]'); if (!b) return; const p = gCur().z; if (!p) return; const L = kidsOf(p).map(g => g.n), n = b.dataset.kin || b.dataset.kout; addGo(() => { S.mg = { ...S.mg, [p.g.n]: b.dataset.kin ? [...L, n] : L.filter(k => k !== n) }; S.dk = (S.dk || []).filter(k => k !== n); }); });
 const setSup = L => { if (IM) ES().gx = L; else S.gm = L; };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-ka],[data-kd],[data-gr]'); if (!b || b.disabled) return; const d = b.dataset;

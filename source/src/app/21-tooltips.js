@@ -16,7 +16,7 @@ function gemTip(n) {
     const use = [...r.F, ...r.S.use].filter(q => [...(q.sup || []), ...(q.lin || [])].some(p => p.s === s)).map(q => gn(q.g)); if (use.length) B.push(row('꽂은 곳', esc(use.join(', '))));
   } else {
     const me = IM && IM.act.get(n), lv = me && me.lv || Math.max(1, K.GL.filter(x => x <= S.lv).length), c = g.c, p = c.p[0], tg = [...new Set(g.g.split(/,\s*/).map(t => TGK[t] || '').filter(Boolean))]; if (tg.length) L.push(`<li class="dim">${tg.join(', ')}</li>`);
-    if (p && p.bm && p.at) L.push(row(`공격 피해 (${lv}레벨)`, `${Math.round(p.bm[Math.min(p.bm.length, lv) - 1] * 100)}%`)); if (!(p && p.at) && c.ct && !g.st.includes('Warcry') && !g.sp) L.push(row('시전 시간', `${c.ct}초`)); if (c.cd) L.push(row('재사용 대기시간', `${c.cd}초`)); if (g.sp) L.push(row('정신력', g.sp));
+    if (p && p.bm && p.at) L.push(row(`공격 피해 (${lv}레벨)`, `${Math.round(p.bm[Math.min(p.bm.length, lv) - 1] * 100)}%`)); if (!(p && p.at) && c.ct && !g.st.includes('Warcry') && !g.sp) L.push(row('시전 시간', `${c.ct}초`)); if (c.cd) L.push(row('재사용 대기시간', `${c.cd}초`)); if (g.sp) L.push(row('정신력', g.sp)); for (const t of qFx(g, gQ(g) || 20)) L.push(row(`퀄리티 ${gQ(g) || 20}%`, esc(t)));
     const y = g === r.P.g ? '' : yT(AV.synSk(g, r, SYN.near)), u = r.P.U && r.P.U.e, pc = u ? Math.max(E.pctOf(u.m, n), E.pctOf(u.p, n)) : 0; if (y) B.push(row(`${esc(gn(r.P.g))} 시너지`, y)); if (pc) B.push(row('같은 빌드 유저', `${Math.round(pc)}%`));
   }
   const q = s ? s.L ? '계보 보조 젬 (드롭·거래)' : `보조 젬${s.T ? `, 미가공 보조 ${s.T}레벨` : ''}` : g.sp ? '정신력 스킬' : '스킬 젬';

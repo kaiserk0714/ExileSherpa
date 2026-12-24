@@ -82,7 +82,7 @@ function makeAdvise(D, E, K, Z, RO) {
     // 전직
     if (!M.noAsc || endg) { const AM = E.AN[r.o.asc], lv = r.o.lv, ep = lv < 24 ? 0 : lv < 45 ? 2 : lv < 60 ? 4 : lv < 75 ? 6 : 8, us = r.A.order.filter(i => !AM.get(i).e.f).length; if (us < ep) put('asc', lv >= 75 ? 2 : 1, 'pt', ['apt', ep - us], null); const ju = P.U.e || P.U.a; if (ju && ju.n >= 100) { const have = new Set(r.A.order), pc = i => E.pctOf(ju.A, AM.get(i).n), best = r.R0.A.filter(i => AM.get(i).t === 1 && !have.has(i) && pc(i) >= 40).sort((a, b) => pc(b) - pc(a)); for (const i of r.A.order) { const n = AM.get(i); if (n.t === 1 && !n.e.q && pc(i) < 10 && best.length) put('asc', 1, i, ['anode', i, pc(i), best.shift()], null); } } }
     // 무기 세트 2
-    let b2 = null; if (S.ws.on && S.ws.im && !S.ws.ns && Z2) { b2 = Z.better(r, nodes, Z2, o); if (b2) { b2.m0 = now; if (b2.free > 0 && endg) put('ws', 2, 'free2', ['free2', b2.free], null); if (b2.add.length && b2.s1 > b2.s0 * 1.08 + 1) { if (Z2.ut && r.cry) { const c0 = r.cry, x = (r.cry = { ...c0, nodes: b2.L }, run({})); r.cry = c0; b2.m1 = x; } put('ws', b2.s1 > b2.s0 * 1.2 ? 2 : 1, 'b2', ['b2', b2], null, 0, { b2: b2.B }); } } }
+    let b2 = null; if (S.ws.on && S.ws.im && !S.ws.ns && Z2 && !Z2.sg) { b2 = Z.better(r, nodes, Z2, o); if (b2) { b2.m0 = now; if (b2.free > 0 && endg) put('ws', 2, 'free2', ['free2', b2.free], null); if (b2.add.length && b2.s1 > b2.s0 * 1.08 + 1) { if (Z2.ut && r.cry) { const c0 = r.cry, x = (r.cry = { ...c0, nodes: b2.L }, run({})); r.cry = c0; b2.m1 = x; } put('ws', b2.s1 > b2.s0 * 1.2 ? 2 : 1, 'b2', ['b2', b2], null, 0, { b2: b2.B }); } } }
     return { W, tr, now, b2, more };
   }
   return { synOf, synSk, recSc, supRank, themes, nMatch, sMatch, check, plan, thirsty };

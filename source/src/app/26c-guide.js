@@ -57,7 +57,7 @@ function gyFit() {
     else { S.lv = t; gen(1); gyFz(); if (WS && S.ws.on) S.ws = { ...S.ws, gw: [[...WS.A], [...WS.B]] }; S.gy = 1; gen(1); }
   } finally { gyFx = 0; } $('lv').value = S.lv; $('lvv').textContent = S.lv; gyPut(1); gySum();
 }
-function gyReady() { if (!GM) return; gyB = 0; gyLoad(); if (gyE) { gyOpenSeg(); return; } if (!gyV) { mine = false; $('mine').classList.remove('on'); $('mine').setAttribute('aria-pressed', false); } gyFit(); gyPut(1); gySum(); guide(); }
+function gyReady() { if (!GM) return; gyB = 0; gyLoad(); if (!gyV) { mine = false; $('mine').classList.remove('on'); $('mine').setAttribute('aria-pressed', false); } if (gyE) { gyOpenSeg(); return; } gyFit(); gyPut(1); gySum(); guide(); }
 // 상태 하나를 화면에 올린다
 async function gyState(q0) {
   const lang = S.lang, tab = S.tab, M = IM && q0.pob && S.pob === q0.pob && S.p0 === q0.p0 ? [IM, PK] : null, bz = $('bz'); gyB = 1; bz.hidden = false; document.body.classList.add('busy'); await new Promise(f => requestAnimationFrame(() => setTimeout(f, 0)));

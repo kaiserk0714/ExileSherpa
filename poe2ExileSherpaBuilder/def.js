@@ -1,6 +1,7 @@
 // 생존 수치: 생명력, 마나, 에너지 보호막, 방어도, 회피 (PoB와 같은 순서로 더한다)
 function makeDef(D, E) {
   const mid = s => s.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, (m, a, b) => String((+a + +b) / 2)), PC = { Helmet: 'h', 'Body Armour': 'b', Gloves: 'g', Boots: 't', 'Weapon 2': 's' };
+  const NOP = new Set(); // 생존 수치와 상관없는 줄은 한 번만 읽는다
   return function (r, nodes, uni, RS, dn) {
     const Z = prep(D, E, r, nodes, r.E, uni); uni = Z.uni; nodes = Z.nodes;
     const P = r.P, at = D.C[r.o.cls].at, A = { str: at[0] + 5 * r.cnt[0], dex: at[1] + 5 * r.cnt[1], int: at[2] + 5 * r.cnt[2] }, F = { life: 0, mana: 0, es: 0, ar: 0, ev: 0, wd: 0 }, I = { wd: 0, life: 0, mana: 0, es: 0, ar: 0, ev: 0 }, M = { life: 1, mana: 1, es: 1, ar: 1, ev: 1 }, SL = {}, K = new Set(), cond = [], AP = { str: 0, dex: 0, int: 0 }, whE = [], PL = [], PB = [], NI = {};
@@ -10,7 +11,7 @@ function makeDef(D, E) {
     const Y = { bl: 0, blI: 0, blM: 0, ms: 0, st: 0, stI: 0, ai: 0, aiI: 0, esS: 0, esA: 0, rg: 0, rgP: 0, rgI: 0, ci: { mana: 0, life: 0, all: 0 }, ce: { mana: 0, life: 0, all: 0 }, cx: 1, hy: 0, add: 0, pm: 0, pl: 0 }, YF = {}, k0 = P.k, gst = P.g ? P.g.st : [];
     const tagOk = q => !q ? 1 : { attacks: k0.attack, spells: k0.spell, 'channelling skills': gst.includes('Channel'), marks: gst.includes('Mark'), curses: gst.includes('AppliesCurse'), 'skills used by totems': k0.totem }[q] ? 1 : 0;
     function xl(t, v, sc) {
-      let m; const sg = w => w === 'reduced' || w === 'less' ? -1 : 1;
+      let m; const sg = w => w === 'reduced' || w === 'less' ? -1 : 1; if (m = t.match(/^(all|[\d.]+%) (?:of )?damage is taken from mana before life$/)) { Y.mom = (Y.mom || 0) + (m[1] === 'all' ? 100 : v(m[1].slice(0, -1))); return 1; }
       if (m = t.match(/^\+([\d.]+)% (?:chance )?to block(?: chance)?$/)) { Y.bl += v(m[1]); return 1; } if (m = t.match(/^([\d.]+)% (increased|reduced) (?:block chance|chance to block)$/)) { Y.blI += v(m[1]) * sg(m[2]); return 1; } if (m = t.match(/^\+([\d.]+)% to maximum block chance$/)) { Y.blM += v(m[1]); return 1; } if (m = t.match(/^maximum block chance is (\d+)%$/)) { YF.bmax = +m[1]; return 1; } if (m = t.match(/^gain (\d+)% base chance to block from equipped shield instead/)) { YF.bbase = +m[1]; return 1; } if (/^modifiers to maximum block chance instead apply/.test(t)) { YF.bmr = 1; return 1; }
       if (m = t.match(/^([\d.]+)% (increased|reduced) movement speed$/)) { Y.ms += v(m[1]) * sg(m[2]); return 1; } if (/^ignore all movement penalties from armour/.test(t)) { YF.nop = 1; return 1; } if (m = t.match(/^increases movement speed by (\d+)%, plus 1% per (\d+) evasion rating, up to a maximum of (\d+)%/)) { YF.mse = [+m[1], +m[2], +m[3]]; return 1; }
       if (m = t.match(/^\+([\d.]+) to (stun|ailment|stun and ailment|elemental ailment) threshold$/)) { if (/stun/.test(m[2])) Y.st += v(m[1]); if (/ailment/.test(m[2])) Y.ai += v(m[1]); return 1; } if (m = t.match(/^([\d.]+)% (increased|reduced) (stun|ailment|elemental ailment|stun and ailment|ailment and stun) threshold$/)) { const q = v(m[1]) * sg(m[2]); if (/stun/.test(m[3])) Y.stI += q; if (/ailment/.test(m[3])) Y.aiI += q; return 1; } if (m = t.match(/^add ([\d.]+)% of maximum energy shield to your (stun|ailment) threshold$/)) { Y[m[2] === 'stun' ? 'esS' : 'esA'] += v(m[1]); return 1; } if (/^modifiers which add a percentage of maximum energy shield to your stun or ailment/.test(t)) { YF.thm = 1; return 1; }
@@ -23,11 +24,12 @@ function makeDef(D, E) {
       return 0;
     }
     function line(raw, sc) {
+      if (NOP.has(raw)) return;
       const t = mid(raw).toLowerCase().replace(P.ci ? / (when|while) on full life$/ : /$^/, ''); let m; const v = x => sc === 1 ? +x : Math.trunc(+x * sc);
       if (m = t.match(/^(.*?) per (?:(\d+) )?(strength|dexterity|intelligence|maximum life)$/)) { PL.push([m[1], +m[2] || 1, m[3]]); return; }
       if (m = t.match(/^\+(\d+) to maximum energy shield per (\d+) item evasion on equipped body armour$/)) { PB.push([+m[1], +m[2]]); return; } if (m = t.match(/^gain no inherent bonus from (strength|dexterity|intelligence)$/)) { NI[m[1].slice(0, 3)] = 1; return; }
       if (xl(t, v, sc)) return;
-      if (/^(minions|allies|totems|companions|enemies|bonded|overgrown|regenerate|recover|leech)/.test(t)) return;
+      if (/^(minions|allies|totems|companions|enemies|bonded|overgrown|regenerate|recover|leech)/.test(t)) { NOP.add(raw); return; }
       if (m = t.match(/^\+([\d.]+) to (strength|dexterity|intelligence)(?: and (strength|dexterity|intelligence))?$/)) { for (const z of [m[2], m[3]]) if (z) A[z.slice(0, 3)] += v(m[1]); return; }
       if (m = t.match(/^([\d.]+)% increased (strength|dexterity|intelligence|attributes)$/)) { for (const z of m[2] === 'attributes' ? ['str', 'dex', 'int'] : [m[2].slice(0, 3)]) AP[z] += v(m[1]); return; }
       if (m = t.match(/^\+([\d.]+) to all attributes$/)) { A.str += v(m[1]); A.dex += v(m[1]); A.int += v(m[1]); return; }
@@ -39,12 +41,12 @@ function makeDef(D, E) {
         const q = v(m[1]) * (m[2] === 'reduced' ? -1 : 1), tail = m[4].trim(); if (!tail) return put(m[3], q); const w = tail.match(/^from equipped (body armour|shield|helmet|gloves|boots)$/); if (w) { const k = { 'body armour': 'b', shield: 's', helmet: 'h', gloves: 'g', boots: 't' }[w[1]]; for (const z of m[3].split(/, | and /)) SL[k + KN[z]] = (SL[k + KN[z]] || 0) + q; return; } if (/^while you have energy shield$/.test(tail)) { whE.push([m[3], q]); return; } cond.push(raw); return;
       }
       if (m = t.match(/^([\d.]+)% more armour from equipped body armour$/)) { SL.bm = m[1] / 100; return; }
-      if (/converts? all evasion rating to armour/.test(t)) K.add('e2a'); if (/convert all armour to evasion rating/.test(t)) K.add('a2e');
+      if (/converts? all evasion rating to armour/.test(t)) K.add('e2a'); if (/convert all armour to evasion rating/.test(t)) K.add('a2e'); if (!/convert|on full life/i.test(raw)) NOP.add(raw);
     }
     const kn = n => { K.add(n.n); };
     const small = r.A.order.includes(30115); for (const i of nodes) { const n = E.N.get(i); if (n.t === 2) kn(n); for (const s of n._s || n.s) line(D.S[s][0], small && n.t === 0 ? 1.5 : 1); }
     for (const i of Z.asc) { const n = E.AN[r.o.asc].get(i), p = r.A.pick(i); for (const s of p !== null ? n.e.o[p][1] : n.s) line(D.S[s][0], 1); }
-    if (r.IM) for (const l of r.IM.ql) line(l, 1); for (const l of Z.jl) line(l, 1);
+    if (r.IM) for (const l of r.IM.ql) line(l, 1); for (const l of Z.jl) line(l, 1); if (r.xL) for (const l of r.xL) line(l, 1);
     let bes = 0, RA = 1; for (const i of Z.asc) { const n = E.AN[r.o.asc].get(i), p = r.A.pick(i); for (const s of p !== null ? n.e.o[p][1] : n.s) { const t = D.S[s][0]; let m; if (m = t.match(/^Gain additional maximum Life equal to (\d+)% of the Item Energy Shield on Equipped Body Armour/)) bes = +m[1]; if (m = t.match(/^(\d+)% increased bonuses gained from Equipped Rings and Amulets$/)) RA = 1 + m[1] / 100; } }
     let ward = 0, pen = 0; for (const s of Z.E) {
       const u = uni[s.id], im = imOf(s, u); let L = im ? im.lines : u ? u.m.map(i => D.S[i][0]) : s.mods.map(m => m[0]); const R0 = rnOf(s, im, u); if (R0) L = [...L, ...R0]; if (u) for (const f of E.effects(u)) if (f.ty === 'key') { kn(f.key); for (const i of f.key.s) line(D.S[i][0], 1); }
@@ -70,7 +72,7 @@ function makeDef(D, E) {
       const rd = (v, n = 0) => Math.round(v * 10 ** n + 1e-9) / 10 ** n, ls = life === 1 ? Math.floor((16 + 12 * lv + A.str * (NI.str ? 0 : GB ? 1 : 2) + F.life)) : life, ia = ['h', 'b', 'g', 't', 's'].reduce((a, p) => a + part[p][0], 0); let st = (YF.stes ? es * YF.stes / 100 : ls) + Y.st, ai = life * .5 + Y.ai; const th = YF.thm ? mana : es; st += th * Y.esS / 100; ai += th * Y.esA / 100; for (const [k, q] of YF.ta || []) if (k === 'stun') st += ia * q / 100; else ai += ia * q / 100; for (const [k, p] of YF.lo || []) { const q = Math.min(part[p][0], part[p][1]); if (k === 'stun') st += q; else ai += q; } if (YF.eva) ai += ev * YF.eva / 100; if (YF.acr) Y.aiI += RS ? RS.t[3] : 0;
       const bmx = YF.bmax || Math.min(90, 50 + (YF.bmr ? 0 : Y.blM)), b0 = YF.bbase && part.bl ? YF.bbase : part.bl || 0, bt = rd((b0 + Y.bl) * (1 + Y.blI / 100)), ms = YF.mse ? 1 + Math.min(YF.mse[2], YF.mse[0] + Math.floor(ev / YF.mse[1])) / 100 : rd((1 - (YF.nop ? 0 : pen) / 100) * (1 + Y.ms / 100), 3);
       const rb = Y.rg + life * Y.rgP / 100 + (YF.rgE ? es * YF.rgE : 0) + (YF.rgN ? Math.floor(A.int / YF.rgN[1]) * YF.rgN[0] : 0), rg = YF.nor ? 0 : rd(rb * (1 + Y.rgI / 100), 1) - life * (YF.dg || 0) / 100;
-      return { stn: Math.round(st * (1 + Y.stI / 100)), ail: Math.round(ai * (1 + Y.aiI / 100)), blk: Math.min(bt, bmx), blx: bmx, blo: Math.max(0, bt - bmx), ms, pen: YF.nop ? 0 : pen, msi: Y.ms, rg, zo: !!YF.zo, cost };
+      return { stn: Math.round(st * (1 + Y.stI / 100)), ail: Math.round(ai * (1 + Y.aiI / 100)), blk: Math.min(bt, bmx), blx: bmx, blo: Math.max(0, bt - bmx), ms, pen: YF.nop ? 0 : pen, msi: Y.ms, rg, zo: !!YF.zo, mom: Y.mom || 0, cost };
     }
     // 주력 스킬 한 번 쓰는 값 (PoB 순서: 보조 젬 배율 → 전환 → 증가 → 증폭 → 효율)
     function cost(lvl) {
@@ -83,4 +85,13 @@ function makeDef(D, E) {
     ward = Math.round((ward + F.wd) * (1 + I.wd / 100)); return { ...A, ward, life, mana, mc: { f: 30 + 4 * lv + A.int * (NI.int ? 0 : 2) + F.mana, i: I.mana, m: M.mana, t: mana, eb: K.has('Eldritch Battery') ? ebm : 0, no: K.has('Blood Magic') }, es: Math.round(es), ar: Math.round(ar), ev: Math.round(ev), res, hit, ch, ph, dr: ph ? a / (a + 10 * ph) : 0, part, cond, incL: I.life, ...more() };
   };
 }
-if (typeof module !== 'undefined') module.exports = { makeDef };
+// 생존력 한 숫자: 한 방에 버티는 피해(물리 40%, 원소 40%, 카오스 20%)에 회피, 막기, 재생, 한계치를 곱한 값
+const MACC = [32,35,39,43,48,52,57,62,67,72,78,84,90,96,103,110,117,124,132,140,149,158,167,176,186,196,207,218,230,242,254,267,281,295,309,325,340,356,373,391,409,428,447,468,489,511,533,557,581,606,632,659,688,717,747,778,810,844,878,914,951,990,1030,1071,1114,1158,1204,1251,1300,1351,1403,1457,1514,1572,1632,1694,1758,1824,1893,1964,2038,2114,2192,2273,2357,2444,2534,2626,2722,2821,2923,3029,3138,3251,3368,3488,3613,3741,3874,4011];
+function makeSurv(DFN) {
+  const of = (d, lv, ci) => {
+    const p0 = Math.max(1, d.life + d.es), fm = Math.min(100, d.mom || 0) / 100, le = fm ? Math.min(d.life + d.mana, fm < 1 ? d.life / (1 - fm) : 1e9) : d.life, p = Math.max(1, le + d.es), ch = d.ch === Infinity || ci ? p * 1.5 : Math.max(1, le + d.es / 2), a = MACC[Math.max(0, Math.min(82, lv) - 1)], ev = 1 - Math.max(.05, Math.min(1, a * 1.25 / (a + d.ev * .3)));
+    return Math.pow(Math.max(1, d.ph * p / p0), .4) * Math.pow(p, .4) * Math.pow(ch, .2) / ((1 - .55 * ev) * (1 - .6 * d.blk / 100)) * (1 + Math.min(.4, Math.max(0, d.rg) * 3 / p)) * Math.pow(Math.max(.2, d.stn / p0), .05) * Math.pow(Math.max(.2, d.ail / p0), .05);
+  };
+  return { of, run: (r, L, uni) => of(DFN(r, L, uni || {}, null), r.o.lv, r.P.ci) };
+}
+if (typeof module !== 'undefined') module.exports = { makeDef, makeSurv };

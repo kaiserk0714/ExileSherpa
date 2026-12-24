@@ -9,7 +9,7 @@ function advTx(w) {
   const m = w.m, k = m[0], s = w.t === 'gear' && r.E.find(z => z.id === w.key), g = w.g > .005 ? ` (DPS ${spc(w.g)})` : '';
   if (k === 'free') return [`안 찍은 패시브 포인트가 ${m[1]}점 있어요`, `레벨 ${S.lv}과 캠페인 보상 기준이에요. 아래 교체 버튼을 누르면 좋은 노드부터 채워요.`];
   if (k === 'sock') return [`비어 있는 주얼 칸이 ${m[1]}개 있어요`, '주얼을 끼우세요. 추천 주얼은 장비 탭의 주얼에 있어요.'];
-  if (k === 'node') { const n = E.N.get(m[1]), v = NG[m[1]] ? Math.max(...NG[m[1]]) : 0; return [`${nm(n)}: ${isD(n) ? '같은 포인트로 더 좋은 노드가 있어요' : v >= .05 ? `DPS ${pct(v)}이지만 더 좋은 자리가 있어요` : v > .001 ? `DPS가 ${pct(v)}밖에 안 올라요` : '이 스킬의 DPS를 올려 주지 않아요'}`, isD(n) ? '일부러 찍은 방어 노드라면 그대로 두세요.' : '빼고 추천 노드로 옮기세요.']; }
+  if (k === 'node') { const n = E.N.get(m[1]), e = nEff([m[1]], []); return [`${nm(n)}: 다른 자리로 옮길 수 있어요`, `지금 이 노드의 효과: DPS ${rPc(1 / (1 + e.d) - 1)}, 생존 ${rPc(1 / (1 + e.s) - 1)}`]; }
   if (k === 'key') return [`키스톤 ${nm(E.N.get(m[1]))}${eul(nm(E.N.get(m[1])))} 쓰는 유저가 거의 없어요`, '노린 조합이 있는 게 아니라면 다시 확인하세요.'];
   if (k === 'empty') return [`${sn(s)} 칸이 비어 있어요`, recMods(s) ? `${recMods(s)}, 저항을 노리세요.` : '장비를 끼우세요.'];
   if (k === 'weak') return [`${sn(s)}: ${m[1] ? gn(WU[s.id]) : '지금 희귀'} 빼고 추천 희귀 끼우기${g}`, `노릴 옵션: ${recMods(s)}${m[1] ? '. 고유의 특수 효과 때문에 끼는 거라면 그대로 두세요.' : ''}`];
@@ -40,13 +40,13 @@ const TN2 = { tree: '패시브', gear: '장비', gem: '스킬', spi: '정신력'
 let CK = ''; const ckK = w => `${w.t}|${Array.isArray(w.key) ? w.key.join() : w.key}|${w.m[0]}`;
 function ckL() {
   const W = [...ADV.W].sort((a, b) => b.lv - a.lv || b.g - a.g), tn = W.filter(w => w.t === 'tree' && w.m[0] === 'node'), p = ADV.tr?.part, now = X ? X.a.dps : 0, O = [];
-  for (const lv of [2, 1]) { const n = tn.filter(w => w.lv === lv); if (n.length) O.push({ k: 'node' + lv, lv, w: n[0], n, t: '패시브', a: lv === 2 ? `별로인 패시브 ${n.length}개` : `더 나은 자리가 있는 방어 패시브 ${n.length}개`, b: n.map(w => nm(E.N.get(w.key))).join(', '), g: lv === 2 && p && now ? p.x.a.dps / now - 1 : 0 }); }
+  for (const lv of [2, 1]) { const n = tn.filter(w => w.lv === lv); if (n.length) O.push({ k: 'node' + lv, lv, w: n[0], n, t: '패시브', a: `옮기면 더 좋아지는 패시브 ${n.length}개`, b: n.map(w => nm(E.N.get(w.key))).join(', '), g: p && now ? p.x.a.dps / now - 1 : 0, sv: p ? p.sv : 0 }); }
   for (const w of W) if (!tn.includes(w)) { const [a, b] = advTx(w); O.push({ k: ckK(w), lv: w.lv, w, t: TN2[w.t], a: a.replace(/ \(DPS [^)]*\)$/, ''), b, g: w.g, df: ['res', 'life', 'move'].includes(w.m[0]) }); } return O.sort((a, b) => b.lv - a.lv || b.g - a.g);
 }
 function ckD(z) {
   const w = z.w, i = ADV.W.indexOf(w), now = X ? X.a.dps : 0, p = ADV.tr?.part, see = `<button class="btn" data-ag="${i}">${z.t} 탭에서 보기</button>`; let h = `<div class="zrt">${esc(z.a)}</div>`, act = advBtn(w, i).replace('class="btn"', 'class="btn go"');
   if (z.g > .005 && now) h += `<div class="zrk k2">${rBig('지금 DPS', fm(now))}${rBig('바꾸면', `${fm(now * (1 + z.g))} (${spc(z.g)})`, 'up')}</div>`;
-  if (z.n) { const big = L => L.map(q => E.N.get(q)).filter(q => q.t === 1 || q.t === 2).map(nm).join(', '); h += z.n.map(q => { const [a, b] = advTx(q); return `<p><b>${esc(a)}</b><br><span class="dim">${esc(b)}</span></p>`; }).join(''); if (p) { act = `<button class="btn go" data-fx="part">${p.del.length ? '문제 노드만 바꾸기' : '남은 포인트 찍기'}</button>`; h += `<p class="dim">환불 ${p.del.length}점, 새로 ${p.add.length}점${big(p.add) ? `. 찍을 것: ${esc(big(p.add))}` : ''}</p>`; } } else h += `<p>${esc(z.b)}</p>`;
+  if (z.n) { const big = L => L.map(q => E.N.get(q)).filter(q => q.t === 1 || q.t === 2).map(nm).join(', '); h += z.n.map(q => { const [a, b] = advTx(q); return `<p><b>${esc(a)}</b><br><span class="dim">${esc(b)}</span></p>`; }).join(''); if (p) { act = `<button class="btn go" data-fx="part">${p.del.length ? '효율 낮은 노드만 바꾸기' : '남은 포인트 찍기'}</button>`; h += axRows({ d: now ? p.x.a.dps / now - 1 : 0, s: p.sv, df: p.df }) + `<p class="dim">환불 ${p.del.length}점, 새로 ${p.add.length}점${big(p.add) ? `. 찍을 것: ${esc(big(p.add))}` : ''}</p>`; } } else h += `<p>${esc(z.b)}</p>`;
   return rP('고른 항목', z.t, `${h}<div class="zrbt">${act}${see}</div>`);
 }
 function chk() {
@@ -54,7 +54,7 @@ function chk() {
   const O = ckL(), e = S.ed || {}, d = rDf(), x = hX(), H = hits(d)[0], s = r.S, sec = (lv, t) => { const L = O.filter(z => z.lv === lv); return L.length ? `<h4>${t} ${L.length}개</h4>${L.map(z => `<button class="ci c${lv}${z.k === CK ? ' on' : ''}" data-ck="${esc(z.k)}" aria-pressed="${z.k === CK}"><span class="gr"><b>${esc(z.a)}</b><small>${z.t}</small></span>${z.g > .005 ? `<b class="up">DPS ${spc(z.g)}</b>` : z.df ? '<b class="dim">생존</b>' : ''}</button>`).join('')}` : ''; };
   if (!O.some(z => z.k === CK)) CK = O.length ? O[0].k : ''; const z = O.find(q => q.k === CK), un = `<span class="zrbt"><button class="btn" data-un="1"${HS.length ? '' : ' disabled'}>되돌리기</button>${HS.length || Object.keys(e).length ? '<button class="btn" data-un="0">처음 불러온 빌드로</button>' : ''}</span>`;
   const A = `<section class="zrp"><div class="zrh"><h3>고칠 것</h3>${un}</div><div class="zrb">${O.length ? sec(2, '고쳐야 할 것') + sec(1, '확인해 볼 것') + '<p class="dim">빨간색은 계산으로 확인되는 문제이고, 노란색은 취향이나 편의 때문일 수 있는 것이에요. 일부러 고른 것이면 넘어가도 돼요. 장비와 보조 젬 점검은 무기 세트 1의 주력 스킬 기준이에요.</p>' : '<p>고칠 곳을 찾지 못했어요.</p>'}</div></section>`;
-  const C = rP('지금 상태', '', `<div class="zrk k2">${rBig('예상 DPS', x ? fm(x.a.dps) : '-')}${rBig('조건 충족 시', x ? fm(x.b.dps) : '-')}${rBig('가장 약한 피해', `${H[0]} ${hv(H[1])}`, 'dn')}${rBig('정신력', `${s.spent}/${s.tot}`, s.spent >= s.tot ? 'wr' : '')}</div><h4>저항</h4>${resBars(d)}`) + synBox(), t = el.scrollTop;
+  const C = rP('지금 상태', '', `<div class="zrk k2">${rBig('예상 DPS', x ? fm(x.a.dps) : '-')}${rBig('조건 충족 시', x ? fm(x.b.dps) : '-')}${rBig('가장 약한 피해', `${H[0]} ${hv(H[1])}`, 'dn')}${rBig('정신력', `${s.spent}/${s.tot}`, s.spent >= s.tot ? 'wr' : '')}</div>${WS && WS.x ? rR(`${tag2(2)} ${esc(gn(WS.c.g))}`, fm(WS.x.a.dps)) : ''}<h4>저항</h4>${resBars(d)}`) + synBox(), t = el.scrollTop;
   el.innerHTML = `<div class="zrc">${A}</div><div class="zrc">${z ? ckD(z) : ''}${spPan(4)}</div><div class="zrc">${C}</div>`; el.scrollTop = t;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-ck]'); if (!b) return; CK = b.dataset.ck; chk(); [...document.querySelectorAll('[data-ck]')].find(q => q.dataset.ck === CK)?.focus({ preventScroll: true }); });

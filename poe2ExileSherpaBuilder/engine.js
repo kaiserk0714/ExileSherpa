@@ -124,9 +124,11 @@ function makeEngine(D, ASC, SPI) {
     const crit = !minion && !dotMain && (U.s && U.s.c !== null ? U.s.c >= 50 : !ail && !k.slam && !['Warrior'].includes(cls) && !/mace/.test(weapon) && !k.totem && !k.shape); const ci = pctOf(U.s && U.s.K, 'Chaos Inoculation') >= 50; if (crit) on('crit');
     if (crit && elem) on('critelem'); if (k.spell && elem) on('spellelem'); if (k.spell && el.fire >= .45) on('firespell'); if (crit && k.spell) on('critspell'); if (k.melee && el.physical === 1) on('physicalmelee');
     if (minion && /Undead/.test(g.g)) on('undead'); if (k.spell && !minion) on('mana', .5); if (dotMain) on('dot'); else if (!ail) delete k.dot;
-    const st = o.style || 'bal'; const offW = st === 'off' ? 1.15 : st === 'def' ? .75 : 1, defW = st === 'off' ? .6 : st === 'def' ? 1.7 : 1;
-    if (ci) on('es'); return { U, cf, dual, ci, g, cls, k, el, mainEl, minion, crit, weapon, opts, shield, def, offW, defW, dotMain, ail };
+    const st = o.style || 'bal'; const [offW, defW, svW] = STW[st] || STW.bal; // 화력 1%와 생존력 1%를 맞바꾸는 비율
+    if (ci) on('es'); return { U, cf, dual, ci, g, cls, k, el, mainEl, minion, crit, weapon, opts, shield, def, offW, defW, svW, dotMain, ail };
   }
+  // 성향마다 피해, 그 밖의 방어 옵션, 생존력에 두는 비중
+  const STW = { off: [1.5, .6, .3], bal: [1, .9, .7], def: [.9, 1.2, 1.6], off2: [2.2, .4, .08], def2: [.8, 1.4, 3.2] };
   const evalW = (w, P) => { let r = 0; for (const p of w.split(' ')) { const [t, v] = p.split('*'); r += v === undefined ? +t : (P.k[t] || 0) * +v; } return r; };
 
   // 옵션 한 줄 점수. gate: 조건 단어가 현재 빌드에 없으면 배율로 깎는다
@@ -428,13 +430,13 @@ function makeEngine(D, ASC, SPI) {
     // 불러온 캐릭터는 실제로 찍은 패시브를 쓰므로 추천 경로를 짜지 않는다
     if (o.imN) { if (opt.pickSup) R.U = pick5(R, U0); return R; }
     if (opt.pickSup) {
-      R.U = pick5(R, U0); let best = null, pv = null;
+      R.U = pick5(R, U0); const first = { T: R.T, U: R.U, at: R.at, cnt: R.cnt }; let best = null, pv = null;
       const keep = () => { const s = opt.objective(R, lineScore); if (s === null) return false; if (!best || s > best.s) best = { s, T: R.T, U: R.U, at: R.at, cnt: R.cnt }; return true; };
       if (keep()) for (let i = 0; i < 4; i++) { const v = opt.nodeVal(R, lineScore), q = pv; if (!v) break; const m = q && i !== 1 ? st => (v(st) + q(st)) / 2 : v; pv = m; R.T = tree(P, o, m, i === 3 ? 12 : 4); attrs(); R.U = pick5(R, U0); keep(); }
       if (best) Object.assign(R, { T: best.T, U: best.U, at: best.at, cnt: best.cnt });
       // 핵심 노드: 하나씩 넣어 패시브를 다시 짜 보고, 피해와 생존을 합쳐 실제로 나아질 때만 쓴다
       if (best && pv) {
-        const val = () => { const s = opt.objective(R, lineScore); if (s === null) return -1e9; let k = 0; for (const i of R.T.order) { const n = N.get(i); if (n.t === 2) for (const z of n.s) k += lineScore(D.S[z][0], P); } const d = opt.pool ? opt.pool(R) : 0; return s - k + (d > 0 ? 460 * P.defW * .5 * Math.log(d) : 0); };
+        const val = () => { const s = opt.objective(R, lineScore); if (s === null) return -1e9; let k = 0; for (const i of R.T.order) { const n = N.get(i); if (n.t === 2) for (const z of n.s) k += lineScore(D.S[z][0], P); } return s - k; };
         const cur = () => ({ T: R.T, at: R.at, cnt: R.cnt, U: R.U }), has = new Set(R.T.order.map(i => N.get(i).n)); let b0 = val(), bk = cur(), fk = {}; R.ky = [];
         for (const [name, ok] of KEYT) { if (has.has(name) || !ok(P) || o.keys && o.keys.includes(name)) continue; const f2 = { ...fk, [name]: 260 }; Object.assign(R, bk); R.T = tree(P, { ...o, fk: f2 }, pv, 4); if (!R.T.order.some(i => N.get(i).n === name)) continue; attrs(); R.U = pick5(R, U0); const v = val(); if (v > b0 + 4) { R.ky.push([name, v - b0]); b0 = v; bk = cur(); fk = f2; } }
         Object.assign(R, bk);
@@ -446,9 +448,14 @@ function makeEngine(D, ASC, SPI) {
   const DO = new WeakSet([D.G, D.P, D.U].flat()); let last = null;
   const cp = v => { if (!v || typeof v !== 'object' || DO.has(v)) return v; if (Array.isArray(v)) { const a = v.map(cp); if (v.swap) a.swap = cp(v.swap); return a; } const pt = Object.getPrototypeOf(v); if (pt !== Object.prototype) return v; const o = {}; for (const k in v) o[k] = cp(v[k]); return o; };
   const cpR = R => { const q = { ...R, P: { ...R.P }, o: { ...R.o } }; for (const k of ['T', 'A', 'S', 'U', 'E', 'F', 'at', 'cnt']) q[k] = cp(R[k]); return q; };
+  // 화력은 균형보다 DPS가, 생존은 균형보다 버티는 힘이 나아야 한다. 아니면 한쪽에 더 힘을 실어 다시 짠다
+  function styled(o) {
+    const i = o.style === 'off' ? 0 : 1, w = i ? 1.08 : 1.03, g = s => { const r = generate({ ...o, style: s }), v = opt.rate(r); return v ? { r, v: v[i] } : null; }, a = g(o.style), b = a && g('bal'); if (!a || !b) return a ? a.r : generate(o);
+    let z = a; if (a.v < b.v * w) { const c = g(o.style + '2'); if (c && c.v > z.v) z = c; if (b.v > z.v) z = b; } const P = z.r.P; if (z !== a) { P.offW = a.r.P.offW; P.defW = a.r.P.defW; P.svW = a.r.P.svW; P._c.clear(); } z.r.o = { ...z.r.o, style: o.style }; return z.r;
+  }
   function make(o) {
     const k = JSON.stringify([o.cls, o.asc, o.main, o.lv, o.style, o.weapon, o.du, o.uni, o.uni === 2 ? o.uw : 0, o.boost, o.im, o.imN]); if (last && last.k === k) return cpR({ ...last.R, o: { ...o, keys: last.R.o.keys } });
-    const R = generate(o); last = { k, R: cpR(R) }; return R;
+    const R = !o.imN && opt.rate && /^(off|def)$/.test(o.style) ? styled(o) : generate(o); last = { k, R: cpR(R) }; return R;
   }
   return { make, KEYT, FRIEND, SPI: sp, subSup, tree, usage, pctOf, extra, effects, COND, BOOST, MINN, PRAC, opt, GATES, fits, supScore, N, AN, HOME, isMain, hands, weaponsFor, generate, supports, profile, W, D, lineScore, stats };
 }

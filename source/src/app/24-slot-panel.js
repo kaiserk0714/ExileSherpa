@@ -4,7 +4,7 @@ const rqI = im => im && im.rar ? im.u || /^(UNIQUE|RELIC)$/.test(im.rar) ? 'u' :
 const fulN = u => `${gn(u)} ${T(u.bk || u.b, u.b)}`, dlk = (n, h, c) => `<a class="nl ${c}" href="${esc(db(n))}" target="_blank" rel="noopener">${esc(h)}</a>`;
 // 칼란드라의 손길: 반대쪽 반지에서 투영한 옵션
 const mirOf = (s, u = uOf(s)) => u && u.n === MIRN ? r.E.find(z => z !== s && /^Ring /.test(z.id) && uOf(z)?.n !== MIRN && !(z.im && z.im.rar === 'NONE' && !uOf(z) && !z.cu)) || 0 : null;
-const mirL = o => { const u = uOf(o), im = imOf(o, u), b = o.base?.[0]; return [...(!im && !u && RIMP[b] ? [koL(midl(RIMP[b]))] : []), ...(im || u ? rowsOf(o).flatMap(z => z.L.map(q => q.ko)) : o.mods.map(m => T(m[1], m[0])))]; };
+const mirL = o => { const u = uOf(o), im = imOf(o, u), b = o.base?.[0]; return [...(!im && !u && RIMP[b] ? [koL(midl(RIMP[b]))] : []), ...(im || u ? rowsOf(o).flatMap(z => z.L.map(q => T(q.ko, q.l || q.ko))) : o.mods.map(m => T(m[1], m[0])))]; };
 const mirBox = (s, u) => { const o = mirOf(s, u); return o === null ? '' : o ? `<h4>${esc(sn(o))}에서 투영한 옵션</h4><ul class="p">${mirL(o).map(l => `<li>${esc(l)}</li>`).join('')}</ul><p class="dim">${esc(sn(o))}의 옵션이 한 번 더 적용돼요. DPS, 저항, 생존, 정신력에 모두 들어가요.</p>` : '<p class="dn">투영할 반지가 없어요. 반대쪽에 다른 반지를 끼우세요.</p>'; };
 const corOf = s => { const u = uOf(s), im = ownW(s, u); return im ? im.cor || 0 : skInfo(s)?.c || snOf(s)?.c || 0; };
 function wornBox(s) {

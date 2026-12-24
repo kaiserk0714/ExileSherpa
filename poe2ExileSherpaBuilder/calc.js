@@ -274,13 +274,19 @@ function makeCalc(D, E) {
   function nodeVal(r, lineScore, o1) {
     const ps = parts(r.P.g); if (!ps.length) return null; const o = o1 || { boss: 1, q: .75, uni: false }, P = r.P, nodes = r.T.order; r.nocrit = nodes.some(i => E.N.get(i).n === 'Resolute Technique'); const { S, W } = sources(r, o, nodes), base = S.flatMap(s => s.L);
     const m = ps.map((p, i) => [run(r, o, base, W, p, false).dps, i]).filter(z => !VAR.test(ps[z[1]].l)).sort((a, b) => b[0] - a[0])[0], p = ps[m ? m[1] : 0], f = L => mix(run(r, o, L, W, p, false).dps, run(r, o, L, W, p, true).dps, .4), cur = f(base); if (!(cur > 0)) return null;
-    const have = new Set(nodes.map(i => (E.N.get(i)._s || E.N.get(i).s).join())), memo = new Map();
-    return st => { const k = st.join(); let v = memo.get(k); if (v !== undefined) return v; v = 0; const M = []; for (const i of st) { const L = P1(D.S[i][0], P); if (L.length) M.push(...L); else { const q = lineScore(D.S[i][0], P); v += q; } } if (M.length) { let g; if (have.has(k)) { const B = base.slice(); let ok = 1; for (const x of M) { let j = B.indexOf(x); if (j < 0 && SCM.has(x)) j = B.indexOf(SCM.get(x)); if (j < 0) ok = 0; else B.splice(j, 1); } g = ok ? cur / Math.max(1, f(B)) - 1 : f([...base, ...M]) / cur - 1; } else g = f([...base, ...M]) / cur - 1; v += g * 100 * 4.6 * P.offW; } memo.set(k, v); return v; };
+    const sv = svOf(r, nodes), have = new Set(nodes.map(i => (E.N.get(i)._s || E.N.get(i).s).join())), memo = new Map();
+    return st => { const k = st.join(); let v = memo.get(k); if (v !== undefined) return v; v = 0; const M = []; const SL = []; for (const i of st) { const L = P1(D.S[i][0], P); if (L.length) M.push(...L); else if (sv && sv.on(i)) SL.push(i); else v += lineScore(D.S[i][0], P); } if (SL.length) v += 460 * P.svW * sv.gain(SL); if (M.length) { let g; if (have.has(k)) { const B = base.slice(); let ok = 1; for (const x of M) { let j = B.indexOf(x); if (j < 0 && SCM.has(x)) j = B.indexOf(SCM.get(x)); if (j < 0) ok = 0; else B.splice(j, 1); } g = ok ? cur / Math.max(1, f(B)) - 1 : f([...base, ...M]) / cur - 1; } else g = f([...base, ...M]) / cur - 1; v += g * 100 * 4.6 * P.offW; } memo.set(k, v); return v; };
+  }
+  // 생존 옵션은 실제로 버티는 양이 얼마나 느는지로 값을 매긴다. 조건부처럼 계산이 안 되는 옵션은 lineScore로 남긴다
+  function svOf(r, nodes) {
+    if (!api.surv) return null; const P = r.P, B = P._sv || (P._sv = new Map()), run = L => { r.xL = L; try { return api.surv.run(r, nodes); } finally { delete r.xL; } }, base = run(null), G = new Map();
+    const g1 = i => { let v = G.get(i); if (v === undefined) { v = Math.log(run([D.S[i][0]]) / base); G.set(i, v); } return v; }, gain = L => L.reduce((a, i) => a + g1(i), 0);
+    return { base, gain, on: i => { let v = B.get(i); if (v === undefined) { v = /life|mana|armour|evasion|energy shield|block|threshold|strength/i.test(D.S[i][0]) && Math.abs(g1(i)) > 1e-5; B.set(i, v); } return v; } };
   }
   function objective(r, lineScore, o1) {
     const ps = parts(r.P.g); if (!ps.length) return null; const o = o1 || { boss: 1, q: .75, uni: false }, P = r.P, nodes = r.T.order; r.nocrit = nodes.some(i => E.N.get(i).n === 'Resolute Technique'); const { S, W } = sources(r, o, nodes), L = S.flatMap(s => s.L); let b = 0; ps.forEach(p => { if (!VAR.test(p.l) || ps.length === 1) b = Math.max(b, mix(run(r, o, L, W, p, false).dps, run(r, o, L, W, p, true).dps, .4)); }); if (!(b > 0)) return null;
-    let d = 0; for (const i of nodes) { const n = E.N.get(i); if (n.t === 4) d += 14; else if (n.t !== 3) for (const s of n._s || n.s) if (!P1(D.S[s][0], P).length) d += lineScore(D.S[s][0], P); } return 460 * P.offW * Math.log(b) + d;
+    let d = 0; const sv = svOf(r, nodes); for (const i of nodes) { const n = E.N.get(i); if (n.t === 4) d += 14; else if (n.t !== 3) for (const s of n._s || n.s) if (!P1(D.S[s][0], P).length && !(sv && sv.on(s))) d += lineScore(D.S[s][0], P); } return 460 * (P.offW * Math.log(b) + (sv ? P.svW * Math.log(sv.base) : 0)) + d;
   }
-  return { ON, mix, cry, FOE, GL, parts, stages, granted, objective, nodeVal, calc, pickSup, parse, supMods };
+  const api = { ON, mix, cry, FOE, GL, parts, stages, granted, objective, nodeVal, calc, pickSup, parse, supMods }; return api;
 }
 if (typeof module !== 'undefined') module.exports = makeCalc;

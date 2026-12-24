@@ -1,7 +1,7 @@
 // ---- 결과 탭(점검, DPS, 생존) 공통 조각
 let DFN = null; const defOf = () => DFN(r, nodes, WU, RSV && RSV[0]);
 // 지금 계산하는 세트의 빌드
-const rCx = () => pk2() ? { q: WS.q, L: WS.L, u: WS.uni, s: RSV[1] || RSV[0], x: WS.x } : { q: r, L: nodes, u: WU, s: RSV && RSV[0], x: X }, rDf = () => { const c = rCx(); return DFN(c.q, c.L, c.u, c.s); };
+const rCx = () => WS && WS.x && rset() === 2 ? { q: WS.q, L: WS.L, u: WS.uni, s: RSV[1] || RSV[0], x: WS.x } : { q: r, L: nodes, u: WU, s: RSV && RSV[0], x: X }, rDf = () => { const c = rCx(); return DFN(c.q, c.L, c.u, c.s); };
 const rP = (h, s, b, c = '') => `<section class="zrp${c}"><div class="zrh"><h3>${h}</h3>${s ? `<small>${s}</small>` : ''}</div><div class="zrb">${b}</div></section>`, rR = (n, v, s = '', c = '') => `<div class="zrr"><span class="gr">${n}${s ? `<small>${s}</small>` : ''}</span><b class="${c}">${v}</b></div>`, rBar = (w, c, x = '') => `<i class="zrbar"${x}><i style="width:${Math.max(0, Math.min(100, w))}%;background:${c}"></i></i>`, rBig = (t, v, c = '', s = '') => `<div><small>${t}</small><b class="${c}">${v}</b>${s ? `<small>${s}</small>` : ''}</div>`;
 const REL = ['화염', '냉기', '번개', '카오스'], RCL = () => [EC.fire, EC.cold, EC.lightning, EC.chaos], hv = v => v === Infinity ? '면역' : fm(Math.round(v));
 const hits = d => [['물리', d.ph, '#dce2ea', d.dr > .005 ? `방어도로 ${Math.round(d.dr * 100)}% 감소` : '방어도 없음'], ...REL.map((n, i) => [n, i < 3 ? d.hit[i] : d.ch, RCL()[i], i === 3 && d.ch === Infinity ? '카오스 면역' : `저항 ${d.res[i]}%`])].sort((a, b) => a[1] - b[1]);
@@ -15,7 +15,7 @@ function costRows(d) {
 }
 // 장비에서 정신력을 챙기면 켤 수 있는 스킬. 기본 점유(보조 젬의 추가 점유 빼고)로 비교한다
 const SPOK = { Archmage: () => r.P.k.spell, 'Charge Regulation': () => SYN.on.has('charge'), Berserk: () => SYN.on.has('rage'), 'Elemental Conflux': () => ['fire', 'cold', 'lightning'].some(e => r.P.el[e] > .4) };
-const spUp = () => memo('spu', () => {
+const spUp = () => memo('spu' + rset(), () => {
   const c = rCx(), o = { boss: S.boss, q: S.q, uni: c.u, part }, x0 = X && K.calc(c.q, o, c.L), use = new Set(r.S.use.map(z => z.g)), A = new Map(r.S.add.filter(z => !z.main).map(z => [z.g, z.k])), df = rDf(), LN = SPR.lines(c.q, c.L, c.q.E, c.u).L;
   for (const z of E.SPI) { const g = D.G.find(q => q.n === z.n); if (g && !A.has(g)) A.set(g, z.k); } const own = new Set(r.S.add.map(z => z.g)), L = [];
   for (const [g, k] of A) { if (use.has(g) || g === r.P.g || !(g.sp > 0) || g.st.includes('Minion') && !r.P.minion || SPOK[g.n] && !SPOK[g.n]() || g.n === 'Archmage' && !df.mana) continue; const x = x0 && K.calc({ ...c.q, S: { ...c.q.S, use: [...r.S.use, { g, k: '', c: g.sp, sup: [], lin: [] }] } }, o, c.L), a = x ? x.a.dps / Math.max(1, x0.a.dps) - 1 : 0, b = x ? x.b.dps / Math.max(1, x0.b.dps) - 1 : 0; if (!own.has(g) && a < .02 && b < .05) continue; const v = SPR.cost(g, [], LN); L.push({ g, k: k || roleOf(g), c: v, need: Math.max(0, v - (r.S.tot - r.S.spent)), a, b, w: a + b * .5 }); }

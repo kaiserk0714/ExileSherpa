@@ -1,5 +1,5 @@
 // 불러온 빌드 점검: 계산으로 확인되는 문제는 2(빨강), 취향일 수 있는 것은 1(노랑)
-function makeAdvise(D, E, K, Z) {
+function makeAdvise(D, E, K, Z, RO) {
   // 빌드가 맞물리는 축: 고유 발동, 스킬, 보조 젬, 찍어 둔 노드에서 찾는다
   const SK = { stun: /heavy stun|stun buildup|heavily stun/, freeze: /\bfreez|frozen/, ignite: /\bignit|flammab/, shock: /\bshock(?!wave)/, bleed: /bleed|blood loss/, poison: /poison/, block: /\bblock/, crit: /critical/, charge: /(power|frenzy|endurance) charge/, rage: /\brage\b/, warcry: /warcr/, minion: /\bminion/ };
   function themes(r, nodes, WU, syn) {
@@ -37,16 +37,17 @@ function makeAdvise(D, E, K, Z) {
   const thirsty = r => { const a = r.at3, c = a && a.cost && a.mana > 0 ? a.cost(Math.min(40, Math.max(1, r.gl || 20))) : null; return !!c && !c.ps && c.mana / a.mana > .1; };
   function plan(r, nodes, o, M, ns, on = new Set()) {
     const thirst = thirsty(r), cu2 = r.F.concat(r.S.use).filter(z => z.g.st.includes('AppliesCurse') && !z.g.st.includes('Mark')).length > 1;
-    const start = r.T.start, off = ns ? [] : [...M.A, ...M.B], lock = new Set(off), jn = r.J.filter(q => /radius/i.test(q.raw)).map(q => N.get(q.node)); r.J.forEach(q => lock.add(q.node)); let rad = 0, kept = 0;
-    for (const i of nodes) { const n = N.get(i); if (n.t === 2 || cu2 && (n._s || n.s).some(z => /^You can apply an additional Curse$/.test(D.S[z][0]))) lock.add(i); else if (thirst && n.t < 2 && (n._s || n.s).some(z => /Mana Regeneration|Mana Recover|taken from Mana before Life|Mana Flask|Recouped as Mana|Mana Cost Efficiency/i.test(D.S[z][0]) && !/^\d+% reduced/.test(D.S[z][0]))) { lock.add(i); if (n.t === 1) kept++; } else if (n.t === 1 && nMatch(n, on)) { lock.add(i); kept++; } else if (jn.some(j => Math.hypot(j.x - n.x, j.y - n.y) <= 1500)) { lock.add(i); rad++; } } const ok = reach(new Set([start, ...nodes, ...M.B]), start); for (const i of nodes) if (!ok.has(i)) lock.add(i);
+    const start = r.T.start, GR = RO.groups(nodes), why = {}, keepS = r.P.svW > .5, off = ns ? [] : [...M.A, ...M.B], lock = new Set(off), jn = r.J.filter(q => /radius/i.test(q.raw)).map(q => N.get(q.node)); r.J.forEach(q => lock.add(q.node)); let rad = 0, kept = 0;
+    for (const i of nodes) { const n = N.get(i); if (n.t === 2 || cu2 && (n._s || n.s).some(z => /^You can apply an additional Curse$/.test(D.S[z][0]))) lock.add(i); else if (n.t < 2 && RO.role(n).ax !== 'd' && (keepS || RO.role(n).ax === 'u') && RO.role(n).th.some(t => RO.meant(GR[t]) && (keepS || GR[t].ax === 'u'))) { lock.add(i); if (n.t === 1) { kept++; const t = RO.role(n).th.find(t => RO.meant(GR[t])); (why[t] ||= []).push(i); } } else if (thirst && n.t < 2 && (n._s || n.s).some(z => /Mana Regeneration|Mana Recover|taken from Mana before Life|Mana Flask|Recouped as Mana|Mana Cost Efficiency/i.test(D.S[z][0]) && !/^\d+% reduced/.test(D.S[z][0]))) { lock.add(i); if (n.t === 1) kept++; } else if (n.t === 1 && nMatch(n, on)) { lock.add(i); kept++; } else if (jn.some(j => Math.hypot(j.x - n.x, j.y - n.y) <= 1500)) { lock.add(i); rad++; } } const ok = reach(new Set([start, ...nodes, ...M.B]), start); for (const i of nodes) if (!ok.has(i)) lock.add(i);
     const cnt = L => { const c = [0, 0, 0]; for (const i of L) if (N.get(i).t === 3) c[r.at[i] ?? r.P.g.r.indexOf(Math.max(...r.P.g.r))]++; return c; }, at = L => ({ ...r, T: { ...r.T, order: L }, cnt: cnt(L) }), ob = L => K.objective(at(L), E.lineScore, o), dps = L => K.calc(at(L), o, L);
     const max = o.pts, free = Math.max(0, max - nodes.length), v0 = K.nodeVal(at(nodes), E.lineScore, o); if (!v0) return null; const o0 = ob(nodes), x0 = dps(nodes), pt = nodes.length + free;
     let best = null, vf = v0; for (let t = 0; t < 3; t++) { const L = partial(nodes, start, memo(vf), lock, off, free), s = ob(L); if (s !== null && s > o0 + 3 && (!best || s > best.s)) best = { L, s }; const v = K.nodeVal(at(L), E.lineScore, o); if (!v) break; const a = vf; vf = st => (a(st) + v(st)) / 2; }
     // 처음부터 다시 짠 트리. 주얼은 새 주얼 칸으로 옮겨 센다
     let full = null; vf = v0; for (let t = 0; t < 3; t++) { const T = E.tree(r.P, { ...r.o, lv: r.o.lv }, vf, t === 2 ? 10 : 4), L = T.order.slice(0, pt), s = ob(L); if (s !== null && (!full || s > full.s)) full = { L, s }; const v = K.nodeVal(at(L), E.lineScore, o); if (!v) break; const a = vf; vf = st => (a(st) + v(st)) / 2; }
-    const pack = z => { if (!z) return null; const S = new Set(z.L), B = new Set(nodes); return { L: z.L, del: nodes.filter(i => !S.has(i)), add: z.L.filter(i => !B.has(i)), x: dps(z.L), s: z.s }; };
+    const sv = L => K.surv ? K.surv.run(at(L), L, o.uni) : 1, sv0 = sv(nodes), good = z => { if (free > 0 && !z.del.length) return true; if (!z.x || !x0) return false; const d = K.mix(z.x.a.dps, z.x.b.dps, .4) / K.mix(x0.a.dps, x0.b.dps, .4) - 1; return r.P.svW > 1 ? z.sv >= .03 && d > -.15 : r.P.svW > .5 ? d >= .02 && z.sv >= -.03 || z.sv >= .03 && d >= -.01 : d >= .02 && z.sv >= -.25; };
+    const pack = z => { if (!z) return null; const S = new Set(z.L), B = new Set(nodes); const del = nodes.filter(i => !S.has(i)), add = z.L.filter(i => !B.has(i)); return { L: z.L, del, add, x: dps(z.L), s: z.s, sv: sv0 > 0 ? sv(z.L) / sv0 - 1 : 0, df: RO.diff(del, add) }; };
     const q = pack(best), f = pack(full); const up = (z, k) => z.x && x0 && (free > 0 && !z.del.length || K.mix(z.x.a.dps, z.x.b.dps, .4) > K.mix(x0.a.dps, x0.b.dps, .4) * k);
-    return { rec: f && f.x ? f : null, x0, o0, free, rad, kept, val: memo(v0), part: q && (q.del.length || q.add.length) && up(q, 1.01) ? q : null, full: f && up(f, 1.05) && f.s > (best ? best.s : o0) + 12 && f.del.length ? f : null };
+    return { rec: f && f.x ? f : null, x0, o0, free, rad, kept, why, GR, val: memo(v0), part: q && (q.del.length || q.add.length) && good(q) ? q : null, full: f && up(f, 1.05) && f.s > (best ? best.s : o0) + 12 && f.del.length ? f : null };
   }
   function check(r, nodes, WU, S, RSV, X, isD, Z2, SY) {
     const on = SY ? SY.on : new Set(); r.P.boost = on.size ? [...new Set([...(S.boost || []), ...on])] : r.P.boost;
@@ -55,7 +56,7 @@ function makeAdvise(D, E, K, Z) {
     // 패시브
     const tr = plan(r, nodes, o, M, S.ws.ns, on); if (tr) {
       if (tr.free > 0) put('tree', endg ? 2 : 1, 'free', ['free', tr.free], null); const es = nodes.filter(i => N.get(i).t === 4 && !r.J.some(q => q.node === i)); if (es.length) put('tree', 1, 'sock', ['sock', es.length], null);
-      if (tr.part) for (const i of tr.part.del) { const n = N.get(i); if (n.t === 1) put('tree', isD(n) ? 1 : 2, i, ['node', i], null); }
+      if (tr.part) for (const i of tr.part.del) { const n = N.get(i); if (n.t === 1) put('tree', 1, i, ['node', i], null); }
       for (const i of nodes) { const n = N.get(i); if (n.t === 2 && u && E.pctOf(u.K, n._n || n.n) < 3 && u.n >= 100) put('tree', 1, i, ['key', i], null); }
     }
     // 장비
@@ -84,6 +85,6 @@ function makeAdvise(D, E, K, Z) {
     let b2 = null; if (S.ws.on && S.ws.im && !S.ws.ns && Z2) { b2 = Z.better(r, nodes, Z2, o); if (b2) { b2.m0 = now; if (b2.free > 0 && endg) put('ws', 2, 'free2', ['free2', b2.free], null); if (b2.add.length && b2.s1 > b2.s0 * 1.08 + 1) { if (Z2.ut && r.cry) { const c0 = r.cry, x = (r.cry = { ...c0, nodes: b2.L }, run({})); r.cry = c0; b2.m1 = x; } put('ws', b2.s1 > b2.s0 * 1.2 ? 2 : 1, 'b2', ['b2', b2], null, 0, { b2: b2.B }); } } }
     return { W, tr, now, b2, more };
   }
-  return { synOf, synSk, recSc, supRank, themes, nMatch, sMatch, check, plan };
+  return { synOf, synSk, recSc, supRank, themes, nMatch, sMatch, check, plan, thirsty };
 }
 if (typeof module !== 'undefined') module.exports = makeAdvise;

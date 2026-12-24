@@ -393,3 +393,5 @@ gy-ed{position:relative}gy-ed[data-e]::before{top:auto;left:auto}.gi-am{color:#f
 
 .tg.ge1{border-color:#5fe08a;color:#7deda2}
 .sta{color:#ffd35a}.stb{flex:none;width:34px;height:34px;padding:0;border:0;background:none;color:#8b97a8;font-size:20px;line-height:1;cursor:pointer}.stb.on,.stb:hover{color:#ffd35a}
+span.stb{display:inline-flex;align-items:center;justify-content:center;cursor:default}
+.vr1{padding-bottom:2px}.vr2{border-top:0;padding-top:2px}

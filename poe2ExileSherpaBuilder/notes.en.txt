@@ -1,3 +1,8 @@
+# 1.10.9 | 2026-12-24 | Fix
+## Mod row alignment
+- The second line of a two-line mod no longer shifts to the left, and both lines are shown as one mod.
+- Gear cards also show a two-line mod as one, with a single star.
+
 # 1.10.8 | 2026-12-24 | Improved
 ## Leveling guide: magic items and stars
 - Items with up to one prefix and one suffix now count as magic, not rare. All recommended gear in range 1 is magic.

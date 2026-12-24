@@ -1,3 +1,8 @@
+# 1.13.5 | 2026-12-24 | Fix
+## Korean mod text
+- Mods that still showed in English on the Korean site are now translated.
+- The start page button is now simply POE2 Builds.
+
 # 1.13.4 | 2026-12-24 | Improved
 ## Jewel sockets
 - The jewel screen now shows your active jewel sockets, and the button is named View on passive tree.

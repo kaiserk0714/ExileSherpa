@@ -25,7 +25,7 @@ function pFix() {
   if (!ADV) h = '<p class="dim">바꿀 곳을 계산하는 중…</p>';
   else if (tset === 2) h = (advBox('ws') || '<p class="dim">세트 2 패시브는 바꿀 곳이 없어요.</p>') + (on ? back : '');
   else {
-    const p = t && t.part, f = t && t.rec, same = f && !f.del.length && !f.add.length, jw = f ? f.L.filter(i => E.N.get(i).t === 4).length - r.J.length : 0, good = t && t.full;
+    const p = t && t.part, f = t && t.rec, same = f && !f.del.length && !f.add.length, jw = f ? f.L.filter(i => E.N.get(i).t === 4).length - r.J.filter(q => !q.sin).length : 0, good = t && t.full;
     h = leanBox() + `<p class="dim">추천 방향은 위쪽 성향 메뉴를 따라요. 지금은 ${{ off: '화력', bal: '균형', def: '생존' }[S.style] || '균형'}이에요.${S.boss ? '' : ' 일반 몬스터를 골랐어도 추천은 보스 기준으로 계산해요.'}</p>` + wl + `<p class="pnw">지금 DPS <b>${fm(now)}</b></p>` + (p ? op(p.del.length ? '저효율 노드 교체' : '남은 포인트 할당', p, nl('제거', p.del) + nl('추가', p.add) + keptT(t), ' go" data-fx="part">적용</button>') : on ? '' : '<p class="pok">지금 노드를 그대로 두는 게 좋아요.</p>' + keptT(t))
       + (on ? back : !f ? '<p class="dim">이 빌드는 추천 패시브를 만들지 못했어요.</p>' : same ? '<p class="dim">지금 패시브가 추천 패시브와 같아요.</p>' : f.d <= .005 && f.sv <= .01 ? '<p class="pok">처음부터 다시 짠 추천 트리보다 지금 트리가 더 좋아요.</p>' : op('추천 트리로 교체', f, '<p>장비와 스킬은 그대로예요.</p>' + (f.df.reduce((a, z) => a + (z.t === 'mana' ? z.v : 0), 0) < -20 && AV.thirsty(r) ? '<p class="dn">마나 회복이 크게 줄어서 스킬을 계속 못 쓸 수 있어요.</p>' : '') + (jw > 0 ? `<p>빈 주얼 칸 ${jw}개가 생겨요. 주얼을 끼우면 DPS가 더 올라요.</p>` : ''), `${!p && good ? ' go' : ''}" data-prc="1">적용</button>`))
       + (t && t.rad ? `<p class="dim">반경 주얼 근처 노드 ${t.rad}개는 효과를 계산할 수 없어서 그대로 뒀어요.</p>` : '');

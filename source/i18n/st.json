@@ -98,7 +98,6 @@
 "완료": "Done",
 "처음 설정으로": "Reset to defaults",
 "패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.": "Build maker for Path of Exile 2 1.0. Pick a class, ascendancy and main skill to get an ascendancy board, passive tree, supports, spirit skills and gear chosen by DPS calculation and synergy, with estimated DPS.",
-"모든 추천은 DPS 증가량과 이 빌드와의 시너지로 골라요. 쓰는 데 조건이 까다로운 보조 젬은 점수를 깎고, 일반 패시브는 방어 점수도 함께 봐요. 다른 유저들이 실제로 무엇을 쓰는지는 맨 위의 poe.ninja에서 유저 통계 보기를 누르면 새 창에서 볼 수 있어요. 정신력은 캠페인 보상 100만 기본으로 잡아요.": "Everything is picked by DPS gain and synergy with the build. Supports that are awkward to use score lower, and regular passives also count defence. To see what other players use, press See player stats on poe.ninja at the top; it opens in a new tab. Spirit assumes only the 100 from campaign rewards.",
 "보조 젬 단계는 두 가지로 나눠요. 소켓은 기본 2칸이고 하위·상위·완벽한 쥬얼러 오브(25·45·65레벨부터 드롭)로 3·4·5칸이 돼요. 미가공 보조 젬 1~5레벨은 지역 레벨 1·16·33·45·55부터 떨어져요. 보조 스킬과 정신력 스킬의 보조 젬은 그 스킬의 효과에 맞는 순서예요.": "Supports progress in two ways. Skills start with 2 sockets; Lesser, Greater and Perfect Jeweller's Orbs (from levels 25, 45, 65) make 3, 4 and 5. Uncut Support Gems level 1-5 drop from area level 1, 16, 33, 45 and 55. Supports for other and spirit skills are ordered by how well they match what the skill does.",
 "은 추천 희귀보다 DPS가 10% 이상 오르거나 고정 효과가 맞물리면서 DPS도 오르는 고유,": " uniques give at least 10% more DPS than the suggested rare, or have effects that fit and also raise DPS;",
 "은 DPS가 조금 오르는 고유예요.": " uniques give a small DPS gain.",
@@ -180,7 +179,6 @@
 "쓰는 조건이 까다로운 보조 젬은 점수를 깎아요.": "Support gems with hard conditions score lower.",
 "일반 패시브는 방어 점수도 함께 봐요.": "Regular passives also get a defence score.",
 "정신력은 캠페인 보상 100을 기본으로 잡아요.": "Spirit starts from the 100 given by the campaign.",
-"다른 유저들이 무엇을 쓰는지는 맨 위의 poe.ninja에서 유저 통계 보기로 확인하세요.": "To see what other players use, open the poe.ninja statistics link at the top.",
 "보조 젬 칸": "Support sockets",
 "기본": "Default",
 "2칸": "2 sockets",
@@ -248,5 +246,7 @@
 "가이드 내보내기": "Export guide",
 "가이드 리스트": "My guides",
 "새 가이드 작성": "Write new guide",
-"빌드 보기로 옮겨서 불러와요. 작성 중인 가이드는 바뀌지 않아요.": "This opens in View build. Your guide stays unchanged."
+"빌드 보기로 옮겨서 불러와요. 작성 중인 가이드는 바뀌지 않아요.": "This opens in View build. Your guide stays unchanged.",
+"모든 추천은 DPS 증가량과 이 빌드와의 시너지로 골라요. 쓰는 데 조건이 까다로운 보조 젬은 점수를 깎고, 일반 패시브는 방어 점수도 함께 봐요. 다른 유저들이 실제로 무엇을 쓰는지는 맨 위의 유저 통계 보기(poe.ninja)를 누르면 새 창에서 볼 수 있어요. 정신력은 캠페인 보상 100만 기본으로 잡아요.": "Everything is picked by DPS gain and synergy with the build. Supports that are awkward to use score lower, and regular passives also count defence. To see what other players use, press Player stats (poe.ninja) at the top; it opens in a new tab. Spirit assumes only the 100 from campaign rewards.",
+"다른 유저들이 무엇을 쓰는지는 맨 위의 유저 통계 보기(poe.ninja)로 확인하세요.": "To see what other players use, open the poe.ninja statistics link at the top."
 }

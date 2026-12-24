@@ -1,3 +1,8 @@
+# 1.17.5 | 2026-12-25 | Improved
+## Shorter title line
+- The title now shows only class, ascendancy and level, such as "Duelist - Master at Arms : LEVEL-90".
+- The poe.ninja link is now labelled Player stats.
+
 # 1.17.4 | 2026-12-25 | Improved
 ## Import PoB from the guide screen
 - Import PoB now also shows in Import & save on guide screens. It opens in View build and leaves your guide unchanged.

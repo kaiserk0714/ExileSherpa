@@ -1,6 +1,6 @@
-# 1.17.2 | 2026-12-25 | Improved
+# 1.17.3 | 2026-12-25 | Improved
 ## Clearer leveling guide button names
-- The menu now reads Export guide, Import, My guides, Write new guide. Export guide is the former Copy guide code.
+- The menu now reads Write new guide, My guides, Import, Export guide. Export guide is the former Copy guide code.
 - View is now View guide.
 
 # 1.17.1 | 2026-12-25 | Improved

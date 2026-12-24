@@ -2,7 +2,7 @@
 const pBig = () => VN().map(i => E.N.get(i)).filter(n => n.t === 1 || n.t === 2), pSet = i => { const Q = SETS(); return Q ? Q[1].has(i) ? 1 : Q[2].has(i) ? 2 : 0 : 0; };
 function pRow(n, no, x, ds) {
   const w = advKey('tree', n.id), g = (tset === 2 && WS && WS.x ? NG2 : NG)[n.id], v = g ? Math.max(...g) : 0, k = pSet(n.id);
-  return `<button class="n${sel === n.id ? ' on' : ''}" data-n="${n.id}" style="--rc:${rcol(rolOf(n).ax)}" aria-pressed="${sel === n.id}">${no ? `<span class="no">${no}</span>` : ''}<span class="nn">${esc(nm(n))}</span>${w ? tri(w.lv) : ''}${k ? tag2(k) : ''}<span class="${v > .001 ? 'g' : 'z'}">${x ?? (v > .001 ? pct(v) : RAX[rolOf(n).ax][0])}</span>${ds ? `<span class="ds">${(n._s || n.s).map(line).join('<br>')}</span>` : ''}</button>`;
+  return `<button class="n${sel === n.id ? ' on' : ''}" data-n="${n.id}" style="--rc:${rcol(rolOf(n).ax)}" aria-pressed="${sel === n.id}">${nicH(n.id, no, rcol(rolOf(n).ax))}<span class="nn">${esc(nm(n))}</span>${w ? tri(w.lv) : ''}${k ? tag2(k) : ''}<span class="${v > .001 ? 'g' : 'z'}">${x ?? (v > .001 ? pct(v) : RAX[rolOf(n).ax][0])}</span>${ds ? `<span class="ds">${(n._s || n.s).map(line).join('<br>')}</span>` : ''}</button>`;
 }
 function info() {
   tsw(); const Q = SETS(), S2 = tset === 2 && Q, V0 = VN(), big = pBig(), bad = n => !!advKey('tree', n.id), own = n => Q && Q[tset].has(n.id), F = [[0, '전체', () => true], [1, 'DPS', n => rolOf(n).ax === 'd'], [2, '생존', isD], [5, '유틸', n => rolOf(n).ax === 'u'], ...(Q ? [[3, `${RM(tset)} 전용`, own]] : []), ...(big.some(bad) ? [[4, '교체 후보', bad]] : [])];

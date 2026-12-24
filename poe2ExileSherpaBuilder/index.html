@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><title>POE2 빌드 생성기</title><link rel="icon" type="image/png" href="favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="boot.js?v=0f401365"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=b608680c"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=66f3fcc8"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=8231b086">
+<script src="boot.js?v=a2fd9b44"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=b608680c"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=66f3fcc8"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=8231b086">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#111418;--deep:#0f1216;--pan:#20252d;--line:#3d4653;--ink:#f5f7fa;--dim:#b4bdca;--ac:#e8d5c0;--on:#111418;--df:#6fdcab}
@@ -335,6 +335,11 @@ select:disabled,#skb:disabled,#lv:disabled{opacity:.5;cursor:default}
 .nbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.nbar .btn,.ash .btn{min-height:38px;padding:5px 14px;font-size:15px}.ash{gap:8px;flex-wrap:wrap}.ash .btn{flex:none}
 .board,#cv{background:#000!important}
 .board .nm{stroke:#000!important}
+.nic{position:relative;display:inline-block;flex:none;width:40px;height:40px}.nic img{display:block;width:100%;height:100%;border-radius:50%;border:2px solid var(--rc,var(--ac));background:#000;object-fit:cover}.nic b{position:absolute;right:-5px;bottom:-4px;min-width:19px;height:19px;padding:0 3px;border-radius:10px;background:var(--rc,var(--ac));border:2px solid var(--pan);color:#111418;font-size:11.5px;line-height:15px;text-align:center;font-weight:700}
+#nl .nic{width:34px;height:34px}.ord .nic{width:46px;height:46px}#tip>.nic,.atp>.nic{float:left;margin:0 11px 4px 0;width:44px;height:44px}#tip>ul,.atp>ul{clear:left}#tip>.nic+.tpn{display:inline-block;margin-top:9px}.atp>.nic+b{display:inline-block;margin-top:10px}
+.an image{clip-path:circle(50%);opacity:.5}.an.on image,.an:hover image{opacity:1}.board .an .rg{fill:none!important;stroke:#5d6b7e;stroke-width:2}.board .an:hover .rg{stroke:#cfd7e0}.board .an.on .rg{stroke:var(--ac);stroke-width:3.5}.board .an.sel .rg{stroke:#fff;stroke-width:4}.board .an .nb{fill:var(--ac)!important;stroke:#000!important;stroke-width:2!important}.an .nbt{font-size:12px}
+.aop{padding-left:62px!important}
+.board .an:has(image)>circle:not(.nb){fill:#000}.an image{opacity:.55}
 </style>
 </head><body>
 <div id="app"><div id="bz" role="status" hidden>계산 중…</div>

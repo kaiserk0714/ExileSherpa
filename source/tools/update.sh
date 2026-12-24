@@ -14,5 +14,5 @@ for k,nm in (('G','스킬 젬'),('P','보조 젬'),('U','고유'),('N','패시�
     print(f'  {nm}: {len(A)} → {len(B)}  추가 {sorted(B-A,key=str)[:12]}  삭제 {sorted(A-B,key=str)[:12]}')
 print('  한글 없는 옵션', sum(1 for s in b['S'] if not s[1]))
 P
-cp /home/claude/w/data.json /home/claude/w/pub/data.json; (cd /home/claude/w; bash bld.sh)
+cp /home/claude/w/data.json /home/claude/w/pub/data.json; (cd /home/claude/w; bash bld.sh; python3 mkpic.py)
 echo "4) PoB와 DPS 대조"; for v in A B; do V=$v python3 dump.py | tail -1; V=$v python3 ref.py 2>&1 | tail -1; done; python3 mkpx.py >/dev/null; cp /home/claude/w/data.json /home/claude/w/pub/data.json; V=A python3 dump.py | tail -1; python3 cmp4.py A B

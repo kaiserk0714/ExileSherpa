@@ -1,3 +1,10 @@
+# 1.9.2 | 2026-12-24 | Fix
+## About this guide
+- Fixed hint text floating outside its box when scrolling
+- Pasting an AI answer now fills the five boxes right away
+- You can also paste the whole answer into any of the five boxes
+- Recognizes more heading styles, and shows the reason below the box when it cannot read the answer
+
 # 1.9.1 | 2026-12-24 | Improvement
 ## Guide code
 - The note above the code now asks AIs to answer in a form you can paste into the site

@@ -32,7 +32,7 @@ $('t-gin').addEventListener('click', e => {
   const b = e.target.closest('[data-gai]'); if (!b || !GM || gyV) return; const v = b.dataset.gai, g = gyG(), foc = () => { const t = $('t-gin').querySelector('gy-ed'); t.focus(); const n = mLen(t); t.setSelectionRange(n, n); };
   if (v === 'hand') { foc(); return; } if (v === 'no') { aiAsk = 0; aiDraw(); return; }
   if (v === 'back') { g.it = aiOld.it; aiOld = null; gyStore(); aiDraw(); say('채우기 전으로 되돌렸어요.'); return; }
-  const L = aiSeg(g); if (v === 'ai' && aiPane) { aiPane = 0; aiDraw(); return; } if (!L.length || !L[L.length - 1].m.sk.length) { say('먼저 레벨링 가이드의 전직, 패시브, 스킬, 장비, 무기 세트를 입력하세요. 한 구간만 입력해도 돼요.'); return; } if (v === 'ai') { aiPane = 1; aiDraw(); return; }
+  const L = aiSeg(g); if (v === 'ai') { aiPane = aiPane ? 0 : 1; aiDraw(); return; } if (!L.length || !L[L.length - 1].m.sk.length) { say('먼저 레벨링 가이드의 전직, 패시브, 스킬, 장비, 무기 세트를 입력하세요. 한 구간만 입력해도 돼요.'); return; }
   if (v === 'go' && gyIt(g)) { aiAsk = 1; aiDraw(); return; }
   const N = aiText(g), it = { ...g.it }; aiOld = { g, it: g.it }; for (const [k] of GYT) if (v !== 'fill' || !it[k]?.trim()) it[k] = N[k]; g.it = it; aiAsk = 0; gyStore(); aiDraw(); const miss = g.sg.map((s, i) => i + 1).filter(i => !L.some(z => z.i + 1 === i)); say(`자동으로 작성했어요. 읽어 보고 부족한 부분을 고치세요.${miss.length ? ` 아직 입력하지 않은 ${miss.join(', ')}구간은 빼고 썼어요.` : ''}`);
 });

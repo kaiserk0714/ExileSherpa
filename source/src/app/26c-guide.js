@@ -309,7 +309,7 @@ function gyConv(g) {
 }
 async function gyEnc(g) { let readme = ''; try { readme = aiDoc(g); } catch (e) { console.warn(e); } return 'ESG2-' + (await pobCode(JSON.stringify({ readme, ...gyPack(g) }))).replace(/=+$/, ''); }
 async function gyDec(t) {
-  let s = t.trim(); { const i = [...s.matchAll(/ESG\d+-/g)].pop()?.index; if (i > 0) s = s.slice(i); } s = s.replace(/\s+/g, ''); if (!s) throw ''; if (!/^ESG\d+-/.test(s)) throw /^e[A-Za-z0-9_-]{60,}/.test(s) ? 'PoB 코드는 가이드에 넣을 수 없어요. 내 빌드 화면의 PoB 불러오기에 넣으세요.' : '가이드 코드가 아니에요. ESG2-로 시작하는 코드를 붙여 넣으세요.'; if (!/^ESG[12]-/.test(s)) throw '더 새로운 버전에서 만든 코드예요. 사이트를 새로고침하고 다시 해 보세요.';
+  let s = t.trim(); { const i = [...s.matchAll(/ESG\d+-/g)].pop()?.index; if (i > 0) s = s.slice(i); } s = s.replace(/\s+/g, ''); if (!s) throw ''; if (!/^ESG\d+-/.test(s)) throw /^e[A-Za-z0-9_-]{60,}/.test(s) ? 'PoB 코드는 가이드에 넣을 수 없어요. 왼쪽 빌드 보기 메뉴에서 PoB 불러오기에 넣으세요.' : '가이드 코드가 아니에요. ESG2-로 시작하는 코드를 붙여 넣으세요.'; if (!/^ESG[12]-/.test(s)) throw '더 새로운 버전에서 만든 코드예요. 사이트를 새로고침하고 다시 해 보세요.';
   try { const b = Uint8Array.from(atob(s.slice(5).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), rd = new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate')).getReader(), ch = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; if (n > 6e6) throw 0; ch.push(value); } const o = JSON.parse(await new Blob(ch).text()), g = s[3] === '1' ? gyConv(gyClean(gyUnpack(o))) : gyClean2(gyOpen(o)); if (!g) throw 0; return g; } catch (e) { console.warn(e); throw '코드가 중간에 잘렸거나 손상됐어요. 다시 복사해 주세요.'; }
 }
 // 불러오기 창: 붙여 넣으면 내용을 먼저 보여 준다

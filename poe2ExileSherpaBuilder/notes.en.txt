@@ -1,3 +1,7 @@
+# 1.16.2 | 2026-12-25 | Improved
+## Menu renamed
+- The My Build menu is now called Build View.
+
 # 1.16.1 | 2026-12-25 | Improved
 ## Imported character name
 - Enter the character's name and it is shown at the top. PoB codes do not contain the name, so you type it yourself. Click the name to edit it.

@@ -1,3 +1,7 @@
+# 1.9.1 | 2026-12-24 | Improvement
+## Guide code
+- The note above the code now asks AIs to answer in a form you can paste into the site
+
 # 1.9.0 | 2026-12-24 | New feature
 Load PoB builds into the Leveling guide.
 ## Leveling guide

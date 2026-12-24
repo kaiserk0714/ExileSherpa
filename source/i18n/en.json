@@ -2889,5 +2889,22 @@
 "정신력이 § 남아요": "§ spirit left over",
 "정신력이 § 모자라요": "§ spirit short",
 "주력 스킬이 없어요": "No main skill",
-"확인해 보기": "Worth checking"
+"확인해 보기": "Worth checking",
+"§ 돌아가기": "Back to §",
+"§ 캐릭터 패시브/스킬 젬/장비 적용": "§ character's passives, skill gems and gear",
+"§ 캐릭터를 불러왔어요.": "Imported the § character.",
+"눌러서 이름 고치기": "Click to edit the name",
+"불러온": "Imported",
+"불러온 캐릭터 이름": "Imported character name",
+"불러온 캐릭터로": "imported character",
+"불러온 캐릭터로 돌아왔어요.": "Back to the imported character.",
+"불러왔던 캐릭터가 이 브라우저에 없어요. PoB 불러오기로 다시 넣으세요.": "The imported character is not in this browser. Use Import PoB again.",
+"직업과 주력 스킬에 맞춰 사이트가 고른 패시브/스킬 젬/장비예요. §§": "Passives, skill gems and gear picked by the site for this class and main skill. §§",
+"추천 빌드": "Recommended build",
+"추천 빌드로 바꿨어요. 불러온 캐릭터로 언제든 돌아갈 수 있어요.": "Switched to a recommended build. You can go back to the imported character anytime.",
+"캐릭터 이름 입력": "Character name",
+"캐릭터로": "character",
+"캐릭터로 돌아왔어요.": "is back.",
+"캐릭터를 다시 열지 못했어요. 지금 보던 빌드는 그대로예요.": "Could not reopen the character. The current build is unchanged.",
+"캐릭터를 불러왔어요.": "imported."
 }

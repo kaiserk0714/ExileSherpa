@@ -1,3 +1,8 @@
+# 1.16.1 | 2026-12-25 | Improved
+## Imported character name
+- Enter the character's name and it is shown at the top. PoB codes do not contain the name, so you type it yourself. Click the name to edit it.
+- After switching to a recommended build, you can go back to the imported character.
+
 # 1.16.0 | 2026-12-25 | New
 ## Menu: My Build and Leveling Guide
 - Build Analysis and Build are now one group, My Build. It holds the build you imported from PoB or had recommended here.

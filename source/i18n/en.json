@@ -2552,5 +2552,10 @@
 "먼저 챙길 옵션": "Get this mod first",
 "별을 누르면 먼저 챙길 옵션으로 표시돼요.": "Press the star to mark a mod to get first.",
 "이 부위는 비어 있어요. 고유는 아래에서 찾아 끼우고, 마법과 희귀는 직접 만들어 끼우세요.": "This slot is empty. Find a unique below, or make a magic or rare item yourself.",
-"장비 직접 만들기": "Make an item yourself"
+"장비 직접 만들기": "Make an item yourself",
+"필수 부위": "Essential slot",
+"꼭 있어야 하는 옵션은 왼쪽 필수를 눌러 표시하세요.": "Press Must have on the left to mark mods the build must have.",
+"눌러서 필수 옵션 빼기": "Press to unmark as required",
+"눌러서 필수 옵션으로 표시": "Press to mark as required",
+"§꼭 있어야 하는 옵션": "§Mods you must have"
 }

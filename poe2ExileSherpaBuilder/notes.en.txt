@@ -1,3 +1,9 @@
+# 1.10.10 | 2026-12-24 | Improved
+## Must-have mods
+- Stars are gone. Mods the build must have now show a red Must have label.
+- Click a slot, then press the label left of a mod to turn it on or off.
+- Important slots are now labeled Essential slot.
+
 # 1.10.9 | 2026-12-24 | Fix
 ## Mod row alignment
 - The second line of a two-line mod no longer shifts to the left, and both lines are shown as one mod.

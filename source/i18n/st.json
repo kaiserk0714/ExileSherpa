@@ -244,5 +244,8 @@
 "설정 ▾": "Settings ▾",
 "이 스킬에 더 맞는 직업이 있어요": "Another class fits this skill better",
 "위쪽의 불러오기·저장에서 PoB 내보내기를 누르세요.": "Open Import & save at the top and press Export PoB.",
-"위쪽의 불러오기·저장에서 빌드 파일을 눌러 파일을 받고 압축을 푸세요.": "Open Import & save at the top, press Build file, and unzip the download."
+"위쪽의 불러오기·저장에서 빌드 파일을 눌러 파일을 받고 압축을 푸세요.": "Open Import & save at the top, press Build file, and unzip the download.",
+"가이드 내보내기": "Export guide",
+"가이드 리스트": "My guides",
+"새 가이드 작성": "Write new guide"
 }

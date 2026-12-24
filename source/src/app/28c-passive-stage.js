@@ -160,7 +160,7 @@ function plTs() { const v = plLv(), g = plSp(plAll().filter(o => o[1] <= v)), W 
   b.title = '능력치 노드로 얻는 수치'; b.innerHTML = [T('힘', 'Str'), T('민첩', 'Dex'), T('지능', 'Int')].map((t, i) => `<span class="a${i}">${t} <b>+${q[i]}</b></span>`).join('');
 }
 function plTg(k) { plMd = k; tset = k === 2 ? 2 : 1; sel = null; tip(null); info(); paint(); $('tsw').querySelector(`[data-p9="${k}"]`)?.focus(); }
-// 보기 화면에서 빈 구간을 보던 중에 패시브로 오면, 빌드가 있는 구간을 대신 연다
+// 가이드 보기에서 빈 구간을 보던 중에 패시브로 오면, 빌드가 있는 구간을 대신 연다
 { const g0 = guide; guide = function () { const v = g0.apply(this, arguments); const on = plE(); document.body.classList.toggle('gypl', on); if (on !== plWs) { plWs = on; if (on && !gyB) { plMd = tset === 2 ? 2 : 3; info(); setTimeout(() => { if (plE() && W) fit(); }, 0); } } if (on && gyE && gyV && !gyB) { const L = gyG().sg; let i = plEnd(L, plK()); while (i > 0 && !L[i].st) i--; if (L[i].st && i !== gyQ) { const k = plK(); gyQ = i; plKq = `${gyI}|${gyQ}`; plK9 = k; gyOpenSeg(); } } return v; }; }
 
 // ---- 능력치 노드를 누르면 그 자리에 힘, 민첩, 지능을 고르는 창을 띄운다. 고르면 바로 찍히고 창이 닫힌다

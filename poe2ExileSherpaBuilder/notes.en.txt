@@ -1,3 +1,8 @@
+# 1.17.2 | 2026-12-25 | Improved
+## Clearer leveling guide button names
+- The menu now reads Export guide, Import, My guides, Write new guide. Export guide is the former Copy guide code.
+- View is now View guide.
+
 # 1.17.1 | 2026-12-25 | Improved
 ## Leveling guide buttons and new guide steps
 - Creating a guide now asks for a title after class and ascendancy.

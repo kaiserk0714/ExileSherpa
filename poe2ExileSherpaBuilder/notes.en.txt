@@ -1,3 +1,9 @@
+# 1.5.1 | 2026-12-24 | Fix
+Removed the Add icon button from comments and added a hint on how to use @.
+## Leveling guide
+- Fixed the Add icon button covering the text by removing it
+- How to use @ is shown in empty comment boxes, above About this guide and in Help
+
 # 1.5.0 | 2026-12-24 | New feature
 Type @ in a comment to insert a skill, support gem, passive or ascendancy node with its icon.
 ## Leveling guide

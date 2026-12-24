@@ -22,7 +22,7 @@ class GyEd extends HTMLElement {
   fire() { this.dispatchEvent(new Event('input', { bubbles: true })); }
 }
 customElements.define('gy-ed', GyEd);
-const gyEdH = (at, v, ph) => `<gy-ed ${at} data-ph="${esc(ph)}">${esc(v || '')}</gy-ed>`, gyAt = '<button type="button" class="gy-at" data-mat="1" title="스킬, 보조 젬, 패시브, 전직 노드를 글에 넣어요">@ 아이콘 넣기</button>';
+const gyEdH = (at, v, ph) => `<gy-ed ${at} data-ph="${esc(ph)}">${esc(v || '')}</gy-ed>`;
 // 찾기: 글자를 자모로 풀어서, 치는 중인 글자도 바로 찾는다
 const JMc = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', JMv = ['ㅏ', 'ㅐ', 'ㅑ', 'ㅒ', 'ㅓ', 'ㅔ', 'ㅕ', 'ㅖ', 'ㅗ', 'ㅗㅏ', 'ㅗㅐ', 'ㅗㅣ', 'ㅛ', 'ㅜ', 'ㅜㅓ', 'ㅜㅔ', 'ㅜㅣ', 'ㅠ', 'ㅡ', 'ㅡㅣ', 'ㅣ'], JMt = ['', 'ㄱ', 'ㄲ', 'ㄱㅅ', 'ㄴ', 'ㄴㅈ', 'ㄴㅎ', 'ㄷ', 'ㄹ', 'ㄹㄱ', 'ㄹㅁ', 'ㄹㅂ', 'ㄹㅅ', 'ㄹㅌ', 'ㄹㅍ', 'ㄹㅎ', 'ㅁ', 'ㅂ', 'ㅂㅅ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
 const jamo = s => { let o = ''; for (const c of s.toLowerCase().replace(/[\s'’]/g, '')) { const x = c.charCodeAt(0) - 0xac00; o += x >= 0 && x < 11172 ? JMc[x / 588 | 0] + JMv[(x % 588) / 28 | 0] + JMt[x % 28] : c; } return o; };
@@ -62,8 +62,6 @@ document.addEventListener('paste', e => { const t = mEd(e); if (!t) return; e.pr
 document.addEventListener('drop', e => { if (mEd(e)) e.preventDefault(); });
 MP.addEventListener('pointerdown', e => e.preventDefault()); MP.addEventListener('mousedown', e => e.preventDefault()); MP.addEventListener('click', e => { const b = e.target.closest('[data-mi]'); if (b) { const i = +b.dataset.mi, t = mH?.t; if (t) { getSelection().removeAllRanges(); mPut(i); } } });
 document.addEventListener('focusout', e => { if (mEd(e)) mShut(); }); addEventListener('scroll', e => { if (mH && !MP.contains(e.target) && e.target !== mH.t) mShut(); }, true); addEventListener('resize', mShut);
-document.addEventListener('mousedown', e => { if (e.target.closest?.('[data-mat]')) e.preventDefault(); });
 document.addEventListener('click', e => {
-  const b = e.target.closest?.('[data-mat]'); if (b) { const t = b.parentNode.closest('.gy-cm,.gbx').querySelector('gy-ed'); if (document.activeElement !== t) { t.focus(); const n = mLen(t); t.setSelectionRange(n, n); } t.ins('@'); return; }
   const c = e.target.closest?.('gy-ed .mc'); if (c) { c.classList.toggle('io'); gtHide(); c.closest('gy-ed').fire(); }
 });

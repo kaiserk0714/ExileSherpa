@@ -1,3 +1,10 @@
+# 1.19.0 | 2026-12-25 | Improved
+## New passive layout in View build
+- The passive map in View build is larger too.
+- The right side switches between Node list and passive changes, with a count when there are suggestions.
+- The effect and remove button of a chosen node open under its row.
+- The title row at the top is shorter.
+
 # 1.18.0 | 2026-12-25 | Improved
 ## New passive screen layout
 - The map on the leveling guide passive screen is more than twice as large.

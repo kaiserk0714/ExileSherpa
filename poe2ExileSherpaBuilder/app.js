@@ -1753,7 +1753,7 @@ function info() {
 function pGo(id, mv) { const n = E.N.get(id); sel = id; if (mv) vw = { x: n.x, y: n.y, z: Math.max(vw.z, .09), ok: 1 }; tip(n); $('nl').querySelectorAll('.n').forEach(b => { const on = +b.dataset.n === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); $('nl').querySelector('.n.on')?.scrollIntoView({ block: 'nearest' }); paint(); }
 const keptT = t => { const W = t && t.why ? Object.entries(t.why) : []; return W.length ? `<p>테마 노드 유지: ${W.map(([k, L]) => `${thn(k)} (${L.slice(0, 3).map(i => esc(nm(E.N.get(i)))).join(', ')}${L.length > 3 ? ` 외 ${L.length - 3}개` : ''})`).join(', ')}</p>` : ''; };
 function pFix() {
-  const el = $('tfx'); if (!IM) { el.hidden = false; el.innerHTML = `<div class="ph"><h3>트리 분석</h3></div><div class="pb">${leanBox()}</div>`; return; } el.hidden = false;
+  const el = $('tfx'); if (!IM) { el.hidden = false; el.innerHTML = `<div class="ph"><h3>패시브 변경</h3></div><div class="pb">${leanBox()}</div>`; return; } el.hidden = false;
   const t = ADV && ADV.tr, on = !!S.ed?.rp, now = X ? X.a.dps : 0, big = L => L.map(i => E.N.get(i)).filter(n => n.t === 1 || n.t === 2), nl = (h, L) => { const B = big(L); return B.length ? `<p>${h}: ${B.map(n => `<button class="tn" data-tn="${n.id}">${esc(nm(n))}</button>`).join(', ')}</p>` : ''; };
   const op = (h, z, b, p) => { return `<div class="pop"><div class="pt"><b>${h}</b><span>${fm(now * (1 + z.d))}</span></div><p>환불 ${z.del.length}점, 새로 ${z.add.length}점</p>${axRows({ d: now ? z.d : 0, s: z.sv, df: z.df })}${b}<button class="btn${p}</div>`; };
   let h = ''; const W = advOf('tree').filter(w => typeof w.key !== 'number'), wl = W.length ? `<ul class="avl">${W.map(w => advLi(w)).join('')}</ul>` : '', back = '<div class="pop"><div class="pt"><b>추천 패시브를 쓰는 중이에요</b></div><p>장비와 스킬은 내 것 그대로예요.</p><button class="btn" data-prc="0">내 패시브로 돌아가기</button></div>';
@@ -2319,7 +2319,7 @@ async function grGo(b) {
 // ---- 트리 지도
 const cv = $('cv'), cx = cv.getContext('2d'); let vw = { x: 0, y: 0, z: .03, ok: 0 }, sel = null, W = 0, H = 0;
 function size() { const b = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (!b.width) return; W = b.width; H = b.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }
-function fit() { if (!W) return; const L = [r.T.start, ...(plE() ? plAll().map(o => o[0]) : nodes), ...(!plE() && SETS() ? WS.B : []), ...(IM && ADV?.tr?.part ? ADV.tr.part.add : [])].map(i => E.N.get(i)); const a = Math.min(...L.map(n => n.x)), b = Math.max(...L.map(n => n.x)), c = Math.min(...L.map(n => n.y)), d = Math.max(...L.map(n => n.y)); const w9 = plE() && innerWidth > 1180, tp = w9 ? 50 : 0, bt = w9 ? 34 : 0, z = Math.min((W - 90 - tp) / Math.max(1, b - a), (H - 90 - tp - bt) / Math.max(1, d - c), .2); vw = { x: (a + b) / 2, y: (c + d) / 2 - (tp - bt) / 2 / z, z, ok: 1 }; paint(); }
+function fit() { if (!W) return; const L = [r.T.start, ...(plE() ? plAll().map(o => o[0]) : nodes), ...(!plE() && SETS() ? WS.B : []), ...(IM && ADV?.tr?.part ? ADV.tr.part.add : [])].map(i => E.N.get(i)); const a = Math.min(...L.map(n => n.x)), b = Math.max(...L.map(n => n.x)), c = Math.min(...L.map(n => n.y)), d = Math.max(...L.map(n => n.y)); const w9 = plE() && innerWidth > 1180 || bvOn(), tp = w9 ? 50 : 0, bt = w9 ? 34 : 0, z = Math.min((W - 90 - tp) / Math.max(1, b - a), (H - 90 - tp - bt) / Math.max(1, d - c), .2); vw = { x: (a + b) / 2, y: (c + d) / 2 - (tp - bt) / 2 / z, z, ok: 1 }; paint(); }
 const sx = n => (n.x - vw.x) * vw.z + W / 2, sy = n => (n.y - vw.y) * vw.z + H / 2;
 let raf = 0; const paint = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); plPop(); }); };
 function edge(n, m) { const A = arc(n, m); cx.moveTo(sx(n), sy(n)); if (A) cx.arc(sx(A), sy(A), A.r * vw.z, A.p, A.p + A.d, A.d < 0); else cx.lineTo(sx(m), sy(m)); }
@@ -2722,6 +2722,23 @@ function jcShow(g, keep, now, L) {
   document.addEventListener('click', e => { const m = e.target.closest('.hmw'); if (!m) return; const b = m.firstElementChild, u = m.lastElementChild; if (!b.contains(e.target)) { if (e.target.closest('button')) cl(); return; } cl(m); u.hidden = !u.hidden; b.setAttribute('aria-expanded', String(!u.hidden)); if (!u.hidden) [...u.children].find(q => q.offsetParent)?.focus({ focusVisible: false }); });
   document.addEventListener('keydown', e => { const m = e.target.closest?.('.hmw'); if (!m) return; const u = m.lastElementChild, L = [...u.children].filter(q => q.offsetParent), i = L.indexOf(document.activeElement); if (e.key === 'Escape' && !u.hidden) { cl(); m.firstElementChild.focus(); } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && L.length) { e.preventDefault(); L[(i + (e.key === 'ArrowDown' ? 1 : L.length - 1)) % L.length].focus(); } });
   document.addEventListener('pointerdown', e => { if (!e.target.closest('.hmw')) cl(); }); }
+// ---- 빌드 보기의 패시브: 왼쪽에 큰 지도, 오른쪽 칸은 [노드 목록]과 [패시브 변경] 가운데 하나를 보여 준다
+let bvK = 0; function bvOn() { return !GM && !!r && !S.nw && S.tab === 'tree' && innerWidth > 1180; }
+function bvUp() {
+  if (!GM) $('plB').hidden = true; const on = bvOn(), B = document.body.classList, was = B.contains('bvp'); B.toggle('bvp', on); B.toggle('bvc', on && bvK === 1); const h = $('bvB'), t = $('mine').parentNode, L = [document.querySelector('label[for=ord]'), $('ord'), $('ordv')]; if (on && L[1].parentNode !== h) h.append(...L); else if (!on && L[1].parentNode === h) $('mine').after(...L);
+  if (on !== was) { h.hidden = $('bvT').hidden = !on; if (!on && !GM) gpPark(); setTimeout(() => { if (W && S.tab === 'tree') fit(); }, 0); } if (!on) return;
+  const n = $('tfx').querySelectorAll('.pop [data-fx],.pop [data-prc="1"]').length; $('bvT').innerHTML = [['노드 목록', pBig().length], ['패시브 변경', n]].map(([x, c], i) => `<button role="tab" data-bv="${i}" class="${bvK === i ? 'on' : ''}" aria-selected="${bvK === i}">${x}${c ? ` <small>${i ? `추천 ${c}` : c}</small>` : ''}</button>`).join('');
+  let b = $('plS'); if (!b) { b = document.createElement('div'); b.id = 'plS'; t.append(b); } const q = [0, 0, 0]; for (const i of VN()) if (E.N.get(i).t === 3) q[atOf(i)] += 5; b.title = '능력치 노드로 얻는 수치'; b.innerHTML = [T('힘', 'Str'), T('민첩', 'Dex'), T('지능', 'Int')].map((x, i) => `<span class="a${i}">${x} <b>+${q[i]}</b></span>`).join('');
+}
+function bvGo(k) { bvK = k; bvUp(); if (!k && sel) tip(E.N.get(sel)); }
+$('bvT').addEventListener('click', e => { const b = e.target.closest('[data-bv]'); if (b) { bvGo(+b.dataset.bv); $('bvT').querySelector('.on')?.focus(); } });
+// 고른 노드의 효과는 목록의 그 줄 아래에 펼친다. 목록에 없는 노드는 목록 위에 보여 준다
+{ const t0 = tip; tip = function (n) { t0.apply(this, arguments); if (!bvOn()) return; const t = $('tip'); if (!n) { gpPark(); return; } const w = $('nl').querySelector(`.n[data-n="${n.id}"]`); if (w) { w.after(t); $('gpS').hidden = true; if (bvK === 0) { t.scrollIntoView({ block: 'nearest' }); w.scrollIntoView({ block: 'nearest' }); } } else { $('gpS').replaceChildren(t); $('gpS').hidden = false; } t.className = 'bvt'; };
+  const i0 = info; info = function () { const v = i0.apply(this, arguments); bvUp(); if (bvOn() && sel) tip(E.N.get(sel)); return v; };
+  const p0 = pFix; pFix = function () { const v = p0.apply(this, arguments); bvUp(); return v; };
+  const g0 = guide; guide = function () { const v = g0.apply(this, arguments); bvUp(); return v; }; }
+cv.addEventListener('click', () => { if (bvOn() && sel && bvK) bvGo(0); });
+addEventListener('resize', () => { if (document.body.classList.contains('bvp') !== bvOn()) { bvUp(); if (r && S.tab === 'tree') { info(); if (sel) tip(E.N.get(sel)); } } });
 // ---- 내보내기
 const copy = async (t, m) => { try { await navigator.clipboard.writeText(t); say(m); } catch (e) { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'width:100%;height:120px'; a.readOnly = true; $('msg').textContent = '자동 복사가 막혀 있어요. 아래 내용을 직접 복사하세요.'; $('msg').append(a); a.select(); } };
 const xws = () => S.ws.on && WS ? { ...WS, set: g => ZZ.setOf(g, r, WS, S.ws) } : null; let code = ''; $('pob').onclick = async () => { await loadUR(); await loadKO().catch(() => {}); r.ch = chPob(); const x = same0() && S.pob[0] !== '<' && !pbSp(S.pob)[1] ? S.pob : await pobCode(pobXML(D, r, E, nodes, WU, xws())); copy(x, 'PoB 코드를 복사했어요. PoB의 Import/Export Build 칸에 붙여 넣으세요.'); };

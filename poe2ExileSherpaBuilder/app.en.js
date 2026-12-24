@@ -1997,10 +1997,10 @@ $('gyx').addEventListener('click', async e => { const b = e.target.closest('[dat
 $('gyx').addEventListener('input', e => { if (e.target.id === 'gyt9') gyT9 = e.target.value; }); $('gyx').addEventListener('keydown', e => { if (e.target.id === 'gyt9' && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('gyx').querySelector('[data-g9=go]').click(); } });
 function gyDraw() {
   const g = gyG(), s = gySg(), a = document.activeElement, fk = $('gyb').contains(a) ? a.dataset.gf || a.dataset.gl || a.dataset.cm : '', fs = fk && a.dataset.cm ? [a.selectionStart, a.selectionEnd] : 0, q = GQ.flatMap(([, Q], x) => Q.map((z, i) => [z[4], `${x}-${i}`])).filter(z => z[0] >= s.f && z[0] <= s.t);
-  if (g.nw) { $('gyb').innerHTML = `<div class="gy-h"><h2>New guide</h2><span class="gr"></span><button class="btn" data-gd="list">My guides - [${glCt()}]</button><button class="btn" data-gd="imp">Import guide</button></div>`; gyH(); return; }
-  $('gyb').innerHTML = `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="Guide name">`}<span class="gr"></span>${gyV ? '<button class="btn" data-gd="edit">Edit</button>' : `${gyU.length ? '<button class="btn" data-gd="undo">Undo</button>' : ''}<button class="btn" data-gd="view">View guide</button>`}<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">Guides & share ▾</button><div class="hmu" role="menu" hidden>${[['new', 'Write new guide'], ['list', `My guides - [${glCt()}]`], ['imp', 'Import guide'], ['copy', 'Export guide']].map(([k, t]) => `<button role="menuitem" class="btn" data-gd="${k}">${t}</button>`).join('')}</div></div></div>
-  <div class="gy-sg" role="group" aria-label="Level range">${g.sg.map((z, i) => `<button data-gd="seg" data-v="${i}" class="${i === gyQ ? 'on' : ''}" aria-pressed="${i === gyQ}"><b>Range ${i + 1}</b><small>${gyNm(z)}${z.n ? `, ${esc(z.n)}` : ''}</small>${gyHas(z) ? '<i class="gy-dot" title="Written"></i>' : ''}</button>`).join('')}${gyV ? '' : `<button class="ad" data-gd="split">+ Range</button>${g.sg.length > 1 ? '<button class="ad" data-gd="join">− Range</button>' : ''}`}</div>
-  <div class="gy-r">${gyV ? '' : `<label>Level <input type="number" class="gy-n" data-gl="f" min="1" max="100" value="${s.f}" aria-label="Start level"> ~ <input type="number" class="gy-n" data-gl="t" min="1" max="100" value="${s.t}" aria-label="End level"></label><label>Name <input class="gy-sn" data-gf="sn" value="${esc(s.n)}" maxlength="40"></label>`}${gyV ? s.cm?.d ? `<div class="gy-rd">${gyFm(s.cm.d)}</div>` : '<span class="gr"></span>' : gyEdH(`class="gy-rd" data-cm="d" aria-label="${'Notes for this range'}"`, s.cm?.d, 'About this range: zones, goals, warnings (type @ for skills)')}${q.length ? `<button class="lk" data-gd="quest">${q.length} required quests done</button>` : ''}</div>`;
+  if (g.nw) { $('gyb').innerHTML = `<div class="gy-h"><h2>New guide</h2><span class="gr"></span><button class="btn" data-gd="aimk">New guide with AI</button><button class="btn" data-gd="list">My guides - [${glCt()}]</button><button class="btn" data-gd="imp">Import guide</button></div>`; gyH(); return; }
+  $('gyb').innerHTML = `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="Guide name">`}<span class="gr"></span>${gyV ? '<button class="btn" data-gd="edit">Edit</button>' : `${gyU.length ? '<button class="btn" data-gd="undo">Undo</button>' : ''}<button class="btn" data-gd="view">View guide</button>`}<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">Guides & share ▾</button><div class="hmu" role="menu" hidden>${[['new', 'Write new guide'], ['aimk', 'New guide with AI'], ['list', `My guides - [${glCt()}]`], ['imp', 'Import guide'], ['copy', 'Export guide']].map(([k, t]) => `<button role="menuitem" class="btn" data-gd="${k}">${t}</button>`).join('')}</div></div></div>
+  <div class="gy-sg" role="group" aria-label="Level range">${g.sg.map((z, i) => `<button data-gd="seg" data-v="${i}" class="${i === gyQ ? 'on' : ''}" aria-pressed="${i === gyQ}"><b>Range ${i + 1}</b>${gyHas(z) ? '<i class="gy-dot" title="Written"></i>' : ''}</button>`).join('')}${gyV ? '' : `<button class="ad" data-gd="split">+ Range</button>${g.sg.length > 1 ? '<button class="ad" data-gd="join">− Range</button>' : ''}`}</div>
+  <div class="gy-r">${gyV ? `<b class="gy-lv">Level ${gyNm(s)}${s.n ? ` :: ${esc(s.n)}` : ''}</b>` : `<label>Level <input type="number" class="gy-n" data-gl="f" min="1" max="100" value="${s.f}" aria-label="Start level"> ~ <input type="number" class="gy-n" data-gl="t" min="1" max="100" value="${s.t}" aria-label="End level"></label><b class="gy-cc" aria-hidden="true">::</b><input class="gy-sn" aria-label="Range name" data-gf="sn" value="${esc(s.n)}" maxlength="40">`}${gyV ? s.cm?.d ? `<div class="gy-rd">${gyFm(s.cm.d)}</div>` : '<span class="gr"></span>' : gyEdH(`class="gy-rd" data-cm="d" aria-label="${'Notes for this range'}"`, s.cm?.d, 'About this range: zones, goals, warnings (type @ for skills)')}${q.length ? `<button class="lk" data-gd="quest">${q.length} required quests done</button>` : ''}</div>`;
   if (S.tab === 'gin') for (const q of $('gyb').querySelectorAll('.gy-sg,.gy-r')) q.remove();
   if (fk) { const f = $('gyb').querySelector(`[data-gf="${fk}"],[data-gl="${fk}"],[data-cm="${fk}"]`); f?.focus(); if (fs && f) f.setSelectionRange(...fs); }
   if (gyE && S.tab !== 'gin') $('gyx').innerHTML = '<div class="gy-em"><h2>Nothing written for this range yet</h2></div>';
@@ -2769,6 +2769,176 @@ document.addEventListener('pointerdown', e => { if (!CB.hidden && !e.target.clos
 CB.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); cbShut(1); } });
 document.addEventListener('input', e => { if (CB.hidden || !CB.contains(e.target)) return; for (const b of document.querySelectorAll('[data-cq]:not([data-cq="all"])')) b.classList.toggle('has', gpCmt(E.N.get(+b.dataset.cq))); cbBtn(); });
 addEventListener('resize', () => cbShut()); { const g0 = guide; guide = function () { const v = g0.apply(this, arguments); if (!CB.hidden && !(GM && S.tab === 'tree')) cbShut(); return v; }; }
+// ---- 새 가이드 작성-AI: 직업, 전직을 고르면 프롬프트를 만들어 주고, AI가 쓴 답을 읽어 9구간 가이드를 통째로 만든다
+const amD = document.createElement('dialog'); amD.id = 'amd'; amD.className = 'dl'; amD.setAttribute('aria-labelledby', 'amh'); document.body.append(amD);
+let amC = 'Witch', amA = '', amM = '', amPw = 0, amB = 0;
+const amMx = [3, 3, 3, 3, 3, 3, 4, 4, 5], amW = g => E.weaponsFor(g, amC, amA), amMain = () => D.G.filter(g => E.isMain(g) && !(g.sp > 0) && K.parts(g).length && amW(g).length), amIx = () => D.C.findIndex(c => c.n === amC);
+// 시작점에서 노드까지의 거리
+function amDs(s) { const o = new Map([[s, 0]]), q = [s]; while (q.length) { const u = q.shift(); for (const v of E.N.get(u)?.a || []) { const n = E.N.get(v); if (!n || o.has(v) || n.t === 5 || n.t === 2 && 0) continue; o.set(v, o.get(u) + 1); if (n.t !== 2) q.push(v); } } return o; }
+// 직업마다 이름과 효과가 바뀌는 노드가 있다
+const amNd = n => { const w = n.e?.w && (n.e.w[amC] || n.e.w[amA]); return w ? { n: w[0], k: w[2] || n.k, s: w[1] } : { n: n.n, k: n.k, s: n.s }; }, amNm = n => { const w = amNd(n); return T(w.k, w.n); };
+// 고른 스킬과 상관없는 노드는 프롬프트에서 뺀다: 다른 속성, 못 쓰는 무기, 소환수
+const AMX = [['Fire', /fire|ignit|burn|flammab/i], ['Cold', /\bcold|freez|frozen|chill|\bice\b/i], ['Lightning', /lightning|shock|electrocut/i], ['Chaos', /chaos|wither|poison|decay/i], ['Physical', /physical|bleed|armour break|broken armour|break(s|ing)? .*armour|impal/i]], AMW = [['sceptre', /sceptre/i], ['staff', /\bsta(ff|ves)/i], ['mace', /\bmaces?\b|slam/i], ['quarterstaff', /quarterstaff|quarterstaves/i], ['bow', /\bbows?\b|quiver/i], ['spear', /spear/i], ['sword', /sword/i], ['dagger', /dagger/i], ['talisman', /talisman|shapeshift/i], ['crossbow', /crossbow|grenade|\bbolts?\b|reload/i], ['trap', /\btraps?\b/i], ['x', /\baxes?\b|\bflails?\b|\bclaws?\b|companion|warcr(y|ies)|\bthorns\b|parr(y|ied)|\bblock|raised|heavy stun|ballista|dodge roll|knock|\bpin/i]];
+function amOk(n, wp, mg) { const t = amNd(n).s.map(i => D.S[i]?.[0] || '').join(' ; '); if (n.t === 2) return 1; if (AMW.some(([w, x]) => x.test(t.replace(/quarterstaff|crossbow/gi, m => wp.some(q => m.toLowerCase() === q) ? '' : m)) && !wp.some(q => q.startsWith(w)))) return 0; if (!mg) return 1; const el = AMX.filter(z => z[1].test(t.replace(/(fire|cold|lightning|chaos) resistance/gi, ''))), h = k => mg.st.includes(k) || new RegExp(k).test(mg.g); if (el.length && !el.some(z => h(z[0]))) return 0; if (/minion/i.test(t) && !/spell|chaos|^[^;]*damage/i.test(t.replace(/[^;]*minion[^;]*/gi, '')) && !mg.st.some(k => /Minion/.test(k))) return 0; const at = mg.st.includes('Attack'); if (at ? /spell|cast speed/i.test(t) && !/attack|skill speed/i.test(t) : /attack|accuracy|melee|weapon/i.test(t) && !/spell|cast|skill speed/i.test(t)) return 0; return 1; }
+const amSc = (n, mg) => { const t = amNd(n).s.map(i => D.S[i]?.[0] || '').join(' ; '); return (mg && AMX.some(z => z[1].test(t) && mg.st.includes(z[0])) ? 3 : 0) + (/damage|skill speed|cast speed|attack speed|level of/i.test(t) ? 1.6 : 0) + (/level of all/i.test(t) ? 2 : 0) + (/maximum (life|energy shield)|energy shield|life regen|regenerate|evasion|\barmour\b/i.test(t) ? 1 : 0) + (/mana (regen|cost)/i.test(t) ? .5 : 0) - (/recently|if you|while |when |invocation|meta skill|trigger|remnant|sealed|archon|infusion|puppet|command/i.test(t) ? 1.6 : 0) + (n.t === 2 ? .4 : 0); };
+function amPr() {
+  const by = (L, lv, f) => { const m = new Map(); for (const x of L) { const l = lv(x); if (!m.has(l)) m.set(l, []); m.get(l).push(f(x)); } return [...m].sort((a, b) => a[0] - b[0]).map(([l, z]) => `From level ${l}: ${z.join(', ')}`).join('\n'); };
+  const ef = n => { const z = amNd(n).s.map(st).join(' / '); return z.length > 62 ? z.slice(0, 60) + '…' : z; }, M = new Set(amMain()), A = D.G.filter(g => !(g.sp > 0)), P = D.G.filter(g => g.sp > 0), Z = D.P.filter(s => !s.L), mg = gyGem(amM), an = E.AN[amA], s0 = [...an.values()].find(n => n.t === 5).id;
+  const dA = new Map([[s0, []]]); { const q = [s0]; while (q.length) { const u = q.shift(); for (const v of an.get(u).a) if (an.has(v) && !dA.has(v)) { dA.set(v, [...dA.get(u), v]); q.push(v); } } }
+  const asc = [...an.values()].filter(n => (n.t === 1 || n.t === 2) && dA.has(n.id)).map(n => { const w = dA.get(n.id), pre = w.slice(0, -1).map(i => an.get(i)).filter(q => q.t === 1 || q.t === 2); return `${nm(n)}: ${w.filter(i => !an.get(i).e?.f).length} points${pre.length ? `, needs ${pre.map(nm).join(', ')}` : ''}. ${ef(n)}`; }).join('\n');
+  const wp = mg ? amW(mg) : [...new Set(amMain().flatMap(amW))], ds = amDs(plStart(amIx())), pas = [...E.N.values()].filter(n => (n.t === 1 || n.t === 2) && ds.get(n.id) <= 26 && amOk(n, wp, mg)).map(n => [n, amSc(n, mg) - ds.get(n.id) * .12]).sort((a, b) => b[1] - a[1]).slice(0, 100).map(z => z[0]).sort((a, b) => ds.get(a.id) - ds.get(b.id)).map(n => `${amNm(n)}${n.t === 2 ? '(keystone)' : ''} ${ds.get(n.id)}: ${ef(n)}`).join('\n');
+  const S1 = gyS1(amC);
+  return `You write leveling guides for Path of Exile 2. Write a level 1-100 guide for the build below in exactly the shape the Exile Sherpa site can read.
+
+Class: ${cn(amC)}
+Ascendancy: ${cn(amA)}
+Main skill: ${mg ? gn(mg) : 'choose one that suits this ascendancy'}
+Goal: easy to follow for a first-time player, no expensive uniques
+
+[First]
+- If you can search the web, read current-patch sources for this build first. Do not use older patches, and write in your own words.
+- Leave out numbers or effects you are not sure about.
+
+[Rules]
+- The 9 ranges are fixed: range 1 is levels 1-5, 2 is 6-13, 3 is 14-21, 4 is 22-30, 5 is 31-40, 6 is 41-51, 7 is 52-64, 8 is 65-89, 9 is 90-100. Only use what is unlocked by the last level of each range.
+- Copy skill, support, ascendancy and passive names exactly from the lists at the bottom. Never use a name that is not listed.
+- Only use supports that really fit the skill. Up to 3 per skill in ranges 1-6, 4 in ranges 7-8, 5 in range 9.
+- The Main skill of range 1 is ${S1 ? gn(S1) : 'Skills'}, which you get at the start. Use the chosen main skill from the range where it unlocks.
+- The Spirit reserved by all Spirit skills must stay within 30 in ranges 2-3, 60 in ranges 4-6 and 100 from range 7.
+- Ascendancy points are cumulative: 2 in ranges 4-5, 4 in range 6, 6 in range 7, 8 from range 8. List a node only in the range where it is taken.
+- Passive points are cumulative per range: 4, 16, 26, 37, 49, 66, 85, 112, 123. The number in the list is the points needed from the start to that node. Take nearby nodes together and list only newly taken notables in order. The site connects the small nodes in between.
+- Do not write gear stat numbers, only what to look for first.
+- Write short, plain sentences. Put skill and node names inside the text in [ ].
+- Follow the shape below exactly. One item per line, with fields split by |. No tables, bold text, links or greetings.
+
+[Answer shape]
+Title: (guide title)
+Weapon: (one of ${wp.map(wn).join(', ')})
+Passive overview: (two sentences: which way you go and why)
+
+■ Range 1
+Summary: (one or two sentences: the goal of this range and what to watch for)
+Main: skill name | support, support | why | how to use
+Skill: skill name | support, support | why | how to use
+Spirit: skill name | support | why | how to use
+Ascendancy: node name | why you take it
+Passives: node name, node name, node name
+Node: node name | why you take it
+Gear: (what to replace first and what to look for in this range)
+Slot: weapon | (stats to look for and why)
+
+(Repeat the same for all 9 ranges. Write as many Skill, Spirit, Ascendancy, Node and Slot lines as needed and leave out empty ones. Write Main, Skill and Spirit again in every range even when unchanged. For a Spirit skill that holds another skill, put it in brackets like  "Blasphemy(Despair)". Comment only on important nodes. Slots are weapon, off-hand, helmet, body armour, gloves, boots, amulet, ring, belt)
+
+■ Introduction
+(Two or three sentences: what the build is and who it suits)
+▶ Levels 1-30
+(One or two sentences on what to do)
+▶ Levels 31-64
+(One or two sentences on what to do)
+▶ From level 65
+(One or two sentences on what to do)
+■ Key points
+▶ Skills
+- (up to three lines)
+▶ Ascendancy
+- (up to three lines)
+▶ Passives
+- (up to three lines)
+▶ Gear
+- (up to three lines)
+■ Pros
+- (up to five lines)
+■ Cons
+- (up to five lines)
+■ Before you start
+- (up to five lines)
+
+[List: skills. Only those marked * can be the Main skill. Do not write the * in names]
+${by(A, gemLv, g => (M.has(g) ? '*' : '') + gn(g))}
+
+[List: Spirit skills (Spirit reserved)]
+${by(P, gemLv, g => `${gn(g)}(${g.sp})`)}
+
+[List: supports${mg ? `. + marks what fits ${gn(mg)}. Do not write the + in names` : ''}]
+${by(Z, gsLv, s => (mg && E.fits(mg, s) ? '+' : '') + gn(s))}
+
+[List: ${cn(amA)} ascendancy nodes and their point cost]
+${asc}
+
+[List: notable passives and points needed from the start]
+${pas}
+`;
+}
+
+// ---- 읽기
+const amNz = s => jamo(String(s || '').replace(/[[\]"“”‘’*_`+]/g, '').replace(/Ⅰ/g, 'I').replace(/Ⅱ/g, 'II').replace(/Ⅲ/g, 'III').replace(/\s1$/, ' I').replace(/\s2$/, ' II').replace(/\s3$/, ' III').trim());
+const amEd = (a, b) => { if (Math.abs(a.length - b.length) > 2) return 9; let p = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(q[j - 1] + 1, p[j] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } return p[b.length]; };
+function amFd(L, s) { const k = amNz(s); if (!k) return null; const h = L.find(z => z[1] === k || z[2] === k); if (h) return h[0]; if (k.length < 9) return null; const mx = k.length > 15 ? 2 : 1; const C = L.map(z => [z[0], Math.min(amEd(z[1], k), amEd(z[2], k))]).filter(z => z[1] <= mx).sort((a, b) => a[1] - b[1]); return C.length && (C.length < 2 || C[0][1] < C[1][1]) ? C[0][0] : null; }
+const amKw = [['title', '제목|title'], ['wp', '무기|weapon'], ['tree', '패시브 전체|passive overview'], ['d', '설명|구간 설명|summary'], ['m', '주력|주력 스킬|main'], ['k', '스킬|보조 스킬|skill'], ['p', '정신력|정신력 스킬|spirit'], ['a', '전직|ascendancy'], ['t', '패시브|passives?'], ['n', '노드|node'], ['g', '장비|gear'], ['s', '부위|slot']].map(([k, v]) => [k, new RegExp(`^(?:${v})\\s*[:：]\\s*(.*)$`, 'i')]);
+function amRead(t) {
+  const o = { sg: Array.from({ length: 9 }, () => ({ k: [], p: [], a: [], t: [], n: [], s: [] })), tail: '' }; let c = -1, last = null; const L = t.replace(/\r/g, '').split('\n'), it = L.findIndex(l => /^[^\p{L}\d]*(소개글|introduction)\W*$/iu.test(l)); if (it >= 0) o.tail = L.slice(it).join('\n');
+  for (const l0 of it >= 0 ? L.slice(0, it) : L) {
+    const l = l0.replace(/\*\*|__|`/g, '').replace(/^[\s#■▶►➤•*·-]+/, '').trim(); if (!l) { last = null; continue; } const h = l.match(/^(\d)\s*구간(?!\s*(?:부터|까지|에|은|는|의))/) || l.match(/^range\s*(\d)/i); if (h && l.length < 40) { c = +h[1] - 1; last = null; continue; }
+    const q = amKw.map(([k, x]) => [k, l.match(x)]).find(z => z[1]); if (!q) { if (last) last(l); continue; } const [k, m] = q, v = m[1].trim(), F = v.split(/\s*[|｜]\s*/); last = null;
+    if (k === 'title' || k === 'tree' || k === 'wp' && c < 0) { o[k] = v; if (k === 'tree') last = x => o.tree += '\n' + x; continue; } const s = o.sg[c]; if (!s) continue; const no = /^(없음|없어요|none|-)?$/i.test(v); if (no) continue;
+    if (k === 'd' || k === 'g') { s[k] = v; last = x => s[k] += '\n' + x; } else if (k === 't') s.t.push(...v.split(/\s*(?:,|→|->|、)\s*/)); else if (k === 'm') { s.m = F; last = x => F[F.length - 1] += '\n' + x; } else if (s[k]) { s[k].push(F); if (F.length > 1) last = x => F[F.length - 1] += '\n' + x; }
+  }
+  return o;
+}
+// 글 속의 [이름]을 아이콘으로 바꾼다
+function amTx(t, M) { return String(t || '').replace(/\[([^\][\n]{1,60})\]/g, (_, n) => M.get(amNz(n)) || n).replace(/^\(|\)$/g, '').trim().slice(0, 2000); }
+const amSl = [['Weapon 1', /^(주\s*)?무기|^weapon/i], ['Weapon 2', /보조|방패|집중구|화살통|off|shield|focus|quiver/i], ['Helmet', /투구|helm/i], ['Body Armour', /갑옷|body/i], ['Gloves', /장갑|glove/i], ['Boots', /장화|신발|boot/i], ['Amulet', /목걸이|amulet/i], ['Ring 1', /반지|ring/i], ['Belt', /허리띠|벨트|belt/i]];
+
+// ---- 만들기
+async function amMake(o, say9) {
+  const bad = [], miss = (i, s) => { const k = `Range ${i + 1}: ${s}`; if (!bad.includes(k)) bad.push(k); }, ci = amIx(), an = E.AN[amA], as0 = [...an.values()].find(n => n.t === 5).id, start = plStart(ci), ds = amDs(start), NX = (L, f = x => x) => L.map(x => [f(x), amNz(x.t !== undefined && x.a ? nm(x) : gn(x)), amNz(x._n || x.n)]);
+  const G = NX(D.G), P = NX(D.P.filter(s => !s.L)), N = [...E.N.values()].filter(n => (n.t === 1 || n.t === 2) && ds.has(n.id)).sort((a, b) => ds.get(a.id) - ds.get(b.id)).map(n => [n, amNz(amNm(n)), amNz(amNd(n).n)]), A = NX([...an.values()].filter(n => n.t === 1 || n.t === 2)), M = new Map(); for (const [L, k, f] of [[NX(D.U.filter(u => !u.alt)), 'u', x => x.n], [N, 'p', x => x.id], [A, 'a', x => x.id], [P, 's', x => x.n], [G, 'g', x => x.n]]) for (const [x, a, b] of [...L].reverse()) { const v = `{{${k}:${f(x)}}}`; if (b) M.set(b, v); if (a) M.set(a, v); }
+  const W = Object.keys(E.W).find(w => o.wp && amNz(o.wp).startsWith(amNz(wn(w)))), tx = t => amTx(t, M), nms = s => String(s || '').replace(/\([^)]*\)/g, '').split(/\s*[,、]\s*/).map(x => x.trim()).filter(x => x && !/^(없음|none|-)$/i.test(x));
+  await gyAct.new(); const g = gyG(); if (!g.nw) throw new Error('full'); g.n = String(o.title || '').replace(/[[\]*]/g, '').trim().slice(0, 80); g.c = amC; g.a = amA; g.m = ''; g.nw = 0; gyE = gyV = gyQ = 0; for (const s of g.sg.slice(1)) s.np = 1; S.tab = 'gem'; let pv = null; const aP = []; const Ns = [], nC = {};
+  const spl = (i, q, T9) => { // [스킬, 보조 젬...]
+    const inn = String(q[0]).match(/\(([^)]*)\)/), x = amFd(G, String(q[0]).replace(/\([^)]*\)/g, '')); if (!x) { miss(i, `${q[0]} (no such skill)`); return null; } if (gemLv(x) > T9) { miss(i, `${gn(x)} (from level ${gemLv(x)})`); return null; } if (x.w && !amW(x).length) { miss(i, `${gn(x)} (does not work with the weapon)`); return null; }
+    const F = new Set(), U = []; for (const n of nms(q[1])) { const s = amFd(P, n); if (!s) { miss(i, `${n} (no such support)`); continue; } if (gsLv(s) > T9) { miss(i, `${gn(s)} (from level ${gsLv(s)})`); continue; } if (!E.fits(x, s)) { miss(i, `${gn(x)} with ${gn(s)} (does not fit)`); continue; } const f = s.f || s.n; if (F.has(f) || U.length >= amMx[i]) continue; F.add(f); U.push(s.n); }
+    const K9 = inn && isMeta(x) ? nms(inn[1]).map(n => amFd(G, n)).filter(y => y && mtOk(x, y) && gemLv(y) <= T9).map(y => y.n) : []; return { x, U, K9, why: tx(q[2]), how: tx(q[3]) };
+  };
+  for (let i = 0; i < 9; i++) {
+    say9(`Range ${i + 1}: adding skills and ascendancy`); gyQ = i; const s = g.sg[i], q = o.sg[i], T9 = s.t, cm = {}; await gyOpenSeg(); gyE = 0;
+    let m = q.m ? spl(i, q.m, T9) : null; if (m && !(E.isMain(m.x) && !(m.x.sp > 0) && amW(m.x).length)) { miss(i, `${gn(m.x)} (cannot be the main skill)`); m = null; } if (!m) m = pv?.m || { x: gyS1(amC) || amMain().find(x => gemLv(x) <= T9), U: [], K9: [] };
+    let R = [...q.k, ...q.p].map(z => spl(i, z, T9)).filter(z => z && z.x !== m.x); R = R.filter((z, j) => R.findIndex(y => y.x === z.x) === j); if (!q.k.length && !q.p.length && !q.m && pv) R = pv.R; pv = { m, R };
+    const wl = amW(m.x); S.main = D.G.indexOf(m.x); S.weapon = wl.includes(W) ? W : wl.includes(S.weapon) ? S.weapon : wl[0]; delete S.nm; S.gm = [...m.U]; S.only = R.map(z => z.x.n); S.ak = []; S.dk = []; S.gs = Object.fromEntries(R.map(z => [z.x.n, [...z.U]])); { const K0 = R.filter(z => z.K9.length).map(z => [z.x.n, z.K9]); if (K0.length) S.mg = Object.fromEntries(K0); else delete S.mg; }
+    for (const [n, w] of q.a) for (const n1 of nms(n)) { const x = amFd(A, n1); if (!x) { miss(i, `${n1} (no such ascendancy node)`); continue; } const F = new Set([as0, ...aP]), pr = new Map([...F].map(v => [v, 0])), Q = [...F]; while (Q.length && !pr.has(x.id)) { const u = Q.shift(); for (const v of an.get(u)?.a || []) if (an.has(v) && !pr.has(v)) { pr.set(v, u); Q.push(v); } } const way = []; for (let v = x.id; v && !F.has(v); v = pr.get(v)) way.unshift(v); if (!pr.has(x.id)) continue; if (aP.filter(v => !an.get(v).e?.f).length + way.filter(v => !an.get(v).e?.f).length > 8) { miss(i, `${nm(x)} (over the ascendancy points)`); continue; } aP.push(...way); if (w) cm['asc:' + x.id] = tx(w); }
+    { const L = []; for (const v of aP) { if (L.filter(z => !an.get(z).e?.f).length + (an.get(v).e?.f ? 0 : 1) > aMaxL(T9)) break; L.push(v); } S.aa = L; } S.hand = 1; gyP0 = ''; gen(1); gyPut(1); gySum();
+    for (const z of [m, ...R]) { if (z.why) cm[`sk:${z.x.n}:why`] = z.why; if (z.how) cm[`sk:${z.x.n}:how`] = z.how; } if (q.d) cm.d = tx(q.d); if (q.g) cm.gear = tx(q.g); for (const [n, w] of q.s) { const b = String(n).trim(), id = /보조/.test(b) ? 'Weapon 2' : amSl.find(z => z[1].test(b))?.[0]; if (id && w) cm['gear:' + id] = tx(w); }
+    for (const n of q.t.flatMap(nms)) { const x = amFd(N, n); if (!x) miss(i, `${n} (no such passive)`); else if (!Ns.includes(x)) Ns.push(x); } for (const [n, w] of q.n) { const x = amFd(N, n); if (x && w) nC['n:' + x.id] = tx(w); } s.cm = cm;
+  }
+  // 패시브: 적힌 순서대로 가장 가까운 길을 잇고, 남는 점수는 추천 노드로 채운다
+  say9('Connecting passives'); { const on = new Set([start]), O = [], hand = new Set(); for (const x of Ns) { if (on.has(x.id)) { hand.add(x.id); continue; } const pr = new Map([...on].map(v => [v, 0])), Q = [...on]; while (Q.length && !pr.has(x.id)) { const u = Q.shift(); for (const v of E.N.get(u).a) { const n = E.N.get(v); if (!n || pr.has(v) || n.t === 5 || (n.t === 2 || n.t === 4) && v !== x.id) continue; pr.set(v, u); Q.push(v); } } if (!pr.has(x.id)) continue; const way = []; for (let v = x.id; v && !on.has(v); v = pr.get(v)) way.unshift(v); if (O.length + way.length > 123) { miss(8, `${nm(x)} (over the passive points)`); continue; } for (const v of way) { on.add(v); O.push(v); } hand.add(x.id); }
+    const z = plGen({ C: O, A: [], B: [] }), ex = new Set([start, ...O]), X9 = [...z.C, ...z.A].filter(v => !ex.has(v)).slice(0, 123 - O.length), at = {}; for (const v of [...O, ...X9]) if (E.N.get(v).t === 3) at[v] = z.at[v] ?? gpAb(); for (const s of g.sg.slice(1)) delete s.pl; g.sg[0].pl = { n: [...O.map(v => [v, 3, 2]), ...X9.map(v => [v, 3, 0])], at, c: ci, e: 1 }; Object.assign(g.sg[0].cm, nC); if (o.tree) g.sg[0].cm.tree = tx(o.tree); plPut9(1); plLive(1); gyPut(1); gySum(); }
+  for (let i = 0; i < 9; i++) { say9(`Range ${i + 1}: choosing gear`); gyQ = i; await gyOpenSeg(); await grGo(); }
+  if (o.tail) { const T8 = aiParse(o.tail); if (Object.keys(T8).length) g.it = T8; } g.tm = g.m; gyU = []; plU = []; gyQ = 0; S.tab = 'gin'; await gyOpenSeg(); gyFlush(); return bad;
+}
+
+// ---- 창
+function amOpen() { if (S.cls >= 0 && D.C[S.cls] && !gyG()?.nw) { amC = D.C[S.cls].n; amA = S.asc; } amPw = 0; amDraw(); amD.showModal(); }
+function amDraw(t = '') {
+  const c = D.C.find(c => c.n === amC) || D.C[0]; amC = c.n; if (!c.as_.some(a => a[0] === amA)) amA = c.as_[0][0]; const L = amMain().sort((a, b) => gn(a).localeCompare(gn(b), 'ko')); if (!L.some(g => g.n === amM)) amM = ''; const op = (v, n, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(n)}</option>`, ab = (h, n) => `<a class="btn on" data-am="cp" href="${h}" target="_blank" rel="noopener noreferrer">${n}</a>`;
+  amD.innerHTML = `<div class="amt"><h2 id="amh">New guide with AI</h2><button type="button" class="btn" data-am="x" aria-label="Close">✕</button></div>
+  <div class="ams"><b>1. Choose the build</b><div class="amg"><label>Class<select id="am-c">${D.C.map(z => op(z.n, cn(z.n), z.n === amC)).join('')}</select></label><label>Ascendancy<select id="am-a">${c.as_.map(a => op(a[0], cn(a[0]), a[0] === amA)).join('')}</select></label><label>Main skill<select id="am-m">${op('', 'Let the AI choose', !amM)}${L.map(g => op(g.n, gn(g), g.n === amM)).join('')}</select></label></div></div>
+  <div class="ams"><b>2. Send it to an AI</b><div class="gi-ab">${ab('https://chatgpt.com/', 'ChatGPT')}${ab('https://claude.ai/new', 'Claude')}${ab('https://gemini.google.com/app', 'Gemini')}<button type="button" class="btn" data-am="cp">Copy only</button><button type="button" class="btn" data-am="pw" aria-expanded="${!!amPw}">${amPw ? 'Hide prompt' : 'Show prompt'}</button></div><p id="am-s" role="status">Copies the prompt and opens that AI in a new tab. Paste it there.</p>${amPw ? `<textarea id="am-p" spellcheck="false" aria-label="Prompt">${esc(amPr())}</textarea>` : ''}</div>
+  <div class="ams"><b>3. Paste the AI answer</b><textarea id="am-t" spellcheck="false" placeholder="Paste the whole AI answer here" aria-label="Paste the AI answer">${esc(t)}</textarea><p class="dn" id="am-e" role="alert"></p><div class="gi-ab"><button type="button" class="btn on" data-am="go">Create guide</button><button type="button" class="btn" data-am="x">Close</button></div></div>`;
+}
+amD.addEventListener('change', e => { const v = e.target.value, i = e.target.id; if (!/^am-[cam]$/.test(i)) return; if (i === 'am-c') { amC = v; amA = amM = ''; } else if (i === 'am-a') amA = v; else amM = v; amDraw($('am-t').value); $(i).focus(); });
+amD.addEventListener('cancel', e => { if (amB) e.preventDefault(); });
+amD.addEventListener('click', async e => {
+  const b = e.target.closest('[data-am]'), k = b?.dataset.am; if (!b || amB) return; if (k === 'x') { amD.close(); return; } if (k === 'pw') { amPw = !amPw; amDraw($('am-t').value); amD.querySelector('[data-am=pw]').focus(); return; }
+  if (k === 'cp') { const t = $('am-p')?.value || amPr(), ok = () => { $('am-s').textContent = `Copied the prompt (${t.length.toLocaleString()} characters). Paste it into the AI, then put the answer in box 3.`; }; try { await navigator.clipboard.writeText(t); ok(); } catch (x) { amPw = 1; amDraw($('am-t').value); $('am-p').value = t; $('am-p').select(); if (document.execCommand('copy')) ok(); else $('am-s').textContent = 'Copying was blocked. Copy the prompt below by hand.'; } return; }
+  if (k !== 'go') return; const t = $('am-t').value, o = amRead(t), n = o.sg.filter(s => s.m || s.k.length || s.t.length).length; if (!t.trim()) { $('am-e').textContent = 'Paste the AI answer first.'; $('am-t').focus(); return; } if (!n) { $('am-e').textContent = 'No ranges were found in the answer. Make sure you copied the whole answer and that it came from the prompt copied above.'; return; }
+  if (gyL.length >= GYM && !gyL.some(gyMt)) { $('am-e').textContent = `You can keep up to ${GYM} guides. Delete ones you do not use in My guides.`; return; }
+  amB = 1; gyFlush(); const old = [JSON.stringify(gyL), gyI, gyQ, S.tab, gyV]; amD.innerHTML = '<div class="amt"><h2 id="amh">Creating the guide</h2></div><p id="am-w" role="status" class="amw">Preparing</p>'; let bad = null; try { bad = await amMake(o, x => { $('am-w').textContent = x; }); } catch (x) { console.error('am', x); try { gyL = JSON.parse(old[0]); [, gyI, gyQ, S.tab, gyV] = old; await gyOpenSeg(); gyFlush(); } catch (y) { console.error(y); } }
+  amB = 0; if (!bad) { amDraw(t); $('am-e').textContent = 'Creating the guide stopped. Your existing guides are unchanged. Check the AI answer and try once more.'; return; }
+  say('Created a new guide from the AI answer. It may contain mistakes, so read it and fix them.'); const mt = o.sg.map((s, i) => s.m || s.k.length ? 0 : i + 1).filter(Boolean);
+  amD.innerHTML = `<div class="amt"><h2 id="amh">Guide created</h2></div><p class="amw">${esc(gyTtl(gyG()))}</p><div class="ams"><p>Gear was filled with the site's recommendations. The AI may be wrong, so read the skills and comments and fix them.</p>${mt.length ? `<p class="dn">Ranges with no skills in the answer were filled like the range before: ${mt.join(', ')}</p>` : ''}${bad.length ? `<b>${bad.length} things in the answer could not be added</b><ul class="aml">${bad.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p>Everything in the answer was added.</p>'}</div><div class="gi-ab"><button type="button" class="btn on" data-am="x">Open guide</button></div>`; amD.querySelector('.btn').focus();
+});
+gyAct.aimk = () => amOpen();
 // ---- 내보내기
 const copy = async (t, m) => { try { await navigator.clipboard.writeText(t); say(m); } catch (e) { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'width:100%;height:120px'; a.readOnly = true; $('msg').textContent = 'Automatic copy is blocked. Copy the text below yourself.'; $('msg').append(a); a.select(); } };
 const xws = () => S.ws.on && WS ? { ...WS, set: g => ZZ.setOf(g, r, WS, S.ws) } : null; let code = ''; $('pob').onclick = async () => { await loadUR(); await loadKO().catch(() => {}); r.ch = chPob(); const x = same0() && S.pob[0] !== '<' && !pbSp(S.pob)[1] ? S.pob : await pobCode(pobXML(D, r, E, nodes, WU, xws())); copy(x, 'PoB code copied. Paste it into Import/Export Build in PoB.'); };

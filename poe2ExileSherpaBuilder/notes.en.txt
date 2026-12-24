@@ -1,3 +1,10 @@
+# 1.22.0 | 2026-12-25 | Added
+## New guide with AI
+- The guide menu now has New guide with AI. Pick a class, ascendancy and main skill, and it writes the prompt for ChatGPT, Claude or Gemini.
+- Paste the answer back and all 9 ranges are filled with skills, supports, ascendancy, passives, gear and comments. Wrong names and things not unlocked yet are left out and listed.
+## Range buttons
+- Range buttons now show only their number. The levels and range name appear once, below.
+
 # 1.21.3 | 2026-12-25 | Improved
 ## New guide button
 - New guide moved out of the guide list window and is now always at the top of the guide menu, also while viewing a guide.

@@ -1,6 +1,6 @@
 // ---- 패시브·전직 노드 그림: 노드 번호에 맞는 그림 이름만 들고 있고(nicons.json), 그림은 poe2db 서버에서 그때그때 불러온다. 못 불러오면 원래 동그라미로 둔다
 let NIC = null; const NIM = new Map(), nicU = id => { const i = NIC?.n[id]; return i === undefined || NIC.x.has(i) ? '' : `https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/${NIC.u[i]}.webp`; };
-fetch('nicons.json').then(x => x.json()).then(x => { NIC = { ...x, x: new Set() }; if (!r || S.nw) return; asc(); info(); paint(); }).catch(() => {});
+fetch('nicons.json').then(x => x.json()).then(x => { NIC = { ...x, x: new Set() }; if (!r || S.nw) return; asc(); info(); paint(); mcUp(); }).catch(() => {});
 const nicBad = u => { const i = NIC?.u.findIndex(p => u.endsWith(`/${p}.webp`)); if (i >= 0) NIC.x.add(i); };
 // 지도용: 둥글게 자른 그림. 아직 안 왔으면 0을 돌려주고, 오면 다시 그린다
 function nicC(id) {

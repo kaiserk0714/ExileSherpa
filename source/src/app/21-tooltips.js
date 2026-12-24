@@ -8,7 +8,7 @@ function supNum(s) {
   const o = []; for (const [i, v] of s.s || []) { if (!v) continue; let t = ''; const e = TEX.find(z => z[0].test(i)); if (e) t = e[1](v, i.match(e[0])); else if (/\+%/.test(i)) { const c = TCO.find(z => z[0].test(i)), n = TNO.find(z => z[0].test(i)); if (n && (c || !/(^|_)(if|while|vs|when|per|against|on)_/.test(i))) t = `${n[1]} ${Math.abs(v)}% ${/_final/.test(i) ? v > 0 ? '증폭' : '감폭' : v > 0 ? '증가' : '감소'}${c ? ` (${c[1]})` : ''}`; }
     if (t && !o.includes(t)) o.push(t); } return o.slice(0, 6);
 }
-function gemTip(n) {
+function gemTip(n) { if (n[0] === '#') return mTip(n);
   const s = D.P.find(q => q.n === n), g = s ? null : D.G.find(q => q.n === n), z = s || g; if (!z) return ''; const L = [], B = []; const row = (a, b) => `<li><span>${a}</span><b>${b}</b></li>`;
   if (s) {
     const on = r.U.main.some(q => q.s === s), fit = E.fits(r.P.g, s), y = fit ? yT(AV.synOf(s, r, SYN.near)) : '', pc = (r.P.U && r.P.U.s && r.P.U.s.g.find(q => q[0] === n) || [])[1]; let gv = 0; if (on && X) gv = Math.max(...X.gain(q => q.n === '보조 젬' && q.id === n)); else if (fit && !r.U.main.some(q => (q.s.f || q.s.n) === (s.f || s.n))) gv = addRun({ U: { ...r.U, main: [...r.U.main, { s, v: 0, pct: 0 }] } });

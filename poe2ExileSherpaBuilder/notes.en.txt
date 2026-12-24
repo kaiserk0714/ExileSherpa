@@ -1,3 +1,12 @@
+# 1.5.0 | 2026-12-24 | New feature
+Type @ in a comment to insert a skill, support gem, passive or ascendancy node with its icon.
+## Leveling guide
+- Type @ and part of a name, then pick with ↑↓ and Enter or a click
+- @ alone lists what the current build uses
+- Click an inserted item to show only its icon, click again for the name
+- Hover to see its effect
+- Works in About this guide, range descriptions, every comment and recommended gear notes
+
 # 1.4.1 | 2026-12-24 | Improvement
 Five support sockets in one row, and a new About this guide page.
 ## Skills (Build setup and Leveling guide)

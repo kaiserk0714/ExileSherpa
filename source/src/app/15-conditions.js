@@ -8,4 +8,4 @@ function cnBox() {
 }
 const phBox = () => { const n = X && X.a.sg; if (!(n > 1)) return ''; const O = [...new Set([1, Math.ceil(n / 4), Math.ceil(n / 2), Math.ceil(n * .75), n])], v = Math.min(S.ph || 1, n); return `<label>동시 적중 수<select id="d-ph">${opts(O.map(k => [k, k === n ? `${n}발 전부 (붙어서 쏠 때)` : k === 1 ? '1발 (기본, PoB와 같음)' : k === Math.ceil(n / 2) ? `${k}발 (절반)` : `${k}발`]), O.includes(v) ? v : O[0])}</select></label>`; };
 document.addEventListener('change', e => { if (e.target.id !== 'd-ph') return; S.ph = +e.target.value; save(); draw1(); $('d-ph')?.focus(); });
-const cnSync = () => { for (const k in K.ON) delete K.ON[k]; for (const k in S.cn || {}) if (S.cn[k]) K.ON[k] = 1; K.ON.ph = S.ph || 0; K.ON.cf = IM && IM.cfg && Object.keys(IM.cfg).length ? IM.cfg : null; };
+const cnSync = () => { if (S.cn && typeof S.cn !== 'object') delete S.cn; for (const k in K.ON) delete K.ON[k]; for (const k in S.cn || {}) if (S.cn[k]) K.ON[k] = 1; K.ON.ph = S.ph || 0; K.ON.cf = IM && IM.cfg && Object.keys(IM.cfg).length ? IM.cfg : null; };

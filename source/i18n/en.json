@@ -488,7 +488,7 @@
 "불러온 내 캐릭터": "My imported character",
 "패시브, 젬, 장비를 그대로 썼어요.": "Passives, gems and gear are used as they are.",
 "추천 빌드로 바꾸기": "Switch to the suggested build",
-"전직이 없는 빌드라 전직 노드는 비어 있어요.": "This build has no ascendancy, so the ascendancy tree is empty.",
+"전직이 없는 빌드라 전직 노드는 비어 있어요.": "This build has no ascendancy, so those nodes are empty.",
 "자료에 없어서 뺀 것: §": "Left out because it's not in our data: §",
 "같은 전직과 스킬의 추천 빌드로 바꿨어요.": "Switched to the suggested build for the same ascendancy and skill.",
 "PoB 코드를 붙여 넣으세요.": "Paste a PoB code.",
@@ -2900,7 +2900,7 @@
 "불러온 캐릭터로 돌아왔어요.": "Back to the imported character.",
 "불러왔던 캐릭터가 이 브라우저에 없어요. PoB 불러오기로 다시 넣으세요.": "The imported character is not in this browser. Use Import PoB again.",
 "직업과 주력 스킬에 맞춰 사이트가 고른 패시브/스킬 젬/장비예요. §§": "Passives, skill gems and gear picked by the site for this class and main skill. §§",
-"추천 빌드": "Recommended build",
+"추천 빌드": "Recommended",
 "추천 빌드로 바꿨어요. 불러온 캐릭터로 언제든 돌아갈 수 있어요.": "Switched to a recommended build. You can go back to the imported character anytime.",
 "캐릭터 이름 입력": "Character name",
 "캐릭터로": "character",
@@ -2910,5 +2910,9 @@
 "PoB 불러온 빌드": "PoB Import",
 "PoB 코드는 가이드에 넣을 수 없어요. 왼쪽 메뉴의 PoB 불러온 빌드에서 PoB 불러오기에 넣으세요.": "PoB codes cannot go into a guide. Open the PoB Import menu and use Import PoB there.",
 "빌드 보기": "Build View",
-"PoB 코드는 가이드에 넣을 수 없어요. 왼쪽 빌드 보기 메뉴에서 PoB 불러오기에 넣으세요.": "PoB codes cannot go into a guide. Open the Build View menu and use Import PoB there."
+"PoB 코드는 가이드에 넣을 수 없어요. 왼쪽 빌드 보기 메뉴에서 PoB 불러오기에 넣으세요.": "PoB codes cannot go into a guide. Open the Build View menu and use Import PoB there.",
+"불러온 캐릭터": "Imported",
+"패시브/스킬 젬/장비 적용": "with its passives, skill gems and gear",
+"불러온 캐릭터로 돌아가기": "Back to the imported character",
+"보는 빌드": "Build shown"
 }

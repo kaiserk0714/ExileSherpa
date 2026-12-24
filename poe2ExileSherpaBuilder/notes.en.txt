@@ -1,3 +1,9 @@
+# 1.16.3 | 2026-12-25 | Improved
+## Simpler build header
+- The character name field and the changing note text were removed. The Imported / Recommended switch always stays in the same place.
+- The top bar is split into three: build name, messages, and DPS with buttons. Messages only use the middle part with the gold bell, so the page no longer shifts.
+- A newly imported PoB build starts with the always-on conditions off. Conditions left on from the previous build no longer make the DPS disagree with the switches.
+
 # 1.16.2 | 2026-12-25 | Improved
 ## Menu renamed
 - The My Build menu is now called Build View.

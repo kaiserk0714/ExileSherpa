@@ -236,5 +236,6 @@
 "캐릭터 이름": "Character name",
 "PoB 코드에는 이름이 없어서 직접 적어야 해요 (안 적어도 돼요)": "Optional. PoB codes do not contain the name",
 "구간을 누르면 빈 화면이 열려요. 직업, 전직, 주력 스킬부터 고르고 전직, 패시브, 스킬, 장비, 무기 세트를 직접 채우세요. 빌드 보기에 있는 빌드는 바뀌지 않아요.": "Click a range to start with a blank build. Choose class, ascendancy and main skill, then fill in ascendancy, passives, skills, gear and weapon sets. The build in Build View does not change.",
-"구간은 주력 스킬이 새로 열리는 레벨(1, 6, 14, 22, 31, 41, 52)마다 나뉘어 있고, 65부터는 맵핑, 90부터는 엔드게임이에요. 구간을 누르면 빈 화면이 열려요. 직업, 전직, 주력 스킬부터 고르고 전직, 패시브, 스킬, 장비, 무기 세트를 직접 채우세요. 빌드 보기에 있는 빌드는 바뀌지 않아요.": "Ranges start at the levels where new main skills unlock (1, 6, 14, 22, 31, 41, 52); from 65 it is mapping and from 90 endgame. Click a range to start with a blank build. Choose class, ascendancy and main skill, then fill in ascendancy, passives, skills, gear and weapon sets. The build in Build View does not change."
+"구간은 주력 스킬이 새로 열리는 레벨(1, 6, 14, 22, 31, 41, 52)마다 나뉘어 있고, 65부터는 맵핑, 90부터는 엔드게임이에요. 구간을 누르면 빈 화면이 열려요. 직업, 전직, 주력 스킬부터 고르고 전직, 패시브, 스킬, 장비, 무기 세트를 직접 채우세요. 빌드 보기에 있는 빌드는 바뀌지 않아요.": "Ranges start at the levels where new main skills unlock (1, 6, 14, 22, 31, 41, 52); from 65 it is mapping and from 90 endgame. Click a range to start with a blank build. Choose class, ascendancy and main skill, then fill in ascendancy, passives, skills, gear and weapon sets. The build in Build View does not change.",
+"알림": "Messages"
 }

@@ -491,3 +491,4 @@ span.stb{display:inline-flex;align-items:center;justify-content:center;cursor:de
 @media(max-width:1399px) and (min-width:861px){#head{padding-top:7px;padding-bottom:7px}}
 @media(min-width:1181px){.bvp #tfx .pb{display:flex;flex-direction:column}.bvp #tfx .pb>*{order:3;flex:none}.bvp #tfx .pb>.nbar{order:0}.bvp #tfx .pb>.pnw,.bvp #tfx .pb>.avl{order:1}.bvp #tfx .pb>.pop,.bvp #tfx .pb>.pok{order:2;margin-bottom:12px;margin-top:0}}
 @media(max-width:1180px){#tR{min-height:380px}}
+#head .hmw{width:150px}#gyb .hmw{width:172px}@media(max-width:600px){#head .hmw{width:auto}}

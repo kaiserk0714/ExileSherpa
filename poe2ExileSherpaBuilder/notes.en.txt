@@ -1,3 +1,12 @@
+# 1.14.0 | 2026-12-25 | New
+## Leveling guide: changes by level
+- Move the slider on the skill screen to step through a range one level at a time. It shows skill gems, supports and gem levels that change at that level.
+- Gems you can't use yet are dimmed. Levels where gems change are in gold.
+- If the next range's main skill is already usable in this range, one button moves the range boundary to that level.
+
+## Jewel tooltip
+- Unique jewels now show their limit and radius instead of empty quality and item level lines.
+
 # 1.13.6 | 2026-12-25 | New
 ## Pale Sovereign's Demand: choose affinities
 - Pick the Lesser, Moderate and Greater affinities on your jewel. Greater can be None.

@@ -1,3 +1,9 @@
+# 1.9.8 | 2026-12-24 | New
+## Leveling guide
+- My guides button: see every guide you wrote, open or delete it
+- Restore a guide right after deleting it
+- The guide selector and delete button in the top row moved into the list
+
 # 1.9.7 | 2026-12-24 | Fix
 ## Leveling guide
 - Removed PoB import from the guide: PoB has no per-level information, so early ranges were filled with endgame gear

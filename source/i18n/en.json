@@ -2274,5 +2274,14 @@
 "주력으로": "Use as main",
 "주력으로 바꾸기": "Make main skill",
 "지금 무기(§)로 쓰는 스킬": "Skills for your weapon (§)",
-"주력으로 때리는 세트예요. 주력 스킬은 스킬 탭이나 맨 위에서 바꿔요.": "The set for your main attack. Change the main skill in the Skills tab or at the top."
+"주력으로 때리는 세트예요. 주력 스킬은 스킬 탭이나 맨 위에서 바꿔요.": "The set for your main attack. Change the main skill in the Skills tab or at the top.",
+"포인트": " points",
+". §도 같이 빠져요": ". Also removes §",
+"§ 되돌리기": "Back to §",
+"§점 필요, §점 남음": "Needs §, § left",
+"누르면 빠져요. §점 돌려받아요§": "Click to remove. Refunds § points§",
+"누르면 찍혀요. §점 들어요": "Click to take. Costs § points",
+"누르면 찍혀요. 무료예요": "Click to take. Free",
+"왼쪽에서 노드를 누르면 찍히고, 한 번 더 누르면 빠져요. 마우스를 올리면 효과가 보여요.": "Click a node on the left to take it, click again to remove it. Hover to see its effect.",
+"하나를 골라요": "Choose one"
 }

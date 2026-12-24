@@ -83,5 +83,6 @@ $('t-gear').addEventListener('click', e => {
     const y = scrollY; S.uni = 2; S.uw = m; S.boost = [...B]; gen(1); gear(); scrollTo(0, y); foc(`[data-sl="${CSS.escape(id)}"][data-w="${CSS.escape(n)}"]`);
   }
 });
-const apick = e => { const g = e.target.closest('[data-a]'); if (!g || g.classList.contains('st')) return; asel = asel === +g.dataset.a ? null : +g.dataset.a; const t = g.tagName === 'BUTTON' ? 'button' : 'g', id = g.dataset.a; asc(); $('t-asc').querySelector(`${t}[data-a="${id}"]`)?.focus(); };
+// 판의 노드는 누를 때마다 찍거나 뺀다. 목록은 판에서 어디인지 보여 주기만 한다
+const apick = e => { const g = e.target.closest('[data-a]'); if (!g || g.classList.contains('st')) return; const id = +g.dataset.a, bt = g.tagName === 'BUTTON'; if (bt) { asel = asel === id ? null : id; asc(); } else { if (GM && gyV) return; const L = r.A.order; if (L.includes(id)) { aGo(() => { S.aa = aCut(L, id); asel = null; }); } else { const N = aAdd(L, id); if (!N) return; if (aCost(N) > aMax()) { asel = asel === id ? null : id; asc(); } else aGo(() => { S.aa = N; asel = null; }); } } if (bt || e.type === 'keydown') $('t-asc').querySelector(`${bt ? 'button' : 'g'}[data-a="${id}"]`)?.focus(); };
 $('t-asc').addEventListener('click', apick); $('t-asc').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.tagName === 'g') { e.preventDefault(); apick(e); } });

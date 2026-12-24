@@ -2938,5 +2938,9 @@
 "민": "D",
 "지": "I",
 "노드 목록": "Node list",
-"추천 §": "§ suggested"
+"추천 §": "§ suggested",
+"코멘트가 있어요": "Has a comment",
+"아직 코멘트가 없어요": "No comment yet",
+"쓰는 대로 저장돼요.": "Saved as you type.",
+"완료": "Done"
 }

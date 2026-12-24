@@ -1,3 +1,8 @@
+# 1.20.0 | 2026-12-25 | Improved
+## Node comments in a pop-up
+- The comment box under each node is now a Comment button that opens a pop-up to write and read it.
+- The button is yellow on nodes that have a comment.
+
 # 1.19.2 | 2026-12-25 | Improved
 ## Narrower menu buttons
 - Import & save, Settings and Guides & share are narrower.

@@ -1,3 +1,8 @@
+# 1.17.1 | 2026-12-25 | Improved
+## Leveling guide buttons and new guide steps
+- Creating a guide now asks for a title after class and ascendancy.
+- New guide, guide list, import and copy guide code are now in one menu: Guides & share.
+
 # 1.17.0 | 2026-12-25 | Improved
 ## Class suggestions and tidier top buttons
 - If the main skill does not fit your class, three fitting ascendancies are shown with DPS and defence. Change or keep your class.

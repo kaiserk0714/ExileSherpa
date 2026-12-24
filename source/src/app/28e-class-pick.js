@@ -26,8 +26,8 @@ function jcShow(g, keep, now, L) {
   S.cls = z.c; S.asc = z.a; S.main = D.G.indexOf(g); S.weapon = ''; if (GM) { delete S.nm; for (const s of gyG().sg.slice(1)) delete s.st; } form(); later(() => { gyGen('cls'); if (GM) { gyG().m = gyG().tm = g.n; gyFlush(); guide(); } say(`${cn(z.a)}${roj(cn(z.a))} 바꾸고 주력 스킬을 ${gn(g)}${roj(gn(g))} 맞췄어요.`); });
 }; }
 
-// ---- 위쪽 버튼: 드롭다운 두 개
-{ const M = [...document.querySelectorAll('#hmn .hmw')], cl = x => M.forEach(m => { if (m === x) return; m.lastElementChild.hidden = true; m.firstElementChild.setAttribute('aria-expanded', 'false'); });
-  for (const m of M) { const b = m.firstElementChild, u = m.lastElementChild; b.onclick = () => { cl(m); u.hidden = !u.hidden; b.setAttribute('aria-expanded', String(!u.hidden)); if (!u.hidden) [...u.children].find(q => q.offsetParent)?.focus({ focusVisible: false }); };
-    u.addEventListener('click', e => { if (e.target.closest('button')) cl(); }); m.addEventListener('keydown', e => { const L = [...u.children].filter(q => q.offsetParent), i = L.indexOf(document.activeElement); if (e.key === 'Escape' && !u.hidden) { cl(); b.focus(); } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && L.length) { e.preventDefault(); L[(i + (e.key === 'ArrowDown' ? 1 : L.length - 1)) % L.length].focus(); } }); }
-  document.addEventListener('pointerdown', e => { if (!e.target.closest('#hmn')) cl(); }); }
+// ---- 드롭다운 버튼 (.hmw): 위쪽 버튼과 가이드 버튼
+{ const cl = x => document.querySelectorAll('.hmw').forEach(m => { if (m === x) return; m.lastElementChild.hidden = true; m.firstElementChild.setAttribute('aria-expanded', 'false'); });
+  document.addEventListener('click', e => { const m = e.target.closest('.hmw'); if (!m) return; const b = m.firstElementChild, u = m.lastElementChild; if (!b.contains(e.target)) { if (e.target.closest('button')) cl(); return; } cl(m); u.hidden = !u.hidden; b.setAttribute('aria-expanded', String(!u.hidden)); if (!u.hidden) [...u.children].find(q => q.offsetParent)?.focus({ focusVisible: false }); });
+  document.addEventListener('keydown', e => { const m = e.target.closest?.('.hmw'); if (!m) return; const u = m.lastElementChild, L = [...u.children].filter(q => q.offsetParent), i = L.indexOf(document.activeElement); if (e.key === 'Escape' && !u.hidden) { cl(); m.firstElementChild.focus(); } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && L.length) { e.preventDefault(); L[(i + (e.key === 'ArrowDown' ? 1 : L.length - 1)) % L.length].focus(); } });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.hmw')) cl(); }); }

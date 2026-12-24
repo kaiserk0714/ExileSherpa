@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><title>POE2 빌드 생성기</title><link rel="icon" type="image/png" href="favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="boot.js?v=80028a8c"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=84b4cec0"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=4001fd2d"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=8231b086">
+<script src="boot.js?v=7e27f155"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=84b4cec0"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=4001fd2d"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=8231b086">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#111418;--deep:#0f1216;--pan:#20252d;--line:#3d4653;--ink:#f5f7fa;--dim:#b4bdca;--ac:#e8d5c0;--on:#111418;--df:#6fdcab}
@@ -468,10 +468,11 @@ span.stb{display:inline-flex;align-items:center;justify-content:center;cursor:de
 .gynw #head:has(#msg:not(:empty)){display:flex!important;min-height:0;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;border:1px solid #6d5a26;border-radius:8px;padding:10px 20px}.gynw #head:has(#msg:not(:empty))>:not(#ntc){display:none!important}.gynw #ntc{border:0;padding:0;min-height:0}
 .ntx{max-height:84px}#msg{font-size:15px;line-height:1.4}@media(max-width:1399px) and (min-width:861px){.ntx{max-height:50px}}
 
-#hmn{gap:10px;flex-wrap:nowrap}.hmw{position:relative;width:210px}.hmw>.btn{width:100%;min-height:44px}.hmu{position:absolute;right:0;top:calc(100% + 4px);width:100%;z-index:40;background:#171b21;border:1px solid #66717f;border-radius:6px;padding:6px;box-shadow:0 10px 28px #000a}.hmu[hidden]{display:none}#head .hmu .btn{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:10px 12px;min-height:42px;border-radius:4px}#head .hmu .btn:hover,#head .hmu .btn:focus-visible{background:#3a4452}#head .hmu .btn.x{color:#ff9b94}
+#hmn{gap:10px;flex-wrap:nowrap}.hmw{position:relative;width:210px}.hmw>.btn{width:100%;min-height:44px}.hmu{position:absolute;right:0;top:calc(100% + 4px);width:100%;z-index:40;background:#171b21;border:1px solid #66717f;border-radius:6px;padding:6px;box-shadow:0 10px 28px #000a}.hmu[hidden]{display:none}#gyb .hmu .btn,.hmw .hmu .btn{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:10px 12px;min-height:42px;border-radius:4px}#gyb .hmu .btn:hover,#gyb .hmu .btn:focus-visible,.hmw .hmu .btn:hover,.hmw .hmu .btn:focus-visible{background:#3a4452}.hmw .hmu .btn.x{color:#ff9b94}
 @media(max-width:1700px){.hmw{width:180px}}@media(max-width:600px){#head #hmn{overflow:visible;margin-right:0}.hmw{flex:1;width:auto}}
 #jcd{width:min(720px,calc(100vw - 32px))}#jcp{line-height:1.7}#jcl table{width:100%;border-collapse:collapse;margin:14px 0}#jcl th,#jcl td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}#jcl th:first-child{text-align:left;font-weight:400}#jcl thead th{color:var(--dim);font-size:14px;font-weight:400}#jcl small{color:var(--dim)}#jcl em{font-style:normal;font-size:13px;color:#ffd36a;margin-left:8px}#jcl .nw9 em{color:var(--dim)}#jcl td:last-child{width:170px}#jcl td .btn{width:160px}#jcn{margin-bottom:14px}
 @media(min-width:1400px){.nw #ntc{grid-column:1/4;border:0;padding-left:10px}}
+#gyb .hmw{width:200px;flex:none}#gyb .hmw>.btn{min-height:32px}#gyt9{display:block;width:100%;max-width:620px;min-height:48px;padding:8px 14px;margin:14px 0 16px;border:1px solid #8593a6;border-radius:6px;background:var(--deep);color:var(--ink);font:inherit;font-size:18px}.gy-9 .row{margin-bottom:16px}
 </style>
 </head><body>
 <div id="app"><div id="bz" role="status" hidden>계산 중…</div>

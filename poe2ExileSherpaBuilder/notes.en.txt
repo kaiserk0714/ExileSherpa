@@ -1,3 +1,14 @@
+# 1.3.3 | 2026-12-24 | Improved
+In the Leveling guide, ascendancy and passives now carry over to later ranges.
+## Leveling guide
+- Taking or removing ascendancy and passive nodes also applies to later ranges
+- Ranges are shown as Range 1, Range 2 and so on
+- Remove a range with the − Range button
+- New ranges are added right after the current one
+- Fill recommended build uses only gems, sockets, gear and points available at the range's level
+- Choose 2 to 5 support sockets per skill in each range
+- Removed the copy current build, copy previous range, clear and merge buttons
+
 # 1.3.2 | 2026-12-24 | Improved
 The ascendancy screen is easier to use.
 ## Ascendancy (Build setup and Leveling guide)

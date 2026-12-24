@@ -290,6 +290,6 @@ function makeCalc(D, E) {
     const ps = parts(r.P.g); if (!ps.length) return null; const o = o1 || { boss: 1, q: .75, uni: false }, P = r.P, nodes = r.T.order; r.nocrit = nodes.some(i => E.N.get(i).n === 'Resolute Technique'); const { S, W } = sources(r, o, nodes), L = S.flatMap(s => s.L); let b = 0; ps.forEach(p => { if (!VAR.test(p.l) || ps.length === 1) b = Math.max(b, mix(run(r, o, L, W, p, false).dps, run(r, o, L, W, p, true).dps, .4)); }); if (!(b > 0)) return null;
     let d = 0; const sv = svOf(r, nodes); for (const i of nodes) { const n = E.N.get(i); if (n.t === 4) d += 14; else if (n.t !== 3) for (const s of n._s || n.s) if (!P1(D.S[s][0], P).length && !(sv && sv.on(s))) d += lineScore(D.S[s][0], P); } return 460 * (P.offW * Math.log(b) + (sv ? P.svW * Math.log(sv.base) : 0)) + d;
   }
-  const api = { ON, mix, cry, FOE, GL, parts, stages, granted, objective, nodeVal, calc, pickSup, parse, supMods }; return api;
+  const api = { lower, ON, mix, cry, FOE, GL, parts, stages, granted, objective, nodeVal, calc, pickSup, parse, supMods }; return api;
 }
 if (typeof module !== 'undefined') module.exports = makeCalc;

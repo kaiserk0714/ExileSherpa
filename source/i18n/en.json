@@ -2283,5 +2283,16 @@
 "누르면 찍혀요. §점 들어요": "Click to take. Costs § points",
 "누르면 찍혀요. 무료예요": "Click to take. Free",
 "왼쪽에서 노드를 누르면 찍히고, 한 번 더 누르면 빠져요. 마우스를 올리면 효과가 보여요.": "Click a node on the left to take it, click again to remove it. Hover to see its effect.",
-"하나를 골라요": "Choose one"
+"하나를 골라요": "Choose one",
+"§구간": "Range §",
+"− 구간": "− Range",
+"구간을 지웠어요. 레벨은 옆 구간에 합쳤고, 되돌리기로 살릴 수 있어요.": "Range removed. Its levels went to the next range. Use Undo to bring it back.",
+"앞 구간 스킬·장비 가져오기": "Copy skills and gear from previous range",
+"앞 구간의 스킬과 장비를 가져왔어요. 전직과 패시브는 이 구간 것을 그대로 뒀어요.": "Copied skills and gear from the previous range. Ascendancy and passives here were kept.",
+"§ (§레벨부터)": "§ (from level §)",
+"§ 쥬얼러 오브는 §레벨부터 나와요. 이 구간은 §레벨까지예요.": "§ Jeweller's Orbs drop from level §. This range ends at level §.",
+"§레벨까지 나오는 것으로 추천 빌드를 채웠어요. §마음에 안 들면 되돌리기를 누르세요.": "Filled a recommended build with what is available up to level §. §Use Undo if you do not like it.",
+"§레벨부터 나와요": "From level §",
+"앞 구간에서 찍은 노드는 그대로 뒀어요.": "Nodes from earlier ranges were kept.",
+"추천 빌드 채우기": "Fill recommended build"
 }

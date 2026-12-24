@@ -212,5 +212,8 @@
 "가이드 코드는 ESG2-로 시작하고, PoB 코드와는 달라요. 예전 ESG1- 코드도 열려요. 받은 코드는": "Guide codes start with ESG2- and are not PoB codes. Older ESG1- codes also open. Paste one you received into",
 "장비는 부위마다 추천 목록을 만들어 두고 껴 보기로 그 구간의 DPS와 저항을 비교하세요.": "For gear, keep a recommended list per slot and use Try on to compare DPS and resistances in that range.",
 "구간을 누르면 빈 화면이 열려요. 직업, 전직, 주력 스킬부터 고르고 전직, 패시브, 스킬, 장비, 무기 세트를 직접 채우세요. 빌드 구성의 빌드는 바뀌지 않아요.": "Click a range to start with a blank build. Choose class, ascendancy and main skill, then fill in ascendancy, passives, skills, gear and weapon sets. The build in Build setup does not change.",
-"패시브는 트리에서 노드를 누르면 바로 찍혀요. 찍은 노드를 다시 누르면 능력치, 무기 세트를 바꾸거나 뺄 수 있어요.": "Click a node on the tree to take it. Click a taken node again to change its attribute or weapon set, or to remove it."
+"패시브는 트리에서 노드를 누르면 바로 찍혀요. 찍은 노드를 다시 누르면 능력치, 무기 세트를 바꾸거나 뺄 수 있어요.": "Click a node on the tree to take it. Click a taken node again to change its attribute or weapon set, or to remove it.",
+"앞 구간에서 찍은 전직과 패시브는 뒤 구간에 자동으로 들어가요. 앞 구간에서 빼면 뒤 구간에서도 빠져요. 스킬과 장비는 구간마다 따로 고르고, 필요하면 앞 구간에서 가져오세요.": "Ascendancy and passives you take in one range carry over to later ranges. Removing them removes them there too. Skills and gear are chosen per range; copy them from the previous range if you need.",
+"앞 구간에서 찍은 전직과 패시브는 뒤 구간에 자동으로 들어가요. 앞 구간에서 빼면 뒤 구간에서도 빠져요. 스킬과 장비는 구간마다 따로 골라요.": "Ascendancy and passives you take in one range carry over to later ranges. Removing them removes them there too. Skills and gear are chosen per range.",
+"추천 빌드 채우기는 그 구간 레벨까지 나오는 젬, 소켓, 장비와 얻는 포인트만큼만 채워요. 소켓 수는 스킬 화면에서 스킬마다 바꿀 수 있어요.": "Fill recommended build uses only the gems, sockets, gear and points available up to that range's level. Change the socket count per skill in the Skills tab."
 }

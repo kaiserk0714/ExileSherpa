@@ -9,6 +9,7 @@ function mainSet(n, drop) {
     S.gs = { ...S.gs }; delete S.gs[n]; if (drop) delete S.gs[o.n]; else S.gs[o.n] = oL; S.ak = [...wo(S.ak), ...(drop ? [] : [o.n])]; S.dk = [...wo(S.dk), ...(drop ? [o.n] : [])]; if (S.only) S.only = [...wo(S.only), ...(drop ? [] : [o.n])];
     if (IM) { ES().gx = nL || oL.filter(x => E.fits(g, D.P.find(s => s.n === x))); } else S.gm = nL || (S.hand ? [] : null); S.ws = { ...S.ws, set: { ...S.ws.set } }; delete S.ws.set[n]; if (S.ws.sk2 === n) S.ws.sk2 = drop ? '' : o.n; GU.sel = ''; GU.slot = -1; GU.pend = ''; GU.mp = 0; GU.tab = 'rec'; part = null;
   });
+  if (GM) gyG().tm = n;
   if (GM && !IM && !S.hand && !S.gm) { S.gm = r.U.main.map(q => q.s.n); save(); } form(); say(drop ? `주력 스킬을 ${gn(o)}에서 ${gn(g)}${roj(gn(g))} 바꿨어요. ${gn(o)}${eul(gn(o))} 뺐어요.` : `주력 스킬을 ${gn(g)}${roj(gn(g))} 바꿨어요. ${gn(o)}${eul(gn(o))} 보조 스킬로 옮겼어요.`); return 1;
 }
 const roj = w => { const c = w.charCodeAt(w.length - 1) - 0xAC00; if (S.lang === 'en') return ''; if (c < 0 || c > 11171) return '(으)로'; const j = c % 28; return j && j !== 8 ? '으로' : '로'; };

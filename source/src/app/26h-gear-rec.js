@@ -75,7 +75,7 @@ async function grGo(b) {
   const w = {}; for (const k in WU) w[k] = WU[k].n; S.uni = 2; S.uw = { ...w, ...q.uw }; S.ri = { ...S.ri, ...q.ri }; S.os = { ...S.os, ...q.os }; if (S.fg) { S.fg = { ...S.fg }; for (const k in q.ri) delete S.fg[k]; } RB = null; gen(1);
   // 세트 2 무기
   let w2 = 0; if (S.lv >= SPL9 && ws2On()) w2 = grSet2();
-  // 찍은 주얼 칸
+  // 찍은 주얼 슬롯
   let j = 0; if (JD) { const F = jSock().filter(i => !jAt(i)); if (F.length) { const R = jRec(), z = R.find(z => z.n === (S.lv >= 66 ? 4 : S.lv >= 33 ? 3 : 2)) || R[0]; if (z) { S.jw = { ...S.jw }; for (const i of F) { S.jw[i] = { id: `g${i}`, n: '', b: z.b, l: [...z.l] }; j++; } } } }
   const [c, cn1] = grChm(); gen(1); gyUT = Date.now();
   // 고유를 넣은 부위에는 대신 쓸 장비도 추천 목록에 넣어 둔다. 작성자가 이미 만든 목록은 그대로 둔다

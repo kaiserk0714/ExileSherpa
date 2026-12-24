@@ -8,7 +8,7 @@ const wa = w => { const j = josa(w); return j === '이' ? '과' : j === '가' ? 
 function advTx(w) {
   const m = w.m, k = m[0], s = w.t === 'gear' && r.E.find(z => z.id === w.key), g = w.g > .005 ? ` (DPS ${spc(w.g)})` : '';
   if (k === 'free') return [`안 찍은 패시브 포인트가 ${m[1]}점 있어요`, `레벨 ${S.lv}과 캠페인 보상 기준이에요. 아래 교체 버튼을 누르면 좋은 노드부터 채워요.`];
-  if (k === 'sock') return [`비어 있는 주얼 칸이 ${m[1]}개 있어요`, '주얼을 끼우세요. 추천 주얼은 장비 탭의 주얼에 있어요.'];
+  if (k === 'sock') return [`비어 있는 주얼 슬롯이 ${m[1]}개 있어요`, '주얼을 끼우세요. 추천 주얼은 장비 탭의 주얼에 있어요.'];
   if (k === 'node') { const n = E.N.get(m[1]), e = nEff([m[1]], []); return [`${nm(n)}: 재배치 추천`, `현재 효과: DPS ${rPc(1 / (1 + e.d) - 1)}, 생존 ${rPc(1 / (1 + e.s) - 1)}`]; }
   if (k === 'key') return [`키스톤 ${nm(E.N.get(m[1]))}${eul(nm(E.N.get(m[1])))} 쓰는 유저가 거의 없어요`, '노린 조합이 있는 게 아니라면 다시 확인하세요.'];
   if (k === 'empty') return [`${sn(s)} 칸이 비어 있어요`, recMods(s) ? `${recMods(s)}, 저항을 노리세요.` : '장비를 끼우세요.'];

@@ -1,3 +1,8 @@
+# 1.13.4 | 2026-12-24 | Improved
+## Jewel sockets
+- The jewel screen now shows your active jewel sockets, and the button is named View on passive tree.
+- The button rings your jewel sockets in yellow on the tree. If you have too few, unallocated sockets are shown too.
+
 # 1.13.3 | 2026-12-24 | Improved
 ## Runeforged gear in the tooltip
 - Runeforged items now show Runic Ward and their new implicit mods, and the name says Runeforged or Runemastered.

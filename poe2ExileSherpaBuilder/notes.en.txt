@@ -1,3 +1,15 @@
+# 1.4.1 | 2026-12-24 | Improvement
+Five support sockets in one row, and a new About this guide page.
+## Skills (Build setup and Leveling guide)
+- Five support gem sockets in one row below quality
+- Choose the socket count yourself, regardless of level: 2, Lesser 3, Greater 4, Perfect 5
+- Clicking a locked socket also opens it
+- Support gem details, order and comments moved below the reason and how-to-use notes
+- Removed the per-level support gem buttons
+## Leveling guide
+- New About this guide page at the top of the menu: introduction, key points, pros, cons and preparation
+- Saved in the guide code and shown first when a guide is loaded
+
 # 1.4.0 | 2026-12-24 | New feature
 Ascendancy and passive nodes now show their in-game images.
 ## Ascendancy and passives (Build setup and Leveling guide)

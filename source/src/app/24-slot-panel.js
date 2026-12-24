@@ -121,5 +121,5 @@ document.addEventListener('focusin', e => { const z = AXQ[e.target.id]; if (z &&
 document.addEventListener('click', e => axShut(document.activeElement, e.target));
 document.addEventListener('keydown', e => { if (e.key === 'Tab') setTimeout(() => axShut(document.activeElement)); else if (e.key === 'Escape' && axAll().some(z => z[0] === document.activeElement || z[1].contains(document.activeElement))) { axShut(); document.activeElement.blur(); } });
 // 장착 보조 젬 소켓 수
-const skMax = () => GM && !IM ? gsN(r.P.g) : IM ? Math.min(5, r.skN || r.U.main.length) : 5, skFull = () => r.U.main.length >= skMax();
+const skMax = () => IM ? Math.min(5, r.skN || r.U.main.length) : gsN(r.P.g), skFull = () => r.U.main.length >= skMax();
 document.addEventListener('change', e => { if (e.target.id !== 'sokn') return; const n = +e.target.value; redo(() => { ES().sk = n; }); $('sokn')?.focus(); });

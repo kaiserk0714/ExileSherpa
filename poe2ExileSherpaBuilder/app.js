@@ -1783,7 +1783,7 @@ function guide() {
 }
 function gyDraw() {
   const g = gyG(), s = gySg(), a = document.activeElement, fk = $('gyb').contains(a) ? a.dataset.gf || a.dataset.gl || a.dataset.cm : '', fs = fk && a.dataset.cm ? [a.selectionStart, a.selectionEnd] : 0, q = GQ.flatMap(([, Q], x) => Q.map((z, i) => [z[4], `${x}-${i}`])).filter(z => z[0] >= s.f && z[0] <= s.t);
-  $('gyb').innerHTML = `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="가이드 이름">`}${gyL.length > 1 ? `<select id="gy-sel" aria-label="내 가이드">${gyL.map((z, i) => `<option value="${i}"${i === gyI ? ' selected' : ''}>${esc(gyTtl(z))}</option>`).join('')}</select>` : ''}<span class="gr"></span>${gyV ? '<button class="btn" data-gd="edit">작성 화면</button>' : `${gyU.length ? '<button class="btn" data-gd="undo">되돌리기</button>' : ''}<button class="btn" data-gd="pob">PoB에서 불러오기</button><button class="btn" data-gd="new">새 가이드</button>${gyL.length > 1 ? '<button class="btn" data-gd="del">가이드 삭제</button>' : ''}<button class="btn" data-gd="view">보기 화면</button>`}<button class="btn" data-gd="imp">가이드 불러오기</button><button class="btn on" data-gd="copy">가이드 코드 복사</button></div>
+  $('gyb').innerHTML = `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="가이드 이름">`}${gyL.length > 1 ? `<select id="gy-sel" aria-label="내 가이드">${gyL.map((z, i) => `<option value="${i}"${i === gyI ? ' selected' : ''}>${esc(gyTtl(z))}</option>`).join('')}</select>` : ''}<span class="gr"></span>${gyV ? '<button class="btn" data-gd="edit">작성 화면</button>' : `${gyU.length ? '<button class="btn" data-gd="undo">되돌리기</button>' : ''}<button class="btn" data-gd="new">새 가이드</button>${gyL.length > 1 ? '<button class="btn" data-gd="del">가이드 삭제</button>' : ''}<button class="btn" data-gd="view">보기 화면</button>`}<button class="btn" data-gd="imp">가이드 불러오기</button><button class="btn on" data-gd="copy">가이드 코드 복사</button></div>
   <div class="gy-sg" role="group" aria-label="레벨 구간">${g.sg.map((z, i) => `<button data-gd="seg" data-v="${i}" class="${i === gyQ ? 'on' : ''}" aria-pressed="${i === gyQ}"><b>${i + 1}구간</b><small>${z.n ? `${esc(z.n)}, ` : ''}${gyNm(z)}</small>${gyHas(z) ? '<i class="gy-dot" title="작성함"></i>' : ''}</button>`).join('')}${gyV ? '' : `<button class="ad" data-gd="split">+ 구간</button>${g.sg.length > 1 ? '<button class="ad" data-gd="join">− 구간</button>' : ''}`}</div>
   <div class="gy-r">${gyV ? '' : `<label>레벨 <input type="number" class="gy-n" data-gl="f" min="1" max="100" value="${s.f}" aria-label="시작 레벨"> ~ <input type="number" class="gy-n" data-gl="t" min="1" max="100" value="${s.t}" aria-label="끝 레벨"></label><label>이름 <input class="gy-sn" data-gf="sn" value="${esc(s.n)}" maxlength="40"></label><button class="lk" data-gd="rec">추천 빌드 채우기</button>`}${gyV ? s.cm?.d ? `<div class="gy-rd">${gyFm(s.cm.d)}</div>` : '<span class="gr"></span>' : gyEdH(`class="gy-rd" data-cm="d" aria-label="${'이 구간 설명'}"`, s.cm?.d, '이 구간 설명: 사냥터, 목표, 주의할 점 (@를 치면 스킬 목록)')}${q.length ? `<button class="lk" data-gd="quest">필수 퀘스트 ${q.filter(z => gqD.has(z[1])).length}/${q.length}</button>` : ''}</div>`;
   if (S.tab === 'gin') for (const q of $('gyb').querySelectorAll('.gy-sg,.gy-r')) q.remove();
@@ -1816,7 +1816,7 @@ const gyAct = {
       gen(1);
     } finally { gyFx = 0; } gyPut(1); gySum(); form(); tabs(); fit(); say(`${lv}레벨까지 나오는 것으로 추천 빌드를 채웠어요. ${gyQ && pr ? '앞 구간에서 찍은 노드는 그대로 뒀어요. ' : ''}마음에 안 들면 되돌리기를 누르세요.`);
   },
-  quest: () => tabGo('gq'), pob: () => gbDlg(),
+  quest: () => tabGo('gq'),
   copy: async () => { gyFlush(); const c = aiHead(gyG()) + await gyEnc(gyG()); copy(c, `가이드 코드를 복사했어요 (${c.length.toLocaleString()}자). 받은 사람은 가이드 불러오기에 붙여 넣으면 돼요.`); }, imp: () => gyDlg()
 };
 const draw9 = () => { tabs(); asc(); info(); if (sel) tip(E.N.get(sel)); gems(); gear(); sets(); paint(); };
@@ -1860,7 +1860,7 @@ function gyConv(g) {
 }
 async function gyEnc(g) { let readme = ''; try { readme = aiDoc(g); } catch (e) { console.warn(e); } return 'ESG2-' + (await pobCode(JSON.stringify({ readme, ...gyPack(g) }))).replace(/=+$/, ''); }
 async function gyDec(t) {
-  let s = t.trim(); { const i = [...s.matchAll(/ESG\d+-/g)].pop()?.index; if (i > 0) s = s.slice(i); } s = s.replace(/\s+/g, ''); if (!s) throw ''; if (!/^ESG\d+-/.test(s)) throw /^e[A-Za-z0-9_-]{60,}/.test(s) ? 'PoB 코드예요. 오른쪽 위의 PoB 불러오기에 넣으세요.' : '가이드 코드가 아니에요. ESG2-로 시작하는 코드를 붙여 넣으세요.'; if (!/^ESG[12]-/.test(s)) throw '더 새로운 버전에서 만든 코드예요. 사이트를 새로고침하고 다시 해 보세요.';
+  let s = t.trim(); { const i = [...s.matchAll(/ESG\d+-/g)].pop()?.index; if (i > 0) s = s.slice(i); } s = s.replace(/\s+/g, ''); if (!s) throw ''; if (!/^ESG\d+-/.test(s)) throw /^e[A-Za-z0-9_-]{60,}/.test(s) ? 'PoB 코드는 가이드에 넣을 수 없어요. 빌드 구성 화면의 PoB 불러오기에 넣으세요.' : '가이드 코드가 아니에요. ESG2-로 시작하는 코드를 붙여 넣으세요.'; if (!/^ESG[12]-/.test(s)) throw '더 새로운 버전에서 만든 코드예요. 사이트를 새로고침하고 다시 해 보세요.';
   try { const b = Uint8Array.from(atob(s.slice(5).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), rd = new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate')).getReader(), ch = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; if (n > 6e6) throw 0; ch.push(value); } const o = JSON.parse(await new Blob(ch).text()), g = s[3] === '1' ? gyConv(gyClean(gyUnpack(o))) : gyClean2(gyOpen(o)); if (!g) throw 0; return g; } catch (e) { console.warn(e); throw '코드가 중간에 잘렸거나 손상됐어요. 다시 복사해 주세요.'; }
 }
 // 불러오기 창: 붙여 넣으면 내용을 먼저 보여 준다
@@ -2007,37 +2007,6 @@ $('t-gin').addEventListener('click', e => {
   if (v === '1') { if (!aiSeg(g).length) { e.preventDefault(); $('gi-am').textContent = ''; say('먼저 레벨링 가이드의 전직, 패시브, 스킬, 장비, 무기 세트를 입력하세요. 한 구간만 입력해도 돼요.'); return; } copy(aiAsk9(g), '가이드 내용을 복사했어요. AI에 붙여 넣고, 받은 답을 2번 칸에 넣으세요.'); return; } if (v === 'off') { aiPane = 0; aiDraw(); return; }
   aiPut();
 });
-// ---- PoB에서 가이드로 불러오기: PoB에 들어 있는 트리 단계를 구간마다 골라 넣는다
-let gbQ = null; const gbDlg = () => { gbQ = null; $('gbt').value = ''; $('gbp').innerHTML = ''; $('gbo').disabled = true; $('gbd').showModal(); $('gbt').focus(); };
-function gbRead(xml) {
-  const X = new DOMParser().parseFromString(xml, 'text/xml'), R = X.documentElement; IP.parse(xml); const one = t => [...R.children].find(e => e.tagName === t), A = (e, k) => e?.getAttribute(k) || '', kid = (e, t) => e ? [...e.children].filter(c => c.tagName === t) : [], cl = s => s.replace(/\^x[0-9a-f]{6}|\^\d/gi, '').trim(), T0 = one('Tree'), K0 = one('Skills'), I0 = one('Items'), B = one('Build');
-  const tr = kid(T0, 'Spec').map((e, i) => ({ k: String(i + 1), t: cl(A(e, 'title')), n: (A(e, 'nodes').match(/\d+/g) || []).filter(z => E.N.has(+z) && E.N.get(+z).t !== 5).length })), sk = kid(K0, 'SkillSet').map(e => ({ k: A(e, 'id'), t: cl(A(e, 'title')) })), it = kid(I0, 'ItemSet').map(e => ({ k: A(e, 'id'), t: cl(A(e, 'title')) }));
-  const act = [String(+A(T0, 'activeSpec') || 1), A(K0, 'activeSkillSet'), A(I0, 'activeItemSet')], key = t => (t.match(/\{([^}]+)\}/)?.[1] || t).toLowerCase().replace(/\s+/g, ''), mt = (z, i, L, a) => { const h = L.find(q => q.t && z.t && key(q.t) === key(z.t)); return h || (L.length === tr.length ? L[i] : L.find(q => q.k === a)) || L[0] || { k: '', t: '' }; };
-  return { lv: +A(B, 'level') || 90, tr: tr.map((z, i) => ({ ...z, sk: mt(z, i, sk, act[1]), it: mt(z, i, it, act[2]) })), act };
-}
-// 구간 레벨에 얻는 포인트에 가장 가까운 단계를 고른다. 단계가 하나뿐이면 그 레벨을 담는 구간부터 넣는다
-const gbPick = (q, s) => { if (q.tr.length < 2) return s.t >= q.lv || s === gyG().sg[gyG().sg.length - 1] ? '1' : ''; const m = lvP(s.t), L = q.tr.filter(z => z.n), ok = L.filter(z => z.n <= m + 2).sort((a, b) => b.n - a.n)[0]; return (ok || [...L].sort((a, b) => a.n - b.n)[0] || q.tr[0]).k; };
-const gbNm = (z, q) => `${z.t || (q.tr.length > 1 ? `${z.k}번 트리` : 'PoB 빌드')} (패시브 ${z.n}점)`;
-$('gbt').oninput = async () => {
-  const v = $('gbt').value; gbQ = null; $('gbo').disabled = true; if (!v.trim()) { $('gbp').innerHTML = ''; return; }
-  try { await loadKO(); const x = await pobText(v); if ($('gbt').value !== v) return; const q = gbQ = { ...gbRead(x), c: v.trim() }; $('gbo').disabled = false;
-    $('gbp').innerHTML = `<p>${q.tr.length > 1 ? `트리 단계 ${q.tr.length}개를 찾았어요. 구간마다 넣을 단계를 확인하세요.` : `${q.lv}레벨 빌드 하나가 들어 있어요. 넣을 구간을 고르세요. 낮은 구간에 넣으면 패시브와 전직을 그 레벨에 맞게 줄여요.`}</p><div class="gb-l">${gyG().sg.map((s, i) => { const p = gbPick(q, s); return `<label><b>${i + 1}구간</b><small>${s.n ? `${esc(s.n)}, ` : ''}${gyNm(s)}</small><select data-gbs="${i}"><option value="">넣지 않음</option>${q.tr.map(z => `<option value="${z.k}"${z.k === p ? ' selected' : ''}>${esc(gbNm(z, q))}</option>`).join('')}</select></label>`; }).join('')}</div><p class="dim">고른 구간에 있던 전직, 패시브, 스킬, 장비, 무기 세트는 PoB 내용으로 바뀌고, 코멘트는 남아요. 장비는 PoB에 있는 그대로 들어가요.</p>`;
-  } catch (e) { if ($('gbt').value === v) $('gbp').innerHTML = `<p class="dn" role="alert">${esc(imErr(e, 'PoB 코드를 읽지 못했어요. 처음부터 끝까지 다시 복사해 주세요.'))}</p>`; if (!e.user) console.warn(e); }
-};
-$('gbx').onclick = () => $('gbd').close(); $('gbd').onclick = e => { if (e.target === $('gbd')) $('gbd').close(); };
-$('gbo').onclick = async () => {
-  if (!gbQ || gyB) return; const q = gbQ, L = [...$('gbp').querySelectorAll('[data-gbs]')].filter(s => s.value).map(s => [+s.dataset.gbs, q.tr.find(z => z.k === s.value)]); if (!L.length) { say('넣을 구간을 하나 이상 고르세요.'); $('gbd').close(); return; }
-  const b = $('gbo'), t0 = b.textContent, keep = JSON.stringify(gyL), i0 = gyQ, tab = S.tab; b.disabled = true; gyFlush(); gyAll(); NB.clear(); let bad = 0;
-  try {
-    for (const [n, [i, z]] of L.entries()) {
-      b.textContent = `넣는 중 ${n + 1}/${L.length}`; await new Promise(f => setTimeout(f, 30)); gyQ = i; const s = gySg(), t = s.t; gyV = 0; gyE = 0; gyP0 = ''; delete s.st; delete s.sm; S.hand = 0; const own = z.k === q.act[0] && (!z.sk.k || z.sk.k === q.act[1]) && (!z.it.k || z.it.k === q.act[2]);
-      await loadPob(own ? q.c : `${q.c.replace(/\s+/g, '')}#${z.k}.${z.sk.k}.${z.it.k}`); const far = [...r.F, ...r.S.use].filter(z => !inPar(z) && gemLv(z.g) > t).map(z => z.g.n);
-      if (far.length) S.dk = [...new Set([...(S.dk || []), ...far])]; if (aCost(r.A.order) > aMaxL(t)) { let A = aLink([...r.A.order]); while (A.length && aCost(A) > aMaxL(t)) A = aLink(A.slice(0, -1)); S.aa = A; } gen(1); gyUT = Date.now(); gyPut(1); gySum();
-    }
-  } catch (e) { console.error(e); bad = 1; gyL = JSON.parse(keep); gyU.pop(); }
-  gyQ = bad ? i0 : L[0][0]; S.tab = tab; $('gbd').close(); b.textContent = t0; gyUT = 0; await gyOpenSeg(); fit(); form(); say(bad ? 'PoB 내용을 넣지 못해서 가이드를 그대로 뒀어요.' : `${L.map(z => z[0] + 1).join(', ')}구간에 PoB 내용을 넣었어요. 마음에 안 들면 되돌리기를 누르세요.`);
-};
-{ const f0 = $('imp').onclick; $('imp').onclick = () => GM && !gyV ? gbDlg() : f0(); }
 // ---- 트리 지도
 const cv = $('cv'), cx = cv.getContext('2d'); let vw = { x: 0, y: 0, z: .03, ok: 0 }, sel = null, W = 0, H = 0;
 function size() { const b = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (!b.width) return; W = b.width; H = b.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }

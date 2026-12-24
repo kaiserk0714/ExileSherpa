@@ -221,5 +221,6 @@
 "을 치면 스킬, 보조 젬, 패시브, 전직 노드 목록이 떠요. ↑↓와 Enter나 클릭으로 고르면 아이콘과 이름이 들어가고, 넣은 것을 누르면 아이콘만 남아요.": "to list skills, support gems, passives and ascendancy nodes. Pick with ↑↓ and Enter or a click to insert the icon and name. Click an inserted item to keep only its icon.",
 "PoB에서 가이드로 불러오기": "Load a guide from PoB",
 "구간에 넣기": "Load into ranges",
-"을 치면 등록된 스킬, 보조 젬, 고유 아이템, 패시브, 전직 노드가 전부 떠요. ↑↓와 Enter나 클릭으로 고르면 글에 들어가고, 넣은 것을 누르면 아이콘만 남아요. 고유 아이템은 이름만 들어가요.": " lists every skill, support, unique item, passive and ascendancy node. Pick with ↑↓ and Enter or a click to insert it, and click an inserted one to show only its icon. Unique items are inserted as names."
+"을 치면 등록된 스킬, 보조 젬, 고유 아이템, 패시브, 전직 노드가 전부 떠요. ↑↓와 Enter나 클릭으로 고르면 글에 들어가고, 넣은 것을 누르면 아이콘만 남아요. 고유 아이템은 이름만 들어가요.": " lists every skill, support, unique item, passive and ascendancy node. Pick with ↑↓ and Enter or a click to insert it, and click an inserted one to show only its icon. Unique items are inserted as names.",
+"전체 구간에 넣기": "Fill every range"
 }

@@ -1,3 +1,8 @@
+# 1.9.7 | 2026-12-24 | Fix
+## Leveling guide
+- Removed PoB import from the guide: PoB has no per-level information, so early ranges were filled with endgame gear
+- Import PoB is still available on the build analysis and build screens
+
 # 1.9.6 | 2026-12-24 | New
 ## Guide
 - Typing @ now lists every skill, support, unique item, passive and ascendancy node

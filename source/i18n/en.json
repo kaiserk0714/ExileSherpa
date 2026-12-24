@@ -2459,5 +2459,11 @@
 "고유 장비: [§]§§": "Unique gear: [§]§§",
 "고유, §": "Unique, §",
 "등록된 스킬, 보조 젬, 고유 아이템, 패시브, 전직 노드가 전부 떠요. ↑↓와 Enter로 고르면 글에 들어가요. 예: @연쇄 번개": "every skill, support, unique item, passive and ascendancy node is listed. Pick with ↑↓ and Enter to insert it. Example: @arc",
-"이름을 치면 좁혀져요. ↑↓와 Enter로 넣기": "Type a name to narrow it down. ↑↓ and Enter to insert"
+"이름을 치면 좁혀져요. ↑↓와 Enter로 넣기": "Type a name to narrow it down. ↑↓ and Enter to insert",
+"PoB 빌드를 §개 구간에 나눠 넣었어요. 마음에 안 들면 되돌리기를 누르세요.": "The PoB build was split across § ranges. Press Undo if you do not like it.",
+"§레벨 빌드를 구간 레벨에 맞게 줄여서 전부 넣어요.": "The level § build is scaled down to fit every range.",
+"§패시브 §점, 전직 §점까지": "§§ passive points, up to § ascendancy points",
+"그 레벨에 못 쓰는 젬은 빼거나 낮은 단계로, 못 끼는 장비는 그 레벨 일반 장비로 바꿔요. 지금 가이드에 넣은 내용은 바뀌고, 코멘트는 남아요.": "Gems you cannot use yet are removed or lowered a tier, and gear you cannot wear becomes a normal item for that level. What is in the guide now is replaced; your comments stay.",
+"트리 단계 §개를 레벨에 맞는 구간에 나눠 넣어요.": "§ tree stages are placed in the ranges that match their level.",
+"PoB 코드는 가이드에 넣을 수 없어요. 빌드 구성 화면의 PoB 불러오기에 넣으세요.": "PoB codes cannot go into a guide. Use Import PoB on the build screens."
 }

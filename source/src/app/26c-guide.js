@@ -97,7 +97,7 @@ function applyHand() {  if (IM || !S.hand) return; const sw = r.E.swap; r.hand9 
 function gyGen(k) {
   const has = t => k.split(' ').includes(t); if (!GM) { gen(); return; } const n0 = S.nm; if (has('skl')) delete S.nm; if (!S.nm && !gyG().sg.some(z => z !== gySg() && z.st)) gyG().m = D.G[S.main]?.n || ''; if (!S.nm && (has('skl') || has('cls'))) gyG().tm = D.G[S.main]?.n || '';
   if (IM) { gen(); say('불러온 캐릭터와 달라져서 이 구간을 추천 빌드로 다시 채웠어요. 되돌리기로 살릴 수 있어요.'); return; } const h = S.hand;
-  if (has('cls')) { if (h) { const q = gyHand(S.cls, S.asc, S.main, S.lv, { style: S.style, weapon: S.weapon, ...(S.nm ? { nm: 1 } : {}) }); delete q.lang; delete q.tab; Object.assign(S, q); S.ed = {}; for (const f of ['ri', 'rn', 'iv', 'sn', 'fg', 'jw', 'gs', 'mg', 'gq', 'ap', 'at', 'xu', 'os']) S[f] = {}; S.ak = []; S.dk = []; S.ch = null; S.fl = null; S.jx = []; S.sj = null; S.mt = {}; gen(1); form(); } else gen(); return; }
+  if (has('cls')) { if (h) { const q = gyHand(S.cls, S.asc, S.main, S.lv, { style: S.style, weapon: S.weapon, ...(S.nm ? { nm: 1 } : {}) }); delete q.lang; delete q.tab; Object.assign(S, q); S.ed = {}; for (const f of ['ri', 'rn', 'iv', 'sn', 'fg', 'jw', 'gs', 'mg', 'gq', 'ap', 'at', 'xu', 'os']) S[f] = {}; S.tb = null; S.ak = []; S.dk = []; S.ch = null; S.fl = null; S.jx = []; S.sj = null; S.mt = {}; gen(1); form(); } else gen(); return; }
   if (has('asc')) { S.aa = h ? [] : null; S.ap = {}; }
   if (has('skl')) { const n = D.G[S.main].n; S.gm = h ? [] : null; S.only = (S.only || []).filter(z => z !== n); S.ak = (S.ak || []).filter(z => z !== n); }
   if (has('skl') || has('wep')) for (const f of ['uw', 'ri', 'rn', 'iv', 'sn', 'fg']) if (S[f]) { S[f] = { ...S[f] }; delete S[f]['Weapon 1']; delete S[f]['Weapon 2']; }

@@ -1,3 +1,13 @@
+# 1.23.0 | 2026-12-25 | Added
+## Tame Beast: choose the monster and modifiers
+- Adding Tame Beast in [Skills] now opens a window. Pick a rare beast from areas you can reach at that skill gem level, then up to 4 modifiers.
+- Modifiers a monster can't have are blocked, and only one from the same group can be picked.
+- The chosen monster reserves its share of Spirit.
+- Haste Aura, Extra Physical Damage Aura, Energy Shield Aura and Elemental Resistance Aura count toward your DPS and defences.
+- It is kept in leveling guides, saves, guide codes and PoB codes.
+## Fixed
+- Defences now include modifiers that grant part of your maximum life as energy shield.
+
 # 1.22.1 | 2026-12-25 | Improved
 ## New guide with AI: main skill suggestions
 - The AI no longer picks the main skill on its own. Each ascendancy shows three suggested skills, and you choose one before continuing.

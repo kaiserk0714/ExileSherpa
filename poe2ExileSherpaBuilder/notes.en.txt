@@ -1,3 +1,11 @@
+# 1.9.0 | 2026-12-24 | New feature
+Load PoB builds into the Leveling guide.
+## Leveling guide
+- New Load from PoB button
+- If the PoB has several tree stages, pick the right one for each range
+- In lower ranges, passives, ascendancy and skills are trimmed to that level
+- Your comments stay, and it can be undone
+
 # 1.8.0 | 2026-12-24 | New feature
 Write About this guide with an AI, and let AIs read guide codes.
 ## About this guide

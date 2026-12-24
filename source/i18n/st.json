@@ -218,5 +218,7 @@
 "추천 빌드 채우기는 그 구간 레벨까지 나오는 젬, 소켓, 장비와 얻는 포인트만큼만 채워요. 소켓 수는 스킬 화면에서 스킬마다 바꿀 수 있어요.": "Fill recommended build uses only the gems, sockets, gear and points available up to that range's level. Change the socket count per skill in the Skills tab.",
 "글을 쓰다가": "While writing, type",
 "@와 이름": "@ and a name",
-"을 치면 스킬, 보조 젬, 패시브, 전직 노드 목록이 떠요. ↑↓와 Enter나 클릭으로 고르면 아이콘과 이름이 들어가고, 넣은 것을 누르면 아이콘만 남아요.": "to list skills, support gems, passives and ascendancy nodes. Pick with ↑↓ and Enter or a click to insert the icon and name. Click an inserted item to keep only its icon."
+"을 치면 스킬, 보조 젬, 패시브, 전직 노드 목록이 떠요. ↑↓와 Enter나 클릭으로 고르면 아이콘과 이름이 들어가고, 넣은 것을 누르면 아이콘만 남아요.": "to list skills, support gems, passives and ascendancy nodes. Pick with ↑↓ and Enter or a click to insert the icon and name. Click an inserted item to keep only its icon.",
+"PoB에서 가이드로 불러오기": "Load a guide from PoB",
+"구간에 넣기": "Load into ranges"
 }

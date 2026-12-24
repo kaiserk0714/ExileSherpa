@@ -19,8 +19,15 @@ function spSplit(M) {
   for (let k = 0; k < 3 ** L.length; k++) { let q = k, v = 0; const u = [...fx], m = L.map((z, i) => { const w = q % 3 + 1; q = Math.floor(q / 3); if (w & 1) u[0] += z.c; if (w & 2) u[1] += z.c; v += up[i] && !(w & 1) ? 200 : 0; v += w === 3 ? 0 : 1; v += !up[i] && w === 1 ? .1 : 0; return w; }); v += 1000 * [0, 1].reduce((a, i) => a + Math.max(0, u[i] - s.sets[i].t), 0); if (!b || v < b.v) b = { v, m }; }
   const o = {}; L.forEach((z, i) => { if (b.m[i] !== 3) o[z.g.n] = b.m[i]; }); return o;
 }
+const imErr = (e, d) => e.user ? e.message : d;
+// 코드 뒤에 #트리.젬.장비 를 붙이면 그 단계를 고른 것으로 읽는다. 레벨링 가이드가 구간마다 다른 단계를 쓸 때 쓴다
+const pbSp = c => { const m = String(c).trim().match(/^([A-Za-z0-9_\-+/=\s]+)#(\d+)\.(\w*)\.(\w*)$/); return m ? [m[1], m.slice(2)] : [c, null]; };
+async function pbXml(c) {
+  const [b, q] = pbSp(c), x = await pobText(b); if (!q) return x; const X = new DOMParser().parseFromString(x, 'text/xml'), R = X.documentElement, set = (t, k, v) => { const e = [...R.children].find(e => e.tagName === t); if (e && v) { if (e.getAttribute(k) !== v) { e.setAttribute(k, v); return 1; } } return 0; };
+  const d = set('Tree', 'activeSpec', q[0]) + set('Skills', 'activeSkillSet', q[1]) + set('Items', 'activeItemSet', q[2]); if (d) for (const e of [...X.querySelectorAll('Build > PlayerStat')]) e.remove(); return new XMLSerializer().serializeToString(X);
+}
 async function loadPob(code, boot) {
-  const xml = await pobText(code); await loadKO(); await loadRN().catch(() => {});
+  const xml = await pbXml(code); await loadKO(); await loadRN().catch(() => {});
   const M = IP.parse(xml); IM = M; S.pob = code.trim();
   if (boot && !S.p0) { const keep = JSON.stringify(S); try { await loadPob(code); } finally { const p0 = S.p0; for (const k in S) delete S[k]; Object.assign(S, JSON.parse(keep), { p0 }); } gen(1); form(); tabs(); return IM; }
   if (boot) { pkSet(); gen(1); if (ws2Best(M)) { const q = JSON.parse(S.p0); q.ws = { ...q.ws, set: S.ws.set, best: S.ws.best, sp: S.ws.sp, sk2: S.ws.sk2, v3: 1 }; S.p0 = JSON.stringify(q); save(); gen(1); } return M; }
@@ -33,4 +40,4 @@ async function loadPob(code, boot) {
 const imNote = () => { const W = IM.W, L = []; if (W.gems.size) L.push(`젬 ${[...W.gems].slice(0, 4).join(', ')}${W.gems.size > 4 ? ` 외 ${W.gems.size - 4}개` : ''}`); if (W.items.size) L.push(`고유 ${[...W.items].slice(0, 3).join(', ')}`); if (W.nodes) L.push(`패시브 ${W.nodes}개`); return `<b>불러온 내 캐릭터</b> 패시브, 젬, 장비를 그대로 썼어요. <button class="lk" id="unimp">추천 빌드로 전환</button>${IM.noAsc ? '<br>전직이 없는 빌드라 전직 노드는 비어 있어요.' : ''}${L.length ? `<br>자료에 없어서 뺀 것: ${esc(L.join(' / '))}` : ''}`; };
 $('src').addEventListener('click', e => { if (e.target.id === 'unimp') { S.ws = { on: 0 }; S.uni = 1; S.uw = {}; gen(); form(); say('같은 전직과 스킬의 추천 빌드로 바꿨어요.'); } });
 const dlg = $('dlg'); $('imp').onclick = () => { $('dlgt').value = ''; $('dlge').textContent = ''; dlg.showModal(); $('dlgt').focus(); }; $('dlgx').onclick = () => dlg.close(); dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
-$('dlgo').onclick = async () => { const b = $('dlgo'), v = $('dlgt').value, old = [IM, JSON.stringify(S)]; if (!v.trim()) { $('dlge').textContent = 'PoB 코드를 붙여 넣으세요.'; return; } b.disabled = true; b.textContent = '불러오는 중…'; $('dlge').textContent = ''; try { await loadPob(v); dlg.close(); say(`${title()} 빌드를 불러왔어요.`); } catch (e) { if (JSON.stringify(S) !== old[1]) { Object.assign(S, JSON.parse(old[1])); IM = old[0]; form(); gen(1); } $('dlge').textContent = e.user ? e.message : '이 코드는 처리하지 못했어요. 지금 보던 빌드는 그대로예요.'; if (!e.user) console.error(e); } b.disabled = false; b.textContent = '불러오기'; };
+$('dlgo').onclick = async () => { const b = $('dlgo'), v = $('dlgt').value, old = [IM, JSON.stringify(S)]; if (!v.trim()) { $('dlge').textContent = 'PoB 코드를 붙여 넣으세요.'; return; } b.disabled = true; b.textContent = '불러오는 중…'; $('dlge').textContent = ''; try { await loadPob(v); dlg.close(); say(`${title()} 빌드를 불러왔어요.`); } catch (e) { if (JSON.stringify(S) !== old[1]) { Object.assign(S, JSON.parse(old[1])); IM = old[0]; form(); gen(1); } $('dlge').textContent = imErr(e, '이 코드는 처리하지 못했어요. 지금 보던 빌드는 그대로예요.'); if (!e.user) console.error(e); } b.disabled = false; b.textContent = '불러오기'; };

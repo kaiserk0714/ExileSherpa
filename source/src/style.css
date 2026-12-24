@@ -367,3 +367,4 @@ gy-ed{display:block;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;cu
 .gym .gy-sg9 .gy-del{width:auto}.gym #t-tree .lg>span:last-child{display:none}.gym #ordv{white-space:nowrap}
 @media(max-width:1500px){.gym #t-tree .tbar label,.gym #ord,.gym #ordv{display:none}.gym #gpB{gap:6px 8px;padding:6px 14px}.gym #gyTc gy-ed{min-height:26px}}
 .gps .gy-sg9{gap:5px}.gps .gy-sg9 button{padding:2px 8px!important}.gpg{display:flex;align-items:center;gap:10px;margin-left:auto}@media(max-width:1500px){.gpg{margin-left:0}}
+.gi-m{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:0 0 10px;padding:10px 14px;border:1px solid #75622a;border-radius:7px;background:#211e14;font-size:15.5px}.gi-m>b{color:#ffd36a;margin-right:4px}.gi-m .btn{min-height:36px;padding:4px 16px;font-size:15px}.gi-m>span{color:#d5dce4;flex:1 1 320px}

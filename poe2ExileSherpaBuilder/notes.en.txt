@@ -1,3 +1,11 @@
+# 1.7.0 | 2026-12-24 | New feature
+About this guide can now be written automatically.
+## Leveling guide
+- Added Auto-write and write-by-hand buttons to About this guide
+- Auto-write uses your ascendancy, passives, skills, gear and weapon sets to fill in the introduction, key points, pros, cons and preparation
+- If you already have text, choose to fill only empty boxes or rewrite everything
+- Auto-write can be undone
+
 # 1.6.1 | 2026-12-24 | Improvement
 Redesigned the Leveling guide passive screen with more room for comments.
 ## Leveling guide passives

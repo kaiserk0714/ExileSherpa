@@ -32,7 +32,7 @@ function makeRes(D, E) {
     const C = im ? [] : r.E.filter(free).map(s => ({ s, n: 3 - s.mods.filter(m => KEEP.test(m[0])).length })).filter(c => c.n > 0);
     const need = [0, 1, 2, 3].map(t => Math.max(0, ...X.map((x, i) => x.F.z[t] || t === 3 && x.F.imm ? 0 : Math.ceil((x.cap[t] - T0[i][t]) / (t === 3 && x.F.dbl ? 2 : 1)))));
     const fx = Math.min(...X.map(x => x.F.fx || 0)); if (fx) for (const t of [1, 2]) need[t] = Math.max(0, need[t] - Math.floor(need[0] * fx));
-    let n, P = null, lim; for (const [a, b] of [[35, 19], [40, 23], [45, 27]]) { lim = [a, a, a, b]; n = need.map((v, t) => Math.ceil(v / lim[t])); if (P = place(C, n)) break; }
+    let n, P = null, lim; if (r.rl && !r.rl[1]) need[3] = 0; for (const [a, b] of r.rl ? [[r.rl[0], r.rl[1] || 1]] : [[35, 19], [40, 23], [45, 27]]) { lim = [a, a, a, b]; n = need.map((v, t) => Math.ceil(v / lim[t])); if (P = place(C, n)) break; }
     while (!P) { if (n[3] > 0) n[3]--; else { const k = [0, 1, 2].sort((a, b) => n[b] - n[a])[0]; n[k]--; } P = place(C, n); }
     const val = need.map((v, t) => Array.from({ length: n[t] }, (_, i) => Math.min(lim[t], Math.max(6, Math.floor(v / n[t]) + (i < v % n[t] ? 1 : 0)))));
     for (const [c, L] of P) { if (c.s.mods.filter(m => KEEP.test(m[0]) || FL.test(m[0])).length + L.length > 3) c.s.mods = c.s.mods.filter(m => !FL.test(m[0])); c.s.mods = [...c.s.mods, ...L.sort((a, b) => a - b).map(t => { const v = val[t].shift(); return [`+${v}% to ${NE[t]} Resistance`, `${NK[t]} 저항 +${v}%`]; })]; }

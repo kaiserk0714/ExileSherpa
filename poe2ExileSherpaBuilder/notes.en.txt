@@ -1,3 +1,7 @@
+# 1.10.3 | 2026-12-24 | Fix
+## Leveling guide
+- Recommended rares no longer get resistances higher than the range's level allows
+
 # 1.10.2 | 2026-12-24 | Improved
 ## Leveling guide
 - Nothing above the end level of a range can be added: passive points, weapon set points, skills, supports, uniques, rare bases and tiers, runes, charms and jewels

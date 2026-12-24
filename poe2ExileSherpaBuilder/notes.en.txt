@@ -1,3 +1,8 @@
+# 1.21.2 | 2026-12-25 | Fixed
+## Guide display
+- Node pictures no longer cover the text in the comments window.
+- Range button labels no longer overlap on narrow screens.
+
 # 1.21.1 | 2026-12-25 | Improved
 ## Write in the Passive comments window
 - You can write about the whole passive tree at the top of the window, with your node comments listed below.

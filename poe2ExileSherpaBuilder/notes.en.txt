@@ -1,3 +1,13 @@
+# 1.6.0 | 2026-12-24 | Improvement
+Redesigned the Leveling guide passive screen with more room for comments.
+## Leveling guide passives
+- Allocated nodes, selected node and tree analysis are now one panel on the right
+- Every allocated node shows its effects next to its own comment box
+- Clicking a node on the tree jumps to it in the list, with weapon set and remove buttons
+- Allocation mode and bulk attribute buttons moved above the tree
+- New filter for nodes with comments
+- Small nodes appear in the list once they have a comment
+
 # 1.5.1 | 2026-12-24 | Fix
 Removed the Add icon button from comments and added a hint on how to use @.
 ## Leveling guide

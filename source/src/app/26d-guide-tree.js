@@ -1,0 +1,29 @@
+// ---- 레벨링 가이드 패시브: 왼쪽은 트리, 오른쪽은 찍은 노드와 코멘트를 한 줄에. 고른 노드의 설명(#tip)은 그 줄 안으로 옮겨 보여 준다
+let gpL = '';
+const gpCmt = n => !!gySg().cm?.['n:' + n.id]?.trim();
+function gpPark() { const t = $('tip'); if (t.parentNode !== $('tsel')) { $('tsel').append(t); t.className = 'pb'; } $('gpS').hidden = true; }
+// 작은 노드는 코멘트를 적은 것만 목록에 넣는다
+const gpRows = big => { const on = new Set(big.map(n => n.id)), g = gpNow(); return [...new Set([...VN(), ...g.C, ...g.A, ...g.B])].map(i => E.N.get(i)).filter(n => n && (on.has(n.id) || n.t !== 5 && n.t !== 1 && n.t !== 2 && gpCmt(n))); };
+function gpList(L, big) {
+  const p = gyPrev(), P = new Set([...(p?.ps || []), ...(p?.b || [])]), no = new Map(big.map((n, i) => [n.id, i + 1]));
+  return L.map(n => { const c = rcol(rolOf(n).ax), g = (tset === 2 && WS && WS.x ? NG2 : NG)[n.id], v = g ? Math.max(...g) : 0, k = pSet(n.id), on = sel === n.id, N = no.get(n.id), cm = gyCm('n:' + n.id, '코멘트', '이 노드를 찍는 이유');
+    return `<div class="gpr${cm ? '' : ' nc'}" data-r="${n.id}"><div class="gpl"><button class="n${on ? ' on' : ''}" data-n="${n.id}" style="--rc:${c}" aria-pressed="${on}">${nicH(n.id, N, c) || '<span class="no"></span>'}<span class="nn">${esc(nm(n))}${k ? ' ' + tag2(k) : ''} <span class="${v > .001 ? 'g' : 'z'}">${v > .001 ? pct(v) : n.t < 3 ? RAX[rolOf(n).ax][0] : ''}</span>${p && !P.has(n.id) && gpOf(n.id) ? gyTag('a') : ''}<span class="ds">${(n._s || n.s).map(line).join('<br>')}</span></span></button><div class="gps"></div></div>${cm}</div>`; }).join('') || `<p class="dim">${gyV ? '이 구간에서 찍은 주요 노드가 없어요.' : '아직 찍은 주요 노드가 없어요. 왼쪽 트리에서 노드를 누르세요.'}</p>`;
+}
+const gpRow = id => S.tab === 'tree' && !FQ ? $('nl').querySelector(`.gpr[data-r="${id}"]`) : null;
+// 고른 노드의 단추와 자세한 설명. 목록에 있으면 그 줄에, 없으면 목록 위에 둔다
+function gpPut(row, ul) {
+  const t = $('tip'), k = `${sel}:${row ? 1 : 0}`; if (sel === null || sel === undefined) { gpPark(); gpL = ''; return; }
+  if (row) { if (ul) { const g = document.createRange(); g.setStart(t, 0); g.setEndAfter(ul); g.deleteContents(); } row.querySelector('.gps').append(t); $('gpS').hidden = true; if (gpL !== k) row.scrollIntoView({ block: 'nearest' }); } else { const c = t.querySelector('.gy-cm'); $('gpS').replaceChildren(t, ...(c ? [c] : [])); $('gpS').hidden = false; }
+  t.className = ''; gpL = k;
+}
+function gpHead() {
+  const g = gpNow(), all = [...g.C, ...g.A, ...g.B], on = new Set(all), p = gyPrev(), P = new Set([...(p?.ps || []), ...(p?.b || [])]), lim = ZZ.avail(S.lv), m = IM ? Math.max(lvP(S.lv), S.lv >= IM.lv ? IM.nodes.length : 0) : lvP(S.lv), use = g.C.length + Math.max(g.A.length, g.B.length), at = [0, 0, 0], atL = all.filter(i => E.N.get(i).t === 3); for (const i of atL) at[r.at[i] ?? gpAb()]++;
+  const ab = [T('힘', 'Str'), T('민첩', 'Dex'), T('지능', 'Int')], out = [...P].filter(i => !on.has(i)), big = out.filter(i => [1, 2].includes(E.N.get(i)?.t)), z = RO_.lean(all), pc = k => Math.round(z.c[k] / z.a * 100), x = n => n > lim ? 'dn' : '';
+  $('tct').innerHTML = `<b class="${use > m ? 'dn' : ''}">${use}/${m}점</b> <span>${tag2(1)} <span class="${x(g.A.length)}">${g.A.length}/${lim}</span></span> <span>${tag2(2)} <span class="${x(g.B.length)}">${g.B.length}/${lim}</span></span>`;
+  $('gpT').innerHTML = `${use > m ? `<p class="dn">${S.lv}레벨에 얻는 포인트보다 많아요.</p>` : ''}${all.length ? `<div class="gpb"><b>트리 성향</b><span class="gpx">${['d', 's', 'u'].map(k => `<i style="flex:${z.c[k]};background:${rcol(k)}"></i>`).join('')}</span><span>DPS ${pc('d')}%</span><span>생존 ${pc('s')}%</span><span>유틸 ${pc('u')}%</span></div>` : ''}${atL.length || p ? `<div class="gpb">${atL.length ? `<b>능력치 노드</b><span>${ab.map((t, i) => `${t} ${at[i]}`).join(', ')}</span>` : ''}${p ? `<b>앞 구간과 비교</b><span class="gy-st pl">추가 ${all.filter(i => !P.has(i)).length}</span><span class="gy-st k">유지 ${all.filter(i => P.has(i)).length}</span>${out.length ? `<span class="gy-st r">제외 ${out.length}</span>` : ''}` : ''}</div>` : ''}${big.length ? gyOut(big, i => nm(E.N.get(i))) : ''}`;
+  $('gpB').hidden = !!gyV; $('gpB').innerHTML = gyV ? '' : `<b>노드를 누르면</b><div class="gy-sg9" role="group" aria-label="노드를 누르면">${[[3, '공용으로 찍기'], [1, `${RM(1)}만`], [2, `${RM(2)}만`], [0, '설명만']].map(([v, t]) => `<button data-gpm="${v}" class="${gpM === v ? 'on s' + v : ''}" aria-pressed="${gpM === v}">${t}</button>`).join('')}</div>${atL.length ? `<div class="gpg"><b>능력치 노드</b><div class="gy-sg9" role="group" aria-label="능력치 노드 한꺼번에">${ab.map((t, i) => `<button data-gba="${i}">모두 ${t}</button>`).join('')}</div></div>` : ''}`;
+  const c = $('gyTc'), k = `${gyI}:${gyQ}:${gyV}:${S.lang}`; if (!c.contains(document.activeElement) || c.dataset.k !== k) { c.innerHTML = gyCm('tree', '이 구간 패시브 코멘트', '어느 방향으로 찍는지 쓰세요'); c.dataset.k = k; }
+  if (sel) tip(E.N.get(sel));
+}
+// 가이드에 들어오고 나갈 때 화면 틀을 바꾼다
+{ const g0 = guide; guide = function () { g0.apply(this, arguments); const on = !!GM; for (const i of ['gpT', 'gpH']) $(i).hidden = !on; if (!on) { $('gpB').hidden = true; gpPark(); for (const i of ['gpT', 'gpH', 'gpB']) $(i).innerHTML = ''; } $('tLh').textContent = on ? '패시브' : '할당 노드'; }; }

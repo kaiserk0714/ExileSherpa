@@ -5,13 +5,13 @@ function pRow(n, no, x, ds) {
   return `<button class="n${sel === n.id ? ' on' : ''}" data-n="${n.id}" style="--rc:${rcol(rolOf(n).ax)}" aria-pressed="${sel === n.id}">${nicH(n.id, no, rcol(rolOf(n).ax))}<span class="nn">${esc(nm(n))}</span>${w ? tri(w.lv) : ''}${k ? tag2(k) : ''}<span class="${v > .001 ? 'g' : 'z'}">${x ?? (v > .001 ? pct(v) : RAX[rolOf(n).ax][0])}</span>${ds ? `<span class="ds">${(n._s || n.s).map(line).join('<br>')}</span>` : ''}</button>`;
 }
 function info() {
-  tsw(); const Q = SETS(), S2 = tset === 2 && Q, V0 = VN(), big = pBig(), bad = n => !!advKey('tree', n.id), own = n => Q && Q[tset].has(n.id), F = [[0, '전체', () => true], [1, 'DPS', n => rolOf(n).ax === 'd'], [2, '생존', isD], [5, '유틸', n => rolOf(n).ax === 'u'], ...(Q ? [[3, `${RM(tset)} 전용`, own]] : []), ...(big.some(bad) ? [[4, '교체 후보', bad]] : [])];
+  gpPark(); tsw(); const Q = SETS(), S2 = tset === 2 && Q, V0 = VN(), big = pBig(), bad = n => !!advKey('tree', n.id), own = n => Q && Q[tset].has(n.id), F = [[0, '전체', () => true], [1, 'DPS', n => rolOf(n).ax === 'd'], [2, '생존', isD], [5, '유틸', n => rolOf(n).ax === 'u'], ...(Q ? [[3, `${RM(tset)} 전용`, own]] : []), ...(big.some(bad) ? [[4, '교체 후보', bad]] : []), ...(GM ? [[6, '코멘트 있음', gpCmt]] : [])], cl = GM ? gpRows(big) : big;
   if (!F.some(z => z[0] === nf)) nf = 0; const f = F.find(z => z[0] === nf)[2];
   $('tct').textContent = `${V0.length}/${r.T.pts}점`;
-  $('nf').innerHTML = FQ ? '' : F.map(z => { const c = big.filter(z[2]).length; return `<button data-v="${z[0]}" class="${nf === z[0] ? 'on' : ''}" aria-pressed="${nf === z[0]}"${c ? '' : ' disabled'}>${z[1]} ${c}</button>`; }).join('');
+  $('nf').innerHTML = FQ ? '' : F.map(z => { const c = (z[0] === 6 ? cl : big).filter(z[2]).length; return `<button data-v="${z[0]}" class="${nf === z[0] ? 'on' : ''}" aria-pressed="${nf === z[0]}"${c ? '' : ' disabled'}>${z[1]} ${c}</button>`; }).join('');
   $('tsn').innerHTML = FQ ? '' : Q ? `${esc(gn(S2 ? WS.c.g : r.P.g))}${S2 && !WS.x ? '' : ` DPS <b>${S2 ? fm(WS.x.a.dps) : X ? fm(X.a.dps) : '-'}</b>`}. 공용 ${nodes.length - WS.A.length}점, ${RM(tset)} 전용 ${(S2 ? WS.B : WS.A).length}점` : S.ws.on && WS ? `${WS.x ? `${esc(gn(tset === 2 ? WS.c.g : r.P.g))} DPS <b>${fm((tset === 2 ? WS.x : X)?.a.dps || 0)}</b> 기준이에요. ` : ''}두 세트가 같은 패시브를 써요.` : '';
   $('tsn').hidden = !$('tsn').innerHTML; if (!FQ && !thOn) FS = null; if (FQ) thOn = ''; const st = $('nl').scrollTop;
-  $('nl').innerHTML = FQ ? treeFind() : big.map((n, i) => f(n) ? pRow(n, i + 1) : '').join('') || '<p class="dim">아직 찍은 주요 노드가 없어요.</p>'; $('nl').scrollTop = st;
+  $('nl').innerHTML = FQ ? treeFind() : GM ? gpList(cl.filter(f), big) : big.map((n, i) => f(n) ? pRow(n, i + 1) : '').join('') || '<p class="dim">아직 찍은 주요 노드가 없어요.</p>'; $('nl').scrollTop = st;
   $('lga').hidden = !(IM && ADV?.tr?.part); shown = Math.min(shown, V0.length); $('ord').max = V0.length; $('ord').value = shown; $('ordv').textContent = `${shown}/${V0.length}`; $('lgs').hidden = !Q; badges(big); pFix(); if (!sel) tip(null);
 }
 // 노드를 골라 트리 가운데로 옮긴다

@@ -2337,5 +2337,11 @@
 "이 구간 설명: 사냥터, 목표, 주의할 점 (@를 치면 스킬 목록)": "About this range: zones, goals, warnings (type @ for skills)",
 "언제 쓰는지, 무엇을 챙길지 쓰세요 (@를 치면 스킬 목록)": "When to use it and what to look for (type @ for skills)",
 "@와 이름을 치면": "Type @ and a name",
-"스킬, 보조 젬, 패시브, 전직 노드 목록이 떠요. ↑↓와 Enter로 고르면 아이콘과 이름이 들어가요. 예: @연쇄 번개": "to list skills, support gems, passives and ascendancy nodes. Pick with ↑↓ and Enter to insert the icon and name. Example: @Arc"
+"스킬, 보조 젬, 패시브, 전직 노드 목록이 떠요. ↑↓와 Enter로 고르면 아이콘과 이름이 들어가요. 예: @연쇄 번개": "to list skills, support gems, passives and ascendancy nodes. Pick with ↑↓ and Enter to insert the icon and name. Example: @Arc",
+"§레벨에 얻는 포인트보다 많아요.": "More points than you have at level §.",
+"공용으로 찍기": "Both sets",
+"생존 §%": "Survival §%",
+"유틸 §%": "Utility §%",
+"아직 찍은 주요 노드가 없어요. 왼쪽 트리에서 노드를 누르세요.": "No notable nodes yet. Click a node on the tree.",
+"이 구간에서 찍은 주요 노드가 없어요.": "No notable nodes in this range."
 }

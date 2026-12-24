@@ -1,3 +1,10 @@
+# 1.10.1 | 2026-12-24 | Improved
+## Leveling guide
+- Range 1 of a new guide starts with the skill gem and weapon type your class gets before the first town
+- The class screen shows each class's first skill gem
+- The range 1 skill screen lists the gems you get around the first town
+- Skills you cannot use yet are listed last when changing the main skill
+
 # 1.10.0 | 2026-12-24 | New
 ## Leveling guide
 - A new guide starts by choosing a class and an ascendancy

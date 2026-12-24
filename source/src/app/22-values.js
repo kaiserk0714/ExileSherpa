@@ -36,11 +36,11 @@ function rowsOf(s) {
 }
 const TBT = '티어', rgT = (a, b) => a === b ? fmN(a) : `${fmN(a)}~${fmN(b)}`, fmN = v => String(+(+v).toFixed(2)), lbl = (ko, k) => { const n = (ko.match(NUMR) || []).length; if (n !== 1 || k !== 1 || !/[가-힣]/.test(ko) || /\d%?[가-힣]/.test(ko)) return ko; return ko.replace(/\s*[+-]?\d+(?:\.\d+)?%?\s*/, ' ').replace(/\s+/g, ' ').trim() || ko; };
 // 한 줄: 티어, 이름, 범위, 숫자 칸
-function rowH(o, ed) {
+function rowH(o, ed, s) {
   return o.L.map((z, x) => {
     const V = numsOf(z.l), T0 = z.src ? toks(z.src) : [], T1 = o.t ? toks(o.t.t[1][x]) : [], A1 = o.t ? o.t.a.t.map(t => toks(t[1][x])) : []; const F = V.map((v, j) => { const a = T1[j], b = T0[j], q = a || b, mv = o.g === 'U' ? b && b.r : a && (a.r || A1.some(t => t[j] && t[j].lo !== a.lo)) || b && b.r; return mv && (ed || o.g !== 'U') ? { j, v, lo: Math.min(q.lo, q.hi), hi: Math.max(q.lo, q.hi) } : null; }).filter(Boolean);
     const tx = T(z.ko, z.l), nm = F.length && ed ? lbl(tx, V.length) : tx, pc = nm !== tx && /\d%/.test(z.ko), tg = o.t && !x ? `<b class="tr0" title="T1이 가장 높은 ${TBT}">T${o.t.n} <small>[T1~T${o.t.of}]</small></b>` : o.g === 'P' || o.g === 'S' ? `<b class="tr0 no">${x ? '' : '특수'}</b>` : '';
-    return `<div class="vr">${tg}<span class="gr">${esc(nm)}</span>${F.length ? F.map(f => { const bad = f.v < f.lo || f.v > f.hi; return `<span class="vi"><small class="${bad && o.g === 'U' ? 'dn' : 'dim'}">${rgT(f.lo, f.hi)}</small>${ed ? `<input type="number" step="any" value="${f.v}" data-iv="${z.i}-${f.j}" aria-label="${esc(nm)} 수치">` : ''}${ed ? `<span class="vp">${pc ? '%' : ''}</span>` : ''}</span>`; }).join('') : ''}</div>`;
+    return `<div class="vr">${s && !x ? osB(s, z.src || z.l) : ''}${tg}<span class="gr">${esc(nm)}</span>${F.length ? F.map(f => { const bad = f.v < f.lo || f.v > f.hi; return `<span class="vi"><small class="${bad && o.g === 'U' ? 'dn' : 'dim'}">${rgT(f.lo, f.hi)}</small>${ed ? `<input type="number" step="any" value="${f.v}" data-iv="${z.i}-${f.j}" aria-label="${esc(nm)} 수치">` : ''}${ed ? `<span class="vp">${pc ? '%' : ''}</span>` : ''}</span>`; }).join('') : ''}</div>`;
   }).join('');
 }
 document.addEventListener('change', e => {

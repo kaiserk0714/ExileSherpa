@@ -8,7 +8,7 @@ const GRU = new Set(['Headhunter', 'Mageblood', "Kalandra's Touch", 'Temporalis'
 const grTy = s => (s.key || '').split('|'), grMk = (s, b, l, q = 0) => { const o = { ...(s.og || s), im: undefined }; return { ...IP.slot(rbItem({ b, q, l }), s.id, o, r.P), name: s.name, key: s.key, cu: 1, og: s.og || s }; };
 function grBase(s) { const [ty] = grTy(s), al = Object.keys(KOI.B).filter(n => AF.B[n] && !RFX.test(n) && /[가-힣]/.test(KOI.B[n][0]) && lvOk(KOI.B[n][2]) && bfit(n, rkey(s)) && !(AF.I[n] || []).some(l => GRX.test(l)) && (!/^(Ring|Amulet|Belt)$/.test(ty) || AF.I[n])), sm = al.filter(n => KOI.B[n][1] === s.key); return (sm.length ? sm : al).sort((a, b) => KOI.B[b][2] - KOI.B[a][2]); }
 function grRun(FU) { // FU: 먼저 정한 고유. 고유를 끼운 채로 나머지를 다시 고른다
-  const C = GRC.find(z => S.lv <= z[0]) || GRC[GRC.length - 1], [, nW, nA, TE, TC, wR, wD, wL, nU, nC] = C, T1 = S.lv <= 15, ri = {}, uw = {}, st = {}; let E2 = [...r.E]; E2.swap = r.E.swap; const uni = { ...WU, ...FU };
+  const C = GRC.find(z => S.lv <= z[0]) || GRC[GRC.length - 1], [, nW, nA, TE, TC, wR, wD, wL, nU, nC] = C, T1 = S.lv <= 15, ri = {}, uw = {}, st = {}, os = {}; let E2 = [...r.E]; E2.swap = r.E.swap; const uni = { ...WU, ...FU };
   const dps = (E3, u = uni) => { const q = { ...r, E: E3 }; q.at3 = r.at3; const x = K.calc(q, { boss: S.boss, q: S.q, uni: u, part }, nodes); return x ? x.a.dps * .7 + x.b.dps * .3 : 0; }, put = (id, o, L = E2) => { const q = L.map(z => z.id === id ? o : z); q.swap = r.E.swap; return q; };
   const res = E3 => RR0.solve({ ...r, E: E3 }, [{ nodes, slots: E3, uni }])[0].t, life = Math.max(60, defOf().life + (r.P.ci ? defOf().es : 0)), sp = !r.P.k.attack && !r.P.minion, num = l => { const n = numsOf(l).map(Math.abs); return n.length ? n.reduce((a, b) => a + b, 0) / n.length : 0; };
   let need = [0, 0, 0, 0]; const setNeed = () => { const t = res(E2); need = [0, 1, 2, 3].map(i => Math.max(0, (i === 3 ? TC : TE) - t[i])); }; setNeed();
@@ -19,22 +19,23 @@ function grRun(FU) { // FU: 먼저 정한 고유. 고유를 끼운 채로 나머
   for (const s of S0) {
     const [ty] = grTy(s), wp = s.id === 'Weapon 1' || s.name === '보조 무기', jw = /^(Ring|Amulet|Belt)$/.test(ty), BL = grBase(s); if (!BL.length) continue; const im = b => (AF.I[b] || []).map(l => /Charm Slot$/.test(l) ? `Has ${/\(/.test(l) ? nC : 1} Charm Slot` : midl(l)), d00 = dps(E2);
     let b = BL[0]; if (wp && r.P.k.attack && !r.P.minion) b = BL.slice(0, 6).map(n => [n, dps(put(s.id, grMk(s, n, im(n))))]).sort((x, y) => y[1] - x[1])[0][0]; else if (wp) b = BL.includes(s.rec?.base?.[0]) ? s.rec.base[0] : b; else if (jw) b = BL.slice(0, 14).map(n => { const l = im(n); return [n, val(l, s, need) + wD * (d00 ? dps(put(s.id, grMk(s, n, l))) / d00 - 1 : 0) * 100 + KOI.B[n][2] * .01 + (/Has \d Charm/.test(l.join()) ? (nC > 2 ? 3 : 2) * num(l.find(z => /Charm Slot/.test(z))) : 0) + (/Life Recovery from Flasks|Flask Charges/.test(l.join()) ? 1 : 0)]; }).sort((x, y) => y[1] - x[1])[0][0];
-    const q = S.lv >= 66 && !jw ? 20 : 0, A = affs(b).map(a => { let k = -1; a.t.forEach((t, i) => { if (lvOk(t[0])) k = i; }); return k < 0 ? null : { a, k: Math.max(0, k - 1), l: a.t[Math.max(0, k - 1)][1].map(midl) }; }).filter(Boolean); let L = im(b), nd = useRes(L, need), cnt = { P: 0, S: 0 }, got = 0, on = []; const mx = wp ? nW : nA, cap = T1 ? 1 : 3; let d0 = dps(put(s.id, grMk(s, b, L, q))), D = null;
+    const q = S.lv >= 66 && !jw ? 20 : 0, A = affs(b).map(a => { let k = -1; a.t.forEach((t, i) => { if (lvOk(t[0])) k = i; }); return k < 0 ? null : { a, k: Math.max(0, k - 1), l: a.t[Math.max(0, k - 1)][1].map(midl) }; }).filter(Boolean); let L = im(b), nd = useRes(L, need), cnt = { P: 0, S: 0 }, got = 0, on = []; const mx = wp ? nW : nA, cap = mx < 3 ? 1 : 3; // 2줄이면 접두 1개, 접미 1개인 마법
+    let d0 = dps(put(s.id, grMk(s, b, L, q))), D = null;
     for (let n = 0; n < mx; n++) {
       if (!D || wp) D = new Map(A.map(z => [z, z.l.every(l => GRN.test(l)) ? 0 : d0 ? (dps(put(s.id, grMk(s, b, [...L, ...z.l], q))) / d0 - 1) * 100 : 0]));
-      const c = A.filter(z => !on.includes(z) && cnt[z.a.p ? 'P' : 'S'] < cap).map(z => [z, wD * D.get(z) + val(z.l, s, nd)]).sort((x, y) => y[1] - x[1])[0]; if (!c || c[1] < (n ? wp ? 1 : T1 ? 4 : 1.5 : .3)) break;
+      const c = A.filter(z => !on.includes(z) && cnt[z.a.p ? 'P' : 'S'] < cap).map(z => [z, wD * D.get(z) + val(z.l, s, nd)]).sort((x, y) => y[1] - x[1])[0]; if (!c || c[1] < (n === 2 && cnt.P !== 1 ? -99 : n ? wp ? 1 : T1 ? 4 : 1.5 : .3)) break;
       const z = c[0]; let l = z.l; // 저항이 조금만 모자라면 그만큼 낮은 티어로 채운다
       if (l.length === 1) { const m = l[0].match(/^\+\d+% to (Fire|Cold|Lightning|Chaos) Resistance$/); if (m) { const w = nd[RR0.NE.indexOf(m[1])]; for (let k = 0; k <= z.k; k++) { const v = z.a.t[k][1].map(midl); if (num(v[0]) >= w) { l = v; break; } } } }
       on.push(z); cnt[z.a.p ? 'P' : 'S']++; L = [...L, ...l]; nd = useRes(l, nd); got += c[1]; if (wp) d0 = dps(put(s.id, grMk(s, b, L, q)));
     }
-    if (!on.length && !wp && !jw) continue; const o = grMk(s, b, L, q), d1 = dps(put(s.id, o)); st[s.id] = { v: wD * (d00 ? (d1 / d00 - 1) * 100 : 0) + val(L, s, need), d: d00 ? d1 / d00 - 1 : 0 }; ri[s.id] = { b, q, l: L, on: 1, e: 0 }; E2 = put(s.id, o); setNeed();
+    if (!on.length && !wp && !jw) continue; const o = grMk(s, b, L, q), d1 = dps(put(s.id, o)); st[s.id] = { v: wD * (d00 ? (d1 / d00 - 1) * 100 : 0) + val(L, s, need), d: d00 ? d1 / d00 - 1 : 0 }; ri[s.id] = { b, q, l: L, on: 1, e: 0, m: magZ({ b, l: L }) ? 1 : 0 }; os[s.id] = on.slice(0, on.length > 2 ? 2 : 1).map(z => tkey(z.l[0])); E2 = put(s.id, o); setNeed();
   }
   // 고유: 희귀보다 확실히 좋을 때만
   if (nU && !FU) { const U = []; for (const s of S0) { if (!ri[s.id]) continue; const E0 = put(s.id, s), d0 = dps(E0), t0 = res(E0), nd = [0, 1, 2, 3].map(i => Math.max(0, (i === 3 ? TC : TE) - t0[i])), L0 = ri[s.id].l, dR = d0 ? dps(E2) / d0 - 1 : 0, vR = wD * dR * 100 + val(L0, s, nd); for (const u of D.U) { if (!canU(u, s) || !lvOk(u.l) || u.l < (S.lv >= 66 ? 40 : S.lv - 22) || GRU.has(u.n) || u.m.some(i => /Corrupted|^-|reduced (?:Maximum|Movement)|cannot|Can't|no Energy|lose |taken|you take|to you\b|yourself|less /i.test(D.S[i][0]))) continue; const l = u.m.map(i => midl(D.S[i][0])), d = d0 ? dps(E0, { ...uni, [s.id]: u }) / d0 - 1 : 0, v = wD * d * 100 + val(l, s, nd); if (d > dR + .08 && v > vR * (S.lv > 89 ? 1.1 : 1.3)) U.push({ s, u, v: v - vR }); } }
     U.sort((a, b) => b.v - a.v); const h = new Set(); for (const z of U) { if (h.size >= nU) break; if (h.has(z.s.id) || Object.values(uw).includes(z.u.n)) continue; h.add(z.s.id); uw[z.s.id] = z.u.n; } if (h.size) { const F = {}; for (const k in uw) F[k] = D.U.find(u => u.n === uw[k]); return grRun(F); } }
   // 꼭 챙길 부위: 무기, 장화, 그리고 값어치가 큰 부위
   { const R = Object.entries(st).filter(([id]) => ri[id]).sort((a, b) => b[1].v - a[1].v), k = T1 ? 4 : S.lv <= 32 ? 5 : S.lv <= 54 ? 6 : 8; for (const [id] of [...R.filter(z => /^(Weapon 1|Boots)$/.test(z[0])), ...R.filter(z => !/^(Weapon 1|Boots)$/.test(z[0]))].slice(0, k)) ri[id].e = 1; }
-  for (const k in FU) uw[k] = FU[k].n; return { ri, uw, C };
+  for (const k in FU) uw[k] = FU[k].n; return { ri, uw, os, C };
 }
 // 허리띠가 주는 칸 수만큼 호신부를 채운다
 function grChm() {
@@ -45,7 +46,7 @@ async function grGo(b) {
   if (IM) { say('PoB로 불러온 구간에는 추천 장비를 채울 수 없어요.'); return; } if (S.nm || !X) { say('추천 장비는 주력 스킬에 맞춰 골라요. 스킬 화면에서 주력 스킬을 먼저 고르세요.'); return; }
   if (b) { b.disabled = true; b.textContent = '고르는 중…'; } await new Promise(f => setTimeout(f, 30)); try { await loadAF(); await loadJD().catch(() => {}); } catch (e) { gear(); say('장비 자료를 받지 못했어요. 다시 눌러 주세요.'); return; }
   let q; try { q = grRun(); } catch (e) { console.error(e); gear(); say('추천 장비를 고르지 못했어요. 다시 눌러 주세요.'); return; } const n = Object.keys(q.ri).length + Object.keys(q.uw).length; gyAll(); gyUT = Date.now();
-  const w = {}; for (const k in WU) w[k] = WU[k].n; S.uni = 2; S.uw = { ...w, ...q.uw }; S.ri = { ...S.ri, ...q.ri }; if (S.fg) { S.fg = { ...S.fg }; for (const k in q.ri) delete S.fg[k]; } RB = null; gen(1);
+  const w = {}; for (const k in WU) w[k] = WU[k].n; S.uni = 2; S.uw = { ...w, ...q.uw }; S.ri = { ...S.ri, ...q.ri }; S.os = { ...S.os, ...q.os }; if (S.fg) { S.fg = { ...S.fg }; for (const k in q.ri) delete S.fg[k]; } RB = null; gen(1);
   // 찍은 주얼 칸
   let j = 0; if (JD) { const F = jSock().filter(i => !jAt(i)); if (F.length) { const R = jRec(), z = R.find(z => z.n === (S.lv >= 66 ? 4 : S.lv >= 33 ? 3 : 2)) || R[0]; if (z) { S.jw = { ...S.jw }; for (const i of F) { S.jw[i] = { id: `g${i}`, n: '', b: z.b, l: [...z.l] }; j++; } } } }
   const [c, cn1] = grChm(); gen(1); gyUT = Date.now(); gyPut(1); gySum(); gear(); guide(); $('t-gear').scrollTop = 0;

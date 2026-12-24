@@ -89,7 +89,7 @@ function applyHand() {  if (IM || !S.hand) return; const sw = r.E.swap; r.hand9 
 function gyGen(k) {
   const has = t => k.split(' ').includes(t); if (!GM) { gen(); return; } const n0 = S.nm; if (has('skl')) delete S.nm; if (!S.nm && !gyG().sg.some(z => z !== gySg() && z.st)) gyG().m = D.G[S.main]?.n || ''; if (!S.nm && (has('skl') || has('cls'))) gyG().tm = D.G[S.main]?.n || '';
   if (IM) { gen(); say('불러온 캐릭터와 달라져서 이 구간을 추천 빌드로 다시 채웠어요. 되돌리기로 살릴 수 있어요.'); return; } const h = S.hand;
-  if (has('cls')) { if (h) { const q = gyHand(S.cls, S.asc, S.main, S.lv, { style: S.style, weapon: S.weapon, ...(S.nm ? { nm: 1 } : {}) }); delete q.lang; delete q.tab; Object.assign(S, q); S.ed = {}; for (const f of ['ri', 'rn', 'iv', 'sn', 'fg', 'jw', 'gs', 'mg', 'gq', 'ap', 'at', 'xu']) S[f] = {}; S.ak = []; S.dk = []; S.ch = null; gen(1); form(); } else gen(); return; }
+  if (has('cls')) { if (h) { const q = gyHand(S.cls, S.asc, S.main, S.lv, { style: S.style, weapon: S.weapon, ...(S.nm ? { nm: 1 } : {}) }); delete q.lang; delete q.tab; Object.assign(S, q); S.ed = {}; for (const f of ['ri', 'rn', 'iv', 'sn', 'fg', 'jw', 'gs', 'mg', 'gq', 'ap', 'at', 'xu', 'os']) S[f] = {}; S.ak = []; S.dk = []; S.ch = null; gen(1); form(); } else gen(); return; }
   if (has('asc')) { S.aa = h ? [] : null; S.ap = {}; }
   if (has('skl')) { const n = D.G[S.main].n; S.gm = h ? [] : null; S.only = (S.only || []).filter(z => z !== n); S.ak = (S.ak || []).filter(z => z !== n); }
   if (has('skl') || has('wep')) for (const f of ['uw', 'ri', 'rn', 'iv', 'sn', 'fg']) if (S[f]) { S[f] = { ...S[f] }; delete S[f]['Weapon 1']; delete S[f]['Weapon 2']; }
@@ -256,7 +256,7 @@ list: () => { glD = -1; glU = 0; glDraw(); $('gld').showModal(); }, lopen: async
     } finally { gyFx = 0; } g.tm = D.G[S.main].n; gyUT = Date.now(); gyPut(1); gySum(); if (nm0) gyNmOut(); form(); tabs(); fit(); say(n1 > n0 ? `${lv}레벨까지 나오는 추천 스킬과 보조 젬을 채웠어요. 마음에 안 들면 되돌리기를 누르세요.` : '더 채울 추천 스킬이 없어요.');
   },
   recgear: () => grGo(document.querySelector('[data-gd=recgear]')),
-  nogear: () => { gyAll(); gyUT = Date.now(); for (const k of ['uw', 'ri', 'rn', 'iv', 'sn', 'fg', 'xu', 'jw']) S[k] = {}; S.ch = null; S.ed = { ...S.ed }; delete S.ed.rr; S.uni = 2; RB = null; gsel = null; gen(1); gyPut(1); gySum(); gear(); guide(); say('이 구간 장비를 모두 비웠어요. 되돌리기로 살릴 수 있어요.'); },
+  nogear: () => { gyAll(); gyUT = Date.now(); for (const k of ['uw', 'ri', 'rn', 'iv', 'sn', 'fg', 'xu', 'jw', 'os']) S[k] = {}; S.ch = null; S.ed = { ...S.ed }; delete S.ed.rr; S.uni = 2; RB = null; gsel = null; gen(1); gyPut(1); gySum(); gear(); guide(); say('이 구간 장비를 모두 비웠어요. 되돌리기로 살릴 수 있어요.'); },
   quest: () => tabGo('gq'),
   copy: async () => { gyFlush(); const c = aiHead(gyG()) + await gyEnc(gyG()); copy(c, `가이드 코드를 복사했어요 (${c.length.toLocaleString()}자). 받은 사람은 가이드 불러오기에 붙여 넣으면 돼요.`); }, imp: () => gyDlg()
 };

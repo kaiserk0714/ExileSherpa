@@ -13,7 +13,7 @@ const wOp = (v, t, on, c) => `<option value="${esc(v)}" class="q-${c || 'em'}"${
 function ws1Sel(id) {
   const s = r.E.find(s => s.id === id); if (!s) return id === 'Weapon 1' ? '' : `<label>${HN(id)}<select disabled><option>비어 있음</option></select></label>`;
   const og = s.og || s, im = og.im0 || og.im, w = WU[id], own = im && im.rar !== 'NONE' && !im.u, z = S.ri?.[id], L = REC[id].map(q => ({ u: q.u, pct: q.pct })), rc = og.im || og.im0 ? og.rec : { base: og.base };
-  return `<label>${HN(id)}<select data-w1="${esc(id)}" aria-label="${RM(1)} ${HN(id)}">${own ? wOp('@', `${T(im.bk, im.base)} (불러온 내 장비)`, !w && !s.cu && !s.im0, rqI(im)) : ''}${z ? wOp('ri', `${T(KOI?.B[z.b]?.[0], z.b)} (시뮬레이션한 희귀)`, !w && s.cu, 'ra') : ''}${!(GM && S.hand) && rc && rc.base && rc.base[0] ? wOp('rr', `${bn(rc.base)} (추천 희귀)`, !w && !s.cu && (!!s.im0 || !im), 'ra') : ''}${GM && S.hand ? wOp('rr', '비어 있음', !w && !s.cu) : ''}${wUni(s, GM && S.hand ? [] : L, w && w.n)}</select></label>`;
+  return `<label>${HN(id)}<select data-w1="${esc(id)}" aria-label="${RM(1)} ${HN(id)}">${own ? wOp('@', `${T(im.bk, im.base)} (불러온 내 장비)`, !w && !s.cu && !s.im0, rqI(im)) : ''}${z ? wOp('ri', `${T(KOI?.B[z.b]?.[0], z.b)} ${GM ? `(${rarn({ ...s, cu: 1 })})` : '(시뮬레이션한 희귀)'}`, !w && s.cu, magZ(z) ? 'mg' : 'ra') : ''}${!(GM && S.hand) && rc && rc.base && rc.base[0] ? wOp('rr', `${bn(rc.base)} (추천 희귀)`, !w && !s.cu && (!!s.im0 || !im), 'ra') : ''}${GM && S.hand ? wOp('rr', '비어 있음', !w && !s.cu) : ''}${wUni(s, GM && S.hand ? [] : L, w && w.n)}</select></label>`;
 }
 function ws2Sel(Z, id) {
   const z = Z.SL.find(z => z.id === id); if (!z) return id === 'Weapon 1' ? '' : `<label>${HN(id)}<select disabled><option>비어 있음</option></select></label>`;

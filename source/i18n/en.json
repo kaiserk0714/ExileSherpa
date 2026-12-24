@@ -2542,5 +2542,15 @@
 "추천 장비를 고르지 못했어요. 다시 눌러 주세요.": "Couldn't choose recommended gear. Press it again.",
 "호신부 §개 (칸 §개)": "§ charms (§ slots)",
 "구간 목표 §%까지 §% 부족": "§% range target, short by §%",
-"구간 목표 §% 충족": "meets §% range target"
+"구간 목표 §% 충족": "meets §% range target",
+"(시뮬레이션한 희귀)": "(simulated rare)",
+"§ 만들기": "Make § item",
+"§먼저 챙길 옵션": "§Get this mod first",
+"등급": "Rarity",
+"만든 장비": "Made item",
+"만든 장비 수정": "Edit made item",
+"먼저 챙길 옵션": "Get this mod first",
+"별을 누르면 먼저 챙길 옵션으로 표시돼요.": "Press the star to mark a mod to get first.",
+"이 부위는 비어 있어요. 고유는 아래에서 찾아 끼우고, 마법과 희귀는 직접 만들어 끼우세요.": "This slot is empty. Find a unique below, or make a magic or rare item yourself.",
+"장비 직접 만들기": "Make an item yourself"
 }

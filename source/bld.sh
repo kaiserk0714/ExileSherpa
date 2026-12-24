@@ -2,7 +2,7 @@
 for f in engine calc def spirit resist import export advise sets roles; do node --check $f.js || exit 1; done
 set -e; cd /home/claude/w
 # 1.0부터 허리띠 호신부 칸은 1~2개 (PoB 자료에 옛 값이 남아 있음)
-sed -i 's/Has (1-3) Charm Slot/Has (1-2) Charm Slot/g; s/호신부 칸 (1-3)개/호신부 칸 (1-2)개/g' data.json affix.json rf.json; cp affix.json pub/; python3 mageb.py
+sed -i 's/Has (1-3) Charm Slot/Has (1-2) Charm Slot/g; s/호신부 칸 (1-3)개/호신부 칸 (1-2)개/g' data.json affix.json rf.json; cp affix.json pub/; python3 abyss.py; python3 mageb.py
 cat src/app/*.js > app.js
 python3 - <<'P'
 h=open('src/index.html').read(); assert h.count('/*CSS*/')==1

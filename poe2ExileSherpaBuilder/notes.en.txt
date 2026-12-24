@@ -1,3 +1,14 @@
+# 1.13.1 | 2026-12-24 | Improved
+## Rune sockets and Gear menu
+- The tooltip now shows only the rune sockets the item actually has.
+- Edit item and Craft new have Add rune socket, Remove rune socket and Corrupt buttons. Without corruption you can only reach the basic socket count; corruption allows 1 more.
+- Removed Swap to other gear from the Gear menu, and the rune entry is now Runeforging. Socket runes with Add a rune in the tooltip.
+## Clear sections for prefixes, suffixes, fractured, desecrated and unique mods
+- The tooltip is split into Implicit, Rune sockets, Prefix and Suffix sections with their own colours. Uniques show implicits and unique mods separately.
+- Mods from runes are shown in light blue.
+- Items with a desecrated mod get a green abyssal frame, and fractured items use the fractured colour. Mods stay in place with a label in front.
+- In Gear simulation you can mark each mod as normal, fractured or desecrated. 254 abyss-only mods were added.
+
 # 1.13.0 | 2026-12-24 | New
 ## Gear screen now works like the in-game inventory
 - Equipment slots are laid out as in the game, with item art. Click a slot to see an in-game style tooltip with base stats, requirements, implicits, runes, prefixes and suffixes.

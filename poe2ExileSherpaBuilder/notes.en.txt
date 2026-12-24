@@ -1,3 +1,9 @@
+# 1.17.0 | 2026-12-25 | Improved
+## Class suggestions and tidier top buttons
+- If the main skill does not fit your class, three fitting ascendancies are shown with DPS and defence. Change or keep your class.
+- The six top buttons are now two menus: Import & save, and Settings.
+- Copy PoB code is now Export PoB, and Saved is now Save PoB.
+
 # 1.16.3 | 2026-12-25 | Improved
 ## Simpler build header
 - The character name field and the changing note text were removed. The Imported / Recommended switch always stays in the same place.

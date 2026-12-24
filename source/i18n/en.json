@@ -2914,5 +2914,12 @@
 "불러온 캐릭터": "Imported",
 "패시브/스킬 젬/장비 적용": "with its passives, skill gems and gear",
 "불러온 캐릭터로 돌아가기": "Back to the imported character",
-"보는 빌드": "Build shown"
+"보는 빌드": "Build shown",
+"§ 직업": "§ class",
+"§§ 바꾸고 주력 스킬을 §§ 맞췄어요.": "Changed to §§ and set the main skill to §§.",
+"그대로 진행": "Keep my class",
+"이 직업으로 변경": "Change to this",
+"주로 쓰는 무기 §": "usual weapons: §",
+"지금 전직이 DPS는 더 높게 나와요.": " Your current ascendancy does come out with higher DPS.",
+"§레벨로 간단히 계산해 비교한 값이라, 고른 뒤 나오는 DPS와 조금 달라요.§ 직업을 바꾸면 패시브와 장비를 새로 맞춰요.": "Quick estimates at level §, so the DPS you get may differ a little.§ Changing class refits passives and gear."
 }

@@ -1,3 +1,7 @@
+# 1.13.2 | 2026-12-24 | Improved
+## Item art in lists
+- Unique, charm, flask, jewel and suggested gear lists now show item art.
+
 # 1.13.1 | 2026-12-24 | Improved
 ## Rune sockets and Gear menu
 - The tooltip now shows only the rune sockets the item actually has.

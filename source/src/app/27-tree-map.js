@@ -1,7 +1,7 @@
 // ---- 트리 지도
 const cv = $('cv'), cx = cv.getContext('2d'); let vw = { x: 0, y: 0, z: .03, ok: 0 }, sel = null, W = 0, H = 0;
 function size() { const b = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (!b.width) return; W = b.width; H = b.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }
-function fit() { if (!W) return; const L = [r.T.start, ...(plE() ? plAll().map(o => o[0]) : nodes), ...(!plE() && SETS() ? WS.B : []), ...(IM && ADV?.tr?.part ? ADV.tr.part.add : [])].map(i => E.N.get(i)); const a = Math.min(...L.map(n => n.x)), b = Math.max(...L.map(n => n.x)), c = Math.min(...L.map(n => n.y)), d = Math.max(...L.map(n => n.y)); vw = { x: (a + b) / 2, y: (c + d) / 2, z: Math.min((W - 90) / (b - a), (H - 90) / (d - c), .2), ok: 1 }; paint(); }
+function fit() { if (!W) return; const L = [r.T.start, ...(plE() ? plAll().map(o => o[0]) : nodes), ...(!plE() && SETS() ? WS.B : []), ...(IM && ADV?.tr?.part ? ADV.tr.part.add : [])].map(i => E.N.get(i)); const a = Math.min(...L.map(n => n.x)), b = Math.max(...L.map(n => n.x)), c = Math.min(...L.map(n => n.y)), d = Math.max(...L.map(n => n.y)); const w9 = plE() && innerWidth > 1180, tp = w9 ? 50 : 0, bt = w9 ? 34 : 0, z = Math.min((W - 90 - tp) / Math.max(1, b - a), (H - 90 - tp - bt) / Math.max(1, d - c), .2); vw = { x: (a + b) / 2, y: (c + d) / 2 - (tp - bt) / 2 / z, z, ok: 1 }; paint(); }
 const sx = n => (n.x - vw.x) * vw.z + W / 2, sy = n => (n.y - vw.y) * vw.z + H / 2;
 let raf = 0; const paint = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); plPop(); }); };
 function edge(n, m) { const A = arc(n, m); cx.moveTo(sx(n), sy(n)); if (A) cx.arc(sx(A), sy(A), A.r * vw.z, A.p, A.p + A.d, A.d < 0); else cx.lineTo(sx(m), sy(m)); }

@@ -1,3 +1,9 @@
+# 1.18.0 | 2026-12-25 | Improved
+## New passive screen layout
+- The map on the leveling guide passive screen is more than twice as large.
+- Title, stages and buttons share one row; set buttons and attributes sit on the map and the level slider is below it.
+- The node list is a narrow column on the right, with each comment under its node.
+
 # 1.17.9 | 2026-12-25 | Improved
 ## Passive screen clean-up
 - Removed the info row under the level slider, so the map is a little taller. Nodes taken at that level still have a white ring on the map.

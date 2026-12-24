@@ -27,7 +27,7 @@ function recSkL() {
   for (const f of E.FRIEND) { const g = D.G.find(g => g.n === f[0]); if (g && g !== r.P.g && !M.has(g) && f[1](r.P) >= 8) M.set(g, 0); }
   return [...M].map(([g, p]) => { const on = have.has(g), z = { g, k: '', c: g.sp, sup: [], lin: [], ...E.subSup(S.asc, g) }, d = on ? (() => { const v = X ? X.gain(s => s.n === '버프' && s.id === g.n) : [0, 0]; return v[0]; })() : addRun(g.sp > 0 ? { S: { ...r.S, use: [...r.S.use, z] } } : { F: [...r.F, z] }); return { g, p, on, d }; }).map(z => ({ ...z, sy: AV.sMatch(z.g, SYN.on) || (z.g.st.includes('Warcry') && SYN.on.has('warcry') ? 'warcry' : '') })).sort((a, b) => (b.p + Math.max(0, b.d) * 200 + (b.sy ? 15 : 0)) - (a.p + Math.max(0, a.d) * 200 + (a.sy ? 15 : 0))).filter(z => !z.on).slice(0, 12);
 }
-const addGo = f => { if (IM) { HS.push(snap()); if (HS.length > 30) HS.shift(); } f(); const y = scrollY, sc = TABS.map(([i]) => [i, $('t-' + i).scrollTop]); gen(1); for (const [i, v] of sc) $('t-' + i).scrollTop = v; scrollTo(0, y); };
+let addGo = f => { if (IM) { HS.push(snap()); if (HS.length > 30) HS.shift(); } f(); const y = scrollY, sc = TABS.map(([i]) => [i, $('t-' + i).scrollTop]); gen(1); for (const [i, v] of sc) $('t-' + i).scrollTop = v; scrollTo(0, y); };
 document.addEventListener('click', e => { const b = e.target.closest('[data-kin],[data-kout]'); if (!b) return; const p = gCur().z; if (!p) return; const L = kidsOf(p).map(g => g.n), n = b.dataset.kin || b.dataset.kout; addGo(() => { S.mg = { ...S.mg, [p.g.n]: b.dataset.kin ? [...L, n] : L.filter(k => k !== n) }; S.dk = (S.dk || []).filter(k => k !== n); }); });
 const setSup = L => { if (IM) ES().gx = L; else S.gm = L; };
 document.addEventListener('click', e => {

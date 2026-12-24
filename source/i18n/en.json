@@ -2769,5 +2769,12 @@
 "작게": "Small",
 "매우 좁은 반경": "Very Small",
 "매우 넓은 반경": "Very Large",
-"역사적인 순간 1개": "1 Historic"
+"역사적인 순간 1개": "1 Historic",
+"§ 그대로예요": "still § as before",
+"§레벨부터 §§ 써요. §레벨은 §.": "From level §: §§. Levels §: §.",
+"§레벨부터 바꿨어요. §레벨은 그대로예요.": "Changed from level §. Levels § stay as they were.",
+"§레벨은 §, §레벨부터는 §§ 써요.": "Levels §: §. From level §: §§.",
+"§레벨은 §§ 되돌리기": "Levels §: go back to §§",
+"바꾸지 않았어요": "unchanged",
+"여기서 바꾸면 §레벨부터 적용돼요": "Changes made here apply from level §"
 }

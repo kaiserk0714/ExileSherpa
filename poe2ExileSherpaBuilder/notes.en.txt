@@ -1,3 +1,10 @@
+# 1.14.1 | 2026-12-25 | Fix
+## Leveling guide: changes apply from the chosen level
+- Changing the main skill now applies only from the level it becomes usable. Earlier levels keep the old skill, and the range splits there.
+- Pick a level on the slider first, and support or skill changes apply from that level.
+- Ranges already overwritten show a button to restore the previous main skill.
+- The number 100 no longer breaks onto two lines.
+
 # 1.14.0 | 2026-12-25 | New
 ## Leveling guide: changes by level
 - Move the slider on the skill screen to step through a range one level at a time. It shows skill gems, supports and gem levels that change at that level.

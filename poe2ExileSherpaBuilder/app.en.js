@@ -489,7 +489,7 @@ function recSkL() {
   for (const f of E.FRIEND) { const g = D.G.find(g => g.n === f[0]); if (g && g !== r.P.g && !M.has(g) && f[1](r.P) >= 8) M.set(g, 0); }
   return [...M].map(([g, p]) => { const on = have.has(g), z = { g, k: '', c: g.sp, sup: [], lin: [], ...E.subSup(S.asc, g) }, d = on ? (() => { const v = X ? X.gain(s => s.n === '버프' && s.id === g.n) : [0, 0]; return v[0]; })() : addRun(g.sp > 0 ? { S: { ...r.S, use: [...r.S.use, z] } } : { F: [...r.F, z] }); return { g, p, on, d }; }).map(z => ({ ...z, sy: AV.sMatch(z.g, SYN.on) || (z.g.st.includes('Warcry') && SYN.on.has('warcry') ? 'warcry' : '') })).sort((a, b) => (b.p + Math.max(0, b.d) * 200 + (b.sy ? 15 : 0)) - (a.p + Math.max(0, a.d) * 200 + (a.sy ? 15 : 0))).filter(z => !z.on).slice(0, 12);
 }
-const addGo = f => { if (IM) { HS.push(snap()); if (HS.length > 30) HS.shift(); } f(); const y = scrollY, sc = TABS.map(([i]) => [i, $('t-' + i).scrollTop]); gen(1); for (const [i, v] of sc) $('t-' + i).scrollTop = v; scrollTo(0, y); };
+let addGo = f => { if (IM) { HS.push(snap()); if (HS.length > 30) HS.shift(); } f(); const y = scrollY, sc = TABS.map(([i]) => [i, $('t-' + i).scrollTop]); gen(1); for (const [i, v] of sc) $('t-' + i).scrollTop = v; scrollTo(0, y); };
 document.addEventListener('click', e => { const b = e.target.closest('[data-kin],[data-kout]'); if (!b) return; const p = gCur().z; if (!p) return; const L = kidsOf(p).map(g => g.n), n = b.dataset.kin || b.dataset.kout; addGo(() => { S.mg = { ...S.mg, [p.g.n]: b.dataset.kin ? [...L, n] : L.filter(k => k !== n) }; S.dk = (S.dk || []).filter(k => k !== n); }); });
 const setSup = L => { if (IM) ES().gx = L; else S.gm = L; };
 document.addEventListener('click', e => {
@@ -2398,7 +2398,7 @@ chg('cls', v => { if (S.nw) { if (v === '') return; S.nw = 2; S.cls = +v; S.asc 
 chg('asc', v => { if (S.nw) { if (v === '') return; S.nw = 3; S.asc = v; const c = D.C[S.cls].n; S.main = Math.max(0, D.G.findIndex(g => g.n === DEF[c])); S.weapon = ''; save(); form(); pop(true); return; } S.asc = v; swap('asc'); }); chg('sty', v => { S.style = v; later(() => IM ? gen(1) : gyGen('sty')); }); chg('lang', v => { S.lang = v; if (GM) { gyStore(); try { localStorage.setItem('poe2gen', JSON.stringify({ ...JSON.parse(localStorage.getItem('poe2gen') || '{}'), lang: v })); } catch (e) {} } else save(); try { sessionStorage.setItem('lgv', v); } catch (e) {} history.replaceState(null, '', location.pathname + location.search + '#' + v); location.reload(); });
 pickEl('skl', v => { if (!lvOk(gemLv(D.G[+v]))) { lvSay(gn(D.G[+v]), gemLv(D.G[+v])); return; } if (IM && !IM.mains.has(D.G[+v].n) && mnOk(D.G[+v]) && mnW(D.G[+v])) { ws1Back(); pop(false); later(() => mainSet(D.G[+v].n)); return; } const k = IM && IM.mains.has(D.G[+v].n); S.main = +v; if (!k) S.weapon = ''; const w1 = $('skp').parentNode.id === 'ws1p'; ws1Back(); form(); pop(false); if (!w1) $('skb').focus(); later(() => k ? gen(1) : gyGen('skl')); });
 $('skq').oninput = list; $('wep').onchange = e => { const [w, d] = wVal(e.target.value); S.weapon = w; if (d !== undefined) S.du = d; later(() => { gyGen('wep'); form(); }); }; $('lv').oninput = e => { $('lvv').textContent = e.target.value; }; $('lv').onchange = e => { S.lv = +e.target.value; later(() => gen(IM ? 1 : 0)); };
-// ---- 레벨링 가이드 스킬 화면: 구간 안을 1레벨씩 보면서 그 레벨에 바뀌는 스킬 젬과 보조 젬을 확인한다. 보기만 하고 빌드는 안 바꾼다
+// ---- 레벨링 가이드 스킬 화면: 구간 안을 1레벨씩 보면서 그 레벨에 바뀌는 스킬 젬과 보조 젬을 확인한다. 막대를 움직여도 빌드는 안 바뀐다
 let lsV = null, lsK = '';
 const lsOn = () => GM && gyL && !gyE && !gyG().nw && !IM, lsSg = () => { const s = gySg(), k = `${gyI}|${gyQ}|${s.f}|${s.t}`; if (k !== lsK) { lsK = k; lsV = null; } return s; };
 // 지금 보고 있는 레벨. 안 움직였으면 구간의 끝 레벨
@@ -2414,10 +2414,10 @@ function lsEv() {
   K.GL.forEach((l, i) => { if (l > s.f) put(l, 'l', `<span class="ls-g"><small>Skill gem level</small><b>${i} → ${i + 1}</b></span>`); }); return M;
 }
 function lsDraw() {
-  const b = $('gLs'); if (!b) return; if (!lsOn() || lsSg().t <= lsSg().f) { b.innerHTML = ''; return; } const s = lsSg(), v = lsAt(), M = lsEv(), n = s.t - s.f, big = l => (M.get(l) || []).some(z => z[0] !== 'l'), nx = lsNx();
+  const b = $('gLs'); if (!b) return; if (!lsOn() || lsSg().t <= lsSg().f) { b.innerHTML = ''; return; } const s = lsSg(), v = lsAt(), M = lsEv(), n = s.t - s.f, big = l => (M.get(l) || []).some(z => z[0] !== 'l'), nx = lsNx(), bf = lsBf();
   const L = Array.from({ length: n + 1 }, (_, i) => s.f + i), W = L.filter(l => n <= 16 || l === s.f || l === s.t || l === v || M.has(l)), E9 = M.get(v) || [], nxt = L.find(l => l > v && M.has(l));
   b.innerHTML = `<div class="ls-t"><b class="ls-h">Changes by level</b><button class="btn" data-ls="${v - 1}" aria-label="One level down"${v > s.f ? '' : ' disabled'}>◀</button><div class="ls-s"><input type="range" id="lsr" min="${s.f}" max="${s.t}" step="1" value="${v}" aria-label="Level to view" aria-valuetext="Level ${v}"><div class="ls-l">${W.map(l => `<button data-ls="${l}" style="left:${(l - s.f) / n * 100}%" class="${l === v ? 'on' : ''}${big(l) ? ' ev' : M.has(l) ? ' lv' : ''}"${big(l) ? ' title="Gems change at this level"' : ''}>${l}</button>`).join('')}</div></div><button class="btn" data-ls="${v + 1}" aria-label="One level up"${v < s.t ? '' : ' disabled'}>▶</button></div>
-  <div class="ls-e" role="status"><b class="ls-v">Level ${v}</b>${E9.map(z => z[1]).join('') || `<span class="dim">No gem changes.${nxt ? ` Next change at level ${nxt}.` : ''}</span>`}${nx && v >= nx.v && !gyV ? `<button class="btn on" data-gd="cut" data-v="${nx.v}">${esc(gn(nx.g))}: start the next range at level ${nx.v}</button>` : ''}</div>`;
+  <div class="ls-e" role="status"><b class="ls-v">Level ${v}</b>${E9.map(z => z[1]).join('') || `<span class="dim">No gem changes.${nxt ? ` Next change at level ${nxt}.` : ''}</span>`}${nx && v >= nx.v && !gyV ? `<button class="btn on" data-gd="cut" data-v="${nx.v}">${esc(gn(nx.g))}: start the next range at level ${nx.v}</button>` : bf && !gyV ? `<button class="btn on" data-gd="back">Levels ${gyNm({ f: s.f, t: bf.v - 1 })}: go back to ${esc(gn(bf.o))}${roj(gn(bf.o))}</button>` : lsPk() > s.f && !gyV ? `<span class="dim ls-n">Changes made here apply from level ${v}</span>` : ''}</div>`;
 }
 // 아직 못 쓰는 젬은 흐리게
 function lsMark() {
@@ -2432,10 +2432,37 @@ const lsGo = v => { lsV = v; const a = document.activeElement?.id === 'lsr'; gem
 $('t-gem').addEventListener('input', e => { if (e.target.id !== 'lsr') return; lsGo(+e.target.value); });
 $('t-gem').addEventListener('click', e => { const b = e.target.closest('[data-ls]'); if (!b || b.disabled) return; e.stopPropagation(); const v = +b.dataset.ls; lsGo(v); $('gLs').querySelector(`.ls-l [data-ls="${v}"]`)?.focus({ preventScroll: true }); }, true);
 // 새 주력 스킬이 열리는 레벨에서 구간을 나눈다. 그 레벨부터 나오는 젬은 다음 구간으로 옮긴다
+function lsMove(v) {
+  const L = gyG().sg, s = gySg(), z = L[gyQ + 1], T9 = z.st, has = new Set((z.sm?.sk || []).map(q => q[0]));
+  for (const q of [...r.F, ...r.S.use].filter(q => !inPar(q) && !q.px && gemLv(q.g) >= v && !has.has(q.g.n) && q.g !== D.G[T9.main])) { T9.ak = [...new Set([...(T9.ak || []), q.g.n])]; T9.dk = (T9.dk || []).filter(n => n !== q.g.n); T9.gs = { ...T9.gs, [q.g.n]: [...(q.sup || []), ...(q.lin || [])].map(k => k.s.n) }; for (const k of ['why', 'how']) { const c = `sk:${q.g.n}:${k}`; if (s.cm?.[c] && !z.cm?.[c]) z.cm = { ...z.cm, [c]: s.cm[c] }; } }
+  s.t = v - 1; z.f = v; lsOld(s);
+}
+const lsOld = s => { if (s.sm?.sk) s.sm.sk = s.sm.sk.filter(q => { const g = gyGem(q[0]); return !g || gemLv(g) <= s.t; }); };
 gyAct.cut = async d => {
-  const L = gyG().sg, s = gySg(), z = L[gyQ + 1], v = +d.v; if (!z?.st || !(v > s.f && v <= s.t)) return; gyFlush(); gyAll(); const T9 = z.st, has = new Set((z.sm?.sk || []).map(q => q[0]));
-  for (const q of [...r.F, ...r.S.use].filter(q => !inPar(q) && !q.px && gemLv(q.g) >= v && !has.has(q.g.n))) { T9.ak = [...new Set([...(T9.ak || []), q.g.n])]; T9.dk = (T9.dk || []).filter(n => n !== q.g.n); T9.gs = { ...T9.gs, [q.g.n]: [...(q.sup || []), ...(q.lin || [])].map(k => k.s.n) }; for (const k of ['why', 'how']) { const c = `sk:${q.g.n}:${k}`; if (s.cm?.[c] && !z.cm?.[c]) z.cm = { ...z.cm, [c]: s.cm[c] }; } }
-  s.t = v - 1; z.f = v; gyFit(); gyStore(); guide(); gems(); setTimeout(() => say(`Range ${gyQ + 1} now covers ${gyNm(s)}, and range ${gyQ + 2} covers ${gyNm(z)}. Gems from level ${v} on are in range ${gyQ + 2}.`), 0);
+  const s = gySg(), z = gyG().sg[gyQ + 1], v = +d.v; if (!z?.st || !(v > s.f && v <= s.t)) return; gyFlush(); gyAll(); lsMove(v); gyFit(); gyStore(); guide(); gems();
+  setTimeout(() => say(`Range ${gyQ + 1} now covers ${gyNm(s)}, and range ${gyQ + 2} covers ${gyNm(z)}. Gems from level ${v} on are in range ${gyQ + 2}.`), 0);
+};
+// ---- 바꾼 것은 바꾼 레벨부터만: 앞 레벨은 원래 구간에 그대로 두고, 그 레벨부터를 새 구간으로 떼어 낸 뒤 거기에 적용한다
+let lsBz = 0; const lsEd = () => lsOn() && !gyV && !lsBz && !gyB && !gyFx, lsPk = () => { const s = lsSg(); return lsV !== null && lsAt() > s.f ? lsAt() : s.f; };
+function lsCut(v) {
+  const L = gyG().sg, s = gySg(); if (L.length >= 40 || !(v > s.f && v <= s.t)) return 0; gyAll(); const c = gyClone(s.cm || {}); delete c.d; const z = { f: v, t: s.t, n: s.n, cm: c, alt: gyClone(s.alt || {}) }; if (s.st) z.st = gyClone(s.st); if (s.sm) z.sm = gyClone(s.sm); s.t = v - 1; lsOld(s); L.splice(++gyQ, 0, z); gyUT = Date.now(); lsV = null; return 1;
+}
+// 주력 스킬: 그 스킬을 쓸 수 있는 레벨과 막대로 고른 레벨 중 높은 쪽부터 바꾼다. 다음 구간이 이미 그 스킬이면 다음 구간을 앞으로 늘린다
+function lsMain(g, go, o) {
+  const s = lsSg(), v = Math.max(gemLv(g), lsPk()); if (!lsEd() || !g || !(v > s.f && v <= s.t) || !s.st) return go(); const z = gyG().sg[gyQ + 1], a = gyNm({ f: s.f, t: v - 1 }), on = o ? gn(o) : '', msg = () => say(`From level ${v}: ${gn(g)}${eul(gn(g))}. Levels ${a}: ${on ? `still ${on} as before` : 'unchanged'}.`);
+  if (z?.st && !z.st.nm && D.G[z.st.main] === g) { gyAll(); lsMove(v); gyQ++; lsV = null; gyUT = Date.now(); (async () => { await gyOpenSeg(); gyFlush(); guide(); msg(); })(); return 1; }
+  if (!lsCut(v)) return go(); lsBz = 1; let x; try { x = go(); } finally { lsBz = 0; } const n = gySg(), N = gyG().sg[gyQ + 1]; if (N && !N.st && !gyHas(N)) { n.t = N.t; n.n = N.n || n.n; gyG().sg.splice(gyQ + 1, 1); } gyFit(); gyPut(1); gySum(); gyFlush(); guide(); gems(); setTimeout(msg, 0); return x;
+}
+{ const m0 = mainSet; mainSet = function (n, drop) { const g = gyGem(n); return GM && mnOk(g) && g !== r.P.g && lvOk(gemLv(g)) ? lsMain(g, () => m0(n, drop), S.nm ? null : r.P.g) : m0(n, drop); };
+  const g0 = gyGen; gyGen = function (k) { return GM && !IM && k.split(' ').includes('skl') && !k.includes('cls') && !lsBz && D.G[S.main] ? lsMain(D.G[S.main], () => g0(k), S.nm || r.nw ? null : r.P.g) : g0(k); };
+  // 보조 젬, 보조 스킬, 퀄리티: 막대로 레벨을 골라 두고 바꿨을 때만 그 레벨부터 적용한다
+  const a0 = addGo; addGo = function (f) { const s = GM && S.tab === 'gem' && lsEd() ? lsSg() : null, v = s ? lsPk() : 0; if (!s || !s.st || v <= s.f) return a0(f); const a = gyNm({ f: s.f, t: v - 1 }); if (!lsCut(v)) return a0(f); lsBz = 1; try { a0(f); } finally { lsBz = 0; } gyPut(1); gySum(); gyFlush(); guide(); gems(); setTimeout(() => say(`Changed from level ${v}. Levels ${a} stay as they were.`), 0); }; }
+// 구간 첫 레벨에 아직 못 쓰는 스킬이 주력일 때: 그 전 레벨은 앞 구간 주력 스킬로 되돌린다
+const lsBf = () => { const s = lsSg(), g = S.nm ? null : r.P.g, v = g ? gemLv(g) : 0, p = gyG().sg[gyQ - 1], o = p?.st && !p.st.nm ? D.G[p.st.main] : null; return g && v > s.f && v <= s.t && o && o !== g && gemLv(o) <= s.f ? { g, v, p, o } : null; };
+gyAct.back = async () => {
+  const q = lsBf(); if (!q) return; const { v, p, o, g } = q; gyFlush(); const z = gyG().sg[gyQ + 1]; let i = gyQ; if (z?.st && !z.st.nm && D.G[z.st.main] === g) { gyAll(); lsMove(v); } else if (!lsCut(v)) return; const s = gyG().sg[i], t = s.st, wo = L => (L || []).filter(n => n !== o.n && n !== g.n);
+  t.main = p.st.main; t.weapon = p.st.weapon; t.du = p.st.du; t.gm = [...(p.sm?.sk?.[0]?.[1] || p.st.gm || [])]; t.ak = wo(t.ak); if (t.only) t.only = wo(t.only); t.gs = { ...t.gs }; delete t.gs[o.n]; for (const f of ['uw', 'ri', 'rn', 'iv', 'sn', 'fg']) { t[f] = { ...t[f] }; for (const w of ['Weapon 1', 'Weapon 2']) { delete t[f][w]; if (p.st[f]?.[w] !== undefined) t[f][w] = gyClone(p.st[f][w]); } }
+  delete s.sm; gyQ = i; lsV = null; gyUT = Date.now(); await gyOpenSeg(); gyFlush(); guide(); setTimeout(() => say(`Levels ${gyNm(s)}: ${gn(o)}. From level ${v}: ${gn(g)}${eul(gn(g))}.`), 0);
 };
 // ---- 내보내기
 const copy = async (t, m) => { try { await navigator.clipboard.writeText(t); say(m); } catch (e) { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'width:100%;height:120px'; a.readOnly = true; $('msg').textContent = 'Automatic copy is blocked. Copy the text below yourself.'; $('msg').append(a); a.select(); } };

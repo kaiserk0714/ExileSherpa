@@ -13,7 +13,7 @@ T['index.html']=re.sub(r'href="([\w.]+\.json)"',lambda m:f'href="{m[1]}?v={h[m[1
 for f in BIN: T['index.html']=T['index.html'].replace('"'+f+'"',f'"{f}?v={h[f]}"')
 for f in os.listdir('landing'): shutil.copy('landing/'+f,O+'../'+f)
 # 첫 화면 버전: ver.txt의 번호, 올린 시각(한국), 게임 자료 날짜
-import datetime,json; VR=open('ver.txt').read().strip(); KT=(datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(hours=9)).strftime('%Y-%m-%d %H:%M'); L=open('landing/index.html',encoding='utf-8').read(); L=L.replace('{{VER}}',VR).replace('{{TIME}}',KT).replace('{{DATA}}',json.load(open('data.json'))[0]['V']['d']); assert '{{' not in L; open(O+'../index.html','w',encoding='utf-8').write(L)
+import datetime,json; VR=open('ver.txt').read().strip(); KT=(datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(hours=9)).strftime('%Y-%m-%d %H:%M'); L=open('landing/index.html',encoding='utf-8').read(); L=L.replace('{{VER}}',VR).replace('{{TIME}}',KT).replace('{{PATCH}}',json.load(open('data.json'))[0]['V']['p']); assert '{{' not in L; open(O+'../index.html','w',encoding='utf-8').write(L)
 for f in T: open(O+f,'w',encoding='utf-8').write(T[f])
 for f in ['LICENSE-ExiledExchange2.txt','LICENSE-PathOfBuilding.md']: shutil.copy('repo/'+f,O+f)
 open(O+'../.nojekyll','w').close(); print(len(T),n)

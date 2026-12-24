@@ -2090,5 +2090,12 @@
 "힘·민첩·지능 +5나 화염·번개·냉기 저항 +5% 중에서": "+5 to an attribute or +5% to an elemental resistance",
 "바꿔서 다시 계산했어요. 되돌리기는 분석 탭에 있어요.": "Swapped and recalculated. Undo is in the Analysis tab.",
 "빌드 분석": "Build Analysis",
-"분석": "Analysis"
+"분석": "Analysis",
+"패치 노트": "Patch Notes",
+"패치 노트를 불러오는 중…": "Loading patch notes…",
+"패치 노트를 불러오지 못했어요. 새로고침해 주세요.": "Patch notes could not be loaded. Refresh the page.",
+"버전 목록": "Versions",
+"최신": "Latest",
+"게임 패치 §": "Game patch §",
+"자료 §": "Data §"
 }

@@ -1,0 +1,55 @@
+# 1.2.0 | 2026-12-24 | Game patch 1.0.1, New feature
+Passive tree, ascendancy, ring and amulet changes from game patch 1.0.1 are in.
+## Applied from game patch 1.0.1
+- New notables: Infinite Incantation, Harmony of Elements, Explosives Expert
+- Changed notables: Burnout (+1 to Level of all Fire Skills), Firestarter (-15% Fire Resistance), Adaptive Skin (+2% Maximum Resistances), Potent Incantation, Breath of Fire, Ice and Lightning, Volcanic Skin, Flamewalker, Frostwalker, Stormwalker
+- Prospero's Pact moved, 24 small passives changed
+- Stormweaver: Shaper of Winter merged into Shaper of Storms
+- Oracle: larger radius for Entwined Realities
+- Higher values for fire, cold, lightning and chaos damage on rings and spell damage on amulets
+- 2 new weapon bases
+## Not applied yet
+- Skill and support gem values (Cyclone, Worldcutter, trap skills, crossbow mana costs and more)
+- 2 new support gems, 3 new uniques and 2 lineage supports
+- Prospero's coin mods and Runemastered upgrade changes
+- These follow once Path of Building has the 1.0.1 values. Until then, DPS for those skills may differ from the game.
+## Site
+- Added this patch notes page
+
+# 1.1.0 | 2026-12-24 | New feature
+You can write and share leveling guides.
+## Added
+- Leveling guide: ascendancy, passives, skills, gear and weapon sets for each level range, shared as a code
+- Must-do quest list for Acts 1 to 6 with checkboxes
+- Credits and version on the home page
+## Changed
+- Menu groups on the left open and close
+- Results is now Build Analysis, Check is now Analysis, Leveling is now Next Goals
+- Help rebuilt with a table of contents
+
+# 1.0.2 | 2026-12-24 | Better calculations
+Gem quality, meta gems and weapon sets now match the game.
+## Added
+- Gem quality effects, with editable quality
+- Skills socketed in meta gems such as Blasphemy
+- Sigil of Power and 4 Kalguuran gems
+## Changed
+- Spirit is calculated for each weapon set
+- Each passive shows its role (DPS, defence or utility) and why it was taken
+- Mana-based damage and ascendancy skills
+- Skills, Gear, Passives and Check pages rearranged into three columns
+
+# 1.0.1 | 2026-12-24 | Better calculations
+DPS was reworked against Path of Building.
+## Changed
+- Conditions from the Path of Building configuration are used
+- Gem images
+- Faster import and recalculation
+- Export and import of all saved builds
+
+# 1.0.0 | 2026-12-23 | First version
+The POE2 build generator opened: pick a class, ascendancy and main skill to get a build.
+## Main features
+- Automatic passives, support gems, spirit skills, gear and estimated DPS
+- Path of Building import and export
+- Suggestions for imported characters and trade search

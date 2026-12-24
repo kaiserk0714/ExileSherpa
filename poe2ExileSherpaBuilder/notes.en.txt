@@ -1,9 +1,11 @@
-# 1.10.7 | 2026-12-24 | Improved
+# 1.10.8 | 2026-12-24 | Improved
 ## Leveling guide: magic items and stars
 - Items with up to one prefix and one suffix now count as magic, not rare. All recommended gear in range 1 is magic.
 - Mods to get first have a star. Recommended gear is starred automatically.
 - Click a slot to turn stars on or off for each mod, including on uniques.
 - Items you make now show all their mods on the card.
+- Rare gear starts at 3 mods, and recommended rares only use combinations that can really drop, such as 2 prefixes + 1 suffix or 1 + 2.
+- Range 1 gear filled in the previous version also shows as magic.
 
 # 1.10.6 | 2026-12-24 | New
 ## Leveling guide: wear recommended gear

@@ -2639,7 +2639,11 @@ function plHead() {
 }
 // 트리 위쪽: 공용, 세트 1, 세트 2 가운데 하나만 고른다. 고른 쪽 트리를 보여 주고, 더블클릭하면 그쪽으로 찍는다
 var plMd = 3;
-function plTs() { const v = plLv(), g = plSp(plAll().filter(o => o[1] <= v)), W = lvW(v); $('tsw').innerHTML = [[3, 'Basic', g.C.length], [1, 'Set 1', `${g.A.length}/${W}`], [2, 'Set 2', `${g.B.length}/${W}`]].map(([k, t, n]) => `<button data-p9="${k}" class="s${k}${plMd === k ? ' on' : ''}" aria-pressed="${plMd === k}">${t} <small>${n}</small></button>`).join(''); }
+function plTs() { const v = plLv(), g = plSp(plAll().filter(o => o[1] <= v)), W = lvW(v); $('tsw').innerHTML = [[3, 'Basic', g.C.length], [1, 'Set 1', `${g.A.length}/${W}`], [2, 'Set 2', `${g.B.length}/${W}`]].map(([k, t, n]) => `<button data-p9="${k}" class="s${k}${plMd === k ? ' on' : ''}" aria-pressed="${plMd === k}">${t} <small>${n}</small></button>`).join('');
+  // 지금 보는 트리에서 능력치 노드로 얻는 힘, 민첩, 지능 (노드 하나에 +5)
+  let b = $('plS'); if (!b) { b = document.createElement('div'); b.id = 'plS'; $('tsw').parentNode.append(b); } const q = [0, 0, 0]; for (const i of [...g.C, ...(tset === 2 ? g.B : g.A)]) if (E.N.get(i).t === 3) q[plAt1(i)] += 5;
+  b.title = 'Attributes from attribute nodes'; b.innerHTML = [T('Strength', 'Str'), T('Dexterity', 'Dex'), T('Intelligence', 'Int')].map((t, i) => `<span class="a${i}">${t} <b>+${q[i]}</b></span>`).join('');
+}
 function plTg(k) { plMd = k; tset = k === 2 ? 2 : 1; sel = null; tip(null); info(); paint(); $('tsw').querySelector(`[data-p9="${k}"]`)?.focus(); }
 // 보기 화면에서 빈 구간을 보던 중에 패시브로 오면, 빌드가 있는 구간을 대신 연다
 { const g0 = guide; guide = function () { const v = g0.apply(this, arguments); const on = plE(); document.body.classList.toggle('gypl', on); if (on !== plWs) { plWs = on; if (on && !gyB) { plMd = tset === 2 ? 2 : 3; info(); setTimeout(() => { if (plE() && W) fit(); }, 0); } } if (on && gyE && gyV && !gyB) { const L = gyG().sg; let i = plEnd(L, plK()); while (i > 0 && !L[i].st) i--; if (L[i].st && i !== gyQ) { const k = plK(); gyQ = i; plKq = `${gyI}|${gyQ}`; plK9 = k; gyOpenSeg(); } } return v; }; }

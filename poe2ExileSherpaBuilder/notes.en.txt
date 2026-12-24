@@ -1,3 +1,7 @@
+# 1.15.2 | 2026-12-25 | New
+## Attribute totals on the passive screen
+- Strength, Dexterity and Intelligence from attribute nodes are shown above the tree. They follow the level slider and the selected set.
+
 # 1.15.1 | 2026-12-25 | Improved
 ## Fewer buttons on the passive screen
 - One button is left: fill recommended passives. Use Undo at the top to go back.

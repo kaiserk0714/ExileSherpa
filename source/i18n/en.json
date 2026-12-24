@@ -2859,5 +2859,6 @@
 "기본 장비": "Main gear",
 "기본 §": "Main §",
 "기본 §점§을 레벨 순서대로 채웠어요. 직접 찍은 노드는 그대로예요.": "Filled in level order: main §§. Nodes you picked yourself are kept.",
-"능력치 고르기": "Pick an attribute"
+"능력치 고르기": "Pick an attribute",
+"능력치 노드로 얻는 수치": "Attributes from attribute nodes"
 }

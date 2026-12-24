@@ -218,7 +218,7 @@ const gyAct = {
     } finally { gyFx = 0; } gyPut(1); gySum(); form(); tabs(); fit(); say(`${lv}레벨까지 나오는 것으로 추천 빌드를 채웠어요. ${gyQ && pr ? '앞 구간에서 찍은 노드는 그대로 뒀어요. ' : ''}마음에 안 들면 되돌리기를 누르세요.`);
   },
   quest: () => tabGo('gq'),
-  copy: async () => { gyFlush(); const c = await gyEnc(gyG()); copy(c, `가이드 코드를 복사했어요 (${c.length.toLocaleString()}자). 받은 사람은 가이드 불러오기에 붙여 넣으면 돼요.`); }, imp: () => gyDlg()
+  copy: async () => { gyFlush(); const c = aiHead(gyG()) + await gyEnc(gyG()); copy(c, `가이드 코드를 복사했어요 (${c.length.toLocaleString()}자). 받은 사람은 가이드 불러오기에 붙여 넣으면 돼요.`); }, imp: () => gyDlg()
 };
 const draw9 = () => { tabs(); asc(); info(); if (sel) tip(E.N.get(sel)); gems(); gear(); sets(); paint(); };
 document.addEventListener('click', e => { const b = e.target.closest('button[data-gd]'); if (!b || b.disabled || !gyL || gyB) return; if (b.dataset.gd !== 'copy') say(''); gyAct[b.dataset.gd]?.(b.dataset); });
@@ -259,9 +259,9 @@ function gyConv(g) {
     if (s.ws) { put('ws', s.ws.d); s.ws.w?.forEach((w, i) => put('ws' + (i + 1), w)); const v = Object.values(s.ws.k || {}); if (v.includes(2)) st.ws = { on: 1, set: { ...s.ws.k } }; } q.st = { ...st, pob: '' };
     if (!s.ps && !s.as) q.st.gy = 0; q.sm = { as: st.aa || [], ps: s.ps || [], a: [], b: [], sk: (sk || []).map(z => [z.g, z.s, z.c || []]), gr: {}, v: 0 }; if (!s.ps) delete q.sm; return q; }) };
 }
-async function gyEnc(g) { return 'ESG2-' + (await pobCode(JSON.stringify(gyPack(g)))).replace(/=+$/, ''); }
+async function gyEnc(g) { let readme = ''; try { readme = aiDoc(g); } catch (e) { console.warn(e); } return 'ESG2-' + (await pobCode(JSON.stringify({ readme, ...gyPack(g) }))).replace(/=+$/, ''); }
 async function gyDec(t) {
-  const s = t.replace(/\s+/g, ''); if (!s) throw ''; if (!/^ESG\d+-/.test(s)) throw /^e[A-Za-z0-9_-]{60,}/.test(s) ? 'PoB 코드예요. 오른쪽 위의 PoB 불러오기에 넣으세요.' : '가이드 코드가 아니에요. ESG2-로 시작하는 코드를 붙여 넣으세요.'; if (!/^ESG[12]-/.test(s)) throw '더 새로운 버전에서 만든 코드예요. 사이트를 새로고침하고 다시 해 보세요.';
+  let s = t.trim(); { const i = [...s.matchAll(/ESG\d+-/g)].pop()?.index; if (i > 0) s = s.slice(i); } s = s.replace(/\s+/g, ''); if (!s) throw ''; if (!/^ESG\d+-/.test(s)) throw /^e[A-Za-z0-9_-]{60,}/.test(s) ? 'PoB 코드예요. 오른쪽 위의 PoB 불러오기에 넣으세요.' : '가이드 코드가 아니에요. ESG2-로 시작하는 코드를 붙여 넣으세요.'; if (!/^ESG[12]-/.test(s)) throw '더 새로운 버전에서 만든 코드예요. 사이트를 새로고침하고 다시 해 보세요.';
   try { const b = Uint8Array.from(atob(s.slice(5).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), rd = new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate')).getReader(), ch = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; if (n > 6e6) throw 0; ch.push(value); } const o = JSON.parse(await new Blob(ch).text()), g = s[3] === '1' ? gyConv(gyClean(gyUnpack(o))) : gyClean2(gyOpen(o)); if (!g) throw 0; return g; } catch (e) { console.warn(e); throw '코드가 중간에 잘렸거나 손상됐어요. 다시 복사해 주세요.'; }
 }
 // 불러오기 창: 붙여 넣으면 내용을 먼저 보여 준다

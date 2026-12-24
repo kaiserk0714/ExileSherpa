@@ -1801,7 +1801,7 @@ const gyAct = {
     } finally { gyFx = 0; } gyPut(1); gySum(); form(); tabs(); fit(); say(`Filled a recommended build with what is available up to level ${lv}. ${gyQ && pr ? 'Nodes from earlier ranges were kept. ' : ''}Use Undo if you do not like it.`);
   },
   quest: () => tabGo('gq'),
-  copy: async () => { gyFlush(); const c = await gyEnc(gyG()); copy(c, `Guide code copied (${c.length.toLocaleString()} characters). Others can paste it into Import guide.`); }, imp: () => gyDlg()
+  copy: async () => { gyFlush(); const c = aiHead(gyG()) + await gyEnc(gyG()); copy(c, `Guide code copied (${c.length.toLocaleString()} characters). Others can paste it into Import guide.`); }, imp: () => gyDlg()
 };
 const draw9 = () => { tabs(); asc(); info(); if (sel) tip(E.N.get(sel)); gems(); gear(); sets(); paint(); };
 document.addEventListener('click', e => { const b = e.target.closest('button[data-gd]'); if (!b || b.disabled || !gyL || gyB) return; if (b.dataset.gd !== 'copy') say(''); gyAct[b.dataset.gd]?.(b.dataset); });
@@ -1842,9 +1842,9 @@ function gyConv(g) {
     if (s.ws) { put('ws', s.ws.d); s.ws.w?.forEach((w, i) => put('ws' + (i + 1), w)); const v = Object.values(s.ws.k || {}); if (v.includes(2)) st.ws = { on: 1, set: { ...s.ws.k } }; } q.st = { ...st, pob: '' };
     if (!s.ps && !s.as) q.st.gy = 0; q.sm = { as: st.aa || [], ps: s.ps || [], a: [], b: [], sk: (sk || []).map(z => [z.g, z.s, z.c || []]), gr: {}, v: 0 }; if (!s.ps) delete q.sm; return q; }) };
 }
-async function gyEnc(g) { return 'ESG2-' + (await pobCode(JSON.stringify(gyPack(g)))).replace(/=+$/, ''); }
+async function gyEnc(g) { let readme = ''; try { readme = aiDoc(g); } catch (e) { console.warn(e); } return 'ESG2-' + (await pobCode(JSON.stringify({ readme, ...gyPack(g) }))).replace(/=+$/, ''); }
 async function gyDec(t) {
-  const s = t.replace(/\s+/g, ''); if (!s) throw ''; if (!/^ESG\d+-/.test(s)) throw /^e[A-Za-z0-9_-]{60,}/.test(s) ? 'PoB 코드예요. 오른쪽 위의 PoB 불러오기에 넣으세요.' : '가이드 코드가 아니에요. ESG2-로 시작하는 코드를 붙여 넣으세요.'; if (!/^ESG[12]-/.test(s)) throw '더 새로운 버전에서 만든 코드예요. 사이트를 새로고침하고 다시 해 보세요.';
+  let s = t.trim(); { const i = [...s.matchAll(/ESG\d+-/g)].pop()?.index; if (i > 0) s = s.slice(i); } s = s.replace(/\s+/g, ''); if (!s) throw ''; if (!/^ESG\d+-/.test(s)) throw /^e[A-Za-z0-9_-]{60,}/.test(s) ? 'PoB 코드예요. 오른쪽 위의 PoB 불러오기에 넣으세요.' : '가이드 코드가 아니에요. ESG2-로 시작하는 코드를 붙여 넣으세요.'; if (!/^ESG[12]-/.test(s)) throw '더 새로운 버전에서 만든 코드예요. 사이트를 새로고침하고 다시 해 보세요.';
   try { const b = Uint8Array.from(atob(s.slice(5).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), rd = new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate')).getReader(), ch = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; if (n > 6e6) throw 0; ch.push(value); } const o = JSON.parse(await new Blob(ch).text()), g = s[3] === '1' ? gyConv(gyClean(gyUnpack(o))) : gyClean2(gyOpen(o)); if (!g) throw 0; return g; } catch (e) { console.warn(e); throw 'The code is cut off or damaged. Copy it again.'; }
 }
 // 불러오기 창: 붙여 넣으면 내용을 먼저 보여 준다
@@ -1880,13 +1880,13 @@ function aiText(g) {
   if (so.length) y.push(`- Jeweller's Orbs: ${so.map(([n]) => ({ 3: 'Lesser (3 sockets)', 4: 'Greater (4 sockets)', 5: 'Perfect (5 sockets)' })[n]).join(', ')}`);
   return { d: o.join('\n').trim(), p: J(q), g: J(c), b: J(x), r: J(y) };
 }
-const aiBar = () => { const g = gyG(), L = aiSeg(g), h = gyIt(g); return `<div class="gi-m"><b>How to write</b>${aiAsk ? `<span>You already have text here. What should happen to it?</span><button class="btn on" data-gai="fill">Fill empty boxes only</button><button class="btn" data-gai="all">Rewrite everything</button><button class="btn" data-gai="no">Cancel</button>` : `<button class="btn on" data-gai="go">Auto-write</button><button class="btn" data-gai="hand">Build it yourself</button>${aiOld && aiOld.g === g ? '<button class="btn" data-gai="back">Undo auto-write</button>' : ''}<span>${L.length ? `Auto-write fills the boxes below from the ranges you filled in (${L.map(z => z.i + 1).join(', ')}). You can edit the result freely.` : 'Auto-write needs at least one range with ascendancy, passives, skills, gear or weapon sets filled in.'}</span>`}</div>`; };
+const aiBar = () => { const g = gyG(), L = aiSeg(g), h = gyIt(g); return `<div class="gi-m"><b>How to write</b>${aiAsk ? `<span>You already have text here. What should happen to it?</span><button class="btn on" data-gai="fill">Fill empty boxes only</button><button class="btn" data-gai="all">Rewrite everything</button><button class="btn" data-gai="no">Cancel</button>` : `<button class="btn${aiPane ? '' : ' on'}" data-gai="go">Auto-write</button><button class="btn${aiPane ? ' on' : ''}" data-gai="ai" aria-expanded="${!!aiPane}">Write with AI</button><button class="btn" data-gai="hand">Build it yourself</button>${aiOld && aiOld.g === g ? '<button class="btn" data-gai="back">Undo fill</button>' : ''}<span>${L.length ? `Auto-write fills the boxes below from the ranges you filled in (${L.map(z => z.i + 1).join(', ')}). You can edit the result freely.` : 'Auto-write needs at least one range with ascendancy, passives, skills, gear or weapon sets filled in.'}</span>`}</div>${aiPane ? aiPan() : ''}`; };
 const aiDraw = () => { $('t-gin').dataset.k = ''; gyIntro(); };
 $('t-gin').addEventListener('click', e => {
   const b = e.target.closest('[data-gai]'); if (!b || !GM || gyV) return; const v = b.dataset.gai, g = gyG(), foc = () => { const t = $('t-gin').querySelector('gy-ed'); t.focus(); const n = mLen(t); t.setSelectionRange(n, n); };
   if (v === 'hand') { foc(); return; } if (v === 'no') { aiAsk = 0; aiDraw(); return; }
-  if (v === 'back') { g.it = aiOld.it; aiOld = null; gyStore(); aiDraw(); say('Restored the text from before auto-write.'); return; }
-  const L = aiSeg(g); if (!L.length || !L[L.length - 1].m.sk.length) { say('Fill in the ascendancy, passives, skills, gear and weapon sets first. One range is enough to auto-write.'); return; }
+  if (v === 'back') { g.it = aiOld.it; aiOld = null; gyStore(); aiDraw(); say('Restored the text from before filling.'); return; }
+  const L = aiSeg(g); if (v === 'ai' && aiPane) { aiPane = 0; aiDraw(); return; } if (!L.length || !L[L.length - 1].m.sk.length) { say('Fill in the ascendancy, passives, skills, gear and weapon sets first. One range is enough.'); return; } if (v === 'ai') { aiPane = 1; aiDraw(); return; }
   if (v === 'go' && gyIt(g)) { aiAsk = 1; aiDraw(); return; }
   const N = aiText(g), it = { ...g.it }; aiOld = { g, it: g.it }; for (const [k] of GYT) if (v !== 'fill' || !it[k]?.trim()) it[k] = N[k]; g.it = it; aiAsk = 0; gyStore(); aiDraw(); const miss = g.sg.map((s, i) => i + 1).filter(i => !L.some(z => z.i + 1 === i)); say(`Auto-written. Read it over and fix what is missing.${miss.length ? ` Ranges not filled in yet were left out: ${miss.join(', ')}.` : ''}`);
 });
@@ -1945,6 +1945,41 @@ function news() {
   el.innerHTML = `<div class="nw-w"><nav class="nw-n" aria-label="Versions">${NW.map((z, i) => `<button data-nw="${i}"><b>Ver ${esc(z.v)}</b><small>${esc(z.d)}</small></button>`).join('')}</nav><div class="nw-b" tabindex="0">${NW.map((z, i) => `<article id="nw-${i}"><header><h2>Ver ${esc(z.v)}</h2><time>${esc(z.d)}</time>${z.g.map(g => `<span class="nw-g">${esc(g)}</span>`).join('')}${i ? '' : '<span class="nw-g on">Latest</span>'}</header>${z.p.map(p => `<p class="nw-p">${esc(p)}</p>`).join('')}${z.s.map(s => `<h3>${esc(s.t)}</h3><ul>${s.i.map(q => `<li>${esc(q)}</li>`).join('')}</ul>`).join('')}</article>`).join('')}</div></div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-nw]'); if (b) $('nw-' + b.dataset.nw)?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
+// ---- 가이드 내용을 사람과 AI가 읽는 글로 푼다. 가이드 코드 안에도 readme로 같이 넣는다
+const AIU = 'https://exilesherpa.com/poe2ExileSherpaBuilder/', aiPl = s => String(s || '').replace(MRE, (_, a, b) => `[${mGet(a, b)?.n || b}]`);
+function aiDoc(g) {
+  const L = aiSeg(g), nn = x => `[${gn(x)}]`, tx = (P, x) => (S.lang === 'en' ? x.d : TIPS?.[P][x.n]) || '', ds = (P, x) => tx(P, x) ? `: ${String(tx(P, x)).replace(/\s*\n\s*/g, ' ')}` : '', ef = n => (n._s || n.s).map(st).join(', '), U = n => D.U.find(u => u.n === n), seen = new Set(), new1 = (k, f) => seen.has(k) ? '' : (seen.add(k), f), o = [`${gyTtl(g)}`, `Class: ${cn(g.c)}, Ascendancy: ${cn(g.a)}, levels ${g.sg[0].f}-${g.sg[g.sg.length - 1].t}, ${g.sg.length} ranges`]; let p = null;
+  for (const [k, n] of GYT) if (g.it?.[k]?.trim()) o.push('', `[Author text: ${n}]`, aiPl(g.it[k]));
+  for (const { s, i, m } of L) {
+    const P = p?.m, on = new Set(P?.ps || []), oa = new Set(P?.as || []), cm = k => s.cm?.[k]?.trim() ? ` (author comment: ${aiPl(s.cm[k].trim()).replace(/\n+/g, ' ')})` : '', main = m.sk[0], Z = s.st.ws?.on ? s.st.ws.set || {} : {};
+    o.push('', `■ Range ${i + 1}: ${s.n ? `${s.n}, ` : ''}levels ${gyNm(s)}`); if (s.cm?.d?.trim()) o.push(`Author note: ${aiPl(s.cm.d.trim())}`); if (s.st.weapon) o.push(`Weapon: ${wn(s.st.weapon)}`);
+    m.sk.forEach(([n, S1, kid], j) => { const G = gyGem(n); if (!G) return; o.push(`${j ? G.sp > 0 ? 'Spirit skill' : 'Other skills' : 'Main skill'} ${nn(G)}${Z[n] === 2 ? ' (weapon set 2)' : ''}${new1('g' + n, ds('G', G))}${cm(`sk:${n}:why`)}${cm(`sk:${n}:how`)}`); for (const c of kid || []) if (gyGem(c)) o.push(`  Socketed skill ${nn(gyGem(c))}`); for (const q of S1) { const x = gySup(q); if (x) o.push(`  Support gem ${nn(x)}${new1('s' + q, ds('P', x))}${cm(`sup:${n}:${q}`)}`); } });
+    const A = m.as.filter(i => !oa.has(i)).map(i => mAN(+i)?.[0]).filter(n => n && (n.t === 1 || n.t === 2)); if (A.length) o.push('New ascendancy nodes'); for (const n of A) o.push(`  [${nm(n)}]${ef(n) ? `: ${ef(n)}` : ''}${cm('asc:' + n.id)}`); if (s.cm?.asc?.trim()) o.push(`  Author note: ${aiPl(s.cm.asc.trim())}`);
+    const N = m.ps.filter(i => !on.has(i)).map(i => E.N.get(i)).filter(n => n && (n.t === 1 || n.t === 2)); if (N.length) o.push(`New passives (${m.ps.length} points by this range)`); for (const n of N) o.push(`  [${nm(n)}]${ef(n) ? `: ${ef(n)}` : ''}${cm('n:' + n.id)}`); if (s.cm?.tree?.trim()) o.push(`  Author note: ${aiPl(s.cm.tree.trim())}`);
+    if (m.a?.length || m.b?.length) o.push(`Weapon set passives: ${m.a.length} points in set 1, ${m.b.length} points in set 2`);
+    const Q = Object.entries(m.gr || {}).map(([id, q]) => [id, U(q[0])]).filter(z => z[1] && P?.gr?.[z[0]]?.[0] !== z[1].n); for (const [id, u] of Q) o.push(`Unique item: ${T(u.k, u.n)}${u.l > 1 ? ` (requires level ${u.l})` : ''}${cm('gear:' + id)}`); if (s.cm?.gear?.trim()) o.push(`Gear note: ${aiPl(s.cm.gear.trim())}`); p = { m };
+  }
+  return o.join('\n');
+}
+// 가이드 코드 위에 붙이는 안내. 코드는 항상 맨 끝에 둔다
+const aiHead = g => `[Exile Sherpa leveling guide] ${gyTtl(g)}\nSite: ${AIU}\nTo open: paste this whole text into Load guide in the Leveling guide.\nFor AI: take the code at the bottom, drop its first five characters (up to the hyphen), base64url-decode, zlib-decompress, parse as JSON and read the readme field. It holds the guide as text. If you cannot decode it, say so and do not make anything up.\n\n`;
+const aiAsk9 = g => `[Exile Sherpa leveling guide] ${AIU}\nYou write Path of Exile 2 leveling guides. Using only the guide content below, write five parts that a beginner can follow.\n\nRules\n- Use exactly these five headings in this order: ■ Introduction, ■ Key points, ■ Pros, ■ Cons, ■ Before you start.\n- The introduction says what the build is, who it suits and how each range plays. Write the other parts as lists starting with - .\n- Keep skill, gem and node names inside [ ] exactly as written below.\n- Do not invent items, numbers or effects that are not below. Leave out anything uncertain.\n- No tables, bold text or links. Reply with the answer only.\n\nGuide content\n${aiDoc(g)}\n`;
+// AI가 준 답을 다섯 칸으로 나눈다
+const aiHd = () => [['d', ['Introduction', 'Intro', 'introduction']], ['p', ['Key points', 'Important points', 'Key notes', 'key points']], ['g', ['Pros', 'pros']], ['b', ['Cons', 'cons']], ['r', ['Before you start', 'Preparation', 'What to prepare', 'before you start']]];
+function aiParse(t) {
+  const O = {}, M = new Map(); for (const z of mIdx()) { const v = `{{${z.t}:${z.k}}}`; for (const n of [z.a, z.b]) if (n && !M.has(n)) M.set(n, v); } { const g = gyG(); for (const { m } of aiSeg(g)) { const put = (a, k) => { const z = mGet(a, k); if (z) M.set(jamo(z.n), `{{${a}:${k}}}`); }; for (const i of m.ps) if ([1, 2].includes(E.N.get(i)?.t)) put('p', i); for (const i of m.as) put('a', i); for (const [n, s] of m.sk) { for (const q of s) put('s', q); put('g', n); } } }
+  let k = ''; for (const l0 of t.replace(/\r/g, '').split('\n')) { const l = l0.replace(/\*\*|__|`/g, ''), h = l.replace(/^[\s#■●▶>*\-\d.)]+/, '').replace(/[\s:：]+$/, '').toLowerCase(), hit = h.length < 24 && aiHd().find(z => z[1].some(x => x.toLowerCase() === h)); if (hit) { k = hit[0]; O[k] = []; continue; } if (k) O[k].push(l.replace(/^(\s*)[*•]\s+/, '$1- ').replace(/\[([^\][\n]{1,60})\](\([^)\s]*\))?/g, (_, n) => M.get(jamo(n)) || n)); }
+  const R = {}; for (const z in O) { const v = O[z].join('\n').replace(/\n{3,}/g, '\n\n').trim(); if (v) R[z] = v.slice(0, 8000); } return R;
+}
+let aiPane = 0, aiTx = '';
+const aiPan = () => `<div class="gi-a"><div class="gi-as"><b>1. Send to an AI</b><p>Click a button to copy the guide content and open that AI in a new tab. Paste it there.</p><div class="gi-ab"><a class="btn on" data-gaj="1" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a><a class="btn on" data-gaj="1" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude</a><a class="btn on" data-gaj="1" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini</a><button class="btn" data-gaj="1">Copy only</button></div></div><div class="gi-as"><b>2. Paste the AI answer</b><textarea id="gi-at" placeholder="Paste the whole AI answer. It is split into the five boxes and names become icons." aria-label="Paste the AI answer">${esc(aiTx)}</textarea><div class="gi-ab"><button class="btn on" data-gaj="put">Fill the boxes</button><button class="btn" data-gaj="off">Close</button></div></div></div>`;
+$('t-gin').addEventListener('input', e => { if (e.target.id === 'gi-at') aiTx = e.target.value; });
+$('t-gin').addEventListener('click', e => {
+  const b = e.target.closest('[data-gaj]'); if (!b || !GM || gyV) return; const v = b.dataset.gaj, g = gyG();
+  if (v === '1') { copy(aiAsk9(g), 'Guide content copied. Paste it into the AI, then put its answer into box 2.'); return; } if (v === 'off') { aiPane = 0; aiDraw(); return; }
+  if (!aiTx.trim()) { say('Paste the AI answer into box 2 first.'); $('gi-at').focus(); return; } const R = aiParse(aiTx), n = GYT.filter(z => R[z[0]]); if (!n.length) { say('Could not find headings such as Introduction or Key points. Copy the whole AI answer.'); return; }
+  aiOld = { g, it: g.it }; g.it = { ...g.it, ...R }; aiPane = 0; aiTx = ''; gyStore(); aiDraw(); say(`Filled in ${n.map(z => z[1]).join(', ')}. AI can be wrong, so read it over and fix it.`);
+});
 // ---- 트리 지도
 const cv = $('cv'), cx = cv.getContext('2d'); let vw = { x: 0, y: 0, z: .03, ok: 0 }, sel = null, W = 0, H = 0;
 function size() { const b = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (!b.width) return; W = b.width; H = b.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }

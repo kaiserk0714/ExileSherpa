@@ -1,3 +1,13 @@
+# 1.8.0 | 2026-12-24 | New feature
+Write About this guide with an AI, and let AIs read guide codes.
+## About this guide
+- New Write with AI button: copy the guide content for ChatGPT, Claude or Gemini
+- Paste the AI answer to fill the five boxes, with names turned into icons
+## Guide code
+- Added the site address, how to open it and how an AI can decode it above the code
+- Skill and passive names and effects are now included as text inside the code
+- Paste the whole text including the notes to open it. Older codes still work
+
 # 1.7.0 | 2026-12-24 | New feature
 About this guide can now be written automatically.
 ## Leveling guide

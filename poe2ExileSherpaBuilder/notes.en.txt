@@ -1,3 +1,12 @@
+# 1.10.11 | 2026-12-24 | New
+## Required level and item level on gear
+- Gear cards, slot details and the item maker now show the required level and item level.
+- Item level is the minimum needed for the current mods. Imported gear shows its real item level.
+- Uniques show only the required level.
+- Belts now have 1-2 charm slots, as in 1.0. Two slots need item level 30. Belts that were filled with 3 slots now have 2.
+- The +1 charm slot from Rune of Liberation is now counted.
+- In a guide, a required level above the range's level is shown in red.
+
 # 1.10.10 | 2026-12-24 | Improved
 ## Must-have mods
 - Stars are gone. Mods the build must have now show a red Must have label.

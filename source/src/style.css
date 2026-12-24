@@ -397,3 +397,4 @@ gy-ed{position:relative}gy-ed[data-e]::before{top:auto;left:auto}.gi-am{color:#f
 span.stb{display:inline-flex;align-items:center;justify-content:center;cursor:default}span.stb:not(.on){border-color:transparent}
 .vr1{padding-bottom:2px}.vr2{border-top:0;padding-top:2px}.vrm{background:#e23d3d1f;box-shadow:-8px 0 0 #e23d3d1f,8px 0 0 #e23d3d1f}.vrm>.gr{color:#fff;font-weight:700}
 :lang(en) .stb{width:88px}
+.gc .lvl{display:block;margin:-2px 0 4px;color:#b9c3d0;font-size:14px}.gc .lvl.dn{color:#ff7b7b}

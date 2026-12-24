@@ -2557,5 +2557,11 @@
 "꼭 있어야 하는 옵션은 왼쪽 필수를 눌러 표시하세요.": "Press Must have on the left to mark mods the build must have.",
 "눌러서 필수 옵션 빼기": "Press to unmark as required",
 "눌러서 필수 옵션으로 표시": "Press to mark as required",
-"§꼭 있어야 하는 옵션": "§Mods you must have"
+"§꼭 있어야 하는 옵션": "§Mods you must have",
+", 아이템 레벨 §": ", item level §",
+"§ 이상": "§+",
+"아이템 레벨": "Item level",
+"착용 레벨": "Required level",
+"착용 레벨 §": "Required level §",
+"착용 레벨 §§": "Required level §§"
 }

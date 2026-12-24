@@ -32,7 +32,11 @@ function xSlot(s, u, D, cnt) {
 function prep(D, E, r, nodes, E0, uni0) {
   const { E: E1, uni } = mirE(E0, uni0), TG = {}, cnt = t => TG[t] ??= E1.filter(s => { const u = uni[s.id], im = imOf(s, u), re = new RegExp(t.replace(/_/g, ' '), 'i'); return (im ? im.lines : u ? u.m.map(i => D.S[i][0]) : s.mods.map(m => m[0])).some(l => re.test(l)); }).length;
   const E2 = E1.map(s => xSlot(s, uni[s.id], D, cnt)); E2.swap = E0.swap; let N2 = nodes; const jl = [];
-  for (const q of r.J || []) { const c = q.lines.map(l => l.match(/(?:by the line of|in tribute to) (\w+)/i)).find(Boolean); jl.push(...xLines(q.lines, q.inf, 0, cnt));
+  for (const q of r.J || []) { const c = q.lines.map(l => l.match(/(?:by the line of|in tribute to) (\w+)/i)).find(Boolean); jl.push(...xLines(q.lines, q.inf, 0, cnt).flatMap(l => {
+      // 친화: 해당 태그의 옵션이 붙은 장비 수만큼 앞에서부터 효과를 받는다
+      const a = D.AF && l.match(/^Grants (.+ Affinity)$/i), f = a && D.AF[a[1].toLowerCase()]; if (!f) return [l]; const re = new RegExp(f[0].replace(/_/g, ' '), 'i');
+      const n = E1.filter(s => { const u = uni[s.id], im = imOf(s, u); return im && im.inf && im.inf.some(z => z.tg) ? im.inf.some(z => (z.tg || '').split(',').includes(f[0])) : (im ? im.lines : u ? u.m.map(i => D.S[i][0]) : s.mods.map(m => m[0])).some(x => re.test(x)); }).length; return f[1].slice(0, n);
+    }));
     if (c && E.N.get(q.node) && CONQ[c[1].toLowerCase()]) { const a = E.N.get(q.node), R = 1.2 * (JRAD[((q.raw || '').match(/^Radius: (.+)$/m) || [0, 'very large'])[1].trim().toLowerCase()] || 1500), H = nodes.filter(i => { const n = E.N.get(i); return n.t === 2 && (n.x - a.x) ** 2 + (n.y - a.y) ** 2 <= R * R; }); if (H.length) { const h = new Set(H); N2 = N2.filter(i => !h.has(i)); for (const i of H) jl.push(...CONQ[c[1].toLowerCase()]); } } }
   const noB = E2.some(s => uni[s.id] && imOf(s, uni[s.id]) === null && uni[s.id].m.some(i => /^Can't use Body Armour/.test(D.S[i][0]))), E3 = noB ? E2.filter(s => s.id !== 'Body Armour') : E2; E3.swap = E0.swap;
   return { E: E3, uni, nodes: N2, jl, asc: r.A.hide && r.A.hide.length ? r.A.order.filter(i => !r.A.hide.includes(i)) : r.A.order };

@@ -18,7 +18,7 @@ const SPOK = { Archmage: () => r.P.k.spell, 'Charge Regulation': () => SYN.on.ha
 const spUp = () => memo('spu', () => {
   const c = rCx(), o = { boss: S.boss, q: S.q, uni: c.u, part }, x0 = X && K.calc(c.q, o, c.L), use = new Set(r.S.use.map(z => z.g)), A = new Map(r.S.add.filter(z => !z.main).map(z => [z.g, z.k])), df = rDf(), LN = SPR.lines(c.q, c.L, c.q.E, c.u).L;
   for (const z of E.SPI) { const g = D.G.find(q => q.n === z.n); if (g && !A.has(g)) A.set(g, z.k); } const own = new Set(r.S.add.map(z => z.g)), L = [];
-  for (const [g, k] of A) { if (use.has(g) || g === r.P.g || !(g.sp > 0) || g.st.includes('Minion') && !r.P.minion || SPOK[g.n] && !SPOK[g.n]() || g.n === 'Archmage' && !df.mana) continue; const x = x0 && K.calc({ ...c.q, S: { ...c.q.S, use: [...r.S.use, { g, k: '', c: g.sp, sup: [], lin: [] }] } }, o, c.L), a = x ? x.a.dps / Math.max(1, x0.a.dps) - 1 : 0, b = x ? x.b.dps / Math.max(1, x0.b.dps) - 1 : 0; if (!own.has(g) && a < .02 && b < .05) continue; const v = SPR.cost(g, [], LN); L.push({ g, k: k || roleOf(g), c: v, need: Math.max(0, v - r.S.left), a, b, w: a + b * .5 }); }
+  for (const [g, k] of A) { if (use.has(g) || g === r.P.g || !(g.sp > 0) || g.st.includes('Minion') && !r.P.minion || SPOK[g.n] && !SPOK[g.n]() || g.n === 'Archmage' && !df.mana) continue; const x = x0 && K.calc({ ...c.q, S: { ...c.q.S, use: [...r.S.use, { g, k: '', c: g.sp, sup: [], lin: [] }] } }, o, c.L), a = x ? x.a.dps / Math.max(1, x0.a.dps) - 1 : 0, b = x ? x.b.dps / Math.max(1, x0.b.dps) - 1 : 0; if (!own.has(g) && a < .02 && b < .05) continue; const v = SPR.cost(g, [], LN); L.push({ g, k: k || roleOf(g), c: v, need: Math.max(0, v - (r.S.tot - r.S.spent)), a, b, w: a + b * .5 }); }
   return L.sort((p, q) => q.w - p.w);
 });
 function spPan(n, m) {

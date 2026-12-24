@@ -23,7 +23,7 @@ let URP = null; const loadUR = () => URP ||= fetch('uraw.json?v=dabd0e70').then(
 async function boot() {
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]);
   try {
-    const res = await fetch('data.json?v=737dac60'); if (!res.ok) throw 0; const rd = res.body.getReader(), ch = []; let n = 0;
+    const res = await fetch('data.json?v=4eab6e37'); if (!res.ok) throw 0; const rd = res.body.getReader(), ch = []; let n = 0;
     for (;;) { const { done, value } = await rd.read(); if (done) break; ch.push(value); n += value.length; $('load').textContent = `Loading game data… ${(n / 1048576).toFixed(1)}MB`; }
     D = JSON.parse(await new Blob(ch).text())[0];
   } catch (e) { $('load').textContent = 'Could not load the data. Please refresh.'; return; }
@@ -92,10 +92,11 @@ const pn = l => { if (S.lang === 'en') return l; const g = D.G.find(g => g.n ===
 // 결과 탭은 보일 때만 그린다
 const rDraw = () => { if (!r || S.nw) return; const t = S.tab; if (t === 'def') defv(); else if (t === 'dps') { const x0 = X; if (pk2()) X = WS.x; try { dps0(); } finally { X = x0; } } else if (t === 'chk') chk(); };
 function dps() { if (S.tab !== 'chk') rDraw(); lvl(); } // 점검 탭은 점검이 끝난 뒤 advise()가 그린다
+const SKN = { 'Pyromantic Pact': 'Pyromantic Pact', 'Demon Form': 'Demon Form', 'Sigil of Power': 'Sigil of Power' };
 function dps0() {
   if (!X) { $('t-dps').innerHTML = '<p>This skill has no damage of its own, so DPS cannot be calculated.</p>'; return; }
   const a = X.a, b = X.b, by = Object.entries(a.by).filter(z => z[1] > a.hit * .005).sort((p, q) => q[1] - p[1]), AL = { poison: T('Poison', 'Poison'), bleed: T('Bleeding', 'Bleeding'), ignite: T('Ignite', 'Ignite'), dot: 'Skill damage over time' };
-  const src = {}; for (const s of X.S) { const n = s.n === '장비' ? (s.id === 'Weapon 1' && r.P.k.attack && !r.P.minion ? 'Weapon modifiers' : sn(r.E.find(e => e.id === s.id))) : s.n === '보조 젬' ? gn(r.U.main.find(z => z.s.n === s.id).s) : s.n === '전직' ? nm(E.AN[S.asc].get(s.id)) : s.n === '주얼' ? 'Jewels' : s.n === '버프' ? gn(D.G.find(g => g.n === s.id)) : 'All passives'; const k = s.n === '패시브' ? 'P' : s.n + s.id; if (!src[k]) src[k] = { n, t: s.n, g: X.gain(q => s.n === '패시브' ? q.n === '패시브' : q.n === s.n && q.id === s.id) }; }
+  const src = {}; for (const s of X.S) { const n = SKN[s.id] ? T(SKN[s.id], s.id) : s.n === '장비' ? (s.id === 'Weapon 1' && r.P.k.attack && !r.P.minion ? 'Weapon modifiers' : sn(r.E.find(e => e.id === s.id))) : s.n === '보조 젬' ? gn(r.U.main.find(z => z.s.n === s.id).s) : s.n === '전직' ? nm(E.AN[S.asc].get(s.id)) : s.n === '주얼' ? 'Jewels' : s.n === '버프' ? gn(D.G.find(g => g.n === s.id)) : 'All passives'; const k = s.n === '패시브' ? 'P' : s.n + s.id; if (!src[k]) src[k] = { n, t: s.n, g: X.gain(q => s.n === '패시브' ? q.n === '패시브' : q.n === s.n && q.id === s.id) }; }
   const L = Object.values(src).map(z => ({ ...z, v: Math.max(z.g[0], z.g[1]), c: z.g[0] < z.g[1] * .3 })).filter(z => z.v > .005).sort((p, q) => q.v - p.v).slice(0, 16);
   const F = K.FOE, f = F[S.boss], grp = g => F.map((z, i) => [i, z]).filter(z => z[1].g === g).map(([i]) => [i, foeN(i)]), ELn = ['fire', 'cold', 'lightning'];
   const d = rDf(), cr = costRows(d), oth = f.r[0] === f.r[1] && f.r[1] === f.r[2], row = z => `<div class="zrr"><span class="gr">${esc(z.n)}${z.c ? ' <span class="gtg">Conditional</span>' : ''}</span>${rBar(Math.min(z.v, 1) / mx2 * 100, z.c ? '#8b8378' : 'var(--ac)')}<b class="zrv">${pct(z.v)}</b></div>`, tree = L.find(z => z.t === '패시브'), G = [['Skills and supports', ['Support gems', 'Buffs']], ['Gear and jewels', ['Gear', 'Jewels']], ['Ascendancy', ['Ascendancy']]].map(([h, k]) => [h, L.filter(z => k.includes(z.t))]).filter(z => z[1].length), mx2 = Math.max(.01, ...L.filter(z => z !== tree).map(z => Math.min(z.v, 1))), dead = r.U.main.filter(z => !Object.values(src).some(q => q.t === '보조 젬' && q.n === gn(z.s) && Math.max(q.g[0], q.g[1]) > .005));
@@ -327,7 +328,7 @@ function advTx(w) {
   const m = w.m, k = m[0], s = w.t === 'gear' && r.E.find(z => z.id === w.key), g = w.g > .005 ? ` (DPS ${spc(w.g)})` : '';
   if (k === 'free') return [`You have ${m[1]} unspent passive points`, `Based on level ${S.lv} and campaign rewards. The swap button below fills them with the best passives first.`];
   if (k === 'sock') return [`You have ${m[1]} empty jewel sockets`, 'Socket a jewel. Recommended jewels are under Jewels in the Gear tab.'];
-  if (k === 'node') { const n = E.N.get(m[1]), v = NG[m[1]] ? Math.max(...NG[m[1]]) : 0; return [`${nm(n)}: ${isD(n) ? 'There are better passives for the same points' : v > .001 ? `Only adds ${pct(v)} DPS` : 'Adds nothing to this skill\'s DPS'}`, isD(n) ? 'If you took it for defence on purpose, leave it.' : 'Remove it and move to the suggested passives.']; }
+  if (k === 'node') { const n = E.N.get(m[1]), v = NG[m[1]] ? Math.max(...NG[m[1]]) : 0; return [`${nm(n)}: ${isD(n) ? 'There are better passives for the same points' : v >= .05 ? `DPS ${pct(v)}, but there is a better option` : v > .001 ? `Only adds ${pct(v)} DPS` : 'Adds nothing to this skill\'s DPS'}`, isD(n) ? 'If you took it for defence on purpose, leave it.' : 'Remove it and move to the suggested passives.']; }
   if (k === 'key') return [`Almost no one uses the keystone ${nm(E.N.get(m[1]))}`, 'Unless you have a combo in mind, check it again.'];
   if (k === 'empty') return [`${sn(s)} slot is empty`, recMods(s) ? `Look for ${recMods(s)} and resistances.` : 'Equip something.'];
   if (k === 'weak') return [`${sn(s)}: swap ${m[1] ? gn(WU[s.id]) : 'current rare'} for the suggested rare${g}`, `Look for: ${recMods(s)}${m[1] ? '. If you wear the unique for its special effect, keep it.' : ''}`];
@@ -769,7 +770,7 @@ const SPOK = { Archmage: () => r.P.k.spell, 'Charge Regulation': () => SYN.on.ha
 const spUp = () => memo('spu', () => {
   const c = rCx(), o = { boss: S.boss, q: S.q, uni: c.u, part }, x0 = X && K.calc(c.q, o, c.L), use = new Set(r.S.use.map(z => z.g)), A = new Map(r.S.add.filter(z => !z.main).map(z => [z.g, z.k])), df = rDf(), LN = SPR.lines(c.q, c.L, c.q.E, c.u).L;
   for (const z of E.SPI) { const g = D.G.find(q => q.n === z.n); if (g && !A.has(g)) A.set(g, z.k); } const own = new Set(r.S.add.map(z => z.g)), L = [];
-  for (const [g, k] of A) { if (use.has(g) || g === r.P.g || !(g.sp > 0) || g.st.includes('Minion') && !r.P.minion || SPOK[g.n] && !SPOK[g.n]() || g.n === 'Archmage' && !df.mana) continue; const x = x0 && K.calc({ ...c.q, S: { ...c.q.S, use: [...r.S.use, { g, k: '', c: g.sp, sup: [], lin: [] }] } }, o, c.L), a = x ? x.a.dps / Math.max(1, x0.a.dps) - 1 : 0, b = x ? x.b.dps / Math.max(1, x0.b.dps) - 1 : 0; if (!own.has(g) && a < .02 && b < .05) continue; const v = SPR.cost(g, [], LN); L.push({ g, k: k || roleOf(g), c: v, need: Math.max(0, v - r.S.left), a, b, w: a + b * .5 }); }
+  for (const [g, k] of A) { if (use.has(g) || g === r.P.g || !(g.sp > 0) || g.st.includes('Minion') && !r.P.minion || SPOK[g.n] && !SPOK[g.n]() || g.n === 'Archmage' && !df.mana) continue; const x = x0 && K.calc({ ...c.q, S: { ...c.q.S, use: [...r.S.use, { g, k: '', c: g.sp, sup: [], lin: [] }] } }, o, c.L), a = x ? x.a.dps / Math.max(1, x0.a.dps) - 1 : 0, b = x ? x.b.dps / Math.max(1, x0.b.dps) - 1 : 0; if (!own.has(g) && a < .02 && b < .05) continue; const v = SPR.cost(g, [], LN); L.push({ g, k: k || roleOf(g), c: v, need: Math.max(0, v - (r.S.tot - r.S.spent)), a, b, w: a + b * .5 }); }
   return L.sort((p, q) => q.w - p.w);
 });
 function spPan(n, m) {

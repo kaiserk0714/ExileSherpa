@@ -235,8 +235,10 @@ let NG = {},
 function calcAll() {
   cnSync();
   r.at3 = DFN(r, nodes, {}, null);
+  fxUp();
   recs();
   WU = worn();
+  fxUp();
   r.at3 = DFN(r, nodes, WU, null);
   X = K.calc(r, { boss: S.boss, q: S.q, uni: WU, part }, nodes);
   if (GM && S.nm) X = null;

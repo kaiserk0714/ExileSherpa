@@ -158,9 +158,11 @@ function dps0() {
             ? nm(E.AN[S.asc].get(s.id))
             : s.n === '주얼'
               ? '주얼'
-              : s.n === '버프'
-                ? gn(D.G.find(g => g.n === s.id))
-                : '패시브 전체';
+              : fxN(s.n, s.id)
+                ? fxN(s.n, s.id)
+                : s.n === '버프'
+                  ? gn(D.G.find(g => g.n === s.id))
+                  : '패시브 전체';
     const k = s.n === '패시브' ? 'P' : s.n === '전직' ? '전직' + ids0(s, n) : s.n + s.id,
       ids =
         s.n === '전직'
@@ -211,6 +213,7 @@ function dps0() {
       return { n: sn(s), t: '장비', v: Math.abs(v) > 0.005 ? v : 0, c: v > 0.005 && g[0] < g[1] * 0.3, w: !!w, e: gNone(s) };
     }),
     ...L.filter(q => q.t === '장비' && !r.E.some(e => e.id === q.id)),
+    ...L.filter(q => q.t === 'Charm' || q.t === 'Flask'),
     L.find(q => q.t === '주얼') || { n: '주얼', t: '주얼', v: 0 }
   ];
   const z0 = (n, k) => ({ n, v: 0, id: k }),

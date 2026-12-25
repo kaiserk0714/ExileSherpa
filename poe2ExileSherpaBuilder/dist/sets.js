@@ -401,6 +401,8 @@ function makeSets(D, E, K) {
         at,
         cnt,
         J: r.J,
+        fx: r.fx,
+        nch: r.nch,
         IM: r.IM,
         pk: r.pk,
         s2: 1

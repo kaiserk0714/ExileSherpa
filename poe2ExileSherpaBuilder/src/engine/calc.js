@@ -55,6 +55,16 @@ function makeCalc(D, E) {
     'warcry',
     'detonator'
   ]);
+  // 통과 의례가 주는 아즈메리 혼백 효과 가운데 피해에 관련된 것 (1.0 기준)
+  const AZM = {
+    wolf: ['10% increased Skill Speed'],
+    stag: ['10% increased Skill Speed', 'Gain 20% of Damage as Extra Lightning Damage'],
+    serpent: ['Gain 20% of Damage as Extra Chaos Damage', '50% increased Magnitude of Poison you inflict', '30% increased Damage'],
+    primate: ['Minions deal 30% increased Damage'],
+    owl: ['30% increased Damage', 'Gain 20% of Damage as Extra Cold Damage'],
+    cat: ['30% increased Critical Hit Chance', '10% increased Skill Speed'],
+    boar: ['Gain 20% of Damage as Extra Physical Damage', '50% increased Magnitude of Bleeding you inflict']
+  };
   const memo = new Map();
   const types = t => {
     const f = TY.filter(e => t.includes(e));
@@ -70,6 +80,12 @@ function makeCalc(D, E) {
       .replace(/\(?-?[\d.]+(?:-[\d.]+\))?/g, '#');
   const ON = {},
     CG = t =>
+      /used? an? (?:life |mana )?flask|during any flask effect/i.test(t)
+        ? 'flk'
+        : /active charm|charm is used|used a charm/i.test(t)
+          ? 'chm'
+          : CG0(t),
+    CG0 = t =>
       /unique (enem|target)|rare or unique|rare and unique/i.test(t) &&
       !/stunned|shocked|ignited|chilled|frozen|bleeding|poisoned|recently/i.test(t)
         ? 'boss'
@@ -108,6 +124,10 @@ function makeCalc(D, E) {
     [/blinded/i, 'conditionEnemyBlinded'],
     [/hindered/i, 'conditionEnemyHindered'],
     [/immobilised/i, 'conditionEnemyImmobilised'],
+    [/used a flask|during any flask/i, 'conditionUsingFlask'],
+    [/used a life flask/i, 'conditionUsedLifeFlaskInPast8Sec'],
+    [/used a mana flask/i, 'conditionUsedManaFlaskInPast8Sec'],
+    [/active charm/i, 'conditionUsingCharm'],
     [/endurance charge/i, 'useEnduranceCharges'],
     [/frenzy charge/i, 'useFrenzyCharges'],
     [/power charge/i, 'usePowerCharges'],
@@ -146,6 +166,9 @@ function makeCalc(D, E) {
     let c0 = 0,
       t = txt.toLowerCase().replace(/\((-?[\d.]+)-([\d.]+)\)/g, (m, a, b) => String((+a + +b) / 2));
     const out = [];
+    // 맹공: 공격과 시전 속도 20% 증가. 여러 곳에서 얻어도 한 번만 센다
+    if (!P.minion && /^(?:you )?(?:gain|have) onslaught|^grants onslaught during|^[\d.]+% chance to gain onslaught/.test(t))
+      return [{ k: 'ons', v: 1, c: 1 }];
     if (P.minion) {
       if (P.g && P.g.st.includes('Companion')) t = t.replace(/\bcompanions? (have|has|deals?|gains?) /, 'minions deal ');
       if (!/minion/.test(t)) return out;
@@ -828,6 +851,7 @@ function makeCalc(D, E) {
       },
       PS0 = t => {
         // 마나에 비례하는 옵션은 mg(마나 몇 당)로 남겨 두고 run()에서 실제 마나로 계산한다
+        if (r.nch && /active charm/i.test(t)) return [];
         if (MN) {
           const m = /per \d+ maximum mana$/i.test(t) && t.match(/^(.*?) per (\d+) maximum mana$/i);
           if (m) return P1(m[1], P).map(x => ({ ...x, mg: +m[2] }));
@@ -866,6 +890,24 @@ function makeCalc(D, E) {
                 : ASC[i]
           : (p !== null ? n.e.o[p][1] : n.s).flatMap(z => PS(D.S[z][0])))
       ]);
+    }
+    // 호신부와 고유 플라스크. 늘 걸려 있는 게 아니라서 모두 조건부로 넣는다
+    for (const z of r.fx || []) {
+      const M = [];
+      for (const l of z.L) {
+        const sp = l.match(/^Possessed by Spirit Of The (\w+)/i),
+          q = sp
+            ? (AZM[sp[1].toLowerCase()] || []).flatMap(x => P1(x, P))
+            : /^Grants up to your maximum Rage|^Gain .* Rage when Hit .*during effect/i.test(l)
+              ? P.k.attack && !P.minion
+                ? [{ k: 'rsrc', v: 1 }]
+                : []
+              : /^Grants Onslaught/i.test(l)
+                ? P1(l, P)
+                : [];
+        M.push(...q.map(m => ({ ...m, c: 1, g: m.k === 'rsrc' ? 'rage' : z.n === 'Charm' ? 'chm' : 'flk', tx: l })));
+      }
+      push(z.n, z.id, M);
     }
     let W = null,
       W2 = null;
@@ -1112,13 +1154,14 @@ function makeCalc(D, E) {
               P1m('reffm')
           )
         : 0,
-      M =
+      M1 =
         RG || M0.some(m => m.rp)
           ? [
               ...M0.filter(m => !m.rp || RG).map(m => (m.rp ? { ...m, v: m.v * Math.floor(RG / m.rp) } : m)),
               ...(RG && r.P.k.attack && !r.P.minion ? [{ k: 'more', v: RG, t: null, c: 0 }] : [])
             ]
-          : M0;
+          : M0,
+      M = M1.some(m => m.k === 'ons') ? [...M1, { k: 'spd', v: 20, c: 0 }] : M1;
     if (CF0)
       for (let i = 0; i < M.length; i++) {
         const m = M[i];

@@ -1,3 +1,11 @@
+# 1.45.0 | 2026-12-25 | Improved
+## Flasks and charms
+- Onslaught, Rage and Azmeri Spirit effects from unique charms and flasks now count towards DPS. They aren't always up, so they go into DPS with conditions met.
+- The conditions list on the DPS screen now has Charm active and Flask use. Turn them on to include them in your expected DPS.
+- DPS updates as soon as you change a charm or flask.
+- Passives that need an active charm are left out while you have no charm equipped.
+- Onslaught from using a flask or killing enemies now counts too.
+
 # 1.44.0 | 2026-12-25 | Improved/Fixed
 ## Spirit
 - If gear leaves Spirit unused, the next suggested Spirit skills turn on, so low-level builds waste less of it.

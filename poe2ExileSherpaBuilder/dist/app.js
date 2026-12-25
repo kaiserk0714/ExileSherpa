@@ -828,8 +828,10 @@ let NG = {},
 function calcAll() {
   cnSync();
   r.at3 = DFN(r, nodes, {}, null);
+  fxUp();
   recs();
   WU = worn();
+  fxUp();
   r.at3 = DFN(r, nodes, WU, null);
   X = K.calc(r, { boss: S.boss, q: S.q, uni: WU, part }, nodes);
   if (GM && S.nm) X = null;
@@ -1215,9 +1217,11 @@ function dps0() {
             ? nm(E.AN[S.asc].get(s.id))
             : s.n === '주얼'
               ? '주얼'
-              : s.n === '버프'
-                ? gn(D.G.find(g => g.n === s.id))
-                : '패시브 전체';
+              : fxN(s.n, s.id)
+                ? fxN(s.n, s.id)
+                : s.n === '버프'
+                  ? gn(D.G.find(g => g.n === s.id))
+                  : '패시브 전체';
     const k = s.n === '패시브' ? 'P' : s.n === '전직' ? '전직' + ids0(s, n) : s.n + s.id,
       ids =
         s.n === '전직'
@@ -1268,6 +1272,7 @@ function dps0() {
       return { n: sn(s), t: '장비', v: Math.abs(v) > 0.005 ? v : 0, c: v > 0.005 && g[0] < g[1] * 0.3, w: !!w, e: gNone(s) };
     }),
     ...L.filter(q => q.t === '장비' && !r.E.some(e => e.id === q.id)),
+    ...L.filter(q => q.t === 'Charm' || q.t === 'Flask'),
     L.find(q => q.t === '주얼') || { n: '주얼', t: '주얼', v: 0 }
   ];
   const z0 = (n, k) => ({ n, v: 0, id: k }),
@@ -7680,6 +7685,8 @@ const CNL = {
   crit: ['최근 치명타', '최근 치명타나 치명타 관련 조건'],
   cry: ['함성·강화 공격', '함성을 쓴 뒤, 강화된 공격'],
   ban: ['깃발 설치', '전쟁 깃발을 꽂아 둔 상태'],
+  flk: ['플라스크 사용', '최근 8초 안에 플라스크를 쓴 상태'],
+  chm: ['호신부 발동', '호신부 효과가 걸린 상태'],
   curse: ['저주·징표·고사', '적에게 저주, 징표, 고사가 걸린 상태'],
   etc: ['그 밖의 조건', '최근 처치, 근접한 적, 버프 등']
 };
@@ -7734,11 +7741,13 @@ const cnSrc = (n, id) =>
       ? '전직'
       : n === '주얼'
         ? '주얼'
-        : n === '장비'
-          ? sn(r.E.find(e => e.id === id))
-          : n === '보조 젬'
-            ? gn(r.U.main.find(z => z.s.n === id).s)
-            : gn(D.G.find(g => g.n === id) || { n: id });
+        : fxN(n, id)
+          ? fxN(n, id)
+          : n === '장비'
+            ? sn(r.E.find(e => e.id === id))
+            : n === '보조 젬'
+              ? gn(r.U.main.find(z => z.s.n === id).s)
+              : gn(D.G.find(g => g.n === id) || { n: id });
 // 이름, 수치, 그리고 언제 걸리는지 설명 한 줄. 전직 노드는 노드에 적힌 문구를 그대로 쓴다
 const cnRow = (s, t) => {
   if (s.n === '전직' && !SKN[s.id]) {
@@ -7842,8 +7851,51 @@ document.addEventListener('change', e => {
   draw1();
   $('d-ph')?.focus();
 });
+// 호신부와 플라스크의 이름
+const fxN = (n, id) =>
+  /^(Charm|Flask)$/.test(n) ? (n === 'Charm' ? ((c, u) => (u ? gn(u) : chNm(c)))(chAt(id), chU(chAt(id)?.u)) : fxFn(id)) : '';
+const fxFn = k => {
+  const u = fxFu(k);
+  return u ? gn(u) : '플라스크';
+};
+const fxFu = k => {
+  const c = S.fl?.[k],
+    q = IM?.slots?.['Flask ' + k];
+  if (c === 0) return null;
+  const n = c ? c.u : q && (q.u?.n || (q.uq ? q.name : ''));
+  return (n && (D.U.find(u => u.n === n && !u.alt) || D.U.find(u => u.n === n))) || null;
+};
+// 끼운 호신부와 고유 플라스크를 계산에 넘긴다. 열린 칸 수를 넘는 호신부는 뺀다
+const fxUp = () => {
+  const L = [],
+    ln = (im, u) => (im ? im.lines : u ? u.m.map(i => D.S[i][0]) : []),
+    no = [...nodes.map(i => E.N.get(i)), ...r.A.order.map(i => E.AN[S.asc].get(i))].some(z =>
+      z?.s?.some(i => /^(?:Cannot use Charms|Charms cannot be Used)$/i.test(D.S[Array.isArray(i) ? i[0] : i]?.[0] || ''))
+    );
+  let n = 0;
+  if (!no)
+    for (let k = 1; k <= chN(); k++) {
+      const c = chAt(k);
+      if (!c) continue;
+      n++;
+      L.push({ n: 'Charm', id: k, L: ln(c.im, c.u && chU(c.u)) });
+    }
+  for (const k of [1, 2]) {
+    const u = fxFu(k),
+      c = S.fl?.[k];
+    if (u) L.push({ n: 'Flask', id: k, L: ln(c ? c.im : IM?.slots?.['Flask ' + k], u) });
+  }
+  r.fx = L;
+  r.nch = !n;
+};
 const cnSync = () => {
   if (S.cn && typeof S.cn !== 'object') delete S.cn;
+  // 예전에 따로 켜 둔 플라스크, 호신부 조건은 새 묶음으로 옮긴다
+  for (const k in S.cn || {})
+    if (/^x:.*(used an? (life |mana )?flask|active charm)/.test(k) && S.cn[k]) {
+      S.cn = { ...S.cn, [/charm/.test(k) ? 'chm' : 'flk']: 1 };
+      delete S.cn[k];
+    }
   for (const k in K.ON) delete K.ON[k];
   for (const k in S.cn || {}) if (S.cn[k]) K.ON[k] = 1;
   K.ON.ph = S.ph || 0;
@@ -13630,8 +13682,7 @@ const chGo = f => {
     const t = $('t-gear').scrollTop,
       y = scrollY;
     save();
-    gear();
-    head();
+    draw1();
     $('t-gear').scrollTop = t;
     scrollTo(0, y);
   },

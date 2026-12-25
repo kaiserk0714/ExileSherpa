@@ -3623,5 +3623,9 @@
 "볼트 §발, 재장전 §초 포함": "Bolts: §, incl. §s reload",
 "갑옷 착용 불가": "No body armour",
 "§ 착용 중에는 갑옷을 입을 수 없어요.": "You can't wear body armour with § on.",
-"착용 불가": "Can't wear"
+"착용 불가": "Can't wear",
+"플라스크 사용": "Flask use",
+"최근 8초 안에 플라스크를 쓴 상태": "You used a flask in the past 8 seconds",
+"호신부 발동": "Charm active",
+"호신부 효과가 걸린 상태": "A charm effect is active"
 }

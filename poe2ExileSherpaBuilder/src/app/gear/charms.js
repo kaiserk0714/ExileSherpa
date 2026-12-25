@@ -347,8 +347,7 @@ const chGo = f => {
     const t = $('t-gear').scrollTop,
       y = scrollY;
     save();
-    gear();
-    head();
+    draw1();
     $('t-gear').scrollTop = t;
     scrollTo(0, y);
   },

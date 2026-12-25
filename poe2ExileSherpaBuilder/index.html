@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><title>POE2 빌드 생성기</title><link rel="icon" type="image/png" href="favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="boot.js?v=ff26d500"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=4a9e620d"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=4001fd2d"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=8231b086">
+<script src="boot.js?v=24e75ffe"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=4a9e620d"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=4001fd2d"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=8231b086">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#111418;--deep:#0f1216;--pan:#20252d;--line:#3d4653;--ink:#f5f7fa;--dim:#b4bdca;--ac:#e8d5c0;--on:#111418;--df:#6fdcab}
@@ -549,6 +549,11 @@ span.stb{display:inline-flex;align-items:center;justify-content:center;cursor:de
 #tbq:focus-visible{outline-offset:-2px}
 /* 스크롤바 자리는 늘 잡아 둔다: 접고 펴거나 목록이 길어져도 칸 너비가 안 바뀐다 */
 @media(min-width:861px){#tabs{overflow-y:scroll}#gL,#gC,#gls{scrollbar-gutter:stable}#t-ws.wsw{scrollbar-gutter:stable}}
+/* 가이드 위쪽 두 줄: 이름과 구간 설명 / 레벨 :: 이름 :: 구간 :: + − :: 필수 퀘스트 */
+@media(min-width:861px){#gyb .gy-h{flex-wrap:nowrap}#gyb .gy-r{flex-wrap:nowrap;gap:8px;margin-top:0}#gyb .gy-nm{max-width:40%;height:34px}#gyb gy-ed.gy-rd{flex:1 1 200px;height:34px;min-height:34px;max-height:34px;resize:none;field-sizing:fixed;overflow-y:auto;scrollbar-width:thin;scrollbar-gutter:stable;padding:4px 10px}#gyb div.gy-rd{flex:1 1 200px;min-width:0;max-height:54px;overflow-y:auto;scrollbar-width:thin;line-height:1.45;font-size:15.5px}#gyb .gy-r .gy-sg{flex:1 1 0;min-width:0;gap:5px;overflow-x:auto;scrollbar-width:thin}}
+#gyb .gy-r{white-space:nowrap}#gyb .gy-r .gy-sg:not(.pl-s)>button{flex:1 1 0;min-width:56px;min-height:34px;padding:3px 6px;justify-content:center!important;position:relative}#gyb .gy-r .gy-sg:not(.pl-s) b{font-size:15.5px}#gyb .gy-r .gy-sg:not(.pl-s) .gy-dot{position:absolute;right:4px;top:4px;width:6px;height:6px;margin:0}.gy-pm{flex:none;width:34px;height:34px;padding:0;border:1px dashed #66717f;border-radius:6px;background:none;color:var(--ink);font-size:19px;line-height:1}.gy-pm:hover:not(:disabled){background:#262d36;border-style:solid}.gy-pm:disabled{opacity:.35}
+@media(max-width:1500px) and (min-width:861px){#gyb .gy-n{width:42px!important}#gyb .gy-sn{width:88px!important}#gyb .gy-r{gap:6px!important}#gyb .gy-r .gy-sg:not(.pl-s) b{font-size:14.5px}#gyb .gy-r .gy-sg:not(.pl-s)>button{min-width:50px;padding:3px 2px}#gyb .gy-nm{min-width:240px}}
+@media(min-width:861px){.gyv #gyb .gy-h:has(~.gy-r){min-height:54px}}
 </style>
 </head><body>
 <div id="app"><div id="bz" role="status" hidden>계산 중…</div>

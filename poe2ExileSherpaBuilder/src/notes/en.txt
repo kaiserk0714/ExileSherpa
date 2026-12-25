@@ -1,0 +1,789 @@
+# 1.41.0 | 2026-12-25 | Improved
+## Address
+- The address is now exilesherpa.com/poe2. The old address leads to the new one, and your saved builds and guides are still there.
+- #ko and #en no longer appear in the address. Your language is saved in this browser.
+
+# 1.40.0 | 2026-12-25 | Fixed
+## Calculations
+- Changing your weapon now removes the Sigil of Power it granted. DPS used to stay too high.
+- Suggested gear and support counts now match low levels.
+- Suggested gear shows the same values used for DPS, so exporting to PoB and importing again keeps the DPS.
+- Spirit on gear now counts in suggested builds and guides.
+- Skill levels from runes you add now apply to curses and other skills.
+## Gear
+- Unique weapons of every type can be picked, sorted by DPS.
+- Editing imported gear now opens the item simulator.
+## Other
+- Deleting a saved build asks once more.
+- Guide undo no longer cancels two changes at once in an empty section.
+- Lowering an imported character's level flags the extra passives in Analysis and can remove them.
+- Fixed overlapping text on the mobile Analysis screen and a missing English label.
+
+# 1.39.0 | 2026-12-25 | Added
+## Weapon crafting
+- Create new can now make every weapon type, plus shields, bucklers, foci and quivers.
+- Equipping a different weapon type switches your weapon and removes skill gems it can't use. The window lists those gems before you equip.
+- Spells stay whatever weapon you hold.
+- The list of saved items now shows the weapon type.
+
+# 1.38.0 | 2026-12-25 | Improved
+## Analysis screen
+- The Analysis screen now goes from overall check to problem areas, fixes and details, in both Build View and the Leveling Guide.
+- Every fix shows DPS, survivability and resistances after the change.
+- Fixed areas stay listed below, and Undo takes a fix back.
+- In guides, the number of must-fix problems shows on each section button.
+## Item simulator
+- Create new now lets you pick the item type. The bases and mods follow your pick.
+- Changing the base removes mods it can't have.
+- Fixed catalysts on imported rings and amulets being dropped in the simulator.
+- The X that removes a mod is now centred in its row.
+
+# 1.37.1 | 2026-12-25 | Improved
+## Unique jewels in the new window
+- Heart of the Well, Prism of Belief and Pale Sovereign's Demand now open in the same simulation window, with corruption enchantments.
+- Heart of the Well: recommended sets and per-modifier DPS on one screen.
+- Prism of Belief: search and pick any skill, not only your main one.
+- Pale Sovereign's Demand: see DPS and which lines your gear turns on for every affinity.
+## Fixed
+- Increased Effect of Prefixes/Suffixes on imported jewels is now calculated.
+- DPS in the simulation window now matches DPS after equipping, including builds that scale with mana or attributes.
+- Pressing Wear or Save right after typing a value now works on the first click.
+
+# 1.37.0 | 2026-12-25 | Added
+## New simulation window for flasks, charms and jewels
+- They now use the same layout as gear simulation: your modifiers on the left, available ones in the middle, the finished item on the right. Works in both the build view and the leveling guide.
+- Jewels: pick Desecrated and Liquid Emotion modifiers, Refined Catalysts, and corruption (enchantment, +1 prefix, or +1 suffix). Magic jewels with a single modifier work too.
+- Flasks and charms: corrupting raises the quality cap to 23%. Saved ones can be equipped again from the right side of the gear screen. Flasks also have a trade button.
+## Time-Lost jewels
+- You can build Time-Lost Ruby, Emerald, Sapphire and Diamond. Small and Notable passives you allocated in radius are counted into DPS and defence.
+- Time-Lost jewels on imported characters now count their radius modifiers.
+## Fixed
+- Long modifier lines no longer show a different background.
+- Medium and Large radius upgrades were swapped in Korean text.
+
+# 1.36.1 | 2026-12-25 | Fixed
+## English view fix
+- Fixed the leveling guide sometimes not drawing fully after switching language.
+
+# 1.36.0 | 2026-12-25 | Added
+## New item simulator
+- Your mods are on the left, the mods you can add are in the middle, and the finished item is on the right. The list is grouped by type and each group can be collapsed.
+- New mods to pick: essence, alloy, Breach and Bloodforged mods, plus mods unlocked by runes (Destruction, Berserking, Marksman, Decay, Soul, Chronomancy)
+- Corrupting lets you choose an extra socket or an enchant. Enchants depend on the item type.
+- All 13 catalysts work on rings and amulets, and amulets can be anointed with a notable.
+- Runes can be added and removed in the same window.
+- Save keeps an item without equipping it. In the build planner it goes to your saved items, in the leveling guide to the recommended items.
+
+# 1.35.3 | 2026-12-25 | Improved
+## Passive map
+- Nodes you have not picked are darker, so your own nodes stand out.
+
+# 1.35.2 | 2026-12-25 | Improved
+## Ascendancy notes in the leveling guide
+- Ascendancy notes now open in a window, like passive notes. Nodes with a note have a yellow button.
+## Passive map
+- Passive nodes no longer keep a fixed size. Picked or not, they grow and shrink with the map.
+
+# 1.35.1 | 2026-12-25 | Improved
+## Clearer wording
+- Clearer headings in the conditions, cost and spirit tables.
+- Identical conditional effects are now added together, and effects wrongly listed under recent critical hits are fixed.
+
+# 1.35.0 | 2026-12-25 | Added
+## What is usually true in fights
+- Instead of one 'other conditions' switch, every conditional effect on your character is listed.
+- Each one shows where it comes from and how much DPS it adds, and has its own switch.
+## Spirit tabs
+- The DPS screen now has separate tabs for spirit gems in use and suggested spirit gems.
+
+# 1.34.3 | 2026-12-25 | Fixed
+## Skills screen
+- Fixed the skills screen showing up empty and blocking the other menus.
+
+# 1.34.2 | 2026-12-25 | Improved
+## Passives and ascendancy on the DPS screen
+- Instead of node names, the values on your nodes are added up by effect.
+- Effects with a condition are listed separately below.
+
+# 1.34.1 | 2026-12-25 | Improved
+## Spirit on the Defence screen
+- Spirit gems in use and suggested spirit gems are now two tabs.
+- If you are short on spirit, the total row says so.
+
+# 1.34.0 | 2026-12-25 | Added
+## Cost tab on the DPS screen
+- A table shows how much mana, life, energy shield and other resources each skill costs.
+- It shows cost and regeneration per second and how long you last using the main skill.
+- Ascendancy nodes are now in the passives column, marked [Ascendancy].
+
+# 1.33.3 | 2026-12-25 | Improved
+## What raises your DPS
+- Skills, gear, ascendancy and passives now scroll separately, with their titles fixed on top.
+
+# 1.33.2 | 2026-12-25 | Fixed
+## What raises your DPS
+- The weapon was missing for attack skills. It is now compared with the same weapon without mods.
+- Every gear slot, support, active skill, ascendancy node and notable is listed, with - when it does not change your DPS.
+
+# 1.33.1 | 2026-12-25 | Improved
+## Defence screen
+- Resistances and defences are now separate tabs.
+- The defence tab always shows armour, evasion, energy shield and runic ward for every slot, plus what passives add and the final value.
+
+# 1.33.0 | 2026-12-25 | Improved
+## Defence screen
+- Everything now fits on one screen, like the DPS screen. Largest hits, survivability, movement and resources always show on the left.
+- Resistance and defence sources sit side by side.
+## Spirit
+- The Spirit tab on the DPS and Defence screens lists the skills you use now, with what they reserve and what they do.
+- Below that are Spirit skill gems worth adding, with the extra Spirit needed, what they do, and whether they help DPS, survival or utility.
+
+# 1.32.0 | 2026-12-25 | Improved
+## DPS screen
+- Everything now fits on one screen. Expected DPS, key numbers, damage mix and cost always show on the left.
+- DPS sources, active conditions, spirit gains and excluded items are tabs on the right. Turning on a condition updates the DPS on the left right away.
+- Weapon sets and the target share the top row.
+
+# 1.31.0 | 2026-12-25 | Improved
+## Leveling guide passives
+- The top rows now match the other screens. Pick a range to see the nodes taken up to it.
+- The slider is now called Node order and covers levels 1 to 100. Moving it opens the range that level belongs to.
+## Passive tree
+- Notables and keystones no longer shrink when you zoom out. They still grow when you zoom in.
+
+# 1.30.0 | 2026-12-25 | Improved
+## Build View skills and gear
+- Both screens now match the leveling guide. Gem picking, suggested gear, weapon sets and the resistance breakdown open as windows.
+- The notes panel on the right shows fixes, suggested uniques and gear you made.
+## Jewels
+- The active socket count and the passive node button moved to the top row.
+- The button now shows only active sockets, and is disabled when there are none.
+- Long lists scroll inside their own panel.
+
+# 1.29.0 | 2026-12-25 | Improved
+## Leveling guide item details
+- Implicits, rune sockets, prefixes and suffixes are now split only by coloured lines, so an item fits without scrolling.
+- Quality, damage and defences sit in two columns, written like 1061 (451). The number in brackets is before mods and quality.
+
+# 1.28.1 | 2026-12-25 | Improved
+## Gear screen
+- Removed the count from the Jewels button.
+
+# 1.28.0 | 2026-12-25 | Improved
+## Leveling guide gear screen
+- Tabs, resistances and buttons share one row, with three columns below: gear slots, the selected item and comments.
+- The resistance goal is shown once, and values below it are red.
+- Suggested gear now opens as a window, where you can add the item you are wearing.
+- Each slot has one comment box. The range gear comment was moved to the main weapon comment.
+- The button that fills in gear for you is now called Auto-fill gear.
+
+# 1.27.2 | 2026-12-25 | Improved
+## Range row
+- The range buttons are narrower, and the level and range name boxes have a fixed width, so the buttons always start in the same place.
+
+# 1.27.0 | 2026-12-25 | Improved
+## Leveling guide header in two rows
+- Levels, range name, range buttons and required quests now share one row. Adding and removing ranges are just + and −.
+- The range description box is gone. Text you wrote there was moved to that range's main skill comment.
+- The screen below gained the space that was saved.
+
+# 1.26.7 | 2026-12-25 | Fixed
+## Skills inside Projected Mirage
+- In gems that hold other skill gems, such as Projected Mirage, you can now remove, replace or put back a gem that is the same as your main skill.
+
+# 1.26.6 | 2026-12-25 | Improved
+## Gear windows
+- The windows for picking and making gear now stay inside the gear screen and no longer cover the top and left menus.
+
+# 1.26.5 | 2026-12-25 | Fixed
+## Left menu width
+- Folding a menu no longer changes its width. The scrollbar now always stays in place.
+
+# 1.26.4 | 2026-12-25 | Improved
+## Leveling guide skill screen
+- The gem buttons on the right are always the same six, whichever skill you select.
+- If a skill cannot hold other skill gems, Socketed skills now lists the gems that can.
+- The gem, Weapon sets and Tame Beast windows now stay inside the skill screen and no longer cover the top and left menus.
+
+# 1.26.3 | 2026-12-25 | Improved
+## Gem button order
+- On the leveling guide skill screen, the gem buttons are now in this order: skill gems, support gems, spirit gems, socketed skills, suggested skills, suggested supports.
+
+# 1.26.2 | 2026-12-25 | Improved
+## Socketed skills
+- For gems that hold other skill gems, such as Blasphemy, the button is now called Socketed skills.
+
+# 1.26.1 | 2026-12-25 | Improved
+## Guide name box
+- The box now widens to fit a long name, so you can see all of it.
+
+# 1.26.0 | 2026-12-25 | Improved
+## A simpler, roomier skill screen in the leveling guide
+- The five gem buttons now open a window in the middle. Search and tags are inside it, and you can add several gems in a row.
+- When the support slots are full, click the gem to remove at the top of the window, then pick the new one.
+- Change main skill and Weapon sets also open as windows.
+- Each skill now has one comment box. Comments you wrote in separate boxes were moved into it.
+- Pick the number of support slots from 2 to 5.
+- The info strip under the level slider is gone. Levels where gems change are highlighted, and hovering a number shows what changes.
+- A thick line now separates the top menu from the screen below.
+
+# 1.25.0 | 2026-12-25 | Improved
+## Tidier skill screen
+- The gem finder is split into Best skills, Best supports, Skills, Supports and Spirit. The duplicate add buttons on the left are gone.
+- Suggested skills are shown as a list instead of being applied right away. Add them one by one or use Add all.
+- Suggested skills are tagged Skill, Spirit or Ascendancy. Ascendancy skills come with their node.
+- Skill details and quality now take one line each, and support gems appear in a single list.
+## Leveling guide: skill comments
+- Each skill has one Skill comments button. It opens a window with the skill gem and its supports, where you write everything.
+- Existing comments are kept. In guide view they show under the skill and its supports.
+
+# 1.24.0 | 2026-12-25 | Improved
+## Tame Beast: rarity, map areas and search
+- Monsters are split into rare and unique, and you can filter by either.
+- Added 27 unique beasts. Only a Spirit Walker with The Natural Order can tame them.
+- Every area a monster appears in is listed, including map names.
+- Search covers name, rarity, area, Spirit, life, damage and possible modifiers. Separate words are matched together, such as: act 3 haste aura
+- Typing a monster name in the skill search also finds Tame Beast.
+
+# 1.23.0 | 2026-12-25 | Added
+## Tame Beast: choose the monster and modifiers
+- Adding Tame Beast in [Skills] now opens a window. Pick a rare beast from areas you can reach at that skill gem level, then up to 4 modifiers.
+- Modifiers a monster can't have are blocked, and only one from the same group can be picked.
+- The chosen monster reserves its share of Spirit.
+- Haste Aura, Extra Physical Damage Aura, Energy Shield Aura and Elemental Resistance Aura count toward your DPS and defences.
+- It is kept in leveling guides, saves, guide codes and PoB codes.
+## Fixed
+- Defences now include modifiers that grant part of your maximum life as energy shield.
+
+# 1.22.1 | 2026-12-25 | Improved
+## New guide with AI: main skill suggestions
+- The AI no longer picks the main skill on its own. Each ascendancy shows three suggested skills, and you choose one before continuing.
+- The prompt now tells the AI to keep that main skill.
+
+# 1.22.0 | 2026-12-25 | Added
+## New guide with AI
+- The guide menu now has New guide with AI. Pick a class, ascendancy and main skill, and it writes the prompt for ChatGPT, Claude or Gemini.
+- Paste the answer back and all 9 ranges are filled with skills, supports, ascendancy, passives, gear and comments. Wrong names and things not unlocked yet are left out and listed.
+## Range buttons
+- Range buttons now show only their number. The levels and range name appear once, below.
+
+# 1.21.3 | 2026-12-25 | Improved
+## New guide button
+- New guide moved out of the guide list window and is now always at the top of the guide menu, also while viewing a guide.
+
+# 1.21.2 | 2026-12-25 | Fixed
+## Guide display
+- Node pictures no longer cover the text in the comments window.
+- Range button labels no longer overlap on narrow screens.
+
+# 1.21.1 | 2026-12-25 | Improved
+## Write in the Passive comments window
+- You can write about the whole passive tree at the top of the window, with your node comments listed below.
+
+# 1.21.0 | 2026-12-25 | Improved
+## All passive comments in one place
+- The guide passive tab now has a Passive comments button that lists every node with a comment, ready to read and edit.
+
+# 1.20.0 | 2026-12-25 | Improved
+## Node comments in a pop-up
+- The comment box under each node is now a Comment button that opens a pop-up to write and read it.
+- The button is yellow on nodes that have a comment.
+
+# 1.19.2 | 2026-12-25 | Improved
+## Narrower menu buttons
+- Import & save, Settings and Guides & share are narrower.
+- The DPS number now comes first, with its two notes stacked beside it.
+
+# 1.19.0 | 2026-12-25 | Improved
+## New passive layout in View build
+- The passive map in View build is larger too.
+- The right side switches between Node list and passive changes, with a count when there are suggestions.
+- The effect and remove button of a chosen node open under its row.
+- The title row at the top is shorter.
+
+# 1.18.0 | 2026-12-25 | Improved
+## New passive screen layout
+- The map on the leveling guide passive screen is more than twice as large.
+- Title, stages and buttons share one row; set buttons and attributes sit on the map and the level slider is below it.
+- The node list is a narrow column on the right, with each comment under its node.
+
+# 1.17.9 | 2026-12-25 | Improved
+## Passive screen clean-up
+- Removed the info row under the level slider, so the map is a little taller. Nodes taken at that level still have a white ring on the map.
+
+# 1.17.8 | 2026-12-25 | Improved
+## Attribute node colours
+- Attribute nodes take the colour of the chosen attribute: red Strength, green Dexterity, blue Intelligence, with a white border.
+- Zoom in to see S, D or I inside the node.
+
+# 1.17.7 | 2026-12-25 | Improved
+## Save time in My guides
+- Each guide shows when it was last saved, down to the second.
+- The most recently saved guide comes first, five per page, with [1] [2] below for more.
+- Open and Delete are now stacked on the left.
+- Passive and ascendancy node pictures no longer look washed out; nodes you have not taken are clear and have a border.
+
+# 1.17.6 | 2026-12-25 | Improved
+## Guide count
+- The number of saved guides now shows as "My guides - [2]".
+
+# 1.17.5 | 2026-12-25 | Improved
+## Shorter title line
+- The title now shows only class, ascendancy and level, such as "Duelist - Master at Arms : LEVEL-90".
+- The poe.ninja link is now labelled Player stats.
+
+# 1.17.4 | 2026-12-25 | Improved
+## Import PoB from the guide screen
+- Import PoB now also shows in Import & save on guide screens. It opens in View build and leaves your guide unchanged.
+
+# 1.17.3 | 2026-12-25 | Improved
+## Clearer leveling guide button names
+- The menu now reads Write new guide, My guides, Import, Export guide. Export guide is the former Copy guide code.
+- View is now View guide.
+
+# 1.17.1 | 2026-12-25 | Improved
+## Leveling guide buttons and new guide steps
+- Creating a guide now asks for a title after class and ascendancy.
+- New guide, guide list, import and copy guide code are now in one menu: Guides & share.
+
+# 1.17.0 | 2026-12-25 | Improved
+## Class suggestions and tidier top buttons
+- If the main skill does not fit your class, three fitting ascendancies are shown with DPS and defence. Change or keep your class.
+- The six top buttons are now two menus: Import & save, and Settings.
+- Copy PoB code is now Export PoB, and Saved is now Save PoB.
+
+# 1.16.3 | 2026-12-25 | Improved
+## Simpler build header
+- The character name field and the changing note text were removed. The Imported / Recommended switch always stays in the same place.
+- The top bar is split into three: build name, messages, and DPS with buttons. Messages only use the middle part with the gold bell, so the page no longer shifts.
+- A newly imported PoB build starts with the always-on conditions off. Conditions left on from the previous build no longer make the DPS disagree with the switches.
+
+# 1.16.2 | 2026-12-25 | Improved
+## Menu renamed
+- The My Build menu is now called Build View.
+
+# 1.16.1 | 2026-12-25 | Improved
+## Imported character name
+- Enter the character's name and it is shown at the top. PoB codes do not contain the name, so you type it yourself. Click the name to edit it.
+- After switching to a recommended build, you can go back to the imported character.
+
+# 1.16.0 | 2026-12-25 | New
+## Menu: My Build and Leveling Guide
+- Build Analysis and Build are now one group, My Build. It holds the build you imported from PoB or had recommended here.
+- The leveling guide now has Analysis, DPS and Defence too, calculated for the range you picked.
+- Analysis is always shown. It lists what is missing, such as unspent points, empty gear and low resistances. In the guide it also compares DPS by range.
+## Recommended passives follow the style
+- Change the style at the top (offence, balanced, defence) and press the fill button. Every stage is filled for that style. Nodes you double-clicked yourself are kept.
+
+# 1.15.2 | 2026-12-25 | New
+## Attribute totals on the passive screen
+- Strength, Dexterity and Intelligence from attribute nodes are shown above the tree. They follow the level slider and the selected set.
+
+# 1.15.1 | 2026-12-25 | Improved
+## Fewer buttons on the passive screen
+- One button is left: fill recommended passives. Use Undo at the top to go back.
+- Pick Basic, Set 1 or Set 2 once. It shows that tree, and new nodes go there.
+- Click a node to read it. Double-click to take or remove it.
+- Click an attribute node to pick Strength, Dexterity or Intelligence right there.
+
+# 1.15.0 | 2026-12-25 | New
+## Leveling guide: passives by stage
+- Passives are now split only where the main skill or weapon changes, not at every range. Use + Stage to split one yourself.
+- Move the level slider to see the tree up to that level. The list shows the level for each node.
+- The set 1 and 2 maximum grows with the quest rewards.
+- Fill all stages fills every range at once. Nodes you picked yourself are kept.
+- When a stage changes, the nodes to remove and to take are listed.
+- Older guides are merged into the last range's tree of each stage. Undo goes back to the old way.
+- The quest screen shows the weapon set passives earned up to the current range.
+
+# 1.14.2 | 2026-12-25 | New
+## Double-click passive nodes
+- Double-click an allocated node to remove it, or an unallocated node to allocate it. Works in the build and in the leveling guide.
+- Distant nodes are allocated together with the path. Removing a node also removes nodes it cuts off; press Back to undo.
+
+# 1.14.1 | 2026-12-25 | Fix
+## Leveling guide: changes apply from the chosen level
+- Changing the main skill now applies only from the level it becomes usable. Earlier levels keep the old skill, and the range splits there.
+- Pick a level on the slider first, and support or skill changes apply from that level.
+- Ranges already overwritten show a button to restore the previous main skill.
+- The number 100 no longer breaks onto two lines.
+
+# 1.14.0 | 2026-12-25 | New
+## Leveling guide: changes by level
+- Move the slider on the skill screen to step through a range one level at a time. It shows skill gems, supports and gem levels that change at that level.
+- Gems you can't use yet are dimmed. Levels where gems change are in gold.
+- If the next range's main skill is already usable in this range, one button moves the range boundary to that level.
+
+## Jewel tooltip
+- Unique jewels now show their limit and radius instead of empty quality and item level lines.
+
+# 1.13.6 | 2026-12-25 | New
+## Pale Sovereign's Demand: choose affinities
+- Pick the Lesser, Moderate and Greater affinities on your jewel. Greater can be None.
+- Each affinity shows its bonuses and how many your gear turns on. Active bonuses count toward DPS and resistances.
+
+# 1.13.5 | 2026-12-24 | Fix
+## Korean mod text
+- Mods that still showed in English on the Korean site are now translated.
+- The start page button is now simply POE2 Builds.
+
+# 1.13.4 | 2026-12-24 | Improved
+## Jewel sockets
+- The jewel screen now shows your active jewel sockets, and the button is named View on passive tree.
+- The button rings your jewel sockets in yellow on the tree. If you have too few, unallocated sockets are shown too.
+
+# 1.13.3 | 2026-12-24 | Improved
+## Runeforged gear in the tooltip
+- Runeforged items now show Runic Ward and their new implicit mods, and the name says Runeforged or Runemastered.
+- Each unique now lists only its own runeforging results. Results from other uniques on the same base used to be mixed in.
+- A runeforged "Has 3 Sockets" mod now gives the item 3 rune sockets.
+
+# 1.13.2 | 2026-12-24 | Improved
+## Item art in lists
+- Unique, charm, flask, jewel and suggested gear lists now show item art.
+
+# 1.13.1 | 2026-12-24 | Improved
+## Rune sockets and Gear menu
+- The tooltip now shows only the rune sockets the item actually has.
+- Edit item and Craft new have Add rune socket, Remove rune socket and Corrupt buttons. Without corruption you can only reach the basic socket count; corruption allows 1 more.
+- Removed Swap to other gear from the Gear menu, and the rune entry is now Runeforging. Socket runes with Add a rune in the tooltip.
+## Clear sections for prefixes, suffixes, fractured, desecrated and unique mods
+- The tooltip is split into Implicit, Rune sockets, Prefix and Suffix sections with their own colours. Uniques show implicits and unique mods separately.
+- Mods from runes are shown in light blue.
+- Items with a desecrated mod get a green abyssal frame, and fractured items use the fractured colour. Mods stay in place with a label in front.
+- In Gear simulation you can mark each mod as normal, fractured or desecrated. 254 abyss-only mods were added.
+
+# 1.13.0 | 2026-12-24 | New
+## Gear screen now works like the in-game inventory
+- Equipment slots are laid out as in the game, with item art. Click a slot to see an in-game style tooltip with base stats, requirements, implicits, runes, prefixes and suffixes.
+- Armour, damage and other numbers include mods, runes and quality.
+- The Gear menu lets you edit, change runes, swap gear, craft new items, pick uniques or clear a slot.
+- The two crafting tools are now one Gear simulation window that shows the finished item while you build it.
+- Set 1 and Set 2 buttons above the weapon slots switch between weapon sets. You can now craft Set 2 weapons in Build mode too.
+- Added life and mana flask slots. Recovery is shown for reference and is not part of the defence numbers.
+## Jewels and slots opened by ascendancies
+- Jewels are now square slots. The next slot opens when all are filled, and jewels beyond your allocated sockets get a red border.
+- Ritualist's third ring and extra charm slot, and the Lich phylactery jewel, open when the node is allocated.
+## Weapon Sets menu moved
+- Pick weapons in Gear, and the Set 2 skill and per-skill sets in Skills, Weapon Sets.
+## Fixes
+- Fixed a blank screen after refreshing with a crafted jewel equipped.
+
+# 1.12.0 | 2026-12-24 | New
+## Splitting passives between weapon sets
+- From range 4 (level 22) of the leveling guide, Fill passives splits points into shared, set 1 and set 2. Set 1 follows the main skill; set 2 follows curses, marks and warcries added to that range.
+- Equip recommended gear now fills the set 2 weapon and off-hand, and you can craft set 2 items yourself.
+- The gear screen shows set 1 and set 2 weapons side by side.
+- Added Split into sets 1 and 2 and Merge sets buttons on the passive screen.
+## Commonly used uniques
+- Recommended gear now starts with the unique items and charms often used by each ascendancy and skill, based on 326 public 1.0 builds from PoB Archives.
+
+# 1.11.1 | 2026-12-24 | Improved
+## Uniques in recommended gear
+- Recommended gear was almost always rare. From level 6 it now adds 1-2 useful uniques per range when there are any.
+- The endgame (90-100) belt is Headhunter, with Mageblood and a rare belt also listed in the recommended order.
+- Slots with a unique also list a rare or magic item to use until you get it.
+- Mageblood can now be picked in the unique finder. Its four legacies count toward DPS and resistances.
+
+# 1.11.0 | 2026-12-24 | Improved
+## Leveling guide ranges follow skill gem levels
+- New guides split where new main skills unlock: 1-5, 6-13, 14-21, 22-30, 31-40, 41-51, 52-64, 65-89, 90-100.
+- Supports and spirit skills that unlock partway through a range show their level, such as 'from level 16'.
+- Recommended gear follows the new ranges. Range 1 (1-5) uses one mod per item.
+- Guides you already wrote keep their ranges.
+
+# 1.10.11 | 2026-12-24 | New
+## Required level and item level on gear
+- Gear cards, slot details and the item maker now show the required level and item level.
+- Item level is the minimum needed for the current mods. Imported gear shows its real item level.
+- Uniques show only the required level.
+- Belts now have 1-2 charm slots, as in 1.0. Two slots need item level 30. Belts that were filled with 3 slots now have 2.
+- The +1 charm slot from Rune of Liberation is now counted.
+- In a guide, a required level above the range's level is shown in red.
+
+# 1.10.10 | 2026-12-24 | Improved
+## Must-have mods
+- Stars are gone. Mods the build must have now show a red Must have label.
+- Click a slot, then press the label left of a mod to turn it on or off.
+- Important slots are now labeled Essential slot.
+
+# 1.10.9 | 2026-12-24 | Fix
+## Mod row alignment
+- The second line of a two-line mod no longer shifts to the left, and both lines are shown as one mod.
+- Gear cards also show a two-line mod as one, with a single star.
+
+# 1.10.8 | 2026-12-24 | Improved
+## Leveling guide: magic items and stars
+- Items with up to one prefix and one suffix now count as magic, not rare. All recommended gear in range 1 is magic.
+- Mods to get first have a star. Recommended gear is starred automatically.
+- Click a slot to turn stars on or off for each mod, including on uniques.
+- Items you make now show all their mods on the card.
+- Rare gear starts at 3 mods, and recommended rares only use combinations that can really drop, such as 2 prefixes + 1 suffix or 1 + 2.
+- Range 1 gear filled in the previous version also shows as magic.
+
+# 1.10.6 | 2026-12-24 | New
+## Leveling guide: wear recommended gear
+- On the gear screen, 'Wear recommended gear' fills empty slots with gear usable in that range.
+- Mods are chosen for the main skill, ascendancy and allocated passives. Range 1 gets only 1-2 essential mods; later ranges get more mods and resistances.
+- Gear you set yourself is never changed. Press Undo if you don't like the result.
+- Each slot is marked Essential or Nice to have.
+- Charms are filled to match the belt's charm slots, and allocated jewel sockets get jewels.
+- Missing resistance is now shown against each range's target (20%, 40%, 60%, 75%). Range 1 has no target.
+
+# 1.10.5 | 2026-12-24 | Improved
+## Gear
+- Resistances now fit on one line on both the build and guide screens; click it for the breakdown
+
+# 1.10.4 | 2026-12-24 | Improved
+## Leveling guide
+- All gear slots start empty and the author fills them in: removed recommended gear, uniques, rare jewels and the suggested weapon for set 2
+- Add gear with Make a rare yourself and the unique search, plus a Clear all gear button
+- Every required quest up to the end level of a range counts as done: weapon set passives, Spirit, resistances, life, mana and charm slot
+- Removed quest check boxes
+- Fill recommended skills moved from the top row to the skill screen: add skill, add Spirit skill, add recommended
+
+# 1.10.3 | 2026-12-24 | Fix
+## Leveling guide
+- Recommended rares no longer get resistances higher than the range's level allows
+
+# 1.10.2 | 2026-12-24 | Improved
+## Leveling guide
+- Nothing above the end level of a range can be added: passive points, weapon set points, skills, supports, uniques, rare bases and tiers, runes, charms and jewels
+- Things you cannot use yet are hidden, or shown with the level they need and disabled
+- Lowering a range's level removes what no longer fits and tells you what was removed
+- Recommended rares use bases and tiers that fit the range
+- Fill recommended build is now Fill recommended skills: it adds only skills and supports and leaves ascendancy, passives and gear alone
+- Fixed the Equip button on recommended rares doing nothing in hand-written ranges
+
+# 1.10.1 | 2026-12-24 | Improved
+## Leveling guide
+- Range 1 of a new guide starts with the skill gem and weapon type your class gets before the first town
+- The class screen shows each class's first skill gem
+- The range 1 skill screen lists the gems you get around the first town
+- Skills you cannot use yet are listed last when changing the main skill
+
+# 1.10.0 | 2026-12-24 | New
+## Leveling guide
+- A new guide starts by choosing a class and an ascendancy
+- You can write a guide without a main skill; once you pick one, later ranges use it too
+- The main skill list shows the level each skill needs, with unusable ones listed separately
+- Deleting every guide takes you back to the first step
+- Empty guides no longer show in the list or the count
+
+# 1.9.8 | 2026-12-24 | New
+## Leveling guide
+- My guides button: see every guide you wrote, open or delete it
+- Restore a guide right after deleting it
+- The guide selector and delete button in the top row moved into the list
+
+# 1.9.7 | 2026-12-24 | Fix
+## Leveling guide
+- Removed PoB import from the guide: PoB has no per-level information, so early ranges were filled with endgame gear
+- Import PoB is still available on the build analysis and build screens
+
+# 1.9.6 | 2026-12-24 | New
+## Guide
+- Typing @ now lists every skill, support, unique item, passive and ascendancy node
+- Filter buttons in the @ list: all, skills, supports, uniques, passives, ascendancy
+- Hover a unique item in the text to see its modifiers
+- Auto writing and AI writing show unique items the same way
+
+# 1.9.5 | 2026-12-24 | Improvement
+## About this guide
+- AIs are now asked to split the introduction by range and the key points into skills, ascendancy, passives and gear
+- Lines starting with ▶ show as small headings on the reading screen
+- Removed stray backslashes from AI answers
+- New layout for the five boxes: introduction, preparation and key points at full width, with pros and cons side by side at the bottom
+
+# 1.9.2 | 2026-12-24 | Fix
+## About this guide
+- Fixed hint text floating outside its box when scrolling
+- Pasting an AI answer now fills the five boxes right away
+- You can also paste the whole answer into any of the five boxes
+- Recognizes more heading styles, and shows the reason below the box when it cannot read the answer
+
+# 1.9.1 | 2026-12-24 | Improvement
+## Guide code
+- The note above the code now asks AIs to answer in a form you can paste into the site
+
+# 1.9.0 | 2026-12-24 | New feature
+Load PoB builds into the Leveling guide.
+## Leveling guide
+- New Load from PoB button
+- If the PoB has several tree stages, pick the right one for each range
+- In lower ranges, passives, ascendancy and skills are trimmed to that level
+- Your comments stay, and it can be undone
+
+# 1.8.0 | 2026-12-24 | New feature
+Write About this guide with an AI, and let AIs read guide codes.
+## About this guide
+- New Write with AI button: copy the guide content for ChatGPT, Claude or Gemini
+- Paste the AI answer to fill the five boxes, with names turned into icons
+## Guide code
+- Added the site address, how to open it and how an AI can decode it above the code
+- Skill and passive names and effects are now included as text inside the code
+- Paste the whole text including the notes to open it. Older codes still work
+
+# 1.7.0 | 2026-12-24 | New feature
+About this guide can now be written automatically.
+## Leveling guide
+- Added Auto-write and write-by-hand buttons to About this guide
+- Auto-write uses your ascendancy, passives, skills, gear and weapon sets to fill in the introduction, key points, pros, cons and preparation
+- If you already have text, choose to fill only empty boxes or rewrite everything
+- Auto-write can be undone
+
+# 1.6.1 | 2026-12-24 | Improvement
+Redesigned the Leveling guide passive screen with more room for comments.
+## Leveling guide passives
+- Allocated nodes, selected node and tree analysis are now one panel on the right
+- Every allocated node shows its effects next to its own comment box
+- Clicking a node on the tree jumps to it in the list, with weapon set and remove buttons
+- Allocation mode and bulk attribute buttons moved above the tree
+- New filter for nodes with comments
+- Small nodes appear in the list once they have a comment
+- Fixed the tree showing no nodes after reloading on an empty range
+
+# 1.5.1 | 2026-12-24 | Fix
+Removed the Add icon button from comments and added a hint on how to use @.
+## Leveling guide
+- Fixed the Add icon button covering the text by removing it
+- How to use @ is shown in empty comment boxes, above About this guide and in Help
+
+# 1.5.0 | 2026-12-24 | New feature
+Type @ in a comment to insert a skill, support gem, passive or ascendancy node with its icon.
+## Leveling guide
+- Type @ and part of a name, then pick with ↑↓ and Enter or a click
+- @ alone lists what the current build uses
+- Click an inserted item to show only its icon, click again for the name
+- Hover to see its effect
+- Works in About this guide, range descriptions, every comment and recommended gear notes
+
+# 1.4.1 | 2026-12-24 | Improvement
+Five support sockets in one row, and a new About this guide page.
+## Skills (Build setup and Leveling guide)
+- Five support gem sockets in one row below quality
+- Choose the socket count yourself, regardless of level: 2, Lesser 3, Greater 4, Perfect 5
+- Clicking a locked socket also opens it
+- Support gem details, order and comments moved below the reason and how-to-use notes
+- Removed the per-level support gem buttons
+## Leveling guide
+- New About this guide page at the top of the menu: introduction, key points, pros, cons and preparation
+- Saved in the guide code and shown first when a guide is loaded
+
+# 1.4.0 | 2026-12-24 | New feature
+Ascendancy and passive nodes now show their in-game images.
+## Ascendancy and passives (Build setup and Leveling guide)
+- Node images on the ascendancy board, passive tree, node lists and tooltips
+- Taken nodes are bright, others are dim, with the order number in the corner
+- Ring colour on passives shows DPS, defence or utility
+- Small passives show images when you zoom in
+
+# 1.3.4 | 2026-12-24 | New feature
+The ascendancy and passive screens now have Fill recommended and Step back buttons.
+## Ascendancy and passives (Build setup and Leveling guide)
+- Step back: undo your last node one step at a time, whether you took it or removed it
+- Fill recommended: keeps the nodes you took and fills only the remaining points
+## Leveling guide
+- Range names: 1 Act 1, 2 Act 2, 3 Act 3, 4 Act 4, 5 Acts 5-6, 6 Early maps, 7 Endgame
+- Black background for the ascendancy board and passive tree
+
+# 1.3.3 | 2026-12-24 | Improved
+In the Leveling guide, ascendancy and passives now carry over to later ranges.
+## Leveling guide
+- Taking or removing ascendancy and passive nodes also applies to later ranges
+- Ranges are shown as Range 1, Range 2 and so on
+- Remove a range with the − Range button
+- New ranges are added right after the current one
+- Fill recommended build uses only gems, sockets, gear and points available at the range's level
+- Choose 2 to 5 support sockets per skill in each range
+- Removed the copy current build, copy previous range, clear and merge buttons
+
+# 1.3.2 | 2026-12-24 | Improved
+The ascendancy screen is easier to use.
+## Ascendancy (Build setup and Leveling guide)
+- Click a node to take it, click again to remove it
+- Hover a node to see its effect and point cost
+- The right side lists only taken nodes, and the screen is split in half
+- In the Leveling guide, comments sit next to each taken node
+
+# 1.3.1 | 2026-12-24 | Improved
+You can now write a leveling guide from scratch, choosing everything yourself.
+## Leveling guide
+- Clicking a range opens a blank build right away: choose ascendancy, passives, skills, gear and weapon sets yourself
+- Change class, ascendancy, main skill and weapon inside the guide. Changing ascendancy keeps passives, skills and gear
+- Click a node on the tree to take it, for both sets, set 1 only or set 2 only
+- Choose the set 2 skill directly from a list
+- Resistances use the campaign penalty for the range's level
+## Skills
+- Change main skill in the Skills tab: make another skill the main one, or replace it with a new one
+- Imported characters keep their passives and gear when the main skill changes
+
+# 1.3.0 | 2026-12-24 | New feature
+The leveling guide now uses the same screens as Build setup, and you can make your own magic charms.
+## Leveling guide
+- Each range is its own build: edit ascendancy, passives, skills, gear and weapon sets on the same screens as Build setup
+- Author comments on ascendancy nodes, passive nodes, skills (why and how), support gems and gear slots
+- Passives: choose Str, Dex or Int on attribute nodes, and set each node to both sets, set 1 only or set 2 only
+- Gear: a recommended list per slot, with Try on to see DPS and resistances at that range's level
+- New, changed, swapped and kept labels compared with the previous range
+- Guides you already wrote and ESG1- codes are moved to the new screens
+## Charms
+- Make a magic charm: choose base type, 1 prefix, 1 suffix, tier and value to see its duration and charge use
+- Search unique charms by name or effect
+- Equipped charms show under Equipped gear and are included in the PoB code
+
+# 1.2.0 | 2026-12-24 | Game patch 1.0.1, New feature
+Passive tree, ascendancy, ring and amulet changes from game patch 1.0.1 are in.
+## Applied from game patch 1.0.1
+- New notables: Infinite Incantation, Harmony of Elements, Explosives Expert
+- Changed notables: Burnout (+1 to Level of all Fire Skills), Firestarter (-15% Fire Resistance), Adaptive Skin (+2% Maximum Resistances), Potent Incantation, Breath of Fire, Ice and Lightning, Volcanic Skin, Flamewalker, Frostwalker, Stormwalker
+- Prospero's Pact moved, 24 small passives changed
+- Stormweaver: Shaper of Winter merged into Shaper of Storms
+- Oracle: larger radius for Entwined Realities
+- Higher values for fire, cold, lightning and chaos damage on rings and spell damage on amulets
+- 2 new weapon bases
+## Not applied yet
+- Skill and support gem values (Cyclone, Worldcutter, trap skills, crossbow mana costs and more)
+- 2 new support gems, 3 new uniques and 2 lineage supports
+- Prospero's coin mods and Runemastered upgrade changes
+- These follow once Path of Building has the 1.0.1 values. Until then, DPS for those skills may differ from the game.
+## Site
+- Added this patch notes page
+
+# 1.1.0 | 2026-12-24 | New feature
+You can write and share leveling guides.
+## Added
+- Leveling guide: ascendancy, passives, skills, gear and weapon sets for each level range, shared as a code
+- Must-do quest list for Acts 1 to 6 with checkboxes
+- Credits and version on the home page
+## Changed
+- Menu groups on the left open and close
+- Results is now Build Analysis, Check is now Analysis, Leveling is now Next Goals
+- Help rebuilt with a table of contents
+
+# 1.0.2 | 2026-12-24 | Better calculations
+Gem quality, meta gems and weapon sets now match the game.
+## Added
+- Gem quality effects, with editable quality
+- Skills socketed in meta gems such as Blasphemy
+- Sigil of Power and 4 Kalguuran gems
+## Changed
+- Spirit is calculated for each weapon set
+- Each passive shows its role (DPS, defence or utility) and why it was taken
+- Mana-based damage and ascendancy skills
+- Skills, Gear, Passives and Check pages rearranged into three columns
+
+# 1.0.1 | 2026-12-24 | Better calculations
+DPS was reworked against Path of Building.
+## Changed
+- Conditions from the Path of Building configuration are used
+- Gem images
+- Faster import and recalculation
+- Export and import of all saved builds
+
+# 1.0.0 | 2026-12-23 | First version
+The POE2 build generator opened: pick a class, ascendancy and main skill to get a build.
+## Main features
+- Automatic passives, support gems, spirit skills, gear and estimated DPS
+- Path of Building import and export
+- Suggestions for imported characters and trade search

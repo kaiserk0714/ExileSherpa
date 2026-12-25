@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>Exile Sherpa</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<script>
+// /poe2/처럼 끝에 /가 붙은 주소는 /를 떼고, 모르는 주소는 첫 화면으로 보낸다
+const p = location.pathname, q = p.replace(/\/+$/, '');
+location.replace((/^\/poe2$/i.test(q) && p !== '/poe2' ? '/poe2' : '/') + location.search + location.hash);
+</script></head><body><a href="/">exilesherpa.com</a></body></html>

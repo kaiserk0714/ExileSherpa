@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="패스 오브 엑자일 2(POE2) 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 패시브, 보조 젬, 장비를 자동으로 구성하고 예상 DPS를 계산합니다.">
 <link rel="canonical" href="https://exilesherpa.com/">
-<link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" type="image/png" href="/home/favicon.png"><link rel="apple-touch-icon" href="/home/icon-180.png">
 <meta property="og:type" content="website"><meta property="og:url" content="https://exilesherpa.com/"><meta property="og:title" content="Exile Sherpa - POE2 빌드 생성기">
-<meta property="og:description" content="직업과 스킬을 고르면 패시브, 보조 젬, 장비를 구성하고 예상 DPS를 계산해요."><meta property="og:image" content="https://exilesherpa.com/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="직업과 스킬을 고르면 패시브, 보조 젬, 장비를 구성하고 예상 DPS를 계산해요."><meta property="og:image" content="https://exilesherpa.com/home/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0d0d0d;color:#e9dcc6;font:16px/1.6 'IBM Plex Sans KR','Malgun Gothic',system-ui,sans-serif;padding:16px}
 #go{display:flex;flex-direction:column;align-items:center;color:inherit;text-decoration:none;border-radius:12px}
@@ -21,7 +21,7 @@ footer{margin-top:10px;font-size:13px;color:#948a7b;text-align:center}
 #crd .lg tbody th{width:38%}#crd .lg td:last-child{width:28%}
 </style></head><body>
 <button id="cr" aria-haspopup="dialog">Credit</button>
-<a id="ver" href="/poe2ExileSherpaBuilder/?news"><b>Ver 1.40.0</b><span>2026-12-25 18:36</span><span id="vg">게임 패치 1.0.1 자료</span><u id="vn">패치 노트 보기</u></a>
+<a id="ver" href="/poe2?news"><b>Ver 1.41.0</b><span>2026-12-25 19:05</span><span id="vg">게임 패치 1.0.1 자료</span><u id="vn">패치 노트 보기</u></a>
 <dialog id="crd" aria-labelledby="crh"><div id="crt"><h2 id="crh">Credit</h2><div role="group" aria-label="Language / 언어"><button data-k="ko" lang="ko">한글</button><button data-k="en" lang="en">English</button></div></div><div id="crb" tabindex="0"><div data-c="ko" lang="ko">
 <p class="nt">Exile Sherpa는 게임을 좋아하는 유저가 만든 비공식 팬사이트예요. Grinding Gear Games, 카카오게임즈와 관련이 없어요. <b>권리자나 자료 제공자가 요청하면 해당 자료는 언제든지 다른 자료로 대체하거나 내릴게요.</b> 요청은 <a href="https://github.com/kaiserk0714/ExileSherpa/issues" target="_blank" rel="noopener">GitHub Issues</a>에 남겨 주세요.</p>
 <h3>게임 자료와 계산</h3>
@@ -167,7 +167,7 @@ SOFTWARE.</pre></details>
 <p>Saved builds, guides and jewels stay in your browser and are not sent to our server.</p>
 <p class="en" lang="en">This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</p>
 </div></div><div id="crf"><button id="crx">닫기</button></div></dialog>
-<a id="go" href="/poe2ExileSherpaBuilder/"><img src="/exile-sherpa.webp" width="1024" height="1024" alt="Exile Sherpa"><span>POE2 빌드</span></a>
+<a id="go" href="/poe2"><img src="/home/exile-sherpa.webp" width="1024" height="1024" alt="Exile Sherpa"><span>POE2 빌드</span></a>
 <nav aria-label="Language / 언어"><button data-l="ko" lang="ko">한글</button><button data-l="en" lang="en">English</button></nav>
 <footer id="ft">팬이 만든 비공식 도구예요. Grinding Gear Games, 카카오게임즈와 관련이 없어요.</footer>
 <script>
@@ -176,11 +176,13 @@ SOFTWARE.</pre></details>
   const go = document.getElementById('go'), get = () => { try { return JSON.parse(localStorage.getItem('poe2gen') || '{}'); } catch (e) { return {}; } };
   const crl = l => { document.querySelectorAll('#crb [data-c]').forEach(d => { d.hidden = d.dataset.c !== l; }); document.querySelectorAll('#crt [data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === l)); document.getElementById('crx').textContent = l === 'en' ? 'Close' : '닫기'; document.getElementById('crb').scrollTop = 0; };
   document.getElementById('crt').onclick = e => { const l = e.target.dataset.k; if (l) crl(l); };
-  const set = l => { document.documentElement.lang = l; go.querySelector('span').textContent = T[l][0]; document.getElementById('ft').textContent = T[l][1]; document.title = T[l][2]; crl(l); document.getElementById('vg').textContent = T[l][3]; document.getElementById('vn').textContent = T[l][4]; document.getElementById('ver').hash = l; go.hash = l; document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l)); };
-  // 주소의 #en, #ko → 빌드 생성기에서 고른 언어 → 브라우저 언어 순서
-  set((location.hash.match(/^#(ko|en)$/) || [])[1] || get().lang || (/^ko/i.test(navigator.language || 'ko') ? 'ko' : 'en'));
+  const set = l => { document.documentElement.lang = l; go.querySelector('span').textContent = T[l][0]; document.getElementById('ft').textContent = T[l][1]; document.title = T[l][2]; crl(l); document.getElementById('vg').textContent = T[l][3]; document.getElementById('vn').textContent = T[l][4]; document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l)); };
+  // 언어는 이 브라우저에 저장해 두고 빌드 생성기와 같이 쓴다. 예전 주소의 #en, #ko도 받아 주고 주소에서는 지운다
+  const keep = l => { try { localStorage.setItem('poe2gen', JSON.stringify({ ...get(), lang: l })); } catch (e) {} }, h = (location.hash.match(/^#(ko|en)$/) || [])[1];
+  if (h) { keep(h); history.replaceState(null, '', location.pathname); }
+  set(h || get().lang || (/^ko/i.test(navigator.language || 'ko') ? 'ko' : 'en'));
   const cd = document.getElementById('crd'); document.getElementById('cr').onclick = () => { cd.showModal(); document.getElementById('crb').scrollTop = 0; }; document.getElementById('crx').onclick = () => cd.close(); cd.onclick = e => { if (e.target === cd) cd.close(); };
-  document.querySelector('nav').onclick = e => { const l = e.target.dataset.l; if (l) set(l); };
+  document.querySelector('nav').onclick = e => { const l = e.target.dataset.l; if (l) { keep(l); set(l); } };
 })();
 </script>
 </body></html>

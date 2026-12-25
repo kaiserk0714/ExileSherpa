@@ -2,12 +2,15 @@
 
 직업, 전직, 주력 스킬을 고르면 전직 노드, 패시브, 보조 젬, 정신력 스킬, 장비까지 한 번에 짜 주는 POE2 빌드 생성기입니다. 내 캐릭터를 불러오면 부족한 점과 바꾸면 좋은 것을 알려 줍니다.
 
-**바로 쓰기: https://exilesherpa.com/poe2ExileSherpaBuilder/**
+**바로 쓰기: https://exilesherpa.com/poe2**
 
 설치할 것은 없습니다. 페이지를 열고 위에서 직업, 전직, 주력 스킬을 고르세요. PC 화면에 맞춰 만들었습니다.
 
 ## 저장한 빌드와 주얼
 내 브라우저에만 저장되고 서버로 보내지 않습니다. 브라우저 데이터를 지우면 함께 사라집니다.
+
+## 코드
+원본은 [src](src)에 있고, 폴더마다 무엇이 들어 있는지는 [src/README.md](src/README.md)에 적어 두었습니다.
 
 ## 감사한 분들
 - [Path of Building PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) (MIT): 스킬, 패시브, 장비 수치와 계산 규칙을 쓸 수 있게 해 주셔서 감사합니다.

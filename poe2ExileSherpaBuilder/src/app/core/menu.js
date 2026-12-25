@@ -1,0 +1,99 @@
+// 왼쪽 메뉴: 묶음 이름을 누르면 펼치고 접는다. 다른 곳에서 탭으로 이동하면 그 묶음은 자동으로 펼친다
+let MG = null,
+  mgL = '';
+const mgOf = t => {
+    let k = 'chk';
+    for (const [i] of TABS) {
+      if (TGP[i]) k = i;
+      if (i === t) return k;
+    }
+    return k;
+  },
+  mgS = () => {
+    try {
+      localStorage.setItem('poe2menu', JSON.stringify(MG));
+    } catch (e) {}
+  };
+function mgUp() {
+  if (!MG) {
+    try {
+      MG = JSON.parse(localStorage.getItem('poe2menu') || 'null');
+    } catch (e) {}
+    if (!MG || typeof MG !== 'object') MG = {};
+    if (MG.gin === undefined && MG.gasc !== undefined) MG.gin = MG.gasc;
+  }
+  const c = mgOf(curT());
+  if (c !== mgL) {
+    mgL = c;
+    MG[c] = 1;
+    mgS();
+  }
+  for (const k in TGP) {
+    const h = $('m-' + k),
+      n = TABS.filter(t => mgOf(t[0]) === k && t[0] !== 'chk' && !GM && !gyOn(t[0])).flatMap(t => advOf(t[0])),
+      red = n.filter(w => w.lv === 2).length;
+    h.setAttribute('aria-expanded', !!MG[k]);
+    h.parentNode.classList.toggle('cl', !MG[k]);
+    h.classList.toggle('cur', k === c);
+    h.querySelector('.mw').innerHTML =
+      !MG[k] && n.length
+        ? `${tri(red ? 2 : 1, `경고 ${red || n.length}개`)}<small class="tc${red ? '' : ' y'}">${red || n.length}</small>`
+        : '';
+  }
+}
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-mg]');
+  if (!b) return;
+  const k = b.dataset.mg;
+  MG[k] = MG[k] ? 0 : 1;
+  mgS();
+  mgUp();
+});
+function tabs() {
+  if (S.tab === 'spi') S.tab = 'gem';
+  if (GM && !GTI[S.tab] && !['gin', 'gq', 'help', 'news'].includes(S.tab)) S.tab = 'tree';
+  if (!TABS.some(t => t[0] === S.tab)) S.tab = 'dps';
+  $('tabs').innerHTML =
+    Object.keys(TGP)
+      .map((k, n, A) => {
+        const s = TABS.findIndex(t => t[0] === k),
+          e = A[n + 1] ? TABS.findIndex(t => t[0] === A[n + 1]) : TABS.length;
+        return `<div class="ng" role="presentation"><button type="button" class="tgp" id="m-${k}" data-mg="${k}" aria-expanded="true"><span>${TGP[k]}</span><i class="mw"></i><i class="ch" aria-hidden="true"></i></button>${TABS.slice(
+          s,
+          e
+        )
+          .filter(([i]) => i !== 'ws' && i !== 'gws')
+          .map(
+            ([i, t]) =>
+              `<button role="tab" id="b-${i}" aria-controls="t-${i}" aria-selected="${curT() === i || curT() === { gem: 'ws', ggem: 'gws' }[i]}" data-v="${i}">${t}</button>`
+          )
+          .join('')}</div>`;
+      })
+      .join('') + (D.V ? `<p class="ver" role="presentation">게임 패치 ${D.V.p}<br>자료 ${D.V.d}</p>` : '');
+  for (const [i] of TABS) $('t-' + i).hidden = S.tab !== i;
+  if (r) {
+    lvl();
+    rDraw();
+  }
+  marks();
+  guide();
+  news();
+  {
+    const B = $('tabs'),
+      b = $('b-' + curT().replace('ws', 'gem'));
+    if (b && B.scrollWidth > B.clientWidth) B.scrollLeft = b.offsetLeft - B.offsetLeft - (B.clientWidth - b.offsetWidth) / 2;
+  }
+  if (S.tab === 'tree' && r) {
+    size();
+    if (!vw.ok) fit();
+    paint();
+  }
+  if (S.tab === 'gem') gems();
+}
+const chip = (on, v, t) => `<button class="btn${on ? ' on' : ''}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(t)}</button>`;
+const opts = (o, v) =>
+  o
+    .map(
+      z => `<option value="${esc(z[0])}"${String(z[0]) === String(v) ? ' selected' : ''}${z[2] ? ' disabled' : ''}>${esc(z[1])}</option>`
+    )
+    .join('');

@@ -1,8 +1,28 @@
 # ExileSherpa
 
-패스 오브 엑자일 2 팬 도구 모음입니다.
+패스 오브 엑자일 팬 도구 모음입니다. A set of fan-made tools for Path of Exile.
 
-- **POE2 빌드 생성기**: https://exilesherpa.com/poe2ExileSherpaBuilder/
+**https://exilesherpa.com**
+
+| 도구 | Tool | 주소 | 폴더 |
+|---|---|---|---|
+| POE2 빌드 생성기 | POE2 Build Maker | https://exilesherpa.com/poe2 | [poe2ExileSherpaBuilder](poe2ExileSherpaBuilder) |
+
+## 폴더 안내
+```
+ExileSherpa/
+├─ index.html                첫 화면 (exilesherpa.com)
+├─ home/                     첫 화면 그림
+├─ poe2.html                 exilesherpa.com/poe2 로 열리는 파일 (자동으로 만들어짐)
+├─ 404.html                  없는 주소를 첫 화면으로 보냄
+├─ poe2ExileSherpaBuilder/   POE2 빌드 생성기
+│   ├─ src/                  원본 코드와 자료. 고칠 때는 여기만 고친다
+│   ├─ dist/                 src로 만든 결과. 사이트가 불러가는 파일 (자동으로 만들어짐)
+│   └─ index.html            예전 주소를 새 주소로 보냄
+└─ Old_Files/                지금은 쓰지 않는 자료 보관
+```
+
+새 도구는 폴더 하나와 주소 파일 하나(예: `poe1.html`)로 추가합니다.
 
 ## 출처
 - 게임 자료와 젬 그림의 저작권은 [Grinding Gear Games](https://www.grindinggear.com)에 있습니다.

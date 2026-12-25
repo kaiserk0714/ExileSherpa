@@ -1,0 +1,23 @@
+{
+"names": {
+"Cold Penetration and Cold Damage": "냉기 관통 및 냉기 피해",
+"Fire Penetration and Fire Damage": "화염 관통 및 화염 피해",
+"Lightning Penetration and Lightning Damage": "번개 관통 및 번개 피해",
+"Echoed Spell Area of Effect": "메아리친 주문 효과 범위",
+"Flammability Magnitude and Ignite Magnitude": "인화성 강도 및 점화 강도",
+"Harmony of Elements": "원소의 조화",
+"Infinite Incantation": "무한의 주문",
+"Trap Detonation Time": "덫 기폭 시간",
+"Explosives Expert": "폭발물 전문가"
+},
+"lines": {
+"+2% to Maximum Resistances of each Elemental Damage Type you have been Hit with Recently": "최근 4초 이내 명중당한 원소 피해 유형 각각에 대한 저항 최대치 +2%",
+"10% reduced Trap Detonation Time": "덫 기폭 시간 10% 감소",
+"15% reduced Trap Detonation Time": "덫 기폭 시간 15% 감소",
+"40% increased Critical Damage Bonus with Traps": "덫의 치명타 피해 보너스 40% 증가",
+"5% reduced Movement Speed Penalty from using Lightning Skills while moving": "이동 중 번개 스킬 사용 시 적용되는 이동 속도 페널티 5% 감소",
+"6% increased Cast Speed per Spell Echoed Recently, up to 30%": "최근 4초 이내에 메아리친 주문 하나당 시전 속도 6% 증가, 최대 30% 증가",
+"Chosen Skill has 100% increased Runic Ward Cost Efficiency and no base Reservation": "선택한 스킬의 룬 보호막 소모 효율 100% 증가, 기본 점유 없음",
+"Non-Keystone Passive Skills in Very Large Radius of allocated Keystone Passive Skills can be allocated without being connected to your tree": "할당된 핵심노드 패시브 스킬의 매우 넓은 반경 내 비-핵심노드 패시브 스킬이 트리와 연결되지 않아도 할당 가능"
+}
+}

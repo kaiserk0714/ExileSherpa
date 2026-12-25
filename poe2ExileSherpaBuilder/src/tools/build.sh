@@ -1,0 +1,37 @@
+#!/bin/bash
+# src/ → dist/ (사이트에 올라가는 파일). 저장소 어디에 있든 돌아간다
+#   bash poe2ExileSherpaBuilder/src/tools/build.sh
+# 게임 자료를 만드는 단계는 PoB 저장소(/home/claude/src/pob)가 있을 때만 다시 하고, 없으면 dist/에 있는 것을 그대로 쓴다
+set -e
+T=$(cd "$(dirname "$0")" && pwd); SRC=$(dirname "$T"); DIST=$(dirname "$SRC")/dist
+cd "$SRC/data"; mkdir -p "$DIST"
+for f in ../engine/*.js; do node --check $f; done
+
+# 1) 게임 자료
+sed -i 's/Has (1-3) Charm Slot/Has (1-2) Charm Slot/g; s/호신부 칸 (1-3)개/호신부 칸 (1-2)개/g' data.json affix.json rf.json # 1.0부터 허리띠 호신부 칸은 1~2개
+if [ -d /home/claude/src/pob ]; then
+  cp affix.json ko.json "$DIST/"
+  for f in abyss special jewel_x mk_rfu mk_ko; do python3 ../tools/build/$f.py; done
+  node ../tools/build/lvtab.js; python3 ../tools/build/mageb.py
+fi
+cp jewel.json rf.json runes.json tips.json nicons.json "$DIST/"
+python3 - "$DIST" <<'P'
+import json, sys
+D = json.load(open('data.json')); w = lambda o, f: json.dump(o, open(f'{sys.argv[1]}/{f}', 'w'), ensure_ascii=False, separators=(',', ':'))
+w([u.pop('raw') for u in D[0]['U']], 'uraw.json'); w(D, 'data.json')
+P
+if [ -d /home/claude/src/ee2 ]; then python3 ../tools/build/icons.py; python3 -W ignore ../tools/build/iicons.py > /dev/null; fi
+
+# 2) 화면 코드: order.txt 순서대로 이어 붙여 블록 하나로 감싼다
+{ echo '{'; grep -v '^#' ../app/order.txt | sed 's#^#../app/#' | xargs cat; echo '}'; } > "$DIST/app.js"
+[ "$(find ../app -name '*.js' | wc -l)" = "$(($(grep -vc '^#' ../app/order.txt) + 1))" ] || { echo 'order.txt에 없는 파일이 있어요'; exit 1; }
+cp ../app/boot.js ../engine/*.js ../assets/* "$DIST/"; for l in ko en; do cp ../notes/$l.txt "$DIST/notes.$l.txt"; done
+python3 - "$DIST" <<'P'
+import sys
+h = open('../index.html').read(); assert h.count('/*CSS*/') == 1
+open(sys.argv[1] + '/index.html', 'w').write(h.replace('/*CSS*/', open('../styles/style.css').read().strip()))
+P
+node --check "$DIST/app.js"; python3 ../tools/build/english.py; node --check "$DIST/app.en.js"
+
+# 3) 파일마다 내용 표시(?v=)를 붙이고, 주소(poe2.html)와 첫 화면 버전을 맞춘다
+python3 ../tools/build/stamp.py

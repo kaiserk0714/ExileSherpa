@@ -1,0 +1,342 @@
+const $ = i => document.getElementById(i),
+  esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const EC = { fire: '#ff7a4a', cold: '#7fd0ff', lightning: '#ffe45e', chaos: '#d58bff', physical: '#e8d5c0' },
+  SC = ['', '#ff6f61', '#6fd08c', '#6fb0ff', '#e8e0da'];
+const EKK = { fire: '화염', cold: '냉기', lightning: '번개', chaos: '카오스', physical: '물리' },
+  EKE = { fire: 'Fire', cold: 'Cold', lightning: 'Lightning', chaos: 'Chaos', physical: 'Physical' };
+const WE = {
+  bow: 'Bow',
+  crossbow: 'Crossbow',
+  spear: 'Spear',
+  quarterstaff: 'Quarterstaff',
+  mace1: 'One Hand Mace',
+  mace2: 'Two Hand Mace',
+  sword1: 'One Hand Sword',
+  sword2: 'Two Hand Sword',
+  dagger: 'Dagger',
+  talisman: 'Talisman',
+  unarmed: 'Unarmed',
+  wand: 'Wand',
+  staff: 'Staff',
+  sceptre: 'Sceptre',
+  trap: 'Trap'
+};
+const SE = {
+  무기: 'Weapon',
+  화살통: 'Quiver',
+  집중구: 'Focus',
+  방패: 'Shield',
+  버클러: 'Buckler',
+  '보조 무기': 'Off-hand Weapon',
+  투구: 'Helmet',
+  갑옷: 'Body Armour',
+  장갑: 'Gloves',
+  장화: 'Boots',
+  목걸이: 'Amulet',
+  '반지 1': 'Ring 1',
+  '반지 2': 'Ring 2',
+  허리띠: 'Belt',
+  '무기 세트 2': 'Weapon Set 2'
+};
+let D,
+  E,
+  K,
+  X,
+  r,
+  gsel = null,
+  gtab = 'all',
+  asel = null,
+  mine = true,
+  nf = 0,
+  part = null,
+  nodes = [],
+  S = {
+    cls: 0,
+    asc: 'Deadeye',
+    main: -1,
+    style: 'bal',
+    lv: 90,
+    weapon: '',
+    boss: 1,
+    q: 0.75,
+    uni: 1,
+    uw: {},
+    boost: [],
+    ws: { on: 0 },
+    tab: 'dps',
+    lang: 'ko'
+  },
+  shown = 0,
+  dl = null,
+  REC = {};
+const T = (k, e) => (S.lang === 'en' ? e : k || e),
+  gn = g => T(g.k, g.n),
+  cn = n => T(D.CN[n], n),
+  ek = t => T(EKK[t], EKE[t]),
+  wn = w => T(E.W[w], WE[w]),
+  wnH = (w, h) => (h === 'd' ? `${wn(w)} 쌍수` : h === 's' ? `${wn(w)} + 방패` : wn(w)),
+  wHnd = (g, w, P, im) => (im || E.hands(g, w).length ? (P.dual ? 'd' : P.shield ? 's' : '') : ''),
+  wVal = v => {
+    const [w, h] = v.split(':');
+    return [w, h ? (h === 'd' ? 1 : 0) : undefined];
+  },
+  wOpts = (g, W, w0, P, im) => {
+    const c = wHnd(g, w0, P, im),
+      v0 = w0 + (c ? ':' + c : ''),
+      O = W.flatMap(w => {
+        const H = E.hands(g, w);
+        return H.length ? H.map(h => [`${w}:${h}`, wnH(w, h)]) : [[w, wn(w)]];
+      }),
+      i = O.findIndex(z => z[0].split(':')[0] === w0);
+    if (!O.some(z => z[0] === v0)) O.splice(i, O[i] && O[i][0] === w0 ? 1 : 0, [v0, wnH(w0, c)]);
+    return opts(O, v0);
+  },
+  sn = s => T(s.name, SE[s.name]),
+  bn = b => T(b[1], b[0]),
+  st = i => T(D.S[i][1], D.S[i][0]);
+const db = n =>
+  'https://poe2db.tw/' +
+  (S.lang === 'en' ? 'us/' : 'kr/') +
+  encodeURIComponent(n.replace(/ /g, '_').replace(/'/g, '')).replace(/%2C/g, ',');
+const line = i => esc(st(i)),
+  link = (n, k) => `<a href="${esc(db(n))}" target="_blank" rel="noopener">${esc(k || n)}</a>`,
+  gl = g => link(g.n, gn(g)).replace('<a ', `<a data-gt="${esc(g.n)}" `);
+const elOf = g => {
+  const t = g.g.split(', ').find(x => EC[x.toLowerCase()]);
+  return t ? t.toLowerCase() : 'physical';
+};
+let sayT = 0;
+const say = m => {
+  $('msg').textContent = m;
+  clearTimeout(sayT);
+  if (m)
+    sayT = setTimeout(() => {
+      if ($('msg').textContent === m && !$('msg').children.length) $('msg').textContent = '';
+    }, 7000);
+};
+const S0 = JSON.stringify(S);
+try {
+  Object.assign(S, JSON.parse(localStorage.getItem('poe2gen') || '{}'));
+} catch (e) {}
+// 레벨링 가이드 화면(GM)에서는 S가 고른 구간의 빌드다. 원래 빌드는 poe2gen에 그대로 남고, 구간은 poe2guide2에 저장한다(26c-guide.js)
+const gyUd = (d, p) => {
+  if (!Array.isArray(d) || !Array.isArray(d[0])) return Array.isArray(d) ? d : [];
+  const x = new Set(d[1] || []);
+  return [...p.filter(i => !x.has(i)), ...d[0]];
+};
+function gyOpen(o) {
+  let p = [],
+    q = [],
+    x = [];
+  if (!o || !Array.isArray(o.sg)) return null;
+  const P0 = Array.isArray(o.P) ? o.P : [],
+    P = P0.map(p => {
+      const m = typeof p === 'string' && p.match(/^\^(\d+)(#[\w.]*)$/);
+      return m ? String(P0[+m[1]] || '').split('#')[0] + m[2] : p;
+    });
+  return {
+    ...o,
+    P,
+    sg: o.sg.map(s => {
+      if (!s) return s;
+      s = { ...s };
+      if (s.st?.gp?.d) {
+        const gp = { ...s.st.gp };
+        gp.n = p = gyUd(gp.d, p);
+        delete gp.d;
+        s.st = { ...s.st, gp };
+      }
+      if (s.st?.ed?.nd) {
+        const ed = { ...s.st.ed };
+        ed.nx = x = gyUd(ed.nd, x);
+        delete ed.nd;
+        s.st = { ...s.st, ed };
+      }
+      if (s.sm) {
+        s.sm = { ...s.sm, ps: (q = gyUd(s.sm.ps, q)) };
+      }
+      return s;
+    })
+  };
+}
+let GM = 0,
+  gyE = 0,
+  gyV = 0,
+  gyB = 0;
+const GTB = { gchk: 'chk', gdps: 'dps', gdef: 'def', gasc: 'asc', gtree: 'tree', ggem: 'gem', ggear: 'gear', gws: 'ws' },
+  GTI = { chk: 'gchk', dps: 'gdps', def: 'gdef', asc: 'gasc', tree: 'gtree', gem: 'ggem', gear: 'ggear', ws: 'gws' },
+  gyRaw = (g, st) => {
+    const f = v => (typeof v === 'number' ? g.P[v] || '' : v || '');
+    const q = { ...st, pob: f(st.pob) };
+    if (st.p0 !== undefined) q.p0 = f(st.p0);
+    return q;
+  },
+  curT = () => (GM && GTI[S.tab]) || S.tab;
+try {
+  const q = JSON.parse(localStorage.getItem('poe2guide2') || 'null'),
+    g = q && q.on && !S.nw && gyOpen(q.L[q.i]),
+    s = g && g.sg[q.q];
+  if (s) {
+    GM = 1;
+    gyV = q.v ? 1 : 0;
+    if (s.st) {
+      const b = JSON.stringify(S);
+      for (const k in S) delete S[k];
+      Object.assign(S, JSON.parse(S0), gyRaw(g, s.st));
+      gyB = 1;
+    } else gyE = 1;
+    S.tab = q.on;
+  }
+} catch (e) {
+  GM = gyE = 0;
+}
+S.lang = window.LG || 'ko';
+if (!self.claude?.use && location.protocol.startsWith('http') && self === top)
+  dl = {
+    save: async ({ filename, data }) => {
+      const u = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: 'application/zip' })),
+        l = document.createElement('a');
+      l.href = u;
+      l.download = filename;
+      document.body.append(l);
+      l.click();
+      l.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 5000);
+    }
+  };
+if (self.claude?.use)
+  claude
+    .use('downloads')
+    .then(x => (dl = x))
+    .catch(() => {});
+
+// exilesherpa.com/poe2로 열었을 때만 로고가 첫 화면으로 간다
+if (/^\/poe2\b/.test(location.pathname) && self === top) {
+  $('hm').href = '/';
+  $('hm').title = '첫 화면으로';
+}
+// 고유 원문은 내보낼 때만 쓰므로 화면이 뜬 뒤에 받는다
+let URP = null;
+const loadUR = () =>
+  (URP ||= fetch(AT + 'uraw.json')
+    .then(q => {
+      if (!q.ok) throw 0;
+      return q.json();
+    })
+    .then(L => {
+      D.U.forEach((u, i) => {
+        u.raw = L[i];
+      });
+    })
+    .catch(() => {
+      URP = null;
+    }));
+async function boot() {
+  const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]);
+  try {
+    const res = await fetch(AT + 'data.json');
+    if (!res.ok) throw 0;
+    const rd = res.body.getReader(),
+      ch = [];
+    let n = 0;
+    for (;;) {
+      const { done, value } = await rd.read();
+      if (done) break;
+      ch.push(value);
+      n += value.length;
+      $('load').textContent = `게임 데이터를 불러오는 중… ${(n / 1048576).toFixed(1)}MB`;
+    }
+    D = JSON.parse(await new Blob(ch).text())[0];
+  } catch (e) {
+    $('load').textContent = '데이터를 불러오지 못했어요. 새로고침해 주세요.';
+    return;
+  }
+  E = makeEngine(D, D.ASC, D.SPI);
+  K = makeCalc(D, E);
+  DFN = K.dfn = makeDef(D, E);
+  E.opt.pickSup = K.pickSup;
+  E.opt.nodeVal = K.nodeVal;
+  E.opt.objective = K.objective;
+  K.surv = makeSurv(DFN);
+  E.opt.rate = r => {
+    const L = r.T.order;
+    r.at3 = DFN(r, L, {}, null);
+    const x = K.calc(r, { boss: 1, q: 0.75, uni: 0 }, L);
+    return x && [K.mix(x.a.dps, x.b.dps, 0.4), K.surv.run(r, L)];
+  };
+  $('load').hidden = $('skel').hidden = true;
+  $('form').hidden = $('main').hidden = false;
+  if (!D.C[S.cls]?.as_.some(a => a[0] === S.asc) || !D.G[S.main] || !E.isMain(D.G[S.main])) {
+    S.cls = 0;
+    S.asc = 'Deadeye';
+    S.main = D.G.findIndex(g => g.n === 'Lightning Arrow');
+  }
+  if (!K.FOE[S.boss]) S.boss = 1;
+  S.q = Math.max(0.3, Math.min(1, +S.q || 0.75));
+  if (!S.uw) S.uw = {};
+  if (!S.ws) S.ws = { on: 0 };
+  ZZ = makeSets(D, E, K);
+  RR0 = makeRes(D, E);
+  RO_ = makeRoles(D, E);
+  AV = makeAdvise(D, E, K, ZZ, RO_);
+  SPR = makeSpirit(D, E);
+  await early;
+  if (Object.keys(S.iv || {}).length || S.pob) await loadUR();
+  if (Object.keys(S.rn || {}).length) await loadRN().catch(() => {});
+  if (/[?&]news\b/.test(location.search)) {
+    S.tab = 'news';
+    history.replaceState(null, '', location.pathname + location.hash);
+  }
+  tabs();
+  form();
+  if (S.pob) {
+    const c = S.pob;
+    loadPob(c, 1)
+      .catch(() => {
+        S.pob = '';
+        form();
+        gen();
+      })
+      .then(gyReady);
+  } else if (S.nw) nwUp();
+  else {
+    if (Object.values(S.ri || {}).some(z => z.on) || GM || S.sj || [S.jw, S.jx, S.ws.r].some(z => Object.keys(z || {}).length))
+      await loadKO().catch(() => {});
+    gen(1);
+    gyReady();
+  }
+  loadUR();
+}
+const save = () => {
+  if (GM) {
+    gyPut();
+    return;
+  }
+  try {
+    localStorage.setItem('poe2gen', JSON.stringify(S));
+  } catch (e) {}
+};
+const TGP = { chk: '빌드 보기', gin: '레벨링 가이드', lvl: '안내' },
+  TABS = [
+    ['chk', '분석'],
+    ['dps', 'DPS'],
+    ['def', '생존'],
+    ['asc', '전직'],
+    ['tree', '패시브'],
+    ['gem', '스킬'],
+    ['gear', '장비'],
+    ['ws', '무기 세트'],
+    ['gin', '가이드 설명'],
+    ['gchk', '분석'],
+    ['gdps', 'DPS'],
+    ['gdef', '생존'],
+    ['gasc', '전직'],
+    ['gtree', '패시브'],
+    ['ggem', '스킬'],
+    ['ggear', '장비'],
+    ['gws', '무기 세트'],
+    ['gq', '필수 퀘스트'],
+    ['lvl', '다음 목표'],
+    ['news', '패치 노트'],
+    ['help', '도움말']
+  ];

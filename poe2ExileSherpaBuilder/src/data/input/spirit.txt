@@ -1,0 +1,59 @@
+Herald of Ash|0 attack*5 fire*17 melee*2|초과 피해로 주변을 점화시켜 무리 정리 가속|attack
+Herald of Ice|0 attack*2 cold*22|동결된 적을 깨뜨려 연쇄 폭발|attack
+Herald of Thunder|0 attack*2 lightning*22|감전된 적 처치 후 번개 추가타|attack
+Herald of Plague|0 poison*24|중독된 적 처치 시 중독 전염|attack
+Herald of Blood|0 bleed*26 physical*4|출혈 피해 증가와 처치 폭발|attack
+Plague Bearer|0 poison*20|쌓인 중독 피해를 한 번에 방출|poison
+Arctic Armour|4 ar*3 melee*2|근접 피격 시 냉기 반격
+Wind Dancer|3 ev*12 melee*3|회피 단계 획득과 밀쳐내기|attack
+Ghost Dance|0 evES*22|맞을 때 회피 비례로 에너지 보호막 회복
+Convalescence|1 es*8|보호막 재충전을 끊기지 않게 즉시 시작
+Barkskin|0 arES*10|보호막 피격 시 방어도 중첩
+Iron Ward|2 ar*7|막아낸 물리 피해를 저장해 방출
+Scavenged Plating|1 ar*9 mace*4|방어도 파괴로 방어도와 가시 중첩
+Time of Need|7|주기적으로 회복하고 저주·상태 이상 제거
+Overwhelming Presence|5 melee*7 elem*3|주변 적 기절·원소 상태 이상 한계치 감소
+Attrition|8 attack*4 spell*3|보스전이 길어질수록 피해 증가와 마무리 타격
+Elemental Conflux|0 elem*14|무작위 원소 피해를 크게 증폭
+Trinity|0 elem*14 multi*8|원소 친화를 쌓아 원소 피해 증폭
+Archmage|0 spell*8 lightning*22 mana*10|최대 마나 비례 번개 추가 피해|spell
+Withering Presence|0 chaos*24|주변 적에게 주기적으로 고사 부여
+Berserk|0 rage*22|격노 효과 강화
+Eternal Rage|0 rage*12|격노 지속 재생
+War Banner|0 attack*13|공격 피해·속도·정확도 오라|attack
+Defiance Banner|1 attack*4|방어·이동 속도 오라|attack
+Dread Banner|1 attack*3|원소 저항 최대치 오라|attack
+Combat Frenzy|2 cold*9 charge*10 lightning*3|동결·감전사·고정 시 격분 충전 획득
+Charge Regulation|1 charge*12|충전 보유 시 치명·속도·방어 버프
+Alchemist's Boon|4|플라스크 충전 지속 획득
+Siphon Elements|0 spellelem*16 infusion*10|동결·감전·점화 시 원소 주입 생성
+Mana Remnants|1 spellelem*10|원소 상태 이상 적 처치로 마나 수급
+Raging Spirits|0 firespell*20|화염 주문 사용 시 격노의 유령 소환
+Spirits of Solerai|0 firespell*22|화염 주문 사용 시 태양 혼백 소환
+Elemental Invocation|0 spellelem*9|원소 상태 이상으로 충전해 주문 연발
+Cast on Critical|0 critspell*9|치명타로 보조 주문 자동 시전
+Grim Feast|0 undead*18|죽은 소환수 즉시 부활
+Sacrifice|0 undead*4|소환수를 시체 대신 사용
+Skeletal Cleric|0 undead*24|소환수 치유와 부활 담당
+Skeletal Frost Mage|0 undead*13|소환수에게 냉기 보호막 부여
+Skeletal Storm Mage|0 undead*13|감전으로 소환수 피해 보조
+Skeletal Sniper|0 undead*9|원거리 화력 보조
+Projected Mirage|0 bow*15 spear*7 crossbow*9|회피 시 신기루가 투사체 스킬 사용|projectile
+Shard Scavenger|0 crossbow*22 grenade*6|상태 이상 소모로 재장전과 수류탄 회복|crossbow
+Scrap Collector|0 trap*20 grenade*20|파편을 모아 덫·수류탄 추가 사용
+Trail of Caltrops|0 trap*4 hazard*10 bow*3|회피 자리에 마름쇠 살포
+Seething Metal|0 sword*20|파묻힌 칼날을 떠다니는 검으로 발사|sword
+Jagged Edge|0 dagger*16 physicalmelee*10|파열 시 근접 물리 피해 추가|melee
+Grim Bargain|0 dagger*14|어둠 재생과 어둠 효과 강화|dagger
+Cloak of Darkness|0 dagger*7|소모한 어둠을 방호로 전환|dagger
+Lingering Illusion|1 crit*4 dagger*3|회피 환영이 권능 충전 제공
+Savage Fury|0 shape*22|야수 광란으로 피해·맹공 획득|shape
+Feral Invocation|0 shape*9|마나 소모로 변신 공격 환영 생성|shape
+Briarpatch|0 shape*3 plant*12|물리 공격 피해를 저장해 가시밭 생성
+Ravenous Swarm|0 minion*7 poison*8|벌레 떼가 중독과 방어도 파괴
+Reaper's Invocation|0 melee*2|근접 처치로 주문 연발
+Magma Barrier|0 shield*14|막기 확률 증가와 용암 반격|shield
+Barrier Invocation|0 es*3|보호막 피격으로 주문 발동
+Arcane Parry|0 parry*6|흘려보내기 강화
+Rhoa Mount|0 bow*3 spear*3|탈것을 타고 이동하며 사격
+Blink|2 spell*4|회피 구르기를 순간이동으로 대체

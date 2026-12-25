@@ -1,0 +1,31 @@
+// 고른 언어에 맞는 화면 코드를 미리 받아 두고, 나머지 코드가 다 실행된 뒤 붙인다
+// AT: 이 파일이 있는 폴더 주소. 화면 주소(/poe2)와 파일 위치가 달라서 자료는 모두 AT를 앞에 붙여 받는다
+window.AT = document.currentScript.src.replace(/[^/]*$/, '');
+(() => {
+  // 언어: 예전 주소의 #en, #ko → 전에 고른 언어 → 브라우저 언어
+  let g = {};
+  try {
+    g = JSON.parse(localStorage.getItem('poe2gen') || '{}') || {};
+  } catch (e) {}
+  const h = (location.hash.match(/^#(en|ko)$/) || [])[1],
+    l = h || g.lang || (/^ko/i.test(navigator.language || 'ko') ? 'ko' : 'en');
+  if (h) {
+    try {
+      localStorage.setItem('poe2gen', JSON.stringify({ ...g, lang: h }));
+    } catch (e) {}
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  window.LG = l;
+  document.documentElement.lang = l;
+  const u = AT + (l === 'en' ? 'app.en.js' : 'app.js'),
+    k = document.createElement('link');
+  k.rel = 'preload';
+  k.as = 'script';
+  k.href = u;
+  document.head.append(k);
+  document.addEventListener('DOMContentLoaded', () => {
+    const s = document.createElement('script');
+    s.src = u;
+    document.body.append(s);
+  });
+})();

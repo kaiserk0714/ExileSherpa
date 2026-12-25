@@ -1,3 +1,7 @@
+# 1.46.1 | 2026-12-25 | Added
+## Home page
+- Added a BETA TEST flag next to the logo.
+
 # 1.46.0 | 2026-12-25 | Improved
 ## Menu order
 - Build View and Leveling Guide menus now follow the order you build in: Ascendancy, Passives, Skills and Gear first, then DPS, Defence and Final Analysis.

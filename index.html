@@ -10,6 +10,7 @@
 *{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0d0d0d;color:#e9dcc6;font:16px/1.6 'IBM Plex Sans KR','Malgun Gothic',system-ui,sans-serif;padding:16px}
 #go{display:flex;flex-direction:column;align-items:center;color:inherit;text-decoration:none;border-radius:12px}
 img{display:block;width:min(1024px,calc(100vw - 32px),calc(100vh - 170px));height:auto;aspect-ratio:1;-webkit-mask-image:radial-gradient(closest-side,#000 86%,transparent);mask-image:radial-gradient(closest-side,#000 86%,transparent)}
+#go i{position:relative;display:block}#fl{position:absolute;left:64%;top:38%;width:36%;height:32%;pointer-events:none}
 #go span{font-size:18px;font-weight:600;padding:10px 28px;border:1px solid #8a6f4a;border-radius:6px;background:#1a1613}
 #go:hover span,#go:focus-visible span{background:#e9dcc6;color:#14100c}#go:focus-visible{outline:2px solid #e9dcc6;outline-offset:4px}
 nav{margin-top:12px;display:flex;gap:6px}nav button{font:inherit;font-size:14px;color:#948a7b;background:none;border:1px solid transparent;border-radius:6px;padding:4px 12px;cursor:pointer}nav button[aria-pressed=true]{color:#e9dcc6;border-color:#5b4a34}nav button:hover,nav button:focus-visible{color:#e9dcc6}
@@ -21,7 +22,7 @@ footer{margin-top:10px;font-size:13px;color:#948a7b;text-align:center}
 #crd .lg tbody th{width:38%}#crd .lg td:last-child{width:28%}
 </style></head><body>
 <button id="cr" aria-haspopup="dialog">Credit</button>
-<a id="ver" href="/poe2?news"><b>Ver 1.46.0</b><span>2026-12-25 22:54</span><span id="vg">게임 패치 1.0.1 자료</span><u id="vn">패치 노트 보기</u></a>
+<a id="ver" href="/poe2?news"><b>Ver 1.46.1</b><span>2026-12-25 23:16</span><span id="vg">게임 패치 1.0.1 자료</span><u id="vn">패치 노트 보기</u></a>
 <dialog id="crd" aria-labelledby="crh"><div id="crt"><h2 id="crh">Credit</h2><div role="group" aria-label="Language / 언어"><button data-k="ko" lang="ko">한글</button><button data-k="en" lang="en">English</button></div></div><div id="crb" tabindex="0"><div data-c="ko" lang="ko">
 <p class="nt">Exile Sherpa는 게임을 좋아하는 유저가 만든 비공식 팬사이트예요. Grinding Gear Games, 카카오게임즈와 관련이 없어요. <b>권리자나 자료 제공자가 요청하면 해당 자료는 언제든지 다른 자료로 대체하거나 내릴게요.</b> 요청은 <a href="https://github.com/kaiserk0714/ExileSherpa/issues" target="_blank" rel="noopener">GitHub Issues</a>에 남겨 주세요.</p>
 <h3>게임 자료와 계산</h3>
@@ -167,10 +168,45 @@ SOFTWARE.</pre></details>
 <p>Saved builds, guides and jewels stay in your browser and are not sent to our server.</p>
 <p class="en" lang="en">This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</p>
 </div></div><div id="crf"><button id="crx">닫기</button></div></dialog>
-<a id="go" href="/poe2"><img src="/home/exile-sherpa.webp" width="1024" height="1024" alt="Exile Sherpa"><span>POE2 빌드</span></a>
+<a id="go" href="/poe2"><i><img src="/home/exile-sherpa.webp" width="1024" height="1024" alt="Exile Sherpa"><canvas id="fl" role="img" aria-label="테스트 버전"></canvas></i><span>POE2 빌드</span></a>
 <nav aria-label="Language / 언어"><button data-l="ko" lang="ko">한글</button><button data-l="en" lang="en">English</button></nav>
 <footer id="ft">팬이 만든 비공식 도구예요. Grinding Gear Games, 카카오게임즈와 관련이 없어요.</footer>
 <script>
+// 테스트 버전 깃발. 천을 미리 그려 두고 세로 줄로 잘라 물결치게 옮긴다. 좌표는 로고 한 변을 1000으로 본 값
+(() => {
+  const c = document.getElementById('fl'), x = c.getContext('2d'), t = document.createElement('canvas'), W = 215, H = 104, Q = 4;
+  const A = [738, 556], R = -0.52, still = matchMedia('(prefers-reduced-motion: reduce)');
+  t.width = W * Q; t.height = H * Q;
+  {
+    const g = t.getContext('2d'); g.scale(Q, Q);
+    const edge = d => { g.beginPath(); g.moveTo(0, d); g.lineTo(W - d, d); g.lineTo(W - 28 - d * 0.6, H / 2); g.lineTo(W - d, H - d); g.lineTo(0, H - d); };
+    const b = g.createLinearGradient(0, 0, 0, H); b.addColorStop(0, '#8e2419'); b.addColorStop(0.55, '#74190f'); b.addColorStop(1, '#4f0f09');
+    edge(1); g.fillStyle = b; g.fill(); g.strokeStyle = '#d9a75c'; g.lineWidth = 2.6; g.stroke();
+    edge(7); g.strokeStyle = 'rgba(233,196,130,.45)'; g.lineWidth = 1; g.stroke();
+    g.font = "700 39px Georgia,'Times New Roman',serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#f6deb0';
+    g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 6; g.shadowOffsetY = 4;
+    g.fillText('BETA', 94, 32, 150); g.fillText('TEST', 94, 74, 150);
+  }
+  let s = 0;
+  const size = () => { const w = c.clientWidth, d = Math.min(4, 2 * (devicePixelRatio || 1)); c.width = Math.round(w * d); c.height = Math.round(c.clientHeight * d); s = c.width / 360; draw(still.matches ? 900 : performance.now()); };
+  const draw = ms => {
+    const T = ms / 1000; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height);
+    x.setTransform(s, 0, 0, s, -640 * s, -380 * s); x.translate(A[0], A[1]); x.rotate(R);
+    const N = 215, w = W / N;
+    for (let i = 0; i < N; i++) {
+      const u = i / N, a = u * 7.2 - T * 4.6, m = 3 + 11 * u, y = (Math.sin(a) + 0.35 * Math.sin(a * 1.9 + 1)) * m * Math.min(1, u * 6), k = Math.cos(a) * Math.min(1, u * 5);
+      x.drawImage(t, i * w * Q, 0, w * Q, H * Q, i * w, y, w + 0.6, H);
+      // 접힌 쪽은 어둡게, 빛을 받는 쪽은 밝게
+      x.globalCompositeOperation = 'source-atop'; x.fillStyle = k > 0 ? `rgba(0,0,0,${0.36 * k})` : `rgba(255,214,150,${-0.16 * k})`; x.fillRect(i * w, y - 1, w + 0.1, H + 2); x.globalCompositeOperation = 'source-over';
+    }
+    const p = x.createLinearGradient(-6, 0, 5, 0); p.addColorStop(0, '#2c1c10'); p.addColorStop(0.45, '#8a6238'); p.addColorStop(1, '#3a2514');
+    x.fillStyle = p; x.fillRect(-6, -14, 9, H + 40);
+    x.fillStyle = '#d9a75c'; x.fillRect(-7.5, 6, 12, 4); x.fillRect(-7.5, H - 10, 12, 4);
+    x.beginPath(); x.moveTo(-1.5, -44); x.lineTo(7, -22); x.lineTo(-1.5, -10); x.lineTo(-10, -22); x.closePath(); x.fillStyle = '#b9b2a6'; x.fill(); x.strokeStyle = '#4a443c'; x.lineWidth = 1.4; x.stroke();
+  };
+  const loop = ms => { if (still.matches) return draw(900); draw(ms); requestAnimationFrame(loop); };
+  new ResizeObserver(size).observe(c); still.addEventListener('change', () => requestAnimationFrame(loop)); requestAnimationFrame(loop);
+})();
 (() => {
   const T = { ko: ['POE2 빌드', '팬이 만든 비공식 도구예요. Grinding Gear Games, 카카오게임즈와 관련이 없어요.', 'Exile Sherpa - POE2 빌드 생성기', '게임 패치 1.0.1 자료', '패치 노트 보기'], en: ['POE2 Builds', 'Unofficial fan-made tool. Not affiliated with Grinding Gear Games or Kakao Games.', 'Exile Sherpa - POE2 build generator', 'Game patch 1.0.1 data', 'Read patch notes'] };
   const go = document.getElementById('go'), get = () => { try { return JSON.parse(localStorage.getItem('poe2gen') || '{}'); } catch (e) { return {}; } };

@@ -1,3 +1,7 @@
+# 1.26.3 | 2026-12-25 | Improved
+## Gem button order
+- On the leveling guide skill screen, the gem buttons are now in this order: skill gems, support gems, spirit gems, socketed skills, suggested skills, suggested supports.
+
 # 1.26.2 | 2026-12-25 | Improved
 ## Socketed skills
 - For gems that hold other skill gems, such as Blasphemy, the button is now called Socketed skills.

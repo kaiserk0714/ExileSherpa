@@ -6,7 +6,7 @@ function cmOne(cm) {
   for (const [n, L] of M) cm['sk:' + n] = [cm['sk:' + n], ...L.sort((x, y) => x[0] - y[0]).map(z => z[1])].filter(Boolean).join('\n');
   if (cm.ws) { cm.ws2 = [cm.ws2, cm.ws].filter(Boolean).join('\n'); delete cm.ws; } return cm;
 }
-const GWT = () => GU.mp ? '주력 스킬 고르기' : { in: '보조 장착 스킬', recs: '추천 스킬젬', rec: '추천 보조젬', skill: '스킬젬', all: '보조젬', spi: '정신력스킬젬' }[GU.tab];
+const GWT = () => GU.mp ? '주력 스킬 고르기' : { in: '보조 장착 스킬젬', recs: '추천 스킬젬', rec: '추천 보조젬', skill: '스킬젬', all: '보조젬', spi: '정신력스킬젬' }[GU.tab];
 const gFrm = () => `<div class="glt"><button type="button" class="btn" data-wsq="1" aria-haspopup="dialog">무기 세트</button><div id="gLs"></div></div><aside id="gL" aria-label="장착 스킬"></aside><div id="gC"></div><aside id="gP" aria-label="젬 고르기와 코멘트"><div id="gtb"></div><div id="gCm"></div></aside><div id="gW" hidden><div id="gR" role="dialog" aria-modal="true" aria-labelledby="gwt"><div class="gwh"><h3 id="gwt"></h3><button type="button" class="btn" data-gwx="1" aria-label="닫기">✕</button></div><div class="grh"><input type="search" id="gq" placeholder="젬 이름, 효과, 태그 검색" aria-label="젬 이름, 효과, 태그 검색" autocomplete="off"><div id="gfl" role="group" aria-label="속성 필터"></div><div id="gws"></div><div id="gtg" role="status"></div></div><div id="gls"></div><div class="gwf"><button type="button" class="btn on" data-gwx="1">닫기</button></div></div></div>`;
 let gwF = null;
 function gWin(on) {
@@ -16,7 +16,7 @@ function gWin(on) {
 function gwDraw(c) {
   if (gyV) GU.win = 0; $('gW').hidden = !GU.win; $('gP').hidden = !!gyV; if (gyV) return; const nm = S.nm && !c.z, mt = c.z && isMeta(c.g);
   if (GU.win) gRight(c); else if (GU.tab === 'in' && !mt) GU.tab = 'rec';
-  $('gtb').className = mt ? 'g6' : 'g5'; $('gtb').innerHTML = [...(mt ? [['in', '보조 장착 스킬']] : []), ['recs', '추천 스킬젬'], ['rec', '추천 보조젬'], ['skill', '스킬젬'], ['all', '보조젬'], ['spi', '정신력스킬젬']].map(([k, t]) => `<button type="button" data-gtab="${k}" aria-haspopup="dialog">${t}</button>`).join('');
+  $('gtb').className = mt ? 'g6' : 'g5'; $('gtb').innerHTML = [['skill', '스킬젬'], ['all', '보조젬'], ['spi', '정신력스킬젬'], ...(mt ? [['in', '보조 장착 스킬젬']] : []), ['recs', '추천 스킬젬'], ['rec', '추천 보조젬']].map(([k, t]) => `<button type="button" data-gtab="${k}" aria-haspopup="dialog">${t}</button>`).join('');
   { const b = $('gCm'), k = nm ? '' : 'sk:' + c.g.n, v = k && gySg().cm?.[k] || '', o = b.querySelector('gy-ed'); if (!k) b.innerHTML = ''; else if (!o || o.dataset.cm !== k || o.value !== v || b.dataset.l !== S.lang) { b.dataset.l = S.lang; b.innerHTML = `<h3>[ ${esc(gn(c.g))} ] 코멘트</h3>${gyEdH(`data-cm="${esc(k)}" aria-label="${esc(gn(c.g))} 코멘트"`, v, '왜 쓰는지, 어떻게 쓰는지 적으세요 (@를 치면 스킬 목록)')}`; } }
   if (!GU.win) return; $('gwt').textContent = GWT(); const su = !GU.mp && (GU.tab === 'rec' || GU.tab === 'all'), p = GU.pend && D.P.find(s => s.n === GU.pend);
   $('gws').innerHTML = su ? `<b>${esc(gn(c.g))} ${c.L.length}/${c.max}</b>${c.L.map((q, i) => `<button type="button" ${p ? 'data-gpk' : 'data-gsw'}="${i}" aria-pressed="${!p && GU.slot === i}">${sIc(q.s)}${esc(gn(q.s))}</button>`).join('')}${Array.from({ length: Math.max(0, c.max - c.L.length) }, () => '<span>빈 칸</span>').join('')}` : ''; $('gws').classList.toggle('pk', !!p);

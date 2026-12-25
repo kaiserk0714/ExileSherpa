@@ -21836,7 +21836,7 @@ function anMy() {
   }
   if (RSV) {
     const c = RSV[0],
-      G = GM ? GRC.find(z => S.lv <= z[0]) : null;
+      G = GM || S.lv < 65 ? GRC.find(z => S.lv <= z[0]) : null;
     const lk = [];
     REL.forEach((n, i) => {
       const t = Math.min(c.cap[i], G ? G[i === 3 ? 4 : 3] : i === 3 ? 0 : c.cap[i]),

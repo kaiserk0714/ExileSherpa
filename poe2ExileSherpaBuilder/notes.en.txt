@@ -1,3 +1,7 @@
+# 1.26.7 | 2026-12-25 | Fixed
+## Skills inside Projected Mirage
+- In gems that hold other skill gems, such as Projected Mirage, you can now remove, replace or put back a gem that is the same as your main skill.
+
 # 1.26.6 | 2026-12-25 | Improved
 ## Gear windows
 - The windows for picking and making gear now stay inside the gear screen and no longer cover the top and left menus.

@@ -1,3 +1,7 @@
+# 1.48.1 | 2026-12-26 | Fixed
+## Display
+- Fixed the language label being cut off in narrow windows
+
 # 1.48.0 | 2026-12-26 | Added
 ## Ascendancy slots
 - Added slots that only appear once the matching ascendancy node is allocated. Other ascendancies do not see them

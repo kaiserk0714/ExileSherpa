@@ -3777,7 +3777,6 @@ button.chp:hover {
   justify-content: center;
 }
 .rbk > .gh .btn {
-  min-width: 84px;
   min-height: 44px;
   font:
     600 15px/1.4 'IBM Plex Sans KR',
@@ -4420,7 +4419,7 @@ select:disabled,
   #form {
     min-width: 0;
     gap: 8px;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(150px, 1.7fr) minmax(0, 1.05fr) 78px minmax(92px, 1fr) 78px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(150px, 1.7fr) minmax(0, 1.05fr) 78px minmax(92px, 1fr) 86px;
   }
   #form label,
   #form .lab {
@@ -15734,4 +15733,8 @@ div.sm {
   .sm .M {
     height: 480px;
   }
+}
+#lang {
+  padding-left: 8px;
+  padding-right: 0;
 }

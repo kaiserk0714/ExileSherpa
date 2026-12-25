@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><title>POE2 빌드 생성기</title><link rel="icon" type="image/png" href="favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="boot.js?v=e5d11ed1"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=4a9e620d"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=4001fd2d"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=8231b086">
+<script src="boot.js?v=b2ea62e4"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=4a9e620d"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=4001fd2d"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=8231b086">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#111418;--deep:#0f1216;--pan:#20252d;--line:#3d4653;--ink:#f5f7fa;--dim:#b4bdca;--ac:#e8d5c0;--on:#111418;--df:#6fdcab}
@@ -576,6 +576,19 @@ span.stb{display:inline-flex;align-items:center;justify-content:center;cursor:de
 @media(min-width:1181px){#t-gear .gv-inv .gv-jg{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#566274 transparent}#t-gear .gv-jw .gv-tip{z-index:6}}
 .gn-j{display:flex;align-items:center;gap:12px;flex:none;white-space:nowrap;font-size:15.5px;margin-right:auto}.gn-t:has(.gn-j) .gn-r{flex:0 1 auto}.gn-j{padding-left:16px;border-left:1px solid var(--line)}
 .ls-l .ks{color:#ffd36a;font-weight:700;border-bottom:2px solid #ff8a80}
+/* DPS 화면: 위 한 줄, 왼쪽 결과, 오른쪽 탭 */
+#t-dps:not([hidden]){display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.dp-t{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;flex:none}.dp-t .zrsets{display:flex;gap:0;flex:none}.dp-t .zrsets button{min-height:38px;padding:3px 14px;gap:9px;border-color:#566274;border-radius:0}.dp-t .zrsets button:first-child{border-radius:6px 0 0 6px}.dp-t .zrsets button+button{border-left:0;border-radius:0 6px 6px 0}.dp-t .zrsets small{display:none}.dp-t .zrsets .zrv{font-size:16px;min-width:0}
+.dp-t .dset{margin:0;gap:8px 18px;align-items:center}.dp-t .dset label,.dp-t .dset .rg span{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:15px}.dp-t .dset select{min-height:38px;padding:4px 8px;width:auto;max-width:270px}.dp-t .dset .rg input{width:120px}.dp-t .dset output{font-size:16px}
+.dp-m{flex:1;min-height:0;display:grid;grid-template-columns:minmax(380px,30fr) minmax(0,70fr);gap:12px}.dp-m>.zrp{display:flex;flex-direction:column;min-height:0}.dp-l .zrh{min-height:50px;flex:none;background:#2f3845}.dp-s{flex:1;min-height:0;overflow:auto;padding:12px 8px 12px 14px;scrollbar-width:thin;scrollbar-color:#566274 transparent;scrollbar-gutter:stable}.dp-s.zrc{display:block}
+.dp-l h4{margin:12px 0 4px;padding-top:10px;border-top:1px solid var(--line);font-size:15px;color:var(--gold)}.dp-l p{margin:6px 0 0}.dp-l .zrdp b{font-size:32px}.dp-l .zrdp>b:first-child{color:#ffe45e}.dp-l .zrdp .up{color:var(--df)}.dp-l .zrbar{height:10px;max-width:none!important}.dp-l .zrmix{height:11px}.dp-l .zrr{min-height:30px;padding:2px 0;border:0!important}
+.dp-k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 26px}.dp-k>div{display:flex;justify-content:space-between;gap:8px;min-height:30px;align-items:center;white-space:nowrap}.dp-k span{color:var(--dim)}.dp-k small{font-size:13px}.dp-k b{font-size:16.5px;font-variant-numeric:tabular-nums}
+.dp-b{display:flex;align-items:flex-end;gap:4px;min-height:50px;padding:7px 10px 0;background:#2f3845;border-bottom:1px solid var(--line);flex:none}.dp-b button{border:1px solid transparent;border-bottom:0;border-radius:6px 6px 0 0;background:none;color:#c6ced7;font:inherit;padding:8px 17px;cursor:pointer;white-space:nowrap}.dp-b button:hover:not(:disabled){background:#3a4452}.dp-b button:disabled{opacity:.4;cursor:default}.dp-b [aria-selected=true]{background:var(--pan)!important;border-color:var(--line);color:#ffe08a;font-weight:700;margin-bottom:-1px}.dp-b i{font-style:normal;font-weight:400;color:var(--dim);margin-left:7px}
+.dp-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 34px}.dp-g h4{margin:0 0 4px;font-size:15px;color:var(--dim)}.dp-g .zrr{display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,88px) 58px}.dp-s>p.dim{margin:14px 0 0;font-size:14px}.dp-w{max-width:940px}.dp-w>.zrbt .btn{flex:none}.dp-w>.zrbt{margin-top:14px}
+@media(max-width:1500px){.dp-m{grid-template-columns:350px minmax(0,1fr)}.dp-g{gap:0 18px}.dp-g .zrr{grid-template-columns:minmax(0,1fr) minmax(24px,46px) 54px;gap:7px}.dp-b button{padding:8px 11px}.dp-t{gap:8px 12px}.dp-k{gap:0 16px}}
+@media(max-width:1180px){.dp-m{flex:none;grid-template-columns:minmax(0,1fr)}.dp-s{overflow:visible}}@media(max-width:860px){.dp-g{grid-template-columns:minmax(0,1fr);gap:14px}.dp-b{overflow-x:auto;overflow-y:hidden}.dp-t .zrsets{flex-wrap:wrap}}
+.dp-l .zrdp{white-space:nowrap;gap:8px}@media(max-width:1500px){.dp-l .zrdp b{font-size:26px}}.dp-w .zrr{gap:14px}.dp-w>p.dim{margin-top:12px}
+.dp-k span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head><body>
 <div id="app"><div id="bz" role="status" hidden>계산 중…</div>

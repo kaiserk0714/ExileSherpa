@@ -1,3 +1,9 @@
+# 1.32.0 | 2026-12-25 | Improved
+## DPS screen
+- Everything now fits on one screen. Expected DPS, key numbers, damage mix and cost always show on the left.
+- DPS sources, active conditions, spirit gains and excluded items are tabs on the right. Turning on a condition updates the DPS on the left right away.
+- Weapon sets and the target share the top row.
+
 # 1.31.0 | 2026-12-25 | Improved
 ## Leveling guide passives
 - The top rows now match the other screens. Pick a range to see the nodes taken up to it.

@@ -3188,5 +3188,10 @@
 "[ § ] 안내": "[ § ] Notes",
 "disabled title=\"이 칸은 추천 장비가 없어요\"": "disabled title=\"No suggested gear for this slot\"",
 "지금 고칠 점이 없어요.": "Nothing to fix right now.",
-"disabled title=\"활성화된 주얼 슬롯이 없어요\"": "disabled title=\"No active jewel sockets\""
+"disabled title=\"활성화된 주얼 슬롯이 없어요\"": "disabled title=\"No active jewel sockets\"",
+"노드 순서": "Node order",
+"트리가 바뀌는 레벨": "Level where the tree changes",
+"§ 성향의 추천 패시브를 모든 구간에 채웠어요. 직접 찍은 노드는 그대로예요.§": "Filled every range with recommended passives for the § style. Nodes you picked yourself are kept.§",
+"추천 패시브를 모든 구간에 채웠어요. 직접 찍은 노드는 그대로예요.§": "Filled recommended passives in every range. Nodes you picked yourself are kept.§",
+"주력 스킬이 없는 구간은 비워 뒀어요.": "Ranges without a main skill were left empty."
 }

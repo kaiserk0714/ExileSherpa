@@ -1,3 +1,10 @@
+# 1.31.0 | 2026-12-25 | Improved
+## Leveling guide passives
+- The top rows now match the other screens. Pick a range to see the nodes taken up to it.
+- The slider is now called Node order and covers levels 1 to 100. Moving it opens the range that level belongs to.
+## Passive tree
+- Notables and keystones no longer shrink when you zoom out. They still grow when you zoom in.
+
 # 1.30.0 | 2026-12-25 | Improved
 ## Build View skills and gear
 - Both screens now match the leveling guide. Gem picking, suggested gear, weapon sets and the resistance breakdown open as windows.

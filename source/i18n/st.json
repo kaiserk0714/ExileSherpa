@@ -228,7 +228,6 @@
 "장비 탭에서 칸을 누르고 장비 메뉴를 열면 새로 만들기, 고유, 룬으로 바꿔 볼 수 있어요. 마음에 들면 거래소에서 바로 찾으세요.": "In Gear, click a slot and open the Gear menu to craft new items, swap in uniques or change runes. If you like the result, find it on trade.",
 "더블클릭": "Double-click",
 "노드 찍기·빼기": "to allocate or remove a node",
-"전직은 앞 구간에서 찍으면 뒤 구간에도 들어가요. 패시브는 구간이 아니라 단계로 나눠요. 단계는 주력 스킬이나 무기가 바뀌는 레벨에서 자동으로 나뉘고, 레벨 막대로 몇 레벨에 어떤 노드를 찍는지 볼 수 있어요. 스킬과 장비는 구간마다 따로 골라요.": "Ascendancy nodes taken in one range carry over to later ranges. Passives are split by stage, not by range. Stages split automatically where the main skill or weapon changes, and the level slider shows which node to take at each level. Skills and gear are picked per range.",
 "분석 탭은 고칠 곳을 심한 순서로 보여 줘요. 불러온 캐릭터는 바꾸기를 누르면 바로 반영되고 되돌릴 수 있어요.": "The Analysis tab lists what to fix, worst first. For an imported character, changes apply at once and can be undone.",
 "캐릭터 이름": "Character name",
 "PoB 코드에는 이름이 없어서 직접 적어야 해요 (안 적어도 돼요)": "Optional. PoB codes do not contain the name",
@@ -254,5 +253,6 @@
 "지능": "Intelligence",
 "오른쪽 칸": "Right panel",
 "스킬 화면의 추천 스킬젬을 누르면 창이 떠요. 하나씩 추가하거나, 모두 추가로 그 구간 레벨까지 나오는 스킬과 보조 젬을 한 번에 채워요. 전직, 패시브, 장비는 그대로 둬요. 보조 젬 슬롯 수와 코멘트는 스킬마다 따로 정해요. 무기 세트 버튼을 누르면 세트 1과 세트 2를 나눠요.": "On the skill screen, Suggested skills opens a window. Add skills one by one, or use Add all to fill in every skill and support gem available up to that range's level. Ascendancy, passives and gear stay as they are. Support slots and comments are set per skill. The Weapon sets button lets you split set 1 and set 2.",
-"장비 화면의 추천 장비를 누르면 부위마다 1순위, 2순위 장비를 만들어 둘 수 있어요. 착용으로 그 구간의 DPS와 저항을 비교하세요.": "On the gear screen, Suggested gear lets you keep 1st and 2nd choices per slot. Use Equip to compare DPS and resistances in that range."
+"장비 화면의 추천 장비를 누르면 부위마다 1순위, 2순위 장비를 만들어 둘 수 있어요. 착용으로 그 구간의 DPS와 저항을 비교하세요.": "On the gear screen, Suggested gear lets you keep 1st and 2nd choices per slot. Use Equip to compare DPS and resistances in that range.",
+"전직과 패시브는 앞 구간에서 찍으면 뒤 구간에도 이어져요. 주력 스킬이나 무기가 바뀌는 레벨부터는 패시브 트리를 새로 짤 수 있어요. 패시브 화면 아래 노드 순서 막대로 몇 레벨에 어떤 노드를 찍는지 볼 수 있어요. 스킬과 장비는 구간마다 따로 골라요.": "Ascendancy and passive nodes taken in one range carry over to later ranges. From the level where the main skill or weapon changes, you can lay out a new tree. The Node order slider under the tree shows which node to take at each level. Skills and gear are picked per range."
 }

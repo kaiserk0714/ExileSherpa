@@ -6,7 +6,7 @@ function plOn(g = GM && gyL && gyG()) { return !!g && !g.nw && !g.op && !g.sg.so
 function plE() { return !!(GM && S.tab === 'tree' && r && !S.nw && plOn() && gyG().sg[0].pl); }
 const plStart = c => D.C[c]?.st ?? r.T.start, plCut = (L, i) => { while (i > 0 && !L[i].pl) i--; return i; }, plEnd = (L, i) => { let e = i; while (L[e + 1] && !L[e + 1].pl) e++; return e; }, plKs = L => L.map((z, i) => z.pl ? i : -1).filter(i => i >= 0);
 // 지금 보는 단계(첫 구간의 번호)
-function plK() { const L = gyG().sg, k = `${gyI}|${gyQ}`; if (k !== plKq || !L[plK9]?.pl) { plKq = k; plK9 = plCut(L, gyQ); plV9 = null; } return plK9; }
+function plK() { const L = gyG().sg, k = `${gyI}|${gyQ}`; if (k !== plKq || !L[plK9]?.pl) { plKq = k; plK9 = plCut(L, gyQ); plV9 = L[gyQ].t; } return plK9; }
 const plP = (k = plK()) => gyG().sg[k].pl, plR = (k = plK()) => { const L = gyG().sg; return { f: L[k].f, t: L[plEnd(L, k)].t }; }, plLv = () => { const { f, t } = plR(); return plV9 === null ? t : Math.min(t, Math.max(f, plV9)); };
 // 노드마다 찍는 레벨: 퀘스트로 얻는 점수는 세트 전용 노드 몫으로 남겨 두고, 나머지는 적은 순서대로
 const plC9 = new WeakMap(); function plO(p, t) {
@@ -108,38 +108,29 @@ async function plFill(all) {
     }
   } catch (e) { console.error(e); } finally { gyFx = 0; gyB = 0; }
   for (const z of L) if (z.st) z.st.style = sy; gyQ = q0; await gyOpenSeg(); plK9 = k0; plKq = `${gyI}|${gyQ}`; plV9 = v0; gyFlush(); info(); guide(); fit(); paint(); const z = R.length === 1 && R[0][1];
-  const nc = n && b9 === K9.map(k => JSON.stringify(plNow9(gyG().sg[k].pl))).join(); say(nc ? '포인트를 다 써서 더 채울 노드가 없어요. 새로 받으려면 시작점 옆 노드를 더블클릭해서 뺀 다음 누르세요.' : !n ? '주력 스킬이 없어서 채우지 못했어요. 스킬 화면에서 주력 스킬을 먼저 고르세요.' : z ? `${plSy()} 성향의 추천 패시브를 채웠어요. 직접 찍은 노드는 그대로예요.` : `${plSy()} 성향의 추천 패시브를 모든 단계에 채웠어요. 직접 찍은 노드는 그대로예요.${no ? ` 주력 스킬이 없는 단계 ${no}개는 비워 뒀어요.` : ''}`);
+  const nc = n && b9 === K9.map(k => JSON.stringify(plNow9(gyG().sg[k].pl))).join(); say(nc ? '포인트를 다 써서 더 채울 노드가 없어요. 새로 받으려면 시작점 옆 노드를 더블클릭해서 뺀 다음 누르세요.' : !n ? '주력 스킬이 없어서 채우지 못했어요. 스킬 화면에서 주력 스킬을 먼저 고르세요.' : z ? `${plSy()} 성향의 추천 패시브를 채웠어요. 직접 찍은 노드는 그대로예요.` : `${plSy()} 성향의 추천 패시브를 모든 구간에 채웠어요. 직접 찍은 노드는 그대로예요.${no ? ' 주력 스킬이 없는 구간은 비워 뒀어요.' : ''}`);
 }
 { const f0 = nbFill; nbFill = function (k) { if (k === 'm') { gyFlush(); delete gyG().op; plU = []; gyOpenSeg(); return; } if (!plE() || k === 'a') return f0(k); plFill(k === 'all'); }; const b0 = nbBack; nbBack = function (k) { return k === 'p' && plE() ? plBack() : b0(k); }; }
 
-// ---- 위쪽 단계 줄과 레벨 막대
-const plWy = k => { if (!k) return '처음 단계'; const d = plDf(plKey(k), plKo(k)); return d === 's' ? '주력 스킬이 바뀌는 레벨' : d === 'w' ? '무기가 바뀌는 레벨' : d === 'c' ? '직업이 바뀌는 레벨' : '직접 나눈 단계'; }, plNm = k => { const L = gyG().sg; let i = k; const e = plEnd(L, k); while (i < e && !L[i].st) i++; const q = plKey(i) || plKo(k); return q ? gn(D.G[q[0]]) : ''; };
-const plTk = () => { const { f, t } = plR(), v = plLv(), n = t - f || 1, Q = l => l > 1 && lvW(l) > lvW(l - 1), A = Array.from({ length: t - f + 1 }, (_, i) => f + i), pin = x => x === v || x === f || x === t, nr = (a, b) => a !== b && Math.abs(a - b) / n < .03, X = A.filter(l => pin(l) || Q(l) || n < 16 || l % 10 === 0).filter(l => pin(l) || !A.some(x => pin(x) && nr(x, l)) && (Q(l) ? !A.some(x => Q(x) && x > l && nr(x, l)) : !A.some(x => Q(x) && nr(x, l)))); return X.map(l => `<button data-pv="${l}" style="left:${(l - f) / n * 100}%" class="${l === v ? 'on' : ''}${Q(l) ? ' ev' : ''}"${Q(l) ? ' title="퀘스트로 무기 세트 패시브를 얻는 레벨"' : ''}>${l}</button>`).join(''); };
-function plBar() {
-  const L = gyG().sg, K9 = plKs(L), k = plK(), { f, t } = plR(), v = plLv(), one = K9.length < 2, last = k === K9[K9.length - 1];
-  const a = `${K9.map((q, i) => { const R = plR(q); return `<button data-pk="${q}" class="${q === k ? 'on' : ''}" aria-pressed="${q === k}" title="${plWy(q)}"><b>${i + 1}단계</b><small>${gyNm(R)}${plNm(q) ? `, ${esc(plNm(q))}` : ''}</small></button>`; }).join('')}${gyV ? '' : `<button class="ad" data-px="add">+ 단계</button>${one ? '' : '<button class="ad" data-px="del">− 단계</button>'}`}`;
-  const b = `<div class="ls-t"><b class="ls-h">찍는 레벨</b><button class="btn" data-pv="${v - 1}" id="plD" aria-label="1레벨 아래"${v > f || k ? '' : ' disabled'}>◀</button><div class="ls-s"><input type="range" id="plr" min="${f}" max="${t}" step="1" value="${v}" aria-label="확인할 레벨" aria-valuetext="${v}레벨"><div class="ls-l" id="plT">${plTk()}</div></div><button class="btn" data-pv="${v + 1}" id="plN" aria-label="1레벨 위"${v < t || !last ? '' : ' disabled'}>▶</button></div>`; return [a, b];
-}
-{ const d0 = gyDraw; gyDraw = function () { const a = document.activeElement?.id === 'plr'; d0.apply(this, arguments); const pb = $('plB'), on9 = plE() && !gyG().nw && S.tab === 'tree'; pb.hidden = !on9; if (!on9) { pb.innerHTML = ''; return; } const [x, y] = plBar(), g = $('gyb').querySelector('.gy-sg'), q = $('gyb').querySelector('.gy-r'); if (g) { g.innerHTML = x; g.setAttribute('aria-label', '패시브 단계'); g.classList.add('pl-s'); q?.before(g); } q?.remove(); pb.className = 'pl-l'; pb.innerHTML = y; gyH(); if (a) $('plr')?.focus({ preventScroll: true }); }; }
+// ---- 노드 순서 막대: 가이드 전체 레벨을 한 막대로 보여 준다. 다른 구간의 레벨로 옮기면 그 구간이 열린다
+const plWy = k => { const d = plDf(plKey(k), plKo(k)); return d === 's' ? '주력 스킬이 바뀌는 레벨' : d === 'w' ? '무기가 바뀌는 레벨' : d === 'c' ? '직업이 바뀌는 레벨' : '트리가 바뀌는 레벨'; }, plNm = k => { const L = gyG().sg; let i = k; const e = plEnd(L, k); while (i < e && !L[i].st) i++; const q = plKey(i) || plKo(k); return q ? gn(D.G[q[0]]) : ''; };
+const plRg = () => { const L = gyG().sg; return { f: L[0].f, t: L[L.length - 1].t }; }, plTk = () => { const { f, t } = plRg(), v = plLv(), K9 = new Map(plKs(gyG().sg).slice(1).map(i => [gyG().sg[i].f, i])), n = t - f || 1, Q = l => l > 1 && lvW(l) > lvW(l - 1), A = Array.from({ length: t - f + 1 }, (_, i) => f + i), pin = x => x === v || x === f || x === t || K9.has(x), nr = (a, b) => a !== b && Math.abs(a - b) / n < (innerWidth < 1500 ? .045 : .032), X = A.filter(l => pin(l) || Q(l) || n < 16 || l % 10 === 0).filter(l => pin(l) || !A.some(x => pin(x) && nr(x, l)) && (Q(l) ? !A.some(x => Q(x) && x > l && nr(x, l)) : !A.some(x => Q(x) && nr(x, l)))); return X.map(l => `<button data-pv="${l}" style="left:${(l - f) / n * 100}%" class="${l === v ? 'on' : ''}${K9.has(l) ? ' ks' : Q(l) ? ' ev' : ''}"${K9.has(l) ? ` title="${plWy(K9.get(l))}"` : Q(l) ? ' title="퀘스트로 무기 세트 패시브를 얻는 레벨"' : ''}>${l}</button>`).join(''); };
+function plBar() { const { f, t } = plRg(), v = plLv(); return `<div class="ls-t"><b class="ls-h">노드 순서</b><button class="btn" data-pv="${v - 1}" id="plD" aria-label="1레벨 아래"${v > f ? '' : ' disabled'}>◀</button><div class="ls-s"><input type="range" id="plr" min="${f}" max="${t}" step="1" value="${v}" aria-label="확인할 레벨" aria-valuetext="${v}레벨"><div class="ls-l" id="plT">${plTk()}</div></div><button class="btn" data-pv="${v + 1}" id="plN" aria-label="1레벨 위"${v < t ? '' : ' disabled'}>▶</button></div>`; }
+{ const d0 = gyDraw; gyDraw = function () { const a = document.activeElement?.id === 'plr'; d0.apply(this, arguments); const pb = $('plB'), on9 = plE() && !gyG().nw && S.tab === 'tree'; pb.hidden = !on9; if (!on9) { pb.innerHTML = ''; return; } pb.className = 'pl-l'; pb.innerHTML = plBar(); if (a) $('plr')?.focus({ preventScroll: true }); }; }
 const plSee = () => { shown = plVN().length ? plAll().filter(o => (o[2] === 3 || o[2] === (tset === 2 ? 2 : 1)) && o[1] <= plLv()).length : 0; };
 // 막대를 끄는 동안 막대 자체는 다시 만들지 않는다
-function plGo(v) {
-  const L = gyG().sg, K9 = plKs(L), { f, t } = plR(), j = K9.indexOf(plK()); if (v < f && j > 0) return plTo(K9[j - 1], v); if (v > t && j < K9.length - 1) return plTo(K9[j + 1], v); plV9 = Math.min(t, Math.max(f, v)); v = plLv();
-  const i = $('plr'); if (i) { i.value = v; i.setAttribute('aria-valuetext', `${v}레벨`); $('plT').innerHTML = plTk(); $('plD').dataset.pv = v - 1; $('plN').dataset.pv = v + 1; $('plD').disabled = v <= f && j < 1; $('plN').disabled = v >= t && j === K9.length - 1; } plSee(); info(); paint();
+let plT9 = 0; function plGo(v) {
+  const L = gyG().sg, { f, t } = plRg(); v = Math.min(t, Math.max(f, v)); const q = Math.max(0, L.findIndex(z => v >= z.f && v <= z.t)); plK(); plK9 = plCut(L, q); plV9 = v;
+  const i = $('plr'); if (i) { i.value = v; i.setAttribute('aria-valuetext', `${v}레벨`); $('plT').innerHTML = plTk(); $('plD').dataset.pv = v - 1; $('plN').dataset.pv = v + 1; $('plD').disabled = v <= f; $('plN').disabled = v >= t; } plSee(); info(); paint(); clearTimeout(plT9); plT9 = setTimeout(plSeg, 350);
 }
-// 단계를 고르면 그 단계에서 빌드를 적은 마지막 구간을 연다
-async function plTo(k, v) {
-  if (gyB) return; const L = gyG().sg, e = plEnd(L, k); let i = e; while (i > 0 && !L[i].st) i--; if (!L[i].st) i = k; sel = null; if (i !== gyQ) { gyFlush(); gyQ = i; plKq = `${gyI}|${gyQ}`; plK9 = k; plV9 = v ?? null; await gyOpenSeg(); } plKq = `${gyI}|${gyQ}`; plK9 = k; plV9 = v ?? (k ? L[k].f : null); info(); guide(); fit(); $('nl').scrollTop = 0; paint();
+// 막대가 멈추면 그 레벨이 들어 있는 구간을 연다
+async function plSeg() {
+  if (!plE()) return; if (gyB) { plT9 = setTimeout(plSeg, 200); return; } const v = plLv(), L = gyG().sg, q = L.findIndex(z => v >= z.f && v <= z.t); if (q < 0 || q === gyQ || gyV && !L[q].st) return; sel = null; gyFlush(); gyQ = q; const k = plCut(L, q), set = () => { plKq = `${gyI}|${gyQ}`; plK9 = k; plV9 = v; }; set(); await gyOpenSeg(); if (gyQ !== q) return; set(); plSee(); info(); guide(); paint();
 }
-const plAct = {
-  add: async () => { const v = plLv(), k = plK(), L = gyG().sg; if (v <= plR(k).f) { say('막대를 단계가 바뀔 레벨로 옮긴 다음 + 단계를 누르세요.'); return; } const i = L.findIndex(z => v >= z.f && v <= z.t); if (i < 0 || L[i].f !== v && L.length >= 40) return; gyFlush(); plU = []; const p = L[k].pl; gyQ = i; let c = 0; if (L[i].f === v) gyAll(); else { lsCut(v); c = 1; } const z = L[gyQ]; z.pl = plNew(p.c, p); delete z.np; plNc(L[k], z); const q = gyQ; await gyOpenSeg(); await plTo(q); gyFlush(); say(`${v}레벨부터 새 단계예요. 여기서 바꾼 노드는 ${v}레벨부터만 적용돼요.${c ? ` 레벨 구간도 ${v}레벨에서 나눴어요.` : ''}`); },
-  del: async () => { const L = gyG().sg, K9 = plKs(L); if (K9.length < 2) return; const j = Math.max(1, K9.indexOf(plK())), k = K9[j], a = K9[j - 1]; gyFlush(); gyAll(); plU = []; plJoin(L, a, k); L[k].np = 1; gyQ = Math.min(gyQ, L.length - 1); await gyOpenSeg(); await plTo(a, L[a].f); gyFlush(); say('두 단계를 뒤 단계의 트리로 합쳤어요. 되돌리기로 살릴 수 있어요.'); }
-};
-const plJoin = (L, a, k) => { const { au, ...o } = L[a].pl, p = L[k].pl; if (p.c === o.c) { L[a].pl = { ...p, e: p.e || o.e ? 1 : 0 }; delete L[a].pl.au; if (au) L[a].pl.au = au; } plNc(L[k], L[a]); if (L[k].cm?.tree?.trim()) { L[a].cm = { ...L[a].cm, tree: [L[a].cm?.tree, L[k].cm.tree].filter(Boolean).join('\n') }; delete L[k].cm.tree; } delete L[k].pl; };
 $('plB').addEventListener('input', e => { if (e.target.id === 'plr') plGo(+e.target.value); });
-document.addEventListener('click', e => { const b = e.target.closest('[data-pk],[data-pv],[data-px]'); if (!b || b.disabled || gyB || !plE()) return; const d = b.dataset; say(''); if (d.pk !== undefined) { if (+d.pk !== plK()) plTo(+d.pk); } else if (d.px) plAct[d.px]?.(); else plGo(+d.pv); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-pv]'); if (!b || b.disabled || gyB || !plE()) return; say(''); plGo(+b.dataset.pv); });
 // 구간을 지울 때 그 구간에 적힌 단계를 옆 구간으로 옮긴다
-{ const j0 = gyAct.join; gyAct.join = async d => { const L = gyG().sg, s = gySg(), n = L[gyQ + 1]; if (plOn() && s.pl && n && !n.pl) { const p = s.pl; gyFlush(); gyAll(); n.pl = p; plNc(s, n); if (s.cm?.tree) n.cm = { ...n.cm, tree: s.cm.tree }; if (s.np) n.np = 1; gyU.pop(); } plU = []; return j0(d); }; const u0 = gyAct.undo; gyAct.undo = async d => { plU = []; return u0(d); }; }
+{ const j0 = gyAct.join; gyAct.join = async d => { const L = gyG().sg, s = gySg(), n = L[gyQ + 1]; if (plOn() && s.pl && n && !n.pl) { const p = s.pl; gyFlush(); gyAll(); n.pl = p; plNc(s, n); if (s.cm?.tree) n.cm = { ...n.cm, tree: s.cm.tree }; if (s.np) n.np = 1; gyU.pop(); } plU = []; return j0(d); }; const u0 = gyAct.undo, e0 = gyAct.edit; gyAct.edit = async d => { const v = await e0(d); plSeg(); return v; }; gyAct.undo = async d => { plU = []; return u0(d); }; }
 
 // ---- 오른쪽 목록
 // 단계가 바뀌는 레벨에 뺄 노드와 찍을 노드

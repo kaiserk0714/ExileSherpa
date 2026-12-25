@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><title>POE2 빌드 생성기</title><link rel="icon" type="image/png" href="favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="boot.js?v=e906d87e"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=c4690867"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=4001fd2d"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=8231b086">
+<script src="boot.js?v=80029f84"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=c4690867"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=4001fd2d"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=8231b086">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#111418;--deep:#0f1216;--pan:#20252d;--line:#3d4653;--ink:#f5f7fa;--dim:#b4bdca;--ac:#e8d5c0;--on:#111418;--df:#6fdcab}
@@ -602,6 +602,7 @@ span.stb{display:inline-flex;align-items:center;justify-content:center;cursor:de
 @media(max-width:1500px){html[lang=en] .dp-l .zrdp b{font-size:21px}html[lang=en] .dp-l .zrdp{gap:5px;font-size:13px}html[lang=en] .dp-l .zrdp *:not(b){font-size:12.5px}}
 .asT{color:var(--gold);font-weight:600}.ze .asT{opacity:.7}.dp-w.cs{max-width:none}.zrt2.cst td{vertical-align:middle}.zrt2.cst td:first-child{font-weight:600}.cst .mn{color:#8fbcff;font-weight:700}.cst .lf{color:#ff9b94;font-weight:700}.cst .no{color:#66717f;font-weight:400}.zrt2.c2{max-width:760px}.dp-w .cst :is(th,td){padding-right:14px}
 .dp-w .cst :is(th,td){padding-top:7px;padding-bottom:7px}.dp-w.cs>.cst+h4.dp-h{margin-top:16px}
+.pfr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;min-height:36px;padding:5px 0;border-bottom:1px solid var(--soft);line-height:1.4}.pfr b{font-variant-numeric:tabular-nums}.pfr.w span{color:#d5dbe2}.dp-q h5{margin:14px 0 2px;font-size:14px;font-weight:600;color:var(--gold)}
 </style>
 </head><body>
 <div id="app"><div id="bz" role="status" hidden>계산 중…</div>

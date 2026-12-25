@@ -3265,5 +3265,6 @@
 "사용 중인 정신력 젬": "Spirit gems in use",
 "추가 추천 정신력 젬": "Suggested spirit gems",
 "추천할 정신력 젬이 없어요.": "No spirit gems to suggest.",
-"§ 모자라요. 켜 둔 스킬을 줄이세요": "§ short. Turn off a skill"
+"§ 모자라요. 켜 둔 스킬을 줄이세요": "§ short. Turn off a skill",
+"스킬, 보조 젬, 장비는 그 항목 덕분에 오른 DPS예요. 패시브와 전직은 노드에 적힌 수치를 같은 효과끼리 더한 값이에요. §": "Skills, supports and gear show how much DPS they add. Passives and ascendancy show the node values added up by effect. §"
 }

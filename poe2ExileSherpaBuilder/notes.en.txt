@@ -1,3 +1,8 @@
+# 1.34.2 | 2026-12-25 | Improved
+## Passives and ascendancy on the DPS screen
+- Instead of node names, the values on your nodes are added up by effect.
+- Effects with a condition are listed separately below.
+
 # 1.34.1 | 2026-12-25 | Improved
 ## Spirit on the Defence screen
 - Spirit gems in use and suggested spirit gems are now two tabs.

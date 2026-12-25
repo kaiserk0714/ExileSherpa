@@ -3,7 +3,6 @@
 - Skill and support gems you can't get yet at that level are no longer suggested. A level 20 build used to get supports that drop from level 55.
 - Support slots and the resistance targets on Analysis follow the level too.
 ## Suggestions
-- Fire, cold and lightning weapons now suggest elemental damage with attacks instead of physical damage, which gives more DPS.
 - Builds without totems no longer show Totem as a synergy.
 - Spirit skill suggestions start with the biggest DPS gain, and the spirit needed is the same on every screen.
 ## Screens

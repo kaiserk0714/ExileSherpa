@@ -3266,5 +3266,20 @@
 "추가 추천 정신력 젬": "Suggested spirit gems",
 "추천할 정신력 젬이 없어요.": "No spirit gems to suggest.",
 "§ 모자라요. 켜 둔 스킬을 줄이세요": "§ short. Turn off a skill",
-"스킬, 보조 젬, 장비는 그 항목 덕분에 오른 DPS예요. 패시브와 전직은 노드에 적힌 수치를 같은 효과끼리 더한 값이에요. §": "Skills, supports and gear show how much DPS they add. Passives and ascendancy show the node values added up by effect. §"
+"스킬, 보조 젬, 장비는 그 항목 덕분에 오른 DPS예요. 패시브와 전직은 노드에 적힌 수치를 같은 효과끼리 더한 값이에요. §": "Skills, supports and gear show how much DPS they add. Passives and ascendancy show the node values added up by effect. §",
+"PoB에서 켬": "On in PoB",
+"§ 속도 §% 증가": "§ speed +§%",
+"§피해 §% 증가": "§damage +§%",
+"§피해 §% 증폭": "§damage §% more",
+"내 캐릭터의 조건부 효과": "Conditional effects on your character",
+"마나 §당 피해의 §%를 추가 §피해로 획득": "Per § mana, gain §% of damage as extra §damage",
+"보스 상대만": "Bosses only",
+"얻는 곳": "From",
+"적용하면": "If on",
+"전투 중 늘 채우고 있는 조건만 켜세요. 켜면 예상 DPS와 추천에 바로 들어가요.": "Turn on only the conditions you keep up in fights. They count toward your DPS and suggestions right away.",
+"정확도 §% 증가": "§% increased Accuracy",
+"치명타 확률 §% 증가": "§% increased Critical Hit Chance",
+"피해의 §%를 추가 §피해로 획득": "Gain §% of damage as extra §damage",
+"항상 적용": "Always counted",
+"희귀·고유 적": "Rare and unique enemies"
 }

@@ -1,3 +1,10 @@
+# 1.35.0 | 2026-12-25 | Added
+## What is usually true in fights
+- Instead of one 'other conditions' switch, every conditional effect on your character is listed.
+- Each one shows where it comes from and how much DPS it adds, and has its own switch.
+## Spirit tabs
+- The DPS screen now has separate tabs for spirit gems in use and suggested spirit gems.
+
 # 1.34.3 | 2026-12-25 | Fixed
 ## Skills screen
 - Fixed the skills screen showing up empty and blocking the other menus.

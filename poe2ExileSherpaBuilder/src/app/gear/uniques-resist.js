@@ -270,6 +270,7 @@ function resBox() {
       ['장비 기본 옵션', x.R.base],
       [IM ? '희귀·마법 장비 옵션' : '희귀 장비 옵션', x.gear],
       ...(x.R.jew ? [['주얼', x.R.jew]] : []),
+      ...(x.R.ban ? [['깃발', x.R.ban]] : []),
       ...(x.R.bst ? [['길들인 몬스터', x.R.bst]] : [])
     ],
     sum = x => rows(x).reduce((q, z) => q.map((v, i) => v + z[1][i]), [0, 0, 0, 0]);

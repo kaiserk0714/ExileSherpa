@@ -275,7 +275,7 @@ function makeDef(D, E) {
         NOP.add(raw);
         return;
       }
-      if ((m = t.match(/^\+([\d.]+) to (strength|dexterity|intelligence)(?: and (strength|dexterity|intelligence))?$/))) {
+      if ((m = t.match(/^([+-][\d.]+) to (strength|dexterity|intelligence)(?: and (strength|dexterity|intelligence))?$/))) {
         for (const z of [m[2], m[3]]) if (z) A[z.slice(0, 3)] += v(m[1]);
         return;
       }
@@ -398,7 +398,7 @@ function makeDef(D, E) {
             .find(z => D.DF[z]),
         bn = rb ? rb : u ? u.b : s.base && s.base[0],
         RF = rfOf(s, u),
-        df = pc && ((RF && RF.d) || D.DF[bn]);
+        df = pc && (im && im.base === 'Fists of Stone' ? [0, 0, 0, 0, 0] : (RF && RF.d) || D.DF[bn]);
       if (RF && RF.wd) {
         const w = Math.round(RF.wd * (1 + (im ? im.qual : 20) / 100));
         ward += w;
@@ -412,6 +412,11 @@ function makeDef(D, E) {
           let m;
           if ((m = t.match(/^\+([\d.]+) to (armour|evasion rating|maximum energy shield)$/))) {
             f[{ armour: 0, 'evasion rating': 1, 'maximum energy shield': 2 }[m[2]]] += +m[1];
+            return false;
+          }
+          // 레벨에 따라 커지는 방어구(돌 주먹): 플레이어 레벨 2당 +1
+          if ((m = t.match(/^has \+([\d.]+) to (armour|evasion rating|maximum energy shield) per (\d+ )?player levels?$/))) {
+            f[{ armour: 0, 'evasion rating': 1, 'maximum energy shield': 2 }[m[2]]] += (+m[1] * r.o.lv) / (parseInt(m[3]) || 1);
             return false;
           }
           if (

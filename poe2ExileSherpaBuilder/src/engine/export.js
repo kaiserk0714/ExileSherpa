@@ -119,6 +119,11 @@ function pobXML(D, r, E, nodes, uni, ws, ws3, tt) {
     id++;
     items.push(`<Item id="${id}">\n${xe(raw)}\n</Item>`);
     slots.push(`<Slot name="${xe(s.id.replace(/^Coin/, "Prospero's Coin"))}" itemId="${id}"/>`);
+    if (im && im.wj) {
+      id++;
+      items.push(`<Item id="${id}">\n${xe(im.wj.raw.trim())}\n</Item>`);
+      slots.push(`<Slot name="${s.id} Jewel Socket 1" itemId="${id}"/>`);
+    }
   }
   const CH = r.ch || {};
   for (const k in CH)

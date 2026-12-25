@@ -127,6 +127,24 @@ function makeRes(D, E) {
       const R0 = rnOf(s, imOf(s, uni[s.id]), uni[s.id]);
       if (R0) for (const l of R0) line(l, GI, F, 1);
     }
+    // 고무적인 인도자: 꽂은 깃발마다 원소 저항. 깃발을 꽂은 상태로 저장한 PoB 코드에서만 더한다
+    if (r.IM && !r.gy && r.IM.cfg && r.IM.cfg.bannerPlanted && r.S) {
+      const g = nodes.reduce((a, i) => {
+          const n = E.N.get(i);
+          for (const s of (n && (n._s || n.s)) || []) a += +(S(s).match(/^Banners also grant \+(\d+)% to all Elemental Resistances/) || [0, 0])[1];
+          return a;
+        }, 0),
+        ws = r.ws || {},
+        w = ws.on && ws.im ? { ...ws.set, ...ws.sp } : {},
+        k = g ? r.S.use.filter(z => !z.off && z.g.st.includes('Banner') && w[z.g.n] !== 2).length : 0;
+      if (k) {
+        // 오라 스킬 강도 증가가 깃발 효과에도 붙는다
+        const L = [...Z.jl, ...slots.flatMap(s => [...((imOf(s, uni[s.id]) || {}).lines || []), ...(rnOf(s, imOf(s, uni[s.id]), uni[s.id]) || [])])];
+        for (const i of nodes) for (const s of E.N.get(i)?.s || []) L.push(S(s));
+        const v = Math.floor(g * (1 + L.reduce((a, l) => a + +(l.match(/^Aura Skills have ([\d.]+)% increased Magnitudes/) || [0, 0])[1], 0) / 100)) * k;
+        R.ban = [v, v, v, 0];
+      }
+    }
     if (F.mf) {
       F.mx[1] += F.mx[0];
       F.mx[2] += F.mx[0];

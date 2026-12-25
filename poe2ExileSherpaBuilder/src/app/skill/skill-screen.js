@@ -235,7 +235,7 @@ const gRecL0 = c =>
 const spBar = () => {
   const s = r.S,
     pc = v => `width:${(v / Math.max(s.tot, s.spent, 1)) * 100}%`,
-    L = [...(s.main ? [[`${gn(r.P.g)} ×${s.main.n}`, s.main.c]] : []), ...s.use.map(z => [gn(z.g), z.c])];
+    L = [...(s.main ? [[`${gn(r.P.g)} ×${s.main.n}`, s.main.c]] : []), ...s.use.map(z => [gn(z.g), z.c]), ...(s.sa > 0 ? [['그 밖', s.sa]] : [])];
   return `<div class="gsp"><div class="gbr" aria-hidden="true">${L.map(([, v]) => `<i style="${pc(v)}"></i>`).join('')}</div><p>${s.spent > s.tot ? (IM ? `<b class="dn">계산상 ${s.spent - s.tot} 넘겨요.</b>` : `<b class="dn">정신력이 ${s.spent - s.tot} 부족해요.</b> 이 레벨에는 장비 정신력이 있어야 켤 수 있어요.`) : `<b>${s.left} 남음</b>`}</p><small>${`캠페인 ${s.budget} + 장비·패시브 ${s.gear} = 총 ${s.tot}`}${s.main ? `. ${esc(gn(r.P.g))} ×${s.main.n}: ${s.main.c}` : ''}</small>${spLs()}</div>`;
 };
 function spGet() {
@@ -339,7 +339,20 @@ function gLeft(c) {
             )
           )
           .join('') || '<p class="dim">켜 둔 스킬이 없어요.</p>')
-    )
+    ) +
+    (IM?.xs?.length
+      ? cat(
+          'g',
+          '전직·장비 스킬',
+          `${IM.xs.length}개`,
+          IM.xs
+            .map(
+              z =>
+                `<div class="gcd gcx"><span class="gr"><b>${esc(T(E.gsk(z.n) || z.n, z.n))}</b><small>${z.src === 'i' ? '장비가 주는 스킬' : z.src ? '전직이 주는 스킬' : 'DPS 계산 제외'}</small>${z.sup.length ? `<small>보조 젬: ${z.sup.map(n => esc(gn(D.P.find(s => s.n === n)))).join(', ')}</small>` : ''}</span></div>`
+            )
+            .join('')
+        )
+      : '')
   );
 }
 // 퀄리티 효과 문구. q에 맞는 실제 수치로 채운다

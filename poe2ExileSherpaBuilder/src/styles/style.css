@@ -4817,6 +4817,12 @@ select:disabled,
   border-color: #6d7a8d;
   background: #2b343e;
 }
+.gcd.gcx,
+.gcd.gcx:hover {
+  background: none;
+  border-color: var(--line);
+  min-height: 0;
+}
 .gcd.on {
   background: var(--sel);
   border-color: var(--gold);

@@ -69,7 +69,13 @@ function pkSet() {
     av =
       z0.AverageDamage > 0 && Math.abs(z0.CombinedDPS / z0.AverageDamage - 1) < 0.001 && z0.TotalDPS > 0 && z0.TotalDPS !== z0.CombinedDPS,
     v = av ? z0.TotalDPS : z0.CombinedDPS || z0.TotalDPS;
-  if (!IM || (!(v > 0) && !IM.pk) || !IM.sure || !S.p0) return;
+  if (!IM || !S.p0) return;
+  if ((!(v > 0) && !IM.pk) || !IM.sure) {
+    // 주력을 맞출 수 없어도 정신력은 맞춘다. 무기 세트를 나눠 쓰면 PoB 합계가 세트별 값이 아니라서 그대로 둔다
+    if (z0.Spirit > 0 && IM.sa === undefined && r?.S?.sets && !S.ws.on && pbN(S) === pbN(JSON.parse(S.p0)))
+      IM.sa = z0.Spirit - (z0.SpiritUnreserved || 0) - r.S.all;
+    return;
+  }
   const keep = JSON.stringify(S),
     put = q => {
       const k0 = { pob: S.pob, p0: S.p0, lang: S.lang };
@@ -137,7 +143,30 @@ function ws2Best(M) {
   if (!M.s2 && L[0]) sk2 = L.sort((p, q) => q[1] - p[1])[0][0];
   S.ws = { ...S.ws, set, best, sk2, sp: {}, v3: 1 };
   S.ws.sp = spSplit(M);
+  if (S.w3?.on) S.w3 = { ...S.w3, sp: w3Sp(M) };
   return 1;
+}
+// 무기 세트 3도 정신력이 넘치면 세트 1과 같이 쓰는 스킬을 비싼 것부터 끈다
+function w3Sp(M) {
+  const s = r.S,
+    sp = { ...S.ws.sp },
+    q = k =>
+      ['Weapon 1', 'Weapon 2'].reduce((a, i) => {
+        const z = M.slots[i + k];
+        return a + (z ? z.spv || z.lines.reduce((b, l) => b + +(l.match(/^\+(\d+) to Spirit$/) || [0, 0])[1], 0) : 0);
+      }, 0);
+  if (!s.sets || s.sets.length < 2) return {};
+  const t = s.sets[0].t - q('') + q(' Set 3'),
+    L = s.ls.filter(z => z.g !== r.P.g),
+    o = {};
+  for (const z of L) if (sp[z.g.n] === 2) o[z.g.n] = 2;
+  let u = L.reduce((a, z) => a + z.c, 0);
+  for (const z of L.filter(z => !o[z.g.n]).sort((a, b) => b.c - a.c)) {
+    if (u <= t) break;
+    o[z.g.n] = 1;
+    u -= z.c;
+  }
+  return o;
 }
 // 코드대로 전부 켜면 정신력이 넘칠 때: 게임에서는 켤 수 없으니 세트별로 나눠 켠 것으로 본다. 주력 DPS를 올리는 스킬은 세트 1에 둔다
 function spSplit(M) {
@@ -225,6 +254,7 @@ async function loadPob(code, boot) {
     if (ws2Best(M)) {
       const q = JSON.parse(S.p0);
       q.ws = { ...q.ws, set: S.ws.set, best: S.ws.best, sp: S.ws.sp, sk2: S.ws.sk2, v3: 1 };
+      if (q.w3?.on && !S.v3) q.w3 = { ...q.w3, sp: S.w3.sp };
       S.p0 = JSON.stringify(q);
       save();
       gen(1);
@@ -312,7 +342,7 @@ async function loadPob(code, boot) {
   if (M.an.includes(50042) && (M.C.length || M.g3 || M.slots['Weapon 1 Set 3'] || M.slots['Weapon 2 Set 3'])) {
     const s3 = {};
     for (const [n, a] of M.act) if (!(a.g.sp > 0) && n !== M.main) s3[n] = a.o3 ? 2 : (a.set & 1) | (a.s3 ? 2 : 0) || 1;
-    S.w3 = { on: 1, im: 1, sk2: M.g3 || '', w: kbt(M.slots['Weapon 1 Set 3']) || S.weapon, set: s3 };
+    S.w3 = { on: 1, im: 1, sk2: M.g3 || '', w: kbt(M.slots['Weapon 1 Set 3']) || S.weapon, set: s3, sp: {}, v3: 1 };
   }
   stg = -1;
   gsel = null;
@@ -440,7 +470,11 @@ $('dlgo').onclick = async () => {
     delete S.im0;
     save();
     dlg.close();
-    say(`${title()} 캐릭터를 불러왔어요.`);
+    say(
+      IM.pm && E.gsk(IM.pm)
+        ? `${T(E.gsk(IM.pm), IM.pm)}은(는) 전직·장비 스킬이라 ${gn(r.P.g)}(으)로 계산했어요.`
+        : `${title()} 캐릭터를 불러왔어요.`
+    );
   } catch (e) {
     if (JSON.stringify(S) !== old[1]) {
       Object.assign(S, JSON.parse(old[1]));

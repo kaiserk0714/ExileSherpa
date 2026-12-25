@@ -1144,6 +1144,10 @@ function prep(D, E, r, nodes, E0, uni0) {
       }
     }
   }
+  for (const s of E1) {
+    const w = imOf(s, uni[s.id])?.wj;
+    if (w) jl.push(...xLines(w.lines, w.inf, 0, cnt));
+  }
   if (r.bl) jl.push(...r.bl);
   const E3 = (noBody(D, E2, uni) ? E2.filter(s => s.id !== 'Body Armour') : E2).map(s => {
     const L = uni[s.id] || s.im || s.imu ? [] : baseImp(D, s.base?.[0]);
@@ -3366,8 +3370,22 @@ function makeEngine(D, ASC, SPI) {
     last = { k, R: cpR(R) };
     return R;
   }
+  // 전직·장비가 주는 스킬의 한국어 이름. 모르는 스킬이면 빈 글자
+  let GSK = null;
+  const gsk = n => {
+    if (!GSK) {
+      GSK = new Map([['Enduring Legacy', '오래 남는 유산']]);
+      for (const [a, b] of D.S) {
+        const m = a.match(/^Grants Skill: (?:Level \(?[\d-]+\)? )?(.+)$/);
+        if (m && !GSK.has(m[1])) GSK.set(m[1], b.replace(/^스킬 부여: (?:레벨 \(?[\d-]+\)? |\(?[\d-]+\)?레벨 )?/, ''));
+      }
+      for (const k in D.GS) if (!GSK.has(k)) GSK.set(k, D.GS[k].k || k);
+    }
+    return GSK.get(n) || '';
+  };
   return {
     make,
+    gsk,
     KEYT,
     FRIEND,
     SPI: sp,

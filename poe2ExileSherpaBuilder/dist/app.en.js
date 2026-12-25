@@ -1948,6 +1948,7 @@ function resBox() {
       ['Base item stats', x.R.base],
       [IM ? 'Rare and magic gear stats' : 'Rare gear stats', x.gear],
       ...(x.R.jew ? [['Jewels', x.R.jew]] : []),
+      ...(x.R.ban ? [['Banner', x.R.ban]] : []),
       ...(x.R.bst ? [['Tamed monster', x.R.bst]] : [])
     ],
     sum = x => rows(x).reduce((q, z) => q.map((v, i) => v + z[1][i]), [0, 0, 0, 0]);
@@ -2827,7 +2828,7 @@ function dropIM() {
 }
 async function loadKO() {
   if (!KOI) {
-    const q = await fetch(AT + 'ko.json?v=9a2fe313');
+    const q = await fetch(AT + 'ko.json?v=064935fd');
     if (!q.ok) throw IMPE('Could not download the stat data. Check your connection and press again.');
     KOI = await q.json();
     IP = makeImport(D, E, KOI);
@@ -2885,7 +2886,13 @@ function pkSet() {
     av =
       z0.AverageDamage > 0 && Math.abs(z0.CombinedDPS / z0.AverageDamage - 1) < 0.001 && z0.TotalDPS > 0 && z0.TotalDPS !== z0.CombinedDPS,
     v = av ? z0.TotalDPS : z0.CombinedDPS || z0.TotalDPS;
-  if (!IM || (!(v > 0) && !IM.pk) || !IM.sure || !S.p0) return;
+  if (!IM || !S.p0) return;
+  if ((!(v > 0) && !IM.pk) || !IM.sure) {
+    // 주력을 맞출 수 없어도 정신력은 맞춘다. 무기 세트를 나눠 쓰면 PoB 합계가 세트별 값이 아니라서 그대로 둔다
+    if (z0.Spirit > 0 && IM.sa === undefined && r?.S?.sets && !S.ws.on && pbN(S) === pbN(JSON.parse(S.p0)))
+      IM.sa = z0.Spirit - (z0.SpiritUnreserved || 0) - r.S.all;
+    return;
+  }
   const keep = JSON.stringify(S),
     put = q => {
       const k0 = { pob: S.pob, p0: S.p0, lang: S.lang };
@@ -2953,7 +2960,30 @@ function ws2Best(M) {
   if (!M.s2 && L[0]) sk2 = L.sort((p, q) => q[1] - p[1])[0][0];
   S.ws = { ...S.ws, set, best, sk2, sp: {}, v3: 1 };
   S.ws.sp = spSplit(M);
+  if (S.w3?.on) S.w3 = { ...S.w3, sp: w3Sp(M) };
   return 1;
+}
+// 무기 세트 3도 정신력이 넘치면 세트 1과 같이 쓰는 스킬을 비싼 것부터 끈다
+function w3Sp(M) {
+  const s = r.S,
+    sp = { ...S.ws.sp },
+    q = k =>
+      ['Weapon 1', 'Weapon 2'].reduce((a, i) => {
+        const z = M.slots[i + k];
+        return a + (z ? z.spv || z.lines.reduce((b, l) => b + +(l.match(/^\+(\d+) to Spirit$/) || [0, 0])[1], 0) : 0);
+      }, 0);
+  if (!s.sets || s.sets.length < 2) return {};
+  const t = s.sets[0].t - q('') + q(' Set 3'),
+    L = s.ls.filter(z => z.g !== r.P.g),
+    o = {};
+  for (const z of L) if (sp[z.g.n] === 2) o[z.g.n] = 2;
+  let u = L.reduce((a, z) => a + z.c, 0);
+  for (const z of L.filter(z => !o[z.g.n]).sort((a, b) => b.c - a.c)) {
+    if (u <= t) break;
+    o[z.g.n] = 1;
+    u -= z.c;
+  }
+  return o;
 }
 // 코드대로 전부 켜면 정신력이 넘칠 때: 게임에서는 켤 수 없으니 세트별로 나눠 켠 것으로 본다. 주력 DPS를 올리는 스킬은 세트 1에 둔다
 function spSplit(M) {
@@ -3041,6 +3071,7 @@ async function loadPob(code, boot) {
     if (ws2Best(M)) {
       const q = JSON.parse(S.p0);
       q.ws = { ...q.ws, set: S.ws.set, best: S.ws.best, sp: S.ws.sp, sk2: S.ws.sk2, v3: 1 };
+      if (q.w3?.on && !S.v3) q.w3 = { ...q.w3, sp: S.w3.sp };
       S.p0 = JSON.stringify(q);
       save();
       gen(1);
@@ -3128,7 +3159,7 @@ async function loadPob(code, boot) {
   if (M.an.includes(50042) && (M.C.length || M.g3 || M.slots['Weapon 1 Set 3'] || M.slots['Weapon 2 Set 3'])) {
     const s3 = {};
     for (const [n, a] of M.act) if (!(a.g.sp > 0) && n !== M.main) s3[n] = a.o3 ? 2 : (a.set & 1) | (a.s3 ? 2 : 0) || 1;
-    S.w3 = { on: 1, im: 1, sk2: M.g3 || '', w: kbt(M.slots['Weapon 1 Set 3']) || S.weapon, set: s3 };
+    S.w3 = { on: 1, im: 1, sk2: M.g3 || '', w: kbt(M.slots['Weapon 1 Set 3']) || S.weapon, set: s3, sp: {}, v3: 1 };
   }
   stg = -1;
   gsel = null;
@@ -3256,7 +3287,11 @@ $('dlgo').onclick = async () => {
     delete S.im0;
     save();
     dlg.close();
-    say(`Imported the ${title()} character.`);
+    say(
+      IM.pm && E.gsk(IM.pm)
+        ? `${T(E.gsk(IM.pm), IM.pm)} is an ascendancy or item skill, so ${gn(r.P.g)} is used instead.`
+        : `Imported the ${title()} character.`
+    );
   } catch (e) {
     if (JSON.stringify(S) !== old[1]) {
       Object.assign(S, JSON.parse(old[1]));
@@ -4124,7 +4159,7 @@ const gRecL0 = c =>
 const spBar = () => {
   const s = r.S,
     pc = v => `width:${(v / Math.max(s.tot, s.spent, 1)) * 100}%`,
-    L = [...(s.main ? [[`${gn(r.P.g)} ×${s.main.n}`, s.main.c]] : []), ...s.use.map(z => [gn(z.g), z.c])];
+    L = [...(s.main ? [[`${gn(r.P.g)} ×${s.main.n}`, s.main.c]] : []), ...s.use.map(z => [gn(z.g), z.c]), ...(s.sa > 0 ? [['Other', s.sa]] : [])];
   return `<div class="gsp"><div class="gbr" aria-hidden="true">${L.map(([, v]) => `<i style="${pc(v)}"></i>`).join('')}</div><p>${s.spent > s.tot ? (IM ? `<b class="dn">Over the limit by ${s.spent - s.tot}.</b>` : `<b class="dn">Short by ${s.spent - s.tot} spirit.</b> At this level you need spirit from gear to run these.`) : `<b>${s.left} left</b>`}</p><small>${`Campaign ${s.budget} + gear and passives ${s.gear} = ${s.tot} total`}${s.main ? `. ${esc(gn(r.P.g))} ×${s.main.n}: ${s.main.c}` : ''}</small>${spLs()}</div>`;
 };
 function spGet() {
@@ -4228,7 +4263,20 @@ function gLeft(c) {
             )
           )
           .join('') || '<p class="dim">No skills on.</p>')
-    )
+    ) +
+    (IM?.xs?.length
+      ? cat(
+          'g',
+          'Ascendancy and item skills',
+          `${IM.xs.length}`,
+          IM.xs
+            .map(
+              z =>
+                `<div class="gcd gcx"><span class="gr"><b>${esc(T(E.gsk(z.n) || z.n, z.n))}</b><small>${z.src === 'i' ? 'Skills from your gear' : z.src ? 'From ascendancy' : 'Not in DPS'}</small>${z.sup.length ? `<small>Supports: ${z.sup.map(n => esc(gn(D.P.find(s => s.n === n)))).join(', ')}</small>` : ''}</span></div>`
+            )
+            .join('')
+        )
+      : '')
   );
 }
 // 퀄리티 효과 문구. q에 맞는 실제 수치로 채운다
@@ -8425,7 +8473,8 @@ function defv() {
           ['Ascendancy', c.R.asc],
           ['Unique items', c.R.uniq],
           ['Base item stats', c.R.base],
-          ['Gear stats', c.gear]
+          ['Gear stats', c.gear],
+          ['Banner', c.R.ban || [0, 0, 0, 0]]
         ].filter(z => z[1].some(v => v))
       : [],
     sum = [0, 1, 2, 3].map(i => src.reduce((a, z) => a + z[1][i], 0)),
@@ -11674,7 +11723,8 @@ function gIt(k, s) {
     rows: u || mr ? rows : /^Coin/.test(k) ? gFill1(rows) : gFill(rows),
     cor: c,
     f: 0,
-    mr: mr ? sn(mr) : ''
+    mr: mr ? sn(mr) : '',
+    wj: im?.wj
   };
 }
 function gCh(k, c0) {
@@ -24435,7 +24485,7 @@ function gCardN(z, o, { L, rq, R, rw, xs, fx, rn, AF9 }) {
     rr = ['Rare', 'Suggested rares', 'Magic', 'Normal'].includes(z.n2),
     row = (t, b) => `<div class="gv-ln"><span class="gv-tt"></span>${t}${b || '<span></span>'}</div>`;
   return `<article class="gv-card gn-k g-${z.rar}${xs.has('f') ? ' fr' : ''}${xs.has('d') ? ' ab' : ''}"><header class="gv-ct"><span class="gv-im">${gPic(z.u, z.b, '')}</span><div><b>${esc(z.n1)}</b><b>${esc(z.n2)}${rr ? ` ${esc(z.ty)}` : z.ty ? `<small>${esc(z.ty)}</small>` : ''}${z.cor ? ` <span class="gv-cor">${z.cor === 2 ? 'Twice corrupted' : 'Corrupted'}</span>` : ''}</b></div></header>${B ? `<dl>${B}</dl>` : ''}${rq ? `<p class="rq"><span class="dim">Requires:</span> ${rq}</p>` : ''}
-  ${sec('i', 'Implicit', fx.map(y => row(`<span class="gv-mt${y.c ? ' gv-cor' : y.e ? ' no' : y.bo ? ' bo' : ''}">${y.c ? '<em class="gv-tg c">Corrupted</em> ' : y.f ? '<em class="gv-tg r">Runeforging</em> ' : ''}${esc(y.t)}${y.rg ? ` <small class="dim">[${y.rg}]</small>` : ''}</span>`)).join(''))}${sec('r', 'Rune sockets', rn.map(y => row(`<span class="gv-mt${y.e ? ' no' : ''}"${y.d ? ` title="${esc(y.t)}"` : ''}>${y.e ? 'Empty rune socket' : esc(y.d || y.t)}</span>`, o.rune ? `<button class="stb" data-gv="rune">${y.e ? 'Add a rune' : 'Swap'}</button>` : '')).join(''))}${z.mr ? `<p class="dim">Mods reflected from ${esc(z.mr)}</p>` : ''}${sec('p', 'Prefix', ln(1))}${sec('s', 'Suffix', ln(0))}${sec('u', AF9 ? 'Other modifiers' : z.u ? 'Unique mods' : 'Modifier', ln(undefined))}</article>`;
+  ${sec('i', 'Implicit', fx.map(y => row(`<span class="gv-mt${y.c ? ' gv-cor' : y.e ? ' no' : y.bo ? ' bo' : ''}">${y.c ? '<em class="gv-tg c">Corrupted</em> ' : y.f ? '<em class="gv-tg r">Runeforging</em> ' : ''}${esc(y.t)}${y.rg ? ` <small class="dim">[${y.rg}]</small>` : ''}</span>`)).join(''))}${sec('r', 'Rune sockets', rn.map(y => row(`<span class="gv-mt${y.e ? ' no' : ''}"${y.d ? ` title="${esc(y.t)}"` : ''}>${y.e ? 'Empty rune socket' : esc(y.d || y.t)}</span>`, o.rune ? `<button class="stb" data-gv="rune">${y.e ? 'Add a rune' : 'Swap'}</button>` : '')).join(''))}${z.wj ? sec('r', 'Socketed jewel', [`Socketed jewel: ${z.wj.name}`, ...z.wj.tr.map(t => T(t[1], t[0]))].map((t, i) => row(`<span class="gv-mt${i ? '' : ' no'}">${esc(t)}</span>`)).join('')) : ''}${z.mr ? `<p class="dim">Mods reflected from ${esc(z.mr)}</p>` : ''}${sec('p', 'Prefix', ln(1))}${sec('s', 'Suffix', ln(0))}${sec('u', AF9 ? 'Other modifiers' : z.u ? 'Unique mods' : 'Modifier', ln(undefined))}</article>`;
 }
 // ---- 내보내기
 const copy = async (t, m) => {

@@ -390,6 +390,16 @@ function makeImport(D, E, KO) {
       // 어쌔신 동전 칸: Prospero's Coin 1 → Coin 1
       if (q) M.slots[A(e, 'name').replace(/^Prospero's /, '')] = q;
     }
+    // 장비에 박은 주얼(보석 박힘): Weapon 1 Jewel Socket 1 → 그 장비에 딸려 간다
+    for (const k of Object.keys(M.slots)) {
+      const m = k.match(/^(.+) Jewel Socket \d+$/);
+      if (!m) continue;
+      if (M.slots[m[1]]) {
+        const q = M.slots[k];
+        M.slots[m[1]] = { ...M.slots[m[1]], wj: { ...q, tr: q.lines.map(l => [l, ko(l) || l]) } };
+      }
+      delete M.slots[k];
+    }
     // 몸에 새긴 룬(마셜 아티스트)
     M.tt = {};
     for (const e of kid(is, 'RuneSlot')) if (A(e, 'runeName') && A(e, 'runeName') !== 'None') M.tt[A(e, 'slotName')] = A(e, 'runeName');
@@ -436,12 +446,16 @@ function makeImport(D, E, KO) {
           if (g) G.act.push({ g, lv: (+A(q, 'level') || 0) + (+A(q, 'corruptLevel') || 0), q: +A(q, 'quality') || 0, cn: Math.max(1, +A(q, 'count') || 1) });
           else if (s) G.sup.push(s);
           else if (D.GS[n]) G.gr = { n, lv: +A(q, 'level') || 0 };
-          else if (n && !G.src) W.gems.add(n);
+          else if (n && !G.src && !E.gsk(n)) W.gems.add(n);
           if (!g && !s && !G.nm && !G.act.length) G.nm = n;
         }
         return G;
       });
     M.gs = {};
+    // 전직·장비가 주는 스킬. 젬 자료에 없어서 이름과 보조 젬만 보여 준다
+    M.xs = gr
+      .filter(G => G.on && G.nm && G.src !== 'Default Attack' && !W.gems.has(G.nm))
+      .map(G => ({ n: G.nm, sup: G.sup.map(s => s.n), src: /^Item/.test(G.src) ? 'i' : /^Tree/.test(G.src) ? 'a' : '' }));
     for (const G of gr) if (G.on && G.gr) M.gs[G.gr.n] = { lv: G.gr.lv, sup: G.sup };
     const live = gr.filter(g => g.on && g.act.length);
     M.act = new Map();
@@ -468,6 +482,7 @@ function makeImport(D, E, KO) {
     M.main = c[0].n;
     M.mains = new Set(c.map(g => g.n));
     M.sure = !!(mg && !mg.src && mg.act.some(a => a.g === c[0]));
+    M.pm = mg && mg.nm && !mg.act.length && mg.src !== 'Default Attack' ? mg.nm : ''; // PoB에서 고른 주력이 전직·장비 스킬일 때
     M.g3 = [...M.act.values()].find(a => a.o3 && !a.g.sp)?.g.n || [...M.act.values()].find(a => a.s3 && !(a.set & 1) && !a.g.sp && !a.G.src)?.g.n || '';
     const two = [...M.act.values()].find(a => a.set === 2 && !a.g.sp && a.g !== c[0]);
     M.two = !!(M.B.length || M.slots['Weapon 1 Swap'] || M.slots['Weapon 2 Swap'] || two);

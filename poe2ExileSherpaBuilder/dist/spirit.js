@@ -202,7 +202,7 @@ function makeSpirit(D, E) {
         for (const q of [...z.s0, ...z.l0])
           if (xt(q.s)) z.xs.push({ ...q, c: cost(gz(z), [...all(z), q.s], L, rq(z.g)) - z.c });
           else z.main && 0;
-    if (im) spent = bySet(r, S, L, cost, rq);
+    if (im && !half) spent = bySet(r, S, L, cost, rq);
     S.spent = spent;
     S.left = Math.max(0, S.tot - spent);
     let need = Math.max(0, spent - S.tot);

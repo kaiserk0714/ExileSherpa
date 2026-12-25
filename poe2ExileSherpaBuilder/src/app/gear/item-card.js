@@ -219,7 +219,8 @@ function gIt(k, s) {
     rows: u || mr ? rows : /^Coin/.test(k) ? gFill1(rows) : gFill(rows),
     cor: c,
     f: 0,
-    mr: mr ? sn(mr) : ''
+    mr: mr ? sn(mr) : '',
+    wj: im?.wj
   };
 }
 function gCh(k, c0) {

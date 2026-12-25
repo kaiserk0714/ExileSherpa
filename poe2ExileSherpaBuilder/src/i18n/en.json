@@ -2887,7 +2887,6 @@
 "확인해 보기": "Worth checking",
 "§ 돌아가기": "Back to §",
 "§ 캐릭터 패시브/스킬 젬/장비 적용": "§ character's passives, skill gems and gear",
-"§ 캐릭터를 불러왔어요.": "Imported the § character.",
 "눌러서 이름 고치기": "Click to edit the name",
 "불러온": "Imported",
 "불러온 캐릭터 이름": "Imported character name",
@@ -3657,5 +3656,11 @@
 "장화 룬": "Boots Rune",
 "투구 룬": "Helmet Rune",
 "- 무기 세트 전용 패시브: 세트 1에 §점, §에 §점": "- Weapon set passives: § points in Set 1, § § points",
-"무기 세트 3: §전용 패시브 §점§": "Weapon Set 3: §§ dedicated passives§"
+"무기 세트 3: §전용 패시브 §점§": "Weapon Set 3: §§ dedicated passives§",
+"박힌 주얼": "Socketed jewel",
+"박힌 주얼: §": "Socketed jewel: §",
+"전직·장비 스킬": "Ascendancy and item skills",
+"전직이 주는 스킬": "From ascendancy",
+"§ 캐릭터를 불러왔어요.": "Imported the § character.",
+"§은(는) 전직·장비 스킬이라 §(으)로 계산했어요.": "§ is an ascendancy or item skill, so § is used instead."
 }

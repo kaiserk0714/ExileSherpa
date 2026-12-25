@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><title>POE2 빌드 생성기</title><link rel="icon" type="image/png" href="favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="boot.js?v=71593aa9"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=4a9e620d"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=4001fd2d"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=8231b086">
+<script src="boot.js?v=75ebdd15"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=4a9e620d"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=4001fd2d"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=8231b086">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#111418;--deep:#0f1216;--pan:#20252d;--line:#3d4653;--ink:#f5f7fa;--dim:#b4bdca;--ac:#e8d5c0;--on:#111418;--df:#6fdcab}
@@ -594,6 +594,9 @@ span.stb{display:inline-flex;align-items:center;justify-content:center;cursor:de
 @media(max-width:1500px){.df-g{gap:0 22px}.dp-x{grid-template-columns:44px 72px minmax(0,1fr) 54px;gap:7px}}@media(max-width:860px){.df-g{grid-template-columns:minmax(0,1fr);gap:18px}.spu td:first-child{white-space:normal}}
 .dp-w:has(.s2){max-width:none}.spu.s2 th:nth-child(2),.spu.s2 td:nth-child(2){width:128px}.spu.s2 td{vertical-align:middle}.spu small{display:block;font-weight:400;font-size:13.5px;color:var(--dim)}.spu.s2 :is(th,td):nth-child(4){width:126px;white-space:nowrap}.spu.s2 td:last-child{width:112px;padding-right:0;text-align:right}.sg{display:inline-block;margin-right:6px;padding:1px 9px;border-radius:4px;font-size:14px;line-height:1.6}.sg.d{background:#1d4634;color:#7fe6b4}.sg.v{background:#1f3a55;color:#9fd0ff}.sg.u{background:#39434f;color:#d3dae1}.dp-w table+.zrbt{margin-top:14px}.dp-w>.dp-h{white-space:nowrap}
 .zrt2.dfx{table-layout:fixed}.zrt2.dfx th:first-child{width:24%}.zrt2 .no{color:#66717f}.dp-w .zrt2 td,.dp-w .zrt2 th{padding:9px 4px}
+.dp-g .ze{color:#8c97a4}.dp-g .ze .zrv{font-weight:400;white-space:nowrap}.dp-g .zrr{min-height:36px}
+.dp-g{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 26px}.dp-g .zrr{grid-template-columns:minmax(0,1fr) minmax(30px,64px) 60px;gap:9px}.dp-g .zrr .gr{line-height:1.35}@media(max-width:1500px){.dp-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}}@media(max-width:860px){.dp-g{grid-template-columns:minmax(0,1fr)}}
+.dp-g .zrr{grid-template-columns:minmax(0,1fr) minmax(30px,60px) 66px}
 </style>
 </head><body>
 <div id="app"><div id="bz" role="status" hidden>계산 중…</div>

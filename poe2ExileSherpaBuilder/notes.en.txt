@@ -1,3 +1,8 @@
+# 1.33.2 | 2026-12-25 | Fixed
+## What raises your DPS
+- The weapon was missing for attack skills. It is now compared with the same weapon without mods.
+- Every gear slot, support, active skill, ascendancy node and notable is listed, with - when it does not change your DPS.
+
 # 1.33.1 | 2026-12-25 | Improved
 ## Defence screen
 - Resistances and defences are now separate tabs.

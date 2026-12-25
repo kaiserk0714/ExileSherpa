@@ -13,7 +13,12 @@ const GAREA = {
   'Ring 2': 'r2',
   Phyl: 'x1',
   'Coin 1': 'c1',
-  'Coin 2': 'c2'
+  'Coin 2': 'c2',
+  'Tat 1': 'q1',
+  'Tat 2': 'q2',
+  'Tat 3': 'q3',
+  'Tat 4': 'q4',
+  'Tat 5': 'q5'
 };
 const gCell = (k, z, o = {}) => {
   const t = `${o.nm || gKn(k)}: ${z ? z.n1 + (z.u ? ' ' + z.n2 : '') : o.lk || '비어 있음'}`;
@@ -59,6 +64,7 @@ function gDet() {
       `<div class="gv-d2">${gCard(gk, z)}${side((lk ? `<p class="${z ? 'dn' : 'dim'}">이 호신부 칸은 아직 안 열렸어요. 지금 낄 수 있는 호신부는 ${chN()}개예요. 허리띠의 호신부 칸 옵션으로 늘어나요.</p>` : f ? '' : '<p class="dim">호신부 효과는 DPS와 저항 계산에 안 들어가요.</p>') + (gyV ? '' : fcH(gk)))}</div>`
     );
   }
+  if (gk.startsWith('Tat')) return ttDet();
   if (gk === 'Phyl') {
     const z = gJw(phJ());
     return (

@@ -19,7 +19,7 @@ $('pob').onclick = async () => {
   await loadUR();
   await loadKO().catch(() => {});
   r.ch = chPob();
-  const x = same0() && S.pob[0] !== '<' && !pbSp(S.pob)[1] ? S.pob : await pobCode(pobXML(D, r, E, nodes, WU, xws()));
+  const x = same0() && S.pob[0] !== '<' && !pbSp(S.pob)[1] ? S.pob : await pobCode(w3Nat((a, b) => pobXML(D, r, E, nodes, WU, a, b, ttPob())));
   copy(x, 'PoB 코드를 복사했어요. PoB의 Import/Export Build 칸에 붙여 넣으세요.');
 };
 $('rst').onclick = () => {

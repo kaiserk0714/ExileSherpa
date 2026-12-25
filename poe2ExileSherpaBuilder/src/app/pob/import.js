@@ -30,6 +30,8 @@ const pk2 = () => !!(IM && IM.pw === 2 && WS && WS.x && WS.c.g.n === IM.main && 
     'uw',
     'ed',
     'ws',
+    'w3',
+    'tt',
     'xu',
     'ak',
     'dk',
@@ -56,7 +58,7 @@ const pk2 = () => !!(IM && IM.pw === 2 && WS && WS.x && WS.c.g.n === IM.main && 
   pbN = o =>
     JSON.stringify(
       PBK.map(k => {
-        const v = o[k];
+        const v = k === 'w3' ? (z => (z?.on ? z : null))(o.v3 ? o.ws : o.w3) : k === 'ws' && o.v3 ? o.w3 : o[k];
         return v && typeof v === 'object' && !Object.keys(v).length ? null : (v ?? null);
       })
     ),
@@ -262,6 +264,9 @@ async function loadPob(code, boot) {
     jx: [],
     sj: null,
     mt: {},
+    tt: {},
+    w3: { on: 0 },
+    v3: 0,
     only: null,
     hand: 0,
     gy: 0,
@@ -269,7 +274,7 @@ async function loadPob(code, boot) {
   });
   riOff();
   HS = [];
-  for (const k in M.slots) if (M.slots[k].u && !/Swap/.test(k)) S.uw[k] = M.slots[k].u.n;
+  for (const k in M.slots) if (M.slots[k].u && !/Swap|Set 3/.test(k)) S.uw[k] = M.slots[k].u.n;
   S.du = IP.hand(M.slots).du ? 1 : 0;
   // 주력이 분명하지 않으면(발동 스킬이 골라져 있을 때) DPS가 가장 높은 내 스킬을 고른다
   if (!M.sure && M.mains.size > 1) {
@@ -303,6 +308,12 @@ async function loadPob(code, boot) {
   const set = {};
   for (const [n, a] of M.act) if (!(a.g.sp > 0) && n !== M.main) set[n] = a.set;
   S.ws = M.two ? { on: 1, im: 1, sk2: M.g2 || '', w: kbt(M.slots['Weapon 1 Swap']) || S.weapon, set } : { on: 0 };
+  // 세트 3(마스터 앳 암즈)
+  if (M.an.includes(50042) && (M.C.length || M.g3 || M.slots['Weapon 1 Set 3'] || M.slots['Weapon 2 Set 3'])) {
+    const s3 = {};
+    for (const [n, a] of M.act) if (!(a.g.sp > 0) && n !== M.main) s3[n] = a.o3 ? 2 : (a.set & 1) | (a.s3 ? 2 : 0) || 1;
+    S.w3 = { on: 1, im: 1, sk2: M.g3 || '', w: kbt(M.slots['Weapon 1 Set 3']) || S.weapon, set: s3 };
+  }
   stg = -1;
   gsel = null;
   uop = null;

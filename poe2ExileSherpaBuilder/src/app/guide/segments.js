@@ -432,6 +432,7 @@ function gyGen(k) {
       S.jx = [];
       S.sj = null;
       S.mt = {};
+      S.tt = {};
       gen(1);
       form();
     } else gen();

@@ -334,9 +334,11 @@ function makeImport(D, E, KO) {
       const n = N.get(i);
       if (n) {
         if (n.t === 5) continue;
+        // 세트 2와 3이 같은 노드를 쓸 수 있다
+        const c3 = w3.has(i) && !w1.has(i);
+        if (c3) M.C.push(i);
         if (w2.has(i)) M.B.push(i);
-        else if (w3.has(i) && !w1.has(i)) M.C.push(i);
-        else {
+        else if (!c3) {
           M.nodes.push(i);
           if (w1.has(i)) M.A.push(i);
         }
@@ -388,6 +390,9 @@ function makeImport(D, E, KO) {
       // 어쌔신 동전 칸: Prospero's Coin 1 → Coin 1
       if (q) M.slots[A(e, 'name').replace(/^Prospero's /, '')] = q;
     }
+    // 몸에 새긴 룬(마셜 아티스트)
+    M.tt = {};
+    for (const e of kid(is, 'RuneSlot')) if (A(e, 'runeName') && A(e, 'runeName') !== 'None') M.tt[A(e, 'slotName')] = A(e, 'runeName');
     M.jew = [];
     for (const e of kid(kid(sp, 'Sockets')[0], 'Socket')) {
       const q = its.get(A(e, 'itemId'));
@@ -408,6 +413,7 @@ function makeImport(D, E, KO) {
           main: (+A(e, 'mainActiveSkill') || 1) - 1,
           s1: A(e, 'set1') !== 'false',
           s2: A(e, 'set2') !== 'false',
+          s3: A(e, 'set3') !== 'false',
           act: [],
           sup: []
         };
@@ -443,8 +449,11 @@ function makeImport(D, E, KO) {
       for (const a of G.act) {
         const v = (G.s1 ? 1 : 0) | (G.s2 ? 2 : 0) || 3,
           o = M.act.get(a.g.n);
-        if (!o || G.sup.length > o.sup.length) M.act.set(a.g.n, { g: a.g, lv: a.lv, q: a.q, cn: a.cn, sup: G.sup, set: v | (o ? o.set : 0), G });
-        else o.set |= v;
+        if (!o || G.sup.length > o.sup.length) M.act.set(a.g.n, { g: a.g, lv: a.lv, q: a.q, cn: a.cn, sup: G.sup, set: v | (o ? o.set : 0), s3: G.s3 || !!o?.s3, o3: !G.s1 && !G.s2 && G.s3, G });
+        else {
+          o.set |= v;
+          o.s3 ||= G.s3;
+        }
       }
     const ok = g =>
         g && E.isMain(g) && (g.c.m || g.c.p.some(p => p.bm || Object.keys(p.d).some(t => p.d[t][0].length) || Object.keys(p.dot).length)),
@@ -459,6 +468,7 @@ function makeImport(D, E, KO) {
     M.main = c[0].n;
     M.mains = new Set(c.map(g => g.n));
     M.sure = !!(mg && !mg.src && mg.act.some(a => a.g === c[0]));
+    M.g3 = [...M.act.values()].find(a => a.o3 && !a.g.sp)?.g.n || [...M.act.values()].find(a => a.s3 && !(a.set & 1) && !a.g.sp && !a.G.src)?.g.n || '';
     const two = [...M.act.values()].find(a => a.set === 2 && !a.g.sp && a.g !== c[0]);
     M.two = !!(M.B.length || M.slots['Weapon 1 Swap'] || M.slots['Weapon 2 Swap'] || two);
     M.s2 = !!two || M.B.length > 0;

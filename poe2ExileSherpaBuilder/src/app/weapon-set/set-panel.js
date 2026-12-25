@@ -261,11 +261,11 @@ function sets() {
     hol = `<ol class="mods"><li>인벤토리 무기 칸의 I, II를 눌러 세트마다 무기를 껴요.</li><li>스킬 창에서 스킬을 고르고 무기 세트 I, II를 위 표대로 체크해요. 하나만 체크하면 스킬을 쓸 때 그 세트로 알아서 바뀌어요.</li><li>공용 패시브를 먼저 찍고, 패시브 창 오른쪽 위에서 세트를 고른 뒤 그 세트 노드를 찍어요.</li><li>세트 포인트는 전문화의 서로 얻고 일반 포인트에서 함께 빠져요.</li></ol>`,
     how = `<details class="how"><summary>게임 적용 방법</summary>${hol}</details>`;
   if (!ws.on) {
-    el.innerHTML = `<div class="wsoff"><h2>무기 세트 1·2 나누기</h2><p>주력 스킬은 세트 1, 보조 공격은 세트 2로 나눠요. 세트마다 무기와 패시브 최대 24점을 따로 써요. 세트 1은 지금 빌드 그대로라 주력 DPS는 줄지 않아요.</p><button class="btn on" data-wo="1">무기 세트 2 켜기</button></div>${how}`;
+    el.innerHTML = `${w3Bar()}<div class="wsoff"><h2>무기 세트 1·2 나누기</h2><p>주력 스킬은 세트 1, 보조 공격은 세트 2로 나눠요. 세트마다 무기와 패시브 최대 24점을 따로 써요. 세트 1은 지금 빌드 그대로라 주력 DPS는 줄지 않아요.</p><button class="btn on" data-wo="1">무기 세트 2 켜기</button></div>${how}`;
     return;
   }
   if (!Z) {
-    el.innerHTML = `<p>이 빌드에는 세트 2로 쓸 공격 스킬이 없어요.</p><p style="margin-top:12px"><button class="btn" data-wo="0">무기 세트 2 끄기</button></p>`;
+    el.innerHTML = `${w3Bar()}<p>이 빌드에는 세트 2로 쓸 공격 스킬이 없어요.</p><p style="margin-top:12px"><button class="btn" data-wo="0">무기 세트 2 끄기</button></p>`;
     return;
   }
   const O = Z.c.O,
@@ -276,7 +276,7 @@ function sets() {
     const big = L.map(i => E.N.get(i)).filter(x => x.t === 1);
     return `<div><h4>${tag2(n)} 전용 패시브 <span class="dim">${L.length}점</span></h4>${big.length ? `<ul>${big.map(x => `<li><b>${esc(nm(x))}</b><span>${(x._s || x.s).map(line).join(', ')}</span></li>`).join('')}</ul>` : '<p class="dim">주요 노드 없이 작은 노드만 있어요.</p>'}</div>`;
   };
-  el.innerHTML = `${IM ? advBox('ws') : ''}<div class="two wst"><div class="wsc s1"><div class="row"><h2 class="gr">${tag2(1)} ${esc(gn(r.P.g))}</h2><b class="wsd">${X ? fm(X.a.dps) : '-'}</b></div><div class="wsf"><div class="wsp" id="ws1p"><span class="lab" id="ws1n">스킬</span><button id="ws1-sk" class="skb" aria-labelledby="ws1n ws1-sk" aria-expanded="false" aria-controls="skp"><span class="gr">${esc(gn(r.P.g))}</span><small style="color:${EC[elOf(r.P.g)]}">${ek(elOf(r.P.g))}</small></button></div><label>무기 종류<select id="ws1-w">${$('wep').innerHTML}</select></label>${wsGl(1)}</div>
+  el.innerHTML = `${w3Bar()}${IM ? advBox('ws') : ''}<div class="two wst"><div class="wsc s1"><div class="row"><h2 class="gr">${tag2(1)} ${esc(gn(r.P.g))}</h2><b class="wsd">${X ? fm(X.a.dps) : '-'}</b></div><div class="wsf"><div class="wsp" id="ws1p"><span class="lab" id="ws1n">스킬</span><button id="ws1-sk" class="skb" aria-labelledby="ws1n ws1-sk" aria-expanded="false" aria-controls="skp"><span class="gr">${esc(gn(r.P.g))}</span><small style="color:${EC[elOf(r.P.g)]}">${ek(elOf(r.P.g))}</small></button></div><label>무기 종류<select id="ws1-w">${$('wep').innerHTML}</select></label>${wsGl(1)}</div>
   ${X ? `<div class="cry c1"><b>${esc(foeN(S.boss))} 상대 DPS <span class="up">${fm(X.a.dps)}</span></b><span>조건을 다 채우면 ${fm(X.b.dps)}이에요.</span></div>` : ''}</div>
   <div class="wsc s2"><div class="row"><h2 class="gr">${tag2(2)} ${Z.sg ? '힘의 부적' : esc(gn(Z.c.g))}</h2><b class="wsd">${Z.x ? fm(Z.x.a.dps) : Z.ut ? '보조' : '-'}</b></div><div class="wsf"><div class="wsp"><span class="lab" id="wsn">스킬</span><button id="ws-sk" class="skb" aria-labelledby="wsn ws-sk" aria-expanded="false" aria-controls="wsp"><span class="gr">${Z.sg ? '힘의 부적' : esc(gn(Z.c.g))}</span>${Z.sg ? '<small class="dim">무기 스킬</small>' : `<small style="color:${EC[elOf(Z.c.g)]}">${ek(elOf(Z.c.g))}</small>`}</button><div id="wsp" hidden><input id="wsq" aria-label="세트 2 스킬 검색" placeholder="스킬·속성 검색" autocomplete="off"><div id="wsl"></div></div></div><label>무기 종류<select id="ws-w">${wOpts(Z.c.g, Z.c.W, Z.c.w, Z.r2.P, S.ws.im)}</select></label>${wsGl(2)}</div>${Z.emp && Z.SL.some(z => z.v === '=') ? '<p class="dim">불러온 정보에 세트 2 무기가 비어 있어서 세트 1과 같은 걸로 넣었어요. 게임과 다르면 바꾸세요.</p>' : ''}${ws2Gap(Z)}${ws2Up(Z)}
   ${Z.sg ? sgTx() : Z.ut ? cryTx() || `<p class="dim">직접 피해가 목적이 아니라서 DPS 대신 재사용 대기시간, 지속시간, 효과를 봐요.</p>` : Z.B.length && Z.x && Z.x0 ? `<div class="cry"><b>패시브를 나눠서 DPS <span class="up">${spc(d)}</span></b><span>${fm(Z.x0.a.dps)}에서 ${fm(Z.x.a.dps)}이 돼요.</span></div>` : `<p class="dim">${Z.max ? (IM && S.ws.im ? '세트마다 따로 찍은 패시브가 없어요. 두 세트가 같은 패시브를 써요.' : '두 스킬이 거의 같은 패시브를 써서 나눠도 이득이 없어요. 전부 공용으로 두세요.') : '무기 세트 포인트를 아직 얻지 못한 레벨이에요.'}</p>`}</div></div>

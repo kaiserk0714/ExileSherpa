@@ -1,15 +1,19 @@
 // 내보내기: PoB 코드(XML→deflate→base64), 게임 빌드 플래너(.build JSON)
 const xe = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 if (typeof RIMP === 'undefined') globalThis.RIMP = {};
-function pobXML(D, r, E, nodes, uni, ws) {
+// ws3: 무기 세트 3, tt: 몸에 새긴 룬 { 칸 이름: 룬 이름 }
+function pobXML(D, r, E, nodes, uni, ws, ws3, tt) {
   const B = ws ? ws.B : [],
+    C3 = ws3 ? ws3.B : r.IM ? r.IM.C : [],
     at = ws ? ws.at : r.at,
     sets = g => {
-      if (!ws) return '';
-      const v = ws.set(g);
-      return ` set1="${!!(v & 1)}" set2="${!!(v & 2)}"`;
+      if (!ws && !ws3) return '';
+      const v = ws ? ws.set(g) : 3,
+        w = ws3 ? ws3.set(g) : 0;
+      return ` set1="${!!(v & 1) && w !== 2}" set2="${!!(v & 2) && !(w === 2 && v === 3)}"${ws3 ? ` set3="${!!(w & 2)}"` : ''}`;
     },
-    s2 = z => (ws && z.g === ws.c.g ? ws.r2.U.main : full(z));
+    s2 = z => (ws && z.g === ws.c.g ? ws.r2.U.main : ws3 && z.g === ws3.c.g ? ws3.r2.U.main : full(z)),
+    iT = (w, n) => (w && !(w.emp && w.IT.every(z => z.v === '=')) ? w.IT.map(z => ({ ...z.s, id: z.s.id + n, u2: z.u })) : []);
   const c = D.C[r.o.cls],
     aName = r.o.asc,
     aId = c.as_.find(a => a[0] === aName)[1],
@@ -38,11 +42,12 @@ function pobXML(D, r, E, nodes, uni, ws) {
     nb = !r.IM && noBody(D, r.E, uni || {});
   for (const s of [
     ...r.E,
-    ...(ws && !(ws.emp && ws.IT.every(z => z.v === '=')) ? ws.IT.map(z => ({ ...z.s, id: z.s.id + ' Swap', u2: z.u })) : [])
+    ...iT(ws, ' Swap'),
+    ...iT(ws3, ' Set 3')
   ]) {
     const b = s.base;
     let raw;
-    if (nb && s.id === 'Body Armour') continue;
+    if ((nb && s.id === 'Body Armour') || s.id === 'Tattoo') continue;
     const u = s.u2 !== undefined ? s.u2 : (uni && uni[s.id]) || null,
       im0 = imOf(s, u),
       im = im0 && im0.raw ? im0 : null;
@@ -124,7 +129,7 @@ function pobXML(D, r, E, nodes, uni, ws) {
     }
   if (r.IM)
     for (const k of Object.keys(r.IM.slots).filter(
-      k => / Set 3$|^(Charm|Flask|Ring 3|Arm|Leg)/.test(k) && CH[k] === undefined && !r.E.some(s => s.id === k)
+      k => (ws3 ? /^(Charm|Flask|Ring 3|Arm|Leg)/ : / Set 3$|^(Charm|Flask|Ring 3|Arm|Leg)/).test(k) && CH[k] === undefined && !r.E.some(s => s.id === k)
     )) {
       const q = r.IM.slots[k];
       if (q && q.raw) {
@@ -133,6 +138,7 @@ function pobXML(D, r, E, nodes, uni, ws) {
         slots.push(`<Slot name="${k}" itemId="${id}"/>`);
       }
     }
+  for (const k in tt || {}) slots.push(`<RuneSlot runeName="${xe(tt[k])}" slotName="${xe(k)}"/>`);
   const soc = (r.J || [])
     .filter(q => q.node !== -9)
     .map(q => {
@@ -142,7 +148,7 @@ function pobXML(D, r, E, nodes, uni, ws) {
     })
     .join('');
   const attr = [[], [], []];
-  for (const n of [...nodes, ...B, ...(r.IM ? r.IM.C : [])]) if (at[n] !== undefined) attr[at[n]].push(n);
+  for (const n of [...nodes, ...B, ...C3]) if (at[n] !== undefined) attr[at[n]].push(n);
   const wsN = (n, L) => {
     const Q = [...L, ...(r.IM ? r.A.order.filter(i => r.IM.w[n - 1].has(i)) : [])];
     return Q.length ? `<WeaponSet${n} nodes="${Q.join(',')}"/>` : '';
@@ -161,14 +167,14 @@ function pobXML(D, r, E, nodes, uni, ws) {
     .map(z => grp(z.g, s2(z), 1, kd(z)))
     .join(
       ''
-    )}${ws && ws.c.g !== r.P.g && !r.F.some(z => z.g === ws.c.g) ? grp(ws.c.g, ws.r2.U.main) : ''}</SkillSet></Skills>\n<Items activeItemSet="1"${r.IM && r.IM.pw > 1 ? ` weaponSet="${r.IM.pw}"` : ''}>${items.join('\n')}<ItemSet id="1" title="Main">${slots.join('')}</ItemSet></Items>\n<Tree activeSpec="1"><Spec title="${xe(aName)} ${xe(r.P.g.n)}" treeVersion="1_0" classInternalId="${c.iid}" ascendancyInternalId="${aId}" ascendClassId="${ai}" secondaryAscendClassId="0" nodes="${[...nodes, ...B, ...(r.IM ? [...r.IM.C, ...r.IM.q] : []), ...r.A.order].join(',')}"><Overrides>${vo}${
+    )}${ws && ws.c.g !== r.P.g && !r.F.some(z => z.g === ws.c.g) ? grp(ws.c.g, ws.r2.U.main) : ''}${ws3 && ws3.c.g !== r.P.g && ws3.c.g !== ws?.c.g && !r.F.some(z => z.g === ws3.c.g) ? grp(ws3.c.g, ws3.r2.U.main) : ''}</SkillSet></Skills>\n<Items activeItemSet="1"${r.IM && r.IM.pw > 1 ? ` weaponSet="${r.IM.pw}"` : ''}>${items.join('\n')}<ItemSet id="1" title="Main">${slots.join('')}</ItemSet></Items>\n<Tree activeSpec="1"><Spec title="${xe(aName)} ${xe(r.P.g.n)}" treeVersion="1_0" classInternalId="${c.iid}" ascendancyInternalId="${aId}" ascendClassId="${ai}" secondaryAscendClassId="0" nodes="${[...new Set([...nodes, ...B, ...C3, ...(r.IM ? r.IM.q : []), ...r.A.order])].join(',')}"><Overrides>${vo}${
     r.IM
       ? r.IM.q
           .filter(i => r.IM.pick[i])
           .map(i => `<VariantOverride nodeId="${i}" effectId="${r.IM.pick[i]}"/>`)
           .join('')
       : ''
-  }<AttributeOverride strNodes="${attr[0].join(',')}" dexNodes="${attr[1].join(',')}" intNodes="${attr[2].join(',')}"/></Overrides>${soc ? `<Sockets>${soc}</Sockets>` : ''}${wsN(1, B.length ? ws.A : [])}${wsN(2, B)}${wsN(3, r.IM ? r.IM.C : [])}</Spec></Tree>${r.IM && r.IM.cfx ? '\n' + r.IM.cfx : cf ? `\n<Config activeConfigSet="1"><ConfigSet id="1" title="Default">${cf}</ConfigSet></Config>` : ''}\n<Notes>${xe('Generated by POE2 Build Generator')}</Notes>\n</PathOfBuilding2>`;
+  }<AttributeOverride strNodes="${attr[0].join(',')}" dexNodes="${attr[1].join(',')}" intNodes="${attr[2].join(',')}"/></Overrides>${soc ? `<Sockets>${soc}</Sockets>` : ''}${wsN(1, B.length ? ws.A : C3.length && ws3 ? ws3.A : [])}${wsN(2, B)}${wsN(3, C3)}</Spec></Tree>${r.IM && r.IM.cfx ? '\n' + r.IM.cfx : cf ? `\n<Config activeConfigSet="1"><ConfigSet id="1" title="Default">${cf}</ConfigSet></Config>` : ''}\n<Notes>${xe('Generated by POE2 Build Generator')}</Notes>\n</PathOfBuilding2>`;
 }
 async function pobCode(xml) {
   const buf = new Uint8Array(await new Response(new Blob([xml]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());

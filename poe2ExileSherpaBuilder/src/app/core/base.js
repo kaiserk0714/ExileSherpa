@@ -36,6 +36,7 @@ const SE = {
   '반지 1': 'Ring 1',
   '반지 2': 'Ring 2',
   '반지 3': 'Ring 3',
+  '몸에 새긴 룬': 'Body Runes',
   '동전 1': 'Coin 1',
   '동전 2': 'Coin 2',
   허리띠: 'Belt',
@@ -66,6 +67,9 @@ let D,
     uw: {},
     boost: [],
     ws: { on: 0 },
+    w3: { on: 0 },
+    v3: 0,
+    tt: {},
     tab: 'asc',
     lang: 'ko'
   },
@@ -315,7 +319,7 @@ async function boot() {
       .then(gyReady);
   } else if (S.nw) nwUp();
   else {
-    if (Object.values(S.ri || {}).some(z => z.on) || GM || S.sj || [S.jw, S.jx, S.ws.r].some(z => Object.keys(z || {}).length))
+    if (Object.values(S.ri || {}).some(z => z.on) || GM || S.sj || [S.jw, S.jx, S.ws.r, S.tt, S.w3?.r].some(z => Object.keys(z || {}).length))
       await loadKO().catch(() => {});
     gen(1);
     gyReady();

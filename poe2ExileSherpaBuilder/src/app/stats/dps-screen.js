@@ -25,7 +25,7 @@ const rSw = () => {
         u = s && (n === 1 ? WU : WS.uni)['Weapon 1'];
       return u ? gn(u) : s && s.im && s.im.rar !== 'NONE' && !s.im.u && s.im.name ? s.im.name : s && s.base ? bn(s.base) : '';
     };
-  return `<div class="zrsets" role="group" aria-label="무기 세트">${[1, 2].map(n => `<button data-rv="${n}" class="s${n}${k === n ? ' on' : ''}" aria-pressed="${k === n}"><b>${RM(n)}</b><span>${esc(gn(c[n][0]))}<small>${esc(wm(n))}</small></span><b class="zrv">${c[n][1] ? fm(c[n][1]) : '-'}</b></button>`).join('')}</div>`;
+  return `<div class="zrsets" role="group" aria-label="무기 세트">${[1, 2].map(n => `${n === 2 && S.v3 ? w3Rv() : ''}<button data-rv="${n === 2 && S.v3 ? 3 : n}" class="s${n === 2 && S.v3 ? 3 : n}${k === n ? ' on' : ''}" aria-pressed="${k === n}"><b>${RM(n)}</b><span>${esc(gn(c[n][0]))}<small>${esc(wm(n))}</small></span><b class="zrv">${c[n][1] ? fm(c[n][1]) : '-'}</b></button>`).join('')}${S.v3 ? '' : w3Rv()}</div>`;
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-dpt],[data-dft]');

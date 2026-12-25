@@ -50,6 +50,11 @@ const gNone = s => !s || !!(s.im && s.im.rar === 'NONE' && !uOf(s) && !s.cu),
         'Ring 1': T('반지 1', 'Ring 1'),
         'Ring 2': T('반지 2', 'Ring 2'),
         'Ring 3': '반지 3',
+        'Tat 1': '투구 룬',
+        'Tat 2': '갑옷 룬 1',
+        'Tat 3': '갑옷 룬 2',
+        'Tat 4': '장갑 룬',
+        'Tat 5': '장화 룬',
         'Coin 1': '동전 1',
         'Coin 2': '동전 2',
         'Flask 1': '생명력 플라스크',
@@ -64,6 +69,8 @@ const gOpen = () => {
       L = [];
     if (o.includes(34785)) L.push(['펼쳐진 손가락', '반지 3칸']);
     if (coOn()) L.push(['프로스페로의 칼날', '동전 2칸']);
+    if (ttOn()) L.push(['룬 기혈', '몸에 새기는 룬 5칸']);
+    if (w3On()) L.push(['다재다능한 대가', '무기 세트 3']);
     if (o.includes(4891)) L.push(['정교한 인장', '호신부 +1칸']);
     if (o.includes(17788)) L.push(['결정화된 성구함', '고유가 아닌 기본 주얼 1개, 효과 2배']);
     return L;

@@ -1,3 +1,15 @@
+# 1.48.0 | 2026-12-26 | Added
+## Ascendancy slots
+- Added slots that only appear once the matching ascendancy node is allocated. Other ascendancies do not see them
+- Martial Artist, Runic Meridians: 5 body rune slots beside the helmet. Rune effects count toward DPS and resistances
+- Master at Arms, Manifold Master: Weapon Set 3. Switch to it with the Set 3 button in gear, weapon sets under skills, passives and DPS analysis
+- Both are included when importing from and exporting to PoB
+- Manifold Master now gives 6 more weapon set passive points
+## Gear screen
+- Charm slots are now a 3 by 2 grid of 6. Locked slots are marked
+- Moved the coin slots to either side of the charms, with the flasks outside them
+- Fixed extra charm slots not counting after changing runes on imported gear
+
 # 1.47.0 | 2026-12-25 | Added
 ## Coin slots
 - Allocating the Assassin's Prospero's Blade now opens 2 coin slots on the gear screen

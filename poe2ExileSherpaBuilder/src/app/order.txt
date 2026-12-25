@@ -11,6 +11,7 @@ passive/node-images.js
 gear/uniques-resist.js
 weapon-set/set-panel.js
 weapon-set/set-switch.js
+weapon-set/set3.js
 pob/import.js
 stats/check-actions.js
 skill/edit.js
@@ -37,6 +38,7 @@ stats/life-pool.js
 core/saved-builds.js
 passive/search.js
 gear/runes.js
+gear/body-runes.js
 guide/next-goals.js
 core/tooltips.js
 ascendancy/tooltip.js

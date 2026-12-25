@@ -219,6 +219,9 @@ const snap = () =>
     jx: S.jx || [],
     sj: S.sj || null,
     mt: S.mt || {},
+    tt: S.tt || {},
+    w3: S.w3,
+    v3: S.v3,
     so: S.so || null
   });
 function redo(f) {
@@ -317,6 +320,9 @@ function advAct(d) {
       S.jx = q.jx;
       S.sj = q.sj;
       S.mt = q.mt;
+      S.tt = q.tt;
+      S.w3 = q.w3;
+      S.v3 = q.v3;
       S.so = q.so;
     } else {
       HS.push(snap());

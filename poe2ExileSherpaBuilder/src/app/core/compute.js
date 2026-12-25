@@ -71,10 +71,14 @@ function gen(keep) {
     stg = -1;
     gsel = null;
     uop = null;
-    S.ws = { on: S.ws.on };
+    S.ws = { on: (S.v3 ? S.w3?.on : S.ws.on) || 0 };
+    S.w3 = { on: 0 };
+    S.v3 = 0;
+    S.tt = {};
     asel = null;
   }
   if (!keep) dropIM();
+  w3Im();
   save();
   r = E.make({
     ...S,
@@ -122,6 +126,7 @@ function gen(keep) {
   r.gqb = gB;
   applyAsc();
   applyOpen();
+  if (S.v3 && !w3On()) w3Swap();
   applyWpU();
   for (const s of r.E)
     for (const n of new Set([...(S.xu?.[s.id] || []), ...(S.uw?.[s.id] ? [S.uw[s.id]] : [])])) {
@@ -140,6 +145,7 @@ function gen(keep) {
   applyVal();
   applyForge();
   applyRune();
+  applyTat();
   manual();
   applyGp();
   nodes = [...r.T.order];

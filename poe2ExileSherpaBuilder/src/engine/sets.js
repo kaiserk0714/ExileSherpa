@@ -413,7 +413,7 @@ function makeSets(D, E, K) {
       x0 = calc(nodes),
       start = r.T.start,
       S0 = new Set([start, ...nodes]),
-      max = r.wmax !== undefined ? r.wmax : Math.min(24, avail(r.o.lv));
+      max = r.wmax !== undefined ? r.wmax : Math.min(24, avail(r.o.lv)) + (r.A.order.includes(50042) ? 6 : 0);
     let best = { A: [], B: [], L: nodes, x: x0, s: sc(x0) * 1.01 };
     if (ws.gw) {
       const on = new Set(nodes),

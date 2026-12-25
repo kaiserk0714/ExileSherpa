@@ -4,8 +4,11 @@ function tsw() {
   if (plE()) return plTs();
   const Q = SETS(),
     n = k => (Q ? `<br><small>전용 ${Q[k].size}점</small>` : '');
-  $('tsw').innerHTML = [1, 2]
-    .map(k => `<button data-ts="${k}" class="s${k}${tset === k ? ' on' : ''}" aria-pressed="${tset === k}">무기 세트 ${k}${n(k)}</button>`)
+  $('tsw').innerHTML = wsNs()
+    .map(
+      k =>
+        `<button data-ts="${k}" data-l3="1" class="s${k}${wsIs(tset, k) ? ' on' : ''}" aria-pressed="${wsIs(tset, k)}">무기 ${W3N(k)}${k === 1 || wsIs(2, k) ? n(Math.min(k, 2)) : ''}</button>`
+    )
     .join('');
 }
 $('tsw').addEventListener('click', e => {

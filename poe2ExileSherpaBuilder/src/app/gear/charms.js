@@ -271,7 +271,7 @@ function chN() {
     if (w && !(s.im && s.im.u === w)) w.m.forEach(i => f(D.S[i][0]));
     else if (s.im && s.im.lines) s.im.lines.forEach(f);
     else s.mods.forEach(m => f(m[0]));
-    if (!ownW(s, w)) (s.rn || []).forEach(f);
+    if (!ownW(s, w) || S.rn?.[s.id]) (s.rn || []).forEach(f);
   }
   for (const i of r.A.order) (E.AN[S.asc].get(i)?.s || []).forEach(z => f(D.S[Array.isArray(z) ? z[0] : z]?.[0] || ''));
   for (const i of nodes) E.N.get(i).s.forEach(z => f(D.S[Array.isArray(z) ? z[0] : z]?.[0] || ''));
@@ -282,6 +282,8 @@ const chUse = () => {
   for (let k = 1; k <= 6; k++) if (chAt(k)) m = k;
   return m;
 };
+// 호신부 칸의 게임 최대치. 안 열린 칸은 칸 없음으로 보여 준다
+const chMx = () => 6;
 // 옵션을 넣은 실제 수치 (PoB와 같은 식)
 function chCal(c) {
   const b = chB(c.b),

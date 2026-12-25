@@ -493,6 +493,7 @@ const gyAct = {
     S.jx = [];
     S.sj = null;
     S.mt = {};
+    S.tt = {};
     S.ws = { ...S.ws, r: undefined, u: undefined };
     S.ed = { ...S.ed };
     delete S.ed.rr;

@@ -39,6 +39,7 @@ const SE = {
   '반지 1': 'Ring 1',
   '반지 2': 'Ring 2',
   '반지 3': 'Ring 3',
+  '몸에 새긴 룬': 'Body Runes',
   '동전 1': 'Coin 1',
   '동전 2': 'Coin 2',
   허리띠: 'Belt',
@@ -69,6 +70,9 @@ let D,
     uw: {},
     boost: [],
     ws: { on: 0 },
+    w3: { on: 0 },
+    v3: 0,
+    tt: {},
     tab: 'asc',
     lang: 'ko'
   },
@@ -318,7 +322,7 @@ async function boot() {
       .then(gyReady);
   } else if (S.nw) nwUp();
   else {
-    if (Object.values(S.ri || {}).some(z => z.on) || GM || S.sj || [S.jw, S.jx, S.ws.r].some(z => Object.keys(z || {}).length))
+    if (Object.values(S.ri || {}).some(z => z.on) || GM || S.sj || [S.jw, S.jx, S.ws.r, S.tt, S.w3?.r].some(z => Object.keys(z || {}).length))
       await loadKO().catch(() => {});
     gen(1);
     gyReady();
@@ -669,10 +673,14 @@ function gen(keep) {
     stg = -1;
     gsel = null;
     uop = null;
-    S.ws = { on: S.ws.on };
+    S.ws = { on: (S.v3 ? S.w3?.on : S.ws.on) || 0 };
+    S.w3 = { on: 0 };
+    S.v3 = 0;
+    S.tt = {};
     asel = null;
   }
   if (!keep) dropIM();
+  w3Im();
   save();
   r = E.make({
     ...S,
@@ -720,6 +728,7 @@ function gen(keep) {
   r.gqb = gB;
   applyAsc();
   applyOpen();
+  if (S.v3 && !w3On()) w3Swap();
   applyWpU();
   for (const s of r.E)
     for (const n of new Set([...(S.xu?.[s.id] || []), ...(S.uw?.[s.id] ? [S.uw[s.id]] : [])])) {
@@ -738,6 +747,7 @@ function gen(keep) {
   applyVal();
   applyForge();
   applyRune();
+  applyTat();
   manual();
   applyGp();
   nodes = [...r.T.order];
@@ -1088,7 +1098,7 @@ const rSw = () => {
         u = s && (n === 1 ? WU : WS.uni)['Weapon 1'];
       return u ? gn(u) : s && s.im && s.im.rar !== 'NONE' && !s.im.u && s.im.name ? s.im.name : s && s.base ? bn(s.base) : '';
     };
-  return `<div class="zrsets" role="group" aria-label="Weapon sets">${[1, 2].map(n => `<button data-rv="${n}" class="s${n}${k === n ? ' on' : ''}" aria-pressed="${k === n}"><b>${RM(n)}</b><span>${esc(gn(c[n][0]))}<small>${esc(wm(n))}</small></span><b class="zrv">${c[n][1] ? fm(c[n][1]) : '-'}</b></button>`).join('')}</div>`;
+  return `<div class="zrsets" role="group" aria-label="Weapon sets">${[1, 2].map(n => `${n === 2 && S.v3 ? w3Rv() : ''}<button data-rv="${n === 2 && S.v3 ? 3 : n}" class="s${n === 2 && S.v3 ? 3 : n}${k === n ? ' on' : ''}" aria-pressed="${k === n}"><b>${RM(n)}</b><span>${esc(gn(c[n][0]))}<small>${esc(wm(n))}</small></span><b class="zrv">${c[n][1] ? fm(c[n][1]) : '-'}</b></button>`).join('')}${S.v3 ? '' : w3Rv()}</div>`;
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-dpt],[data-dft]');
@@ -2404,11 +2414,11 @@ function sets() {
     hol = `<ol class="mods"><li>Click I and II on the weapon slot in your inventory and equip a weapon in each set.</li><li>In the skill window, pick a skill and tick weapon set I or II as in the table above. If you tick only one, the game swaps to that set when you use the skill.</li><li>Take the shared passives first, then choose a set at the top right of the passive tree and take that set's passives.</li><li>Set points come from Books of Specialisation and use up normal points too.</li></ol>`,
     how = `<details class="how"><summary>How to set this up in game</summary>${hol}</details>`;
   if (!ws.on) {
-    el.innerHTML = `<div class="wsoff"><h2>Split into weapon sets 1 and 2</h2><p>Your main skill uses set 1 and a second attack uses set 2. Each set has its own weapon and up to 24 passive points. Set 1 stays as it is now, so your main DPS doesn't drop.</p><button class="btn on" data-wo="1">Turn on weapon set 2</button></div>${how}`;
+    el.innerHTML = `${w3Bar()}<div class="wsoff"><h2>Split into weapon sets 1 and 2</h2><p>Your main skill uses set 1 and a second attack uses set 2. Each set has its own weapon and up to 24 passive points. Set 1 stays as it is now, so your main DPS doesn't drop.</p><button class="btn on" data-wo="1">Turn on weapon set 2</button></div>${how}`;
     return;
   }
   if (!Z) {
-    el.innerHTML = `<p>This build has no attack to use in set 2.</p><p style="margin-top:12px"><button class="btn" data-wo="0">Turn off weapon set 2</button></p>`;
+    el.innerHTML = `${w3Bar()}<p>This build has no attack to use in set 2.</p><p style="margin-top:12px"><button class="btn" data-wo="0">Turn off weapon set 2</button></p>`;
     return;
   }
   const O = Z.c.O,
@@ -2419,7 +2429,7 @@ function sets() {
     const big = L.map(i => E.N.get(i)).filter(x => x.t === 1);
     return `<div><h4>${tag2(n)}-only passives <span class="dim">${L.length} points</span></h4>${big.length ? `<ul>${big.map(x => `<li><b>${esc(nm(x))}</b><span>${(x._s || x.s).map(line).join(', ')}</span></li>`).join('')}</ul>` : '<p class="dim">Only small passives, no notables.</p>'}</div>`;
   };
-  el.innerHTML = `${IM ? advBox('ws') : ''}<div class="two wst"><div class="wsc s1"><div class="row"><h2 class="gr">${tag2(1)} ${esc(gn(r.P.g))}</h2><b class="wsd">${X ? fm(X.a.dps) : '-'}</b></div><div class="wsf"><div class="wsp" id="ws1p"><span class="lab" id="ws1n">Skills</span><button id="ws1-sk" class="skb" aria-labelledby="ws1n ws1-sk" aria-expanded="false" aria-controls="skp"><span class="gr">${esc(gn(r.P.g))}</span><small style="color:${EC[elOf(r.P.g)]}">${ek(elOf(r.P.g))}</small></button></div><label>Weapon type<select id="ws1-w">${$('wep').innerHTML}</select></label>${wsGl(1)}</div>
+  el.innerHTML = `${w3Bar()}${IM ? advBox('ws') : ''}<div class="two wst"><div class="wsc s1"><div class="row"><h2 class="gr">${tag2(1)} ${esc(gn(r.P.g))}</h2><b class="wsd">${X ? fm(X.a.dps) : '-'}</b></div><div class="wsf"><div class="wsp" id="ws1p"><span class="lab" id="ws1n">Skills</span><button id="ws1-sk" class="skb" aria-labelledby="ws1n ws1-sk" aria-expanded="false" aria-controls="skp"><span class="gr">${esc(gn(r.P.g))}</span><small style="color:${EC[elOf(r.P.g)]}">${ek(elOf(r.P.g))}</small></button></div><label>Weapon type<select id="ws1-w">${$('wep').innerHTML}</select></label>${wsGl(1)}</div>
   ${X ? `<div class="cry c1"><b>DPS vs ${esc(foeN(S.boss))} <span class="up">${fm(X.a.dps)}</span></b><span>${fm(X.b.dps)} with all conditions met.</span></div>` : ''}</div>
   <div class="wsc s2"><div class="row"><h2 class="gr">${tag2(2)} ${Z.sg ? 'Sigil of Power' : esc(gn(Z.c.g))}</h2><b class="wsd">${Z.x ? fm(Z.x.a.dps) : Z.ut ? 'Utility' : '-'}</b></div><div class="wsf"><div class="wsp"><span class="lab" id="wsn">Skills</span><button id="ws-sk" class="skb" aria-labelledby="wsn ws-sk" aria-expanded="false" aria-controls="wsp"><span class="gr">${Z.sg ? 'Sigil of Power' : esc(gn(Z.c.g))}</span>${Z.sg ? '<small class="dim">Weapon skill</small>' : `<small style="color:${EC[elOf(Z.c.g)]}">${ek(elOf(Z.c.g))}</small>`}</button><div id="wsp" hidden><input id="wsq" aria-label="Search set 2 skills" placeholder="Search by skill name or element" autocomplete="off"><div id="wsl"></div></div></div><label>Weapon type<select id="ws-w">${wOpts(Z.c.g, Z.c.W, Z.c.w, Z.r2.P, S.ws.im)}</select></label>${wsGl(2)}</div>${Z.emp && Z.SL.some(z => z.v === '=') ? '<p class="dim">The imported data has no set 2 weapons, so the set 1 weapons are used. Change them if your game differs.</p>' : ''}${ws2Gap(Z)}${ws2Up(Z)}
   ${Z.sg ? sgTx() : Z.ut ? cryTx() || `<p class="dim">This skill is not about direct damage, so cooldown, duration and effect matter instead of DPS.</p>` : Z.B.length && Z.x && Z.x0 ? `<div class="cry"><b>DPS from splitting passives <span class="up">${spc(d)}</span></b><span>${fm(Z.x0.a.dps)} becomes ${fm(Z.x.a.dps)}.</span></div>` : `<p class="dim">${Z.max ? (IM && S.ws.im ? 'You have no set-specific passives. Both sets use the same ones.' : 'Both skills want nearly the same passives, so splitting gains nothing. Share them all.') : 'You don\'t have weapon set points at this level yet.'}</p>`}</div></div>
@@ -2600,8 +2610,11 @@ function tsw() {
   if (plE()) return plTs();
   const Q = SETS(),
     n = k => (Q ? `<br><small>${Q[k].size} own points</small>` : '');
-  $('tsw').innerHTML = [1, 2]
-    .map(k => `<button data-ts="${k}" class="s${k}${tset === k ? ' on' : ''}" aria-pressed="${tset === k}">Weapon set ${k}${n(k)}</button>`)
+  $('tsw').innerHTML = wsNs()
+    .map(
+      k =>
+        `<button data-ts="${k}" data-l3="1" class="s${k}${wsIs(tset, k) ? ' on' : ''}" aria-pressed="${wsIs(tset, k)}">Weapon ${W3N(k)}${k === 1 || wsIs(2, k) ? n(Math.min(k, 2)) : ''}</button>`
+    )
     .join('');
 }
 $('tsw').addEventListener('click', e => {
@@ -2627,6 +2640,122 @@ $('tsw').addEventListener('click', e => {
   paint();
   $('tsw').querySelector(`[data-ts="${tset}"]`).focus();
 });
+// ---- 무기 세트 3: 마스터 앳 암즈의 다재다능한 대가를 찍었을 때만 보인다
+// 화면의 두 번째 자리에 세트 2나 세트 3 가운데 하나를 올려서 같은 화면을 쓴다. S.v3이면 세트 3이 올라온 상태, S.w3은 내려 둔 쪽
+const w3On = () => !!r && !GM && r.A.order.includes(50042);
+// 불러온 캐릭터의 세트별 무기, 패시브, 스킬도 올라온 쪽에 맞춘다
+function w3Im() {
+  document.body.classList.toggle('v3', !!S.v3);
+  if (!IM || !!IM.sw3 === !!S.v3) return;
+  IM.sw3 = !!S.v3;
+  [IM.B, IM.C] = [IM.C, IM.B];
+  for (const n of [1, 2]) {
+    const a = `Weapon ${n} Swap`,
+      b = `Weapon ${n} Set 3`,
+      q = IM.slots[a];
+    if (IM.slots[b]) IM.slots[a] = IM.slots[b];
+    else delete IM.slots[a];
+    if (q) IM.slots[b] = q;
+    else delete IM.slots[b];
+  }
+  for (const a of IM.act.values()) {
+    const s3 = a.s3;
+    a.s3 = !!(a.set & 2);
+    a.set = (a.set & 1) | (s3 ? 2 : 0) || 3;
+  }
+}
+function w3Swap() {
+  [S.ws, S.w3] = [S.w3 || { on: 0 }, S.ws];
+  S.v3 = S.v3 ? 0 : 1;
+  w3Im();
+}
+// 내려 둔 세트의 계산 결과
+let w3C = null;
+function w3Ot() {
+  if (!w3On() || !S.w3?.on) return null;
+  if (w3C && w3C.r === r && w3C.k === JSON.stringify(S.w3)) return w3C.z;
+  const k = JSON.stringify(S.w3);
+  let z = null;
+  w3Swap();
+  try {
+    z = ZZ.build(r, nodes, S.ws, WU, { boss: S.boss, q: S.q });
+    if (z) {
+      const ws = S.ws;
+      z.set = g => ZZ.setOf(g, r, z, ws);
+    }
+  } catch (e) {
+    console.warn(e);
+  } finally {
+    w3Swap();
+  }
+  w3C = { r, k, z };
+  return z;
+}
+// 내보낼 때는 세트 2와 3을 원래 자리로 돌려놓고 f(세트 2, 세트 3)를 부른다
+function w3Nat(f) {
+  const o = w3Ot(),
+    me = xws();
+  if (!S.v3) return f(me, o);
+  w3Swap();
+  try {
+    return f(o, me);
+  } finally {
+    w3Swap();
+  }
+}
+const W3N = n => (S.lang === 'en' ? 'Set ' + n : 'Set  ' + n),
+  wsNs = () => (w3On() ? [1, 2, 3] : [1, 2]),
+  // k: 지금 고른 자리(1이나 2), n: 단추의 세트 번호
+  wsIs = (k, n) => (k === 1 ? n === 1 : n === (S.v3 ? 3 : 2)),
+  w3Bar = () =>
+    w3On()
+      ? `<div class="gv-seg w3b" role="group" aria-label="Weapon sets">${[2, 3].map(n => `<button data-v3="${n}" data-l3="1" class="s${n}" aria-pressed="${wsIs(2, n)}">${W3N(n)}</button>`).join('')}</div>`
+      : '';
+// DPS 화면에서 내려 둔 세트로 넘어가는 단추
+const w3Rv = () => {
+  if (!w3On()) return '';
+  const n = S.v3 ? 2 : 3,
+    z = w3Ot(),
+    s = z && z.q.E.find(s => s.id === 'Weapon 1'),
+    u = z && z.uni['Weapon 1'];
+  return `<button data-rv="${n}" data-l3="1" class="s${n}" aria-pressed="false"><b>${W3N(n)}</b><span>${z ? `${esc(gn(z.c.g))}<small>${esc(u ? gn(u) : s?.base?.[0] ? bn(s.base) : '')}</small>` : 'Off'}</span><b class="zrv">${z?.x ? fm(z.x.a.dps) : '-'}</b></button>`;
+};
+// 세트 2나 3 단추를 누르면 먼저 그 세트를 올린 다음 원래 하던 일을 한다
+document.addEventListener(
+  'click',
+  e => {
+    const b = e.target.closest('[data-gs2],[data-rv],[data-ts],[data-v3]');
+    if (!b || !w3On()) return;
+    const k = ['gs2', 'rv', 'ts', 'v3'].find(k => b.dataset[k] !== undefined),
+      n = +b.dataset[k];
+    if (n < 2) return;
+    if ((n === 3) !== !!S.v3) {
+      if (IM) {
+        HS.push(snap());
+        if (HS.length > 30) HS.shift();
+      }
+      w3Swap();
+      gen(1);
+      sets();
+    }
+    if (k === 'v3') {
+      e.stopImmediatePropagation();
+      document.querySelector(`[data-v3="${n}"]`)?.focus();
+    } else b.dataset[k] = '2';
+  },
+  true
+);
+// 세트 3이 올라와 있으면 화면 문구의 세트 2도 세트 3으로 바꿔 보여 준다
+const w3Tx = n => {
+  if (!S.v3) return;
+  const W = document.createTreeWalker(n, 4);
+  for (let t = n.nodeType === 3 ? n : W.nextNode(); t; t = n.nodeType === 3 ? null : W.nextNode())
+    if (/세트 2|\bSet 2/.test(t.data) && !t.parentElement?.closest('[data-l3],#t-news,#t-help,script,style'))
+      t.data = t.data.replace(/세트 2/g, 'Set 3').replace(/\bSet 2/g, 'Set 3');
+};
+new MutationObserver(L => {
+  if (S.v3) for (const m of L) m.type === 'characterData' ? w3Tx(m.target) : m.addedNodes.forEach(w3Tx);
+}).observe(document.body, { childList: true, subtree: true, characterData: true });
 // ---- PoB 불러오기
 let KOI = null;
 const kbt = q => (q ? ZZ.wtype({ ty: q.ty, su: q.su }) : '');
@@ -2659,6 +2788,8 @@ const pk2 = () => !!(IM && IM.pw === 2 && WS && WS.x && WS.c.g.n === IM.main && 
     'uw',
     'ed',
     'ws',
+    'w3',
+    'tt',
     'xu',
     'ak',
     'dk',
@@ -2685,7 +2816,7 @@ const pk2 = () => !!(IM && IM.pw === 2 && WS && WS.x && WS.c.g.n === IM.main && 
   pbN = o =>
     JSON.stringify(
       PBK.map(k => {
-        const v = o[k];
+        const v = k === 'w3' ? (z => (z?.on ? z : null))(o.v3 ? o.ws : o.w3) : k === 'ws' && o.v3 ? o.w3 : o[k];
         return v && typeof v === 'object' && !Object.keys(v).length ? null : (v ?? null);
       })
     ),
@@ -2891,6 +3022,9 @@ async function loadPob(code, boot) {
     jx: [],
     sj: null,
     mt: {},
+    tt: {},
+    w3: { on: 0 },
+    v3: 0,
     only: null,
     hand: 0,
     gy: 0,
@@ -2898,7 +3032,7 @@ async function loadPob(code, boot) {
   });
   riOff();
   HS = [];
-  for (const k in M.slots) if (M.slots[k].u && !/Swap/.test(k)) S.uw[k] = M.slots[k].u.n;
+  for (const k in M.slots) if (M.slots[k].u && !/Swap|Set 3/.test(k)) S.uw[k] = M.slots[k].u.n;
   S.du = IP.hand(M.slots).du ? 1 : 0;
   // 주력이 분명하지 않으면(발동 스킬이 골라져 있을 때) DPS가 가장 높은 내 스킬을 고른다
   if (!M.sure && M.mains.size > 1) {
@@ -2932,6 +3066,12 @@ async function loadPob(code, boot) {
   const set = {};
   for (const [n, a] of M.act) if (!(a.g.sp > 0) && n !== M.main) set[n] = a.set;
   S.ws = M.two ? { on: 1, im: 1, sk2: M.g2 || '', w: kbt(M.slots['Weapon 1 Swap']) || S.weapon, set } : { on: 0 };
+  // 세트 3(마스터 앳 암즈)
+  if (M.an.includes(50042) && (M.C.length || M.g3 || M.slots['Weapon 1 Set 3'] || M.slots['Weapon 2 Set 3'])) {
+    const s3 = {};
+    for (const [n, a] of M.act) if (!(a.g.sp > 0) && n !== M.main) s3[n] = a.o3 ? 2 : (a.set & 1) | (a.s3 ? 2 : 0) || 1;
+    S.w3 = { on: 1, im: 1, sk2: M.g3 || '', w: kbt(M.slots['Weapon 1 Set 3']) || S.weapon, set: s3 };
+  }
   stg = -1;
   gsel = null;
   uop = null;
@@ -3293,6 +3433,9 @@ const snap = () =>
     jx: S.jx || [],
     sj: S.sj || null,
     mt: S.mt || {},
+    tt: S.tt || {},
+    w3: S.w3,
+    v3: S.v3,
     so: S.so || null
   });
 function redo(f) {
@@ -3391,6 +3534,9 @@ function advAct(d) {
       S.jx = q.jx;
       S.sj = q.sj;
       S.mt = q.mt;
+      S.tt = q.tt;
+      S.w3 = q.w3;
+      S.v3 = q.v3;
       S.so = q.so;
     } else {
       HS.push(snap());
@@ -9032,6 +9178,114 @@ document.addEventListener('click', async e => {
     `${k.map(i => `${sn(r.E.find(s => s.id === i))}: ${q.R[i].map(n => T(KOI.R?.[n], n)).join(', ')}`).join(' / ')}. ${q.m1 ? `Still ${q.m1} % short on elemental resistances in total.` : 'All elemental resistances are capped.'}`
   );
 });
+// ---- 몸에 새기는 룬: 마셜 아티스트의 룬 기혈을 찍었을 때만 보이는 5칸. S.tt: 칸 번호 → 룬 이름, 0이면 비움. 없으면 불러온 것을 쓴다
+const TTS = [
+    ['helmet', 'Helmet Rune', 'Helmet Rune #1'],
+    ['body armour', 'Body Armour Rune 1', 'Body Armour Rune #1'],
+    ['body armour', 'Body Armour Rune 2', 'Body Armour Rune #2'],
+    ['gloves', 'Gloves Rune', 'Gloves Rune #1'],
+    ['boots', 'Boots Rune', 'Boots Rune #1']
+  ],
+  ttOn = () => !!r && r.A.order.includes(39552),
+  ttAt = i => (S.tt?.[i] !== undefined ? S.tt[i] || null : IM?.tt?.[TTS[i - 1][2]] || null),
+  ttKs = i => [TTS[i - 1][0], 'armour'],
+  // 룬 전용 칸이라 영혼 핵과 우상은 못 새긴다
+  ttR = z => z[2].some(e => e[3] === 'Rune'),
+  ttNm = n => T(KOI?.R?.[n] || RNS?.get(n)?.[1], n);
+// 새긴 룬의 효과를 장비 하나처럼 묶어서 계산에 넣는다
+function ttSlot(o = {}) {
+  const N = [1, 2, 3, 4, 5].map(i => [i, o[i] !== undefined ? o[i] : ttAt(i)]).filter(z => z[1]),
+    lines = rnSum(N.flatMap(([i, n]) => rnL(n, ttKs(i)))),
+    tr = lines.map(l => [l, IP?.ko(l) || koS(l) || l]);
+  return lines.length
+    ? {
+        id: 'Tattoo',
+        name: '몸에 새긴 룬',
+        sl: 'Rune',
+        key: 'Tattoo|',
+        use: [],
+        uni: [],
+        mods: tr,
+        base: ['', '', 0],
+        im: { rar: 'MAGIC', name: 'Tattoo', base: '', lines, tr, u: null, ty: '', qual: 0, rl: [], rn: [], sk: 0, inf: lines.map((l, i) => ({ i, src: l, raw: [l], g: 'R' })) }
+      }
+    : null;
+}
+function applyTat() {
+  if (!RNS || !ttOn()) return;
+  const z = ttSlot(),
+    sw = r.E.swap;
+  if (z) r.E = [...r.E.filter(s => s.id !== 'Tattoo'), z];
+  r.E.swap = sw;
+}
+const ttTry = o => {
+  const z = ttSlot(o),
+    E2 = [...r.E.filter(s => s.id !== 'Tattoo'), ...(z ? [z] : [])],
+    x = X && K.calc({ ...r, E: E2 }, { boss: S.boss, q: S.q, uni: WU, part }, nodes);
+  return { d: x ? x.a.dps / Math.max(1, X.a.dps) - 1 : 0, t: RR0.solve({ ...r, E: E2 }, [{ nodes, slots: E2, uni: WU }])[0].t };
+};
+// PoB로 내보낼 룬
+const ttPob = () => (ttOn() ? Object.fromEntries(TTS.map((z, i) => [z[2], ttAt(i + 1)]).filter(z => z[1])) : {});
+let ttQ = '';
+function ttList(i) {
+  const ks = ttKs(i),
+    q = nzt(ttQ),
+    a = RSV[0],
+    gap = t => [0, 1, 2, 3].map(k => (k === 3 && a.imm ? 0 : Math.max(0, a.cap[k] - t[k]))),
+    m0 = gap(a.t),
+    RE = ['Fire', 'Cold', 'Lightning', 'Chaos'];
+  const L = [...RNS.values()]
+    .filter(ttR)
+    .map(z => ({ z, ls: rnL(z[0], ks), lv: Math.max(0, ...z[2].filter(e => ks.includes(e[0])).map(e => e[2])) }))
+    .filter(
+      ({ z, ls, lv }) =>
+        ls.length && lvOk(lv) && z[0] !== ttAt(i) && (!q || nzt(`${z[1] || ''}${z[0]}${ls.map(l => l + koL(l)).join(' ')}`).includes(q))
+    )
+    .map(z => {
+      const t = ttTry({ [i]: z.z[0] }),
+        g = gap(t.t).map((v, k) => m0[k] - v);
+      return { ...z, d: t.d, g, v: t.d * 100 + g.reduce((p, v) => p + v, 0) * 0.8 - (z.lv > S.lv ? 100 : 0) - (RAR(z.z[0]) ? 12 : 0) };
+    })
+    .sort((x, y) => y.v - x.v);
+  return (
+    `<p class="dim">${L.length ? `${L.length} runes fit this slot${L.length > 20 ? ', showing the best 20 first' : ''}` : 'No results'}</p>` +
+    L.slice(0, 20)
+      .map(
+        ({ z, ls, lv, d, g }) =>
+          `<div class="opt"><div class="gr"><b>${esc(T(z[1], z[0]))}</b>${RAR(z[0]) ? ' <span class="tg">Hard to get</span>' : ''}${lv > S.lv ? ` <small class="dn">level ${lv} needed</small>` : ''}${addD(d)}${g.map((v, k) => (v > 0 ? ` <small class="up">covers ${v}% of missing ${RE[k]} resistance</small>` : '')).join('')}<small class="ef">${ls.map(l => esc(koL(l))).join('<br>')}</small></div><button class="btn" data-tt="${esc(z[0])}">Tattoo</button></div>`
+      )
+      .join('')
+  );
+}
+// 장비 칸에 보여 줄 모양
+const ttCell = i => {
+  const n = ttAt(i);
+  return n && RNS ? { rar: 'mg', rows: [], u: null, b: n, n1: ttNm(n), n2: '' } : null;
+};
+function ttDet() {
+  const i = +gk.slice(-1),
+    n = ttAt(i);
+  return (
+    gHd(TTS[i - 1][1], '', '') +
+    `<div class="gv-d2">${
+      n
+        ? `<section class="gb"><h3>${esc(ttNm(n))}</h3><div class="gi">${RNS ? rnL(n, ttKs(i)).map(l => `<p>${esc(koL(l))}</p>`).join('') : ''}${gyV ? '' : '<button class="btn" data-tt="">Remove</button>'}</div></section>`
+        : '<p class="dim">Empty</p>'
+    }${gyV ? '' : `<section class="gb"><h3>${n ? 'Replace with' : 'Choose a rune'}</h3><div class="gi">${RNS && KOI ? `<input id="ttq" value="${esc(ttQ)}" placeholder="Search by rune name or effect" aria-label="Search runes" autocomplete="off"><div class="axl" id="ttl">${ttList(i)}</div>` : '<p class="dim">Loading rune data.</p>'}</div></section>`}<div class="gv-sd" id="gsd" data-key="${esc(gk)}"><p class="dim">These runes are tattooed on your body with Runic Meridians. They are separate from the rune sockets on your gear.</p></div></div>`
+  );
+}
+document.addEventListener('input', e => {
+  if (e.target.id !== 'ttq') return;
+  ttQ = e.target.value.trim();
+  $('ttl').innerHTML = ttList(+gk.slice(-1));
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-tt]');
+  if (!b) return;
+  const i = +gk.slice(-1);
+  ttQ = '';
+  rbGo(() => (S.tt = { ...S.tt, [i]: b.dataset.tt || 0 }));
+});
 // ---- 육성 탭: 레벨 순서대로 할 일
 // 가이드에서는 구간 끝 레벨까지 나오는 필수 퀘스트를 모두 끝낸 것으로 센다
 const gqW = L => GQ.reduce((a, [, Q]) => a + Q.reduce((b, q) => b + (q[3] === 'pt' && q[4] <= L ? 2 : 0), 0), 0),
@@ -10924,6 +11178,11 @@ const gNone = s => !s || !!(s.im && s.im.rar === 'NONE' && !uOf(s) && !s.cu),
         'Ring 1': T('반지 1', 'Ring 1'),
         'Ring 2': T('반지 2', 'Ring 2'),
         'Ring 3': '반지 3',
+        'Tat 1': 'Helmet Rune',
+        'Tat 2': 'Body Armour Rune 1',
+        'Tat 3': 'Body Armour Rune 2',
+        'Tat 4': 'Gloves Rune',
+        'Tat 5': 'Boots Rune',
         'Coin 1': '동전 1',
         'Coin 2': '동전 2',
         'Flask 1': 'Life Flask',
@@ -10938,6 +11197,8 @@ const gOpen = () => {
       L = [];
     if (o.includes(34785)) L.push(['Unfurled Finger', '3 ring slots']);
     if (coOn()) L.push(['Prospero\'s Blade', '2 coin slots']);
+    if (ttOn()) L.push(['Runic Meridians', '5 body rune slots']);
+    if (w3On()) L.push(['Manifold Master', 'Weapon Set 3']);
     if (o.includes(4891)) L.push(['Intricate Sigils', '+1 charm slot']);
     if (o.includes(17788)) L.push(['Crystalline Phylactery', '1 non-unique basic jewel, doubled effect']);
     return L;
@@ -11550,7 +11811,12 @@ const GAREA = {
   'Ring 2': 'r2',
   Phyl: 'x1',
   'Coin 1': 'c1',
-  'Coin 2': 'c2'
+  'Coin 2': 'c2',
+  'Tat 1': 'q1',
+  'Tat 2': 'q2',
+  'Tat 3': 'q3',
+  'Tat 4': 'q4',
+  'Tat 5': 'q5'
 };
 const gCell = (k, z, o = {}) => {
   const t = `${o.nm || gKn(k)}: ${z ? z.n1 + (z.u ? ' ' + z.n2 : '') : o.lk || 'Empty'}`;
@@ -11596,6 +11862,7 @@ function gDet() {
       `<div class="gv-d2">${gCard(gk, z)}${side((lk ? `<p class="${z ? 'dn' : 'dim'}">This charm slot is not open yet. You can equip ${chN()} charms now. The belt charm slot mod adds more.</p>` : f ? '' : '<p class="dim">Charm effects are not counted in DPS or resistances.</p>') + (gyV ? '' : fcH(gk)))}</div>`
     );
   }
+  if (gk.startsWith('Tat')) return ttDet();
   if (gk === 'Phyl') {
     const z = gJw(phJ());
     return (
@@ -11862,7 +12129,8 @@ function gear() {
     gk = r.E[gsel].id;
     gset = 1;
   }
-  if ((/^(Ring 3|Coin)/.test(gk) && !r.E.some(s => s.id === gk)) || (gk === 'Phyl' && !phOn())) gk = 'Weapon 1';
+  if (gk === 'Tattoo') gk = 'Tat 1';
+  if ((gk.startsWith('Tat') && !ttOn()) || (/^(Ring 3|Coin)/.test(gk) && !r.E.some(s => s.id === gk)) || (gk === 'Phyl' && !phOn())) gk = 'Weapon 1';
   {
     const i = r.E.findIndex(s => s.id === gk);
     gsel = i >= 0 ? i : null;
@@ -11903,7 +12171,7 @@ function kindSel(id, c) {
       ...W.filter(k => WOF.test(k))
     ].map(k => [`Weapon 2@${k}`, wpNm(k)]),
     sl = L => L.filter(has).map(k => [k, gKn(k)]);
-  return `<select id="nk-s"${c ? ' disabled' : ''}>${gp('Main hand', M)}${gp('보조 무기', O)}${SW2 ? '' : gp('Armour', sl(['Helmet', 'Body Armour', 'Gloves', 'Boots'])) + gp('Jewellery', sl(['Amulet', 'Ring 1', 'Ring 2', 'Ring 3', 'Belt', 'Coin 1', 'Coin 2'])) + gp('Other', [...['Flask 1', 'Flask 2', 'Charm 1', 'Charm 2', 'Charm 3'].map(k => [k, gKn(k)]), ['Jewel', 'Jewels'], ...(id === 'Phyl' ? [['Phyl', gKn('Phyl')]] : [])])}</select>`;
+  return `<select id="nk-s"${c ? ' disabled' : ''}>${gp('Main hand', M)}${gp('보조 무기', O)}${SW2 ? '' : gp('Armour', sl(['Helmet', 'Body Armour', 'Gloves', 'Boots'])) + gp('Jewellery', sl(['Amulet', 'Ring 1', 'Ring 2', 'Ring 3', 'Belt', 'Coin 1', 'Coin 2'])) + gp('Other', [...['Flask 1', 'Flask 2', ...Array.from({ length: chMx() }, (_, i) => `Charm ${i + 1}`)].map(k => [k, gKn(k)]), ['Jewel', 'Jewels'], ...(id === 'Phyl' ? [['Phyl', gKn('Phyl')]] : [])])}</select>`;
 }
 document.addEventListener('change', async e => {
   if (e.target.id !== 'nk-s') return;
@@ -13722,7 +13990,7 @@ function chN() {
     if (w && !(s.im && s.im.u === w)) w.m.forEach(i => f(D.S[i][0]));
     else if (s.im && s.im.lines) s.im.lines.forEach(f);
     else s.mods.forEach(m => f(m[0]));
-    if (!ownW(s, w)) (s.rn || []).forEach(f);
+    if (!ownW(s, w) || S.rn?.[s.id]) (s.rn || []).forEach(f);
   }
   for (const i of r.A.order) (E.AN[S.asc].get(i)?.s || []).forEach(z => f(D.S[Array.isArray(z) ? z[0] : z]?.[0] || ''));
   for (const i of nodes) E.N.get(i).s.forEach(z => f(D.S[Array.isArray(z) ? z[0] : z]?.[0] || ''));
@@ -13733,6 +14001,8 @@ const chUse = () => {
   for (let k = 1; k <= 6; k++) if (chAt(k)) m = k;
   return m;
 };
+// 호신부 칸의 게임 최대치. 안 열린 칸은 칸 없음으로 보여 준다
+const chMx = () => 6;
 // 옵션을 넣은 실제 수치 (PoB와 같은 식)
 function chCal(c) {
   const b = chB(c.b),
@@ -14867,6 +15137,7 @@ function gyGen(k) {
       S.jx = [];
       S.sj = null;
       S.mt = {};
+      S.tt = {};
       gen(1);
       form();
     } else gen();
@@ -16172,6 +16443,7 @@ const gyAct = {
     S.jx = [];
     S.sj = null;
     S.mt = {};
+    S.tt = {};
     S.ws = { ...S.ws, r: undefined, u: undefined };
     S.ed = { ...S.ed };
     delete S.ed.rr;
@@ -23906,7 +24178,7 @@ function gDollN() {
     O = gOpen(),
     ad = id => !GM && advKey('gear', id)?.lv === 2,
     nC = chN(),
-    mC = Math.min(6, Math.max(3, nC, chUse())),
+    mC = chMx(),
     wz = id => {
       if (!s2)
         return gIt(
@@ -23924,13 +24196,15 @@ function gDollN() {
           );
     };
   const cs = Object.keys(GAREA)
-    .filter(k => (/^(Ring 3|Coin)/.test(k) ? r.E.some(s => s.id === k) : k === 'Phyl' ? phOn() : 1))
+    .filter(k => (k.startsWith('Coin') ? 0 : k === 'Ring 3' ? r.E.some(s => s.id === k) : k === 'Phyl' ? phOn() : k.startsWith('Tat') ? ttOn() : 1))
     .map(k =>
       gCell(
         k,
         gW(k)
           ? wz(k)
-          : k === 'Phyl'
+          : k.startsWith('Tat')
+            ? ttCell(+k.slice(-1))
+            : k === 'Phyl'
             ? gJw(phJ())
             : k === 'Body Armour' && gNoB()
               ? null
@@ -23942,16 +24216,16 @@ function gDollN() {
       )
     )
     .join('');
+  // 아래 줄: 플라스크, 동전, 호신부 3열 2행, 동전, 플라스크. 동전은 어쌔신만 열린다
+  const coC = n => {
+    const s = r.E.find(s => s.id === 'Coin ' + n);
+    return s ? gCell(s.id, gIt(s.id, s), { c: ' b-c' }) : '<span></span>';
+  };
   const hd = s2 ? (WS ? (WS.sg ? 'Sigil of Power' : gn(WS.c.g)) : `${RM(2)} is off`) : GM && S.nm ? 'No main skill' : gn(r.P.g);
-  return `<section class="gv-inv"><div class="gv-dh"><h2>Gear</h2><span class="gr"></span><small>${esc(hd)}</small><div class="gv-seg" role="group" aria-label="Weapon sets">${[1, 2].map(n => `<button data-gs2="${n}" class="s${n}" aria-pressed="${gset === n}">${RM(n)}</button>`).join('')}</div></div><div class="gn-i"><div class="gv-grid">${cs}${[1, 2].map(k => gCell('Flask ' + k, gFl(k), { c: ` a-f${k}` })).join('')}<div class="gv-chr${mC > 3 ? ' m' : ''}">${Array.from(
-    { length: mC },
-    (_, i) => {
-      const z = gCh(i + 1);
-      return gCell('Charm ' + (i + 1), z, { lk: i + 1 > nC && !z ? 'no charm slot' : '', w: i + 1 > nC && !!z });
-    }
-  ).join(
-    ''
-  )}</div></div></div>${O.length ? `<p class="gv-why">${O.map(([a, b]) => `<b>${a}</b>: ${b}`).join('<br>')}</p>` : ''}${nC < chUse() ? `<p class="dn">You have ${nC} charm slots. Extra charms do nothing. Use a belt with more slots.</p>` : ''}</section>`;
+  return `<section class="gv-inv"><div class="gv-dh"><h2>Gear</h2><span class="gr"></span><small>${esc(hd)}</small><div class="gv-seg" role="group" aria-label="Weapon sets">${wsNs().map(n => `<button data-gs2="${n}" data-l3="1" class="s${n}" aria-pressed="${wsIs(gset, n)}">${W3N(n)}</button>`).join('')}</div></div><div class="gn-i"><div class="gv-grid">${cs}<div class="gv-bt">${gCell('Flask 1', gFl(1), { c: ' b-f' })}${coC(1)}<div class="gv-chr">${Array.from({ length: mC }, (_, i) => {
+    const z = gCh(i + 1);
+    return gCell('Charm ' + (i + 1), z, { lk: i + 1 > nC && !z ? 'no charm slot' : '', w: i + 1 > nC && !!z });
+  }).join('')}</div>${coC(2)}${gCell('Flask 2', gFl(2), { c: ' b-f' })}</div></div></div>${O.length ? `<p class="gv-why">${O.map(([a, b]) => `<b>${a}</b>: ${b}`).join('<br>')}</p>` : ''}${nC < chUse() ? `<p class="dn">You have ${nC} charm slots. Extra charms do nothing. Use a belt with more slots.</p>` : ''}</section>`;
 }
 // 고른 칸의 추천 장비를 넣을 수 있는 부위. 세트 2 무기, 호신부, 플라스크, 주얼은 없다
 const gnRs = () => (gtab === 'all' && !(gset === 2 && gW(gk)) ? r.E.find(z => z.id === gk) || null : null);
@@ -24075,7 +24349,7 @@ $('pob').onclick = async () => {
   await loadUR();
   await loadKO().catch(() => {});
   r.ch = chPob();
-  const x = same0() && S.pob[0] !== '<' && !pbSp(S.pob)[1] ? S.pob : await pobCode(pobXML(D, r, E, nodes, WU, xws()));
+  const x = same0() && S.pob[0] !== '<' && !pbSp(S.pob)[1] ? S.pob : await pobCode(w3Nat((a, b) => pobXML(D, r, E, nodes, WU, a, b, ttPob())));
   copy(x, 'PoB code copied. Paste it into Import/Export Build in PoB.');
 };
 $('rst').onclick = () => {

@@ -36,7 +36,7 @@ function gDollN() {
     O = gOpen(),
     ad = id => !GM && advKey('gear', id)?.lv === 2,
     nC = chN(),
-    mC = Math.min(6, Math.max(3, nC, chUse())),
+    mC = chMx(),
     wz = id => {
       if (!s2)
         return gIt(
@@ -54,13 +54,15 @@ function gDollN() {
           );
     };
   const cs = Object.keys(GAREA)
-    .filter(k => (/^(Ring 3|Coin)/.test(k) ? r.E.some(s => s.id === k) : k === 'Phyl' ? phOn() : 1))
+    .filter(k => (k.startsWith('Coin') ? 0 : k === 'Ring 3' ? r.E.some(s => s.id === k) : k === 'Phyl' ? phOn() : k.startsWith('Tat') ? ttOn() : 1))
     .map(k =>
       gCell(
         k,
         gW(k)
           ? wz(k)
-          : k === 'Phyl'
+          : k.startsWith('Tat')
+            ? ttCell(+k.slice(-1))
+            : k === 'Phyl'
             ? gJw(phJ())
             : k === 'Body Armour' && gNoB()
               ? null
@@ -72,16 +74,16 @@ function gDollN() {
       )
     )
     .join('');
+  // 아래 줄: 플라스크, 동전, 호신부 3열 2행, 동전, 플라스크. 동전은 어쌔신만 열린다
+  const coC = n => {
+    const s = r.E.find(s => s.id === 'Coin ' + n);
+    return s ? gCell(s.id, gIt(s.id, s), { c: ' b-c' }) : '<span></span>';
+  };
   const hd = s2 ? (WS ? (WS.sg ? '힘의 부적' : gn(WS.c.g)) : `${RM(2)} 꺼짐`) : GM && S.nm ? '주력 스킬 없음' : gn(r.P.g);
-  return `<section class="gv-inv"><div class="gv-dh"><h2>장비</h2><span class="gr"></span><small>${esc(hd)}</small><div class="gv-seg" role="group" aria-label="무기 세트">${[1, 2].map(n => `<button data-gs2="${n}" class="s${n}" aria-pressed="${gset === n}">${RM(n)}</button>`).join('')}</div></div><div class="gn-i"><div class="gv-grid">${cs}${[1, 2].map(k => gCell('Flask ' + k, gFl(k), { c: ` a-f${k}` })).join('')}<div class="gv-chr${mC > 3 ? ' m' : ''}">${Array.from(
-    { length: mC },
-    (_, i) => {
-      const z = gCh(i + 1);
-      return gCell('Charm ' + (i + 1), z, { lk: i + 1 > nC && !z ? '호신부 칸 없음' : '', w: i + 1 > nC && !!z });
-    }
-  ).join(
-    ''
-  )}</div></div></div>${O.length ? `<p class="gv-why">${O.map(([a, b]) => `<b>${a}</b>: ${b}`).join('<br>')}</p>` : ''}${nC < chUse() ? `<p class="dn">호신부 칸은 ${nC}개예요. 넘치는 호신부는 효과를 못 받아요. 칸이 더 많은 허리띠로 바꾸세요.</p>` : ''}</section>`;
+  return `<section class="gv-inv"><div class="gv-dh"><h2>장비</h2><span class="gr"></span><small>${esc(hd)}</small><div class="gv-seg" role="group" aria-label="무기 세트">${wsNs().map(n => `<button data-gs2="${n}" data-l3="1" class="s${n}" aria-pressed="${wsIs(gset, n)}">${W3N(n)}</button>`).join('')}</div></div><div class="gn-i"><div class="gv-grid">${cs}<div class="gv-bt">${gCell('Flask 1', gFl(1), { c: ' b-f' })}${coC(1)}<div class="gv-chr">${Array.from({ length: mC }, (_, i) => {
+    const z = gCh(i + 1);
+    return gCell('Charm ' + (i + 1), z, { lk: i + 1 > nC && !z ? '호신부 칸 없음' : '', w: i + 1 > nC && !!z });
+  }).join('')}</div>${coC(2)}${gCell('Flask 2', gFl(2), { c: ' b-f' })}</div></div></div>${O.length ? `<p class="gv-why">${O.map(([a, b]) => `<b>${a}</b>: ${b}`).join('<br>')}</p>` : ''}${nC < chUse() ? `<p class="dn">호신부 칸은 ${nC}개예요. 넘치는 호신부는 효과를 못 받아요. 칸이 더 많은 허리띠로 바꾸세요.</p>` : ''}</section>`;
 }
 // 고른 칸의 추천 장비를 넣을 수 있는 부위. 세트 2 무기, 호신부, 플라스크, 주얼은 없다
 const gnRs = () => (gtab === 'all' && !(gset === 2 && gW(gk)) ? r.E.find(z => z.id === gk) || null : null);

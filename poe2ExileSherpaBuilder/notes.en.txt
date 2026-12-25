@@ -1,3 +1,11 @@
+# 1.33.0 | 2026-12-25 | Improved
+## Defence screen
+- Everything now fits on one screen, like the DPS screen. Largest hits, survivability, movement and resources always show on the left.
+- Resistance and defence sources sit side by side.
+## Spirit
+- The Spirit tab on the DPS and Defence screens lists the skills you use now, with what they reserve and what they do.
+- Below that are Spirit skill gems worth adding, with the extra Spirit needed, what they do, and whether they help DPS, survival or utility.
+
 # 1.32.0 | 2026-12-25 | Improved
 ## DPS screen
 - Everything now fits on one screen. Expected DPS, key numbers, damage mix and cost always show on the left.

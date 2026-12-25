@@ -2,10 +2,10 @@
 // 예전 구간 장비, 호신부, 주얼 코멘트는 그 화면에서 처음 보이는 칸의 코멘트 맨 앞으로 옮긴다
 function cmGr(cm) { for (const [a, b] of [['gear', 'gear:Weapon 1'], ['gear:charm', 'gear:Charm 1'], ['gear:jewel', 'gear:Jewel 1']]) { const v = cm[a]?.trim(); if (v) cm[b] = [v, cm[b]].filter(Boolean).join('\n'); delete cm[a]; } return cm; }
 // 저항 한 줄: 목표는 한 번만 적고 모자란 값은 빨간색
-function resN() {
-  if (!RSV) return '<div class="gn-r"></div>'; const [a, b] = RSV, C = S.hand && !IM ? GRC.find(z => S.lv <= z[0]) : null;
+function resN(nb, A9) {
+  if (!RSV) return '<div class="gn-r"></div>'; const [a, b] = A9 || RSV, C = S.hand && !IM ? GRC.find(z => S.lv <= z[0]) : null;
   const one = i => { const im = i === 3 && a.imm, tg = C ? C[i === 3 ? 4 : 3] : a.cap[i], bad = !im && (C ? a.t[i] < tg && a.v[i] < a.cap[i] : !a.ok[i] || b && !b.ok[i]), t = im ? '면역' : bad ? `목표 ${tg}%까지 ${tg - a.t[i] > 0 ? tg - a.t[i] : tg - b.t[i]}% 부족` : ''; return `<span style="color:${RCOL[i]}"${t ? ` title="${t}"` : ''}>${ek(RKEY[i])} <b class="${bad ? 'dn' : ''}">${im ? '면역' : `${a.v[i]}%`}</b></span>`; };
-  return `<div class="gn-r" role="group" aria-label="저항"><span><b>저항</b>${C && C[3] ? ` <small>목표 ${C[3]}%</small>` : ''}</span>${[0, 1, 2, 3].map(one).join('')}<button class="lk" data-gv="res" aria-haspopup="dialog">계산 내역</button></div>`;
+  return `<div class="gn-r" role="group" aria-label="저항"><span><b>저항</b>${C && C[3] ? ` <small>목표 ${C[3]}%</small>` : ''}</span>${[0, 1, 2, 3].map(one).join('')}${nb ? '' : '<button class="lk" data-gv="res" aria-haspopup="dialog">계산 내역</button>'}</div>`;
 }
 // 주얼 화면 위쪽: 활성화된 주얼 슬롯 수와 패시브에서 확인하는 단추
 const gnJs = () => { const n = jSock().length; return `<div class="gn-j"><span>활성화 주얼 슬롯: <b>${n}개</b></span><button class="btn" data-gv="tree"${n ? '' : ' disabled title="활성화된 주얼 슬롯이 없어요"'}>패시브 노드 확인</button></div>`; };

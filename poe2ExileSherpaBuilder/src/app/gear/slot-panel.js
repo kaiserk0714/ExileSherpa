@@ -445,7 +445,7 @@ function gRecBox(s) {
     rel = v => (now ? v / now - 1 : 0),
     L = [],
     own0 = mineS(og) && og.im.rar !== 'NONE' && !og.im0,
-    tgt = og.im && !og.im0 ? og.rec : { base: og.base, mods: og.m0 || og.mods },
+    tgt = og.im && !og.im0 ? og.rec : { base: og.base, mods: og.mods },
     rty = 'Rare ' + (og.key || '').split('|')[0].replace(' Hand ', ' Handed '),
     ru = s.use.find(z => z[0] === rty) || s.use.filter(z => /^Rare/.test(z[0])).sort((a, b) => b[1] - a[1])[0];
   if (tgt && tgt.base && tgt.base[0] && tgt.mods.length) {

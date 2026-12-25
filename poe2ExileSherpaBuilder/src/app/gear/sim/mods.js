@@ -268,7 +268,7 @@ const rbXo = L => {
       su,
       lv: B[2],
       qual: q,
-      spv: 0,
+      spv: ty === 'Sceptre' ? sceptreSpirit(lines) : 0,
       u: null,
       uq: false,
       lines,

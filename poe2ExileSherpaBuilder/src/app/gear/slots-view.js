@@ -15,10 +15,16 @@ const GAREA = {
 };
 const gCell = (k, z, o = {}) => {
   const t = `${o.nm || gKn(k)}: ${z ? z.n1 + (z.u ? ' ' + z.n2 : '') : o.lk || '비어 있음'}`;
-  return `<button class="gv-c g-${z ? z.rar : 'em'}${z?.rows.some(y => y.x === 'f') ? ' fr' : ''}${z?.rows.some(y => y.x === 'd') ? ' ab' : ''}${o.c || ''}${o.lk ? ' lk' : ''}${o.w ? ' wn' : ''}" data-gk="${esc(k)}"${o.st ? ` style="${o.st}"` : ''} aria-pressed="${gk === k}" title="${esc(t)}" aria-label="${esc(t)}">${z ? gPic(z.u, z.b, z.n1) : `<span class="gv-nm on">${o.lk ? '칸 없음' : esc(o.nm || gKn(k))}</span>`}</button>`;
+  return `<button class="gv-c g-${z ? z.rar : 'em'}${z?.rows.some(y => y.x === 'f') ? ' fr' : ''}${z?.rows.some(y => y.x === 'd') ? ' ab' : ''}${o.c || ''}${o.lk ? ' lk' : ''}${o.w ? ' wn' : ''}" data-gk="${esc(k)}"${o.st ? ` style="${o.st}"` : ''} aria-pressed="${gk === k}" title="${esc(t)}" aria-label="${esc(t)}">${z ? gPic(z.u, z.b, z.n1) : `<span class="gv-nm on">${o.lk ? (k === 'Body Armour' ? '착용 불가' : '칸 없음') : esc(o.nm || gKn(k))}</span>`}</button>`;
 };
 const gS2 = id => (WS ? WS.SL.find(z => z.id === id) : null),
   gS2e = z => !z || z.v === '-' || !z.s || (!z.v && !z.s.name);
+// 고유 때문에 갑옷을 못 입는 상태. 직접 넣은 갑옷이 있으면 그대로 보여 준다
+const gNoB = () => {
+  const s = r.E.find(s => s.id === 'Body Armour'),
+    u = noBody(D, r.E, WU);
+  return u && s && !s.im && !s.cu && !WU['Body Armour'] ? u : null;
+};
 const gSel = () => r.E.find(s => s.id === gk) || null;
 // ---- 장비 메뉴
 const gM = (a, t, d, c = '') => `<button role="menuitem" class="${c}" data-gv="${a}"${d ? ' disabled' : ''}>${t}</button>`,
@@ -85,6 +91,11 @@ function gDet() {
     return (
       gHd(`${tl}${gKn(gk)}`, '', '') +
       `<div class="gv-d2">${gCard(gk, null)}${side(`<p class="dim">${s2 ? '세트 2 무기가 양손이거나 보조 칸을 안 써요.' : '지금 무기 종류로는 보조 칸에 낄 것이 없어요.'} 무기 종류는 ${GM ? '' : '맨 위나 '}스킬 화면의 무기 세트에서 바꿔요.</p>`)}</div>`
+    );
+  if (gk === 'Body Armour' && gNoB())
+    return (
+      gHd(gKn(gk), '', '') +
+      `<div class="gv-d2">${gCard(gk, null)}${side(`<p class="dim">${esc(gn(gNoB()))} 착용 중에는 갑옷을 입을 수 없어요.</p>`)}</div>`
     );
   const A = GM || s2 ? [] : advOf('gear').filter(q => q.key === gk),
     rc = !GM && !s2 && !u ? REC[gk]?.[0] : null,

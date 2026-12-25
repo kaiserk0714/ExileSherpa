@@ -1,4 +1,15 @@
 // 정신력 점유: (기본 + 보조 젬 추가 점유) × 보조 젬 배율 ÷ 점유 효율
+// 셉터는 기본 정신력 100이 있고, 붙은 정신력 옵션은 그 무기에만 곱해진다
+function sceptreSpirit(L) {
+  const mid = (a, b) => (+a + +(b || a)) / 2;
+  let f = 100,
+    i = 0;
+  for (const l of L) {
+    const m = l.match(/^\+?\(?(\d+)(?:-(\d+))?\)?(% increased| to) Spirit$/i);
+    if (m) m[3] === ' to' ? (f += mid(m[1], m[2])) : (i += mid(m[1], m[2]));
+  }
+  return Math.round(f * (1 + i / 100));
+}
 function makeSpirit(D, E) {
   const TY = {
     herald: g => g.st.includes('Herald'),
@@ -30,8 +41,9 @@ function makeSpirit(D, E) {
       const u = uni[s.id],
         im = imOf(s, u);
       const l = im ? im.lines : u ? u.m.map(i => D.S[i][0]) : s.mods.map(m => m[0]);
-      if (im && im.spv) {
-        G.push(im.spv);
+      const v = im ? im.spv : /^Sceptre/.test(s.key || '') && !r.gy ? sceptreSpirit(l) : 0;
+      if (v) {
+        G.push(v);
         L.push(...l.filter(z => !/spirit$/i.test(z)));
       } else L.push(...l);
     }
@@ -143,7 +155,8 @@ function makeSpirit(D, E) {
         ) * S.main.n;
       spent += S.main.c;
     }
-    const all = z => [...(z.sup || []), ...(z.lin || [])].map(q => q.s);
+    const all = z => [...(z.sup || []), ...(z.lin || [])].map(q => q.s),
+      unit = S.main ? S.main.c / S.main.n : 0;
     for (const z of [...S.use, ...S.add])
       if (!z.main) {
         if (!z.s0) {
@@ -154,9 +167,22 @@ function makeSpirit(D, E) {
         z.lin = (im || z.man) && S.use.includes(z) ? z.l0 : z.l0.filter(q => !xt(q.s));
         z.xs = [];
         z.b = cost(gz(z), [], L, rq(z.g));
-        z.c = cost(gz(z), all(z), L, rq(z.g));
+        z.c = cost(gz(z), all(z), L, rq(z.g)) * (im && z.cn > 1 ? z.cn : 1);
       }
     for (const z of S.use) spent += z.c;
+    // 주력이 정신력을 쓰는 소환수면 남는 정신력만큼 더 부른다
+    if (!im && unit > 0) {
+      const n = Math.max(1, S.main.n + Math.floor((S.tot - spent) / unit));
+      spent += (n - S.main.n) * unit;
+      S.main.n = n;
+      S.main.c = n * unit;
+      S.add
+        .filter(z => z.main)
+        .forEach((z, i) => {
+          z.c = unit;
+          z.k = `${n + i + 1}마리째 소환`;
+        });
+    }
     // 추천 빌드: 추가 점유가 있는 보조 젬은 정신력이 남을 때만 꽂는다
     if (!im)
       for (const z of S.use)
@@ -164,7 +190,7 @@ function makeSpirit(D, E) {
           for (const k of ['s0', 'l0'])
             for (const q of z[k])
               if (xt(q.s)) {
-                const c = cost(gz(z), [...all(z), q.s], L) - z.c;
+                const c = cost(gz(z), [...all(z), q.s], L, rq(z.g)) - z.c;
                 if (spent + c <= S.tot) {
                   z[k === 's0' ? 'sup' : 'lin'].push(q);
                   z.c += c;
@@ -174,7 +200,7 @@ function makeSpirit(D, E) {
     for (const z of S.add)
       if (!z.main)
         for (const q of [...z.s0, ...z.l0])
-          if (xt(q.s)) z.xs.push({ ...q, c: cost(gz(z), [...all(z), q.s], L) - z.c });
+          if (xt(q.s)) z.xs.push({ ...q, c: cost(gz(z), [...all(z), q.s], L, rq(z.g)) - z.c });
           else z.main && 0;
     if (im) spent = bySet(r, S, L, cost, rq);
     S.spent = spent;
@@ -184,6 +210,20 @@ function makeSpirit(D, E) {
     need = need || -free;
     for (const z of S.add) z.need = Math.max(0, (need += z.c));
   }
-  return { apply, cost, eff, lines };
+  // 추천 빌드: 장비로 정신력이 남으면 다음 추천 스킬을 순서대로 켠다. 직접 뺀 스킬(dk)은 자리만 비워 둔다
+  function fill(r, dk) {
+    const S = r.S,
+      L = [];
+    let left = S.tot - S.spent;
+    for (const z of S.add.filter(z => !z.main && z.c > 0)) {
+      if (z.c > left) continue;
+      left -= z.c;
+      if (!dk.includes(z.g.n)) L.push(z);
+    }
+    S.use.push(...L);
+    S.add = S.add.filter(z => !L.includes(z));
+    return L.length;
+  }
+  return { apply, fill, cost, eff, lines };
 }
 if (typeof module !== 'undefined') module.exports = makeSpirit;

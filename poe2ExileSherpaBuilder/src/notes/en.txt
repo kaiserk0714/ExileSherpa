@@ -1,3 +1,20 @@
+# 1.44.0 | 2026-12-25 | Improved/Fixed
+## Spirit
+- If gear leaves Spirit unused, the next suggested Spirit skills turn on, so low-level builds waste less of it.
+- A Sceptre's base 100 Spirit and the Solar Amulet's Spirit now count.
+- If your main skill is a minion that reserves Spirit, spare Spirit goes to more minions and DPS counts them all. Sceptres are now the suggested weapon for minion skills.
+## Suggested builds
+- The same build no longer changes after a refresh.
+- Implicit modifiers on suggested rare gear now count.
+- The body armour slot shows as unavailable while you wear The Bringer of Rain.
+- Set 2 DPS uses the support gems you see on screen. Set 2 no longer picks a skill that isn't part of your build.
+## PoB and trade
+- A build exported to PoB and loaded back keeps its skills, minion count and resistances.
+- Minion counts and the resistance penalty set in PoB are read.
+- Trade searches use the same resistances you see on screen.
+## English
+- Fixed leftover Korean text and a missing name on the DPS screen.
+
 # 1.43.0 | 2026-12-25 | Improved/Fixed
 ## Low-level builds
 - Skill and support gems you can't get yet at that level are no longer suggested. A level 20 build used to get supports that drop from level 55.

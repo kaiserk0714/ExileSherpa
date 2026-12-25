@@ -141,7 +141,7 @@ function rowsOf(s) {
             g: im.inf?.[j]?.g || '',
             ko: (im.tr[j] || [])[1] || koL(l)
           }))
-        : (s.m0 || s.mods).map((m, i) => ({ l: m[0], src: '', i, g: '', ko: m[1] || m[0] }));
+        : s.mods.map((m, i) => ({ l: m[0], src: '', i, g: '', ko: m[1] || m[0] }));
   const sI = new Set();
   for (let i = 0; i < I.length;) {
     const z = I[i];

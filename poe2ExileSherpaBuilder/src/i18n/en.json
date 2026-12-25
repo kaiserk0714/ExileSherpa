@@ -3618,5 +3618,10 @@
 "장비 화면에 넣은 옵션 그대로 계산했어요.": "Calculated with the exact stats set on the Gear screen.",
 "DPS보다 생존용 부위예요.§": "This slot is more for survival than DPS.§",
 "§§ 자동으로 나가는 효과": "automatic §§",
-"챙길 옵션:": "Look for:"
+"챙길 옵션:": "Look for:",
+"균열 개수 제한": "Fissure limit",
+"볼트 §발, 재장전 §초 포함": "Bolts: §, incl. §s reload",
+"갑옷 착용 불가": "No body armour",
+"§ 착용 중에는 갑옷을 입을 수 없어요.": "You can't wear body armour with § on.",
+"착용 불가": "Can't wear"
 }

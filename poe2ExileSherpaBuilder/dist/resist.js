@@ -84,6 +84,7 @@ function makeRes(D, E) {
       R.pen = [p, p, p, 0];
       R.quest = [l >= 37 ? 10 : 0, l >= 2 ? 10 : 0, l >= 30 ? 10 : 0, 0];
     }
+    if (r.IM && !r.gy && r.IM.pen !== undefined) R.pen = [r.IM.pen, r.IM.pen, r.IM.pen, 0];
     for (const i of nodes) {
       const n = E.N.get(i);
       if (n.t === 0 && r.A.order.includes(30115)) {
@@ -149,9 +150,10 @@ function makeRes(D, E) {
   };
   const gearOf = (E0, U0) => {
     const { E: slots, uni } = mirE(E0, U0),
-      g = [0, 0, 0, 0];
+      g = [0, 0, 0, 0],
+      nb = noBody(D, slots, uni);
     for (const s of slots)
-      if (!uni[s.id] && !(s.im && !s.im.u))
+      if (!(nb && s.id === 'Body Armour') && !uni[s.id] && !(s.im && !s.im.u))
         for (const m of s.mods) {
           const q = m[0].match(RL);
           if (q) g[NE.indexOf(q[1])] += parseInt(m[0].slice(1));
@@ -178,7 +180,8 @@ function makeRes(D, E) {
     const im = !!r.IM,
       two = sets.length > 1,
       isW = s => /^Weapon /.test(s.id),
-      free = s => !sets[0].uni[s.id] && !s.im && !(isW(s) && (two || !/방패|버클러|집중구/.test(s.name)));
+      nb = sets.some(z => noBody(D, z.slots, z.uni)),
+      free = s => !(nb && s.id === 'Body Armour') && !sets[0].uni[s.id] && !s.im && !(isW(s) && (two || !/방패|버클러|집중구/.test(s.name)));
     if (!im)
       for (const s of r.E) {
         if (!s.m0) s.m0 = s.mods;

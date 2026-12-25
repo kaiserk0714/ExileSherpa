@@ -269,9 +269,17 @@ function dps0() {
       ...(f.ev ? [['회피 증가', `${f.ev}%`]] : []),
       ...(f.g || S.lv >= 65 ? [['몬스터 레벨', f.lv]] : [])
     ];
+  const limT = v =>
+    Array.isArray(v)
+      ? `볼트 ${v[1]}발, 재장전 ${v[2]}초 포함`
+      : v === '재사용 대기시간'
+        ? '재사용 대기시간'
+        : v === '균열 개수 제한'
+          ? '균열 개수 제한'
+          : '';
   const N1 = [
     ['1회 피해', fm(a.hit)],
-    [a.lim ? '초당 사용' : r.P.k.attack ? '초당 공격' : '초당 시전', a.rate.toFixed(2), a.lim || ''],
+    [a.lim ? '초당 사용' : r.P.k.attack ? '초당 공격' : '초당 시전', a.rate.toFixed(2), limT(a.lim)],
     ['명중률', `${(a.hc * 100).toFixed(0)}%`],
     ['치명타 확률', `${(a.cch * 100).toFixed(0)}%`],
     ['치명타 배율', a.cch ? (1 + a.cb).toFixed(2) + '배' : '-'],

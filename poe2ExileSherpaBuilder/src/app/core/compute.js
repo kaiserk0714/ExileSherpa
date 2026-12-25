@@ -101,7 +101,7 @@ function gen(keep) {
     r.F = r.F.filter(ok);
     r.S.use = r.S.use.filter(z => ok(z) || ((r.S.spent -= z.c), 0));
     r.S.add = r.S.add.filter(z => z.main || ok(z));
-    for (const z of [...r.F, ...r.S.use]) z.sup = dn(z.sup, z.g);
+    for (const z of [...r.F, ...r.S.use, ...r.S.add]) if (!z.main) z.sup = dn(z.sup, z.g);
     if (!S.gm) {
       const R = K.stages(r).rows,
         w = R.filter(x => x.lv <= S.lv).pop() || R[0];
@@ -110,6 +110,7 @@ function gen(keep) {
     }
     r.F.forEach(c);
     r.S.use.forEach(c);
+    r.S.add.forEach(c);
   }
   if (IM) {
     IP.apply(r, IM, S.ed || {});
@@ -260,7 +261,13 @@ function draw1() {
   }
   plTune();
   calcAll();
-  SPR.apply(r, nodes, WU);
+  {
+    const n0 = r.S.main?.n;
+    SPR.apply(r, nodes, WU);
+    const f = !IM && !GM && SPR.fill(r, S.dk || []);
+    if (f) SPR.apply(r, nodes, WU);
+    if (f || r.S.main?.n !== n0) calcAll();
+  }
   r.wmax = GM && !IM ? lvW(S.lv) : undefined;
   r.mk2 = mk2S;
   WS = S.ws.on ? ZZ.build(r, nodes, S.ws, WU, { boss: S.boss, q: S.q }) : null;

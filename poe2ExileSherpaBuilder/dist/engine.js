@@ -1082,6 +1082,27 @@ function affCnt(D, E1, uni) {
     }).length);
 }
 // 계산에 넣기 전에 장비, 주얼, 노드를 실제로 적용되는 모습으로 바꾼다
+// 갑옷을 못 입게 하는 고유(비를 부르는 자)를 꼈는지. 그 고유를 돌려준다
+const noBody = (D, slots, uni) => {
+  const s = slots.find(s => {
+    const u = uni?.[s.id],
+      im = imOf(s, u);
+    return (im ? im.lines : u ? u.m.map(i => D.S[i][0]) : []).some(l => /^Can't use Body Armour/.test(l));
+  });
+  return s ? uni?.[s.id] || s.im : null;
+};
+// 추천 희귀 장비의 고정 옵션. 스킬을 주는 줄과 갈래가 있는 줄은 뺀다
+let BIM = null;
+const baseImp = (D, b) => {
+  if (!BIM) {
+    BIM = { 'Solar Amulet': ['+(10-15) to Spirit'] };
+    for (const k in D.B)
+      for (const z of D.B[k])
+        if (z[5]) BIM[z[0]] = z[5].split('\n').filter(l => !/^\{|^Grants |Charm Slot|Modifiers? allowed|allocated|Socket|Bejewelled|Catalysts/i.test(l));
+    for (const k in RIMP) BIM[k] = [RIMP[k]];
+  }
+  return BIM[b] || [];
+};
 function prep(D, E, r, nodes, E0, uni0) {
   const { E: E1, uni } = mirE(E0, uni0),
     cnt = affCnt(D, E1, uni);
@@ -1124,8 +1145,10 @@ function prep(D, E, r, nodes, E0, uni0) {
     }
   }
   if (r.bl) jl.push(...r.bl);
-  const noB = E2.some(s => uni[s.id] && imOf(s, uni[s.id]) === null && uni[s.id].m.some(i => /^Can't use Body Armour/.test(D.S[i][0]))),
-    E3 = noB ? E2.filter(s => s.id !== 'Body Armour') : E2;
+  const E3 = (noBody(D, E2, uni) ? E2.filter(s => s.id !== 'Body Armour') : E2).map(s => {
+    const L = uni[s.id] || s.im || s.imu ? [] : baseImp(D, s.base?.[0]);
+    return L.length ? { ...s, mods: [...L.map(l => [l, l]), ...s.mods] } : s;
+  });
   E3.swap = E0.swap;
   return { E: E3, uni, nodes: N2, jl, asc: r.A.hide && r.A.hide.length ? r.A.order.filter(i => !r.A.hide.includes(i)) : r.A.order };
 }
@@ -1326,6 +1349,7 @@ function makeEngine(D, ASC, SPI) {
       if (/Dagger/.test(r)) o.push('dagger');
       if (/Talisman/.test(r)) o.push('talisman');
     } else if (s.has('SummonsTotem') && !s.has('Spell') && g.mt.includes('Attack')) o = mart;
+    else if ((s.has('Minion') || s.has('CreatesMinion')) && !s.has('Companion')) return ['sceptre', 'wand', 'staff'];
     else if (s.has('Minion') || s.has('CreatesMinion')) o = ['sceptre', 'wand', 'staff'];
     else if (s.has('Shapeshift') || /Shapeshift/.test(g.g)) o = ['talisman'];
     else if (s.has('Attack') && !s.has('Spell')) o = s.has('Grenade') ? ['crossbow'] : mart;

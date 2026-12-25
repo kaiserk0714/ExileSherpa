@@ -62,11 +62,13 @@ function gDollN() {
           ? wz(k)
           : k === 'Phyl'
             ? gJw(phJ())
-            : gIt(
-                k,
-                r.E.find(s => s.id === k)
-              ),
-        { c: ` a-${GAREA[k]}${gW(k) ? ' k' + gset : ''}`, w: !(gW(k) && s2) && ad(k) }
+            : k === 'Body Armour' && gNoB()
+              ? null
+              : gIt(
+                  k,
+                  r.E.find(s => s.id === k)
+                ),
+        { lk: k === 'Body Armour' && gNoB() ? '갑옷 착용 불가' : '', c: ` a-${GAREA[k]}${gW(k) ? ' k' + gset : ''}`, w: !(gW(k) && s2) && ad(k) }
       )
     )
     .join('');

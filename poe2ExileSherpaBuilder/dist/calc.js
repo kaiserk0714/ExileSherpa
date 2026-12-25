@@ -1306,7 +1306,7 @@ function makeCalc(D, E) {
           (W.rl / Math.max(0.1, 1 + (sum('spd') + sum('rls')) / 100) / (1 + K('active_skill_reload_speed_+%_final') / 100)) *
           (1 - Math.min(100, sum('irl')) / 100);
       rate = n / (n / rate + rt);
-      lim = `볼트 ${n}발, 재장전 ${rt.toFixed(2)}초 포함`;
+      lim = ['볼트', n, rt.toFixed(2)];
     }
     if (p.hr) rate *= p.hr;
     const spd = rate;

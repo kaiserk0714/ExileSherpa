@@ -56,7 +56,7 @@ COND = dict(
     armour="Armour",
     evasion="Evasion",
 )
-KEEP = {"보조 무기", "반지 1", "반지 2", "이(가)"}
+KEEP = {"보조 무기", "반지 1", "반지 2", "반지 3", "이(가)"}
 
 
 def sub(x, p, r):

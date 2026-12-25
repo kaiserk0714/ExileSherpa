@@ -90,7 +90,7 @@ function trL(s, sim) {
     return { base: RB.b, L: RB.L.filter(q => q.ty !== 'I').flatMap(q => q.l), C: RB.c === 'o' && RB.cl ? RB.cl.l : [] };
   const o = s.og || s,
     c = o.im && !o.im0 ? o.rec : { base: o.base, mods: o.mods };
-  return { base: c.base?.[0], L: (o.im && !o.im0 ? c.mods : o.m0 || o.mods).map(m => m[0]) };
+  return { base: c.base?.[0], L: (o.im && !o.im0 ? c.mods : o.mods).map(m => m[0]) };
 }
 function trRare(s, sim) {
   const { base, L, C } = trL(s, sim),

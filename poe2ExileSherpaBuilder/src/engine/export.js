@@ -19,8 +19,9 @@ function pobXML(D, r, E, nodes, uni, ws) {
   const im = g => r.IM && r.IM.act.get(g.n),
     qv = g => (r.gqb ? r.gqb(g) : im(g)?.q),
     full = z => (z.im ? [...z.sup, ...(z.lin || [])] : z.sup),
+    cnt = g => (g === r.P.g && r.S.main ? r.S.main.n : im(g)?.cn || 1),
     gem = (g, l, q) =>
-      `<Gem nameSpec="${xe(g.n)}" gemId="${xe(g.id)}" variantId="${xe(g.v)}" skillId="${xe(g.e)}" level="${l}" quality="${q !== undefined ? q : l > 1 ? 20 : 0}" enabled="true" enableGlobal1="true" enableGlobal2="true" count="1"/>`,
+      `<Gem nameSpec="${xe(g.n)}" gemId="${xe(g.id)}" variantId="${xe(g.v)}" skillId="${xe(g.e)}" level="${l}" quality="${q !== undefined ? q : l > 1 ? 20 : 0}" enabled="true" enableGlobal1="true" enableGlobal2="true" count="${g.sp > 0 ? cnt(g) : 1}"/>`,
     tbg = z =>
       `<Skill enabled="true"${sets(z.g)} includeInFullDPS="false" groupCount="1" label="" mainActiveSkill="1" mainActiveSkillCalcs="1"><Gem nameSpec="Companion: ${xe(z.tb.n)}" gemId="Metadata/Items/Gems/SkillGemSummonBeast" variantId="SummonBeast" skillId="SummonBeastPlayer" skillMinion="${xe(z.tb.id)}" skillMinionCalcs="${xe(z.tb.id)}" level="${im(z.g)?.lv || glv}" quality="0" enabled="true" enableGlobal1="true" enableGlobal2="true" count="1" beastMods="${xe(z.tb.x.map(m => m[0]).join('|'))}"/>${full(
         z
@@ -33,13 +34,15 @@ function pobXML(D, r, E, nodes, uni, ws) {
       `<Skill enabled="true"${sets(g)} includeInFullDPS="${g === r.P.g}" groupCount="${cnt}" label="" mainActiveSkill="1" mainActiveSkillCalcs="1">${gem(g, im(g)?.lv || glv, qv(g))}${k}${sup.map(s => gem(s.s, 1)).join('')}</Skill>`;
   let id = 0;
   const items = [],
-    slots = [];
+    slots = [],
+    nb = !r.IM && noBody(D, r.E, uni || {});
   for (const s of [
     ...r.E,
     ...(ws && !(ws.emp && ws.IT.every(z => z.v === '=')) ? ws.IT.map(z => ({ ...z.s, id: z.s.id + ' Swap', u2: z.u })) : [])
   ]) {
     const b = s.base;
     let raw;
+    if (nb && s.id === 'Body Armour') continue;
     const u = s.u2 !== undefined ? s.u2 : (uni && uni[s.id]) || null,
       im0 = imOf(s, u),
       im = im0 && im0.raw ? im0 : null;
@@ -49,7 +52,7 @@ function pobXML(D, r, E, nodes, uni, ws) {
       raw = 'Rarity: UNIQUE\n' + (/^Weapon /.test(s.id) && !/Quiver/.test(u.ty) ? u.raw.replace(/^(.*\n.*\n)/, '$1Quality: 20\n') : u.raw);
     else if (b)
       raw =
-        `Rarity: RARE\n${s.id} Target\n${b[0]}\nItem Level: 82\nQuality: ${/반지|목걸이|허리띠|화살통/.test(s.name) ? 0 : 20}\nImplicits: ${RIMP[b[0]] ? `1\n${RIMP[b[0]]}` : 0}\n` +
+        `Rarity: RARE\n${s.id} Target\n${b[0]}\nItem Level: 82\nQuality: ${/반지|목걸이|허리띠|화살통/.test(s.name) ? 0 : 20}\nImplicits: ${[baseImp(D, b[0]).length, ...baseImp(D, b[0])].join('\n')}\n` +
         s.mods.map(m => m[0]).join('\n');
     else continue;
     {
@@ -150,7 +153,9 @@ function pobXML(D, r, E, nodes, uni, ws) {
       return p === null ? '' : `<VariantOverride nodeId="${i}" effectId="${E.AN[aName].get(i).e.o[p][2]}"/>`;
     })
     .join('');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<PathOfBuilding2>\n<Build level="${lv}" targetVersion="0_1" className="${c.n}" ascendClassName="${xe(aName)}" mainSocketGroup="1" viewMode="TREE" characterLevelAutoMode="false"${r.pk && r.pk.g === r.P.g.n ? ` esScale="${r.pk.k.toFixed(6)}" esCond="${r.pk.c}" esQ="1"` : ''}${tb ? `><BeastCompanion id="${xe(tb.tb.id)}"/></Build>` : '/>'}\n<Skills activeSkillSet="1" defaultGemQuality="0"><SkillSet id="1" title="Main">${grp(r.P.g, r.U.main, r.S.main ? r.S.main.n : 1)}${r.S.use.map(z => (z.tb ? tbg(z) : grp(z.g, full(z), 1, kd(z)))).join('')}${r.F.filter(
+  const pen = !r.IM && lv < 65 ? -10 * [15, 32, 45, 54, 60, 65].filter(v => lv > v).length : null,
+    cf = `${pen === null ? '' : `<Input name="resistancePenalty" number="${pen}"/>`}${tb && r.bl ? `<CustomModifierBlock title="Companion: ${xe(tb.tb.n)}" enabled="true">${xe(r.bl.join('\n'))}</CustomModifierBlock>` : ''}`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<PathOfBuilding2>\n<Build level="${lv}" targetVersion="0_1" className="${c.n}" ascendClassName="${xe(aName)}" mainSocketGroup="1" viewMode="TREE" characterLevelAutoMode="false"${r.pk && r.pk.g === r.P.g.n ? ` esScale="${r.pk.k.toFixed(6)}" esCond="${r.pk.c}" esQ="1"` : ''}${tb ? `><BeastCompanion id="${xe(tb.tb.id)}"/></Build>` : '/>'}\n<Skills activeSkillSet="1" defaultGemQuality="0"><SkillSet id="1" title="Main">${grp(r.P.g, r.U.main)}${r.S.use.map(z => (z.tb ? tbg(z) : grp(z.g, full(z), 1, kd(z)))).join('')}${r.F.filter(
     z => !z.par || z.px
   )
     .map(z => grp(z.g, s2(z), 1, kd(z)))
@@ -163,7 +168,7 @@ function pobXML(D, r, E, nodes, uni, ws) {
           .map(i => `<VariantOverride nodeId="${i}" effectId="${r.IM.pick[i]}"/>`)
           .join('')
       : ''
-  }<AttributeOverride strNodes="${attr[0].join(',')}" dexNodes="${attr[1].join(',')}" intNodes="${attr[2].join(',')}"/></Overrides>${soc ? `<Sockets>${soc}</Sockets>` : ''}${wsN(1, B.length ? ws.A : [])}${wsN(2, B)}${wsN(3, r.IM ? r.IM.C : [])}</Spec></Tree>${r.IM && r.IM.cfx ? '\n' + r.IM.cfx : tb && r.bl ? `\n<Config activeConfigSet="1"><ConfigSet id="1" title="Default"><CustomModifierBlock title="Companion: ${xe(tb.tb.n)}" enabled="true">${xe(r.bl.join('\n'))}</CustomModifierBlock></ConfigSet></Config>` : ''}\n<Notes>${xe('Generated by POE2 Build Generator')}</Notes>\n</PathOfBuilding2>`;
+  }<AttributeOverride strNodes="${attr[0].join(',')}" dexNodes="${attr[1].join(',')}" intNodes="${attr[2].join(',')}"/></Overrides>${soc ? `<Sockets>${soc}</Sockets>` : ''}${wsN(1, B.length ? ws.A : [])}${wsN(2, B)}${wsN(3, r.IM ? r.IM.C : [])}</Spec></Tree>${r.IM && r.IM.cfx ? '\n' + r.IM.cfx : cf ? `\n<Config activeConfigSet="1"><ConfigSet id="1" title="Default">${cf}</ConfigSet></Config>` : ''}\n<Notes>${xe('Generated by POE2 Build Generator')}</Notes>\n</PathOfBuilding2>`;
 }
 async function pobCode(xml) {
   const buf = new Uint8Array(await new Response(new Blob([xml]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());

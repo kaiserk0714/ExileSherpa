@@ -35,6 +35,7 @@ const SE = {
   목걸이: 'Amulet',
   '반지 1': 'Ring 1',
   '반지 2': 'Ring 2',
+  '반지 3': 'Ring 3',
   허리띠: 'Belt',
   '무기 세트 2': 'Weapon Set 2'
 };
@@ -264,6 +265,18 @@ async function boot() {
     const x = K.calc(r, { boss: 1, q: 0.75, uni: 0 }, L);
     return x && [K.mix(x.a.dps, x.b.dps, 0.4), K.surv.run(r, L)];
   };
+  /* 추천 빌드는 켜 둔 조건이나 앞서 본 캐릭터의 설정과 상관없이 늘 같게 만든다 */ {
+    const mk = E.make;
+    E.make = o => {
+      const on = { ...K.ON };
+      for (const k in K.ON) delete K.ON[k];
+      try {
+        return mk(o);
+      } finally {
+        Object.assign(K.ON, on);
+      }
+    };
+  }
   $('load').hidden = $('skel').hidden = true;
   $('form').hidden = $('main').hidden = false;
   if (!D.C[S.cls]?.as_.some(a => a[0] === S.asc) || !D.G[S.main] || !E.isMain(D.G[S.main])) {

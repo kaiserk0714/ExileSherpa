@@ -87,7 +87,9 @@ function makeSets(D, E, K) {
   function choose(r, ws) {
     const O = options(r),
       L0 = [...O.A, ...O.B, ...O.C],
-      L = [...L0.filter(g => !util(g) && g !== r.P.g), ...L0.filter(g => util(g) || g === r.P.g)],
+      // 빌드에 든 스킬이 먼저다. 공격 스킬이 없으면 함성, 징표, 저주를 세트 2에 둔다
+      A2 = O.A.filter(g => g !== r.P.g),
+      L = [...new Set([...A2.filter(g => !util(g)), ...A2, ...L0.filter(g => !util(g) && g !== r.P.g), ...L0])],
       sw = r.E.swap.uni.filter(z => wtype(z.u)),
       top = sw[0] && sw[0].pct >= 40 ? wtype(sw[0].u) : '';
     let g = L.find(g => g.n === ws.sk2);
@@ -349,6 +351,10 @@ function makeSets(D, E, K) {
       const z = r.F.find(z => z.g === c.g),
         q = z && z.sup ? z : E.subSup(r.o.asc, c.g);
       r2.U = { ...r2.U, main: [...q.sup, ...(q.lin || [])].slice(0, 5).map(z => ({ s: z.s, v: 0, pct: z.pct })), alt: [], lin: [] };
+    } else if (!M) {
+      // 화면에 보이는 보조 젬과 세트 2 계산, 내보내기가 같은 젬을 쓴다
+      const z = c.g !== r.P.g && r.F.find(z => z.g === c.g);
+      if (z && z.sup) r2.U = { ...r2.U, main: [...z.sup, ...(z.lin || [])].slice(0, 5).map(q => ({ s: q.s, v: 0, pct: q.pct })), alt: [], lin: [] };
     }
     const sg = sig(r, ws),
       ut = util(c.g) || !!sg,

@@ -38,6 +38,7 @@ const SE = {
   목걸이: 'Amulet',
   '반지 1': 'Ring 1',
   '반지 2': 'Ring 2',
+  '반지 3': 'Ring 3',
   허리띠: 'Belt',
   '무기 세트 2': 'Weapon Set 2'
 };
@@ -237,7 +238,7 @@ const loadUR = () =>
 async function boot() {
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]);
   try {
-    const res = await fetch(AT + 'data.json?v=a59f655c');
+    const res = await fetch(AT + 'data.json?v=dc4d096b');
     if (!res.ok) throw 0;
     const rd = res.body.getReader(),
       ch = [];
@@ -267,6 +268,18 @@ async function boot() {
     const x = K.calc(r, { boss: 1, q: 0.75, uni: 0 }, L);
     return x && [K.mix(x.a.dps, x.b.dps, 0.4), K.surv.run(r, L)];
   };
+  /* 추천 빌드는 켜 둔 조건이나 앞서 본 캐릭터의 설정과 상관없이 늘 같게 만든다 */ {
+    const mk = E.make;
+    E.make = o => {
+      const on = { ...K.ON };
+      for (const k in K.ON) delete K.ON[k];
+      try {
+        return mk(o);
+      } finally {
+        Object.assign(K.ON, on);
+      }
+    };
+  }
   $('load').hidden = $('skel').hidden = true;
   $('form').hidden = $('main').hidden = false;
   if (!D.C[S.cls]?.as_.some(a => a[0] === S.asc) || !D.G[S.main] || !E.isMain(D.G[S.main])) {
@@ -683,7 +696,7 @@ function gen(keep) {
     r.F = r.F.filter(ok);
     r.S.use = r.S.use.filter(z => ok(z) || ((r.S.spent -= z.c), 0));
     r.S.add = r.S.add.filter(z => z.main || ok(z));
-    for (const z of [...r.F, ...r.S.use]) z.sup = dn(z.sup, z.g);
+    for (const z of [...r.F, ...r.S.use, ...r.S.add]) if (!z.main) z.sup = dn(z.sup, z.g);
     if (!S.gm) {
       const R = K.stages(r).rows,
         w = R.filter(x => x.lv <= S.lv).pop() || R[0];
@@ -692,6 +705,7 @@ function gen(keep) {
     }
     r.F.forEach(c);
     r.S.use.forEach(c);
+    r.S.add.forEach(c);
   }
   if (IM) {
     IP.apply(r, IM, S.ed || {});
@@ -841,7 +855,13 @@ function draw1() {
   }
   plTune();
   calcAll();
-  SPR.apply(r, nodes, WU);
+  {
+    const n0 = r.S.main?.n;
+    SPR.apply(r, nodes, WU);
+    const f = !IM && !GM && SPR.fill(r, S.dk || []);
+    if (f) SPR.apply(r, nodes, WU);
+    if (f || r.S.main?.n !== n0) calcAll();
+  }
   r.wmax = GM && !IM ? lvW(S.lv) : undefined;
   r.mk2 = mk2S;
   WS = S.ws.on ? ZZ.build(r, nodes, S.ws, WU, { boss: S.boss, q: S.q }) : null;
@@ -1307,9 +1327,17 @@ function dps0() {
       ...(f.ev ? [['Increased evasion', `${f.ev}%`]] : []),
       ...(f.g || S.lv >= 65 ? [['Monster level', f.lv]] : [])
     ];
+  const limT = v =>
+    Array.isArray(v)
+      ? `Bolts: ${v[1]}, incl. ${v[2]}s reload`
+      : v === '재사용 대기시간'
+        ? 'Cooldown'
+        : v === '균열 개수 제한'
+          ? 'Fissure limit'
+          : '';
   const N1 = [
     ['Damage per hit', fm(a.hit)],
-    [a.lim ? 'Uses per second' : r.P.k.attack ? 'Attacks per second' : 'Casts per second', a.rate.toFixed(2), a.lim || ''],
+    [a.lim ? 'Uses per second' : r.P.k.attack ? 'Attacks per second' : 'Casts per second', a.rate.toFixed(2), limT(a.lim)],
     ['Hit chance', `${(a.hc * 100).toFixed(0)}%`],
     ['Crit chance', `${(a.cch * 100).toFixed(0)}%`],
     ['Crit damage', a.cch ? (1 + a.cb).toFixed(2) + '×' : '-'],
@@ -5381,7 +5409,7 @@ const rbXo = L => {
       su,
       lv: B[2],
       qual: q,
-      spv: 0,
+      spv: ty === 'Sceptre' ? sceptreSpirit(lines) : 0,
       u: null,
       uq: false,
       lines,
@@ -6930,7 +6958,7 @@ function applyOpen() {
         ? {
             ...s,
             id: 'Ring 3',
-            name: 'Ring 3',
+            name: '반지 3',
             uni: [],
             base: ['', '', 0],
             mods: [],
@@ -6939,7 +6967,7 @@ function applyOpen() {
             rec: s.rec || { base: s.base, mods: s.m0 || s.mods },
             im: { rar: 'NONE', lines: [], tr: [], u: null, ty: '', qual: 0 }
           }
-        : { ...s, id: 'Ring 3', name: 'Ring 3', uni: [...s.uni] }
+        : { ...s, id: 'Ring 3', name: '반지 3', uni: [...s.uni] }
     ];
   r.E.swap = sw;
 }
@@ -7323,7 +7351,7 @@ function trL(s, sim) {
     return { base: RB.b, L: RB.L.filter(q => q.ty !== 'I').flatMap(q => q.l), C: RB.c === 'o' && RB.cl ? RB.cl.l : [] };
   const o = s.og || s,
     c = o.im && !o.im0 ? o.rec : { base: o.base, mods: o.mods };
-  return { base: c.base?.[0], L: (o.im && !o.im0 ? c.mods : o.m0 || o.mods).map(m => m[0]) };
+  return { base: c.base?.[0], L: (o.im && !o.im0 ? c.mods : o.mods).map(m => m[0]) };
 }
 function trRare(s, sim) {
   const { base, L, C } = trL(s, sim),
@@ -9673,7 +9701,7 @@ function rowsOf(s) {
             g: im.inf?.[j]?.g || '',
             ko: (im.tr[j] || [])[1] || koL(l)
           }))
-        : (s.m0 || s.mods).map((m, i) => ({ l: m[0], src: '', i, g: '', ko: m[1] || m[0] }));
+        : s.mods.map((m, i) => ({ l: m[0], src: '', i, g: '', ko: m[1] || m[0] }));
   const sI = new Set();
   for (let i = 0; i < I.length;) {
     const z = I[i];
@@ -10437,7 +10465,7 @@ function gRecBox(s) {
     rel = v => (now ? v / now - 1 : 0),
     L = [],
     own0 = mineS(og) && og.im.rar !== 'NONE' && !og.im0,
-    tgt = og.im && !og.im0 ? og.rec : { base: og.base, mods: og.m0 || og.mods },
+    tgt = og.im && !og.im0 ? og.rec : { base: og.base, mods: og.mods },
     rty = 'Rare ' + (og.key || '').split('|')[0].replace(' Hand ', ' Handed '),
     ru = s.use.find(z => z[0] === rty) || s.use.filter(z => /^Rare/.test(z[0])).sort((a, b) => b[1] - a[1])[0];
   if (tgt && tgt.base && tgt.base[0] && tgt.mods.length) {
@@ -10739,7 +10767,7 @@ const gNone = s => !s || !!(s.im && s.im.rar === 'NONE' && !uOf(s) && !s.cu),
         Amulet: 'Amulet',
         'Ring 1': T('반지 1', 'Ring 1'),
         'Ring 2': T('반지 2', 'Ring 2'),
-        'Ring 3': 'Ring 3',
+        'Ring 3': '반지 3',
         'Flask 1': 'Life Flask',
         'Flask 2': 'Mana Flask',
         Phyl: 'Phylactery Jewel'
@@ -11360,10 +11388,16 @@ const GAREA = {
 };
 const gCell = (k, z, o = {}) => {
   const t = `${o.nm || gKn(k)}: ${z ? z.n1 + (z.u ? ' ' + z.n2 : '') : o.lk || 'Empty'}`;
-  return `<button class="gv-c g-${z ? z.rar : 'em'}${z?.rows.some(y => y.x === 'f') ? ' fr' : ''}${z?.rows.some(y => y.x === 'd') ? ' ab' : ''}${o.c || ''}${o.lk ? ' lk' : ''}${o.w ? ' wn' : ''}" data-gk="${esc(k)}"${o.st ? ` style="${o.st}"` : ''} aria-pressed="${gk === k}" title="${esc(t)}" aria-label="${esc(t)}">${z ? gPic(z.u, z.b, z.n1) : `<span class="gv-nm on">${o.lk ? 'No slot' : esc(o.nm || gKn(k))}</span>`}</button>`;
+  return `<button class="gv-c g-${z ? z.rar : 'em'}${z?.rows.some(y => y.x === 'f') ? ' fr' : ''}${z?.rows.some(y => y.x === 'd') ? ' ab' : ''}${o.c || ''}${o.lk ? ' lk' : ''}${o.w ? ' wn' : ''}" data-gk="${esc(k)}"${o.st ? ` style="${o.st}"` : ''} aria-pressed="${gk === k}" title="${esc(t)}" aria-label="${esc(t)}">${z ? gPic(z.u, z.b, z.n1) : `<span class="gv-nm on">${o.lk ? (k === 'Body Armour' ? 'Can\'t wear' : 'No slot') : esc(o.nm || gKn(k))}</span>`}</button>`;
 };
 const gS2 = id => (WS ? WS.SL.find(z => z.id === id) : null),
   gS2e = z => !z || z.v === '-' || !z.s || (!z.v && !z.s.name);
+// 고유 때문에 갑옷을 못 입는 상태. 직접 넣은 갑옷이 있으면 그대로 보여 준다
+const gNoB = () => {
+  const s = r.E.find(s => s.id === 'Body Armour'),
+    u = noBody(D, r.E, WU);
+  return u && s && !s.im && !s.cu && !WU['Body Armour'] ? u : null;
+};
 const gSel = () => r.E.find(s => s.id === gk) || null;
 // ---- 장비 메뉴
 const gM = (a, t, d, c = '') => `<button role="menuitem" class="${c}" data-gv="${a}"${d ? ' disabled' : ''}>${t}</button>`,
@@ -11430,6 +11464,11 @@ function gDet() {
     return (
       gHd(`${tl}${gKn(gk)}`, '', '') +
       `<div class="gv-d2">${gCard(gk, null)}${side(`<p class="dim">${s2 ? 'The Set 2 weapon is two-handed or uses no off hand.' : 'The current weapon type leaves no off hand slot.'} Change the weapon type ${GM ? '' : 'at the top or '}in Skills, Weapon Sets.</p>`)}</div>`
+    );
+  if (gk === 'Body Armour' && gNoB())
+    return (
+      gHd(gKn(gk), '', '') +
+      `<div class="gv-d2">${gCard(gk, null)}${side(`<p class="dim">You can't wear body armour with ${esc(gn(gNoB()))} on.</p>`)}</div>`
     );
   const A = GM || s2 ? [] : advOf('gear').filter(q => q.key === gk),
     rc = !GM && !s2 && !u ? REC[gk]?.[0] : null,
@@ -23696,11 +23735,13 @@ function gDollN() {
           ? wz(k)
           : k === 'Phyl'
             ? gJw(phJ())
-            : gIt(
-                k,
-                r.E.find(s => s.id === k)
-              ),
-        { c: ` a-${GAREA[k]}${gW(k) ? ' k' + gset : ''}`, w: !(gW(k) && s2) && ad(k) }
+            : k === 'Body Armour' && gNoB()
+              ? null
+              : gIt(
+                  k,
+                  r.E.find(s => s.id === k)
+                ),
+        { lk: k === 'Body Armour' && gNoB() ? 'No body armour' : '', c: ` a-${GAREA[k]}${gW(k) ? ' k' + gset : ''}`, w: !(gW(k) && s2) && ad(k) }
       )
     )
     .join('');

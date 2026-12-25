@@ -269,7 +269,7 @@ function makeImport(D, E, KO) {
       su: B[1].split('|')[1] || '',
       lv: B[2],
       qual,
-      spv,
+      spv: spv || (/^Sceptre/.test(B[1]) ? sceptreSpirit(lines) : 0),
       u,
       uq,
       lines,
@@ -362,6 +362,9 @@ function makeImport(D, E, KO) {
       for (const e of kid(c1, 'Input'))
         M.cfg[A(e, 'name')] = A(e, 'number') !== '' ? +A(e, 'number') : A(e, 'boolean') ? A(e, 'boolean') === 'true' : A(e, 'string');
     }
+    // 저항 페널티는 조건이 아니라 지역 진행도라서 따로 둔다
+    if (typeof M.cfg.resistancePenalty === 'number') M.pen = M.cfg.resistancePenalty;
+    delete M.cfg.resistancePenalty;
     M.pk = +A(B, 'esScale') > 0 ? { k: +A(B, 'esScale'), c: +A(B, 'esCond') ? 1 : 0, q: +A(B, 'esQ') || 0 } : null;
     // 장비
     const I = one('Items'),
@@ -423,7 +426,7 @@ function makeImport(D, E, KO) {
                 GI.get('n:tame beast'))
               : GI.get(id) || GI.get('n:' + n.toLowerCase()),
             s = !g && (PI.get(id) || PI.get('n:' + n.toLowerCase()));
-          if (g) G.act.push({ g, lv: (+A(q, 'level') || 0) + (+A(q, 'corruptLevel') || 0), q: +A(q, 'quality') || 0 });
+          if (g) G.act.push({ g, lv: (+A(q, 'level') || 0) + (+A(q, 'corruptLevel') || 0), q: +A(q, 'quality') || 0, cn: Math.max(1, +A(q, 'count') || 1) });
           else if (s) G.sup.push(s);
           else if (D.GS[n]) G.gr = { n, lv: +A(q, 'level') || 0 };
           else if (n && !G.src) W.gems.add(n);
@@ -439,7 +442,7 @@ function makeImport(D, E, KO) {
       for (const a of G.act) {
         const v = (G.s1 ? 1 : 0) | (G.s2 ? 2 : 0) || 3,
           o = M.act.get(a.g.n);
-        if (!o || G.sup.length > o.sup.length) M.act.set(a.g.n, { g: a.g, lv: a.lv, q: a.q, sup: G.sup, set: v | (o ? o.set : 0), G });
+        if (!o || G.sup.length > o.sup.length) M.act.set(a.g.n, { g: a.g, lv: a.lv, q: a.q, cn: a.cn, sup: G.sup, set: v | (o ? o.set : 0), G });
         else o.set |= v;
       }
     const ok = g =>
@@ -580,7 +583,8 @@ function makeImport(D, E, KO) {
     const kF = new Map([...r.F, ...r.S.use, ...r.S.add].map(z => [z.g.n, z])),
       oth = [...M.act.values()].filter(a => a.g !== P.g);
     r.F = oth.filter(a => !(a.g.sp > 0)).map(a => ({ ...(kF.get(a.g.n) || { k: '' }), g: a.g, glv: a.lv > 1 ? a.lv : 0, ...sup(a) }));
-    const use = oth.filter(a => a.g.sp > 0).map(a => ({ ...(kF.get(a.g.n) || { k: '' }), g: a.g, c: a.g.sp, ...sup(a) })),
+    if (r.S.main && me) r.S.main = { g: P.g, n: me.cn, c: P.g.sp * me.cn };
+    const use = oth.filter(a => a.g.sp > 0).map(a => ({ ...(kF.get(a.g.n) || { k: '' }), g: a.g, c: a.g.sp, cn: a.cn, ...sup(a) })),
       spent = use.reduce((a, z) => a + z.c, 0) + (r.S.main ? r.S.main.c : 0),
       un = new Set(use.map(z => z.g.n)),
       rest = [...r.S.use, ...r.S.add].filter(z => !un.has(z.g.n) && !z.main);

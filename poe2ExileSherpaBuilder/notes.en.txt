@@ -1,3 +1,13 @@
+# 1.25.0 | 2026-12-25 | Improved
+## Tidier skill screen
+- The gem finder is split into Best skills, Best supports, Skills, Supports and Spirit. The duplicate add buttons on the left are gone.
+- Suggested skills are shown as a list instead of being applied right away. Add them one by one or use Add all.
+- Suggested skills are tagged Skill, Spirit or Ascendancy. Ascendancy skills come with their node.
+- Skill details and quality now take one line each, and support gems appear in a single list.
+## Leveling guide: skill comments
+- Each skill has one Skill comments button. It opens a window with the skill gem and its supports, where you write everything.
+- Existing comments are kept. In guide view they show under the skill and its supports.
+
 # 1.24.0 | 2026-12-25 | Improved
 ## Tame Beast: rarity, map areas and search
 - Monsters are split into rare and unique, and you can filter by either.

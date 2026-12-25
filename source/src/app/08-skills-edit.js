@@ -11,6 +11,7 @@ function metaIn() {
 const kidsOf = z => z && isMeta(z.g) ? (z.inner || []).map(q => q.g) : [], inPar = z => !!(z.par && !z.px);
 // 생성된 빌드에 직접 더하고 뺀 것을 얹는다
 function manual() {
+  /* 빼거나 고정하기 전의 추천 스킬. 추천 스킬젬 목록에 쓴다 */ r.Rx = IM ? [] : [...r.F, ...r.S.use].filter(z => !z.par && !z.px).map(z => ({ ...z }));
   /* 가이드 구간은 쓰는 스킬을 고정해 둔다 */ const ONLY = !IM && S.only ? new Set([...S.only, ...(S.ak || [])]) : null; if (ONLY) { r.F = r.F.filter(z => ONLY.has(z.g.n)); r.S.use = r.S.use.filter(z => ONLY.has(z.g.n)); }
   const dk = new Set(S.dk || []); r.F = r.F.filter(z => !dk.has(z.g.n)); r.S.use = r.S.use.filter(z => !dk.has(z.g.n));
   for (const n of ONLY ? [...ONLY].filter(n => !dk.has(n)) : S.ak || []) { const g = D.G.find(g => g.n === n); if (!g || g === r.P.g || [...r.F, ...r.S.use].some(z => z.g === g)) continue; const o = r.S.add.find(z => z.g === g && !z.main), z = o || { g, k: '', c: g.sp, ...E.subSup(S.asc, g) }; r.S.add = r.S.add.filter(q => q !== o); (g.sp > 0 ? r.S.use : r.F).push(z); }

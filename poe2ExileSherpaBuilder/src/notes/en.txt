@@ -1,3 +1,7 @@
+# 1.46.2 | 2026-12-25 | Added
+## Home page
+- Added the creator credit, Jimmy's Art Space, at the bottom.
+
 # 1.46.1 | 2026-12-25 | Added
 ## Home page
 - Added a BETA TEST flag next to the logo.

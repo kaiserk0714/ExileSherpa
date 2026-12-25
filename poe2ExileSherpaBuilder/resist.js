@@ -14,7 +14,7 @@ function makeRes(D, E) {
   // 희귀 장비에서 얻는 저항을 뺀 나머지
   function fixed(r, nodes, slots, uni) {
     const Z = prep(D, E, r, nodes, slots, uni); slots = Z.E; uni = Z.uni; nodes = Z.nodes;
-    const mine = s => !!imOf(s, uni[s.id]), GI = [0, 0, 0, 0], R = { pen: [-60, -60, -60, 0], quest: [10, 10, 10, 0], tree: [0, 0, 0, 0], asc: [0, 0, 0, 0], uniq: [0, 0, 0, 0], base: [0, 0, 0, 0] }, F = { mx: [0, 0, 0, 0], z: [0, 0, 0, 0] }, S = i => D.S[i][0]; if (r.gy) { const l = r.o.lv, p = -10 * [15, 32, 45, 54, 60, 65].filter(v => l > v).length; R.pen = [p, p, p, 0]; R.quest = [l >= 37 ? 10 : 0, l >= 2 ? 10 : 0, l >= 30 ? 10 : 0, 0]; }
+    const mine = s => !!imOf(s, uni[s.id]), GI = [0, 0, 0, 0], R = { pen: [-60, -60, -60, 0], quest: [10, 10, 10, 0], tree: [0, 0, 0, 0], asc: [0, 0, 0, 0], uniq: [0, 0, 0, 0], base: [0, 0, 0, 0] }, F = { mx: [0, 0, 0, 0], z: [0, 0, 0, 0] }, S = i => D.S[i][0]; if (r.gy || !r.IM && r.o.lv < 65) { const l = r.o.lv, p = -10 * [15, 32, 45, 54, 60, 65].filter(v => l > v).length; R.pen = [p, p, p, 0]; R.quest = [l >= 37 ? 10 : 0, l >= 2 ? 10 : 0, l >= 30 ? 10 : 0, 0]; }
     for (const i of nodes) { const n = E.N.get(i); if (n.t === 0 && r.A.order.includes(30115)) { for (const s of n._s || n.s) { const q = [0, 0, 0, 0]; line(S(s), q, F, 1); q.forEach((v, j) => R.tree[j] += Math.trunc(v * 1.5)); } } else for (const s of n._s || n.s) line(S(s), R.tree, F, 1); }
     for (const i of Z.asc) { const n = E.AN[r.o.asc].get(i), p = r.A.pick(i); for (const s of p !== null ? n.e.o[p][1] : n.s) line(S(s), R.asc, F, 1); }
     if (Z.jl.length) { const n = r.bl ? r.bl.length : 0, J = n ? Z.jl.slice(0, -n) : Z.jl; if (J.length) { R.jew = [0, 0, 0, 0]; for (const l of J) line(l, R.jew, F, 0); } if (n) { R.bst = [0, 0, 0, 0]; for (const l of r.bl) line(l, R.bst, F, 0); if (!R.bst.some(Boolean)) delete R.bst; } }
@@ -29,10 +29,10 @@ function makeRes(D, E) {
     const im = !!r.IM, two = sets.length > 1, isW = s => /^Weapon /.test(s.id), free = s => !sets[0].uni[s.id] && !s.im && !(isW(s) && (two || !/방패|버클러|집중구/.test(s.name)));
     if (!im) for (const s of r.E) { if (!s.m0) s.m0 = s.mods; s.mods = free(s) ? s.m0.filter(m => !RL.test(m[0])) : s.m0; }
     const X = sets.map(z => fixed(r, z.nodes, z.slots, z.uni)), G0 = sets.map(z => gearOf(z.slots, z.uni)), T0 = X.map((x, i) => total(x, G0[i]));
-    const C = im ? [] : r.E.filter(free).map(s => ({ s, n: 3 - s.mods.filter(m => KEEP.test(m[0])).length })).filter(c => c.n > 0);
+    const C = im ? [] : r.E.filter(free).map(s => ({ s, n: (r.o.lv <= 15 ? 1 : r.o.lv <= 54 ? 2 : 3) - s.mods.filter(m => KEEP.test(m[0])).length })).filter(c => c.n > 0);
     const need = [0, 1, 2, 3].map(t => Math.max(0, ...X.map((x, i) => x.F.z[t] || t === 3 && x.F.imm ? 0 : Math.ceil((x.cap[t] - T0[i][t]) / (t === 3 && x.F.dbl ? 2 : 1)))));
     const fx = Math.min(...X.map(x => x.F.fx || 0)); if (fx) for (const t of [1, 2]) need[t] = Math.max(0, need[t] - Math.floor(need[0] * fx));
-    let n, P = null, lim; if (r.rl && !r.rl[1]) need[3] = 0; for (const [a, b] of r.rl ? [[r.rl[0], r.rl[1] || 1]] : [[35, 19], [40, 23], [45, 27]]) { lim = [a, a, a, b]; n = need.map((v, t) => Math.ceil(v / lim[t])); if (P = place(C, n)) break; }
+    let n, P = null, lim; if (r.rl && !r.rl[1]) need[3] = 0; for (const [a, b] of r.rl ? [[r.rl[0], r.rl[1] || 1]] : r.o.lv < 65 ? [(z => [z, Math.ceil(z / 2)])([[60, 33], [48, 28], [36, 23], [24, 18], [12, 13]].find(z => r.o.lv >= z[0])?.[1] || 8)] : [[35, 19], [40, 23], [45, 27]]) { lim = [a, a, a, b]; n = need.map((v, t) => Math.ceil(v / lim[t])); if (P = place(C, n)) break; }
     while (!P) { if (n[3] > 0) n[3]--; else { const k = [0, 1, 2].sort((a, b) => n[b] - n[a])[0]; n[k]--; } P = place(C, n); }
     const val = need.map((v, t) => Array.from({ length: n[t] }, (_, i) => Math.min(lim[t], Math.max(6, Math.floor(v / n[t]) + (i < v % n[t] ? 1 : 0)))));
     for (const [c, L] of P) { if (c.s.mods.filter(m => KEEP.test(m[0]) || FL.test(m[0])).length + L.length > 3) c.s.mods = c.s.mods.filter(m => !FL.test(m[0])); c.s.mods = [...c.s.mods, ...L.sort((a, b) => a - b).map(t => { const v = val[t].shift(); return [`+${v}% to ${NE[t]} Resistance`, `${NK[t]} 저항 +${v}%`]; })]; }

@@ -3599,5 +3599,12 @@
 "주력 스킬은 §§ 바꿨어요. 스킬 화면에서 바꿀 수 있어요.": "The main skill is now §§. You can change it on the Skills screen.",
 "지금 § 무기와 종류가 달라요. 착용하면 세트 2 무기가 §§ 바뀌어요.": "A different type from the current § weapon. Equipping it changes the set 2 weapon to §§.",
 "착용하면 못 쓰는 스킬 젬을 빼요: §": "Equipping it removes skill gems it can't use: §",
-"착용하면 무기 종류가 바뀌어요. 빼야 하는 스킬 젬은 없어요.": "Equipping it changes your weapon type. No skill gems need to go."
+"착용하면 무기 종류가 바뀌어요. 빼야 하는 스킬 젬은 없어요.": "Equipping it changes your weapon type. No skill gems need to go.",
+"§레벨보다 §점 많아요": "§2 points over level §1",
+"§레벨에 얻는 포인트보다 많이 찍혀 있어요. 레벨을 다시 올려도 돼요.": "More points are spent than level § gives. You can also raise the level again.",
+"넘는 §점 빼기": "Remove the § extra points",
+"넘는 노드 빼기": "Remove extra nodes",
+"시작점에서 먼 노드부터 빼요": "Starts with the nodes farthest from the start",
+"위에서부터 차례로 켜세요. 숫자는 지금 정신력 §에 더해 필요한 누적 정신력이에요. DPS에는 넣지 않았어요.": "Turn them on from the top. Numbers are the extra Spirit needed on top of your current §. Not counted in DPS.",
+"효율이 낮은 노드부터 빼요": "Starts with the least useful nodes"
 }

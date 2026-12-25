@@ -1,3 +1,19 @@
+# 1.40.0 | 2026-12-25 | Fixed
+## Calculations
+- Changing your weapon now removes the Sigil of Power it granted. DPS used to stay too high.
+- Suggested gear and support counts now match low levels.
+- Suggested gear shows the same values used for DPS, so exporting to PoB and importing again keeps the DPS.
+- Spirit on gear now counts in suggested builds and guides.
+- Skill levels from runes you add now apply to curses and other skills.
+## Gear
+- Unique weapons of every type can be picked, sorted by DPS.
+- Editing imported gear now opens the item simulator.
+## Other
+- Deleting a saved build asks once more.
+- Guide undo no longer cancels two changes at once in an empty section.
+- Lowering an imported character's level flags the extra passives in Analysis and can remove them.
+- Fixed overlapping text on the mobile Analysis screen and a missing English label.
+
 # 1.39.0 | 2026-12-25 | Added
 ## Weapon crafting
 - Create new can now make every weapon type, plus shields, bucklers, foci and quivers.

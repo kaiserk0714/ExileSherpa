@@ -328,9 +328,19 @@ function makeEngine(D, ASC, SPI) {
 
   const TY = { bow: 'Bow|', crossbow: 'Crossbow|', spear: 'Spear|', quarterstaff: 'Staff|Warstaff', mace1: 'One Hand Mace|', mace2: 'Two Hand Mace|', sword1: 'One Hand Sword|', sword2: 'Two Hand Sword|', dagger: 'Dagger|', talisman: 'Talisman|', wand: 'Wand|', staff: 'Staff|', sceptre: 'Sceptre|', trap: 'Trap|' };
   const subOf = P => ({ ar: 'Armour', ev: 'Evasion', es: 'Energy Shield' }[P.def[0]] + (P.def[1] ? '/' + { ar: 'Armour', ev: 'Evasion', es: 'Energy Shield' }[P.def[1]] : ''));
+  // 추천 옵션 수치: 65레벨 전에는 그 레벨에 붙는 티어까지만, 그 뒤에는 희귀 장비 완성도만큼 낮춘다. 카드, DPS, PoB 코드가 모두 이 수치를 쓴다
+  const NQ = /Resistance|maximum (?:Life|Energy Shield|Mana)|increased (?:Armour|Evasion|Energy Shield)|Spirit|Movement Speed|Block chance|Flask|^\+\d+ to (?:Strength|Dexterity|Intelligence)$/, NRX = /\d+(?:\.\d+)?/g, LK = l => l.replace(/[+-]?(?:\(-?[\d.]+-+[\d.]+\)|\d+(?:\.\d+)?)/g, '#').toLowerCase();
+  const setN = (m, f) => { const n = (m[0].match(NRX) || []).map((v, i) => { const x = f(+v, i); return /to Level of/.test(m[0]) ? Math.max(1, Math.round(x)) : /Critical Hit Chance$/.test(m[0]) && x < 10 ? +x.toFixed(1) : Math.max(1, Math.round(x)); }); let a = 0, b = 0; return [m[0].replace(NRX, () => n[a++]), m[1].replace(NRX, v => n[b++] ?? v)]; };
+  function lvMods(S, o) {
+    const lv = o.lv, q = Math.max(.3, Math.min(1, +o.q || .75)), mx = lv <= 5 ? 1 : lv <= 15 ? 2 : lv <= 32 ? 3 : lv < 65 ? 4 : 9;
+    for (const s of S) {
+      if (lv < 65) s.mods = s.mods.map(m => { const T = D.LT && D.LT[s.key] && D.LT[s.key][LK(m[0])]; if (!T) return setN(m, v => v * lv / 65); const t = T.filter(t => t[0] <= lv).pop(); return t ? setN(m, (v, i) => Math.min(v, t[1 + i] ?? v)) : null; }).filter(Boolean).slice(0, mx);
+      s.mods = s.mods.map(m => NQ.test(m[0]) ? m : setN(m, v => v * q));
+    }
+  }
   function gear(P, o) {
     const sub = subOf(P), E = P.mainEl, eK = { fire: '화염', cold: '냉기', lightning: '번개', chaos: '카오스', physical: '물리' }[E], cap = E[0].toUpperCase() + E.slice(1);
-    const life = v => P.ci ? [`+${v} to maximum Energy Shield`, `에너지 보호막 최대치 +${v}`] : [`+${v} to maximum Life`, `최대 생명력 +${v}`], res = (a, k, v) => [`+${v}% to ${a} Resistance`, `${k} 저항 +${v}%`], pick = (key, i = 0) => { const L = (D.B[key] || []); const ok = L.filter(b => b[2] <= Math.max(o.lv, 1)); return (ok[i] || ok[0] || L[L.length - 1] || null); };
+    const life = v => P.ci ? [`+${v} to maximum Energy Shield`, `에너지 보호막 최대치 +${v}`] : [`+${v} to maximum Life`, `최대 생명력 +${v}`], res = (a, k, v) => [`+${v}% to ${a} Resistance`, `${k} 저항 +${v}%`], pick = (key, i = 0) => { const L = (D.B[key] || []); const ok = L.filter(b => b[2] <= Math.max(o.lv, 1)); return (ok[i] || ok[0] || (D.BL && D.BL[key] || []).find(b => b[2] <= o.lv) || L[L.length - 1] || null); };
     const es = P.k.es, aName = sub === 'Armour' ? ['Armour', '방어도'] : sub === 'Evasion' ? ['Evasion Rating', '회피'] : sub === 'Energy Shield' ? ['Energy Shield', '에너지 보호막'] : [sub.replace('/', ' and '), { 'Armour/Evasion': '방어도 및 회피', 'Armour/Energy Shield': '방어도 및 에너지 보호막', 'Evasion/Energy Shield': '회피 및 에너지 보호막' }[sub]];
     const dfl = v => [`${v}% increased ${aName[0]}`, `${aName[1]} ${v}% 증가`]; const at = P.g.r[0] >= Math.max(...P.g.r) ? ['Strength', '힘'] : P.g.r[1] >= Math.max(...P.g.r) ? ['Dexterity', '민첩'] : ['Intelligence', '지능'];
     const atk = P.k.attack && !P.minion, spl = !atk && !P.minion; const phys = E === 'physical' || E === 'chaos';
@@ -357,6 +367,7 @@ function makeEngine(D, ASC, SPI) {
     if (P.weapon === 'sceptre') over['Weapon 1'] = ['Hallowed Sceptre', 'Rattling Sceptre'];
     if (P.weapon === 'wand') over['Weapon 1'] = { fire: ['Searing Wand'], cold: ['Frigid Wand'], lightning: ['Galvanic Wand'], chaos: ['Primordial Wand', 'Withered Wand'], physical: ['Bone Wand'] }[E].concat('Attuned Wand');
     for (const s of S) if (over[s.id]) s.base = over[s.id].map(n => D.X[n]).find(b => b[2] <= o.lv) || s.base;
+    lvMods(S, o);
     // 고유 아이템: 현재 빌드 점수로 순위
     const wb = TY[P.weapon]; for (const s of S) {
       const L = D.U.filter(u => u.sl === s.sl && u.l <= o.lv && !u.alt).filter(u => { const key = u.ty + '|' + u.su; if (s.id === 'Weapon 1' || s.name === '보조 무기') return key === wb; if (s.name === '화살통') return u.ty === 'Quiver'; if (s.name === '집중구') return u.ty === 'Focus'; if (s.name === '방패') return u.ty === 'Shield' && u.su !== 'Evasion'; if (s.name === '버클러') return u.ty === 'Shield' && u.su === 'Evasion'; return true; });

@@ -27,14 +27,14 @@ function makeSpirit(D, E) {
     const S = r.S, gz = z => z.tb ? { ...z.g, sp: z.tb.r / 100 * S.tot } : z.g.per ? { ...z.g, sp: z.g.sp * (z.inner || []).length } : z.g, { L, G } = lines(r, nodes, r.E, uni), im = !!r.IM, xt = s => s.a > 0 || s.rm > 0, rq = g => r.gq ? Math.trunc(((g.ql || []).find(z => z[0] === 'base_reservation_efficiency_+%') || [0, 0])[1] * r.gq(g) + 1e-9) : 0; let flat = 0, inc = 0; for (const l of L) { let m; if (m = l.match(/^\+\(?(\d+)(?:-(\d+))?\)? to Spirit$/i)) flat += Math.floor(num(m[1], m[2])); else if (m = l.match(/^\(?(\d+)(?:-(\d+))?\)?% increased Spirit$/i)) inc += num(m[1], m[2]); }
     S.gear = Math.floor((S.budget + flat + G.reduce((a, b) => a + b, 0)) * (1 + inc / 100)) - S.budget;
     // 무기 세트마다 전직 효과가 다르면 적은 쪽에 맞춘다
-    if (im && r.IM.h2 && (r.IM.h2.length || r.IM.h1.length) && !half) { const q = { ...r, A: { ...r.A, hide: r.IM.h2 }, S: { ...S, use: [], add: [], main: null } }; apply(q, nodes, uni, 1); S.gear = Math.min(S.gear, q.S.gear); } S.tot = im ? S.budget + S.gear : S.budget; let spent = 0;
+    if (im && r.IM.h2 && (r.IM.h2.length || r.IM.h1.length) && !half) { const q = { ...r, A: { ...r.A, hide: r.IM.h2 }, S: { ...S, use: [], add: [], main: null } }; apply(q, nodes, uni, 1); S.gear = Math.min(S.gear, q.S.gear); } S.tot = S.budget + S.gear; let spent = 0;
     if (S.main) { S.main.c = cost(r.P.g, r.U.main.map(z => z.s), L) * S.main.n; spent += S.main.c; } const all = z => [...(z.sup || []), ...(z.lin || [])].map(q => q.s);
     for (const z of [...S.use, ...S.add]) if (!z.main) { if (!z.s0) { z.s0 = z.sup || []; z.l0 = z.lin || []; } z.sup = (im || z.man) && S.use.includes(z) ? z.s0 : z.s0.filter(q => !xt(q.s)); z.lin = (im || z.man) && S.use.includes(z) ? z.l0 : z.l0.filter(q => !xt(q.s)); z.xs = []; z.b = cost(gz(z), [], L, rq(z.g)); z.c = cost(gz(z), all(z), L, rq(z.g)); }
     for (const z of S.use) spent += z.c;
     // 추천 빌드: 추가 점유가 있는 보조 젬은 정신력이 남을 때만 꽂는다
-    if (!im) for (const z of S.use) if (!z.man) for (const k of ['s0', 'l0']) for (const q of z[k]) if (xt(q.s)) { const c = cost(gz(z), [...all(z), q.s], L) - z.c; if (spent + c <= S.budget) { z[k === 's0' ? 'sup' : 'lin'].push(q); z.c += c; spent += c; } else z.xs.push({ ...q, c }); }
+    if (!im) for (const z of S.use) if (!z.man) for (const k of ['s0', 'l0']) for (const q of z[k]) if (xt(q.s)) { const c = cost(gz(z), [...all(z), q.s], L) - z.c; if (spent + c <= S.tot) { z[k === 's0' ? 'sup' : 'lin'].push(q); z.c += c; spent += c; } else z.xs.push({ ...q, c }); }
     for (const z of S.add) if (!z.main) for (const q of [...z.s0, ...z.l0]) if (xt(q.s)) z.xs.push({ ...q, c: cost(gz(z), [...all(z), q.s], L) - z.c }); else z.main && 0;
-    if (im) spent = bySet(r, S, L, cost, rq); S.spent = spent; S.left = Math.max(0, S.tot - spent); let need = Math.max(0, spent - S.budget); const free = Math.max(0, S.budget - spent); need = need || -free; for (const z of S.add) z.need = Math.max(0, need += z.c);
+    if (im) spent = bySet(r, S, L, cost, rq); S.spent = spent; S.left = Math.max(0, S.tot - spent); let need = Math.max(0, spent - S.tot); const free = Math.max(0, S.tot - spent); need = need || -free; for (const z of S.add) z.need = Math.max(0, need += z.c);
   }
   return { apply, cost, eff, lines };
 }

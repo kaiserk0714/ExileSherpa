@@ -3,7 +3,7 @@ import re
 
 lst = lambda x: x if isinstance(x, list) else [x[k] for k in sorted(x)] if isinstance(x, dict) else []
 KEEP = re.compile(
-    r"convert_to|gain_as|_damage_\+%_final$|_damage_\+%_final_while_dual|poison_effect|bleeding_effect|ignite_effect|on_hit$|chance_to_poison|inflict_bleeding|show_average|both_weapons|no_hit_damage|deal_no_damage|number_of_projectiles$|detonation_time|earthquakes_allowed|cooldown|damage_%_as_|global_always_hit|critical_strike|attack_speed_\+%|cast_speed_\+%|treat_enemy"
+    r"convert_to|gain_as|_damage_\+%_final$|_damage_\+%_final_while_dual|poison_effect|bleeding_effect|ignite_effect|on_hit$|chance_to_poison|inflict_bleeding|show_average|both_weapons|no_hit_damage|deal_no_damage|number_of_projectiles$|detonation_time|earthquakes_allowed|cooldown|aggravate|crossbow_bolts|damage_%_as_|global_always_hit|critical_strike|attack_speed_\+%|cast_speed_\+%|treat_enemy"
 )
 
 
@@ -30,7 +30,19 @@ def part(e, s, L):
     if any(cc):
         o["cc"] = cc[min(19, n - 1)]
     seen = set()
+    wt = dict((a, v) for a, v in (s.get("constantStats") or [])).get("main_hand_base_weapon_attack_duration_ms")
+    if wt and "replace_main_hand_unarmed_attack_stats_with_nothing_type" in st:
+        o["wt"] = wt / 1000
     for idx, x in enumerate(st):
+        w = re.fullmatch(r"main_hand_weapon_(minimum|maximum)_(\w+)_damage", x)
+        if w and "wt" in o:
+            a = o.setdefault("wd", {}).setdefault(w.group(2), [[], []])
+            if not a[w.group(1) == "maximum"]:
+                a[w.group(1) == "maximum"] = [q.get(idx + 1, 0) if isinstance(q, dict) else q[idx] for q in ls[:40]]
+            continue
+        if x == "corpse_explosion_monster_life_permillage_physical":
+            o["cl"] = [q.get(idx + 1, 0) if isinstance(q, dict) else q[idx] for q in ls[:40]]
+            continue
         m = re.fullmatch(r"spell_(minimum|maximum)_base_(\w+)_damage", x)
         m2 = re.fullmatch(r"base_(\w+)_damage_to_deal_per_minute", x)
         if not (m or m2 or KEEP.search(x)):

@@ -384,7 +384,7 @@ function anIm() {
         ];
       });
     else if (k === 'empty') P('gear', sn(s), '비어 있어요', () => (anRr(s).length ? anRr(s) : [anRec(s)].filter(Boolean)));
-    else if (k === 'weak') P('gear', sn(s), m[1] ? `${gn(WU[s.id])}보다 좋은 장비가 있어요` : '옵션이 이 빌드에 안 맞아요', () => anRr(s));
+    else if (k === 'weak') P('gear', sn(s), m[1] && WU[s.id] ? `${gn(WU[s.id])}보다 좋은 장비가 있어요` : '옵션이 이 빌드에 안 맞아요', () => anRr(s));
     else if (k === 'uniq')
       P('gear', sn(s), `유저 ${m[2]}%가 ${gn(m[1])}${josa(gn(m[1])) === '이' ? '을' : '를'} 써요`, () => [anUq(s, m[1], m[2])]);
     else if (k === 'move')

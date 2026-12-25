@@ -171,6 +171,7 @@ function makeCalc(D, E) {
       return [{ k: 'ons', v: 1, c: 1 }];
     if (P.minion) {
       if (P.g && P.g.st.includes('Companion')) t = t.replace(/\bcompanions? (have|has|deals?|gains?) /, 'minions deal ');
+      t = t.replace(/^allies in your presence (have|deal|gain) /, 'minions deal '); // 셉터의 오라 옵션
       if (!/minion/.test(t)) return out;
       t = t.replace(/minions (have|deal|gain) /, '');
     } else if (/^enemies in your presence have no elemental resistances$/.test(t)) {
@@ -210,6 +211,7 @@ function makeCalc(D, E) {
     }
     if (/^inevitable (attack )?critical hits$/.test(t)) return /attack/.test(t) && !P.k.attack ? [] : [{ k: 'inev', v: 1, c: 0 }];
     if (/^invocated spells/.test(t)) return [];
+    if (/spells that cost life/.test(t) && P.g && P.g.gr) return []; // 장비가 주는 스킬은 마나를 안 써서 생명력으로 바뀔 소모도 없다
     {
       const q = t.match(/^([\d.]+)% (increased|reduced) projectile speed$/);
       if (q) return [{ k: 'psp', v: q[2] === 'reduced' ? -q[1] : +q[1], c: 0, nf: 'p' }];
@@ -282,7 +284,7 @@ function makeCalc(D, E) {
     if (/thorns|damage taken|against you|\bon you\b|you take|taken from|prevented|recouped/.test(t)) return out;
     let c = c0
       ? 1
-      : /haven't dealt a critical hit recently|on targets within 2 metres$|when you reload a crossbow to be immediate/.test(t)
+      : /while (you are |you're )?not on low (mana|life)|for each type of ammunition fired|haven't dealt a critical hit recently|on targets within 2 metres$|when you reload a crossbow to be immediate/.test(t)
         ? 0
         : /\brecently\b|\bif you|\bwhile\b|\bagainst\b|\bwhen\b|past \d|\bvs\b|opening blow|ambush|consum|further than|within \d|after \d|up to|\bper\b|for each|affected by|targets with/.test(
               t
@@ -305,16 +307,20 @@ function makeCalc(D, E) {
         STRICT.has(key) &&
         re.test(t) &&
         !P.k[key] &&
+        !(/^(attack|spell)$/.test(key) && /attack and cast speed/.test(t)) &&
+        !/to level of all/.test(t) &&
         !((key === 'projectile' && pf.includes('p')) || (key === 'melee' && pf.includes('m'))) &&
         !(P.minion && /attack|spell|melee|projectile|area/.test(key))
       )
         return out;
-    if (/while (surrounded|sprinting|on low life)|on low life|ambush/.test(t)) return out;
+    if (/while (surrounded|sprinting|on low life)|(?<!not )on low life|ambush/.test(t)) return out;
     const ns = /\bspell damage\b|damage with spells/.test(t) ? 1 : 0,
       add = (k, v, x = {}) =>
-        out.push(nf || ns ? { k, v, c, ...(nf ? { nf } : {}), ...(ns && k === 'inc' ? { ns } : {}), ...x } : { k, v, c, ...x });
+        out.push(nf || ns ? { k, v, c, ...(nf ? { nf } : {}), ...(ns && /^(inc|more)$/.test(k) ? { ns } : {}), ...x } : { k, v, c, ...x });
     let m;
-    if ((m = t.match(/adds ([\d.]+) to ([\d.]+) (\w+) damage/))) add('flat', (+m[1] + +m[2]) / 2, { t: [m[3]] });
+    if (P.minion && (m = t.match(/^([\d.]+) to ([\d.]+) (?:added |additional )attack (\w+) damage$/)))
+      add('flat', (+m[1] + +m[2]) / 2, { t: [m[3]] });
+    else if ((m = t.match(/adds ([\d.]+) to ([\d.]+) (\w+) damage/))) add('flat', (+m[1] + +m[2]) / 2, { t: [m[3]] });
     else if ((m = t.match(/^([\d.]+)% of damage converted to (\w+) damage$/))) {
       for (const f of TY) if (f !== m[2]) add('conv', +m[1], { t: [m[2]], f });
     } else if ((m = t.match(/^fire spells convert ([\d.]+)% of fire damage to chaos damage$/))) {
@@ -512,7 +518,7 @@ function makeCalc(D, E) {
       if (
         /_final/.test(x) &&
         /damage/.test(x) &&
-        !/_speed_\+%_final/.test(x) &&
+        !/_speed_\+%_final|critical_strike_chance/.test(x) &&
         !/pin_|stun|freeze_mult|taken|_life_|per_combo|per_stage|cap$|retreating|advancing|splinter|aftershock|echo|used_by|repeat_use|spectral|ailment_|effect/.test(
           x
         )
@@ -565,7 +571,7 @@ function makeCalc(D, E) {
         if (TY.includes(m[2])) o.push({ k: 'gain', v, t: [m[2]], f: m[1] === 'all' ? null : m[1], c: m[3] ? 1 : c });
       } else if (/critical_strike_chance_\+%_final/.test(x)) o.push({ k: 'ccm', v, c });
       else if (/critical_strike_chance_\+%$/.test(x)) o.push({ k: 'cc', v, c });
-      else if (x === 'base_critical_strike_multiplier_+') o.push({ k: 'cdb', v, c });
+      else if (x === 'base_critical_strike_multiplier_+') o.push({ k: 'cd', v, c });
       else if (/critical_strike_multiplier_\+%_final$/.test(x) && !/inevit/.test(x)) o.push({ k: 'cdm', v, c });
       else if (/inevitable_criticals_critical_strike_chance_\+%_cap/.test(x)) o.push({ k: 'cc', v: v / 2, c: 1 });
       else if ((m = x.match(/penetrate_(\w+?)_resist/))) o.push({ k: 'pen', v, t: m[1] === 'elemental' ? ELS : [m[1]], c });
@@ -599,7 +605,7 @@ function makeCalc(D, E) {
     'Withering Presence': () => [{ k: 'more', v: 50, t: ['chaos'], c: 1 }],
     Attrition: () => [{ k: 'more', v: 30, c: 1 }],
     'Elemental Conflux': (P, r, M, b, z) => [
-      { k: 'more', v: 20 + qAt(z.g, 'skill_elemental_conflux_active_element_damage_+%_final', qOf(r, z.g)) / 3, t: ELS, c: 1 }
+      { k: 'more', v: 20 + qAt(z.g, 'skill_elemental_conflux_active_element_damage_+%_final', qOf(r, z.g)) / 3, t: ELS, c: 0 }
     ],
     'Charge Regulation': () => [
       { k: 'spd', v: 19, c: 1, q: 'useFrenzyCharges' },
@@ -621,7 +627,7 @@ function makeCalc(D, E) {
       ];
     },
     Barrage: (P, r, M, b, z) =>
-      P.k.attack && P.k.projectile && !P.minion && /^(bow|spear)$/.test(P.weapon) ? [{ k: 'brg', v: BL(r, z), c: 0 }] : [],
+      P.k.attack && P.k.projectile && !P.minion && /^(bow|spear)$/.test(P.weapon) && P.g.st.includes('Barrageable') ? [{ k: 'brg', v: BL(r, z), c: 0 }] : [],
     'Voltaic Mark': () => [{ k: 'gain', v: 30, t: ['lightning'], c: 1, g: 'curse' }],
     'Elemental Weakness': (P, r, M, b, z, ci) => [
       { k: 'crs', v: Math.round((39 + BL(r, z)) * (b ? 0.5 : 1) * ci(z)), t: ELS, c: 1, g: 'curse' }
@@ -1116,6 +1122,7 @@ function makeCalc(D, E) {
     );
   }
   function run(r, o, L, W, part, cond) {
+    if (part.p.wt) W = { lo: 0.4 };
     const HZ = r.S.use
         .concat(r.F)
         .filter(z => !z.off)
@@ -1191,13 +1198,21 @@ function makeCalc(D, E) {
       const m = g.c.m,
         bv = D.AD[Math.min(100, glv * 2) - 1] * m.dm * (m.ig ? 1 : m.at);
       if (p.at) {
-        dmg.physical = bv * (p.bm ? at(p.bm) : 1);
+        const b = p.bm ? at(p.bm) : 1;
+        dmg.physical = bv * b;
+        for (const t of TY) dmg[t] += sum('flat', t) * +M.some(m => m.k === 'flat' && m.t.includes(t)) * b;
         rate = 1 / m.at;
       } else {
         for (const t in p.d) dmg[t] += (at(p.d[t][0]) + at(p.d[t][1])) / 2;
         rate = 1 / (c.ct || 1);
       }
       cc = m.cc;
+    } else if (p.wt) {
+      // 혼합물: 무기 대신 스킬이 정한 피해와 공격 시간을 쓴다
+      wpn = true;
+      for (const t of TY) dmg[t] = ((p.wd[t] ? (at(p.wd[t][0]) + at(p.wd[t][1])) / 2 : 0) + sum('flat', t) * +M.some(m => m.k === 'flat' && m.t.includes(t))) * at(p.bm);
+      rate = (1 / p.wt) * (1 + c.as / 100);
+      cc = p.cc || 5;
     } else if (p.bm && W) {
       wpn = true;
       const b = at(p.bm);
@@ -1207,6 +1222,11 @@ function makeCalc(D, E) {
       cc = W.cc;
     } else {
       for (const t in p.d) if (p.d[t][0].length) dmg[t] += (at(p.d[t][0]) + at(p.d[t][1])) / 2;
+      // 시체 폭발: 몬스터 최대 생명력의 일부를 물리 피해로 더한다
+      if (p.cl && D.ML) {
+        const f = FOE[o.boss] || FOE[1];
+        dmg.physical += (D.ML[(!f.g && r.o.lv < 65 ? r.o.lv : f.lv) - 1] * at(p.cl)) / 1000;
+      }
       rate = 1 / (c.ct || 1);
       cc = p.cc || 0;
     }
@@ -1257,6 +1277,11 @@ function makeCalc(D, E) {
     const b0 = { ...dmg },
       tot = TY.reduce((a, t) => a + b0[t], 0);
     for (const m of M) if (m.k === 'gain') dmg[m.t[0]] += ((m.f ? b0[m.f] : tot) * m.v) / 100;
+    // 폭발 화살: 단계마다 피해의 일부를 화염으로 추가 획득. 한 단계만 넣는다
+    {
+      const v = K('detonating_arrow_all_damage_%_to_gain_as_fire_per_stage');
+      if (v) GC.push(['fire', v]);
+    }
     for (const [t, v] of GC) dmg[t] += (tot * v) / 100;
     let fin = 1;
     if (!p.px) for (const [k, v] of p.k) if (/^(active_skill_damage|support_\w+_damage)_\+%_final$/.test(k)) fin *= 1 + v / 100;
@@ -1287,7 +1312,7 @@ function makeCalc(D, E) {
       }
     }
     if (!!BK.ccset && P.k.spell) cc = Math.max(cc, 15);
-    const no = !!BK.nocrit || (!P.crit && (r.nocrit || false));
+    const no = !!BK.nocrit || !!r.nocrit;
     let cch = no ? 0 : Math.min(100, (cc + sum('ccb')) * (1 + sum('cc') / 100) * mul('ccm')) / 100,
       cb = ((100 + sum('cdb')) * (1 + sum('cd') / 100) * mul('cdm')) / 100 + sum('cdx') / 100;
     if (cch > 0 && !!BK.inev) {
@@ -1319,8 +1344,10 @@ function makeCalc(D, E) {
       let f;
       if (t === 'physical') {
         const A = Math.max(0, D.MA[lvE - 1] * (1 + foe.a / 100) - sum('ignA'));
-        f = 1 - (pre[t] ? A / (A + 10 * pre[t]) : 0);
-        by[t] = pre[t] * f * cm;
+        // 방어도는 한 방이 클수록 덜 막으므로 치명타를 따로 계산한다
+        const red = q => (q > 0 ? q * (1 - A / (A + 10 * q)) : 0);
+        by[t] = red(pre[t]) * (1 - cch) + red(pre[t] * (1 + cb)) * cch;
+        f = pre[t] ? by[t] / pre[t] / cm : 1;
       } else {
         const R = rs[t],
           iv = t === 'chaos' ? 0 : Math.min(100, sum('inv')) / 100,
@@ -1338,20 +1365,18 @@ function makeCalc(D, E) {
       hit *= 1 + (n - 1) * 0.025;
       for (const t in by) by[t] *= 1 + (n - 1) * 0.025;
     }
-    // 지옥불 걸음: 희생의 불길마다 피해 15% 증폭과 타격 3회 추가. 둘째 타격부터 공격 속도 113% 증폭
+    // 지옥불 걸음: 희생의 불길마다 타격 3회 추가, 둘째 타격부터 공격 속도 113% 증폭. 피해 증폭은 불길 3개를 기준으로 자료(px)에 들어 있다
     if (g.n === 'Infernal Step') {
-      const f = (CF0 && CF0.multiplierSacrificialFlame) || (cond ? 3 : 1),
+      const f = (CF0 && CF0.multiplierSacrificialFlame) || 3,
         n = 2 + 3 * f;
       rate *= n / (1 + (n - 1) / 2.13);
-      hit *= 1 + 0.15 * f;
-      for (const t in by) by[t] *= 1 + 0.15 * f;
     }
     if (c.aa) rate = 1 / (1 / rate + c.aa / (1 + c.as / 100));
     rate *= (1 + sum('spd') / 100) * mul('spdm');
     if (sum('tct')) rate = 1 / (1 / rate + sum('tct'));
     let lim = '';
-    if (wpn && W.rl && D.BC[g.n]) {
-      const L0 = D.BC[g.n],
+    if (wpn && W.rl && (D.BC[g.n] || g.n === 'Crossbow Shot')) {
+      const L0 = D.BC[g.n] || D.BC['Basic Bolt'],
         n = (L0[Math.min(glv, L0.length) - 1] || 1) + K('base_number_of_crossbow_bolts'),
         rt =
           (W.rl / Math.max(0.1, 1 + (sum('spd') + sum('rls')) / 100) / (1 + K('active_skill_reload_speed_+%_final') / 100)) *
@@ -1376,6 +1401,11 @@ function makeCalc(D, E) {
         lim = '균열 개수 제한';
       }
     }
+    // 정해진 간격으로 때리는 스킬은 속도와 재사용 대기시간이 초당 명중 횟수를 바꾸지 않는다
+    if (p.hf) {
+      rate = p.hf;
+      lim = '';
+    }
     let hc = 1;
     if (wpn) {
       const acc = (6 * r.o.lv + 6 * (D.C[r.o.cls].at[1] + 5 * r.cnt[1] + 20) + sum('acc')) * (1 + sum('acci') / 100),
@@ -1392,7 +1422,7 @@ function makeCalc(D, E) {
         const bi = sum('binc');
         sl *= 1 + up * ((cond ? 1 + 0.3 * (1 + sum('beff')) : 1) * (1 + bi / (100 + sum('inc', 'physical'))) - 1);
       }
-      if (g.n !== 'Earthquake') sl *= 1 + (sum('aft') + aftC) / 100;
+      if (g.n !== 'Earthquake' || /Aftershock/.test(p.l)) sl *= 1 + (sum('aft') + aftC) / 100;
     }
     {
       const B = BK.brg;
@@ -1457,7 +1487,7 @@ function makeCalc(D, E) {
       ail('poison', (pre.physical + pre.chaos) * pe, 0.2, !!BK.pst2 ? 2 : 4, pc, n);
       ail(
         'bleed',
-        pre.physical * (1 + K('active_skill_bleeding_effect_+%_final') / 100),
+        pre.physical * (1 + K('active_skill_bleeding_effect_+%_final') / 100) * (1 + K('base_aggravate_bleeding_on_attack_hit_chance_%') / 100),
         0.3,
         8,
         Math.min(
@@ -1503,7 +1533,16 @@ function makeCalc(D, E) {
                 )) /
                 100) *
             mul('more', t)) /
-            M.reduce((s, m) => s * (m.k === 'more' && m.nf && m.nf.includes('a') && (!m.t || m.t.includes(t)) ? 1 + m.v / 100 : 1), 1)) *
+            M.reduce(
+              (s, m) =>
+                s *
+                (m.k === 'more' &&
+                ((m.nf && m.nf.includes('a')) || (m.ns && PF !== null && !PF.includes('d'))) &&
+                (!m.t || m.t.includes(t))
+                  ? 1 + m.v / 100
+                  : 1),
+              1
+            )) *
             mul('dotm') *
             (t === 'chaos' ? 1 - rs.chaos / 100 : t === 'physical' ? 1 : 1 - Math.max(Math.min(0, rs[t]), rs[t] - sum('pen', t)) / 100);
       }

@@ -63,6 +63,12 @@ for n in [*src, *DEF]:
     if n in DEF:
         x["ids"] = [q["gameId"] for q in by[n]]
     out.append(x)
+# PoB 대조로 붙인 값(pob-check/mkpx.py)은 이어받는다
+old = {(g["n"], p["l"]): p for g in D.get("GR", []) for p in g["c"]["p"]}
+for x in out:
+    for p in x["c"]["p"]:
+        o = old.get((x["n"], p["l"]), {})
+        p.update({k: o[k] for k in ("fl", "px", "hr", "hf", "nc", "nh1", "cf") if k in o})
 D["GR"] = out
 json.dump(D0, open("data.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print("전직·장비 스킬", len(out), "뺀 것", len(no), file=sys.stderr)

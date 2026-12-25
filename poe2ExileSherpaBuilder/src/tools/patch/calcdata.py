@@ -70,6 +70,7 @@ for v in b.values():
             + [w.get("AttackRateBase", 1), w.get("CritChanceBase", 5), w.get("ReloadTimeBase", 0)],
         )
 D["WB"] = wb
+D["ML"] = [round(x) for x in tab("monsterLifeTable")]
 D["MA"] = [round(x) for x in tab("monsterArmourTable")]
 D["ME"] = [round(x) for x in tab("monsterEvasionTable")]
 D["AD"] = [round(x, 1) for x in tab("monsterAllyDamageTable")]

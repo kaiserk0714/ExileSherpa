@@ -257,6 +257,13 @@ function makeDef(D, E) {
         .toLowerCase()
         .replace(P.ci ? / (when|while) on full life$/ : /$^/, '');
       let m;
+      // 마석 애호가: 끼운 보조 젬의 색깔 수로 켜진다
+      if ((m = t.match(/^(.*) if you have at least (\d+) (red|green|blue) support gems socketed$/))) {
+        const c = { red: 1, green: 2, blue: 3 }[m[3]],
+          G = [r.U ? [...r.U.main, ...(r.U.lin || [])] : [], ...[...(r.F || []), ...((r.S && r.S.use) || [])].map(z => [...(z.sup || []), ...(z.lin || [])])];
+        if (G.flat().filter(z => z.s && z.s.c === c).length >= +m[2]) line(m[1], sc);
+        return;
+      }
       const v = x => (sc === 1 ? +x : Math.trunc(+x * sc));
       if ((m = t.match(/^(.*?) per (?:(\d+) )?(strength|dexterity|intelligence|maximum life)$/))) {
         PL.push([m[1], +m[2] || 1, m[3]]);

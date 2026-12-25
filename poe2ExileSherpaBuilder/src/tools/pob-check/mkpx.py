@@ -1,6 +1,6 @@
 # 주력 스킬별: PoB가 그 스킬 자체에서 더하는 값(px)과 부분별 종류(fl)를 data.json에 넣는다
 import json,re,glob
-W=__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/../../data/data.json'; D=json.load(open(W))[0]; R=json.load(open('/tmp/poe2patch/ref.json'))
+W=__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/../../data/data.json'; D=json.load(open(W))[0]; R=json.load(open('/tmp/poe2patch/ref.json')); OT=[json.load(open(f)) for f in glob.glob('/tmp/poe2patch/ref[BC].json')]
 TY=['physical','fire','cold','lightning','chaos']; FL={}
 for f in glob.glob('/home/claude/src/pob/src/Data/Skills/*.lua'):
     t=open(f).read()
@@ -33,7 +33,7 @@ def setfl(c,eid,nm=''):
         fixbm(p); p.pop('fl',None)
         for l,f in L:
             if l==p['l']: p['fl']=f; break
-for g in D['G']:
+for g in D['G']+D.get('GR',[]):
     setfl(g['c'],g['e'],g['n'])
     for p in ((g['c'].get('m') or {}).get('g',{}).get('p',[])): fixbm(p)
     for a,v in QS.get(g['e'],[]):
@@ -46,13 +46,17 @@ for g in D['G']:
         p.pop('px',None)
         q=next((z for z in R.get(g['n'],[]) if z['set']==p['l']),None)
         if not q: continue
-        for k in('hr','nc','nh1'): p.pop(k,None)
+        old=p.get('hf')
+        for k in('hr','hf','nc','nh1'): p.pop(k,None)
         if q.get('hs') and q.get('Speed'):
-            h=q['hs']/q['Speed']
-            if abs(h-1)>.03 and q.get('TotalDPS'): p['hr']=round(h,4)
+            h=q['hs']/q['Speed']; V=[z for X in OT for z in X.get(g['n'],[]) if z['set']==p['l'] and z.get('hs') and z.get('Speed')]
+            if abs(h-1)>.03 and q.get('TotalDPS'):
+                # 속도가 달라도 초당 명중 횟수가 같으면 정해진 간격으로 때리는 스킬이다
+                if any(abs(z['Speed']/q['Speed']-1)>.03 and abs(z['hs']/q['hs']-1)<.005 for z in V) or (old and abs(old/q['hs']-1)<.005): p['hf']=round(q['hs'],4)
+                else: p['hr']=round(h,4)
         if not q.get('AverageDamage') and q.get('TotalDot') and not p['k'].count(['display_statset_no_hit_damage',1]): p['nh1']=1
         o=OUR.get(g['n'])
-        if o and g['c'].get('cd') and q.get('Speed') and 'Trap' not in g['n'] and 'Channel' in g['st'] : p['nc']=1
+        if o and g['c'].get('cd') and q.get('Speed') and 'Trap' not in g['n'] and 'Channel' in g['st'] and q['Speed']>1.5/g['c']['cd'] : p['nc']=1
         px=[]
         for m in q['mods']:
             k,nm,v,s=m.split('|',3)

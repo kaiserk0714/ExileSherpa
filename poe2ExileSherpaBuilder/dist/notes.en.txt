@@ -1,3 +1,20 @@
+# 1.51.0 | 2026-12-26 | Improved
+## DPS
+- Checked 240 recommended builds against PoB's formulas and fixed the differences. Skills within 10% of PoB went from 65% to 88%
+- Updated skill values to game version 1.0.1, including Cyclone, Earthquake aftershocks and Fire Trap
+- Fixed some Attack and Cast Speed modifiers being left out
+- Sceptre modifiers for Allies in your Presence now count for minion damage
+- Resolute Technique now always prevents critical hits
+- Fixed skills that hit at a set interval, such as Firestorm and Ball Lightning, speeding up with cast speed
+- Concoction skills now use their own damage and speed instead of the weapon's
+- Added corpse Life damage to Detonate Dead
+## Skills
+- Added the Break Posture support gem
+## Defence
+- Added modifiers that depend on the colour of socketed support gems (Gem Enthusiast)
+## Gear
+- Fixed the gear screen staying blank after importing some PoB codes
+
 # 1.50.0 | 2026-12-26 | Added
 ## Main skill
 - Skills granted by items and ascendancies can now be picked as the main skill, about 50 in all, such as Infernal Step and the Pathfinder concoctions

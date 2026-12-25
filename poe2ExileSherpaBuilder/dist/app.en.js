@@ -244,7 +244,7 @@ const loadUR = () =>
 async function boot() {
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]);
   try {
-    const res = await fetch(AT + 'data.json?v=43d218b3');
+    const res = await fetch(AT + 'data.json?v=d1649645');
     if (!res.ok) throw 0;
     const rd = res.body.getReader(),
       ch = [];
@@ -3377,7 +3377,7 @@ function advTx(w) {
   if (k === 'empty') return [`${sn(s)} slot is empty`, recMods(s) ? `Look for ${recMods(s)} and resistances.` : 'Equip something.'];
   if (k === 'weak')
     return [
-      `${sn(s)}: swap ${m[1] ? gn(WU[s.id]) : 'current rare'} for the suggested rare${g}`,
+      `${sn(s)}: swap ${m[1] && WU[s.id] ? gn(WU[s.id]) : 'current rare'} for the suggested rare${g}`,
       `Look for: ${recMods(s)}${m[1] ? '. If you wear the unique for its special effect, keep it.' : ''}`
     ];
   if (k === 'gb')
@@ -3984,7 +3984,7 @@ const gKind = g => {
 };
 // 젬 그림: GGG 이미지 서버 주소를 그대로 불러오고, 거기 주소가 없는 젬만 poe2db 주소를 쓴다(파일은 저장하지 않음). 주소가 없거나 못 불러오면 위 기호가 남는다
 let ICN = null;
-fetch(AT + 'icons.json?v=49008429')
+fetch(AT + 'icons.json?v=a514b1cd')
   .then(x => x.json())
   .then(x => {
     ICN = x;
@@ -5350,7 +5350,7 @@ async function loadAF() {
   await loadKO();
   loadRN().catch(() => {});
   if (!AF) {
-    const q = await fetch(AT + 'affix.json?v=4d727610');
+    const q = await fetch(AT + 'affix.json?v=482c7c5e');
     if (!q.ok) throw 0;
     AF = await q.json();
   }
@@ -11283,7 +11283,7 @@ let ITM = null,
   guQ = '';
 const loadIT = async () => {
   if (!ITM) {
-    const q = await fetch(AT + 'items.json?v=244f5432');
+    const q = await fetch(AT + 'items.json?v=a206c040');
     if (!q.ok) throw 0;
     ITM = await q.json();
   }
@@ -22348,7 +22348,7 @@ function anIm() {
         ];
       });
     else if (k === 'empty') P('gear', sn(s), 'Empty', () => (anRr(s).length ? anRr(s) : [anRec(s)].filter(Boolean)));
-    else if (k === 'weak') P('gear', sn(s), m[1] ? `There is something better than ${gn(WU[s.id])}` : 'Mods don\'t suit this build', () => anRr(s));
+    else if (k === 'weak') P('gear', sn(s), m[1] && WU[s.id] ? `There is something better than ${gn(WU[s.id])}` : 'Mods don\'t suit this build', () => anRr(s));
     else if (k === 'uniq')
       P('gear', sn(s), `${m[2]}% of players use ${gn(m[1])}${josa(gn(m[1])) === '이' ? '' : ''}`, () => [anUq(s, m[1], m[2])]);
     else if (k === 'move')

@@ -242,7 +242,7 @@ const loadUR = () =>
 async function boot() {
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]);
   try {
-    const res = await fetch(AT + 'data.json?v=43d218b3');
+    const res = await fetch(AT + 'data.json?v=d1649645');
     if (!res.ok) throw 0;
     const rd = res.body.getReader(),
       ch = [];
@@ -3379,7 +3379,7 @@ function advTx(w) {
   if (k === 'empty') return [`${sn(s)} 칸이 비어 있어요`, recMods(s) ? `${recMods(s)}, 저항을 노리세요.` : '장비를 끼우세요.'];
   if (k === 'weak')
     return [
-      `${sn(s)}: ${m[1] ? gn(WU[s.id]) : '지금 희귀'} 빼고 추천 희귀 끼우기${g}`,
+      `${sn(s)}: ${m[1] && WU[s.id] ? gn(WU[s.id]) : '지금 희귀'} 빼고 추천 희귀 끼우기${g}`,
       `노릴 옵션: ${recMods(s)}${m[1] ? '. 고유의 특수 효과 때문에 끼는 거라면 그대로 두세요.' : ''}`
     ];
   if (k === 'gb')
@@ -3986,7 +3986,7 @@ const gKind = g => {
 };
 // 젬 그림: GGG 이미지 서버 주소를 그대로 불러오고, 거기 주소가 없는 젬만 poe2db 주소를 쓴다(파일은 저장하지 않음). 주소가 없거나 못 불러오면 위 기호가 남는다
 let ICN = null;
-fetch(AT + 'icons.json?v=49008429')
+fetch(AT + 'icons.json?v=a514b1cd')
   .then(x => x.json())
   .then(x => {
     ICN = x;
@@ -5352,7 +5352,7 @@ async function loadAF() {
   await loadKO();
   loadRN().catch(() => {});
   if (!AF) {
-    const q = await fetch(AT + 'affix.json?v=4d727610');
+    const q = await fetch(AT + 'affix.json?v=482c7c5e');
     if (!q.ok) throw 0;
     AF = await q.json();
   }
@@ -11285,7 +11285,7 @@ let ITM = null,
   guQ = '';
 const loadIT = async () => {
   if (!ITM) {
-    const q = await fetch(AT + 'items.json?v=244f5432');
+    const q = await fetch(AT + 'items.json?v=a206c040');
     if (!q.ok) throw 0;
     ITM = await q.json();
   }
@@ -22350,7 +22350,7 @@ function anIm() {
         ];
       });
     else if (k === 'empty') P('gear', sn(s), '비어 있어요', () => (anRr(s).length ? anRr(s) : [anRec(s)].filter(Boolean)));
-    else if (k === 'weak') P('gear', sn(s), m[1] ? `${gn(WU[s.id])}보다 좋은 장비가 있어요` : '옵션이 이 빌드에 안 맞아요', () => anRr(s));
+    else if (k === 'weak') P('gear', sn(s), m[1] && WU[s.id] ? `${gn(WU[s.id])}보다 좋은 장비가 있어요` : '옵션이 이 빌드에 안 맞아요', () => anRr(s));
     else if (k === 'uniq')
       P('gear', sn(s), `유저 ${m[2]}%가 ${gn(m[1])}${josa(gn(m[1])) === '이' ? '을' : '를'} 써요`, () => [anUq(s, m[1], m[2])]);
     else if (k === 'move')

@@ -55,7 +55,7 @@ function advTx(w) {
   if (k === 'empty') return [`${sn(s)} 칸이 비어 있어요`, recMods(s) ? `${recMods(s)}, 저항을 노리세요.` : '장비를 끼우세요.'];
   if (k === 'weak')
     return [
-      `${sn(s)}: ${m[1] ? gn(WU[s.id]) : '지금 희귀'} 빼고 추천 희귀 끼우기${g}`,
+      `${sn(s)}: ${m[1] && WU[s.id] ? gn(WU[s.id]) : '지금 희귀'} 빼고 추천 희귀 끼우기${g}`,
       `노릴 옵션: ${recMods(s)}${m[1] ? '. 고유의 특수 효과 때문에 끼는 거라면 그대로 두세요.' : ''}`
     ];
   if (k === 'gb')

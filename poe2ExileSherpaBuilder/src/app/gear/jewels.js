@@ -362,7 +362,10 @@ function jTr(J, sim) {
     const Z = trS(),
       pc = Z.p / 100,
       F = [];
-    for (const { i, o } of jSeg(J)) {
+    for (const {
+        ix: [i],
+        o
+      } of jSeg(J)) {
       if (!o?.id) continue;
       const v = Math.abs(numsOf(J.l[i])[0] || 0);
       F.push({ id: o.id, ...(v ? { value: { min: v < 1 ? v : v < 10 ? Math.max(1, Math.floor(v * pc)) : Math.round(v * pc) } } : {}) });

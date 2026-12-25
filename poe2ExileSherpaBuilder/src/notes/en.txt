@@ -1,3 +1,13 @@
+# 1.46.4 | 2026-12-25 | Fixed
+## Gear mods
+- Fixed hybrid mods, such as Armour with Stun Threshold, being split into a prefix and a suffix. They now show as one prefix with the right tier
+- Items whose mod lines come in a different order are now sorted correctly within 3 prefixes and 3 suffixes
+- When the same stat from two mods is shown as one line, both mods are now counted
+- Applied the same rule to the gear simulator, the magic/rare check and the level check in guides
+- Checked all 85 multi-line mods on every base. Also fixed the leech speed mod, whose text changes by tier
+- Two-line jewel mods are now grouped even when their lines are apart
+- Fixed editing a newly imported item opening an item you made earlier
+
 # 1.46.3 | 2026-12-25 | Fixed
 ## Trade
 - Fixed the Trade button searching for the suggested rare instead of the item on screen.

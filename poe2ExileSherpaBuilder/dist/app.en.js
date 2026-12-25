@@ -5235,7 +5235,7 @@ function rbRow(lines, A, base, noI) {
 }
 // src가 있으면 추천 장비의 옵션으로 채운다
 function rbInit(s, src) {
-  const old = src ? null : S.ri?.[s.id],
+  const old = src || !s.cu ? null : S.ri?.[s.id],
     o = src || s.og || s,
     im = o.im && !o.im.u ? o.im : null,
     nR = (l, i) => !/^[RC]$/.test(im.inf?.[i]?.g || ''),
@@ -5267,39 +5267,37 @@ function rbInit(s, src) {
   cur.b = plB(cur.b);
   const z0 = old && !SW2 && S.sn?.[s.id];
   if (z0 && z0.k === 'ri' && !cur.c && z0.c) cur.c = z0.n > skB(cur.b) ? 's' : 'n';
-  // 두세 줄짜리 옵션은 수치까지 한 티어에 맞을 때만 묶는다
+  // 두세 줄짜리 옵션은 수치까지 한 티어에 맞을 때만 묶는다. 합쳐져 나온 옵션은 원래대로 나눈다
   const A = affs(cur.b),
     L = [],
-    sI = new Set();
-  for (let i = 0; i < cur.l.length;) {
-    let q = null,
-      n = Math.min(3, cur.l.length - i);
-    for (; n > 1; n--) {
-      const l = cur.l.slice(i, i + n),
-        k = l.map(tkey).join('/'),
-        a = A.find(a => a.top[1].map(tkey).join('/') === k && tierAt(a, l, -1) >= 0);
-      if (a) {
-        q = { l, ty: a.p ? 'P' : 'S', g: a.i, top: a.top[1], k: tierAt(a, l, -1) };
-        break;
+    sI = new Set(),
+    IM0 = (AF.I[cur.b] || []).map(tkey),
+    X9 = [],
+    tag = (q, x) => {
+      if (x) q.tg = x;
+      else {
+        const d = A.find(a => a.i === q.g)?.d;
+        if (d) q.tg = XK[d];
+      }
+      L.push(q);
+    };
+  cur.l.forEach((l, i) => {
+    const k = tkey(l);
+    if (IM0.includes(k) && !sI.has(k)) {
+      sI.add(k);
+      tag(rbRow([l], A, cur.b, false), cur.x?.[i]);
+    } else X9.push({ l, x: cur.x?.[i] || '' });
+  });
+  for (const c of grpL(A, X9, cur.b)) {
+    const x = c.ix.map(i => X9[i].x).find(Boolean);
+    for (const g of c.sp || c.G.map(z => (z.ix.length > 1 && !z.hit.v ? null : z.ix.map(i => X9[i].l)))) {
+      for (const l of g ? [g] : c.ix.map(i => [X9[i].l])) {
+        const k = l.map(tkey).join('/'),
+          h = !c.sp && g && c.G[0].hit?.a,
+          a = h || (l.length > 1 && A.find(a => a.top[1].map(tkey).join('/') === k));
+        tag(a ? { l, ty: a.p ? 'P' : 'S', g: a.i, top: a.top[1], ...(l.length > 1 ? { k: tierAt(a, l, -1) } : {}) } : rbRow(l, A, cur.b, true), x);
       }
     }
-    if (!q) {
-      n = 1;
-      const k = tkey(cur.l[i]);
-      q = rbRow([cur.l[i]], A, cur.b, sI.has(k));
-      if (q.ty === 'I') sI.add(k);
-      if (cur.x?.[i] && XK.indexOf(cur.x[i]) > 1) {
-        const a = A.find(a => XK[a.d] === cur.x[i] && a.top[1].length === 1 && tkey(a.top[1][0]) === k);
-        if (a) q = { l: [cur.l[i]], ty: a.p ? 'P' : 'S', g: a.i, top: a.top[1] };
-      }
-    }
-    if (cur.x?.[i]) q.tg = cur.x[i];
-    else {
-      const d = A.find(a => a.i === q.g)?.d;
-      if (d) q.tg = XK[d];
-    }
-    L.push(q);
-    i += n;
   }
   RB = {
     slot: s.id,
@@ -5519,33 +5517,15 @@ const MGC = new Map(),
     if (MGC.has(key)) return MGC.get(key);
     const A = affs(z.b),
       im = (AF.I[z.b] || []).map(tkey);
-    let P = 0,
-      Q = 0,
-      o = 0;
-    for (let i = 0; i < z.l.length;) {
-      const j = im.indexOf(tkey(z.l[i]));
-      if (j >= 0) {
-        im.splice(j, 1);
-        i++;
-        continue;
-      }
-      let h = null,
-        n = Math.min(3, z.l.length - i);
-      for (; n >= 1; n--) {
-        h = affT(
-          A,
-          z.l.slice(i, i + n).map(l => ({ l, src: '' })),
-          ''
-        );
-        if (h) break;
-      }
-      if (!h) {
-        n = 1;
-        o++;
-      } else if (h.a.p) P++;
-      else Q++;
-      i += n;
-    }
+    const X = z.l.filter(l => {
+      const j = im.indexOf(tkey(l));
+      if (j >= 0) im.splice(j, 1);
+      return j < 0;
+    });
+    const G = grpL(A, X.map(l => ({ l })), z.b).flatMap(c => c.G),
+      P = G.filter(g => g.hit && g.p).length,
+      Q = G.filter(g => g.hit && !g.p).length,
+      o = G.some(g => !g.hit);
     const v = P < 2 && Q < 2 && !o;
     if (MGC.size > 500) MGC.clear();
     MGC.set(key, v);
@@ -9715,8 +9695,9 @@ function affT(A, L, g) {
   const k = L.map(z => tkey(z.src || z.l)).join('/');
   let best = null;
   for (const a of A) {
-    if ((g && a.p !== (g === 'P')) || a.top[1].length !== L.length || a.top[1].map(tkey).join('/') !== k) continue;
+    if ((g && a.p !== (g === 'P')) || a.top[1].length !== L.length) continue;
     a.t.forEach((t, i) => {
+      if ((t.K ||= t[1].map(tkey).join('/')) !== k) return;
       const same = L.every((z, j) => (z.src || '') === t[1][j]),
         v = L.map((z, j) => {
           const n = numsOf(z.l).map(Math.abs),
@@ -9730,6 +9711,97 @@ function affT(A, L, g) {
     });
   }
   return best && (L.length === 1 || best.v || best.same) ? best : null;
+}
+// 옵션 줄들을 접두·접미로 나눈다. 두세 줄짜리 옵션은 줄이 떨어져 있어도 묶고, 접두 3 접미 3을 넘지 않는 쪽을 고른다
+// I: { l 줄, src 원문 범위, g 접두 P 접미 S, x 특수 옵션 종류 }. 결과: { ix 줄 번호, hit 티어, sp 합쳐진 옵션이면 나눈 수치 }
+const grC = new Map();
+function grpL(A, I, id) {
+  const key = id + '|' + I.map(z => [z.l, z.src || '', z.g || '', z.x || ''].join('~')).join('|'),
+    c0 = grC.get(key);
+  if (c0) return c0;
+  const K = I.map(z => tkey(z.src || z.l)),
+    C = I.map(() => []),
+    xOk = (a, ix) => {
+      const x = ix.map(i => I[i].x).find(Boolean);
+      return !x || XK[a.d] === x ? 0 : 1;
+    },
+    // 심연, 합금 같은 특수 묶음은 표시가 있거나 따로 나누면 개수가 넘칠 때만 고른다
+    spc = (a, ix) => (!a.d ? 0 : ix.some(i => I[i].x === XK[a.d]) ? 0 : ix.length > 1 ? 1.3 : 0.3),
+    add = (ix, G, w, sp) => C[Math.min(...ix)].push({ ix, G, w, sp }),
+    mk = (h, ix) => ({ ix, hit: h, p: h.a.p });
+  // 티어마다 글이 다른 옵션(빨라짐, 느려짐)은 글마다 따로 본다
+  const V = A.flatMap(a => [...new Set(a.t.map(t => (t.K ||= t[1].map(tkey).join('/'))))].map(k => [a, k.split('/')]));
+  for (const [a, T] of V) {
+    const f = ix => {
+        if (ix.length < T.length) {
+          K.forEach((k, i) => {
+            if (k === T[ix.length] && !ix.includes(i)) f([...ix, i]);
+          });
+          return;
+        }
+        if (ix.some(i => I[i].g !== I[ix[0]].g)) return;
+        const h = affT([a], ix.map(i => I[i]), I[ix[0]].g);
+        if (h)
+          add(ix, [mk(h, ix)], 1 + (h.v ? 0 : 2) - (h.same ? 0.5 : 0) + spc(a, ix) + xOk(a, ix) + (Math.max(...ix) - Math.min(...ix)) * 0.01);
+        // 같은 효과의 한 줄 옵션과 합쳐져 나온 경우: 방어도 58%가 묶음 옵션 32%와 한 줄 옵션 26%의 합
+        if (T.length < 2 || h?.v || a.d || ix.some(i => I[i].src || I[i].g || numsOf(I[i].l).length !== 1)) return;
+        ix.forEach((i, j) => {
+          const v = Math.abs(numsOf(I[i].l)[0]),
+            b = A.find(b => b !== a && !b.d && b.p === a.p && b.top[1].length === 1 && tkey(b.top[1][0]) === K[i]);
+          if (!b) return;
+          a.t.forEach((t, ti) => {
+            const R = t[1].map(l => toks(l)[0]);
+            if (!R.every((q, x) => x === j || (q && Math.abs(numsOf(I[ix[x]].l)[0]) >= q.lo && Math.abs(numsOf(I[ix[x]].l)[0]) <= q.hi))) return;
+            const bi = b.t.findIndex(z => (q => v >= q.lo + R[j].lo && v <= q.hi + R[j].hi)(toks(z[1][0])[0]));
+            if (bi < 0) return;
+            const q = toks(b.t[bi][1][0])[0],
+              v1 = Math.min(R[j].hi, v - q.lo),
+              rest = ix.filter(z => z !== i),
+              cut = (o, k, L) => ({
+                a: { ...o, t: o.t.map(L), top: L(o.top) },
+                i: k,
+                n: o.t.length - k,
+                of: o.t.length,
+                t: L(o.t[k]),
+                v: true,
+                same: false,
+                sc: 0
+              }),
+              both = z => [z[0], [z[1][0].replace(TOKR, () => `(${q.lo + R[j].lo}-${q.hi + R[j].hi})`)], z[2]];
+            add(
+              ix,
+              [mk(cut(b, bi, both), [i]), mk(cut(a, ti, z => [z[0], z[1].filter((_, x) => x !== j), z[2]]), rest)],
+              2.6,
+              [[setNum(I[i].l, 0, v - v1)], ix.map((z, x) => (x === j ? setNum(I[i].l, 0, v1) : I[z].l))]
+            );
+          });
+        });
+      };
+    f([]);
+  }
+  let best = null;
+  const go = (i, on, L, w, P, Q) => {
+    const w9 = w + Math.max(0, P - 3) * 6 + Math.max(0, Q - 3) * 6;
+    if (best && w9 >= best.w) return;
+    while (i < I.length && on.has(i)) i++;
+    if (i === I.length) {
+      best = { w: w9, L };
+      return;
+    }
+    for (const c of C[i]) {
+      if (c.ix.some(z => on.has(z))) continue;
+      const p = c.G.filter(z => z.p).length,
+        dup = c.G.some(z => L.some(y => y.G.some(q => q.hit && q.hit.a.i === z.hit.a.i))) ? 3 : 0;
+      go(i + 1, new Set([...on, ...c.ix]), [...L, c], w + c.w + dup, P + p, Q + c.G.length - p);
+    }
+    go(i + 1, new Set([...on, i]), [...L, { ix: [i], G: [{ ix: [i], hit: null }] }], w + 8, P, Q);
+  };
+  for (const c of C) c.sort((a, b) => a.w - b.w);
+  go(0, new Set(), [], 0, 0, 0);
+  const O = best.L;
+  if (grC.size > 400) grC.clear();
+  grC.set(key, O);
+  return O;
 }
 // 지금 낀 장비의 옵션을 줄 단위로 정리한다
 function rowsOf(s) {
@@ -9771,31 +9843,18 @@ function rowsOf(s) {
             ko: (im.tr[j] || [])[1] || koL(l)
           }))
         : s.mods.map((m, i) => ({ l: m[0], src: '', i, g: '', ko: m[1] || m[0] }));
-  const sI = new Set();
-  for (let i = 0; i < I.length;) {
-    const z = I[i];
-    if (z.g === 'R') {
-      i++;
-      continue;
-    }
+  const sI = new Set(),
+    X9 = [];
+  for (const z of I) {
+    if (z.g === 'R') continue;
     if (z.g === 'I' || z.g === 'C' || (!z.g && !sI.has(tkey(z.l)) && IM0.some(l => tkey(l) === tkey(z.l)))) {
       sI.add(tkey(z.l));
       O.push({ g: z.g || 'I', L: [z] });
-      i++;
-      continue;
-    }
-    let hit = null,
-      n = 1;
-    for (n = Math.min(3, I.length - i); n >= 1; n--) {
-      const L = I.slice(i, i + n);
-      if (L.some(q => q.g !== z.g)) continue;
-      hit = affT(A, L, z.g);
-      if (hit) break;
-    }
-    if (!hit) n = 1;
-    O.push({ g: z.g || (hit ? (hit.a.p ? 'P' : 'S') : ''), L: I.slice(i, i + n), t: hit });
-    i += n;
+    } else X9.push(z);
   }
+  for (const c of grpL(A, X9, base))
+    for (const { ix, hit } of c.G)
+      O.push({ g: X9[ix[0]].g || (hit ? (hit.a.p ? 'P' : 'S') : ''), L: ix.map(i => X9[i]), t: hit });
   return O;
 }
 // 착용 레벨: 베이스 레벨과 가장 높은 옵션 레벨의 80% 중 큰 쪽. 아이템 레벨: 그 옵션들이 붙으려면 필요한 최소
@@ -9883,9 +9942,8 @@ document.addEventListener('change', e => {
     s = r.E[gsel],
     v = +t.value;
   if (!s) return;
-  const row = rowsOf(s)
-    .flatMap(o => o.L)
-    .find(z => z.i === i);
+  const o1 = rowsOf(s).find(o => o.L.some(z => z.i === i)),
+    row = o1?.L.find(z => z.i === i);
   if (!row) return;
   if (t.value.trim() === '' || !Number.isFinite(v)) {
     t.value = numsOf(row.l)[j];
@@ -9895,7 +9953,7 @@ document.addEventListener('change', e => {
   {
     const b0 = imOf(s, uOf(s))?.base || s.base?.[0];
     if (GM && !uOf(s) && AF?.B[b0]) {
-      const h = affT(affs(b0), [{ l: setNum(row.l, j, v), src: '' }], '');
+      const h = affT(o1.t ? [o1.t.a] : affs(b0), o1.L.map(z => ({ l: z === row ? setNum(z.l, j, v) : z.l, src: '' })), '');
       if (h && h.v && !lvOk(h.t[0])) {
         t.value = numsOf(row.l)[j];
         lvSay(`T${h.n}`, h.t[0]);
@@ -11353,8 +11411,8 @@ function gJw(J) {
     h = J.u === HW,
     R =
       JD && (!u || h)
-        ? jSeg(J).map(({ i, n, o }) => {
-            const l = J.l.slice(i, i + n),
+        ? jSeg(J).map(({ i, ix, o }) => {
+            const l = ix.map(z => J.l[z]),
               k = J.cs?.[i] || 0;
             return {
               t: l.map(q => jko(jmL(q, k))).join(', '),
@@ -12498,7 +12556,10 @@ function jTr(J, sim) {
     const Z = trS(),
       pc = Z.p / 100,
       F = [];
-    for (const { i, o } of jSeg(J)) {
+    for (const {
+        ix: [i],
+        o
+      } of jSeg(J)) {
       if (!o?.id) continue;
       const v = Math.abs(numsOf(J.l[i])[0] || 0);
       F.push({ id: o.id, ...(v ? { value: { min: v < 1 ? v : v < 10 ? Math.max(1, Math.floor(v * pc)) : Math.round(v * pc) } } : {}) });
@@ -14500,11 +14561,11 @@ function gyCap() {
           z.on &&
           (!lvOk(KOI.B[z.b]?.[2]) ||
             (AF?.B[z.b] &&
-              z.l.some((l, i) => {
-                if (i < (AF.I[z.b] || []).length && gyNn(AF.I[z.b][i]) === gyNn(l)) return false;
-                const h = affT(affs(z.b), [{ l, src: '' }], '');
-                return h && h.v && !lvOk(h.t[0]);
-              })));
+              grpL(
+                affs(z.b),
+                z.l.filter((l, i) => !(i < (AF.I[z.b] || []).length && gyNn(AF.I[z.b][i]) === gyNn(l))).map(l => ({ l })),
+                z.b
+              ).some(c => c.G.some(({ hit: h }) => h && h.v && !lvOk(h.t[0])))));
         if (hi) O.push(T(KOI.B[z.b]?.[0], z.b));
         return [id, hi ? { ...z, on: 0 } : z];
       })
@@ -17933,33 +17994,61 @@ const jIn = (o, l) =>
     return toks(o.l[j]).every((z, x) => n[x] >= Math.abs(z.lo) - 1e-9 && n[x] <= Math.abs(z.hi) + 1e-9);
   });
 function jSeg(J) {
-  const O = [];
+  const O = [],
+    on = new Set(),
+    K0 = J.l.map(tkey),
+    // 묶음 옵션의 줄 번호. 줄이 떨어져 있어도 찾고, 하나라도 없으면 null
+    ixOf = (L, i, f = (l, k) => tkey(l) === k) => {
+      const ix = [];
+      for (const l of L) {
+        const ok = j => j < K0.length && !on.has(j) && !ix.includes(j) && f(l, K0[j]),
+          j = ix.length || !ok(i) ? (ix.length && ok(ix.at(-1) + 1) ? ix.at(-1) + 1 : K0.findIndex((_, x) => ok(x))) : i;
+        if (j < 0) return null;
+        ix.push(j);
+      }
+      return ix.includes(i) ? ix : null;
+    };
   if (J.u === HW) {
     for (let i = 0; i < J.l.length;) {
+      if (on.has(i)) {
+        i++;
+        continue;
+      }
       const m = jFind(J.l[i], 1, J.b),
-        n = m ? m[1].length : 1;
-      O.push({ i, n, o: m ? { m, p: m[0] === 'P', l: m[1], d: 0, id: m[4][0] ? `desecrated.stat_${m[4][0]}` : 0 } : null });
-      i += n;
+        ix = (m && ixOf(m[1], i)) || [i];
+      ix.forEach(z => on.add(z));
+      O.push({ i, ix, o: m ? { m, p: m[0] === 'P', l: m[1], d: 0, id: m[4][0] ? `desecrated.stat_${m[4][0]}` : 0 } : null });
+      i++;
     }
     return O;
   }
   const A = jAll().filter(o => !o.c && jFit(o, J.b)),
-    rd = jRad(J.b),
-    K9 = J.l.map(tkey);
-  for (let i = 0; i < J.l.length;) {
+    rd = jRad(J.b);
+  for (let i = 0; i < J.l.length; i++) {
+    if (on.has(i)) continue;
     let b = null,
+      bx = [i],
       v = -1;
     for (const o of A) {
-      const n = o.l.length;
-      if (i + n > J.l.length || o.l.some((l, k) => tkey(l) !== K9[i + k] && !(rd && tkey(jIL(l)) === K9[i + k]))) continue;
-      const w = (jIn(o, J.l.slice(i, i + n)) ? 10 : 0) + n + (o.d && J.x?.[i] === jXk(o.d) ? 5 : 0);
+      const n = o.l.length,
+        ix = ixOf(o.l, i, (l, k) => tkey(l) === k || (rd && tkey(jIL(l)) === k));
+      if (!ix) continue;
+      const fit = jIn(
+          o,
+          ix.map(z => J.l[z])
+        ),
+        tg = o.d && ix.some(z => J.x?.[z] === jXk(o.d));
+      // 떨어진 줄은 심연 표시가 있거나, 옵션 줄이 4개를 넘어 묶음이 확실할 때만 묶는다
+      if (n > 1 && ix.some((z, x) => z !== i + x) && !(fit && (tg || J.l.length > 4))) continue;
+      const w = (fit ? 10 : 0) + n + (tg ? 5 : 0);
       if (w > v) {
         v = w;
         b = o;
+        bx = ix;
       }
     }
-    O.push({ i, n: b ? b.l.length : 1, o: b });
-    i += b ? b.l.length : 1;
+    bx.forEach(z => on.add(z));
+    O.push({ i, ix: bx, o: b });
   }
   return O;
 }
@@ -18029,7 +18118,7 @@ const szU = u => SZ.u === u,
 function szUq(J, o = {}) {
   const cl = J.cl?.length ? { l: J.cl.slice(0, 1), o: jAll().find(o => o.c && tkey(o.l[0]) === tkey(J.cl[0])) || null } : null;
   SZ = { k: 'jw', u: J.u, b: J.b, q: 0, ct: '', c: J.c ? 'o' : 0, cl, L: [], n0: '', id: o.id, node: o.node, pk: {}, cat: 1, at: 'jw' };
-  if (szU(HW)) SZ.L = jSeg(J).map(z => ({ o: z.o ? hwO(z.o.m) : null, l: J.l.slice(z.i, z.i + z.n) }));
+  if (szU(HW)) SZ.L = jSeg(J).map(z => ({ o: z.o ? hwO(z.o.m) : null, l: z.ix.map(i => J.l[i]) }));
   else if (szU(PB)) {
     const g = pbG(J.l[0]);
     if (g) SZ.L = [{ o: pbO(g), l: [J.l[0]] }];
@@ -18083,7 +18172,7 @@ const szNew = (k, n, c) => {
   szSd = z => ((szF() ? ITM.F[z[0]] : CHM[z[0]])[0] === 'P' ? 1 : 0);
 // 희귀 주얼 열기. 접두 다음 접미로 놓고, 모르는 줄은 기타로 남긴다
 function szJ(J, o = {}) {
-  const L = jSeg(J).map(z => ({ o: z.o, l: J.l.slice(z.i, z.i + z.n), co: J.c && J.ce === z.i ? 1 : 0 })),
+  const L = jSeg(J).map(z => ({ o: z.o, l: z.ix.map(i => J.l[i]), co: J.c && J.ce === z.i ? 1 : 0 })),
     cl = J.cl?.length ? { l: J.cl.slice(0, 1), o: jAll().find(o => o.c && tkey(o.l[0]) === tkey(J.cl[0])) || null } : null;
   SZ = {
     k: 'jw',

@@ -166,11 +166,11 @@ function gyCap() {
           z.on &&
           (!lvOk(KOI.B[z.b]?.[2]) ||
             (AF?.B[z.b] &&
-              z.l.some((l, i) => {
-                if (i < (AF.I[z.b] || []).length && gyNn(AF.I[z.b][i]) === gyNn(l)) return false;
-                const h = affT(affs(z.b), [{ l, src: '' }], '');
-                return h && h.v && !lvOk(h.t[0]);
-              })));
+              grpL(
+                affs(z.b),
+                z.l.filter((l, i) => !(i < (AF.I[z.b] || []).length && gyNn(AF.I[z.b][i]) === gyNn(l))).map(l => ({ l })),
+                z.b
+              ).some(c => c.G.some(({ hit: h }) => h && h.v && !lvOk(h.t[0])))));
         if (hi) O.push(T(KOI.B[z.b]?.[0], z.b));
         return [id, hi ? { ...z, on: 0 } : z];
       })

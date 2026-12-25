@@ -39,33 +39,15 @@ const MGC = new Map(),
     if (MGC.has(key)) return MGC.get(key);
     const A = affs(z.b),
       im = (AF.I[z.b] || []).map(tkey);
-    let P = 0,
-      Q = 0,
-      o = 0;
-    for (let i = 0; i < z.l.length;) {
-      const j = im.indexOf(tkey(z.l[i]));
-      if (j >= 0) {
-        im.splice(j, 1);
-        i++;
-        continue;
-      }
-      let h = null,
-        n = Math.min(3, z.l.length - i);
-      for (; n >= 1; n--) {
-        h = affT(
-          A,
-          z.l.slice(i, i + n).map(l => ({ l, src: '' })),
-          ''
-        );
-        if (h) break;
-      }
-      if (!h) {
-        n = 1;
-        o++;
-      } else if (h.a.p) P++;
-      else Q++;
-      i += n;
-    }
+    const X = z.l.filter(l => {
+      const j = im.indexOf(tkey(l));
+      if (j >= 0) im.splice(j, 1);
+      return j < 0;
+    });
+    const G = grpL(A, X.map(l => ({ l })), z.b).flatMap(c => c.G),
+      P = G.filter(g => g.hit && g.p).length,
+      Q = G.filter(g => g.hit && !g.p).length,
+      o = G.some(g => !g.hit);
     const v = P < 2 && Q < 2 && !o;
     if (MGC.size > 500) MGC.clear();
     MGC.set(key, v);

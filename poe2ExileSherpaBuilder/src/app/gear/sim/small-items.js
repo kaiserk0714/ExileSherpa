@@ -46,33 +46,61 @@ const jIn = (o, l) =>
     return toks(o.l[j]).every((z, x) => n[x] >= Math.abs(z.lo) - 1e-9 && n[x] <= Math.abs(z.hi) + 1e-9);
   });
 function jSeg(J) {
-  const O = [];
+  const O = [],
+    on = new Set(),
+    K0 = J.l.map(tkey),
+    // 묶음 옵션의 줄 번호. 줄이 떨어져 있어도 찾고, 하나라도 없으면 null
+    ixOf = (L, i, f = (l, k) => tkey(l) === k) => {
+      const ix = [];
+      for (const l of L) {
+        const ok = j => j < K0.length && !on.has(j) && !ix.includes(j) && f(l, K0[j]),
+          j = ix.length || !ok(i) ? (ix.length && ok(ix.at(-1) + 1) ? ix.at(-1) + 1 : K0.findIndex((_, x) => ok(x))) : i;
+        if (j < 0) return null;
+        ix.push(j);
+      }
+      return ix.includes(i) ? ix : null;
+    };
   if (J.u === HW) {
     for (let i = 0; i < J.l.length;) {
+      if (on.has(i)) {
+        i++;
+        continue;
+      }
       const m = jFind(J.l[i], 1, J.b),
-        n = m ? m[1].length : 1;
-      O.push({ i, n, o: m ? { m, p: m[0] === 'P', l: m[1], d: 0, id: m[4][0] ? `desecrated.stat_${m[4][0]}` : 0 } : null });
-      i += n;
+        ix = (m && ixOf(m[1], i)) || [i];
+      ix.forEach(z => on.add(z));
+      O.push({ i, ix, o: m ? { m, p: m[0] === 'P', l: m[1], d: 0, id: m[4][0] ? `desecrated.stat_${m[4][0]}` : 0 } : null });
+      i++;
     }
     return O;
   }
   const A = jAll().filter(o => !o.c && jFit(o, J.b)),
-    rd = jRad(J.b),
-    K9 = J.l.map(tkey);
-  for (let i = 0; i < J.l.length;) {
+    rd = jRad(J.b);
+  for (let i = 0; i < J.l.length; i++) {
+    if (on.has(i)) continue;
     let b = null,
+      bx = [i],
       v = -1;
     for (const o of A) {
-      const n = o.l.length;
-      if (i + n > J.l.length || o.l.some((l, k) => tkey(l) !== K9[i + k] && !(rd && tkey(jIL(l)) === K9[i + k]))) continue;
-      const w = (jIn(o, J.l.slice(i, i + n)) ? 10 : 0) + n + (o.d && J.x?.[i] === jXk(o.d) ? 5 : 0);
+      const n = o.l.length,
+        ix = ixOf(o.l, i, (l, k) => tkey(l) === k || (rd && tkey(jIL(l)) === k));
+      if (!ix) continue;
+      const fit = jIn(
+          o,
+          ix.map(z => J.l[z])
+        ),
+        tg = o.d && ix.some(z => J.x?.[z] === jXk(o.d));
+      // 떨어진 줄은 심연 표시가 있거나, 옵션 줄이 4개를 넘어 묶음이 확실할 때만 묶는다
+      if (n > 1 && ix.some((z, x) => z !== i + x) && !(fit && (tg || J.l.length > 4))) continue;
+      const w = (fit ? 10 : 0) + n + (tg ? 5 : 0);
       if (w > v) {
         v = w;
         b = o;
+        bx = ix;
       }
     }
-    O.push({ i, n: b ? b.l.length : 1, o: b });
-    i += b ? b.l.length : 1;
+    bx.forEach(z => on.add(z));
+    O.push({ i, ix: bx, o: b });
   }
   return O;
 }
@@ -142,7 +170,7 @@ const szU = u => SZ.u === u,
 function szUq(J, o = {}) {
   const cl = J.cl?.length ? { l: J.cl.slice(0, 1), o: jAll().find(o => o.c && tkey(o.l[0]) === tkey(J.cl[0])) || null } : null;
   SZ = { k: 'jw', u: J.u, b: J.b, q: 0, ct: '', c: J.c ? 'o' : 0, cl, L: [], n0: '', id: o.id, node: o.node, pk: {}, cat: 1, at: 'jw' };
-  if (szU(HW)) SZ.L = jSeg(J).map(z => ({ o: z.o ? hwO(z.o.m) : null, l: J.l.slice(z.i, z.i + z.n) }));
+  if (szU(HW)) SZ.L = jSeg(J).map(z => ({ o: z.o ? hwO(z.o.m) : null, l: z.ix.map(i => J.l[i]) }));
   else if (szU(PB)) {
     const g = pbG(J.l[0]);
     if (g) SZ.L = [{ o: pbO(g), l: [J.l[0]] }];
@@ -196,7 +224,7 @@ const szNew = (k, n, c) => {
   szSd = z => ((szF() ? ITM.F[z[0]] : CHM[z[0]])[0] === 'P' ? 1 : 0);
 // 희귀 주얼 열기. 접두 다음 접미로 놓고, 모르는 줄은 기타로 남긴다
 function szJ(J, o = {}) {
-  const L = jSeg(J).map(z => ({ o: z.o, l: J.l.slice(z.i, z.i + z.n), co: J.c && J.ce === z.i ? 1 : 0 })),
+  const L = jSeg(J).map(z => ({ o: z.o, l: z.ix.map(i => J.l[i]), co: J.c && J.ce === z.i ? 1 : 0 })),
     cl = J.cl?.length ? { l: J.cl.slice(0, 1), o: jAll().find(o => o.c && tkey(o.l[0]) === tkey(J.cl[0])) || null } : null;
   SZ = {
     k: 'jw',

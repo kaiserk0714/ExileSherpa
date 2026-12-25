@@ -87,7 +87,7 @@ function rbRow(lines, A, base, noI) {
 }
 // src가 있으면 추천 장비의 옵션으로 채운다
 function rbInit(s, src) {
-  const old = src ? null : S.ri?.[s.id],
+  const old = src || !s.cu ? null : S.ri?.[s.id],
     o = src || s.og || s,
     im = o.im && !o.im.u ? o.im : null,
     nR = (l, i) => !/^[RC]$/.test(im.inf?.[i]?.g || ''),
@@ -119,39 +119,37 @@ function rbInit(s, src) {
   cur.b = plB(cur.b);
   const z0 = old && !SW2 && S.sn?.[s.id];
   if (z0 && z0.k === 'ri' && !cur.c && z0.c) cur.c = z0.n > skB(cur.b) ? 's' : 'n';
-  // 두세 줄짜리 옵션은 수치까지 한 티어에 맞을 때만 묶는다
+  // 두세 줄짜리 옵션은 수치까지 한 티어에 맞을 때만 묶는다. 합쳐져 나온 옵션은 원래대로 나눈다
   const A = affs(cur.b),
     L = [],
-    sI = new Set();
-  for (let i = 0; i < cur.l.length;) {
-    let q = null,
-      n = Math.min(3, cur.l.length - i);
-    for (; n > 1; n--) {
-      const l = cur.l.slice(i, i + n),
-        k = l.map(tkey).join('/'),
-        a = A.find(a => a.top[1].map(tkey).join('/') === k && tierAt(a, l, -1) >= 0);
-      if (a) {
-        q = { l, ty: a.p ? 'P' : 'S', g: a.i, top: a.top[1], k: tierAt(a, l, -1) };
-        break;
+    sI = new Set(),
+    IM0 = (AF.I[cur.b] || []).map(tkey),
+    X9 = [],
+    tag = (q, x) => {
+      if (x) q.tg = x;
+      else {
+        const d = A.find(a => a.i === q.g)?.d;
+        if (d) q.tg = XK[d];
+      }
+      L.push(q);
+    };
+  cur.l.forEach((l, i) => {
+    const k = tkey(l);
+    if (IM0.includes(k) && !sI.has(k)) {
+      sI.add(k);
+      tag(rbRow([l], A, cur.b, false), cur.x?.[i]);
+    } else X9.push({ l, x: cur.x?.[i] || '' });
+  });
+  for (const c of grpL(A, X9, cur.b)) {
+    const x = c.ix.map(i => X9[i].x).find(Boolean);
+    for (const g of c.sp || c.G.map(z => (z.ix.length > 1 && !z.hit.v ? null : z.ix.map(i => X9[i].l)))) {
+      for (const l of g ? [g] : c.ix.map(i => [X9[i].l])) {
+        const k = l.map(tkey).join('/'),
+          h = !c.sp && g && c.G[0].hit?.a,
+          a = h || (l.length > 1 && A.find(a => a.top[1].map(tkey).join('/') === k));
+        tag(a ? { l, ty: a.p ? 'P' : 'S', g: a.i, top: a.top[1], ...(l.length > 1 ? { k: tierAt(a, l, -1) } : {}) } : rbRow(l, A, cur.b, true), x);
       }
     }
-    if (!q) {
-      n = 1;
-      const k = tkey(cur.l[i]);
-      q = rbRow([cur.l[i]], A, cur.b, sI.has(k));
-      if (q.ty === 'I') sI.add(k);
-      if (cur.x?.[i] && XK.indexOf(cur.x[i]) > 1) {
-        const a = A.find(a => XK[a.d] === cur.x[i] && a.top[1].length === 1 && tkey(a.top[1][0]) === k);
-        if (a) q = { l: [cur.l[i]], ty: a.p ? 'P' : 'S', g: a.i, top: a.top[1] };
-      }
-    }
-    if (cur.x?.[i]) q.tg = cur.x[i];
-    else {
-      const d = A.find(a => a.i === q.g)?.d;
-      if (d) q.tg = XK[d];
-    }
-    L.push(q);
-    i += n;
   }
   RB = {
     slot: s.id,

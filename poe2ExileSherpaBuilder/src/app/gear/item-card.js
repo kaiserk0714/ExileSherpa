@@ -307,8 +307,8 @@ function gJw(J) {
     h = J.u === HW,
     R =
       JD && (!u || h)
-        ? jSeg(J).map(({ i, n, o }) => {
-            const l = J.l.slice(i, i + n),
+        ? jSeg(J).map(({ i, ix, o }) => {
+            const l = ix.map(z => J.l[z]),
               k = J.cs?.[i] || 0;
             return {
               t: l.map(q => jko(jmL(q, k))).join(', '),

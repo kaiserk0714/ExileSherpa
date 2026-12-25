@@ -1,3 +1,7 @@
+# 1.26.5 | 2026-12-25 | Fixed
+## Left menu width
+- Folding a menu no longer changes its width. The scrollbar now always stays in place.
+
 # 1.26.4 | 2026-12-25 | Improved
 ## Leveling guide skill screen
 - The gem buttons on the right are always the same six, whichever skill you select.

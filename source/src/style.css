@@ -540,3 +540,5 @@ span.stb{display:inline-flex;align-items:center;justify-content:center;cursor:de
 #tbd[open]{position:fixed;inset:auto;left:calc(var(--wnx) + var(--wnw)/2);top:calc(var(--wny) + 12px);margin:0;transform:translateX(-50%);width:min(1240px,calc(var(--wnw) - 24px));height:min(820px,calc(var(--wnh) - 24px))}
 @media(max-width:1500px){#t-gem[data-m="1"] #gtb.g6 button{padding:4px 2px;font-size:13px;letter-spacing:-.3px}}@media(max-height:820px){#gW .grh{gap:7px;padding:8px 14px}#gW #gq{min-height:36px;padding:4px 12px}#gR>.gwh{padding:8px 14px 0}.gwf{padding:6px 14px}#gW .gwf .btn{min-height:34px}#gW #gls{padding:10px 14px}}
 #tbq:focus-visible{outline-offset:-2px}
+/* 스크롤바 자리는 늘 잡아 둔다: 접고 펴거나 목록이 길어져도 칸 너비가 안 바뀐다 */
+@media(min-width:861px){#tabs{overflow-y:scroll}#gL,#gC,#gls{scrollbar-gutter:stable}#t-ws.wsw{scrollbar-gutter:stable}}

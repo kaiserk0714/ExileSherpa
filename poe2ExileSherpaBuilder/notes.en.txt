@@ -1,3 +1,15 @@
+# 1.38.0 | 2026-12-25 | Improved
+## Analysis screen
+- The Analysis screen now goes from overall check to problem areas, fixes and details, in both Build View and the Leveling Guide.
+- Every fix shows DPS, survivability and resistances after the change.
+- Fixed areas stay listed below, and Undo takes a fix back.
+- In guides, the number of must-fix problems shows on each section button.
+## Item simulator
+- Create new now lets you pick the item type. The bases and mods follow your pick.
+- Changing the base removes mods it can't have.
+- Fixed catalysts on imported rings and amulets being dropped in the simulator.
+- The X that removes a mod is now centred in its row.
+
 # 1.37.1 | 2026-12-25 | Improved
 ## Unique jewels in the new window
 - Heart of the Well, Prism of Belief and Pale Sovereign's Demand now open in the same simulation window, with corruption enchantments.

@@ -133,7 +133,14 @@ function gear() {
   const tb = `<div class="itab" role="tablist">${G.map(([i, t]) => `<button role="tab" aria-selected="${gtab === i}" data-g="${i}">${t}</button>`).join('')}</div>`; R.innerHTML = `${`<div class="gn-t">${tb}${resN()}${gtab === 'etc' ? gnJs() : ''}${!GM ? IM ? `<button class="btn" data-un="1"${HS.length ? '' : ' disabled'}>되돌리기</button>` : '' : gyV ? '' : `<button class="btn on" data-gd="recgear">장비 자동 채우기</button><button class="btn" data-gd="nogear"${r.E.some(s => WU[s.id] || s.cu) ? '' : ' disabled'}>장비 모두 비우기</button>`}</div>`}${h}${dl ? `<div class="gv-ov"><section class="gv-dl${dl[2] === 2 ? ' sm-w' : dl[2] ? ' wd' : ''}" role="dialog" aria-modal="true" aria-label="${dl[0].replace(/<[^>]*>/g, '')}" data-t="${esc(gk + dl[0])}">${dl[2] === 2 ? '' : `<div class="gv-ph"><h2>${dl[0]}</h2><button class="btn" data-gv="x">닫기</button></div>`}<div class="gv-db">${dl[1]}</div></section></div>` : ''}`;
   if (!GM) gnBld(); if (y2) R.querySelector('.gv-d2').scrollTop = y2; if (dl && ot === gk + dl[0]) R.querySelector('.gv-db').scrollTop = oy; for (const q of R.querySelectorAll('[data-w2]')) q.className = q.selectedOptions[0]?.className || '';
 }
-const gShut = () => { GD = ''; RB = null; SZ = null; gmn = 0; uq = guQ = ''; RO = null; }, gUp = f => { rbUp(); if (f) $('t-gear').querySelector(f)?.focus({ preventScroll: true }); };
+// 새로 만들기에서는 부위를 직접 고른다. 고르면 그 부위의 베이스와 옵션으로 창이 바뀐다
+const NKO = ['Weapon 1', 'Weapon 2', 'Helmet', 'Body Armour', 'Gloves', 'Boots', 'Belt', 'Amulet', 'Ring 1', 'Ring 2', 'Ring 3']; let gNw = 0;
+function kindSel(id, c) {
+  const nk = k => { const s = gW(k) && r.E.find(s => s.id === k), t = s && (s.key || s.og?.key || '').split('|'), n = t && (t[0] === 'Shield' && t[1] === 'Evasion' ? '버클러' : UN[t[0].replace(' Hand ', ' Handed ')] || t[0]); return n ? `${gKn(k)} (${n})` : k === 'Jewel' ? '주얼' : gKn(k); }, L = gNw && !gyV ? SW2 ? NKO.filter(k => gW(k) && r.E.some(s => s.id === k)) : [...NKO.filter(k => r.E.some(s => s.id === k)), 'Flask 1', 'Flask 2', 'Charm 1', 'Charm 2', 'Charm 3', 'Jewel', ...(id === 'Phyl' ? ['Phyl'] : [])] : [id];
+  return `<select id="nk-s"${L.length < 2 || c ? ' disabled' : ''}>${L.map(k => `<option value="${k}"${k === id ? ' selected' : ''}>${esc(nk(k))}</option>`).join('')}</select>`;
+}
+document.addEventListener('change', async e => { if (e.target.id !== 'nk-s') return; const v = e.target.value; if (v === 'Jewel') { gtab = 'etc'; const i = jCel().findIndex(z => !z.J); gJn = i < 0 ? jCel().length : i; } else { gtab = 'all'; gk = v; gsel = gsl = null; } await gAct('new'); document.getElementById('nk-s')?.focus({ preventScroll: true }); });
+const gShut = () => { gNw = 0; GD = ''; RB = null; SZ = null; gmn = 0; uq = guQ = ''; RO = null; }, gUp = f => { rbUp(); if (f) $('t-gear').querySelector(f)?.focus({ preventScroll: true }); };
 const gClr = id => { rbGo(() => { rbWear(id); if (S.ri?.[id]) S.ri = { ...S.ri, [id]: { ...S.ri[id], on: 0 } }; if (GM && S.hand) { S.ri = { ...S.ri }; delete S.ri[id]; } else S.mt = { ...S.mt, [id]: 1 }; }); };
 async function gAct(a) {
   const j = gtab === 'etc', p = gk === 'Phyl' && !j, c = gk.startsWith('Charm') && !j, f = gk.startsWith('Flask') && !j, n = +gk.slice(-1), s2 = gset === 2 && gW(gk) && !j;
@@ -141,7 +148,7 @@ async function gAct(a) {
   if (a === 'tree') { // 활성화된 주얼 슬롯만 노란 테두리로 보여 준다. 없으면 아무것도 안 한다
     const K9 = jSock(); if (!K9.length) return; S.tab = 'tree'; tset = 1; FQ = ''; $('tfq').value = ''; thOn = 'jw'; FS = new Set(K9); save(); tabs(); info(); fit(); paint(); say(`노란 테두리가 활성화된 주얼 슬롯 ${K9.length}개예요.`); return; } if (a === 's2on') { if (GM) { S.tab = 'ws'; save(); tabs(); } else { S.ws.on = 1; save(); draw1(); paint(); } return; }
   if (a === 'res' || a === 'rec') { gShut(); GD = a; gUp('[data-gv="x"]'); return; }
-  try { await Promise.all([loadAF(), loadRN(), loadIT(), loadJD()]); } catch (e) { say('장비 자료를 받지 못했어요. 새로고침하면 다시 받아요.'); return; } gShut();
+  try { await Promise.all([loadAF(), loadRN(), loadIT(), loadJD()]); } catch (e) { say('장비 자료를 받지 못했어요. 새로고침하면 다시 받아요.'); return; } gShut(); gNw = a === 'new' ? 1 : 0;
   if (j || p) { const J = p ? phJ() : jCel()[gJn]?.J; if (a === 'new' || a === 'edit' && J) { jSim(a === 'new' ? jNew() : J, { id: a === 'edit' ? J.id : undefined, node: gJnd() }); SZ.at = p ? 'ph' : 'jw'; } else if (a === 'clr') { if (p) jGo(() => { S.sj = 0; }); else jOut(gJn); return; } else GD = a; gUp(); return; }
   if (c) { chK = n; const q = chAt(n); if (a === 'clr') { chPut(n, 0); return; } if (a === 'uni') GD = 'uni'; else szNew('ch', n, a === 'edit' && q && !q.u ? chCl(q) : { ...chNew(CHB.filter(b => lvOk(b[6])).some(b => b[0] === 'Thawing Charm') ? 0 : 'Ruby Charm'), q: 20 }); gUp(); return; }
   if (f) { const q = flAt(n); if (a === 'clr') { flPut(n, 0); return; } if (a === 'uni') GD = 'uni'; else szNew('fl', n, a === 'edit' && q && !q.u ? q : { b: flBs(n).find(b => ITM.B[b].r[0] <= S.lv), q: 20, m: [] }); gUp(); return; }

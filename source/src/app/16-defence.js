@@ -39,8 +39,6 @@ const spUp = () => memo('spu' + rset(), () => {
 const spRow = z => { const v = z.a >= .005 ? z.a : z.b >= .005 ? z.b : 0; return `<div class="zrs"><span class="gr">${esc(gn(z.g))}<small>${esc(S.lang === 'en' ? z.g.d.split('. ')[0] : z.k)}</small></span><span class="zrsv"><b class="${v ? 'up' : ''}">${v ? `DPS ${spc(v)}` : '생존·유틸'}</b><small>${v ? z.a >= .005 ? '지금 조건에서' : z.g.st.includes('Banner') ? '깃발을 꽂았을 때' : '조건 충족 시' : 'DPS 변화 없음'}</small></span><b class="spn${z.need ? '' : ' ok'}">${z.need ? `정신력 ${z.need} 부족` : '바로 켤 수 있음'}</b><button class="btn" data-ka="${esc(z.g.n)}">켜 보기</button></div>`; };
 // 정신력을 더 챙기면 켤 수 있는, DPS가 오르는 스킬
 const spMore = n => { const T0 = spUp().filter(z => z.need && z.w >= .02).slice(0, n); return T0.length ? `${T0.map(spRow).join('')}<div class="zrbt">${spTr('accessory.amulet', '목걸이 거래소', T0)}${spTr('armour.chest', '갑옷 거래소', T0)}</div>` : ''; };
-// 분석 화면
-function spPan(n) { const h = spMore(n); return h ? rP('정신력을 더 챙기면', `정신력 ${r.S.spent}/${r.S.tot}`, h) : ''; }
 // DPS, 생존 화면의 정신력 탭: 지금 켜 둔 스킬, 추가하면 좋은 스킬. DPS 화면은 DPS가 많이 오르는 순, 생존 화면은 생존 스킬부터
 // 어디에 좋은지: DPS가 오르면 얼마나, 아니면 방어 태그가 있으면 생존, 나머지는 유틸
 const spSv = g => gTags(g).includes('def') || /recover[^.]*life|life[^.]*recover|regenerat[^.]*life|energy shield|\barmour\b|evasion|\bward\b|less damage taken|\bblock|heal you/i.test(g.d); const spGd = z => { const v = z.a >= .005 ? z.a : z.b >= .005 ? z.b : 0, D9 = spSv(z.g); return `${v ? `<b class="sg d">DPS ${spc(v)}</b>${z.a >= .005 ? '' : `<small>${z.g.st.includes('Banner') ? '깃발을 꽂았을 때' : '조건 충족 시'}</small>`}` : ''}${D9 ? '<b class="sg v">생존</b>' : ''}${v || D9 ? '' : '<b class="sg u">유틸</b>'}`; };

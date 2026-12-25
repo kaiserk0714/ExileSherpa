@@ -1,3 +1,13 @@
+# 1.26.0 | 2026-12-25 | Improved
+## A simpler, roomier skill screen in the leveling guide
+- The five gem buttons now open a window in the middle. Search and tags are inside it, and you can add several gems in a row.
+- When the support slots are full, click the gem to remove at the top of the window, then pick the new one.
+- Change main skill and Weapon sets also open as windows.
+- Each skill now has one comment box. Comments you wrote in separate boxes were moved into it.
+- Pick the number of support slots from 2 to 5.
+- The info strip under the level slider is gone. Levels where gems change are highlighted, and hovering a number shows what changes.
+- A thick line now separates the top menu from the screen below.
+
 # 1.25.0 | 2026-12-25 | Improved
 ## Tidier skill screen
 - The gem finder is split into Best skills, Best supports, Skills, Supports and Spirit. The duplicate add buttons on the left are gone.

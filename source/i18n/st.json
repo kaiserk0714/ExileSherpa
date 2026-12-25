@@ -253,5 +253,5 @@
 "민첩": "Dexterity",
 "지능": "Intelligence",
 "오른쪽 칸": "Right panel",
-"스킬 화면의 추천 스킬젬에서 하나씩 추가하거나, 모두 추가로 그 구간 레벨까지 나오는 스킬과 보조 젬을 한 번에 채워요. 전직, 패시브, 장비는 그대로 둬요. 소켓 수는 스킬 화면에서 스킬마다 바꿀 수 있어요.": "Under Best skills on the skill screen, add gems one by one, or use Add all to fill the skills and supports available by that range's level. Ascendancy, passives and gear stay as they are. You can change the socket count per skill on the skill screen."
+"스킬 화면의 추천 스킬젬을 누르면 창이 떠요. 하나씩 추가하거나, 모두 추가로 그 구간 레벨까지 나오는 스킬과 보조 젬을 한 번에 채워요. 전직, 패시브, 장비는 그대로 둬요. 보조 젬 슬롯 수와 코멘트는 스킬마다 따로 정해요. 무기 세트 버튼을 누르면 세트 1과 세트 2를 나눠요.": "On the skill screen, Suggested skills opens a window. Add skills one by one, or use Add all to fill in every skill and support gem available up to that range's level. Ascendancy, passives and gear stay as they are. Support slots and comments are set per skill. The Weapon sets button lets you split set 1 and set 2."
 }

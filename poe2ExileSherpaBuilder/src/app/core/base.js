@@ -254,6 +254,9 @@ async function boot() {
       $('load').textContent = `게임 데이터를 불러오는 중… ${(n / 1048576).toFixed(1)}MB`;
     }
     D = JSON.parse(await new Blob(ch).text())[0];
+    // 전직·장비가 주는 스킬(gr)은 D.G 뒤에 붙인다. 젬 목록에는 D.G0만 쓴다
+    D.G0 = D.G;
+    D.G = [...D.G, ...(D.GR || [])];
   } catch (e) {
     $('load').textContent = '데이터를 불러오지 못했어요. 새로고침해 주세요.';
     return;

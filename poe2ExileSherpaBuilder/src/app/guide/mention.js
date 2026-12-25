@@ -222,7 +222,7 @@ function mIdx() {
       b = jamo(e || '');
     MX.push({ t, k: String(k), n, a, b, w });
   };
-  for (const g of D.G) add('g', g.n, gn(g), g.n);
+  for (const g of D.G0) add('g', g.n, gn(g), g.n);
   for (const s of D.P) add('s', s.n, gn(s), s.n);
   for (const u of D.U) if (!u.alt) add('u', u.n, gn(u), u.n, T(u.bk || u.b, u.b));
   for (const [i, n] of E.N) if (n.t === 1 || n.t === 2) add('p', i, nm(n), n._n || n.n);

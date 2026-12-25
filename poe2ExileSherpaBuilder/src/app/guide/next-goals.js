@@ -37,7 +37,7 @@ function earlyOf(need) {
     M = r.P.g,
     me = M.st.filter(t => /Slam|Strike|Channel|Minion|Lightning|Cold|Fire|Chaos|Physical/.test(t)),
     out = [];
-  const L = D.G.filter(
+  const L = D.G0.filter(
     g =>
       g !== M &&
       E.isMain(g) &&

@@ -12,7 +12,7 @@ sed -i 's/Has (1-3) Charm Slot/Has (1-2) Charm Slot/g; s/호신부 칸 (1-3)개/
 if [ -d /home/claude/src/pob ]; then
   cp affix.json ko.json "$DIST/"
   for f in abyss special coin jewel_x mk_rfu mk_ko; do python3 ../tools/build/$f.py; done
-  node ../tools/build/lvtab.js; python3 ../tools/build/mageb.py
+  node ../tools/build/lvtab.js; python3 ../tools/build/mageb.py; python3 ../tools/build/gskill.py
 fi
 cp jewel.json rf.json runes.json tips.json nicons.json "$DIST/"
 python3 - "$DIST" <<'P'

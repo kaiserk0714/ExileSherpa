@@ -52,13 +52,14 @@ function list() {
     A = [],
     B = [],
     C = [],
+    R = [],
     Z = [];
   D.G.forEach((g, i) => {
-    if (!E.isMain(g) || (q && !(g.k.replace(/\s/g, '') + ' ' + g.n.toLowerCase().replace(/\s/g, '') + ' ' + EKK[elOf(g)]).includes(q)))
+    if (!E.isMain(g) || (g.gr && g !== r?.P.g && !grOn(g)) || (q && !(g.k.replace(/\s/g, '') + ' ' + g.n.toLowerCase().replace(/\s/g, '') + ' ' + EKK[elOf(g)]).includes(q)))
       return;
     const w = E.weaponsFor(g, cls, S.asc),
       u = users(g.n);
-    (GM && gemLv(g) > S.lv ? Z : u >= E.MINN ? C : home.includes(w[0]) ? A : B).push([g, i, w, u]);
+    (g.gr ? R : GM && gemLv(g) > S.lv ? Z : u >= E.MINN ? C : home.includes(w[0]) ? A : B).push([g, i, w, u]);
   });
   const f = L =>
     L.sort((a, b) => b[3] - a[3] || gn(a[0]).localeCompare(gn(b[0]), 'ko'))
@@ -68,7 +69,8 @@ function list() {
       )
       .join('');
   $('skl').innerHTML =
-    (C.length ? `<p>${cn(S.asc)} 추천 스킬</p>` + f(C) : '') +
+    (R.length ? '<p>전직·장비 스킬</p>' + f(R) : '') +
+      (C.length ? `<p>${cn(S.asc)} 추천 스킬</p>` + f(C) : '') +
       (A.length ? `<p>${cn(cls)} 무기에 맞는 스킬</p>` + f(A) : '') +
       (B.length ? '<p>다른 스킬</p>' + f(B) : '') +
       (Z.length ? '<p>이 구간 레벨에는 아직 못 쓰는 스킬</p>' + f(Z.sort((a, b) => gemLv(a[0]) - gemLv(b[0]))) : '') ||

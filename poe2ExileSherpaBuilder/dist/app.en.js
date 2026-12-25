@@ -244,7 +244,7 @@ const loadUR = () =>
 async function boot() {
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]);
   try {
-    const res = await fetch(AT + 'data.json?v=dc4d096b');
+    const res = await fetch(AT + 'data.json?v=43d218b3');
     if (!res.ok) throw 0;
     const rd = res.body.getReader(),
       ch = [];
@@ -257,6 +257,9 @@ async function boot() {
       $('load').textContent = `Loading game data… ${(n / 1048576).toFixed(1)}MB`;
     }
     D = JSON.parse(await new Blob(ch).text())[0];
+    // 전직·장비가 주는 스킬(gr)은 D.G 뒤에 붙인다. 젬 목록에는 D.G0만 쓴다
+    D.G0 = D.G;
+    D.G = [...D.G, ...(D.GR || [])];
   } catch (e) {
     $('load').textContent = 'Could not load the data. Please refresh.';
     return;
@@ -516,13 +519,14 @@ function list() {
     A = [],
     B = [],
     C = [],
+    R = [],
     Z = [];
   D.G.forEach((g, i) => {
-    if (!E.isMain(g) || (q && !(g.k.replace(/\s/g, '') + ' ' + g.n.toLowerCase().replace(/\s/g, '') + ' ' + EKK[elOf(g)]).includes(q)))
+    if (!E.isMain(g) || (g.gr && g !== r?.P.g && !grOn(g)) || (q && !(g.k.replace(/\s/g, '') + ' ' + g.n.toLowerCase().replace(/\s/g, '') + ' ' + EKK[elOf(g)]).includes(q)))
       return;
     const w = E.weaponsFor(g, cls, S.asc),
       u = users(g.n);
-    (GM && gemLv(g) > S.lv ? Z : u >= E.MINN ? C : home.includes(w[0]) ? A : B).push([g, i, w, u]);
+    (g.gr ? R : GM && gemLv(g) > S.lv ? Z : u >= E.MINN ? C : home.includes(w[0]) ? A : B).push([g, i, w, u]);
   });
   const f = L =>
     L.sort((a, b) => b[3] - a[3] || gn(a[0]).localeCompare(gn(b[0]), 'ko'))
@@ -532,7 +536,8 @@ function list() {
       )
       .join('');
   $('skl').innerHTML =
-    (C.length ? `<p>Recommended ${cn(S.asc)} skills</p>` + f(C) : '') +
+    (R.length ? '<p>Ascendancy and item skills</p>' + f(R) : '') +
+      (C.length ? `<p>Recommended ${cn(S.asc)} skills</p>` + f(C) : '') +
       (A.length ? `<p>Skills that fit ${cn(cls)}</p>` + f(A) : '') +
       (B.length ? '<p>Other skills</p>' + f(B) : '') +
       (Z.length ? '<p>Not usable at this level yet</p>' + f(Z.sort((a, b) => gemLv(a[0]) - gemLv(b[0]))) : '') ||
@@ -1445,6 +1450,14 @@ const unc = s =>
 const skc = g => {
   if (g.kg) return 'Kalguuran gem';
   const t = Math.max(1, g.T || 1);
+  if (g.gr)
+    return grOn(g)
+      ? g.gr.u
+        ? 'Skills from your gear'
+        : g.gr.a
+          ? 'From ascendancy'
+          : 'Basic attack of the weapon'
+      : `<b class="dn">${g.gr.a ? 'The ascendancy node that grants this skill is not allocated.' : 'The item that grants this skill is not equipped.'}</b>`;
   return `${g.sp ? 'Uncut Spirit Gem' : 'Uncut Skill Gem'} level ${t}+, from character level ${K.GL[t - 1]}`;
 };
 const ORB = { 2: '2 sockets by default', 3: '3 sockets with a Lesser Jeweller\'s Orb', 4: '4 sockets with a Greater Jeweller\'s Orb', 5: '5 sockets with a Perfect Jeweller\'s Orb' };
@@ -2906,6 +2919,8 @@ function pkSet() {
       IM.sa = 0;
       gen(1);
       if (IM.st.Spirit > 0) IM.sa = IM.st.Spirit - (IM.st.SpiritUnreserved || 0) - r.S.all;
+      // 무기 세트를 나눠 쓰는데 PoB 합계를 더하면 넘치는 경우: PoB가 세트를 안 가리고 더한 값이라 쓰지 않는다
+      if (IM.sa > 0 && r.S.sets?.length > 1 && r.S.sets.some(z => z.s <= z.t && z.s + IM.sa > z.t)) IM.sa = 0;
       const x = hX(),
         q = x && [x.a.dps, x.b.dps];
       if (q && q[0] > 0 && !(v > 0)) {
@@ -4241,7 +4256,7 @@ function gLeft(c) {
     FX.map(n =>
       cat(
         'x' + n,
-        `Socketed in ${esc(T(D.GS[n]?.k || GXN[n], n))}`,
+        `Socketed in ${esc(T(GXN[n] || E.gsk(n) || n, n))}`,
         '',
         r.F.filter(z => z.px && z.par === n)
           .map(z => card(z.g, z, E.isMain(z.g) ? `${ek(elOf(z.g))}, ${KN[gKind(z.g)]}` : KN[gKind(z.g)], sup(z)))
@@ -4300,6 +4315,7 @@ const qSp = (g, q) => {
 };
 const qBox = g => {
   if (!g) return '';
+  if (g.gr) return '<div class="gqb gq0"><!--gq--></div>';
   const q = gQ(g),
     L = qFx(g, q),
     M = gB(g) < 20 ? qFx(g, 20 + gX(g)) : [];
@@ -4427,7 +4443,7 @@ function gRight(c) {
     sum = '';
   if (inn) {
     const K1 = new Set(kidsOf(c.z));
-    B = D.G.filter(g => (g !== r.P.g || !r.mpar) && !K1.has(g) && mtOk(c.g, g) && lvOk(gemLv(g)) && hit(g)).sort((a, b) =>
+    B = D.G0.filter(g => (g !== r.P.g || !r.mpar) && !K1.has(g) && mtOk(c.g, g) && lvOk(gemLv(g)) && hit(g)).sort((a, b) =>
       gn(a).localeCompare(gn(b), 'ko')
     );
   } else if (sk) {
@@ -4457,7 +4473,7 @@ function gRight(c) {
       A = [...O.values()].sort((a, b) => a.on - b.on);
       SA = [];
     } else
-      B = D.G.filter(g => !have.has(g) && sp(g) === (GU.tab === 'spi') && ok(g) && !(GU.tab === 'spi' && SA.some(z => z.g === g))).sort(by);
+      B = D.G0.filter(g => !have.has(g) && sp(g) === (GU.tab === 'spi') && ok(g) && !(GU.tab === 'spi' && SA.some(z => z.g === g))).sort(by);
   } else {
     A = gRecL(c).filter(z => !F.has(fam(z.s)) && hit(z.s) && lvOk(gsLv(z.s)));
     if (sw) {
@@ -4506,7 +4522,7 @@ function gRight(c) {
     const b = B.filter(g => ft(g, GU.f)),
       sp = GU.tab === 'spi',
       sa = sp ? SA.filter(z => (z.main ? !GU.f : ft(z.g, GU.f))) : [],
-      o = q && !b.length && !sa.length ? D.G.filter(g => g.sp > 0 !== sp && lvOk(gemLv(g)) && hit(g)).length : 0;
+      o = q && !b.length && !sa.length ? D.G0.filter(g => g.sp > 0 !== sp && lvOk(gemLv(g)) && hit(g)).length : 0;
     h = `${sa.length ? `<h4>Suggested order</h4><p class="dim">Turn them on from the top. Numbers are the extra Spirit needed on top of your current ${r.S.tot}. Not counted in DPS.</p><ol>${sa.map(spc4).join('')}</ol>` : ''}${
       b.length
         ? `<h4>${sp ? 'Spirit skill' : 'Skills'} <small class="dim">${b.length}</small></h4><ul>${b
@@ -4741,7 +4757,28 @@ $('t-gem').addEventListener(
   true
 );
 // ---- 주력 스킬 바꾸기: 스킬 탭에서 다른 스킬을 주력으로 쓰거나, 지금 주력을 빼고 새 스킬을 고른다. 나머지 빌드는 그대로 둔다
-const mnOk = g => !!g && E.isMain(g) && !(g.sp > 0) && K.parts(g).length > 0 && E.weaponsFor(g, D.C[S.cls].n, S.asc).length > 0,
+// 전직·장비가 주는 스킬(gr)은 그 노드를 찍거나 그 장비를 꼈을 때만 주력으로 쓴다. 기본 공격은 불러온 캐릭터에서만 쓴다
+const grSay = l => (String(l).match(/^Grants Skill: (?:Level \(?[\d-]+\)? )?(.+)$/) || [])[1],
+  grOn = g => {
+    if (!g.gr) return true;
+    if (GM || !r) return false;
+    if (IM && IM.act.has(g.n) && g.gr.d) return true;
+    const own = r.E.some(s => {
+      const u = WU[s.id],
+        im = imOf(s, u);
+      return (im ? im.lines : u && Object.values(S.uw).includes(u.n) ? u.m.map(i => D.S[i][0]) : []).some(l => grSay(l) === g.n);
+    });
+    return (
+      own ||
+      ((IM || S.aa) &&
+        r.A.order.some(i => {
+          const n = E.AN[r.o.asc].get(i),
+            p = r.A.pick(i);
+          return n && (p !== null ? n.e.o[p][1] : n.s).some(s => grSay(D.S[s][0]) === g.n);
+        }))
+    );
+  };
+const mnOk = g => !!g && E.isMain(g) && grOn(g) && !(g.sp > 0) && K.parts(g).length > 0 && E.weaponsFor(g, D.C[S.cls].n, S.asc).length > 0,
   mnW = g => E.weaponsFor(g, D.C[S.cls].n, S.asc).includes(r.P.weapon);
 function mainSet(n, drop) {
   const g = D.G.find(q => q.n === n),
@@ -9432,7 +9469,7 @@ function earlyOf(need) {
     M = r.P.g,
     me = M.st.filter(t => /Slam|Strike|Channel|Minion|Lightning|Cold|Fire|Chaos|Physical/.test(t)),
     out = [];
-  const L = D.G.filter(
+  const L = D.G0.filter(
     g =>
       g !== M &&
       E.isMain(g) &&
@@ -13551,7 +13588,7 @@ function mIdx() {
       b = jamo(e || '');
     MX.push({ t, k: String(k), n, a, b, w });
   };
-  for (const g of D.G) add('g', g.n, gn(g), g.n);
+  for (const g of D.G0) add('g', g.n, gn(g), g.n);
   for (const s of D.P) add('s', s.n, gn(s), s.n);
   for (const u of D.U) if (!u.alt) add('u', u.n, gn(u), u.n, T(u.bk || u.b, u.b));
   for (const [i, n] of E.N) if (n.t === 1 || n.t === 2) add('p', i, nm(n), n._n || n.n);
@@ -18912,7 +18949,7 @@ function szUm() {
       bz = X ? szDp({ l: [] }) : 0,
       mn = [r.P.g.n, ...(WS?.c?.g ? [WS.c.g.n] : [])],
       N = new Set();
-    const L = D.G.filter(g => !N.has(g.n) && N.add(g.n) && (!q || nzt(g.k + g.n).includes(q)))
+    const L = D.G0.filter(g => !N.has(g.n) && N.add(g.n) && (!q || nzt(g.k + g.n).includes(q)))
       .map(g => ({ g, m: mn.includes(g.n) }))
       .sort((a, b) => (b.g.n === r.P.g.n) - (a.g.n === r.P.g.n) || b.m - a.m || gn(a.g).localeCompare(gn(b.g), 'ko'));
     const row = ({ g, m }) =>
@@ -23253,7 +23290,7 @@ let amC = 'Witch',
   amB = 0;
 const amMx = [3, 3, 3, 3, 3, 3, 4, 4, 5],
   amW = g => E.weaponsFor(g, amC, amA),
-  amMain = () => D.G.filter(g => E.isMain(g) && !(g.sp > 0) && K.parts(g).length && amW(g).length),
+  amMain = () => D.G0.filter(g => E.isMain(g) && !(g.sp > 0) && K.parts(g).length && amW(g).length),
   amIx = () => D.C.findIndex(c => c.n === amC);
 // 전직마다 추천하는 주력 스킬 3가지. 공개된 1.0 빌드 순위에 나오는 것을 먼저 넣고, 모자라면 그 전직의 무기와 속성에 맞는 것으로 채웠다 (2026-12-25)
 const AMR = {
@@ -23400,8 +23437,8 @@ function amPr() {
       return z.length > 62 ? z.slice(0, 60) + '…' : z;
     },
     M = new Set(amMain()),
-    A = D.G.filter(g => !(g.sp > 0)),
-    P = D.G.filter(g => g.sp > 0),
+    A = D.G0.filter(g => !(g.sp > 0)),
+    P = D.G0.filter(g => g.sp > 0),
     Z = D.P.filter(s => !s.L),
     mg = gyGem(amM),
     an = E.AN[amA],
@@ -23660,7 +23697,7 @@ async function amMake(o, say9) {
     start = plStart(ci),
     ds = amDs(start),
     NX = (L, f = x => x) => L.map(x => [f(x), amNz(x.t !== undefined && x.a ? nm(x) : gn(x)), amNz(x._n || x.n)]);
-  const G = NX(D.G),
+  const G = NX(D.G0),
     P = NX(D.P.filter(s => !s.L)),
     N = [...E.N.values()]
       .filter(n => (n.t === 1 || n.t === 2) && ds.has(n.id))
@@ -24101,7 +24138,7 @@ const gFrm = () =>
 // 안에 스킬 젬을 못 넣는 스킬에서 눌렀을 때: 까닭과, 어떤 스킬 젬에 쓰는 기능인지 알려 준다
 function gwNo(c) {
   const have = new Set([...r.F, ...r.S.use].map(z => z.g)),
-    L = D.G.filter(g => isMeta(g)).sort((a, b) => gemLv(a) - gemLv(b) || gn(a).localeCompare(gn(b), 'ko'));
+    L = D.G0.filter(g => isMeta(g)).sort((a, b) => gemLv(a) - gemLv(b) || gn(a).localeCompare(gn(b), 'ko'));
   $('gls').innerHTML =
     `<div class="gno9"><b>${esc(gn(c.g))}</b><p>This skill gem cannot hold other skill gems.</p></div><h4>Gems that hold other skill gems</h4><p class="dim">These gems work by holding other skill gems. Add one, select it, then pick what goes inside.</p><ul>${L.map(g => `<li class="grc off">${gIc(g)}<div class="gr"><b data-gt="${esc(g.n)}">${esc(gn(g))}</b><p>Holds: <strong>${esc(mtK(g)[0])}</strong></p></div><small class="dim gst0">${have.has(g) ? 'Added' : `From level ${gemLv(g)}`}</small></li>`).join('')}</ul>`;
 }

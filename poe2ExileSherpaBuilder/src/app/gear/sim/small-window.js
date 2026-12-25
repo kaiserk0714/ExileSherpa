@@ -72,7 +72,7 @@ function szUm() {
       bz = X ? szDp({ l: [] }) : 0,
       mn = [r.P.g.n, ...(WS?.c?.g ? [WS.c.g.n] : [])],
       N = new Set();
-    const L = D.G.filter(g => !N.has(g.n) && N.add(g.n) && (!q || nzt(g.k + g.n).includes(q)))
+    const L = D.G0.filter(g => !N.has(g.n) && N.add(g.n) && (!q || nzt(g.k + g.n).includes(q)))
       .map(g => ({ g, m: mn.includes(g.n) }))
       .sort((a, b) => (b.g.n === r.P.g.n) - (a.g.n === r.P.g.n) || b.m - a.m || gn(a.g).localeCompare(gn(b.g), 'ko'));
     const row = ({ g, m }) =>

@@ -317,7 +317,7 @@ function gLeft(c) {
     FX.map(n =>
       cat(
         'x' + n,
-        `${esc(T(D.GS[n]?.k || GXN[n], n))}에 장착된 스킬`,
+        `${esc(T(GXN[n] || E.gsk(n) || n, n))}에 장착된 스킬`,
         '',
         r.F.filter(z => z.px && z.par === n)
           .map(z => card(z.g, z, E.isMain(z.g) ? `${ek(elOf(z.g))}, ${KN[gKind(z.g)]}` : KN[gKind(z.g)], sup(z)))
@@ -376,6 +376,7 @@ const qSp = (g, q) => {
 };
 const qBox = g => {
   if (!g) return '';
+  if (g.gr) return '<div class="gqb gq0"><!--gq--></div>';
   const q = gQ(g),
     L = qFx(g, q),
     M = gB(g) < 20 ? qFx(g, 20 + gX(g)) : [];
@@ -503,7 +504,7 @@ function gRight(c) {
     sum = '';
   if (inn) {
     const K1 = new Set(kidsOf(c.z));
-    B = D.G.filter(g => (g !== r.P.g || !r.mpar) && !K1.has(g) && mtOk(c.g, g) && lvOk(gemLv(g)) && hit(g)).sort((a, b) =>
+    B = D.G0.filter(g => (g !== r.P.g || !r.mpar) && !K1.has(g) && mtOk(c.g, g) && lvOk(gemLv(g)) && hit(g)).sort((a, b) =>
       gn(a).localeCompare(gn(b), 'ko')
     );
   } else if (sk) {
@@ -533,7 +534,7 @@ function gRight(c) {
       A = [...O.values()].sort((a, b) => a.on - b.on);
       SA = [];
     } else
-      B = D.G.filter(g => !have.has(g) && sp(g) === (GU.tab === 'spi') && ok(g) && !(GU.tab === 'spi' && SA.some(z => z.g === g))).sort(by);
+      B = D.G0.filter(g => !have.has(g) && sp(g) === (GU.tab === 'spi') && ok(g) && !(GU.tab === 'spi' && SA.some(z => z.g === g))).sort(by);
   } else {
     A = gRecL(c).filter(z => !F.has(fam(z.s)) && hit(z.s) && lvOk(gsLv(z.s)));
     if (sw) {
@@ -582,7 +583,7 @@ function gRight(c) {
     const b = B.filter(g => ft(g, GU.f)),
       sp = GU.tab === 'spi',
       sa = sp ? SA.filter(z => (z.main ? !GU.f : ft(z.g, GU.f))) : [],
-      o = q && !b.length && !sa.length ? D.G.filter(g => g.sp > 0 !== sp && lvOk(gemLv(g)) && hit(g)).length : 0;
+      o = q && !b.length && !sa.length ? D.G0.filter(g => g.sp > 0 !== sp && lvOk(gemLv(g)) && hit(g)).length : 0;
     h = `${sa.length ? `<h4>추천 순서</h4><p class="dim">위에서부터 차례로 켜세요. 숫자는 지금 정신력 ${r.S.tot}에 더해 필요한 누적 정신력이에요. DPS에는 넣지 않았어요.</p><ol>${sa.map(spc4).join('')}</ol>` : ''}${
       b.length
         ? `<h4>${sp ? '정신력 스킬' : '스킬'} <small class="dim">${b.length}개</small></h4><ul>${b

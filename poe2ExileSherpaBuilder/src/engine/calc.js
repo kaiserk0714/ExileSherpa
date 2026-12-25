@@ -1338,6 +1338,14 @@ function makeCalc(D, E) {
       hit *= 1 + (n - 1) * 0.025;
       for (const t in by) by[t] *= 1 + (n - 1) * 0.025;
     }
+    // 지옥불 걸음: 희생의 불길마다 피해 15% 증폭과 타격 3회 추가. 둘째 타격부터 공격 속도 113% 증폭
+    if (g.n === 'Infernal Step') {
+      const f = (CF0 && CF0.multiplierSacrificialFlame) || (cond ? 3 : 1),
+        n = 2 + 3 * f;
+      rate *= n / (1 + (n - 1) / 2.13);
+      hit *= 1 + 0.15 * f;
+      for (const t in by) by[t] *= 1 + 0.15 * f;
+    }
     if (c.aa) rate = 1 / (1 / rate + c.aa / (1 + c.as / 100));
     rate *= (1 + sum('spd') / 100) * mul('spdm');
     if (sum('tct')) rate = 1 / (1 / rate + sum('tct'));

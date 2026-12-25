@@ -460,7 +460,7 @@ function makeAdvise(D, E, K, Z, RO) {
       exp = Math.max(1, K.GL.filter(x => x <= r.o.lv).length),
       main = r.U.main,
       fam = z => z.s.f || z.s.n;
-    if (me && me.lv > 1 && exp - me.lv >= 1) put('gem', exp - me.lv >= 2 ? 2 : 1, 'lv', ['lv', me.lv, exp], null);
+    if (me && !me.g?.gr && me.lv > 1 && exp - me.lv >= 1) put('gem', exp - me.lv >= 2 ? 2 : 1, 'lv', ['lv', me.lv, exp], null);
     if (now > 0) {
       const names = main.map(z => z.s.n),
         nk = Math.min(5, r.skN || main.length),

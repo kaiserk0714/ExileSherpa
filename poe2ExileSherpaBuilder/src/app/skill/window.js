@@ -43,7 +43,7 @@ const gFrm = () =>
 // 안에 스킬 젬을 못 넣는 스킬에서 눌렀을 때: 까닭과, 어떤 스킬 젬에 쓰는 기능인지 알려 준다
 function gwNo(c) {
   const have = new Set([...r.F, ...r.S.use].map(z => z.g)),
-    L = D.G.filter(g => isMeta(g)).sort((a, b) => gemLv(a) - gemLv(b) || gn(a).localeCompare(gn(b), 'ko'));
+    L = D.G0.filter(g => isMeta(g)).sort((a, b) => gemLv(a) - gemLv(b) || gn(a).localeCompare(gn(b), 'ko'));
   $('gls').innerHTML =
     `<div class="gno9"><b>${esc(gn(c.g))}</b><p>보조 스킬젬을 장착할 수 있는 스킬젬이 아닙니다.</p></div><h4>보조 장착 스킬젬을 쓰는 스킬젬</h4><p class="dim">아래 스킬젬은 안에 다른 스킬젬을 넣어서 써요. 스킬에 추가한 다음 그 스킬을 고르고 넣으면 돼요.</p><ul>${L.map(g => `<li class="grc off">${gIc(g)}<div class="gr"><b data-gt="${esc(g.n)}">${esc(gn(g))}</b><p>안에 넣는 젬: <strong>${esc(mtK(g)[0])}</strong></p></div><small class="dim gst0">${have.has(g) ? '넣음' : `${gemLv(g)}레벨부터`}</small></li>`).join('')}</ul>`;
 }

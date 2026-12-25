@@ -3662,5 +3662,8 @@
 "전직·장비 스킬": "Ascendancy and item skills",
 "전직이 주는 스킬": "From ascendancy",
 "§ 캐릭터를 불러왔어요.": "Imported the § character.",
-"§은(는) 전직·장비 스킬이라 §(으)로 계산했어요.": "§ is an ascendancy or item skill, so § is used instead."
+"§은(는) 전직·장비 스킬이라 §(으)로 계산했어요.": "§ is an ascendancy or item skill, so § is used instead.",
+"무기의 기본 공격": "Basic attack of the weapon",
+"이 스킬을 주는 전직 노드를 찍지 않았어요.": "The ascendancy node that grants this skill is not allocated.",
+"이 스킬을 주는 장비를 끼지 않았어요.": "The item that grants this skill is not equipped."
 }

@@ -1,3 +1,12 @@
+# 1.50.0 | 2026-12-26 | Added
+## Main skill
+- Skills granted by items and ascendancies can now be picked as the main skill, about 50 in all, such as Infernal Step and the Pathfinder concoctions
+- They appear at the top of the main skill list once you equip the item or allocate the node
+- Support gems and DPS work the same as for other skills
+## PoB
+- Item skills, ascendancy skills and basic attacks chosen as the main skill in PoB are now imported as they are
+- Fixed characters with split weapon sets showing as over their spirit limit
+
 # 1.49.1 | 2026-12-26 | Fixed
 ## Master at Arms
 - Fixed the spirit total of each weapon set showing lower than it should

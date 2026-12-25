@@ -1,5 +1,26 @@
 // ---- 주력 스킬 바꾸기: 스킬 탭에서 다른 스킬을 주력으로 쓰거나, 지금 주력을 빼고 새 스킬을 고른다. 나머지 빌드는 그대로 둔다
-const mnOk = g => !!g && E.isMain(g) && !(g.sp > 0) && K.parts(g).length > 0 && E.weaponsFor(g, D.C[S.cls].n, S.asc).length > 0,
+// 전직·장비가 주는 스킬(gr)은 그 노드를 찍거나 그 장비를 꼈을 때만 주력으로 쓴다. 기본 공격은 불러온 캐릭터에서만 쓴다
+const grSay = l => (String(l).match(/^Grants Skill: (?:Level \(?[\d-]+\)? )?(.+)$/) || [])[1],
+  grOn = g => {
+    if (!g.gr) return true;
+    if (GM || !r) return false;
+    if (IM && IM.act.has(g.n) && g.gr.d) return true;
+    const own = r.E.some(s => {
+      const u = WU[s.id],
+        im = imOf(s, u);
+      return (im ? im.lines : u && Object.values(S.uw).includes(u.n) ? u.m.map(i => D.S[i][0]) : []).some(l => grSay(l) === g.n);
+    });
+    return (
+      own ||
+      ((IM || S.aa) &&
+        r.A.order.some(i => {
+          const n = E.AN[r.o.asc].get(i),
+            p = r.A.pick(i);
+          return n && (p !== null ? n.e.o[p][1] : n.s).some(s => grSay(D.S[s][0]) === g.n);
+        }))
+    );
+  };
+const mnOk = g => !!g && E.isMain(g) && grOn(g) && !(g.sp > 0) && K.parts(g).length > 0 && E.weaponsFor(g, D.C[S.cls].n, S.asc).length > 0,
   mnW = g => E.weaponsFor(g, D.C[S.cls].n, S.asc).includes(r.P.weapon);
 function mainSet(n, drop) {
   const g = D.G.find(q => q.n === n),

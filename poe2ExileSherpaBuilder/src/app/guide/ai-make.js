@@ -11,7 +11,7 @@ let amC = 'Witch',
   amB = 0;
 const amMx = [3, 3, 3, 3, 3, 3, 4, 4, 5],
   amW = g => E.weaponsFor(g, amC, amA),
-  amMain = () => D.G.filter(g => E.isMain(g) && !(g.sp > 0) && K.parts(g).length && amW(g).length),
+  amMain = () => D.G0.filter(g => E.isMain(g) && !(g.sp > 0) && K.parts(g).length && amW(g).length),
   amIx = () => D.C.findIndex(c => c.n === amC);
 // 전직마다 추천하는 주력 스킬 3가지. 공개된 1.0 빌드 순위에 나오는 것을 먼저 넣고, 모자라면 그 전직의 무기와 속성에 맞는 것으로 채웠다 (2026-12-25)
 const AMR = {
@@ -158,8 +158,8 @@ function amPr() {
       return z.length > 62 ? z.slice(0, 60) + '…' : z;
     },
     M = new Set(amMain()),
-    A = D.G.filter(g => !(g.sp > 0)),
-    P = D.G.filter(g => g.sp > 0),
+    A = D.G0.filter(g => !(g.sp > 0)),
+    P = D.G0.filter(g => g.sp > 0),
     Z = D.P.filter(s => !s.L),
     mg = gyGem(amM),
     an = E.AN[amA],
@@ -418,7 +418,7 @@ async function amMake(o, say9) {
     start = plStart(ci),
     ds = amDs(start),
     NX = (L, f = x => x) => L.map(x => [f(x), amNz(x.t !== undefined && x.a ? nm(x) : gn(x)), amNz(x._n || x.n)]);
-  const G = NX(D.G),
+  const G = NX(D.G0),
     P = NX(D.P.filter(s => !s.L)),
     N = [...E.N.values()]
       .filter(n => (n.t === 1 || n.t === 2) && ds.has(n.id))

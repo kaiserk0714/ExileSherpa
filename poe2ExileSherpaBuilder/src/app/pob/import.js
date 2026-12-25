@@ -89,6 +89,8 @@ function pkSet() {
       IM.sa = 0;
       gen(1);
       if (IM.st.Spirit > 0) IM.sa = IM.st.Spirit - (IM.st.SpiritUnreserved || 0) - r.S.all;
+      // 무기 세트를 나눠 쓰는데 PoB 합계를 더하면 넘치는 경우: PoB가 세트를 안 가리고 더한 값이라 쓰지 않는다
+      if (IM.sa > 0 && r.S.sets?.length > 1 && r.S.sets.some(z => z.s <= z.t && z.s + IM.sa > z.t)) IM.sa = 0;
       const x = hX(),
         q = x && [x.a.dps, x.b.dps];
       if (q && q[0] > 0 && !(v > 0)) {

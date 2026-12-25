@@ -51,6 +51,7 @@ function makeImport(D, E, KO) {
     PI = new Map();
   for (const g of D.G) {
     GI.set(last(g.id), g);
+    for (const i of g.ids || []) GI.set(last(i), g);
     GI.set('n:' + g.n.toLowerCase(), g);
   }
   for (const p of D.P) {
@@ -443,6 +444,9 @@ function makeImport(D, E, KO) {
                 GI.get('n:tame beast'))
               : GI.get(id) || GI.get('n:' + n.toLowerCase()),
             s = !g && (PI.get(id) || PI.get('n:' + n.toLowerCase()));
+          // 기본 공격은 PoB에서 주력으로 골랐을 때만 스킬로 본다
+          if (g && g.gr && g.gr.d && i !== (+A(B, 'mainSocketGroup') || 1) - 1) continue;
+          if (g && g.gr && D.GS[n]) G.gr = { n, lv: +A(q, 'level') || 0 };
           if (g) G.act.push({ g, lv: (+A(q, 'level') || 0) + (+A(q, 'corruptLevel') || 0), q: +A(q, 'quality') || 0, cn: Math.max(1, +A(q, 'count') || 1) });
           else if (s) G.sup.push(s);
           else if (D.GS[n]) G.gr = { n, lv: +A(q, 'level') || 0 };
@@ -481,7 +485,7 @@ function makeImport(D, E, KO) {
     if (!c.length) throw IMPE('피해를 주는 주력 스킬을 찾지 못했어요. PoB에서 주력 스킬을 넣고 다시 복사하세요.');
     M.main = c[0].n;
     M.mains = new Set(c.map(g => g.n));
-    M.sure = !!(mg && !mg.src && mg.act.some(a => a.g === c[0]));
+    M.sure = !!(mg && mg.act.some(a => a.g === c[0] && (a.g.gr || !mg.src)));
     M.pm = mg && mg.nm && !mg.act.length && mg.src !== 'Default Attack' ? mg.nm : ''; // PoB에서 고른 주력이 전직·장비 스킬일 때
     M.g3 = [...M.act.values()].find(a => a.o3 && !a.g.sp)?.g.n || [...M.act.values()].find(a => a.s3 && !(a.set & 1) && !a.g.sp && !a.G.src)?.g.n || '';
     const two = [...M.act.values()].find(a => a.set === 2 && !a.g.sp && a.g !== c[0]);

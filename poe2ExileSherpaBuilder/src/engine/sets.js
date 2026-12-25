@@ -79,7 +79,7 @@ function makeSets(D, E, K) {
   function options(r) {
     const A = [...new Set([...r.F.filter(z => !z.par).map(z => z.g), r.P.g])].filter(ok),
       J = {},
-      all = D.G.filter(g => ok(g) && !A.includes(g)),
+      all = (D.G0 || D.G).filter(g => ok(g) && !A.includes(g)),
       n = g => (J[g.n] ? J[g.n].n : 0);
     return { A, B: all.filter(g => n(g) >= E.MINN).sort((a, b) => n(b) - n(a)), C: all.filter(g => n(g) < E.MINN) };
   }

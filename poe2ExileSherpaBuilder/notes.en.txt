@@ -1,3 +1,9 @@
+# 1.34.0 | 2026-12-25 | Added
+## Cost tab on the DPS screen
+- A table shows how much mana, life, energy shield and other resources each skill costs.
+- It shows cost and regeneration per second and how long you last using the main skill.
+- Ascendancy nodes are now in the passives column, marked [Ascendancy].
+
 # 1.33.3 | 2026-12-25 | Improved
 ## What raises your DPS
 - Skills, gear, ascendancy and passives now scroll separately, with their titles fixed on top.

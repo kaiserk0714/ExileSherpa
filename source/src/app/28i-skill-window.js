@@ -6,6 +6,8 @@ function cmOne(cm) {
   for (const [n, L] of M) cm['sk:' + n] = [cm['sk:' + n], ...L.sort((x, y) => x[0] - y[0]).map(z => z[1])].filter(Boolean).join('\n');
   if (cm.ws) { cm.ws2 = [cm.ws2, cm.ws].filter(Boolean).join('\n'); delete cm.ws; } return cm;
 }
+// 구간 설명 칸은 없앴다. 적혀 있던 글은 그 구간 주력 스킬의 코멘트 맨 앞으로 옮긴다
+function cmTop(s) { const d = s.cm.d?.trim(); if (!d) { delete s.cm.d; return; } const n = s.st && !s.st.nm ? D.G[s.st.main]?.n : s.sm?.sk?.[0]?.[0]; if (!n) return; const k = 'sk:' + n; s.cm[k] = [d, s.cm[k]].filter(Boolean).join('\n'); delete s.cm.d; }
 const GWT = () => GU.mp ? '주력 스킬 고르기' : { in: '보조 장착 스킬젬', recs: '추천 스킬젬', rec: '추천 보조젬', skill: '스킬젬', all: '보조젬', spi: '정신력스킬젬' }[GU.tab];
 const gFrm = () => `<div class="glt"><button type="button" class="btn" data-wsq="1" aria-haspopup="dialog">무기 세트</button><div id="gLs"></div></div><aside id="gL" aria-label="장착 스킬"></aside><div id="gC"></div><aside id="gP" aria-label="젬 고르기와 코멘트"><div id="gtb"></div><div id="gCm"></div></aside><div id="gW" hidden><div id="gR" role="dialog" aria-modal="true" aria-labelledby="gwt"><div class="gwh"><h3 id="gwt"></h3><button type="button" class="btn" data-gwx="1" aria-label="닫기">✕</button></div><div class="grh"><input type="search" id="gq" placeholder="젬 이름, 효과, 태그 검색" aria-label="젬 이름, 효과, 태그 검색" autocomplete="off"><div id="gfl" role="group" aria-label="속성 필터"></div><div id="gws"></div><div id="gtg" role="status"></div></div><div id="gls"></div><div class="gwf"><button type="button" class="btn on" data-gwx="1">닫기</button></div></div></div>`;
 // 안에 스킬 젬을 못 넣는 스킬에서 눌렀을 때: 까닭과, 어떤 스킬 젬에 쓰는 기능인지 알려 준다

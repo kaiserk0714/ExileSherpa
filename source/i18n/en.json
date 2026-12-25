@@ -3166,8 +3166,6 @@
 "보조 장착 스킬젬을 쓰는 스킬젬": "Gems that hold other skill gems",
 "아래 스킬젬은 안에 다른 스킬젬을 넣어서 써요. 스킬에 추가한 다음 그 스킬을 고르고 넣으면 돼요.": "These gems work by holding other skill gems. Add one, select it, then pick what goes inside.",
 "안에 넣는 젬:": "Holds:",
-"§구간 설명": "Range § description",
-"§구간 설명: 사냥터, 목표, 주의할 점 (@를 치면 스킬 목록)": "Range § description: farming spots, goals, things to watch (type @ for the skill list)",
 "구간 빼기": "Remove range",
 "구간 추가": "Add range"
 }

@@ -1,7 +1,7 @@
 # 1.27.0 | 2026-12-25 | Improved
 ## Leveling guide header in two rows
 - Levels, range name, range buttons and required quests now share one row. Adding and removing ranges are just + and −.
-- The range description moved next to the guide name and follows the selected range.
+- The range description box is gone. Text you wrote there was moved to that range's main skill comment.
 - The screen below gained the space that was saved.
 
 # 1.26.7 | 2026-12-25 | Fixed

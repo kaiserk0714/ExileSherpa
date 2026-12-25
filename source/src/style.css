@@ -564,3 +564,7 @@ span.stb{display:inline-flex;align-items:center;justify-content:center;cursor:de
 .gn-k .rq{padding:5px 14px;border-top:1px solid #6b5a33}.gn-s{--c:#f29d5c;margin:0 10px;padding:3px 0;border-top:2px solid var(--c)}.gn-s.i{--c:#c3cbd6}.gn-s.r{--c:#b8daf1}.gn-s.p{--c:#ff8a80}.gn-s.s{--c:#8ec5ff}.gn-s .gv-ln{border:0;height:auto;min-height:30px;padding:2px 0;grid-template-columns:42px minmax(0,1fr) 58px}.gn-s.i .gv-ln{min-height:26px}.gn-s .gv-mt{max-height:none;line-height:1.35}.gn-s .gv-tt{padding:0;text-align:left}.gn-s .gv-tt i{width:34px}.gn-s.r .gv-mt:not(.no){color:#b8daf1}@container(max-width:430px){.gn-k dl{grid-template-columns:minmax(0,1fr)}.gn-k dl:before{display:none}}
 #t-gear[data-m="1"] .gv-d2:has(.gn-k){padding:10px 8px 10px 14px}
 #t-gear[data-m="1"] .gv-det .gv-dh .btn{height:38px;min-height:0;display:inline-flex;align-items:center}
+/* 빌드 보기 안내 칸 */
+@media(min-width:1181px){.gn-g{max-height:100%;overflow:auto;scrollbar-width:thin;scrollbar-color:#566274 transparent;scrollbar-gutter:stable}}.gn-g .gv-sd{padding:0;border:0;background:none}#gCm .gn-b{min-height:0;overflow:auto;scrollbar-width:thin}
+@media(min-width:1181px){#t-gear .gv-inv .gv-jg{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#566274 transparent}#t-gear .gv-jw .gv-tip{z-index:6}}
+.gn-j{display:flex;align-items:center;gap:12px;flex:none;white-space:nowrap;font-size:15.5px;margin-right:auto}.gn-t:has(.gn-j) .gn-r{flex:0 1 auto}.gn-j{padding-left:16px;border-left:1px solid var(--line)}

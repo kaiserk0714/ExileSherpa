@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><title>POE2 빌드 생성기</title><link rel="icon" type="image/png" href="favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="boot.js?v=222f6af8"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=4a9e620d"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=4001fd2d"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=8231b086">
+<script src="boot.js?v=146d3799"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=4a9e620d"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=4001fd2d"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=8231b086">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#111418;--deep:#0f1216;--pan:#20252d;--line:#3d4653;--ink:#f5f7fa;--dim:#b4bdca;--ac:#e8d5c0;--on:#111418;--df:#6fdcab}
@@ -571,6 +571,10 @@ span.stb{display:inline-flex;align-items:center;justify-content:center;cursor:de
 .gn-k .rq{padding:5px 14px;border-top:1px solid #6b5a33}.gn-s{--c:#f29d5c;margin:0 10px;padding:3px 0;border-top:2px solid var(--c)}.gn-s.i{--c:#c3cbd6}.gn-s.r{--c:#b8daf1}.gn-s.p{--c:#ff8a80}.gn-s.s{--c:#8ec5ff}.gn-s .gv-ln{border:0;height:auto;min-height:30px;padding:2px 0;grid-template-columns:42px minmax(0,1fr) 58px}.gn-s.i .gv-ln{min-height:26px}.gn-s .gv-mt{max-height:none;line-height:1.35}.gn-s .gv-tt{padding:0;text-align:left}.gn-s .gv-tt i{width:34px}.gn-s.r .gv-mt:not(.no){color:#b8daf1}@container(max-width:430px){.gn-k dl{grid-template-columns:minmax(0,1fr)}.gn-k dl:before{display:none}}
 #t-gear[data-m="1"] .gv-d2:has(.gn-k){padding:10px 8px 10px 14px}
 #t-gear[data-m="1"] .gv-det .gv-dh .btn{height:38px;min-height:0;display:inline-flex;align-items:center}
+/* 빌드 보기 안내 칸 */
+@media(min-width:1181px){.gn-g{max-height:100%;overflow:auto;scrollbar-width:thin;scrollbar-color:#566274 transparent;scrollbar-gutter:stable}}.gn-g .gv-sd{padding:0;border:0;background:none}#gCm .gn-b{min-height:0;overflow:auto;scrollbar-width:thin}
+@media(min-width:1181px){#t-gear .gv-inv .gv-jg{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#566274 transparent}#t-gear .gv-jw .gv-tip{z-index:6}}
+.gn-j{display:flex;align-items:center;gap:12px;flex:none;white-space:nowrap;font-size:15.5px;margin-right:auto}.gn-t:has(.gn-j) .gn-r{flex:0 1 auto}.gn-j{padding-left:16px;border-left:1px solid var(--line)}
 </style>
 </head><body>
 <div id="app"><div id="bz" role="status" hidden>계산 중…</div>

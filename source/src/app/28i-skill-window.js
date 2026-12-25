@@ -1,4 +1,4 @@
-// ---- 레벨링 가이드 스킬 화면: 젬은 가운데 창에서 고르고, 오른쪽에는 창을 여는 단추와 이 스킬의 코멘트 한 칸만 둔다
+// ---- 스킬 화면(빌드 보기, 레벨링 가이드 같이 씀): 젬은 가운데 창에서 고르고, 오른쪽에는 창을 여는 단추와 이 스킬의 코멘트 한 칸만 둔다
 // 예전에 나눠 적은 코멘트(채용 이유, 운용 방법, 보조 젬별, 바꿔 쓰는 순서)를 한 칸으로 합친다
 function cmOne(cm) {
   const M = new Map(), add = (n, i, v) => { if (!M.has(n)) M.set(n, []); M.get(n).push([i, v]); };
@@ -27,10 +27,10 @@ function gWin(on) {
   gems(); if (on) ($('gR').classList.contains('no') ? $('gR').querySelector('[data-gwx]') : $('gq')).focus({ preventScroll: true }); else if (gwF) $('t-gem').querySelector(gwF)?.focus({ preventScroll: true });
 }
 function gwDraw(c) {
-  if (gyV) GU.win = 0; if (GU.win) wnFit(); $('gW').hidden = !GU.win; $('gP').hidden = !!gyV; if (gyV) return; const nm = S.nm && !c.z, mt = c.z && isMeta(c.g);
+  const vw = GM && gyV; if (vw) GU.win = 0; if (GU.win) wnFit(); $('gW').hidden = !GU.win; $('gP').hidden = !!vw; if (vw) return; const nm = GM && S.nm && !c.z, mt = c.z && isMeta(c.g);
   const no = GU.tab === 'in' && !mt && !nm; $('gR').classList.toggle('no', no); if (GU.win) no ? gwNo(c) : gRight(c);
   $('gtb').className = 'g6'; $('gtb').innerHTML = [['skill', '스킬젬'], ['all', '보조젬'], ['spi', '정신력스킬젬'], ['in', '보조 장착 스킬젬'], ['recs', '추천 스킬젬'], ['rec', '추천 보조젬']].map(([k, t]) => `<button type="button" data-gtab="${k}" aria-haspopup="dialog">${t}</button>`).join('');
-  { const b = $('gCm'), k = nm ? '' : 'sk:' + c.g.n, v = k && gySg().cm?.[k] || '', o = b.querySelector('gy-ed'); if (!k) b.innerHTML = ''; else if (!o || o.dataset.cm !== k || o.value !== v || b.dataset.l !== S.lang) { b.dataset.l = S.lang; b.innerHTML = `<h3>[ ${esc(gn(c.g))} ] 코멘트</h3>${gyEdH(`data-cm="${esc(k)}" aria-label="${esc(gn(c.g))} 코멘트"`, v, '왜 쓰는지, 어떻게 쓰는지 적으세요 (@를 치면 스킬 목록)')}`; } }
+  if (!GM) { const own = !c.z || c.g.sp > 0 || c.z.tb, h = own ? advBox('gem', w => w.m[0] !== 'few' && (!c.z || w.t === 'spi')) : ''; $('gCm').dataset.l = ''; $('gCm').innerHTML = `<h3>[ ${esc(gn(c.g))} ] 안내</h3><div class="gn-b">${h || '<p class="dim">지금 고칠 점이 없어요.</p>'}</div>`; } else { const b = $('gCm'), k = nm ? '' : 'sk:' + c.g.n, v = k && gySg().cm?.[k] || '', o = b.querySelector('gy-ed'); if (!k) b.innerHTML = ''; else if (!o || o.dataset.cm !== k || o.value !== v || b.dataset.l !== S.lang) { b.dataset.l = S.lang; b.innerHTML = `<h3>[ ${esc(gn(c.g))} ] 코멘트</h3>${gyEdH(`data-cm="${esc(k)}" aria-label="${esc(gn(c.g))} 코멘트"`, v, '왜 쓰는지, 어떻게 쓰는지 적으세요 (@를 치면 스킬 목록)')}`; } }
   if (!GU.win) return; $('gwt').textContent = GWT(); if (no) return; const su = !GU.mp && (GU.tab === 'rec' || GU.tab === 'all'), p = GU.pend && D.P.find(s => s.n === GU.pend);
   $('gws').innerHTML = su ? `<b>${esc(gn(c.g))} ${c.L.length}/${c.max}</b>${c.L.map((q, i) => `<button type="button" ${p ? 'data-gpk' : 'data-gsw'}="${i}" aria-pressed="${!p && GU.slot === i}">${sIc(q.s)}${esc(gn(q.s))}</button>`).join('')}${Array.from({ length: Math.max(0, c.max - c.L.length) }, () => '<span>빈 칸</span>').join('')}` : ''; $('gws').classList.toggle('pk', !!p);
   if (su) { $('gtg').hidden = !(p || GU.slot >= 0 || c.L.length >= c.max); $('gtg').innerHTML = p ? `<span><b>${esc(gn(p))}</b> 대신 뺄 젬을 위에서 누르세요.</span><button class="lk" data-gpx="1">취소</button>` : GU.slot >= 0 ? `<span><b>${esc(gn(c.L[GU.slot].s))}</b> 대신 넣을 젬을 고르세요.</span><button class="lk" data-gpx="1">취소</button>` : '<span>칸이 다 찼어요. 위에서 뺄 젬을 누르고 새 젬을 고르세요.</span>'; }
@@ -39,12 +39,12 @@ $('t-gem').addEventListener('click', e => { if (e.target.closest('[data-gwx]') |
 // 무기 세트 창: 원래 화면을 그대로 가운데 창으로 띄운다
 const wsHd = () => '<div class="gwh"><h3 id="wst">무기 세트</h3><button type="button" class="btn" data-wsx="1" aria-label="닫기">✕</button></div>';
 const WSB = document.createElement('div'); WSB.id = 'wsB'; WSB.hidden = true; $('t-ws').before(WSB);
-function wsUp() { const on = !!(GM && GU.ws && S.tab === 'gem' && r && !S.nw), t = $('t-ws'); t.classList.toggle('wsw', on); WSB.hidden = !on; if (on) { wnFit(); t.hidden = false; t.setAttribute('role', 'dialog'); t.setAttribute('aria-labelledby', 'wst'); } else if (S.tab !== 'ws') { t.hidden = true; t.setAttribute('role', 'tabpanel'); t.removeAttribute('aria-labelledby'); } }
+function wsUp() { const on = !!(GU.ws && S.tab === 'gem' && r && !S.nw), t = $('t-ws'); t.classList.toggle('wsw', on); WSB.hidden = !on; if (on) { wnFit(); t.hidden = false; t.setAttribute('role', 'dialog'); t.setAttribute('aria-labelledby', 'wst'); } else if (S.tab !== 'ws') { t.hidden = true; t.setAttribute('role', 'tabpanel'); t.removeAttribute('aria-labelledby'); } }
 function wsWin(on) { GU.ws = on ? 1 : 0; ws1Back(); if (on) sets(); wsUp(); if (on) { $('t-ws').scrollTop = 0; $('t-ws').querySelector('[data-wsx]').focus({ preventScroll: true }); } else { gems(); $('t-gem').querySelector('[data-wsq]')?.focus({ preventScroll: true }); } }
-{ const t0 = tabs; tabs = function () { if (GM && S.tab === 'ws') { S.tab = 'gem'; GU.ws = 1; } else if (S.tab !== 'gem' || !GM) { GU.ws = 0; GU.win = 0; } const v = t0.apply(this, arguments); wsUp(); return v; }; }
+{ const t0 = tabs; let gm0 = GM; tabs = function () { if (gm0 !== GM) { gm0 = GM; GU.ws = 0; GU.win = 0; GU.mp = 0; } if (S.tab === 'ws') { S.tab = 'gem'; GU.ws = 1; if (r && !S.nw && !GM) sets(); } else if (S.tab !== 'gem') { GU.ws = 0; GU.win = 0; } const v = t0.apply(this, arguments); wsUp(); return v; }; }
 WSB.addEventListener('click', () => wsWin(0)); $('t-ws').addEventListener('click', e => { if (e.target.closest('[data-wsx]')) wsWin(0); const b = e.target.closest('[data-wz]'); if (b) ws2Pk(b.dataset.wz); });
 document.addEventListener('keydown', e => {
-  if (!GM || S.tab !== 'gem' || !(GU.win || GU.ws) || document.querySelector('dialog[open]') || $('mpop') && $('mpop').offsetWidth) return;
+  if (S.tab !== 'gem' || !(GU.win || GU.ws) || document.querySelector('dialog[open]') || $('mpop') && $('mpop').offsetWidth) return;
   if (e.key === 'Escape') { if (GU.ws && ($('wsp') && !$('wsp').hidden || !$('skp').hidden)) return; e.preventDefault(); GU.ws ? wsWin(0) : gWin(0); return; }
   if (e.key !== 'Tab') return; const L = [...(GU.ws ? $('t-ws') : $('gR')).querySelectorAll('button,a[href],input,select,summary,gy-ed')].filter(x => !x.disabled && x.offsetWidth), a = document.activeElement, i = L.indexOf(a); if (L.length && (i < 0 || (e.shiftKey ? !i : i === L.length - 1))) { e.preventDefault(); L[e.shiftKey ? L.length - 1 : 0].focus(); }
 }, true);

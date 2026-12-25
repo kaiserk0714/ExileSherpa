@@ -1,3 +1,12 @@
+# 1.30.0 | 2026-12-25 | Improved
+## Build View skills and gear
+- Both screens now match the leveling guide. Gem picking, suggested gear, weapon sets and the resistance breakdown open as windows.
+- The notes panel on the right shows fixes, suggested uniques and gear you made.
+## Jewels
+- The active socket count and the passive node button moved to the top row.
+- The button now shows only active sockets, and is disabled when there are none.
+- Long lists scroll inside their own panel.
+
 # 1.29.0 | 2026-12-25 | Improved
 ## Leveling guide item details
 - Implicits, rune sockets, prefixes and suffixes are now split only by coloured lines, so an item fits without scrolling.

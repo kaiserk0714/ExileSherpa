@@ -1,3 +1,8 @@
+# 1.33.1 | 2026-12-25 | Improved
+## Defence screen
+- Resistances and defences are now separate tabs.
+- The defence tab always shows armour, evasion, energy shield and runic ward for every slot, plus what passives add and the final value.
+
 # 1.33.0 | 2026-12-25 | Improved
 ## Defence screen
 - Everything now fits on one screen, like the DPS screen. Largest hits, survivability, movement and resources always show on the left.

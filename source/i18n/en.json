@@ -3222,5 +3222,13 @@
 "정신력 목걸이 거래소": "Spirit amulet trade",
 "좋아지는 것": "Improves",
 "추가하면 좋은 정신력 스킬젬": "Spirit skill gems worth adding",
-"추가해 보기": "Try it"
+"추가해 보기": "Try it",
+"패시브와 그 밖": "Passives and other",
+"최종": "Final",
+"부위 수치는 퀄리티와 그 장비의 옵션까지 넣은 값이에요.": "Slot values include quality and the mods on that item.",
+"사용 중인 정신력 스킬 젬": "Spirit skill gems in use",
+"사용 중인 정신력 스킬 젬이 없어요.": "No Spirit skill gems in use.",
+"추가하면 좋은 정신력 스킬 젬": "Spirit skill gems worth adding",
+"핵심 노드 효과로 에너지 보호막이 전부 마나로 바뀌어서 최종이 0이에요.": "A keystone turns all energy shield into mana, so the final value is 0.",
+"부위 수치는 퀄리티와 그 장비의 옵션까지 넣은 값이에요.§": "Slot values include quality and the mods on that item.§"
 }

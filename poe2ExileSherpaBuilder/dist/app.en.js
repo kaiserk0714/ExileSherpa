@@ -21417,7 +21417,6 @@ const anUq = (s, u, p) =>
     w: p ? `A unique ${p}% of players use.` : 'A unique that suits this build.',
     f: [anNm(s), s.im && s.im.rar === 'NONE' ? [] : anLs(s)],
     o: [fulN(u), u.m.slice(0, 6).map(i => jrg(T(D.S[i][1], D.S[i][0])))],
-    uq: u,
     act: { ax: { u: [s.id, u.n] } }
   });
 const anRr = (s, n = 3) =>
@@ -21454,8 +21453,6 @@ const anSup = del => {
             .join(' '),
           f: del ? [gn(del), []] : ['Empty socket', []],
           o: [gn(z.s), []],
-          dl: del,
-          nw: z.s,
           act: { ax: { gx: [...nm0, z.s.n] } }
         }
       )
@@ -21543,7 +21540,6 @@ function anIm() {
               : 'Spends what is left on the best nodes for this build first.',
             f: [p.del.length ? `Remove ${p.del.length} points` : 'Unspent points', big(p.del)],
             o: [`Take ${p.add.length} points`, big(p.add)],
-            dn: p.del.length,
             act: { fx: 'part' }
           }
         )
@@ -21876,69 +21872,13 @@ const anOk = a =>
                 : WS
                   ? `${gn(WS.c.g)}${WS.x ? ` ${fm(WS.x.a.dps)}` : ''}`
                   : 'Not in use';
-// 어디서 어떻게 바꾸는지 순서대로 적는다. 분석 화면은 알려 주기만 하고 빌드를 바꾸지 않는다
-function anSt(z, f) {
-  const a = f?.act || {},
-    x = a.ax || {},
-    L = [],
-    g = gn(r.P.g),
-    slot = id => L.push(`Press the ${sn(r.E.find(s => s.id === id))} slot on the left`),
-    gear = id => {
-      slot(id);
-      L.push('Press Suggested gear');
-    };
-  if (a.sim) {
-    slot(a.sim.id);
-    const s = r.E.find(s => s.id === a.sim.id);
-    L.push(s.im ? 'In Gear menu, press Edit item' : 'In Gear menu, press Craft new');
-    if (a.sim.del) L.push(`Remove: ${a.sim.del.map(koL).join(', ')}`);
-    L.push(`Add: ${koL(a.sim.line)}`, 'Press Wear');
-  } else if (x.rr) {
-    gear(x.rr);
-    L.push('Press Wear on the rare item at the top of the list');
-  } else if (x.u) {
-    slot(x.u[0]);
-    L.push('In Gear menu, press Swap to a unique', `Find and pick ${gn(f.uq)}${eul(gn(f.uq))}`);
-  } else if (x.gx) {
-    L.push(
-      `Press ${g}${eul(g)} in the list on the left`,
-      f.dl ? `In the support list, press Swap next to ${gn(f.dl)}` : 'Press Supports on the right',
-      `Press Add next to ${gn(f.nw)}`
-    );
-  } else if (x.sx || a.sp) {
-    const q = D.G.find(q => q.n === (x.sx || a.sp));
-    L.push('Press Spirit on the right', `Press Add next to ${gn(q)}`);
-  } else if (x.b2) L.push('Press Weapon set 2', 'Under Change passives on the right, press Swap set 2 passives');
-  else if (a.jw) L.push('Press Jewels at the top and pick an empty slot', 'Press Craft new', 'Pick the base and stats listed below, then press Wear');
-  else if (a.rf) L.push('Press each slot listed below', 'In the rune sockets, press Add a rune or Swap', 'Pick the runes listed below');
-  else if (a.fx)
-    L.push(
-      'Press Change passives at the top right',
-      f.dn ? 'Under Move only low-value nodes, press Apply' : 'Under Spend remaining points, press Apply',
-      'To do it by hand, double-click nodes on the tree'
-    );
-  else if (a.cut || f?.go) L.push('Double-click the node to remove on the tree');
-  else if (z.a === 'jewel') L.push('Press Jewels at the top and pick an empty slot', 'Press Craft new or Add from stash');
-  else if (z.a === 'tree') L.push('Double-click the node to take on the tree');
-  else if (z.a === 'asc') L.push('Click a node on the ascendancy board. Clicking a taken node removes it');
-  else if (z.a === 'ws') L.push('Press Weapon set 2', 'Double-click the node to take on the tree');
-  else if (z.k === 'nm') L.push('Press Main skill at the very top and pick a skill');
-  else if (/few|swap/.test(z.k)) L.push(`Press ${g}${eul(g)} in the list on the left`, 'Press Supports on the right and add gems');
-  else if (z.a === 'spi')
-    L.push(...(/over/.test(z.k) ? ['In the list on the left, press the spirit skill to turn off', 'Press Remove skill'] : ['Press Spirit on the right and add gems']));
-  else if (/miss/.test(z.k)) L.push('Press Skills on the right and add it');
-  else if (z.a === 'gem') L.push(`Press ${g}${eul(g)} in the list on the left`, 'Change the skill level');
-  else {
-    const s = r.E.find(s => s.id === z.tab) || r.E.find(s => sn(s) === z.p);
-    L.push(s ? `Press the ${sn(s)} slot on the left` : 'Press the slot to change on the left', 'In Gear menu, press Craft new');
-    if (a.gd) L.push('To fill everything at once, press Auto-fill gear at the top');
-  }
-  return L;
-}
-const anWay = (z, f) =>
-  `<div class="an-o9"><h4>How to change it</h4><p><span>${GM ? 'Leveling Guide' : 'Build View'}</span> ▸ <b>${TN2[z.k === 'nm' ? 'gem' : z.a === 'ws' ? 'tree' : AGO[z.a]]}</b></p><ol>${anSt(z, f)
-    .map(t => `<li>${esc(t)}</li>`)
-    .join('')}</ol></div>`;
+// 제목 옆에 적는 부위 이름. 분석 화면은 알려 주기만 하고 빌드를 바꾸지 않는다
+const anPt = (z, f) => {
+  const x = f?.act?.ax || {},
+    id = f?.act?.sim?.id || x.rr || x.u?.[0] || z.tab,
+    s = r.E.find(s => s.id === id) || r.E.find(s => sn(s) === z.p);
+  return f?.act?.rf ? 'Rune' : s ? sn(s) : z.a === 'res' ? 'Gear' : ANA.find(y => y[0] === z.a)[1];
+};
 let CK = '',
   anI = 0,
   anPop = 0,
@@ -22058,17 +21998,17 @@ function chk() {
   }</div></section>`;
   const C = `<section class="an-p">${hd(3, 'Needs fixing')}<div class="an-w" data-as="c">${z ? `<div class="an-q"><b>${esc(z.p)}</b><span>${esc(z.t)}</span></div>${z.fx ? F.map((q, i) => `<button class="an-r f" data-an="f:${i}" aria-pressed="${q === f}"><i></i><span><b>${esc(q.t)}</b><small>${esc(q.s)}</small></span><span class="v">${q.g}</span></button>`).join('') || '<p class="an-m">No fix found with the current gear.</p>' : '<p class="an-m">Working out fixes.</p>'}${F.length > 1 ? '<p class="an-m">Any one of these is enough. The higher ones are worth trying first.</p>' : ''}` : '<div class="an-e"><span>Pick a problem to see how to fix it.</span></div>'}</div></section>`;
   const cd = (t, q, c) =>
-      `<div class="${c}"><small>${t}</small><b>${esc(q[0])}</b>${
-        q[1].length
-          ? `<ul>${q[1]
-              .slice(0, 9)
-              .map(l => `<li>${esc(l)}</li>`)
-              .join('')}</ul>`
-          : ''
-      }</div>`;
+    `<div class="${c}"><small>${t}</small><b>${esc(q[0])}</b>${
+      q[1].length
+        ? `<ul>${q[1]
+            .slice(0, 9)
+            .map(l => `<li>${esc(l)}</li>`)
+            .join('')}</ul>`
+        : ''
+    }</div>`;
   const D9 = `<section class="an-p">${hd(4, 'Details')}${
     z
-      ? `<div class="an-w" data-as="d"><div class="an-d">${f ? `<h2>${esc(f.t)}</h2><p>${esc(f.s)}</p>` : `<h2>${esc(z.p)}</h2><p>${esc(z.t)}</p>`}</div>${ro ? '' : anWay(z, f)}${f?.f ? `<div class="an-b">${cd('Now', f.f, '')}<span aria-hidden="true">▸</span>${cd('After', f.o, 'n')}</div>` : ''}${
+      ? `<div class="an-w" data-as="d"><div class="an-d">${f && !f.t.includes(anPt(z, f)) ? `<span class="an-o9">${esc(anPt(z, f))}</span>` : ''}${f ? `<h2>${esc(f.t)}</h2><p>${esc(f.s)}</p>` : `<h2>${esc(z.p)}</h2><p>${esc(z.t)}</p>`}</div>${f?.f ? `<div class="an-b">${cd('Now', f.f, '')}<span aria-hidden="true">▸</span>${cd('After', f.o, 'n')}</div>` : ''}${
           f?.v
             ? `<table class="an-v"><tr><th>Value</th><th>Now</th><th>After</th><th>Change</th></tr>${anT(f.v)
                 .map(

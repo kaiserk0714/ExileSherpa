@@ -1,6 +1,6 @@
 # 1.42.0 | 2026-12-25 | Improved/Fixed
 ## Analysis
-- The Analysis screen now only checks your build. The buttons that changed it are gone, and it tells you which screen to open and what to do there. Build View and Leveling Guide work the same way.
+- The Analysis screen now only checks your build. The buttons that changed it are gone, and it just tells you which part to change. Build View and Leveling Guide work the same way.
 - Back to the imported build is now in the Settings menu.
 ## Suggested gear
 - Suggested stats were checked against the game data again. Stats that can't roll on a slot and values that were too high are fixed, so expected DPS may change a little.

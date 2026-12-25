@@ -186,7 +186,6 @@ const anUq = (s, u, p) =>
     w: p ? `유저 ${p}%가 쓰는 고유 아이템이에요.` : '이 빌드와 잘 맞는 고유 아이템이에요.',
     f: [anNm(s), s.im && s.im.rar === 'NONE' ? [] : anLs(s)],
     o: [fulN(u), u.m.slice(0, 6).map(i => jrg(T(D.S[i][1], D.S[i][0])))],
-    uq: u,
     act: { ax: { u: [s.id, u.n] } }
   });
 const anRr = (s, n = 3) =>
@@ -223,8 +222,6 @@ const anSup = del => {
             .join(' '),
           f: del ? [gn(del), []] : ['빈 소켓', []],
           o: [gn(z.s), []],
-          dl: del,
-          nw: z.s,
           act: { ax: { gx: [...nm0, z.s.n] } }
         }
       )
@@ -312,7 +309,6 @@ function anIm() {
               : '남은 포인트를 이 빌드에 좋은 노드부터 찍어요.',
             f: [p.del.length ? `빼는 노드 ${p.del.length}점` : '안 찍은 포인트', big(p.del)],
             o: [`찍는 노드 ${p.add.length}점`, big(p.add)],
-            dn: p.del.length,
             act: { fx: 'part' }
           }
         )
@@ -645,69 +641,13 @@ const anOk = a =>
                 : WS
                   ? `${gn(WS.c.g)}${WS.x ? ` ${fm(WS.x.a.dps)}` : ''}`
                   : '안 쓰고 있어요';
-// 어디서 어떻게 바꾸는지 순서대로 적는다. 분석 화면은 알려 주기만 하고 빌드를 바꾸지 않는다
-function anSt(z, f) {
-  const a = f?.act || {},
-    x = a.ax || {},
-    L = [],
-    g = gn(r.P.g),
-    slot = id => L.push(`왼쪽 장비 그림에서 ${sn(r.E.find(s => s.id === id))} 칸을 누르세요`),
-    gear = id => {
-      slot(id);
-      L.push('추천 장비 버튼을 누르세요');
-    };
-  if (a.sim) {
-    slot(a.sim.id);
-    const s = r.E.find(s => s.id === a.sim.id);
-    L.push(s.im ? '장비 메뉴에서 장비 수정하기를 누르세요' : '장비 메뉴에서 새로 만들기를 누르세요');
-    if (a.sim.del) L.push(`빼기: ${a.sim.del.map(koL).join(', ')}`);
-    L.push(`추가: ${koL(a.sim.line)}`, '착용을 누르세요');
-  } else if (x.rr) {
-    gear(x.rr);
-    L.push('목록 맨 위 희귀 장비에서 착용을 누르세요');
-  } else if (x.u) {
-    slot(x.u[0]);
-    L.push('장비 메뉴에서 고유 아이템으로 변경을 누르세요', `${gn(f.uq)}${eul(gn(f.uq))} 찾아서 고르세요`);
-  } else if (x.gx) {
-    L.push(
-      `왼쪽 목록에서 ${g}${eul(g)} 누르세요`,
-      f.dl ? `보조 젬 목록에서 ${gn(f.dl)} 옆 바꾸기를 누르세요` : '오른쪽에서 보조젬을 누르세요',
-      `${gn(f.nw)} 옆 추가를 누르세요`
-    );
-  } else if (x.sx || a.sp) {
-    const q = D.G.find(q => q.n === (x.sx || a.sp));
-    L.push('오른쪽에서 정신력스킬젬을 누르세요', `${gn(q)} 옆 추가를 누르세요`);
-  } else if (x.b2) L.push('무기 세트 2를 누르세요', '오른쪽 패시브 변경에서 세트 2 패시브 교체를 누르세요');
-  else if (a.jw) L.push('위쪽 주얼을 누르고 빈 칸을 고르세요', '새로 만들기를 누르세요', '아래 적힌 베이스와 옵션을 고르고 착용을 누르세요');
-  else if (a.rf) L.push('아래 적힌 부위를 하나씩 누르세요', '룬 소켓의 룬 넣기나 바꾸기를 누르세요', '아래 적힌 룬을 고르세요');
-  else if (a.fx)
-    L.push(
-      '오른쪽 위 패시브 변경을 누르세요',
-      f.dn ? '저효율 노드 교체에서 적용을 누르세요' : '남은 포인트 할당에서 적용을 누르세요',
-      '직접 하려면 트리에서 노드를 더블클릭하세요'
-    );
-  else if (a.cut || f?.go) L.push('트리에서 뺄 노드를 더블클릭하세요');
-  else if (z.a === 'jewel') L.push('위쪽 주얼을 누르고 빈 칸을 고르세요', '새로 만들기나 보관함에서 넣기를 누르세요');
-  else if (z.a === 'tree') L.push('트리에서 찍을 노드를 더블클릭하세요');
-  else if (z.a === 'asc') L.push('전직 판에서 노드를 누르세요. 찍은 노드는 누르면 빠져요');
-  else if (z.a === 'ws') L.push('무기 세트 2를 누르세요', '트리에서 찍을 노드를 더블클릭하세요');
-  else if (z.k === 'nm') L.push('맨 위 주력 스킬 칸을 누르고 스킬을 고르세요');
-  else if (/few|swap/.test(z.k)) L.push(`왼쪽 목록에서 ${g}${eul(g)} 누르세요`, '오른쪽에서 보조젬을 누르고 추가하세요');
-  else if (z.a === 'spi')
-    L.push(...(/over/.test(z.k) ? ['왼쪽 목록에서 끌 정신력 스킬을 누르세요', '스킬 빼기를 누르세요'] : ['오른쪽에서 정신력스킬젬을 누르고 추가하세요']));
-  else if (/miss/.test(z.k)) L.push('오른쪽에서 스킬젬을 누르고 추가하세요');
-  else if (z.a === 'gem') L.push(`왼쪽 목록에서 ${g}${eul(g)} 누르세요`, '스킬 레벨을 바꾸세요');
-  else {
-    const s = r.E.find(s => s.id === z.tab) || r.E.find(s => sn(s) === z.p);
-    L.push(s ? `왼쪽 장비 그림에서 ${sn(s)} 칸을 누르세요` : '왼쪽 장비 그림에서 바꿀 칸을 누르세요', '장비 메뉴에서 새로 만들기를 누르세요');
-    if (a.gd) L.push('한 번에 채우려면 위쪽 장비 자동 채우기를 누르세요');
-  }
-  return L;
-}
-const anWay = (z, f) =>
-  `<div class="an-o9"><h4>바꾸는 방법</h4><p><span>${GM ? '레벨링 가이드' : '빌드 보기'}</span> ▸ <b>${TN2[z.k === 'nm' ? 'gem' : z.a === 'ws' ? 'tree' : AGO[z.a]]}</b></p><ol>${anSt(z, f)
-    .map(t => `<li>${esc(t)}</li>`)
-    .join('')}</ol></div>`;
+// 제목 옆에 적는 부위 이름. 분석 화면은 알려 주기만 하고 빌드를 바꾸지 않는다
+const anPt = (z, f) => {
+  const x = f?.act?.ax || {},
+    id = f?.act?.sim?.id || x.rr || x.u?.[0] || z.tab,
+    s = r.E.find(s => s.id === id) || r.E.find(s => sn(s) === z.p);
+  return f?.act?.rf ? '룬' : s ? sn(s) : z.a === 'res' ? '장비' : ANA.find(y => y[0] === z.a)[1];
+};
 let CK = '',
   anI = 0,
   anPop = 0,
@@ -827,17 +767,17 @@ function chk() {
   }</div></section>`;
   const C = `<section class="an-p">${hd(3, '고쳐야 할 것')}<div class="an-w" data-as="c">${z ? `<div class="an-q"><b>${esc(z.p)}</b><span>${esc(z.t)}</span></div>${z.fx ? F.map((q, i) => `<button class="an-r f" data-an="f:${i}" aria-pressed="${q === f}"><i></i><span><b>${esc(q.t)}</b><small>${esc(q.s)}</small></span><span class="v">${q.g}</span></button>`).join('') || '<p class="an-m">지금 장비에서 고칠 방법을 못 찾았어요.</p>' : '<p class="an-m">고칠 방법을 계산하는 중이에요.</p>'}${F.length > 1 ? '<p class="an-m">하나만 골라서 고치면 돼요. 위에 있을수록 먼저 해 볼 만해요.</p>' : ''}` : '<div class="an-e"><span>문제 부위를 누르면 고칠 방법이 나와요.</span></div>'}</div></section>`;
   const cd = (t, q, c) =>
-      `<div class="${c}"><small>${t}</small><b>${esc(q[0])}</b>${
-        q[1].length
-          ? `<ul>${q[1]
-              .slice(0, 9)
-              .map(l => `<li>${esc(l)}</li>`)
-              .join('')}</ul>`
-          : ''
-      }</div>`;
+    `<div class="${c}"><small>${t}</small><b>${esc(q[0])}</b>${
+      q[1].length
+        ? `<ul>${q[1]
+            .slice(0, 9)
+            .map(l => `<li>${esc(l)}</li>`)
+            .join('')}</ul>`
+        : ''
+    }</div>`;
   const D9 = `<section class="an-p">${hd(4, '상세 설명')}${
     z
-      ? `<div class="an-w" data-as="d"><div class="an-d">${f ? `<h2>${esc(f.t)}</h2><p>${esc(f.s)}</p>` : `<h2>${esc(z.p)}</h2><p>${esc(z.t)}</p>`}</div>${ro ? '' : anWay(z, f)}${f?.f ? `<div class="an-b">${cd('지금', f.f, '')}<span aria-hidden="true">▸</span>${cd('바꾼 뒤', f.o, 'n')}</div>` : ''}${
+      ? `<div class="an-w" data-as="d"><div class="an-d">${f && !f.t.includes(anPt(z, f)) ? `<span class="an-o9">${esc(anPt(z, f))}</span>` : ''}${f ? `<h2>${esc(f.t)}</h2><p>${esc(f.s)}</p>` : `<h2>${esc(z.p)}</h2><p>${esc(z.t)}</p>`}</div>${f?.f ? `<div class="an-b">${cd('지금', f.f, '')}<span aria-hidden="true">▸</span>${cd('바꾼 뒤', f.o, 'n')}</div>` : ''}${
           f?.v
             ? `<table class="an-v"><tr><th>수치</th><th>지금</th><th>바꾼 뒤</th><th>차이</th></tr>${anT(f.v)
                 .map(

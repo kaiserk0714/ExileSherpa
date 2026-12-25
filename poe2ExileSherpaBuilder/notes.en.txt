@@ -1,3 +1,7 @@
+# 1.26.6 | 2026-12-25 | Improved
+## Gear windows
+- The windows for picking and making gear now stay inside the gear screen and no longer cover the top and left menus.
+
 # 1.26.5 | 2026-12-25 | Fixed
 ## Left menu width
 - Folding a menu no longer changes its width. The scrollbar now always stays in place.

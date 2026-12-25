@@ -3029,12 +3029,12 @@ function gwNo(c) {
   const have = new Set([...r.F, ...r.S.use].map(z => z.g)), L = D.G.filter(g => isMeta(g)).sort((a, b) => gemLv(a) - gemLv(b) || gn(a).localeCompare(gn(b), 'ko'));
   $('gls').innerHTML = `<div class="gno9"><b>${esc(gn(c.g))}</b><p>This skill gem cannot hold other skill gems.</p></div><h4>Gems that hold other skill gems</h4><p class="dim">These gems work by holding other skill gems. Add one, select it, then pick what goes inside.</p><ul>${L.map(g => `<li class="grc off">${gIc(g)}<div class="gr"><b data-gt="${esc(g.n)}">${esc(gn(g))}</b><p>Holds: <strong>${esc(mtK(g)[0])}</strong></p></div><small class="dim gst0">${have.has(g) ? 'Added' : `From level ${gemLv(g)}`}</small></li>`).join('')}</ul>`;
 }
-// 창은 스킬 화면 영역 안에만 띄운다. 위쪽 메뉴, 왼쪽 메뉴, 구간 줄은 가리지 않는다. 영역이 너무 낮으면 위로만 조금 넓힌다
+// 창은 지금 보는 화면(스킬, 장비) 영역 안에만 띄운다. 위쪽 메뉴, 왼쪽 메뉴, 구간 줄은 가리지 않는다. 영역이 너무 낮으면 위로만 조금 넓힌다
 function wnFit() {
-  const q = $('t-gem').getBoundingClientRect(); if (!q.width) return; const b = Math.min(innerHeight, q.bottom), t = Math.max(0, Math.min(Math.max(0, q.top), b - 440)), l = Math.max(0, q.left), o = document.documentElement.style;
+  const q = $(S.tab === 'gear' ? 't-gear' : 't-gem').getBoundingClientRect(); if (!q.width) return; const b = Math.min(innerHeight, q.bottom), t = Math.max(0, Math.min(Math.max(0, q.top), b - 440)), l = Math.max(0, q.left), o = document.documentElement.style;
   for (const [k, v] of [['x', l], ['y', t], ['w', Math.min(innerWidth, q.right) - l], ['h', b - t]]) o.setProperty('--wn' + k, Math.round(v) + 'px');
 }
-new ResizeObserver(wnFit).observe($('t-gem')); addEventListener('resize', wnFit); addEventListener('scroll', () => { if (GU.win || GU.ws) wnFit(); }, { passive: true });
+{ const o = new ResizeObserver(wnFit); o.observe($('t-gem')); o.observe($('t-gear')); } addEventListener('resize', wnFit); addEventListener('scroll', () => { if (GU.win || GU.ws || S.tab === 'gear') wnFit(); }, { passive: true });
 let gwF = null;
 function gWin(on) {
   if (on && !GU.win) gwF = gKey(document.activeElement); GU.win = on ? 1 : 0; if (!on) { GU.slot = -1; GU.pend = ''; GU.f = ''; GU.mp = 0; } GU.q = ''; if ($('gq')) $('gq').value = '';

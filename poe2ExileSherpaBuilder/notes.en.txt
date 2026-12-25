@@ -1,3 +1,9 @@
+# 1.35.2 | 2026-12-25 | Improved
+## Ascendancy notes in the leveling guide
+- Ascendancy notes now open in a window, like passive notes. Nodes with a note have a yellow button.
+## Passive map
+- Passive nodes no longer keep a fixed size. Picked or not, they grow and shrink with the map.
+
 # 1.35.1 | 2026-12-25 | Improved
 ## Clearer wording
 - Clearer headings in the conditions, cost and spirit tables.

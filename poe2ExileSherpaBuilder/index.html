@@ -553,6 +553,9 @@ span.stb{display:inline-flex;align-items:center;justify-content:center;cursor:de
 @media(min-width:861px){#gyb .gy-h{flex-wrap:nowrap}#gyb .gy-r{flex-wrap:nowrap;gap:8px;margin-top:0}#gyb .gy-nm{max-width:60%;height:34px}#gyb .gy-r .gy-sg{flex:1 1 0;min-width:0;gap:5px;overflow-x:auto;scrollbar-width:thin}}
 #gyb .gy-r{white-space:nowrap}#gyb .gy-r .gy-sg:not(.pl-s)>button{flex:1 1 0;min-width:56px;min-height:34px;padding:3px 6px;justify-content:center!important;position:relative}#gyb .gy-r .gy-sg:not(.pl-s) b{font-size:15.5px}#gyb .gy-r .gy-sg:not(.pl-s) .gy-dot{position:absolute;right:4px;top:4px;width:6px;height:6px;margin:0}.gy-pm{flex:none;width:34px;height:34px;padding:0;border:1px dashed #66717f;border-radius:6px;background:none;color:var(--ink);font-size:19px;line-height:1}.gy-pm:hover:not(:disabled){background:#262d36;border-style:solid}.gy-pm:disabled{opacity:.35}
 @media(max-width:1500px) and (min-width:861px){#gyb .gy-n{width:42px!important}#gyb .gy-sn{width:88px!important}#gyb .gy-r{gap:6px!important}#gyb .gy-r .gy-sg:not(.pl-s) b{font-size:14.5px}#gyb .gy-r .gy-sg:not(.pl-s)>button{min-width:50px;padding:3px 2px}#gyb .gy-nm{min-width:240px}}
+/* 구간 버튼은 좁게, 남는 폭은 구간 이름 칸이 쓴다 */
+@media(min-width:861px){#gyb .gy-r .gy-sg:not(.pl-s){flex:0 1 auto}#gyb .gy-r .gy-sg:not(.pl-s)>button{flex:0 1 72px;min-width:52px}#gyb .gy-r .gy-sn{flex:1 1 0;width:auto!important;min-width:130px}#gyb .gy-r .gy-lv{flex:1 1 0;min-width:170px;overflow:hidden;text-overflow:ellipsis}}
+@media(min-width:861px){#gyb .gy-r label{flex:none}#gyb .gy-r .gy-n{flex:none}}@media(min-width:1501px){#gyb .gy-r .gy-sg:not(.pl-s)>button{min-width:64px}}
 </style>
 </head><body>
 <div id="app"><div id="bz" role="status" hidden>계산 중…</div>

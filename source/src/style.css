@@ -531,3 +531,6 @@ span.stb{display:inline-flex;align-items:center;justify-content:center;cursor:de
 /* 위쪽 고정 영역과 아래 화면을 나누는 굵은 선 */
 #head{border-bottom:4px solid #a88a4f}
 #gP:not([hidden]){display:flex;flex-direction:column;overflow:hidden}#gtb{flex:none}#gCm{display:flex;flex-direction:column;min-height:0}#gCm h3{flex:none}#gCm gy-ed{flex:0 1 340px;height:auto;min-height:110px}.gyv #t-gem .gbx>.gy-cm>b{font-size:16.5px;margin-bottom:6px}
+/* 가이드 이름: 기본 300px, 글이 넘치면 글 길이만큼 넓어진다 */
+@supports(field-sizing:content){#gyb .gy-nm{width:auto;field-sizing:content;min-width:300px;max-width:calc(100% - 420px);flex:0 1 auto}}@supports not (field-sizing:content){#gyb .gy-nm:focus{width:560px}}
+@media(max-width:860px){#gyb .gy-nm{min-width:0;max-width:100%}}

@@ -1,3 +1,7 @@
+# 1.26.1 | 2026-12-25 | Improved
+## Guide name box
+- The box now widens to fit a long name, so you can see all of it.
+
 # 1.26.0 | 2026-12-25 | Improved
 ## A simpler, roomier skill screen in the leveling guide
 - The five gem buttons now open a window in the middle. Search and tags are inside it, and you can add several gems in a row.

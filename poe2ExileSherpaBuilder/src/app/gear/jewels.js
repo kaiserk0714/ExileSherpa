@@ -382,7 +382,7 @@ function jTr(J, sim) {
           : {}),
       stats: [n < m ? { type: 'count', value: { min: n }, filters: F } : { type: 'and', filters: F }],
       filters: {
-        ...(hw ? {} : { type_filters: { filters: { category: { option: 'jewel' }, rarity: { option: 'nonunique' } } } }),
+        ...(hw ? {} : { ...trRty(jcl(J), 'jewel') }),
         ...trPr()
       }
     });

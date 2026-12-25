@@ -1,3 +1,10 @@
+# 1.46.3 | 2026-12-25 | Fixed
+## Trade
+- Fixed the Trade button searching for the suggested rare instead of the item on screen.
+- Uniques are searched by name, magic items as magic and rares as rare. Everything used to be searched as non-unique.
+- Imported and crafted items are searched by the mods they actually have.
+- Added the Trade button to weapon set 2.
+
 # 1.46.2 | 2026-12-25 | Added
 ## Home page
 - Added the creator credit, Jimmy's Art Space, at the bottom.

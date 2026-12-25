@@ -90,7 +90,7 @@ function flTr(c) {
       ...(v ? { value: { min: v < 1 ? v : Math.max(1, Math.floor(v * pc)) } } : {})
     })),
     P = trPr();
-  return `<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(turl({ status: { option: Z.st }, ...(P.trade_filters ? { filters: P } : {}), type: (Z.s === 'kr' && KOI.B[c.b]?.[0]) || c.b, stats: [{ type: 'and', filters: F }] }))}">거래소</a>`;
+  return `<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(turl({ status: { option: Z.st }, filters: { ...trRty(F.length ? 'mg' : 'no'), ...P }, type: (Z.s === 'kr' && KOI.B[c.b]?.[0]) || c.b, stats: [{ type: 'and', filters: F }] }))}">거래소</a>`;
 }
 function flFind() {
   const k = +gk.slice(-1),

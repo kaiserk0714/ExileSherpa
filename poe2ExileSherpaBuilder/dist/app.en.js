@@ -7333,12 +7333,17 @@ const trPr = () => {
   const z = trS();
   return +z.mx > 0 ? { trade_filters: { filters: { price: { max: +z.mx, option: z.cu } } } } : {};
 };
+// 등급: 고유는 고유, 마법은 마법, 희귀는 희귀로만 찾는다
+const TRQ = { u: 'unique', ra: 'rare', mg: 'magic', no: 'normal' },
+  trRty = (q, c) => ({
+    type_filters: { filters: { ...(c ? { category: { option: c } } : {}), rarity: { option: TRQ[q] || 'nonunique' } } }
+  });
 const tuq = u => {
     const k = trS().s === 'kr',
       P = trPr();
     return turl({
       status: { option: trS().st },
-      ...(P.trade_filters ? { filters: P } : {}),
+      filters: { ...trRty('u'), ...P },
       name: (k && u.k) || u.n,
       type: (k && u.bk) || u.b,
       stats: [{ type: 'and', filters: [] }]
@@ -7346,23 +7351,31 @@ const tuq = u => {
   },
   tuA = u =>
     `<a class="lk" target="_blank" rel="noopener noreferrer" href="${esc(tuq(u))}" aria-label="Find ${esc(gn(u))} on trade">Trade</a>`;
-// 희귀: 베이스와 옵션을 넣은 검색 주소. 시뮬레이션이면 지금 넣은 옵션, 아니면 추천 옵션
-// 위쪽 버튼(h)은 열린 시뮬레이션, 착용한 시뮬레이션 희귀, 추천 옵션 순서로 고른다
+// 희귀와 마법: 베이스와 옵션을 넣은 검색 주소. 시뮬레이션이면 지금 넣은 옵션, 추천 장비 카드(sim 없음)면 추천 옵션
+// 위쪽 버튼(h)은 지금 카드에 보이는 아이템을 그대로 찾는다: 고유는 이름, 나머지는 붙어 있는 옵션(고정 옵션과 룬은 뺀다)
 function trL(s, sim) {
   const z = S.ri?.[s.id];
   if (sim === 'h' && !(RB && RB.slot === s.id) && s.cu && z && !WU[s.id]) {
     const I = new Set((AF.I[z.b] || []).map(tkey));
-    return { base: z.b, L: z.l.filter(l => !I.delete(tkey(l))), C: z.cl };
+    return { base: z.b, L: z.l.filter(l => !I.delete(tkey(l))), C: z.cl, q: magZ(z) ? 'mg' : 'ra' };
   }
   if (sim && RB && RB.slot === s.id)
-    return { base: RB.b, L: RB.L.filter(q => q.ty !== 'I').flatMap(q => q.l), C: RB.c === 'o' && RB.cl ? RB.cl.l : [] };
+    return { base: RB.b, L: RB.L.filter(q => q.ty !== 'I').flatMap(q => q.l), C: RB.c === 'o' && RB.cl ? RB.cl.l : [], q: RB.L.every(q => q.ty === 'I') ? 'no' : magZ(rbZ()) ? 'mg' : 'ra' };
+  if (sim === 'h') {
+    const u = uOf(s),
+      im = u ? null : imOf(s, u);
+    if (u) return { u };
+    if (im && im.rar !== 'NONE')
+      return { base: im.base, L: im.lines.filter((l, i) => !/^[IRC]$/.test(im.inf?.[i]?.g || '')), q: rqS(s, u) };
+  }
   const o = s.og || s,
     c = o.im && !o.im0 ? o.rec : { base: o.base, mods: o.mods };
-  return { base: c.base?.[0], L: (o.im && !o.im0 ? c.mods : o.mods).map(m => m[0]) };
+  return { base: c.base?.[0], L: (o.im && !o.im0 ? c.mods : o.mods).map(m => m[0]), q: 'ra' };
 }
 function trRare(s, sim) {
-  const { base, L, C } = trL(s, sim),
-    H = new Map(),
+  const { base, L, C, u, q } = trL(s, sim);
+  if (u) return tuq(u);
+  const H = new Map(),
     put = gs => {
       for (const g of gs)
         g[2][g[2].length - 1][1].forEach((l, i) => {
@@ -7417,15 +7430,16 @@ function trRare(s, sim) {
     ...(K && Z.base ? { type: trS().s === 'kr' && /[가-힣]/.test(K[0]) ? K[0] : base } : {}),
     stats: [n < F.length ? { type: 'count', value: { min: n }, filters: F } : { type: 'and', filters: F }],
     filters: {
-      type_filters: { filters: { category: { option: tcat(key) }, rarity: { option: 'nonunique' } } },
+      ...trRty(q, tcat(key)),
       ...(df.length ? { equipment_filters: { filters: Object.fromEntries(df.map(k => [k, { min: 1 }])) } } : {}),
       ...(Z.lv ? { req_filters: { filters: { lvl: { max: S.lv } } } } : {}),
       ...trPr()
     }
   });
 }
-const trBtn = (s, sim) =>
-  `<a class="btn" target="_blank" rel="noopener noreferrer" data-tg="${esc(s.id)}"${sim ? ` data-ts="${sim}"` : ''} href="${esc(trRare(s, sim))}">Trade</a>`;
+// s2: 세트 2 무기는 누를 때 다시 만들지 않고 그릴 때의 주소를 쓴다
+const trBtn = (s, sim, s2) =>
+  `<a class="btn" target="_blank" rel="noopener noreferrer"${s2 ? '' : ` data-tg="${esc(s.id)}"`}${sim ? ` data-ts="${sim}"` : ''} href="${esc(trRare(s, sim))}">Trade</a>`;
 const trOpt = (L, v) =>
   L.map(([a, b]) => `<option value="${esc(a)}"${String(a) === String(v) ? ' selected' : ''}>${esc(b)}</option>`).join('');
 // 거래소 설정 창
@@ -7442,14 +7456,15 @@ const trN = () => [
     ['gl', 'Global']
   ];
 const trOk = s => {
+  if (uOf(s) || (s.im && s.im.rar !== 'NONE')) return true;
   const o = s.og || s,
     c = o.im && !o.im0 ? o.rec : o;
   return !!(c && c.base && c.base[0]) || !!(RB && RB.slot === s.id);
 };
-const trSet = s => {
+const trSet = (s, s2) => {
   const z = trS(),
     q = (f, n, L) => `<label>${n}<select data-tf="${f}">${trOpt(L, z[f])}</select></label>`;
-  return `<span class="trs">${trOk(s) ? trBtn(s, 'h') : ''}${q('s', 'Server', trSV)}${q('l', 'League', TLG)}${q('n', 'Mods', trN())}</span>`;
+  return `<span class="trs">${trOk(s) ? trBtn(s, 'h', s2) : ''}${q('s', 'Server', trSV)}${q('l', 'League', TLG)}${q('n', 'Mods', trN())}</span>`;
 };
 function trDlg() {
   const z = trS(),
@@ -11509,7 +11524,7 @@ function gDet() {
       if (!s) return { z: null, h: '', nm: gKn(gk), s: null };
       const z = s2 && e2 ? null : gIt(gk, s),
         u = uOf(s);
-      return { z, s, u, nm: sn(s), own: !!ownW(s, u), h: z && !s2 && KOI && AF ? trSet(s) : '' };
+      return { z, s, u, nm: sn(s), own: !!ownW(s, u), h: z && KOI && AF ? trSet(s, s2) : '' };
     },
     o = s2 ? on2(f) : f(),
     { z, s, u, own } = o,
@@ -11568,7 +11583,7 @@ function gJtab() {
   };
   const plus = `<span class="gv-jw c${n % 3}"><button class="gv-c plus" data-gj="${n}" aria-pressed="${gJn === n}" aria-label="Next slot">+</button>${gTip === n ? '<span class="gv-tip" role="alert">Fill the empty slot before this one first.</span>' : ''}</span>`;
   const b = z
-    ? sel.J && jTr({ b: sel.J.b, l: sel.J.l, u: sel.J.u })
+    ? sel.J && jTr(sel.J)
     : '<button class="btn on" data-gv="new">Craft new</button><button class="btn" data-gv="uni">Unique items</button><button class="btn" data-gv="lib">Add from stash</button>';
   return `<div class="gv-eq jq"><section class="gv-inv"><div class="gv-jg">${L.map(cel).join('')}${plus}</div></section><section class="gv-det">${gHd('Jewels', b, gMenu([gM('edit', 'Edit item', !z || (sel.J.u && ![HW, PB, PS].includes(sel.J.u))), gM('new', 'Craft new'), gM('uni', 'Swap to a unique'), gM('lib', 'Add from stash'), gM('clr', 'Clear', !z, 'x')]))}<div class="gv-d2">${gCard('Jewel', z, { id: 'Jewel ' + (gJn + 1) })}<div class="gv-sd" id="gsd" data-key="Jewel ${gJn + 1}">${over ? '<p class="dn">Jewels ringed in red have no active socket, so they aren\'t counted. Allocate more jewel sockets on the tree.</p>' : ''}${sel.J?.u === PS ? jPSi(sel.J, !gyV) : ''}${sin.length ? `<div class="gv-rc"><small class="dim">Jewel sockets off the tree (imported)</small>${sin.map(q => `<b class="nl ${jcl(jJ(q))}">${esc(jnm(jJ(q)))}</b>`).join('')}</div>` : ''}</div></div></section></div>`;
 }
@@ -11706,7 +11721,7 @@ function flTr(c) {
       ...(v ? { value: { min: v < 1 ? v : Math.max(1, Math.floor(v * pc)) } } : {})
     })),
     P = trPr();
-  return `<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(turl({ status: { option: Z.st }, ...(P.trade_filters ? { filters: P } : {}), type: (Z.s === 'kr' && KOI.B[c.b]?.[0]) || c.b, stats: [{ type: 'and', filters: F }] }))}">Trade</a>`;
+  return `<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(turl({ status: { option: Z.st }, filters: { ...trRty(F.length ? 'mg' : 'no'), ...P }, type: (Z.s === 'kr' && KOI.B[c.b]?.[0]) || c.b, stats: [{ type: 'and', filters: F }] }))}">Trade</a>`;
 }
 function flFind() {
   const k = +gk.slice(-1),
@@ -12503,7 +12518,7 @@ function jTr(J, sim) {
           : {}),
       stats: [n < m ? { type: 'count', value: { min: n }, filters: F } : { type: 'and', filters: F }],
       filters: {
-        ...(hw ? {} : { type_filters: { filters: { category: { option: 'jewel' }, rarity: { option: 'nonunique' } } } }),
+        ...(hw ? {} : { ...trRty(jcl(J), 'jewel') }),
         ...trPr()
       }
     });
@@ -13671,7 +13686,7 @@ function chTr(c) {
     pc = Z.p / 100,
     F = c.m.map(([g, , v]) => ({ id: `explicit.stat_${CHM[g][1]}`, value: { min: v < 1 ? v : Math.max(1, Math.floor(v * pc)) } })),
     P = trPr();
-  return `<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(turl({ status: { option: Z.st }, ...(P.trade_filters ? { filters: P } : {}), type: (Z.s === 'kr' && (c.b === 'Cleansing Charm' ? 'Cleansing Charm' : jbk(c.b))) || c.b, stats: [{ type: 'and', filters: F }] }))}">Trade</a>`;
+  return `<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(turl({ status: { option: Z.st }, filters: { ...trRty(F.length ? 'mg' : 'no'), ...P }, type: (Z.s === 'kr' && (c.b === 'Cleansing Charm' ? 'Cleansing Charm' : jbk(c.b))) || c.b, stats: [{ type: 'and', filters: F }] }))}">Trade</a>`;
 }
 const chGo = f => {
     if (IM) {

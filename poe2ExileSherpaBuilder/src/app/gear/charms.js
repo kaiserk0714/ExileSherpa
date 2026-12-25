@@ -336,7 +336,7 @@ function chTr(c) {
     pc = Z.p / 100,
     F = c.m.map(([g, , v]) => ({ id: `explicit.stat_${CHM[g][1]}`, value: { min: v < 1 ? v : Math.max(1, Math.floor(v * pc)) } })),
     P = trPr();
-  return `<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(turl({ status: { option: Z.st }, ...(P.trade_filters ? { filters: P } : {}), type: (Z.s === 'kr' && (c.b === 'Cleansing Charm' ? '정화의 호신부' : jbk(c.b))) || c.b, stats: [{ type: 'and', filters: F }] }))}">거래소</a>`;
+  return `<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(turl({ status: { option: Z.st }, filters: { ...trRty(F.length ? 'mg' : 'no'), ...P }, type: (Z.s === 'kr' && (c.b === 'Cleansing Charm' ? '정화의 호신부' : jbk(c.b))) || c.b, stats: [{ type: 'and', filters: F }] }))}">거래소</a>`;
 }
 const chGo = f => {
     if (IM) {

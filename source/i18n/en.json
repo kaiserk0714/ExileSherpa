@@ -3259,5 +3259,11 @@
 "초당 소모": "Cost per second",
 "초당 재생": "Regen per second",
 "켜 두면 점유": "Reserved while on",
-"패시브와 전직": "Passives and ascendancy"
+"패시브와 전직": "Passives and ascendancy",
+"조건을 채워야 적용": "Only when conditions are met",
+"피해를 올리는 효과가 없어요.": "No effects that raise damage.",
+"사용 중인 정신력 젬": "Spirit gems in use",
+"추가 추천 정신력 젬": "Suggested spirit gems",
+"추천할 정신력 젬이 없어요.": "No spirit gems to suggest.",
+"§ 모자라요. 켜 둔 스킬을 줄이세요": "§ short. Turn off a skill"
 }

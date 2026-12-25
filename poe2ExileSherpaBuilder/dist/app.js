@@ -5104,6 +5104,7 @@ const wpKey = k =>
           : '',
   wpNm = k => (k === 'Staff|Warstaff' ? UN.Quarterstaff : UN[k.split('|')[0].replace(' Hand ', ' Handed ')] || k.split('|')[0]);
 const wpFit = (k, w) => (k === 'Quiver' ? w === 'bow' : W1H.test(w) && (/^(Shield|Buckler|Focus)$/.test(k) || W1H.test(WKC[k] || '')));
+// 도끼, 도리깨, 클로는 자료에만 있고 게임에 아직 안 나와서 뺀다
 const wpKinds = () => {
   const S9 = new Set();
   for (const n in KOI.B) {
@@ -5112,11 +5113,11 @@ const wpKinds = () => {
       AF?.B[n] &&
       !RFX.test(n) &&
       /[가-힣]/.test(KOI.B[n][0]) &&
-      (/^(One Hand|Two Hand) |^(Flail|Claw)\|/.test(k) || WKC[k] || WOF.test(k))
+      (WKC[k] || WOF.test(k))
     )
       S9.add(wpKey(k));
   }
-  const o = [...Object.keys(WKC), 'One Hand Axe|', 'Two Hand Axe|', 'Flail|', 'Claw|', 'Shield', 'Buckler', 'Focus', 'Quiver'];
+  const o = [...Object.keys(WKC), 'Shield', 'Buckler', 'Focus', 'Quiver'];
   return [...S9].sort((a, b) => ((o.indexOf(a) + 99) % 99) - ((o.indexOf(b) + 99) % 99));
 };
 // 지금 빌드에 없는 종류를 만들 때 쓰는 임시 칸

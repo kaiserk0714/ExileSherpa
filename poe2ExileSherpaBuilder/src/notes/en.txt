@@ -1,3 +1,7 @@
+# 1.45.1 | 2026-12-25 | Fixed
+## Crafting gear
+- Axes, flails and claws are no longer in the list of weapons you can create. They exist in the game data but aren't in the game yet.
+
 # 1.45.0 | 2026-12-25 | Improved
 ## Flasks and charms
 - Onslaught, Rage and Azmeri Spirit effects from unique charms and flasks now count towards DPS. They aren't always up, so they go into DPS with conditions met.

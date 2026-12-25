@@ -3161,5 +3161,9 @@
 "젬 고르기와 코멘트": "Gem picker and comments",
 "칸이 다 찼어요. 위에서 뺄 젬을 누르고 새 젬을 고르세요.": "All slots are full. Click a gem above to remove, then pick a new one.",
 "보조 장착 스킬젬": "Socketed skills",
-"보조 장착 스킬젬 고르기": "Pick socketed skills"
+"보조 장착 스킬젬 고르기": "Pick socketed skills",
+"보조 스킬젬을 장착할 수 있는 스킬젬이 아닙니다.": "This skill gem cannot hold other skill gems.",
+"보조 장착 스킬젬을 쓰는 스킬젬": "Gems that hold other skill gems",
+"아래 스킬젬은 안에 다른 스킬젬을 넣어서 써요. 스킬에 추가한 다음 그 스킬을 고르고 넣으면 돼요.": "These gems work by holding other skill gems. Add one, select it, then pick what goes inside.",
+"안에 넣는 젬:": "Holds:"
 }

@@ -1,3 +1,9 @@
+# 1.26.4 | 2026-12-25 | Improved
+## Leveling guide skill screen
+- The gem buttons on the right are always the same six, whichever skill you select.
+- If a skill cannot hold other skill gems, Socketed skills now lists the gems that can.
+- The gem, Weapon sets and Tame Beast windows now stay inside the skill screen and no longer cover the top and left menus.
+
 # 1.26.3 | 2026-12-25 | Improved
 ## Gem button order
 - On the leveling guide skill screen, the gem buttons are now in this order: skill gems, support gems, spirit gems, socketed skills, suggested skills, suggested supports.

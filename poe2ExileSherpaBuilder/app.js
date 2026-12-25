@@ -716,7 +716,7 @@ function tbNo(m) {
   const s = TQ.x.map(tbMod).find(k => k && k[4] === m[4]); if (s) return m[4] === 'A' ? '오라는 하나만 붙어요' : `${tbNm(s)}${wa(tbNm(s))} 같이 못 붙어요`; return TQ.x.length > 3 ? '속성은 4개까지예요' : '';
 }
 function tbOpen(q0 = '') { if (!D.TB) return; const t = S.tb && tbGet(S.tb.m) ? S.tb : null, mx = tbMax(); TQ = { m: t?.m || '', x: [...(t?.x || [])], l: Math.min(mx, t?.l || mx), q: q0, g: -1 }; if (TQ.m && !tbCan(tbGet(TQ.m))) TQ.l = mx;
-  TD.innerHTML = `<div class="tbt"><h2 id="tbh">짐승 길들이기</h2><button type="button" class="btn" data-tbx="1" aria-label="닫기">✕</button></div><div class="tbv"><label for="tbr">스킬 젬 레벨 <b id="tbn"></b></label><input type="range" id="tbr" min="7" max="${mx}" step="1" value="${TQ.l}"${mx > 7 ? '' : ' disabled'}><span id="tbs"></span></div><div class="tbg"><div class="tba"><input type="search" id="tbq" placeholder="이름, 등급, 지역, 속성 검색" aria-label="이름, 등급, 지역, 속성 검색" autocomplete="off"><div class="tbgr" role="group" aria-label="몬스터 등급"></div><div id="tbb"></div></div><div class="tbc"><div id="tbi"></div><div id="tbm"></div></div></div><div class="tbf"><span id="tbe" role="status"></span><button type="button" class="btn" data-tbx="1">닫기</button><button type="button" class="btn on" id="tbo"></button></div>`; $('tbq').value = q0; tbDraw(); TD.showModal(); $('tbb').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'center' }); }
+  TD.innerHTML = `<div class="tbt"><h2 id="tbh">짐승 길들이기</h2><button type="button" class="btn" data-tbx="1" aria-label="닫기">✕</button></div><div class="tbv"><label for="tbr">스킬 젬 레벨 <b id="tbn"></b></label><input type="range" id="tbr" min="7" max="${mx}" step="1" value="${TQ.l}"${mx > 7 ? '' : ' disabled'}><span id="tbs"></span></div><div class="tbg"><div class="tba"><input type="search" id="tbq" placeholder="이름, 등급, 지역, 속성 검색" aria-label="이름, 등급, 지역, 속성 검색" autocomplete="off"><div class="tbgr" role="group" aria-label="몬스터 등급"></div><div id="tbb"></div></div><div class="tbc"><div id="tbi"></div><div id="tbm"></div></div></div><div class="tbf"><span id="tbe" role="status"></span><button type="button" class="btn" data-tbx="1">닫기</button><button type="button" class="btn on" id="tbo"></button></div>`; $('tbq').value = q0; tbDraw(); wnFit(); TD.showModal(); $('tbb').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'center' }); }
 function tbDraw(k) {
   const y = [$('tbb').scrollTop, $('tbm').scrollTop], lv = tbCap(), b = tbGet(TQ.m); $('tbn').textContent = TQ.l; $('tbs').textContent = `소환 레벨 ${TQ.l * 2}, ${lv}레벨 지역까지`;
   const A = D.TB.B.filter(tbCan).map(z => [z, TQ.q ? tbHit(z, TQ.q) : [0, []]]).filter(z => z[1]), L = A.filter(z => TQ.g < 0 || z[0][8] === TQ.g).sort((x, y) => x[1][0] - y[1][0] || tbNm(x[0]).localeCompare(tbNm(y[0]), 'ko'));
@@ -3022,17 +3022,28 @@ function cmOne(cm) {
 }
 const GWT = () => GU.mp ? '주력 스킬 고르기' : { in: '보조 장착 스킬젬', recs: '추천 스킬젬', rec: '추천 보조젬', skill: '스킬젬', all: '보조젬', spi: '정신력스킬젬' }[GU.tab];
 const gFrm = () => `<div class="glt"><button type="button" class="btn" data-wsq="1" aria-haspopup="dialog">무기 세트</button><div id="gLs"></div></div><aside id="gL" aria-label="장착 스킬"></aside><div id="gC"></div><aside id="gP" aria-label="젬 고르기와 코멘트"><div id="gtb"></div><div id="gCm"></div></aside><div id="gW" hidden><div id="gR" role="dialog" aria-modal="true" aria-labelledby="gwt"><div class="gwh"><h3 id="gwt"></h3><button type="button" class="btn" data-gwx="1" aria-label="닫기">✕</button></div><div class="grh"><input type="search" id="gq" placeholder="젬 이름, 효과, 태그 검색" aria-label="젬 이름, 효과, 태그 검색" autocomplete="off"><div id="gfl" role="group" aria-label="속성 필터"></div><div id="gws"></div><div id="gtg" role="status"></div></div><div id="gls"></div><div class="gwf"><button type="button" class="btn on" data-gwx="1">닫기</button></div></div></div>`;
+// 안에 스킬 젬을 못 넣는 스킬에서 눌렀을 때: 까닭과, 어떤 스킬 젬에 쓰는 기능인지 알려 준다
+function gwNo(c) {
+  const have = new Set([...r.F, ...r.S.use].map(z => z.g)), L = D.G.filter(g => isMeta(g)).sort((a, b) => gemLv(a) - gemLv(b) || gn(a).localeCompare(gn(b), 'ko'));
+  $('gls').innerHTML = `<div class="gno9"><b>${esc(gn(c.g))}</b><p>보조 스킬젬을 장착할 수 있는 스킬젬이 아닙니다.</p></div><h4>보조 장착 스킬젬을 쓰는 스킬젬</h4><p class="dim">아래 스킬젬은 안에 다른 스킬젬을 넣어서 써요. 스킬에 추가한 다음 그 스킬을 고르고 넣으면 돼요.</p><ul>${L.map(g => `<li class="grc off">${gIc(g)}<div class="gr"><b data-gt="${esc(g.n)}">${esc(gn(g))}</b><p>안에 넣는 젬: <strong>${esc(mtK(g)[0])}</strong></p></div><small class="dim gst0">${have.has(g) ? '넣음' : `${gemLv(g)}레벨부터`}</small></li>`).join('')}</ul>`;
+}
+// 창은 스킬 화면 영역 안에만 띄운다. 위쪽 메뉴, 왼쪽 메뉴, 구간 줄은 가리지 않는다. 영역이 너무 낮으면 위로만 조금 넓힌다
+function wnFit() {
+  const q = $('t-gem').getBoundingClientRect(); if (!q.width) return; const b = Math.min(innerHeight, q.bottom), t = Math.max(0, Math.min(Math.max(0, q.top), b - 440)), l = Math.max(0, q.left), o = document.documentElement.style;
+  for (const [k, v] of [['x', l], ['y', t], ['w', Math.min(innerWidth, q.right) - l], ['h', b - t]]) o.setProperty('--wn' + k, Math.round(v) + 'px');
+}
+new ResizeObserver(wnFit).observe($('t-gem')); addEventListener('resize', wnFit); addEventListener('scroll', () => { if (GU.win || GU.ws) wnFit(); }, { passive: true });
 let gwF = null;
 function gWin(on) {
   if (on && !GU.win) gwF = gKey(document.activeElement); GU.win = on ? 1 : 0; if (!on) { GU.slot = -1; GU.pend = ''; GU.f = ''; GU.mp = 0; } GU.q = ''; if ($('gq')) $('gq').value = '';
-  gems(); if (on) $('gq').focus({ preventScroll: true }); else if (gwF) $('t-gem').querySelector(gwF)?.focus({ preventScroll: true });
+  gems(); if (on) ($('gR').classList.contains('no') ? $('gR').querySelector('[data-gwx]') : $('gq')).focus({ preventScroll: true }); else if (gwF) $('t-gem').querySelector(gwF)?.focus({ preventScroll: true });
 }
 function gwDraw(c) {
-  if (gyV) GU.win = 0; $('gW').hidden = !GU.win; $('gP').hidden = !!gyV; if (gyV) return; const nm = S.nm && !c.z, mt = c.z && isMeta(c.g);
-  if (GU.win) gRight(c); else if (GU.tab === 'in' && !mt) GU.tab = 'rec';
-  $('gtb').className = mt ? 'g6' : 'g5'; $('gtb').innerHTML = [['skill', '스킬젬'], ['all', '보조젬'], ['spi', '정신력스킬젬'], ...(mt ? [['in', '보조 장착 스킬젬']] : []), ['recs', '추천 스킬젬'], ['rec', '추천 보조젬']].map(([k, t]) => `<button type="button" data-gtab="${k}" aria-haspopup="dialog">${t}</button>`).join('');
+  if (gyV) GU.win = 0; if (GU.win) wnFit(); $('gW').hidden = !GU.win; $('gP').hidden = !!gyV; if (gyV) return; const nm = S.nm && !c.z, mt = c.z && isMeta(c.g);
+  const no = GU.tab === 'in' && !mt && !nm; $('gR').classList.toggle('no', no); if (GU.win) no ? gwNo(c) : gRight(c);
+  $('gtb').className = 'g6'; $('gtb').innerHTML = [['skill', '스킬젬'], ['all', '보조젬'], ['spi', '정신력스킬젬'], ['in', '보조 장착 스킬젬'], ['recs', '추천 스킬젬'], ['rec', '추천 보조젬']].map(([k, t]) => `<button type="button" data-gtab="${k}" aria-haspopup="dialog">${t}</button>`).join('');
   { const b = $('gCm'), k = nm ? '' : 'sk:' + c.g.n, v = k && gySg().cm?.[k] || '', o = b.querySelector('gy-ed'); if (!k) b.innerHTML = ''; else if (!o || o.dataset.cm !== k || o.value !== v || b.dataset.l !== S.lang) { b.dataset.l = S.lang; b.innerHTML = `<h3>[ ${esc(gn(c.g))} ] 코멘트</h3>${gyEdH(`data-cm="${esc(k)}" aria-label="${esc(gn(c.g))} 코멘트"`, v, '왜 쓰는지, 어떻게 쓰는지 적으세요 (@를 치면 스킬 목록)')}`; } }
-  if (!GU.win) return; $('gwt').textContent = GWT(); const su = !GU.mp && (GU.tab === 'rec' || GU.tab === 'all'), p = GU.pend && D.P.find(s => s.n === GU.pend);
+  if (!GU.win) return; $('gwt').textContent = GWT(); if (no) return; const su = !GU.mp && (GU.tab === 'rec' || GU.tab === 'all'), p = GU.pend && D.P.find(s => s.n === GU.pend);
   $('gws').innerHTML = su ? `<b>${esc(gn(c.g))} ${c.L.length}/${c.max}</b>${c.L.map((q, i) => `<button type="button" ${p ? 'data-gpk' : 'data-gsw'}="${i}" aria-pressed="${!p && GU.slot === i}">${sIc(q.s)}${esc(gn(q.s))}</button>`).join('')}${Array.from({ length: Math.max(0, c.max - c.L.length) }, () => '<span>빈 칸</span>').join('')}` : ''; $('gws').classList.toggle('pk', !!p);
   if (su) { $('gtg').hidden = !(p || GU.slot >= 0 || c.L.length >= c.max); $('gtg').innerHTML = p ? `<span><b>${esc(gn(p))}</b> 대신 뺄 젬을 위에서 누르세요.</span><button class="lk" data-gpx="1">취소</button>` : GU.slot >= 0 ? `<span><b>${esc(gn(c.L[GU.slot].s))}</b> 대신 넣을 젬을 고르세요.</span><button class="lk" data-gpx="1">취소</button>` : '<span>칸이 다 찼어요. 위에서 뺄 젬을 누르고 새 젬을 고르세요.</span>'; }
 }
@@ -3040,7 +3051,7 @@ $('t-gem').addEventListener('click', e => { if (e.target.closest('[data-gwx]') |
 // 무기 세트 창: 원래 화면을 그대로 가운데 창으로 띄운다
 const wsHd = () => '<div class="gwh"><h3 id="wst">무기 세트</h3><button type="button" class="btn" data-wsx="1" aria-label="닫기">✕</button></div>';
 const WSB = document.createElement('div'); WSB.id = 'wsB'; WSB.hidden = true; $('t-ws').before(WSB);
-function wsUp() { const on = !!(GM && GU.ws && S.tab === 'gem' && r && !S.nw), t = $('t-ws'); t.classList.toggle('wsw', on); WSB.hidden = !on; if (on) { t.hidden = false; t.setAttribute('role', 'dialog'); t.setAttribute('aria-labelledby', 'wst'); } else if (S.tab !== 'ws') { t.hidden = true; t.setAttribute('role', 'tabpanel'); t.removeAttribute('aria-labelledby'); } }
+function wsUp() { const on = !!(GM && GU.ws && S.tab === 'gem' && r && !S.nw), t = $('t-ws'); t.classList.toggle('wsw', on); WSB.hidden = !on; if (on) { wnFit(); t.hidden = false; t.setAttribute('role', 'dialog'); t.setAttribute('aria-labelledby', 'wst'); } else if (S.tab !== 'ws') { t.hidden = true; t.setAttribute('role', 'tabpanel'); t.removeAttribute('aria-labelledby'); } }
 function wsWin(on) { GU.ws = on ? 1 : 0; ws1Back(); if (on) sets(); wsUp(); if (on) { $('t-ws').scrollTop = 0; $('t-ws').querySelector('[data-wsx]').focus({ preventScroll: true }); } else { gems(); $('t-gem').querySelector('[data-wsq]')?.focus({ preventScroll: true }); } }
 { const t0 = tabs; tabs = function () { if (GM && S.tab === 'ws') { S.tab = 'gem'; GU.ws = 1; } else if (S.tab !== 'gem' || !GM) { GU.ws = 0; GU.win = 0; } const v = t0.apply(this, arguments); wsUp(); return v; }; }
 WSB.addEventListener('click', () => wsWin(0)); $('t-ws').addEventListener('click', e => { if (e.target.closest('[data-wsx]')) wsWin(0); const b = e.target.closest('[data-wz]'); if (b) ws2Pk(b.dataset.wz); });

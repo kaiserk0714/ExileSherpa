@@ -1,3 +1,7 @@
+# 1.35.3 | 2026-12-25 | Improved
+## Passive map
+- Nodes you have not picked are darker, so your own nodes stand out.
+
 # 1.35.2 | 2026-12-25 | Improved
 ## Ascendancy notes in the leveling guide
 - Ascendancy notes now open in a window, like passive notes. Nodes with a note have a yellow button.

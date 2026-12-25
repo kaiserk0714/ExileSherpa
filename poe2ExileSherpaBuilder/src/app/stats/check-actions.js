@@ -175,6 +175,8 @@ function advise() {
     try {
       ADV = AV.check(r, nodes, WU, S, RSV, X, isD, WS, SYN);
       ADV.W.push(...plWarn());
+      // 바꿔도 나아지지 않는 부위는 문제로 세지 않는다
+      ADV.W = ADV.W.filter(w => w.m[0] !== 'weak' || anRr(r.E.find(s => s.id === w.key)).length);
     } catch (e) {
       console.error(e);
       ADV = { W: [], tr: null };

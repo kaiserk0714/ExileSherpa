@@ -1,3 +1,12 @@
+# 1.42.1 | 2026-12-25 | Improved/Fixed
+## Analysis
+- The number table only shows what actually changes.
+- Spirit skills show their spirit cost and a plain explanation of when they help.
+- Runes that don't raise the missing resistance are no longer suggested, such as a lightning rune for low fire resistance.
+- Gear that wouldn't improve by swapping no longer counts as a problem.
+- Empty gear slots are grouped into one line.
+- Builds you make yourself and guides also get suggestions for empty jewel slots and support sockets.
+
 # 1.42.0 | 2026-12-25 | Improved/Fixed
 ## Analysis
 - The Analysis screen now only checks your build. The buttons that changed it are gone, and it just tells you which part to change. Build View and Leveling Guide work the same way.

@@ -1544,7 +1544,7 @@
 "§ §개": "§: §",
 "§ 남아요": "§ left",
 "§ 모자라요": "§ short",
-"§ 부족": "§ short",
+"§ 부족": "§ too low",
 "§ 상대": "vs §",
 "§ 탭에서 보기": "Open § tab",
 "§% 부족": "§% short",
@@ -3608,5 +3608,10 @@
 "위에서부터 차례로 켜세요. 숫자는 지금 정신력 §에 더해 필요한 누적 정신력이에요. DPS에는 넣지 않았어요.": "Turn them on from the top. Numbers are the extra Spirit needed on top of your current §. Not counted in DPS.",
 "효율이 낮은 노드부터 빼요": "Starts with the least useful nodes",
 "세트 1에만 찍고 세트 2에는 안 찍은 포인트예요.": "These points are spent in set 1 but not in set 2.",
-"지금 장비에서 고칠 방법을 못 찾았어요.": "No fix found with the current gear."
+"지금 장비에서 고칠 방법을 못 찾았어요.": "No fix found with the current gear.",
+"빈 장비 칸": "Empty gear slots",
+"§곳 비어 있어요": "§ empty",
+"장비 넣기": "Add gear",
+"이 레벨에 맞는 장비를 끼우면 저항과 생존이 많이 올라요.": "Gear for this level raises resistances and survival a lot.",
+"장비 칸이 비어 있어서 저항이 낮아요.": "Resistances are low because gear slots are empty."
 }

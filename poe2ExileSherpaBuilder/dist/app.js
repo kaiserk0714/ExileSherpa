@@ -3196,6 +3196,8 @@ function advise() {
     try {
       ADV = AV.check(r, nodes, WU, S, RSV, X, isD, WS, SYN);
       ADV.W.push(...plWarn());
+      // 바꿔도 나아지지 않는 부위는 문제로 세지 않는다
+      ADV.W = ADV.W.filter(w => w.m[0] !== 'weak' || anRr(r.E.find(s => s.id === w.key)).length);
     } catch (e) {
       console.error(e);
       ADV = { W: [], tr: null };
@@ -21275,7 +21277,7 @@ function anT(v) {
     O = [],
     p = (n, x, y) => {
       const d = x ? y / x - 1 : 0;
-      O.push([n, fm(x), fm(y), anPc(d) ? rPc(d) : '-', anPc(d) ? d > 0 : null]);
+      if (anPc(d)) O.push([n, fm(x), fm(y), rPc(d), d > 0]);
     };
   if (X && !(GM && S.nm)) {
     p('DPS', b.d, v.d);
@@ -21283,7 +21285,7 @@ function anT(v) {
   }
   {
     const d = b.s ? v.s / b.s - 1 : 0;
-    O.push(['생존', '100%', `${Math.round((1 + d) * 100)}%`, anPc(d) ? rPc(d) : '-', anPc(d) ? d > 0 : null]);
+    if (Math.abs(d) >= 0.005) O.push(['생존', '100%', `${Math.round((1 + d) * 100)}%`, rPc(d), d > 0]);
   }
   for (const [n, k] of [
     ['생명력', 'life'],
@@ -21461,7 +21463,8 @@ const anSup = del => {
     )
     .sort((x, y) => (SYN.on.size ? 0 : anSc(y.v) - anSc(x.v)));
 };
-const anNo = (t, s, w = '', o = {}) => anF(t, s, null, { w, ...o });
+const anGd = g => (S.lang === 'en' ? g.d : TIPS && TIPS.G[g.n]) || '',
+  anNo = (t, s, w = '', o = {}) => anF(t, s, null, { w, ...o });
 // 저항: 부위마다 붙이거나 바꿔 보고 가장 좋은 세 가지
 const anRs = i => {
   const RX = [
@@ -21474,23 +21477,23 @@ const anRs = i => {
   if (i < 3 && RNS) {
     const q = rnFix(),
       k = Object.keys(q.R || {});
-    if (k.length)
-      O.push(
-        anF(
-          '룬으로 맞추기',
-          k.map(id => sn(r.E.find(s => s.id === id))).join(', '),
-          (E9 => {
-            E9.swap = r.E.swap;
-            return anV({ E: E9 });
-          })(r.E.map(s => (q.R[s.id] ? rnPut({ ...s, rn: undefined }, q.R[s.id]) : s))),
-          {
-            w: '빈 룬 소켓이나 바꿔도 되는 룬에 저항 룬을 넣어요. 장비를 안 바꿔도 돼서 가장 싸요.',
-            f: ['지금 룬', []],
-            o: ['저항 룬', k.map(id => `${sn(r.E.find(s => s.id === id))}: ${q.R[id].map(n => T(KOI.R?.[n], n)).join(', ')}`)],
-            act: { rf: 1 }
-          }
-        )
+    if (k.length) {
+      const z = anF(
+        '룬으로 맞추기',
+        k.map(id => sn(r.E.find(s => s.id === id))).join(', '),
+        (E9 => {
+          E9.swap = r.E.swap;
+          return anV({ E: E9 });
+        })(r.E.map(s => (q.R[s.id] ? rnPut({ ...s, rn: undefined }, q.R[s.id]) : s))),
+        {
+          w: '빈 룬 소켓이나 바꿔도 되는 룬에 저항 룬을 넣어요. 장비를 안 바꿔도 돼서 가장 싸요.',
+          f: ['지금 룬', []],
+          o: ['저항 룬', k.map(id => `${sn(r.E.find(s => s.id === id))}: ${q.R[id].map(n => T(KOI.R?.[n], n)).join(', ')}`)],
+          act: { rf: 1 }
+        }
       );
+      if (z.v.r[i] > anB().r[i]) O.push(z);
+    }
   }
   {
     const n = O.length,
@@ -21516,6 +21519,32 @@ const anRs = i => {
         ]
       : [anNo(`${REL[i]} 저항이 붙은 장비로 바꾸기`, '반지, 목걸이, 허리띠부터 보세요', '지금 장비에는 저항을 더 붙일 자리가 없어요.')];
 };
+// 빈 주얼 슬롯에 끼울 추천 주얼
+const anJw = () =>
+  !JD
+    ? []
+    : jRec()
+        .slice()
+        .reverse()
+        .map(z => {
+          const nd9 = jSock().find(i => !jAt(i)),
+            l = z.l,
+            x =
+              X &&
+              K.calc({ ...r, J: [...(r.J || []), { lines: l, tr: [], node: nd9 ?? 0 }] }, { boss: S.boss, q: S.q, uni: WU, part }, nodes),
+            b = anB();
+          return anF(
+            `추천 ${jbn(z.b)} 끼우기 (옵션 ${z.n}개)`,
+            l.slice(0, 2).map(jko).join(', '),
+            { ...b, d: x ? x.a.dps : b.d, c: x ? x.b.dps : b.c },
+            {
+              w: '이 빌드의 DPS를 가장 많이 올리는 옵션 조합이에요. 수치는 가장 높은 값 기준이에요.',
+              f: ['빈 주얼 슬롯', []],
+              o: [jbn(z.b), l.map(jko)],
+              act: { jw: { n: z.n, nd: nd9 } }
+            }
+          );
+        });
 // 불러온 캐릭터의 점검 결과를 부위별로 정리한다. F는 누를 때 계산한다
 function anIm() {
   const W = ADV.W,
@@ -21576,42 +21605,7 @@ function anIm() {
         `안 찍은 포인트 ${m[1]}점`,
         part9 ? pF : () => [anNo(`남은 ${m[1]}점 찍기`, `레벨 ${S.lv}과 캠페인 보상 기준`)]
       );
-    else if (k === 'sock')
-      P(
-        'jewel',
-        '주얼 슬롯',
-        `빈 슬롯 ${m[1]}개`,
-        () =>
-          !JD
-            ? []
-            : jRec()
-                .slice()
-                .reverse()
-                .map(z => {
-                  const nd9 = jSock().find(i => !jAt(i)),
-                    l = z.l,
-                    x =
-                      X &&
-                      K.calc(
-                        { ...r, J: [...(r.J || []), { lines: l, tr: [], node: nd9 ?? 0 }] },
-                        { boss: S.boss, q: S.q, uni: WU, part },
-                        nodes
-                      ),
-                    b = anB();
-                  return anF(
-                    `추천 ${jbn(z.b)} 끼우기 (옵션 ${z.n}개)`,
-                    l.slice(0, 2).map(jko).join(', '),
-                    { ...b, d: x ? x.a.dps : b.d, c: x ? x.b.dps : b.c },
-                    {
-                      w: '이 빌드의 DPS를 가장 많이 올리는 옵션 조합이에요. 수치는 가장 높은 값 기준이에요.',
-                      f: ['빈 주얼 슬롯', []],
-                      o: [jbn(z.b), l.map(jko)],
-                      act: { jw: { n: z.n, nd: nd9 } }
-                    }
-                  );
-                }),
-        'jewel'
-      );
+    else if (k === 'sock') P('jewel', '주얼 슬롯', `빈 슬롯 ${m[1]}개`, anJw, 'jewel');
     else if (k === 'key')
       P('tree', nm(E.N.get(m[1])), '쓰는 유저가 거의 없는 키스톤', () => {
         const L = nodes.filter(i => i !== m[1]);
@@ -21677,7 +21671,7 @@ function anIm() {
           k === 'pop' && m[2] > 0 ? `정신력 ${m[2]} 부족` : `정신력 ${z.c} 사용`,
           q ? { ...b, d: b.d * (1 + q.a), c: b.c * (1 + q.b) } : null,
           {
-            w: q && q.a < 0.005 && q.b >= 0.005 ? `조건을 채우면 DPS ${spc(q.b)}예요.` : q?.k || '',
+            w: anGd(z.g) || q?.k || '',
             f: [`정신력 ${r.S.spent} / ${r.S.tot}`, r.S.use.map(y => gn(y.g))],
             o: [`정신력 ${r.S.spent + z.c} / ${r.S.tot}`, [gn(z.g)]],
             ...(k === 'pop' && m[2] > 0 ? {} : { act: { ax: { sx: z.g.n } } })
@@ -21689,7 +21683,7 @@ function anIm() {
         anNo('정신력 스킬 하나 끄기', '스킬 화면에서 덜 중요한 것부터 꺼 보세요', advTx(w)[1])
       ]);
     else if (k === 'apt')
-      P('asc', '전직 포인트', `안 쓴 포인트 ${m[1]}점`, () => [
+      P('asc', '전직 포인트', `안 찍은 포인트 ${m[1]}점`, () => [
         anNo('남은 전직 포인트 찍기', '순서는 전직 화면에 있어요', '전직 시련을 깨야 포인트를 얻어요.')
       ]);
     else if (k === 'anode') {
@@ -21745,8 +21739,7 @@ const anOv = () =>
 function anMy() {
   const O = [],
     put = (l, a, k, p, t, F, tab) => O.push({ l, a, k, p, t, F, tab }),
-    nm9 = GM && S.nm,
-    fill = GM ? { act: { gd: 'recgear' } } : {};
+    nm9 = GM && S.nm;
   if (nm9)
     put(2, 'gem', 'nm', '주력 스킬', '아직 없어요', () => [
       anNo('주력 스킬 고르기', '스킬 화면에서 이 레벨에 쓸 스킬을 고르세요', '주력 스킬이 있어야 DPS를 계산할 수 있어요.')
@@ -21770,34 +21763,34 @@ function anMy() {
     const mx = Math.max(S.so?.[r.P.g.n] || 0, gsD(S.lv)),
       n = mx - r.U.main.length;
     if (n > 0)
-      put(r.U.main.length ? 1 : 2, 'gem', 'few', `${gn(r.P.g)} 보조 젬`, `빈 소켓 ${n}개`, () => [
-        anNo(
-          `보조 젬 ${n}개 꽂기`,
-          `${S.lv}레벨이면 보통 ${mx}개까지 끼워요`,
-          '스킬 화면에서 빈 소켓을 누르면 이 레벨에 쓸 수 있는 보조 젬이 나와요.'
-        )
-      ]);
+      put(r.U.main.length ? 1 : 2, 'gem', 'few', `${gn(r.P.g)} 보조 젬`, `빈 소켓 ${n}개`, () => {
+        const L = X ? anSup(null) : [];
+        return L.length
+          ? L
+          : [
+              anNo(
+                `보조 젬 ${n}개 꽂기`,
+                `${S.lv}레벨이면 보통 ${mx}개까지 끼워요`,
+                '스킬 화면에서 빈 소켓을 누르면 이 레벨에 쓸 수 있는 보조 젬이 나와요.'
+              )
+            ];
+      });
   }
-  for (const s of r.E)
-    if (!WU[s.id] && s.im?.rar === 'NONE') {
-      const w = s.id === 'Weapon 1';
-      put(
-        w ? 2 : 1,
-        'gear',
-        'e' + s.id,
-        sn(s),
-        '비어 있어요',
-        () => [
-          anNo(
-            `${sn(s)} 넣기`,
-            w ? '무기가 없으면 DPS가 거의 안 나와요' : '이 레벨에 맞는 장비를 끼우세요',
-            GM ? '자동 채우기는 비어 있는 칸에 이 레벨에 맞는 장비를 넣어요.' : '',
-            fill
-          )
-        ],
-        s.id
-      );
-    }
+  // 빈 장비 칸: 무기는 따로, 나머지는 한 줄로 묶는다
+  const em = r.E.filter(s => !WU[s.id] && s.im?.rar === 'NONE'),
+    ew = em.find(s => s.id === 'Weapon 1'),
+    eo = em.filter(s => s !== ew);
+  if (ew) put(2, 'gear', 'eWeapon 1', sn(ew), '비어 있어요', () => [anNo(`${sn(ew)} 넣기`, '무기가 없으면 DPS가 거의 안 나와요')], ew.id);
+  if (eo.length)
+    put(
+      1,
+      'gear',
+      'empty',
+      eo.length > 1 ? '빈 장비 칸' : sn(eo[0]),
+      eo.length > 1 ? `${eo.length}곳 비어 있어요` : '비어 있어요',
+      () => [anNo('장비 넣기', eo.map(sn).join(', '), eo.length > 2 ? '이 레벨에 맞는 장비를 끼우면 저항과 생존이 많이 올라요.' : '')],
+      eo.length > 1 ? '' : eo[0].id
+    );
   {
     const n = jSock().filter(i => !jAt(i)).length;
     if (n)
@@ -21807,19 +21800,29 @@ function anMy() {
         'sock',
         '주얼 슬롯',
         `빈 슬롯 ${n}개`,
-        () => [anNo(`주얼 ${n}개 끼우기`, '주얼 화면에서 만들거나 보관함에서 넣으세요')],
+        () => {
+          const L = nm9 || !X ? [] : anJw();
+          return L.length ? L : [anNo(`주얼 ${n}개 끼우기`, '주얼 화면에서 만들거나 보관함에서 넣으세요')];
+        },
         'jewel'
       );
   }
   if (RSV) {
     const c = RSV[0],
       G = GM ? GRC.find(z => S.lv <= z[0]) : null;
+    const lk = [];
     REL.forEach((n, i) => {
       const t = Math.min(c.cap[i], G ? G[i === 3 ? 4 : 3] : i === 3 ? 0 : c.cap[i]),
         v = c.v[i];
-      if (v < t && !(i === 3 && c.imm))
-        put(S.lv >= 65 ? 2 : 1, 'res', 'res' + i, `${n} 저항`, `${v}%, 목표 ${t}%까지 ${t - v}% 부족`, () => anRs(i));
+      if (v < t && !(i === 3 && c.imm)) lk.push([n, v, t, i]);
     });
+    if (lk.length && em.length > 2)
+      put(1, 'res', 'res', '저항', `${lk.map(z => z[0]).join(', ')} 부족`, () => [
+        anNo('빈 장비부터 채우기', `${lk.map(z => z[0]).join(', ')} 저항이 붙은 걸로 고르세요`, '장비 칸이 비어 있어서 저항이 낮아요.')
+      ]);
+    else
+      for (const [n, v, t, i] of lk)
+        put(S.lv >= 65 ? 2 : 1, 'res', 'res' + i, `${n} 저항`, `${v}%, 목표 ${t}%까지 ${t - v}% 부족`, () => anRs(i));
   }
   {
     const s = r.S;
@@ -21837,9 +21840,9 @@ function anMy() {
           ? L.map(z =>
               anF(
                 `${gn(z.g)} 켜기`,
-                z.a >= 0.005 ? '항상 적용' : '조건을 채웠을 때 적용',
+                `정신력 ${z.c} 사용`,
                 { ...b, d: b.d * (1 + z.a), c: b.c * (1 + z.b) },
-                { w: z.k || '', act: { sp: z.g.n } }
+                { w: anGd(z.g) || z.k || '', act: { sp: z.g.n } }
               )
             )
           : [anNo('정신력 스킬 더 켜기', '스킬 화면에서 고르세요')];
@@ -22011,7 +22014,7 @@ function chk() {
   const D9 = `<section class="an-p">${hd(4, '상세 설명')}${
     z
       ? `<div class="an-w" data-as="d"><div class="an-d">${f && !f.t.includes(anPt(z, f)) ? `<span class="an-o9">${esc(anPt(z, f))}</span>` : ''}${f ? `<h2>${esc(f.t)}</h2><p>${esc(f.s)}</p>` : `<h2>${esc(z.p)}</h2><p>${esc(z.t)}</p>`}</div>${f?.f ? `<div class="an-b">${cd('지금', f.f, '')}<span aria-hidden="true">▸</span>${cd('바꾼 뒤', f.o, 'n')}</div>` : ''}${
-          f?.v
+          f?.v && anT(f.v).length
             ? `<table class="an-v"><tr><th>수치</th><th>지금</th><th>바꾼 뒤</th><th>차이</th></tr>${anT(f.v)
                 .map(
                   q =>

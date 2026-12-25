@@ -3194,6 +3194,8 @@ function advise() {
     try {
       ADV = AV.check(r, nodes, WU, S, RSV, X, isD, WS, SYN);
       ADV.W.push(...plWarn());
+      // 바꿔도 나아지지 않는 부위는 문제로 세지 않는다
+      ADV.W = ADV.W.filter(w => w.m[0] !== 'weak' || anRr(r.E.find(s => s.id === w.key)).length);
     } catch (e) {
       console.error(e);
       ADV = { W: [], tr: null };
@@ -8130,7 +8132,7 @@ function defv() {
           const g = c.cap[i] - v;
           return i === 3 && c.imm
             ? '<td class="up">Immune</td>'
-            : `<td class="${g > 0 ? 'dn' : 'up'}">${g > 0 ? `${g} short` : g ? `${-g} left` : 'max'}</td>`;
+            : `<td class="${g > 0 ? 'dn' : 'up'}">${g > 0 ? `${g} too low` : g ? `${-g} left` : 'max'}</td>`;
         })
         .join(
           ''
@@ -21273,7 +21275,7 @@ function anT(v) {
     O = [],
     p = (n, x, y) => {
       const d = x ? y / x - 1 : 0;
-      O.push([n, fm(x), fm(y), anPc(d) ? rPc(d) : '-', anPc(d) ? d > 0 : null]);
+      if (anPc(d)) O.push([n, fm(x), fm(y), rPc(d), d > 0]);
     };
   if (X && !(GM && S.nm)) {
     p('DPS', b.d, v.d);
@@ -21281,7 +21283,7 @@ function anT(v) {
   }
   {
     const d = b.s ? v.s / b.s - 1 : 0;
-    O.push(['Defence', '100%', `${Math.round((1 + d) * 100)}%`, anPc(d) ? rPc(d) : '-', anPc(d) ? d > 0 : null]);
+    if (Math.abs(d) >= 0.005) O.push(['Defence', '100%', `${Math.round((1 + d) * 100)}%`, rPc(d), d > 0]);
   }
   for (const [n, k] of [
     ['Life', 'life'],
@@ -21459,7 +21461,8 @@ const anSup = del => {
     )
     .sort((x, y) => (SYN.on.size ? 0 : anSc(y.v) - anSc(x.v)));
 };
-const anNo = (t, s, w = '', o = {}) => anF(t, s, null, { w, ...o });
+const anGd = g => (S.lang === 'en' ? g.d : TIPS && TIPS.G[g.n]) || '',
+  anNo = (t, s, w = '', o = {}) => anF(t, s, null, { w, ...o });
 // 저항: 부위마다 붙이거나 바꿔 보고 가장 좋은 세 가지
 const anRs = i => {
   const RX = [
@@ -21472,23 +21475,23 @@ const anRs = i => {
   if (i < 3 && RNS) {
     const q = rnFix(),
       k = Object.keys(q.R || {});
-    if (k.length)
-      O.push(
-        anF(
-          'Fix with runes',
-          k.map(id => sn(r.E.find(s => s.id === id))).join(', '),
-          (E9 => {
-            E9.swap = r.E.swap;
-            return anV({ E: E9 });
-          })(r.E.map(s => (q.R[s.id] ? rnPut({ ...s, rn: undefined }, q.R[s.id]) : s))),
-          {
-            w: 'Puts resistance runes in open sockets or over runes you can spare. Cheapest, since your gear stays.',
-            f: ['Current runes', []],
-            o: ['Resistance runes', k.map(id => `${sn(r.E.find(s => s.id === id))}: ${q.R[id].map(n => T(KOI.R?.[n], n)).join(', ')}`)],
-            act: { rf: 1 }
-          }
-        )
+    if (k.length) {
+      const z = anF(
+        'Fix with runes',
+        k.map(id => sn(r.E.find(s => s.id === id))).join(', '),
+        (E9 => {
+          E9.swap = r.E.swap;
+          return anV({ E: E9 });
+        })(r.E.map(s => (q.R[s.id] ? rnPut({ ...s, rn: undefined }, q.R[s.id]) : s))),
+        {
+          w: 'Puts resistance runes in open sockets or over runes you can spare. Cheapest, since your gear stays.',
+          f: ['Current runes', []],
+          o: ['Resistance runes', k.map(id => `${sn(r.E.find(s => s.id === id))}: ${q.R[id].map(n => T(KOI.R?.[n], n)).join(', ')}`)],
+          act: { rf: 1 }
+        }
       );
+      if (z.v.r[i] > anB().r[i]) O.push(z);
+    }
   }
   {
     const n = O.length,
@@ -21514,6 +21517,32 @@ const anRs = i => {
         ]
       : [anNo(`Swap in gear with ${REL[i]} Resistance`, 'Start with rings, amulet and belt', 'Your current gear has no room for more resistance.')];
 };
+// 빈 주얼 슬롯에 끼울 추천 주얼
+const anJw = () =>
+  !JD
+    ? []
+    : jRec()
+        .slice()
+        .reverse()
+        .map(z => {
+          const nd9 = jSock().find(i => !jAt(i)),
+            l = z.l,
+            x =
+              X &&
+              K.calc({ ...r, J: [...(r.J || []), { lines: l, tr: [], node: nd9 ?? 0 }] }, { boss: S.boss, q: S.q, uni: WU, part }, nodes),
+            b = anB();
+          return anF(
+            `Suggested ${jbn(z.b)} (${z.n} mods)`,
+            l.slice(0, 2).map(jko).join(', '),
+            { ...b, d: x ? x.a.dps : b.d, c: x ? x.b.dps : b.c },
+            {
+              w: 'The mods that raise this build\'s DPS the most, at their highest rolls.',
+              f: ['Empty jewel slot', []],
+              o: [jbn(z.b), l.map(jko)],
+              act: { jw: { n: z.n, nd: nd9 } }
+            }
+          );
+        });
 // 불러온 캐릭터의 점검 결과를 부위별로 정리한다. F는 누를 때 계산한다
 function anIm() {
   const W = ADV.W,
@@ -21574,42 +21603,7 @@ function anIm() {
         `${m[1]} unspent points`,
         part9 ? pF : () => [anNo(`Spend the ${m[1]} points left`, `Based on level ${S.lv} plus campaign rewards`)]
       );
-    else if (k === 'sock')
-      P(
-        'jewel',
-        'Jewel slots',
-        `${m[1]} empty slots`,
-        () =>
-          !JD
-            ? []
-            : jRec()
-                .slice()
-                .reverse()
-                .map(z => {
-                  const nd9 = jSock().find(i => !jAt(i)),
-                    l = z.l,
-                    x =
-                      X &&
-                      K.calc(
-                        { ...r, J: [...(r.J || []), { lines: l, tr: [], node: nd9 ?? 0 }] },
-                        { boss: S.boss, q: S.q, uni: WU, part },
-                        nodes
-                      ),
-                    b = anB();
-                  return anF(
-                    `Suggested ${jbn(z.b)} (${z.n} mods)`,
-                    l.slice(0, 2).map(jko).join(', '),
-                    { ...b, d: x ? x.a.dps : b.d, c: x ? x.b.dps : b.c },
-                    {
-                      w: 'The mods that raise this build\'s DPS the most, at their highest rolls.',
-                      f: ['Empty jewel slot', []],
-                      o: [jbn(z.b), l.map(jko)],
-                      act: { jw: { n: z.n, nd: nd9 } }
-                    }
-                  );
-                }),
-        'jewel'
-      );
+    else if (k === 'sock') P('jewel', 'Jewel slots', `${m[1]} empty slots`, anJw, 'jewel');
     else if (k === 'key')
       P('tree', nm(E.N.get(m[1])), 'A keystone almost nobody takes', () => {
         const L = nodes.filter(i => i !== m[1]);
@@ -21675,7 +21669,7 @@ function anIm() {
           k === 'pop' && m[2] > 0 ? `${m[2]} Spirit short` : `Uses ${z.c} Spirit`,
           q ? { ...b, d: b.d * (1 + q.a), c: b.c * (1 + q.b) } : null,
           {
-            w: q && q.a < 0.005 && q.b >= 0.005 ? `DPS ${spc(q.b)} with conditions met.` : q?.k || '',
+            w: anGd(z.g) || q?.k || '',
             f: [`Spirit ${r.S.spent} / ${r.S.tot}`, r.S.use.map(y => gn(y.g))],
             o: [`Spirit ${r.S.spent + z.c} / ${r.S.tot}`, [gn(z.g)]],
             ...(k === 'pop' && m[2] > 0 ? {} : { act: { ax: { sx: z.g.n } } })
@@ -21743,8 +21737,7 @@ const anOv = () =>
 function anMy() {
   const O = [],
     put = (l, a, k, p, t, F, tab) => O.push({ l, a, k, p, t, F, tab }),
-    nm9 = GM && S.nm,
-    fill = GM ? { act: { gd: 'recgear' } } : {};
+    nm9 = GM && S.nm;
   if (nm9)
     put(2, 'gem', 'nm', 'Main skill', 'Not chosen yet', () => [
       anNo('Pick a main skill', 'Pick a skill for this level on the Skills screen', 'DPS needs a main skill.')
@@ -21768,34 +21761,34 @@ function anMy() {
     const mx = Math.max(S.so?.[r.P.g.n] || 0, gsD(S.lv)),
       n = mx - r.U.main.length;
     if (n > 0)
-      put(r.U.main.length ? 1 : 2, 'gem', 'few', `${gn(r.P.g)} supports`, `${n} empty sockets`, () => [
-        anNo(
-          `Socket ${n} supports`,
-          `At level ${S.lv} you usually fit ${mx}`,
-          'Click an empty socket on the Skills screen to see the supports usable at this level.'
-        )
-      ]);
+      put(r.U.main.length ? 1 : 2, 'gem', 'few', `${gn(r.P.g)} supports`, `${n} empty sockets`, () => {
+        const L = X ? anSup(null) : [];
+        return L.length
+          ? L
+          : [
+              anNo(
+                `Socket ${n} supports`,
+                `At level ${S.lv} you usually fit ${mx}`,
+                'Click an empty socket on the Skills screen to see the supports usable at this level.'
+              )
+            ];
+      });
   }
-  for (const s of r.E)
-    if (!WU[s.id] && s.im?.rar === 'NONE') {
-      const w = s.id === 'Weapon 1';
-      put(
-        w ? 2 : 1,
-        'gear',
-        'e' + s.id,
-        sn(s),
-        'Empty',
-        () => [
-          anNo(
-            `Add ${sn(s)}`,
-            w ? 'Almost no DPS without a weapon' : 'Equip gear for this level',
-            GM ? 'Auto fill puts gear for this level in the empty slots.' : '',
-            fill
-          )
-        ],
-        s.id
-      );
-    }
+  // 빈 장비 칸: 무기는 따로, 나머지는 한 줄로 묶는다
+  const em = r.E.filter(s => !WU[s.id] && s.im?.rar === 'NONE'),
+    ew = em.find(s => s.id === 'Weapon 1'),
+    eo = em.filter(s => s !== ew);
+  if (ew) put(2, 'gear', 'eWeapon 1', sn(ew), 'Empty', () => [anNo(`Add ${sn(ew)}`, 'Almost no DPS without a weapon')], ew.id);
+  if (eo.length)
+    put(
+      1,
+      'gear',
+      'empty',
+      eo.length > 1 ? 'Empty gear slots' : sn(eo[0]),
+      eo.length > 1 ? `${eo.length} empty` : 'Empty',
+      () => [anNo('Add gear', eo.map(sn).join(', '), eo.length > 2 ? 'Gear for this level raises resistances and survival a lot.' : '')],
+      eo.length > 1 ? '' : eo[0].id
+    );
   {
     const n = jSock().filter(i => !jAt(i)).length;
     if (n)
@@ -21805,19 +21798,29 @@ function anMy() {
         'sock',
         'Jewel slots',
         `${n} empty slots`,
-        () => [anNo(`Socket ${n} jewels`, 'Make one on the Jewels screen or take one from your stash')],
+        () => {
+          const L = nm9 || !X ? [] : anJw();
+          return L.length ? L : [anNo(`Socket ${n} jewels`, 'Make one on the Jewels screen or take one from your stash')];
+        },
         'jewel'
       );
   }
   if (RSV) {
     const c = RSV[0],
       G = GM ? GRC.find(z => S.lv <= z[0]) : null;
+    const lk = [];
     REL.forEach((n, i) => {
       const t = Math.min(c.cap[i], G ? G[i === 3 ? 4 : 3] : i === 3 ? 0 : c.cap[i]),
         v = c.v[i];
-      if (v < t && !(i === 3 && c.imm))
-        put(S.lv >= 65 ? 2 : 1, 'res', 'res' + i, `${n} resistance`, `${v}% now, target ${t}% (${t - v}% short)`, () => anRs(i));
+      if (v < t && !(i === 3 && c.imm)) lk.push([n, v, t, i]);
     });
+    if (lk.length && em.length > 2)
+      put(1, 'res', 'res', 'Resistances', `${lk.map(z => z[0]).join(', ')} too low`, () => [
+        anNo('Fill the empty slots first', `Pick pieces with ${lk.map(z => z[0]).join(', ')} Resistance`, 'Resistances are low because gear slots are empty.')
+      ]);
+    else
+      for (const [n, v, t, i] of lk)
+        put(S.lv >= 65 ? 2 : 1, 'res', 'res' + i, `${n} resistance`, `${v}% now, target ${t}% (${t - v}% short)`, () => anRs(i));
   }
   {
     const s = r.S;
@@ -21835,9 +21838,9 @@ function anMy() {
           ? L.map(z =>
               anF(
                 `Turn on ${gn(z.g)}`,
-                z.a >= 0.005 ? 'Always counted' : 'Applies when conditions are met',
+                `Uses ${z.c} Spirit`,
                 { ...b, d: b.d * (1 + z.a), c: b.c * (1 + z.b) },
-                { w: z.k || '', act: { sp: z.g.n } }
+                { w: anGd(z.g) || z.k || '', act: { sp: z.g.n } }
               )
             )
           : [anNo('Turn on more Spirit skills', 'Pick them on the Skills screen')];
@@ -22009,7 +22012,7 @@ function chk() {
   const D9 = `<section class="an-p">${hd(4, 'Details')}${
     z
       ? `<div class="an-w" data-as="d"><div class="an-d">${f && !f.t.includes(anPt(z, f)) ? `<span class="an-o9">${esc(anPt(z, f))}</span>` : ''}${f ? `<h2>${esc(f.t)}</h2><p>${esc(f.s)}</p>` : `<h2>${esc(z.p)}</h2><p>${esc(z.t)}</p>`}</div>${f?.f ? `<div class="an-b">${cd('Now', f.f, '')}<span aria-hidden="true">▸</span>${cd('After', f.o, 'n')}</div>` : ''}${
-          f?.v
+          f?.v && anT(f.v).length
             ? `<table class="an-v"><tr><th>Value</th><th>Now</th><th>After</th><th>Change</th></tr>${anT(f.v)
                 .map(
                   q =>

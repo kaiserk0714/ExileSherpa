@@ -2314,7 +2314,7 @@ function makeEngine(D, ASC, SPI) {
       eK = { fire: '화염', cold: '냉기', lightning: '번개', chaos: '카오스', physical: '물리' }[E],
       cap = E[0].toUpperCase() + E.slice(1);
     const life = v =>
-        P.ci ? [`+${v} to maximum Energy Shield`, `에너지 보호막 최대치 +${v}`] : [`+${v} to maximum Life`, `최대 생명력 +${v}`],
+        P.ci ? [`+${v} to maximum Energy Shield`, `에너지 보호막 최대치 +${v}`] : [`+${v} to maximum Life`, `생명력 최대치 +${v}`],
       res = (a, k, v) => [`+${v}% to ${a} Resistance`, `${k} 저항 +${v}%`],
       pick = (key, i = 0) => {
         const L = D.B[key] || [];
@@ -2515,7 +2515,7 @@ function makeEngine(D, ASC, SPI) {
           ? ['+2 to Level of all Minion Skills', '모든 소환수 스킬 레벨 +2']
           : atk
             ? ['+350 to Accuracy Rating', '정확도 +350']
-            : ['+120 to maximum Mana', '최대 마나 +120'],
+            : ['+120 to maximum Mana', '마나 최대치 +120'],
         res('Fire', '화염', 38),
         res('Cold', '냉기', 38)
       ],
@@ -2593,7 +2593,7 @@ function makeEngine(D, ASC, SPI) {
         atk
           ? add(0, 0)
           : P.minion || E === 'physical'
-            ? ['+100 to maximum Mana', '최대 마나 +100']
+            ? ['+100 to maximum Mana', '마나 최대치 +100']
             : [`38% increased ${cap} Damage`, `${eK} 피해 38% 증가`],
         life(80),
         res('Fire', '화염', 38),
@@ -2608,7 +2608,7 @@ function makeEngine(D, ASC, SPI) {
       '반지',
       'Ring|',
       [
-        atk ? add(0, 0) : ['+100 to maximum Mana', '최대 마나 +100'],
+        atk ? add(0, 0) : ['+100 to maximum Mana', '마나 최대치 +100'],
         life(80),
         res('Cold', '냉기', 38),
         res('Chaos', '카오스', 23),

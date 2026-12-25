@@ -1,3 +1,7 @@
+# 1.33.3 | 2026-12-25 | Improved
+## What raises your DPS
+- Skills, gear, ascendancy and passives now scroll separately, with their titles fixed on top.
+
 # 1.33.2 | 2026-12-25 | Fixed
 ## What raises your DPS
 - The weapon was missing for attack skills. It is now compared with the same weapon without mods.

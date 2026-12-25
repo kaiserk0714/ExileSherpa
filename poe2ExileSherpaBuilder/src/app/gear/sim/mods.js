@@ -100,7 +100,7 @@ function rbInit(s, src) {
               : Object.keys(KOI.B)
                   .filter(n => AF.B[n] && !RFX.test(n) && /[가-힣]/.test(KOI.B[n][0]) && lvOk(KOI.B[n][2]) && bfit(n, rkey(s)))
                   .sort((a, b) => KOI.B[b][2] - KOI.B[a][2])[0],
-          q: o.im?.qual ?? (/^(Ring|Amulet|Belt)/.test(s.id) ? 0 : 20),
+          q: o.im?.qual ?? (/^(Ring|Amulet|Belt|Coin)/.test(s.id) ? 0 : 20),
           l: im
             ? im.lines.filter(nR)
             : [...(AF.I[o.base?.[0]] || []).map(midl), ...o.mods.map(m => m[0].replace(/^\+(\d.*level of all)/i, '+$1'))]

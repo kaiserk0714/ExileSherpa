@@ -103,6 +103,7 @@ const UN = {
   Ring: '반지',
   Amulet: '목걸이',
   Belt: '허리띠',
+  "Prospero's Coin": '동전',
   Boots: '장화',
   Gloves: '장갑',
   Helmet: '투구',

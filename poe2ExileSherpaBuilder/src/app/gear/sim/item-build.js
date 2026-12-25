@@ -1,6 +1,8 @@
 // 창에서 고른 것 → 저장하는 모양. o로 일부만 바꿔서 비교할 때도 쓴다
 const catOk = b => /^(Ring|Amulet)$/.test(bTy(b)),
-  qlOk = b => !/^(Ring|Amulet|Belt|Quiver)$/.test(bTy(b));
+  qlOk = b => !/^(Ring|Amulet|Belt|Quiver|Prospero's Coin)$/.test(bTy(b)),
+  // 접두와 접미를 몇 개씩 붙일 수 있는지. 동전은 하나씩
+  afMx = b => (bTy(b) === "Prospero's Coin" ? 1 : 3);
 function rbZ(o = {}) {
   const L = o.add ? [...RB.L, o.add] : RB.L,
     ct = catOk(RB.b) ? RB.ct : '',

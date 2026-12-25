@@ -54,7 +54,7 @@ function gDollN() {
           );
     };
   const cs = Object.keys(GAREA)
-    .filter(k => (k === 'Ring 3' ? r.E.some(s => s.id === 'Ring 3') : k === 'Phyl' ? phOn() : 1))
+    .filter(k => (/^(Ring 3|Coin)/.test(k) ? r.E.some(s => s.id === k) : k === 'Phyl' ? phOn() : 1))
     .map(k =>
       gCell(
         k,

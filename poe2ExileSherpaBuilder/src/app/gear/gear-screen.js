@@ -25,7 +25,7 @@ function gear() {
     gk = r.E[gsel].id;
     gset = 1;
   }
-  if ((gk === 'Ring 3' && !r.E.some(s => s.id === gk)) || (gk === 'Phyl' && !phOn())) gk = 'Weapon 1';
+  if ((/^(Ring 3|Coin)/.test(gk) && !r.E.some(s => s.id === gk)) || (gk === 'Phyl' && !phOn())) gk = 'Weapon 1';
   {
     const i = r.E.findIndex(s => s.id === gk);
     gsel = i >= 0 ? i : null;
@@ -66,7 +66,7 @@ function kindSel(id, c) {
       ...W.filter(k => WOF.test(k))
     ].map(k => [`Weapon 2@${k}`, wpNm(k)]),
     sl = L => L.filter(has).map(k => [k, gKn(k)]);
-  return `<select id="nk-s"${c ? ' disabled' : ''}>${gp('주 무기', M)}${gp('보조 무기', O)}${SW2 ? '' : gp('방어구', sl(['Helmet', 'Body Armour', 'Gloves', 'Boots'])) + gp('장신구', sl(['Amulet', 'Ring 1', 'Ring 2', 'Ring 3', 'Belt'])) + gp('그 밖', [...['Flask 1', 'Flask 2', 'Charm 1', 'Charm 2', 'Charm 3'].map(k => [k, gKn(k)]), ['Jewel', '주얼'], ...(id === 'Phyl' ? [['Phyl', gKn('Phyl')]] : [])])}</select>`;
+  return `<select id="nk-s"${c ? ' disabled' : ''}>${gp('주 무기', M)}${gp('보조 무기', O)}${SW2 ? '' : gp('방어구', sl(['Helmet', 'Body Armour', 'Gloves', 'Boots'])) + gp('장신구', sl(['Amulet', 'Ring 1', 'Ring 2', 'Ring 3', 'Belt', 'Coin 1', 'Coin 2'])) + gp('그 밖', [...['Flask 1', 'Flask 2', 'Charm 1', 'Charm 2', 'Charm 3'].map(k => [k, gKn(k)]), ['Jewel', '주얼'], ...(id === 'Phyl' ? [['Phyl', gKn('Phyl')]] : [])])}</select>`;
 }
 document.addEventListener('change', async e => {
   if (e.target.id !== 'nk-s') return;

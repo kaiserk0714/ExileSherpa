@@ -119,9 +119,9 @@ function smLeft() {
     const L = ix.filter(([z]) => z.ty === (c ? 'P' : 'S'));
     return sec(
       c,
-      smHead(c, `${L.length} / 3`, lk) +
+      smHead(c, `${L.length} / ${afMx(RB.b)}`, lk) +
         L.map(([z, i]) => smSlot(z, i, lk)).join('') +
-        smAdd(c, `${SMN[c]} 추가`, lk).repeat(Math.max(0, 3 - L.length))
+        smAdd(c, `${SMN[c]} 추가`, lk).repeat(Math.max(0, afMx(RB.b) - L.length))
     );
   };
   const fx = ix.filter(
@@ -216,7 +216,7 @@ function smMid() {
   if (c < 3) {
     const cor = c === 2,
       on = cor ? (RB.cl ? [RB.cl.g] : []) : RB.L.map(z => z.g),
-      full = !cor && RB.L.filter(z => z.ty === (c ? 'P' : 'S')).length >= 3,
+      full = !cor && RB.L.filter(z => z.ty === (c ? 'P' : 'S')).length >= afMx(RB.b),
       off = cor ? !lk : lk,
       A = (cor ? rbC() : rbA()).filter(a => (cor || a.p === !!c) && !(SW2 && a.d === 5));
     const bC = cor && b0 ? rbWith(rbZ({ cl: null, c: RB.c || 'o' })) : 0,

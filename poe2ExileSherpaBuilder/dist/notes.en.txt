@@ -1,3 +1,15 @@
+# 1.47.0 | 2026-12-25 | Added
+## Coin slots
+- Allocating the Assassin's Prospero's Blade now opens 2 coin slots on the gear screen
+- Coins imported from PoB are shown and count toward DPS and resistances. They are included when you export to PoB
+- Added making and editing coins, with 1 prefix and 1 suffix from 250 coin mods
+- The trade button works for coins too
+## Charms
+- With 4 or more charms, they are shown 3 per row
+## Landing page
+- The clickable area now matches the button. The whole logo used to be clickable
+- Changed the Korean language label to 한국어
+
 # 1.46.4 | 2026-12-25 | Fixed
 ## Gear mods
 - Fixed hybrid mods, such as Armour with Stun Threshold, being split into a prefix and a suffix. They now show as one prefix with the right tier

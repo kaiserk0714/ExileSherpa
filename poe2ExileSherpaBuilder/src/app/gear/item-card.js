@@ -149,6 +149,11 @@ const gFill = R => {
     };
     return [...f(1), ...f(0), ...R.filter(z => z.p === undefined)];
   };
+// 동전 이름: 접미 옵션이 나온 전직 노드 이름
+const coNm = R => {
+  const n = AF?.G[R.find(o => o.g === 'S')?.t?.a.i]?.[6];
+  return (n && T(AF.CN[n] === n ? '' : AF.CN[n], n)) || '';
+};
 // 장비 칸
 function gIt(k, s) {
   if (gNone(s)) return null;
@@ -165,7 +170,7 @@ function gIt(k, s) {
     cur = sk ? rnCur(s) : [],
     nR = n => T(KOI?.R?.[n] || RNS?.get(n)?.[1], n);
   const rar = rqS(s, u),
-    nm1 = u ? gn(u) : im && s.im === im && !s.cu && im.name && im.name !== 'Custom' && im.name !== im.base ? im.name : '',
+    nm1 = u ? gn(u) : /^Coin/.test(k) ? coNm(R0) : im && s.im === im && !s.cu && im.name && im.name !== 'Custom' && im.name !== im.base ? im.name : '',
     bnm = `${(z => (z ? (/^Runem/.test(z.n) ? '룬숙련' : '룬벼림') + ' ' : ''))(rfOf(s, u))}${u ? T(u.bk, u.b) : s.base ? bn(s.base) : b}`,
     I9 = u ? (AF?.I[u.b] || []).map(tkey) : [],
     isI = o => {
@@ -211,7 +216,7 @@ function gIt(k, s) {
           cur[i] ? { t: nR(cur[i]), d: rnL(cur[i], rkOf(s)).map(koL).join(', ') } : { e: 1 }
         )
       : [],
-    rows: u || mr ? rows : gFill(rows),
+    rows: u || mr ? rows : /^Coin/.test(k) ? gFill1(rows) : gFill(rows),
     cor: c,
     f: 0,
     mr: mr ? sn(mr) : ''

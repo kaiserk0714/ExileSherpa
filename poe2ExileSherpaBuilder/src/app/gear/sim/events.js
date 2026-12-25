@@ -135,7 +135,7 @@ function smAct(v) {
     }
     if (RB.c) return;
     if (o.d === 1 || o.d === 3) RB.L = RB.L.filter(q => rbA().find(y => y.i === q.g)?.d !== o.d);
-    if (RB.L.filter(q => q.ty === (o.p ? 'P' : 'S')).length >= 3) return;
+    if (RB.L.filter(q => q.ty === (o.p ? 'P' : 'S')).length >= afMx(RB.b)) return;
     if (o.d === 5) {
       const n = XRN[o.src][0];
       if (!RB.rn.includes(n)) {

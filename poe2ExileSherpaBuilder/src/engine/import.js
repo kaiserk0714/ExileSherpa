@@ -385,7 +385,8 @@ function makeImport(D, E, KO) {
     M.slots = {};
     for (const e of kid(is, 'Slot')) {
       const q = its.get(A(e, 'itemId'));
-      if (q) M.slots[A(e, 'name')] = q;
+      // 어쌔신 동전 칸: Prospero's Coin 1 → Coin 1
+      if (q) M.slots[A(e, 'name').replace(/^Prospero's /, '')] = q;
     }
     M.jew = [];
     for (const e of kid(kid(sp, 'Sockets')[0], 'Socket')) {
@@ -487,6 +488,8 @@ function makeImport(D, E, KO) {
     'Ring 1': ['반지 1', '반지'],
     'Ring 2': ['반지 2', '반지'],
     'Ring 3': ['반지 3', '반지'],
+    'Coin 1': ['동전 1', '동전'],
+    'Coin 2': ['동전 2', '동전'],
     Belt: ['허리띠', '허리띠']
   };
   const hand = (q, w) => {
@@ -613,7 +616,7 @@ function makeImport(D, E, KO) {
     }
     const old = r.E,
       out = [];
-    for (const id of ['Weapon 1', 'Weapon 2', 'Helmet', 'Body Armour', 'Gloves', 'Boots', 'Amulet', 'Ring 1', 'Ring 2', 'Belt', 'Ring 3']) {
+    for (const id of ['Weapon 1', 'Weapon 2', 'Helmet', 'Body Armour', 'Gloves', 'Boots', 'Amulet', 'Ring 1', 'Ring 2', 'Belt', 'Ring 3', 'Coin 1', 'Coin 2']) {
       const q = M.slots[id],
         s = old.find(z => z.id === id);
       if (q) out.push(slot(q, id, s && (id !== 'Weapon 2' || !ON[q.ty] || ON[q.ty](q) === s.name) ? s : null, P));

@@ -8,10 +8,10 @@
 <meta property="og:description" content="직업과 스킬을 고르면 패시브, 보조 젬, 장비를 구성하고 예상 DPS를 계산해요."><meta property="og:image" content="https://exilesherpa.com/home/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0d0d0d;color:#e9dcc6;font:16px/1.6 'IBM Plex Sans KR','Malgun Gothic',system-ui,sans-serif;padding:16px}
-#go{display:flex;flex-direction:column;align-items:center;color:inherit;text-decoration:none;border-radius:12px}
+#go{display:inline-block;color:inherit;text-decoration:none;border-radius:6px}
 img{display:block;width:min(1024px,calc(100vw - 32px),calc(100vh - 196px));height:auto;aspect-ratio:1;-webkit-mask-image:radial-gradient(closest-side,#000 86%,transparent);mask-image:radial-gradient(closest-side,#000 86%,transparent)}
-#go i{position:relative;display:block}#fl{position:absolute;left:64%;top:38%;width:36%;height:32%;pointer-events:none}
-#go span{font-size:18px;font-weight:600;padding:10px 28px;border:1px solid #8a6f4a;border-radius:6px;background:#1a1613}
+#lg0{position:relative;display:block}#fl{position:absolute;left:64%;top:38%;width:36%;height:32%;pointer-events:none}
+#go span{display:block;font-size:18px;font-weight:600;padding:10px 28px;border:1px solid #8a6f4a;border-radius:6px;background:#1a1613}
 #go:hover span,#go:focus-visible span{background:#e9dcc6;color:#14100c}#go:focus-visible{outline:2px solid #e9dcc6;outline-offset:4px}
 nav{margin-top:12px;display:flex;gap:6px}nav button{font:inherit;font-size:14px;color:#948a7b;background:none;border:1px solid transparent;border-radius:6px;padding:4px 12px;cursor:pointer}nav button[aria-pressed=true]{color:#e9dcc6;border-color:#5b4a34}nav button:hover,nav button:focus-visible{color:#e9dcc6}
 #cp{margin:4px 0 0;font-size:13px;color:#b5a893;text-align:center}footer{margin-top:10px;font-size:13px;color:#948a7b;text-align:center}
@@ -22,8 +22,8 @@ nav{margin-top:12px;display:flex;gap:6px}nav button{font:inherit;font-size:14px;
 #crd .lg tbody th{width:38%}#crd .lg td:last-child{width:28%}
 </style></head><body>
 <button id="cr" aria-haspopup="dialog">Credit</button>
-<a id="ver" href="/poe2?news"><b>Ver 1.46.4</b><span>2026-12-25 23:51</span><span id="vg">게임 패치 1.0.1 자료</span><u id="vn">패치 노트 보기</u></a>
-<dialog id="crd" aria-labelledby="crh"><div id="crt"><h2 id="crh">Credit</h2><div role="group" aria-label="Language / 언어"><button data-k="ko" lang="ko">한글</button><button data-k="en" lang="en">English</button></div></div><div id="crb" tabindex="0"><div data-c="ko" lang="ko">
+<a id="ver" href="/poe2?news"><b>Ver 1.47.0</b><span>2026-12-26 00:05</span><span id="vg">게임 패치 1.0.1 자료</span><u id="vn">패치 노트 보기</u></a>
+<dialog id="crd" aria-labelledby="crh"><div id="crt"><h2 id="crh">Credit</h2><div role="group" aria-label="Language / 언어"><button data-k="ko" lang="ko">한국어</button><button data-k="en" lang="en">English</button></div></div><div id="crb" tabindex="0"><div data-c="ko" lang="ko">
 <p class="nt">Exile Sherpa는 게임을 좋아하는 유저가 만든 비공식 팬사이트예요. Grinding Gear Games, 카카오게임즈와 관련이 없어요. <b>권리자나 자료 제공자가 요청하면 해당 자료는 언제든지 다른 자료로 대체하거나 내릴게요.</b> 요청은 <a href="https://github.com/kaiserk0714/ExileSherpa/issues" target="_blank" rel="noopener">GitHub Issues</a>에 남겨 주세요.</p>
 <h3>게임 자료와 계산</h3>
 <table><thead><tr><th>출처</th><th>쓰는 곳</th><th>라이선스</th></tr></thead><tbody><tr><th scope="row"><a href="https://www.grindinggear.com" target="_blank" rel="noopener">Grinding Gear Games</a></th><td>스킬, 아이템, 패시브, 퀘스트의 이름과 내용 등 게임 저작물 전체</td><td>모든 권리는 GGG에 있음</td></tr><tr><th scope="row"><a href="https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2" target="_blank" rel="noopener">Path of Building Community (PoE2)</a></th><td><b>영문 이름과 옵션 문장 전체</b>, 스킬과 보조 젬 수치, 패시브 트리와 전직, 아이템 베이스와 옵션 수치, 고유 아이템, DPS와 방어 계산 규칙</td><td>MIT<br>© 2016 David Gowor</td></tr><tr><th scope="row"><a href="https://github.com/Kvan7/Exiled-Exchange-2" target="_blank" rel="noopener">Exiled Exchange 2</a></th><td><b>한글 젬과 아이템 이름, 한글 옵션 문장</b>, 거래소 검색용 옵션 번호</td><td>MIT<br>© 2020 Alexander Drozdov</td></tr><tr><th scope="row"><a href="https://poe2db.tw" target="_blank" rel="noopener">PoE2DB</a></th><td><b>한글 패시브 이름과 효과 문장, 위에 없는 한글 이름</b>, 피나클 보스의 저항과 방어도</td><td>공개 라이선스 표기 없음. 출처를 밝히고 사용</td></tr><tr><th scope="row"><a href="https://pathofexile2guide.com/permanent-bonuses" target="_blank" rel="noopener">pathofexile2guide.com</a>, <a href="https://poe2tools.net/quests/essential" target="_blank" rel="noopener">poe2tools.net</a>, <a href="https://begchi.com/29980" target="_blank" rel="noopener">begchi.com</a></th><td>필수 퀘스트의 위치와 보상 확인. 문장은 직접 작성</td><td>사실 확인용 참고</td></tr></tbody></table>
@@ -168,8 +168,8 @@ SOFTWARE.</pre></details>
 <p>Saved builds, guides and jewels stay in your browser and are not sent to our server.</p>
 <p class="en" lang="en">This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</p>
 </div></div><div id="crf"><button id="crx">닫기</button></div></dialog>
-<a id="go" href="/poe2"><i><img src="/home/exile-sherpa.webp" width="1024" height="1024" alt="Exile Sherpa"><canvas id="fl" role="img" aria-label="테스트 버전"></canvas></i><span>POE2 빌드</span></a>
-<nav aria-label="Language / 언어"><button data-l="ko" lang="ko">한글</button><button data-l="en" lang="en">English</button></nav>
+<i id="lg0"><img src="/home/exile-sherpa.webp" width="1024" height="1024" alt="Exile Sherpa"><canvas id="fl" role="img" aria-label="테스트 버전"></canvas></i><a id="go" href="/poe2"><span>POE2 빌드</span></a>
+<nav aria-label="Language / 언어"><button data-l="ko" lang="ko">한국어</button><button data-l="en" lang="en">English</button></nav>
 <footer id="ft">팬이 만든 비공식 도구예요. Grinding Gear Games, 카카오게임즈와 관련이 없어요.</footer>
 <p id="cp">© 2026 Jimmy's Art Space</p>
 <script>

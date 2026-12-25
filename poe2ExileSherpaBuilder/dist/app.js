@@ -37,6 +37,8 @@ const SE = {
   '반지 1': 'Ring 1',
   '반지 2': 'Ring 2',
   '반지 3': 'Ring 3',
+  '동전 1': 'Coin 1',
+  '동전 2': 'Coin 2',
   허리띠: 'Belt',
   '무기 세트 2': 'Weapon Set 2'
 };
@@ -1771,6 +1773,7 @@ const UN = {
   Ring: '반지',
   Amulet: '목걸이',
   Belt: '허리띠',
+  "Prospero's Coin": '동전',
   Boots: '장화',
   Gloves: '장갑',
   Helmet: '투구',
@@ -5060,7 +5063,7 @@ async function loadAF() {
   await loadKO();
   loadRN().catch(() => {});
   if (!AF) {
-    const q = await fetch(AT + 'affix.json?v=0018c4cc');
+    const q = await fetch(AT + 'affix.json?v=4d727610');
     if (!q.ok) throw 0;
     AF = await q.json();
   }
@@ -5250,7 +5253,7 @@ function rbInit(s, src) {
               : Object.keys(KOI.B)
                   .filter(n => AF.B[n] && !RFX.test(n) && /[가-힣]/.test(KOI.B[n][0]) && lvOk(KOI.B[n][2]) && bfit(n, rkey(s)))
                   .sort((a, b) => KOI.B[b][2] - KOI.B[a][2])[0],
-          q: o.im?.qual ?? (/^(Ring|Amulet|Belt)/.test(s.id) ? 0 : 20),
+          q: o.im?.qual ?? (/^(Ring|Amulet|Belt|Coin)/.test(s.id) ? 0 : 20),
           l: im
             ? im.lines.filter(nR)
             : [...(AF.I[o.base?.[0]] || []).map(midl), ...o.mods.map(m => m[0].replace(/^\+(\d.*level of all)/i, '+$1'))]
@@ -5480,7 +5483,9 @@ function csOf(L, ct, q) {
 }
 // 창에서 고른 것 → 저장하는 모양. o로 일부만 바꿔서 비교할 때도 쓴다
 const catOk = b => /^(Ring|Amulet)$/.test(bTy(b)),
-  qlOk = b => !/^(Ring|Amulet|Belt|Quiver)$/.test(bTy(b));
+  qlOk = b => !/^(Ring|Amulet|Belt|Quiver|Prospero's Coin)$/.test(bTy(b)),
+  // 접두와 접미를 몇 개씩 붙일 수 있는지. 동전은 하나씩
+  afMx = b => (bTy(b) === "Prospero's Coin" ? 1 : 3);
 function rbZ(o = {}) {
   const L = o.add ? [...RB.L, o.add] : RB.L,
     ct = catOk(RB.b) ? RB.ct : '',
@@ -5885,9 +5890,9 @@ function smLeft() {
     const L = ix.filter(([z]) => z.ty === (c ? 'P' : 'S'));
     return sec(
       c,
-      smHead(c, `${L.length} / 3`, lk) +
+      smHead(c, `${L.length} / ${afMx(RB.b)}`, lk) +
         L.map(([z, i]) => smSlot(z, i, lk)).join('') +
-        smAdd(c, `${SMN[c]} 추가`, lk).repeat(Math.max(0, 3 - L.length))
+        smAdd(c, `${SMN[c]} 추가`, lk).repeat(Math.max(0, afMx(RB.b) - L.length))
     );
   };
   const fx = ix.filter(
@@ -5982,7 +5987,7 @@ function smMid() {
   if (c < 3) {
     const cor = c === 2,
       on = cor ? (RB.cl ? [RB.cl.g] : []) : RB.L.map(z => z.g),
-      full = !cor && RB.L.filter(z => z.ty === (c ? 'P' : 'S')).length >= 3,
+      full = !cor && RB.L.filter(z => z.ty === (c ? 'P' : 'S')).length >= afMx(RB.b),
       off = cor ? !lk : lk,
       A = (cor ? rbC() : rbA()).filter(a => (cor || a.p === !!c) && !(SW2 && a.d === 5));
     const bC = cor && b0 ? rbWith(rbZ({ cl: null, c: RB.c || 'o' })) : 0,
@@ -6316,7 +6321,7 @@ function smAct(v) {
     }
     if (RB.c) return;
     if (o.d === 1 || o.d === 3) RB.L = RB.L.filter(q => rbA().find(y => y.i === q.g)?.d !== o.d);
-    if (RB.L.filter(q => q.ty === (o.p ? 'P' : 'S')).length >= 3) return;
+    if (RB.L.filter(q => q.ty === (o.p ? 'P' : 'S')).length >= afMx(RB.b)) return;
     if (o.d === 5) {
       const n = XRN[o.src][0];
       if (!RB.rn.includes(n)) {
@@ -6933,8 +6938,32 @@ function applyAsc() {
   }
   if (S.ap && Object.keys(S.ap).length) r.A = { ...r.A, p0: r.A.pick, pick: aPick(), man: 1 };
 }
-// 전직 노드로 열리는 반지 칸
+// 전직 노드로 열리는 칸: 의식술사 반지 3, 어쌔신 동전 2칸
+const coOn = () => r.A.order.includes(1053);
+function applyCoin() {
+  const sw = r.E.swap,
+    on = coOn(),
+    b = "Prospero's Coin";
+  r.E = r.E.filter(s => on || !/^Coin/.test(s.id));
+  if (on)
+    for (const n of [1, 2])
+      if (!r.E.some(s => s.id === `Coin ${n}`))
+        r.E.push({
+          id: `Coin ${n}`,
+          name: `동전 ${n}`,
+          sl: '동전',
+          key: `${b}|`,
+          use: [],
+          uni: [],
+          mods: [],
+          base: ['', '', 0],
+          rec: { base: [b, T(KOI?.B[b]?.[0], b), 0], mods: [] },
+          im: { rar: 'NONE', lines: [], tr: [], u: null, ty: '', qual: 0 }
+        });
+  r.E.swap = sw;
+}
 function applyOpen() {
+  applyCoin();
   const on = r.A.order.includes(34785),
     i = r.E.findIndex(s => s.id === 'Ring 3'),
     sw = r.E.swap,
@@ -10897,6 +10926,8 @@ const gNone = s => !s || !!(s.im && s.im.rar === 'NONE' && !uOf(s) && !s.cu),
         'Ring 1': T('반지 1', 'Ring 1'),
         'Ring 2': T('반지 2', 'Ring 2'),
         'Ring 3': '반지 3',
+        'Coin 1': '동전 1',
+        'Coin 2': '동전 2',
         'Flask 1': '생명력 플라스크',
         'Flask 2': '마나 플라스크',
         Phyl: '성구함 주얼'
@@ -10908,6 +10939,7 @@ const gOpen = () => {
     const o = r.A.order,
       L = [];
     if (o.includes(34785)) L.push(['펼쳐진 손가락', '반지 3칸']);
+    if (coOn()) L.push(['프로스페로의 칼날', '동전 2칸']);
     if (o.includes(4891)) L.push(['정교한 인장', '호신부 +1칸']);
     if (o.includes(17788)) L.push(['결정화된 성구함', '고유가 아닌 기본 주얼 1개, 효과 2배']);
     return L;
@@ -11255,6 +11287,11 @@ const gFill = R => {
     };
     return [...f(1), ...f(0), ...R.filter(z => z.p === undefined)];
   };
+// 동전 이름: 접미 옵션이 나온 전직 노드 이름
+const coNm = R => {
+  const n = AF?.G[R.find(o => o.g === 'S')?.t?.a.i]?.[6];
+  return (n && T(AF.CN[n] === n ? '' : AF.CN[n], n)) || '';
+};
 // 장비 칸
 function gIt(k, s) {
   if (gNone(s)) return null;
@@ -11271,7 +11308,7 @@ function gIt(k, s) {
     cur = sk ? rnCur(s) : [],
     nR = n => T(KOI?.R?.[n] || RNS?.get(n)?.[1], n);
   const rar = rqS(s, u),
-    nm1 = u ? gn(u) : im && s.im === im && !s.cu && im.name && im.name !== 'Custom' && im.name !== im.base ? im.name : '',
+    nm1 = u ? gn(u) : /^Coin/.test(k) ? coNm(R0) : im && s.im === im && !s.cu && im.name && im.name !== 'Custom' && im.name !== im.base ? im.name : '',
     bnm = `${(z => (z ? (/^Runem/.test(z.n) ? '룬숙련' : '룬벼림') + ' ' : ''))(rfOf(s, u))}${u ? T(u.bk, u.b) : s.base ? bn(s.base) : b}`,
     I9 = u ? (AF?.I[u.b] || []).map(tkey) : [],
     isI = o => {
@@ -11317,7 +11354,7 @@ function gIt(k, s) {
           cur[i] ? { t: nR(cur[i]), d: rnL(cur[i], rkOf(s)).map(koL).join(', ') } : { e: 1 }
         )
       : [],
-    rows: u || mr ? rows : gFill(rows),
+    rows: u || mr ? rows : /^Coin/.test(k) ? gFill1(rows) : gFill(rows),
     cor: c,
     f: 0,
     mr: mr ? sn(mr) : ''
@@ -11513,7 +11550,9 @@ const GAREA = {
   'Ring 1': 'r1',
   Amulet: 'am',
   'Ring 2': 'r2',
-  Phyl: 'x1'
+  Phyl: 'x1',
+  'Coin 1': 'c1',
+  'Coin 2': 'c2'
 };
 const gCell = (k, z, o = {}) => {
   const t = `${o.nm || gKn(k)}: ${z ? z.n1 + (z.u ? ' ' + z.n2 : '') : o.lk || '비어 있음'}`;
@@ -11604,6 +11643,7 @@ function gDet() {
     ed = !!z && (s.cu || (!s2 && (!!u || own))),
     eq = s2 && z2?.v === '=',
     B = S.ri?.[gk],
+    co = /^Coin/.test(gk), // 동전은 고유와 룬벼림이 없다
     had = !s2 && B && !s.cu && KOI && bfit(B.b, rkey(s.og || s));
   const M = [
     gM(
@@ -11611,14 +11651,14 @@ function gDet() {
       `장비 수정하기${z && !ed ? (u ? '<small>세트 2 고유는 수치를 못 바꿔요</small>' : `<small>${s2 ? '세트 2는' : '추천 장비는'} 새로 만들기로 바꿔요</small>`) : ''}`,
       !ed
     ),
-    ...(s2 ? [] : [gM('forge', '룬벼림', !z || !gmn || !forgeBox(s))]),
+    ...(s2 || co ? [] : [gM('forge', '룬벼림', !z || !gmn || !forgeBox(s))]),
     gM('new', '새로 만들기'),
-    gM('uni', '고유 아이템으로 변경'),
+    ...(co ? [] : [gM('uni', '고유 아이템으로 변경')]),
     ...(GM && !s2 ? [`<button role="menuitem" data-gal="add" data-s="${esc(gk)}"${z ? '' : ' disabled'}>추천 장비에 추가</button>`] : []),
     gM('clr', '비우기', !z || (s2 && !GM && gk === 'Weapon 1'), 'x')
   ];
   return (
-    gHd(`${tl}${esc(o.nm)}`, (z ? o.h : gNew) + un, gMenu(M)) +
+    gHd(`${tl}${esc(o.nm)}`, (z ? o.h : co ? gNew.replace(/<button class="btn" data-gv="uni">.*/, '') : gNew) + un, gMenu(M)) +
     `<div class="gv-d2">${s2 ? on2(() => gCard(gk, z, { noPin: 1 })) : gCard(gk, z, { rune: !gyV })}${side(`${eq ? '<p class="dim">세트 1과 같은 무기를 써요.</p>' : ''}${s2 ? ws2Gap(WS) : ''}${A.length ? `<ul class="avl">${A.map(q => advLi(q)).join('')}</ul>` : ''}${rc ? `<div class="gv-rc"><small class="dim">추천 고유 (${TN[rc.tier]})</small><b class="u">${esc(fulN(rc.u))}</b></div>` : ''}${had ? `<div class="gv-rc"><small class="dim">만들어 둔 장비</small><b class="${magZ(B) ? 'mg' : 'ra'}">${esc(T(KOI.B[B.b][0], B.b))}</b><span><button class="btn" data-rw="${esc(gk)}">착용</button> <button class="btn" data-rx="${esc(gk)}">삭제</button></span></div>` : ''}${GM ? '' : svH(gk)}${!GM && s2 && z ? `<p class="dim">${esc(gn(WS.c.g))}${WS.x ? ` DPS ${fm(WS.x.a.dps)}` : ''}</p>` : ''}`)}</div>`
   );
 }
@@ -11824,7 +11864,7 @@ function gear() {
     gk = r.E[gsel].id;
     gset = 1;
   }
-  if ((gk === 'Ring 3' && !r.E.some(s => s.id === gk)) || (gk === 'Phyl' && !phOn())) gk = 'Weapon 1';
+  if ((/^(Ring 3|Coin)/.test(gk) && !r.E.some(s => s.id === gk)) || (gk === 'Phyl' && !phOn())) gk = 'Weapon 1';
   {
     const i = r.E.findIndex(s => s.id === gk);
     gsel = i >= 0 ? i : null;
@@ -11865,7 +11905,7 @@ function kindSel(id, c) {
       ...W.filter(k => WOF.test(k))
     ].map(k => [`Weapon 2@${k}`, wpNm(k)]),
     sl = L => L.filter(has).map(k => [k, gKn(k)]);
-  return `<select id="nk-s"${c ? ' disabled' : ''}>${gp('주 무기', M)}${gp('보조 무기', O)}${SW2 ? '' : gp('방어구', sl(['Helmet', 'Body Armour', 'Gloves', 'Boots'])) + gp('장신구', sl(['Amulet', 'Ring 1', 'Ring 2', 'Ring 3', 'Belt'])) + gp('그 밖', [...['Flask 1', 'Flask 2', 'Charm 1', 'Charm 2', 'Charm 3'].map(k => [k, gKn(k)]), ['Jewel', '주얼'], ...(id === 'Phyl' ? [['Phyl', gKn('Phyl')]] : [])])}</select>`;
+  return `<select id="nk-s"${c ? ' disabled' : ''}>${gp('주 무기', M)}${gp('보조 무기', O)}${SW2 ? '' : gp('방어구', sl(['Helmet', 'Body Armour', 'Gloves', 'Boots'])) + gp('장신구', sl(['Amulet', 'Ring 1', 'Ring 2', 'Ring 3', 'Belt', 'Coin 1', 'Coin 2'])) + gp('그 밖', [...['Flask 1', 'Flask 2', 'Charm 1', 'Charm 2', 'Charm 3'].map(k => [k, gKn(k)]), ['Jewel', '주얼'], ...(id === 'Phyl' ? [['Phyl', gKn('Phyl')]] : [])])}</select>`;
 }
 document.addEventListener('change', async e => {
   if (e.target.id !== 'nk-s') return;
@@ -23886,7 +23926,7 @@ function gDollN() {
           );
     };
   const cs = Object.keys(GAREA)
-    .filter(k => (k === 'Ring 3' ? r.E.some(s => s.id === 'Ring 3') : k === 'Phyl' ? phOn() : 1))
+    .filter(k => (/^(Ring 3|Coin)/.test(k) ? r.E.some(s => s.id === k) : k === 'Phyl' ? phOn() : 1))
     .map(k =>
       gCell(
         k,

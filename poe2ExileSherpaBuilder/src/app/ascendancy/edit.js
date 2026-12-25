@@ -77,8 +77,32 @@ function applyAsc() {
   }
   if (S.ap && Object.keys(S.ap).length) r.A = { ...r.A, p0: r.A.pick, pick: aPick(), man: 1 };
 }
-// 전직 노드로 열리는 반지 칸
+// 전직 노드로 열리는 칸: 의식술사 반지 3, 어쌔신 동전 2칸
+const coOn = () => r.A.order.includes(1053);
+function applyCoin() {
+  const sw = r.E.swap,
+    on = coOn(),
+    b = "Prospero's Coin";
+  r.E = r.E.filter(s => on || !/^Coin/.test(s.id));
+  if (on)
+    for (const n of [1, 2])
+      if (!r.E.some(s => s.id === `Coin ${n}`))
+        r.E.push({
+          id: `Coin ${n}`,
+          name: `동전 ${n}`,
+          sl: '동전',
+          key: `${b}|`,
+          use: [],
+          uni: [],
+          mods: [],
+          base: ['', '', 0],
+          rec: { base: [b, T(KOI?.B[b]?.[0], b), 0], mods: [] },
+          im: { rar: 'NONE', lines: [], tr: [], u: null, ty: '', qual: 0 }
+        });
+  r.E.swap = sw;
+}
 function applyOpen() {
+  applyCoin();
   const on = r.A.order.includes(34785),
     i = r.E.findIndex(s => s.id === 'Ring 3'),
     sw = r.E.swap,

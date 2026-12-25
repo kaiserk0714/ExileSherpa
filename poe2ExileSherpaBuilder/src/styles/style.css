@@ -9876,6 +9876,12 @@ span.stb:not(.on) {
 .a-r2 {
   grid-area: 4/6;
 }
+.a-c1 {
+  grid-area: 5/8;
+}
+.a-c2 {
+  grid-area: 6/8;
+}
 .a-x1 {
   grid-area: 5/8;
 }
@@ -9897,6 +9903,7 @@ span.stb:not(.on) {
   height: var(--u);
 }
 .gv-chr.m {
+  padding: 0 calc((var(--u) + 14px) / 2);
   flex-wrap: wrap;
   align-content: center;
 }

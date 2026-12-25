@@ -36,6 +36,8 @@ const SE = {
   '반지 1': 'Ring 1',
   '반지 2': 'Ring 2',
   '반지 3': 'Ring 3',
+  '동전 1': 'Coin 1',
+  '동전 2': 'Coin 2',
   허리띠: 'Belt',
   '무기 세트 2': 'Weapon Set 2'
 };

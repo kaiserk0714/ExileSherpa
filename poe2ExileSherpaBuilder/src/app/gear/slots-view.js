@@ -11,7 +11,9 @@ const GAREA = {
   'Ring 1': 'r1',
   Amulet: 'am',
   'Ring 2': 'r2',
-  Phyl: 'x1'
+  Phyl: 'x1',
+  'Coin 1': 'c1',
+  'Coin 2': 'c2'
 };
 const gCell = (k, z, o = {}) => {
   const t = `${o.nm || gKn(k)}: ${z ? z.n1 + (z.u ? ' ' + z.n2 : '') : o.lk || '비어 있음'}`;
@@ -102,6 +104,7 @@ function gDet() {
     ed = !!z && (s.cu || (!s2 && (!!u || own))),
     eq = s2 && z2?.v === '=',
     B = S.ri?.[gk],
+    co = /^Coin/.test(gk), // 동전은 고유와 룬벼림이 없다
     had = !s2 && B && !s.cu && KOI && bfit(B.b, rkey(s.og || s));
   const M = [
     gM(
@@ -109,14 +112,14 @@ function gDet() {
       `장비 수정하기${z && !ed ? (u ? '<small>세트 2 고유는 수치를 못 바꿔요</small>' : `<small>${s2 ? '세트 2는' : '추천 장비는'} 새로 만들기로 바꿔요</small>`) : ''}`,
       !ed
     ),
-    ...(s2 ? [] : [gM('forge', '룬벼림', !z || !gmn || !forgeBox(s))]),
+    ...(s2 || co ? [] : [gM('forge', '룬벼림', !z || !gmn || !forgeBox(s))]),
     gM('new', '새로 만들기'),
-    gM('uni', '고유 아이템으로 변경'),
+    ...(co ? [] : [gM('uni', '고유 아이템으로 변경')]),
     ...(GM && !s2 ? [`<button role="menuitem" data-gal="add" data-s="${esc(gk)}"${z ? '' : ' disabled'}>추천 장비에 추가</button>`] : []),
     gM('clr', '비우기', !z || (s2 && !GM && gk === 'Weapon 1'), 'x')
   ];
   return (
-    gHd(`${tl}${esc(o.nm)}`, (z ? o.h : gNew) + un, gMenu(M)) +
+    gHd(`${tl}${esc(o.nm)}`, (z ? o.h : co ? gNew.replace(/<button class="btn" data-gv="uni">.*/, '') : gNew) + un, gMenu(M)) +
     `<div class="gv-d2">${s2 ? on2(() => gCard(gk, z, { noPin: 1 })) : gCard(gk, z, { rune: !gyV })}${side(`${eq ? '<p class="dim">세트 1과 같은 무기를 써요.</p>' : ''}${s2 ? ws2Gap(WS) : ''}${A.length ? `<ul class="avl">${A.map(q => advLi(q)).join('')}</ul>` : ''}${rc ? `<div class="gv-rc"><small class="dim">추천 고유 (${TN[rc.tier]})</small><b class="u">${esc(fulN(rc.u))}</b></div>` : ''}${had ? `<div class="gv-rc"><small class="dim">만들어 둔 장비</small><b class="${magZ(B) ? 'mg' : 'ra'}">${esc(T(KOI.B[B.b][0], B.b))}</b><span><button class="btn" data-rw="${esc(gk)}">착용</button> <button class="btn" data-rx="${esc(gk)}">삭제</button></span></div>` : ''}${GM ? '' : svH(gk)}${!GM && s2 && z ? `<p class="dim">${esc(gn(WS.c.g))}${WS.x ? ` DPS ${fm(WS.x.a.dps)}` : ''}</p>` : ''}`)}</div>`
   );
 }

@@ -3632,5 +3632,9 @@
 "생존 분석": "Defence Analysis",
 "최종 분석": "Final Analysis",
 "바꿔서 다시 계산했어요. 되돌리기는 최종 분석에 있어요.": "Changed and recalculated. Undo is in Final Analysis.",
-"§ 장비와 저항은 최종 분석에서 확인하세요.": "§ Check gear and resistances in Final Analysis."
+"§ 장비와 저항은 최종 분석에서 확인하세요.": "§ Check gear and resistances in Final Analysis.",
+"동전": "Coin",
+"동전 2칸": "2 coin slots",
+"동전 §": "Coin §",
+"프로스페로의 칼날": "Prospero's Blade"
 }

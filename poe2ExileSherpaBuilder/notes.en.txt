@@ -1,3 +1,11 @@
+# 1.28.0 | 2026-12-25 | Improved
+## Leveling guide gear screen
+- Tabs, resistances and buttons share one row, with three columns below: gear slots, the selected item and comments.
+- The resistance goal is shown once, and values below it are red.
+- Suggested gear now opens as a window, where you can add the item you are wearing.
+- Each slot has one comment box. The range gear comment was moved to the main weapon comment.
+- The button that fills in gear for you is now called Auto-fill gear.
+
 # 1.27.2 | 2026-12-25 | Improved
 ## Range row
 - The range buttons are narrower, and the level and range name boxes have a fixed width, so the buttons always start in the same place.

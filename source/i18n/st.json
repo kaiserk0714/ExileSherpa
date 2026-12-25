@@ -253,5 +253,6 @@
 "민첩": "Dexterity",
 "지능": "Intelligence",
 "오른쪽 칸": "Right panel",
-"스킬 화면의 추천 스킬젬을 누르면 창이 떠요. 하나씩 추가하거나, 모두 추가로 그 구간 레벨까지 나오는 스킬과 보조 젬을 한 번에 채워요. 전직, 패시브, 장비는 그대로 둬요. 보조 젬 슬롯 수와 코멘트는 스킬마다 따로 정해요. 무기 세트 버튼을 누르면 세트 1과 세트 2를 나눠요.": "On the skill screen, Suggested skills opens a window. Add skills one by one, or use Add all to fill in every skill and support gem available up to that range's level. Ascendancy, passives and gear stay as they are. Support slots and comments are set per skill. The Weapon sets button lets you split set 1 and set 2."
+"스킬 화면의 추천 스킬젬을 누르면 창이 떠요. 하나씩 추가하거나, 모두 추가로 그 구간 레벨까지 나오는 스킬과 보조 젬을 한 번에 채워요. 전직, 패시브, 장비는 그대로 둬요. 보조 젬 슬롯 수와 코멘트는 스킬마다 따로 정해요. 무기 세트 버튼을 누르면 세트 1과 세트 2를 나눠요.": "On the skill screen, Suggested skills opens a window. Add skills one by one, or use Add all to fill in every skill and support gem available up to that range's level. Ascendancy, passives and gear stay as they are. Support slots and comments are set per skill. The Weapon sets button lets you split set 1 and set 2.",
+"장비 화면의 추천 장비를 누르면 부위마다 1순위, 2순위 장비를 만들어 둘 수 있어요. 착용으로 그 구간의 DPS와 저항을 비교하세요.": "On the gear screen, Suggested gear lets you keep 1st and 2nd choices per slot. Use Equip to compare DPS and resistances in that range."
 }

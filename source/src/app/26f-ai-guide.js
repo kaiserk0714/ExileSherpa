@@ -10,7 +10,7 @@ function aiDoc(g) {
     const A = m.as.filter(i => !oa.has(i)).map(i => mAN(+i)?.[0]).filter(n => n && (n.t === 1 || n.t === 2)); if (A.length) o.push('새로 찍는 전직 노드'); for (const n of A) o.push(`  [${nm(n)}]${ef(n) ? `: ${ef(n)}` : ''}${cm('asc:' + n.id)}`); if (s.cm?.asc?.trim()) o.push(`  작성자 설명: ${aiPl(s.cm.asc.trim())}`);
     const N = m.ps.filter(i => !on.has(i)).map(i => E.N.get(i)).filter(n => n && (n.t === 1 || n.t === 2)); if (N.length) o.push(`새로 찍는 패시브 (이 구간까지 ${m.ps.length}점)`); for (const n of N) o.push(`  [${nm(n)}]${ef(n) ? `: ${ef(n)}` : ''}${cm('n:' + n.id)}`); if (s.cm?.tree?.trim()) o.push(`  작성자 설명: ${aiPl(s.cm.tree.trim())}`);
     if (m.a?.length || m.b?.length) o.push(`무기 세트 전용 패시브: 세트 1에 ${m.a.length}점, 세트 2에 ${m.b.length}점`);
-    const Q = Object.entries(m.gr || {}).map(([id, q]) => [id, U(q[0])]).filter(z => z[1] && P?.gr?.[z[0]]?.[0] !== z[1].n); for (const [id, u] of Q) o.push(`고유 장비: [${T(u.k, u.n)}]${u.l > 1 ? ` (${u.l}레벨부터 착용)` : ''}${cm('gear:' + id)}`); if (s.cm?.gear?.trim()) o.push(`장비 설명: ${aiPl(s.cm.gear.trim())}`); p = { m };
+    const Q = Object.entries(m.gr || {}).map(([id, q]) => [id, U(q[0])]).filter(z => z[1] && P?.gr?.[z[0]]?.[0] !== z[1].n); for (const [id, u] of Q) o.push(`고유 장비: [${T(u.k, u.n)}]${u.l > 1 ? ` (${u.l}레벨부터 착용)` : ''}${cm('gear:' + id)}`); { const t9 = s.cm?.['gear:Weapon 1']?.trim(); if (t9 && ![...Q].some(z => z[0] === 'Weapon 1')) o.push(`장비 설명: ${aiPl(t9)}`); } p = { m };
   }
   return o.join('\n');
 }

@@ -3167,5 +3167,21 @@
 "아래 스킬젬은 안에 다른 스킬젬을 넣어서 써요. 스킬에 추가한 다음 그 스킬을 고르고 넣으면 돼요.": "These gems work by holding other skill gems. Add one, select it, then pick what goes inside.",
 "안에 넣는 젬:": "Holds:",
 "구간 빼기": "Remove range",
-"구간 추가": "Add range"
+"구간 추가": "Add range",
+"[ § ] 추천 장비": "[ § ] Suggested gear",
+"disabled title=\"이 칸에는 추천 장비를 넣을 수 없어요\"": "disabled title=\"This slot cannot have suggested gear\"",
+"목표 §%": "Goal §%",
+"목표 §%까지 §% 부족": "§% goal, §% short",
+"보는 사람에게 1순위, 2순위로 보여 줄 장비예요. 장비를 낀 다음 위의 지금 장비 추가를 누르세요.": "Gear shown to readers as 1st and 2nd choice. Equip an item, then press Add worn item above.",
+"이 칸에 낄 장비를 고르세요.": "Pick an item for this slot.",
+"이미 추천 장비에 있어요.": "Already in suggested gear.",
+"장비 자동 채우기": "Auto-fill gear",
+"적어 둔 코멘트가 없어요.": "No comment yet.",
+"지금 장비 추가": "Add worn item",
+"챙길 옵션, 바꾸는 시점, 싸게 구하는 법 (@를 치면 스킬 목록)": "Mods to look for, when to swap, how to get it cheap (type @ for the skill list)",
+"추천 장비": "Suggested gear",
+"추천 장비가 없어요.": "No suggested gear.",
+"추천 장비를 눌러 보세요.": "Press Suggested gear.",
+"추천 장비에 추가": "Add to suggested gear",
+"코멘트나 추천 장비 있음": "Has a comment or suggested gear"
 }

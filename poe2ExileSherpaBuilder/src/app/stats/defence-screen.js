@@ -207,7 +207,7 @@ const spUp = () =>
         a = x ? x.a.dps / Math.max(1, x0.a.dps) - 1 : 0,
         b = x ? x.b.dps / Math.max(1, x0.b.dps) - 1 : 0;
       if (!own.has(g) && a < 0.02 && b < 0.05) continue;
-      const v = SPR.cost(g, [], LN);
+      const v = r.S.add.find(z => z.g === g && !z.main)?.c ?? SPR.cost(g, [], LN);
       L.push({ g, k: k || roleOf(g), c: v, need: Math.max(0, v - (r.S.tot - r.S.spent)), a, b, w: a + b * 0.5 });
     }
     return L.sort((p, q) => q.w - p.w);
@@ -276,7 +276,7 @@ function defv() {
     mx = Math.max(...fin.map(z => z[1])),
     low = fin[0],
     n = v => fm(Math.round(v)),
-    pn2 = { h: '투구', b: '갑옷', g: '장갑', t: '장화', s: '방패' },
+    pn2 = { h: '투구', b: '갑옷', g: '장갑', t: '장화', s: (r.E.find(s => s.id === 'Weapon 2') || {}).key === 'Focus|' ? '집중구' : '방패' },
     ks = Object.keys(pn2).filter(k => d.part[k].some(v => v)),
     cols = [
       ['방어도', 0],
@@ -294,7 +294,7 @@ function defv() {
           ['전직', c.R.asc],
           ['고유 장비', c.R.uniq],
           ['장비 기본 옵션', c.R.base],
-          ['나머지 장비', c.gear]
+          ['장비 옵션', c.gear]
         ].filter(z => z[1].some(v => v))
       : [],
     sum = [0, 1, 2, 3].map(i => src.reduce((a, z) => a + z[1][i], 0)),

@@ -89,13 +89,15 @@ function makeAdvise(D, E, K, Z, RO) {
     grenade: ['Grenade', /grenade/],
     minion: ['Minion', /\bminions?\b/]
   };
+  // 'Totemable'(토템에 넣을 수 있음)은 토템 스킬이 아니다
+  const isMK = (g, k) => g.st.some(w => (k === 'totem' ? w === 'SummonsTotem' : w.includes(MK[k][0])));
   const synOf = (s, r, on, sub) => {
     const t = s.d.toLowerCase(),
       t1 = t.replace(/^supports? [^,.]*(, |\. )/, ''),
       P = r.P,
       o = [...on].filter(k => SK[k].test(t1));
     const G0 = sub && sub.st ? sub : P.g;
-    for (const k in MK) if (!o.includes(k) && G0.st.some(q => q.includes(MK[k][0])) && MK[k][1].test(t)) o.push(k);
+    for (const k in MK) if (!o.includes(k) && isMK(G0, k) && MK[k][1].test(t)) o.push(k);
     if (sub && sub.st && sub.st.includes('Warcry') && !o.includes('warcry') && /warcr|empower/.test(t)) o.unshift('warcry');
     if (P.el.physical && /causing [^.]*to (also )?break (target )?armour|armour broken when hit/.test(t)) o.push('abreak');
     if (/exposure/.test(t) && /(inflict|apply) exposure/.test(t) && ['fire', 'cold', 'lightning'].some(e => P.el[e] > 0.2)) o.push('expo');
@@ -105,7 +107,7 @@ function makeAdvise(D, E, K, Z, RO) {
   const synSk = (g, r, on) => {
     const t = g.d.toLowerCase(),
       o = [...on].filter(k => SK[k].test(t) || (k === 'warcry' && g.st.includes('Warcry')) || (k === 'stun' && /easier to stun/.test(t)));
-    for (const k in MK) if (!o.includes(k) && [g, r.P.g].every(q => q.st.some(w => w.includes(MK[k][0])))) o.push(k);
+    for (const k in MK) if (!o.includes(k) && isMK(g, k) && isMK(r.P.g, k)) o.push(k);
     return o.slice(0, 2);
   };
   const recSc = (g, pct, y) => g + Math.min(2, y.length) * 0.08 + (pct || 0) / 400;

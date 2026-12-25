@@ -190,12 +190,12 @@ const dpsH = d =>
       ? '<span class="gd dim">DPS 계산 제외</span>'
       : `<span class="gd ${d < 0 ? 'dn' : 'up'}">DPS ${spc(d)}</span>`;
 // 추천 목록: 순서는 원래 추천 결과 그대로
-// 소켓 수는 스킬마다 직접 고른다(S.so). 안 고르면 가이드는 3칸, 빌드 구성은 5칸이고, 이미 꽂은 젬보다 적어지지는 않는다
+// 소켓 수는 스킬마다 직접 고른다(S.so). 안 고르면 가이드는 3칸, 불러온 빌드는 5칸, 만든 빌드는 레벨에 맞는 칸 수이고, 이미 꽂은 젬보다 적어지지는 않는다
 const gsD = l => (l > 65 ? 5 : l > 45 ? 4 : l > 25 ? 3 : 2),
   gsN = g => {
     const z = g === r.P.g ? null : [...r.F, ...r.S.use].find(q => q.g === g),
       n = z ? (z.sup || []).length + (z.lin || []).length + kidsOf(z).length : g === r.P.g ? r.U.main.length : 0;
-    return Math.min(5, Math.max(S.so?.[g.n] ?? (GM && !IM ? 3 : 5), n));
+    return Math.min(5, Math.max(S.so?.[g.n] ?? (IM ? 5 : GM ? 3 : gsD(S.lv)), n));
   },
   gsLv = s => (s.L ? 65 : supLv[s.T] || 1),
   gsOk = s => gsLv(s) <= S.lv && (s.L || s.T > 0);
@@ -371,7 +371,7 @@ const qBox = g => {
     const x = K.calc({ ...r, gq: k => (k === g ? 20 + gX(g) : gQ(k)) }, { boss: S.boss, q: S.q, uni: WU, part }, nodes);
     if (x) up = x.a.dps / Math.max(1, X.a.dps) - 1;
   }
-  return `<div class="gqb"><label>퀄리티<span><input type="number" id="gqn" data-gq="${esc(g.n)}" min="0" max="23" step="1" value="${gB(g)}" inputmode="numeric"> %${gX(g) ? ` <small class="up">+${gX(g)}% 추가</small>` : ''}</span></label><div class="gr gq1">${L.length ? `<b>${L.map(esc).join(', ')}</b>` : ''}${qSp(g, q) ? `<small class="up">${qSp(g, q)}</small>` : ''}${M.length && M.join() !== L.join() ? `<small>20%면 ${M.map(esc).join(', ')}${qSp(g, 20) ? `, ${qSp(g, 20)}` : ''}${up > 0.0005 ? ` <span class="up">DPS ${spc(up)}</span>` : ''}</small>` : L.length ? '' : '<small>퀄리티 효과 없음</small>'}</div><!--gq--></div>`;
+  return `<div class="gqb"><label>퀄리티<span><input type="number" id="gqn"${GM && gyV ? ' disabled' : ''} data-gq="${esc(g.n)}" min="0" max="23" step="1" value="${gB(g)}" inputmode="numeric"> %${gX(g) ? ` <small class="up">+${gX(g)}% 추가</small>` : ''}</span></label><div class="gr gq1">${L.length ? `<b>${L.map(esc).join(', ')}</b>` : ''}${qSp(g, q) ? `<small class="up">${qSp(g, q)}</small>` : ''}${M.length && M.join() !== L.join() ? `<small>20%면 ${M.map(esc).join(', ')}${qSp(g, 20) ? `, ${qSp(g, 20)}` : ''}${up > 0.0005 ? ` <span class="up">DPS ${spc(up)}</span>` : ''}</small>` : L.length ? '' : '<small>퀄리티 효과 없음</small>'}</div><!--gq--></div>`;
 };
 document.addEventListener('change', e => {
   const n = e.target.dataset?.gq;
@@ -499,7 +499,16 @@ function gRight(c) {
       have = new Set([r.P.g, ...[...r.F, ...r.S.use].map(z => z.g)]),
       sp = g => g.sp > 0,
       on = new Set();
-    SA = r.S.add.filter(z => (z.main ? !q && GU.tab === 'spi' : ok(z.g)));
+    // DPS가 많이 오르는 것부터. 순서가 바뀌면 누적 정신력도 다시 센다
+    {
+      const W = new Map(spUp().map(z => [z.g, z.w])),
+        mn = r.S.add.filter(z => z.main),
+        ot = r.S.add.filter(z => !z.main).sort((a, b) => (W.get(b.g) || 0) - (W.get(a.g) || 0));
+      let n = mn.length ? 0 : r.S.spent - r.S.tot;
+      SA = [...mn, ...(mn.length ? ot : ot.map(z => ({ ...z, need: Math.max(0, (n += z.c)) })))].filter(z =>
+        z.main ? !q && GU.tab === 'spi' : ok(z.g)
+      );
+    }
     if (GU.tab === 'recs') {
       const O = new Map(),
         put = (g, d, w) => {

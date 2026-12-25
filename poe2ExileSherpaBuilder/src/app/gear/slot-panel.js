@@ -291,7 +291,7 @@ function loseL(s, L1, u1) {
     for (const f of E.effects(u0))
       if (f.gs) {
         const n = T(D.GS[f.gs]?.k, f.gs);
-        O.push([9, f.ty === 'trig' || E.effects(u0).some(q => q.ty === 'trig') ? `${n}이 자동으로 나가는 효과` : `${n} 스킬 사용`]);
+        O.push([9, f.ty === 'trig' || E.effects(u0).some(q => q.ty === 'trig') ? `${n}${josa(n)} 자동으로 나가는 효과` : `${n} 스킬 사용`]);
         break;
       }
   for (const l0 of own) {
@@ -457,7 +457,7 @@ function gRecBox(s) {
     const why = [
       top.length
         ? `필요한 옵션만 골라 담을 수 있어요. DPS를 가장 많이 올리는 옵션: ${top.map(z => `<b>${esc(z.ko)}</b>`).join(', ')}`
-        : `DPS보다 생존용 부위예요. <b>${jo(q.rows.filter(z => z.must).map(z => z.l))}</b>를 챙기세요.`
+        : (L => `DPS보다 생존용 부위예요.${L ? ` 챙길 옵션: <b>${L}</b>` : ''}`)(jo(q.rows.filter(z => z.must).map(z => z.l)))
     ];
     if (q.mn && !on && rel(q.mn) >= 0.01) why.push(`필수 옵션 ${q.nm}개만 타협선으로 맞춰도 지금보다 DPS가 ${pcD(rel(q.mn))}예요.`);
     L.push({

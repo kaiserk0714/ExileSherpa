@@ -525,7 +525,7 @@ function anMy() {
       ]);
   }
   if (!nm9) {
-    const mx = Math.max(S.so?.[r.P.g.n] || 0, gsD(S.lv)),
+    const mx = GM ? gsN(r.P.g) : Math.max(S.so?.[r.P.g.n] || 0, gsD(S.lv)),
       n = mx - r.U.main.length;
     if (n > 0)
       put(r.U.main.length ? 1 : 2, 'gem', 'few', `${gn(r.P.g)} 보조 젬`, `빈 소켓 ${n}개`, () => {

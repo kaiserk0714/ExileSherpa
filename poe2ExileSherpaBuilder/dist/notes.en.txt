@@ -1,3 +1,17 @@
+# 1.43.0 | 2026-12-25 | Improved/Fixed
+## Low-level builds
+- Skill and support gems you can't get yet at that level are no longer suggested. A level 20 build used to get supports that drop from level 55.
+- The number of support slots follows the level too.
+## Suggestions
+- Fire, cold and lightning weapons now suggest elemental damage with attacks instead of physical damage, which gives more DPS.
+- Builds without totems no longer show Totem as a synergy.
+- Spirit skill suggestions start with the biggest DPS gain, and the spirit needed is the same on every screen.
+## Screens
+- Guides show the same number of empty support slots on Analysis and Skills.
+- The rare gear completeness slider is gone from the guide DPS screen, where it did nothing.
+- Quality can't be edited while reading a guide.
+- Help now matches how Analysis and Passives work.
+
 # 1.42.1 | 2026-12-25 | Improved/Fixed
 ## Analysis
 - The number table only shows what actually changes.

@@ -162,12 +162,12 @@ function lvl() {
   const row = z =>
     `<li><span class="tg lt-${z.t}">${TG[z.t]}</span><div class="gr">${z.h}${z.s ? `<small class="ef">${z.s}</small>` : ''}</div>${IM ? '' : `<small class="dim">레벨 ${z.lv}</small>`}</li>`;
   $('t-lvl').innerHTML =
-    `<h2 style="font-size:24px">${IM ? `레벨 ${S.lv} 다음에 할 일` : `${esc(cn(S.asc))} ${esc(gn(g))} 육성 순서`}</h2><p class="dim">${IM ? '지금 찍은 패시브를 그대로 두고, 앞으로 얻을 포인트로 무엇을 찍으면 좋은지 계산했어요. 위에서부터 차례로 하세요.' : '이 빌드를 1레벨부터 키울 때 위에서부터 따라 하세요. 패시브 레벨은 캠페인 보상 포인트를 제때 받았을 때 기준이고, 전직 노드 레벨은 전직 시험을 보기 좋은 대략의 시점이에요.'}</p>${
+    `<h2 style="font-size:24px">${IM ? `레벨 ${S.lv} 다음에 할 일` : `${esc(cn(S.asc))} ${esc(gn(g))} 육성 순서`}</h2><p class="dim">${IM && S.lv >= 100 ? '' : IM ? '지금 찍은 패시브를 그대로 두고, 앞으로 얻을 포인트로 무엇을 찍으면 좋은지 계산했어요. 위에서부터 차례로 하세요.' : '이 빌드를 1레벨부터 키울 때 위에서부터 따라 하세요. 패시브 레벨은 캠페인 보상 포인트를 제때 받았을 때 기준이고, 전직 노드 레벨은 전직 시험을 보기 좋은 대략의 시점이에요.'}</p>${
       BR.map(([a, b]) => {
         const L = ev.filter(z => z.lv >= a && z.lv <= b);
         return L.length
           ? `<section class="lvb"><h3>${IM ? (a === now ? '지금 바로' : `레벨 ${a}`) : b === 100 ? `레벨 ${a} 이후` : `레벨 ${a}~${b}`}</h3><ol class="lvl">${L.map(row).join('')}</ol></section>`
           : '';
-      }).join('') || '<p>지금 레벨에서 더 할 일을 찾지 못했어요.</p>'
+      }).join('') || `<p>${S.lv >= 100 ? '100레벨이라 새로 찍을 포인트가 없어요.' : '지금 레벨에서 더 할 일을 찾지 못했어요.'} 장비와 저항은 분석에서 확인하세요.</p>`
     }`;
 }

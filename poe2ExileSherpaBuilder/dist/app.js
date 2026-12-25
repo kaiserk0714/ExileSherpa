@@ -235,7 +235,7 @@ const loadUR = () =>
 async function boot() {
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]);
   try {
-    const res = await fetch(AT + 'data.json?v=a59f655c');
+    const res = await fetch(AT + 'data.json?v=9b583cc9');
     if (!res.ok) throw 0;
     const rd = res.body.getReader(),
       ch = [];
@@ -669,7 +669,25 @@ function gen(keep) {
         z.sup = (z.sup || []).slice(0, Math.max(0, k - n));
         if (n) z.lin = z.lin.slice(0, k);
       };
-    if (!S.gm) r.U.main = r.U.main.slice(0, k);
+    // 그 레벨에 아직 못 구하는 스킬 젬은 빼고, 보조 젬은 구할 수 있는 단계로 낮춘다. 직접 넣은 스킬은 그대로 둔다
+    const tr = [1, 2, 3, 4, 5].filter(t => supLv[t] <= S.lv).pop(),
+      ok = z => gemLv(z.g) <= S.lv || (S.ak || []).includes(z.g.n),
+      dn = (L, g) => {
+        const F = new Set();
+        return (L || [])
+          .map(q => ({ ...q, s: K.lower(q.s, tr, g) }))
+          .filter(q => q.s && !F.has(q.s.f || q.s.n) && F.add(q.s.f || q.s.n));
+      };
+    r.F = r.F.filter(ok);
+    r.S.use = r.S.use.filter(z => ok(z) || ((r.S.spent -= z.c), 0));
+    r.S.add = r.S.add.filter(z => z.main || ok(z));
+    for (const z of [...r.F, ...r.S.use]) z.sup = dn(z.sup, z.g);
+    if (!S.gm) {
+      const R = K.stages(r).rows,
+        w = R.filter(x => x.lv <= S.lv).pop() || R[0];
+      r.U.main = w ? w.g.map(q => ({ s: q.s, v: 0, pct: 0 })) : dn(r.U.main, r.P.g).slice(0, k);
+      r.U.alt = dn(r.U.alt, r.P.g).filter(q => !r.U.main.some(m => m.s === q.s));
+    }
     r.F.forEach(c);
     r.S.use.forEach(c);
   }
@@ -1270,7 +1288,7 @@ function dps0() {
           )}</select></label>`
         : ''
     }${
-      IM
+      IM || GM
         ? ''
         : `<label class="rg">희귀 장비 완성도 <span><input type="range" id="d-q" min="30" max="100" step="5" value="${Math.round(S.q * 100)}"><output id="d-qv">${Math.round(S.q * 100)}%</output></span></label><label>고유 아이템<select id="d-uni">${opts(
             [
@@ -1302,13 +1320,13 @@ function dps0() {
   const kv = L9 =>
       `<div class="dp-k">${L9.map(z => `<div><span>${z[0]}${z[2] ? ` <small>${z[2]}</small>` : ''}</span><b>${z[1]}</b></div>`).join('')}</div>`,
     body = h => h.replace(/^<section class="zrp"><div class="zrh">[^]*?<\/div><div class="zrb">/, '').replace(/<\/div><\/section>$/, ''),
-    cb = '"최근 치명타", "감전된 적" 같은 조건부 옵션과 표식·저주, 감전 20%가 모두 켜졌을 때의 값이에요. 실전 값은 두 숫자 사이로 보세요.';
+    cb = '"최근 치명타", "감전된 적" 같은 조건부 옵션과 징표·저주, 감전 20%가 모두 켜졌을 때의 값이에요. 실전 값은 두 숫자 사이로 보세요.';
   const B = `<section class="zrp dp-l"><div class="zrh"><h3>${r.pk && r.pk.g === r.P.g.n ? 'PoB 기준 DPS' : '예상 DPS'}</h3><small>${esc(foeN(S.boss))} 상대</small></div><div class="dp-s"><div class="zrdp"><b>${fm(a.dps)}</b><small>기본</small><span class="gr"></span><small>조건 충족 시</small><b class="up">${fm(b.dps)}</b></div>${rBar((a.dps / Math.max(1, b.dps)) * 100, 'var(--ac)')}<h4>핵심 수치</h4>${kv(N1)}<h4>피해 구성</h4><i class="zrmix">${by.map(([t, v]) => `<i style="width:${(v / a.hit) * 100}%;background:${EC[t]}"></i>`).join('')}</i><p>${by.map(([t, v]) => `<span class="zrkey"><i style="background:${EC[t]}"></i>${ek(t)} ${((v / a.hit) * 100).toFixed(0)}%</span>`).join('')}</p>${Object.entries(
     a.x
   )
     .map(([k, v]) => rR(AL[k], `${fm(v)}/초`))
     .join('')}<h4>적의 방어</h4>${kv(foe)}</div></section>`;
-  const nt = `${IM ? '불러온 장비의 실제 옵션으로 계산했어요.' : '희귀 장비 완성도는 장비 탭에 적힌 목표 옵션 수치의 몇 %를 갖췄는지예요.'}${X.R.length > 1 && !inS2 ? ` 이 스킬은 따로 맞는 공격이 ${X.R.length}종류라 하나씩 골라 봐요.` : ''}${r.pk && r.pk.g === r.P.g.n ? ' DPS는 PoB 코드에 저장된 값에 맞췄어요. 바꾼 만큼의 차이는 이 사이트가 계산해요.' : ''}`;
+  const nt = `${IM ? '불러온 장비의 실제 옵션으로 계산했어요.' : GM ? '장비 화면에 넣은 옵션 그대로 계산했어요.' : '희귀 장비 완성도는 장비 탭에 적힌 목표 옵션 수치의 몇 %를 갖췄는지예요.'}${X.R.length > 1 && !inS2 ? ` 이 스킬은 따로 맞는 공격이 ${X.R.length}종류라 하나씩 골라 봐요.` : ''}${r.pk && r.pk.g === r.P.g.n ? ' DPS는 PoB 코드에 저장된 값에 맞췄어요. 바꾼 만큼의 차이는 이 사이트가 계산해요.' : ''}`;
   const cnB = body(cnBox()),
     noB = body(noBox(dead)),
     T9 = [
@@ -3822,12 +3840,12 @@ const dpsH = d =>
       ? '<span class="gd dim">DPS 계산 제외</span>'
       : `<span class="gd ${d < 0 ? 'dn' : 'up'}">DPS ${spc(d)}</span>`;
 // 추천 목록: 순서는 원래 추천 결과 그대로
-// 소켓 수는 스킬마다 직접 고른다(S.so). 안 고르면 가이드는 3칸, 빌드 구성은 5칸이고, 이미 꽂은 젬보다 적어지지는 않는다
+// 소켓 수는 스킬마다 직접 고른다(S.so). 안 고르면 가이드는 3칸, 불러온 빌드는 5칸, 만든 빌드는 레벨에 맞는 칸 수이고, 이미 꽂은 젬보다 적어지지는 않는다
 const gsD = l => (l > 65 ? 5 : l > 45 ? 4 : l > 25 ? 3 : 2),
   gsN = g => {
     const z = g === r.P.g ? null : [...r.F, ...r.S.use].find(q => q.g === g),
       n = z ? (z.sup || []).length + (z.lin || []).length + kidsOf(z).length : g === r.P.g ? r.U.main.length : 0;
-    return Math.min(5, Math.max(S.so?.[g.n] ?? (GM && !IM ? 3 : 5), n));
+    return Math.min(5, Math.max(S.so?.[g.n] ?? (IM ? 5 : GM ? 3 : gsD(S.lv)), n));
   },
   gsLv = s => (s.L ? 65 : supLv[s.T] || 1),
   gsOk = s => gsLv(s) <= S.lv && (s.L || s.T > 0);
@@ -4003,7 +4021,7 @@ const qBox = g => {
     const x = K.calc({ ...r, gq: k => (k === g ? 20 + gX(g) : gQ(k)) }, { boss: S.boss, q: S.q, uni: WU, part }, nodes);
     if (x) up = x.a.dps / Math.max(1, X.a.dps) - 1;
   }
-  return `<div class="gqb"><label>퀄리티<span><input type="number" id="gqn" data-gq="${esc(g.n)}" min="0" max="23" step="1" value="${gB(g)}" inputmode="numeric"> %${gX(g) ? ` <small class="up">+${gX(g)}% 추가</small>` : ''}</span></label><div class="gr gq1">${L.length ? `<b>${L.map(esc).join(', ')}</b>` : ''}${qSp(g, q) ? `<small class="up">${qSp(g, q)}</small>` : ''}${M.length && M.join() !== L.join() ? `<small>20%면 ${M.map(esc).join(', ')}${qSp(g, 20) ? `, ${qSp(g, 20)}` : ''}${up > 0.0005 ? ` <span class="up">DPS ${spc(up)}</span>` : ''}</small>` : L.length ? '' : '<small>퀄리티 효과 없음</small>'}</div><!--gq--></div>`;
+  return `<div class="gqb"><label>퀄리티<span><input type="number" id="gqn"${GM && gyV ? ' disabled' : ''} data-gq="${esc(g.n)}" min="0" max="23" step="1" value="${gB(g)}" inputmode="numeric"> %${gX(g) ? ` <small class="up">+${gX(g)}% 추가</small>` : ''}</span></label><div class="gr gq1">${L.length ? `<b>${L.map(esc).join(', ')}</b>` : ''}${qSp(g, q) ? `<small class="up">${qSp(g, q)}</small>` : ''}${M.length && M.join() !== L.join() ? `<small>20%면 ${M.map(esc).join(', ')}${qSp(g, 20) ? `, ${qSp(g, 20)}` : ''}${up > 0.0005 ? ` <span class="up">DPS ${spc(up)}</span>` : ''}</small>` : L.length ? '' : '<small>퀄리티 효과 없음</small>'}</div><!--gq--></div>`;
 };
 document.addEventListener('change', e => {
   const n = e.target.dataset?.gq;
@@ -4131,7 +4149,16 @@ function gRight(c) {
       have = new Set([r.P.g, ...[...r.F, ...r.S.use].map(z => z.g)]),
       sp = g => g.sp > 0,
       on = new Set();
-    SA = r.S.add.filter(z => (z.main ? !q && GU.tab === 'spi' : ok(z.g)));
+    // DPS가 많이 오르는 것부터. 순서가 바뀌면 누적 정신력도 다시 센다
+    {
+      const W = new Map(spUp().map(z => [z.g, z.w])),
+        mn = r.S.add.filter(z => z.main),
+        ot = r.S.add.filter(z => !z.main).sort((a, b) => (W.get(b.g) || 0) - (W.get(a.g) || 0));
+      let n = mn.length ? 0 : r.S.spent - r.S.tot;
+      SA = [...mn, ...(mn.length ? ot : ot.map(z => ({ ...z, need: Math.max(0, (n += z.c)) })))].filter(z =>
+        z.main ? !q && GU.tab === 'spi' : ok(z.g)
+      );
+    }
     if (GU.tab === 'recs') {
       const O = new Map(),
         put = (g, d, w) => {
@@ -8003,7 +8030,7 @@ const spUp = () =>
         a = x ? x.a.dps / Math.max(1, x0.a.dps) - 1 : 0,
         b = x ? x.b.dps / Math.max(1, x0.b.dps) - 1 : 0;
       if (!own.has(g) && a < 0.02 && b < 0.05) continue;
-      const v = SPR.cost(g, [], LN);
+      const v = r.S.add.find(z => z.g === g && !z.main)?.c ?? SPR.cost(g, [], LN);
       L.push({ g, k: k || roleOf(g), c: v, need: Math.max(0, v - (r.S.tot - r.S.spent)), a, b, w: a + b * 0.5 });
     }
     return L.sort((p, q) => q.w - p.w);
@@ -8072,7 +8099,7 @@ function defv() {
     mx = Math.max(...fin.map(z => z[1])),
     low = fin[0],
     n = v => fm(Math.round(v)),
-    pn2 = { h: '투구', b: '갑옷', g: '장갑', t: '장화', s: '방패' },
+    pn2 = { h: '투구', b: '갑옷', g: '장갑', t: '장화', s: (r.E.find(s => s.id === 'Weapon 2') || {}).key === 'Focus|' ? '집중구' : '방패' },
     ks = Object.keys(pn2).filter(k => d.part[k].some(v => v)),
     cols = [
       ['방어도', 0],
@@ -8090,7 +8117,7 @@ function defv() {
           ['전직', c.R.asc],
           ['고유 장비', c.R.uniq],
           ['장비 기본 옵션', c.R.base],
-          ['나머지 장비', c.gear]
+          ['장비 옵션', c.gear]
         ].filter(z => z[1].some(v => v))
       : [],
     sum = [0, 1, 2, 3].map(i => src.reduce((a, z) => a + z[1][i], 0)),
@@ -9065,13 +9092,13 @@ function lvl() {
   const row = z =>
     `<li><span class="tg lt-${z.t}">${TG[z.t]}</span><div class="gr">${z.h}${z.s ? `<small class="ef">${z.s}</small>` : ''}</div>${IM ? '' : `<small class="dim">레벨 ${z.lv}</small>`}</li>`;
   $('t-lvl').innerHTML =
-    `<h2 style="font-size:24px">${IM ? `레벨 ${S.lv} 다음에 할 일` : `${esc(cn(S.asc))} ${esc(gn(g))} 육성 순서`}</h2><p class="dim">${IM ? '지금 찍은 패시브를 그대로 두고, 앞으로 얻을 포인트로 무엇을 찍으면 좋은지 계산했어요. 위에서부터 차례로 하세요.' : '이 빌드를 1레벨부터 키울 때 위에서부터 따라 하세요. 패시브 레벨은 캠페인 보상 포인트를 제때 받았을 때 기준이고, 전직 노드 레벨은 전직 시험을 보기 좋은 대략의 시점이에요.'}</p>${
+    `<h2 style="font-size:24px">${IM ? `레벨 ${S.lv} 다음에 할 일` : `${esc(cn(S.asc))} ${esc(gn(g))} 육성 순서`}</h2><p class="dim">${IM && S.lv >= 100 ? '' : IM ? '지금 찍은 패시브를 그대로 두고, 앞으로 얻을 포인트로 무엇을 찍으면 좋은지 계산했어요. 위에서부터 차례로 하세요.' : '이 빌드를 1레벨부터 키울 때 위에서부터 따라 하세요. 패시브 레벨은 캠페인 보상 포인트를 제때 받았을 때 기준이고, 전직 노드 레벨은 전직 시험을 보기 좋은 대략의 시점이에요.'}</p>${
       BR.map(([a, b]) => {
         const L = ev.filter(z => z.lv >= a && z.lv <= b);
         return L.length
           ? `<section class="lvb"><h3>${IM ? (a === now ? '지금 바로' : `레벨 ${a}`) : b === 100 ? `레벨 ${a} 이후` : `레벨 ${a}~${b}`}</h3><ol class="lvl">${L.map(row).join('')}</ol></section>`
           : '';
-      }).join('') || '<p>지금 레벨에서 더 할 일을 찾지 못했어요.</p>'
+      }).join('') || `<p>${S.lv >= 100 ? '100레벨이라 새로 찍을 포인트가 없어요.' : '지금 레벨에서 더 할 일을 찾지 못했어요.'} 장비와 저항은 분석에서 확인하세요.</p>`
     }`;
 }
 // ---- 젬 툴팁: 이름 위에 1초 머물면 한글 설명과 수치를 보여 준다 (클릭하면 그대로 poe2db)
@@ -10258,7 +10285,7 @@ function loseL(s, L1, u1) {
     for (const f of E.effects(u0))
       if (f.gs) {
         const n = T(D.GS[f.gs]?.k, f.gs);
-        O.push([9, f.ty === 'trig' || E.effects(u0).some(q => q.ty === 'trig') ? `${n}이 자동으로 나가는 효과` : `${n} 스킬 사용`]);
+        O.push([9, f.ty === 'trig' || E.effects(u0).some(q => q.ty === 'trig') ? `${n}${josa(n)} 자동으로 나가는 효과` : `${n} 스킬 사용`]);
         break;
       }
   for (const l0 of own) {
@@ -10424,7 +10451,7 @@ function gRecBox(s) {
     const why = [
       top.length
         ? `필요한 옵션만 골라 담을 수 있어요. DPS를 가장 많이 올리는 옵션: ${top.map(z => `<b>${esc(z.ko)}</b>`).join(', ')}`
-        : `DPS보다 생존용 부위예요. <b>${jo(q.rows.filter(z => z.must).map(z => z.l))}</b>를 챙기세요.`
+        : (L => `DPS보다 생존용 부위예요.${L ? ` 챙길 옵션: <b>${L}</b>` : ''}`)(jo(q.rows.filter(z => z.must).map(z => z.l)))
     ];
     if (q.mn && !on && rel(q.mn) >= 0.01) why.push(`필수 옵션 ${q.nm}개만 타협선으로 맞춰도 지금보다 DPS가 ${pcD(rel(q.mn))}예요.`);
     L.push({
@@ -21760,7 +21787,7 @@ function anMy() {
       ]);
   }
   if (!nm9) {
-    const mx = Math.max(S.so?.[r.P.g.n] || 0, gsD(S.lv)),
+    const mx = GM ? gsN(r.P.g) : Math.max(S.so?.[r.P.g.n] || 0, gsD(S.lv)),
       n = mx - r.U.main.length;
     if (n > 0)
       put(r.U.main.length ? 1 : 2, 'gem', 'few', `${gn(r.P.g)} 보조 젬`, `빈 소켓 ${n}개`, () => {

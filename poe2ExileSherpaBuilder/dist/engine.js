@@ -2392,7 +2392,7 @@ function makeEngine(D, ASC, SPI) {
     if (atk)
       wm = [
         phys ? ['150% increased Physical Damage', '물리 피해 150% 증가'] : add(1, 1),
-        phys ? add(0, 1) : ['110% increased Physical Damage', '물리 피해 110% 증가 (여유 시)'],
+        phys ? add(0, 1) : (v => [`${v}% increased Elemental Damage with Attacks`, `공격 시 원소 피해 ${v}% 증가`])(/2$|^(quarterstaff|talisman|trap)$/.test(P.weapon) ? 128 : 94),
         ['18% increased Attack Speed', '공격 속도 18% 증가'],
         ...(P.crit
           ? [

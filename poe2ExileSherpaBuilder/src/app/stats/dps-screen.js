@@ -251,7 +251,7 @@ function dps0() {
           )}</select></label>`
         : ''
     }${
-      IM
+      IM || GM
         ? ''
         : `<label class="rg">희귀 장비 완성도 <span><input type="range" id="d-q" min="30" max="100" step="5" value="${Math.round(S.q * 100)}"><output id="d-qv">${Math.round(S.q * 100)}%</output></span></label><label>고유 아이템<select id="d-uni">${opts(
             [
@@ -283,13 +283,13 @@ function dps0() {
   const kv = L9 =>
       `<div class="dp-k">${L9.map(z => `<div><span>${z[0]}${z[2] ? ` <small>${z[2]}</small>` : ''}</span><b>${z[1]}</b></div>`).join('')}</div>`,
     body = h => h.replace(/^<section class="zrp"><div class="zrh">[^]*?<\/div><div class="zrb">/, '').replace(/<\/div><\/section>$/, ''),
-    cb = '"최근 치명타", "감전된 적" 같은 조건부 옵션과 표식·저주, 감전 20%가 모두 켜졌을 때의 값이에요. 실전 값은 두 숫자 사이로 보세요.';
+    cb = '"최근 치명타", "감전된 적" 같은 조건부 옵션과 징표·저주, 감전 20%가 모두 켜졌을 때의 값이에요. 실전 값은 두 숫자 사이로 보세요.';
   const B = `<section class="zrp dp-l"><div class="zrh"><h3>${r.pk && r.pk.g === r.P.g.n ? 'PoB 기준 DPS' : '예상 DPS'}</h3><small>${esc(foeN(S.boss))} 상대</small></div><div class="dp-s"><div class="zrdp"><b>${fm(a.dps)}</b><small>기본</small><span class="gr"></span><small>조건 충족 시</small><b class="up">${fm(b.dps)}</b></div>${rBar((a.dps / Math.max(1, b.dps)) * 100, 'var(--ac)')}<h4>핵심 수치</h4>${kv(N1)}<h4>피해 구성</h4><i class="zrmix">${by.map(([t, v]) => `<i style="width:${(v / a.hit) * 100}%;background:${EC[t]}"></i>`).join('')}</i><p>${by.map(([t, v]) => `<span class="zrkey"><i style="background:${EC[t]}"></i>${ek(t)} ${((v / a.hit) * 100).toFixed(0)}%</span>`).join('')}</p>${Object.entries(
     a.x
   )
     .map(([k, v]) => rR(AL[k], `${fm(v)}/초`))
     .join('')}<h4>적의 방어</h4>${kv(foe)}</div></section>`;
-  const nt = `${IM ? '불러온 장비의 실제 옵션으로 계산했어요.' : '희귀 장비 완성도는 장비 탭에 적힌 목표 옵션 수치의 몇 %를 갖췄는지예요.'}${X.R.length > 1 && !inS2 ? ` 이 스킬은 따로 맞는 공격이 ${X.R.length}종류라 하나씩 골라 봐요.` : ''}${r.pk && r.pk.g === r.P.g.n ? ' DPS는 PoB 코드에 저장된 값에 맞췄어요. 바꾼 만큼의 차이는 이 사이트가 계산해요.' : ''}`;
+  const nt = `${IM ? '불러온 장비의 실제 옵션으로 계산했어요.' : GM ? '장비 화면에 넣은 옵션 그대로 계산했어요.' : '희귀 장비 완성도는 장비 탭에 적힌 목표 옵션 수치의 몇 %를 갖췄는지예요.'}${X.R.length > 1 && !inS2 ? ` 이 스킬은 따로 맞는 공격이 ${X.R.length}종류라 하나씩 골라 봐요.` : ''}${r.pk && r.pk.g === r.P.g.n ? ' DPS는 PoB 코드에 저장된 값에 맞췄어요. 바꾼 만큼의 차이는 이 사이트가 계산해요.' : ''}`;
   const cnB = body(cnBox()),
     noB = body(noBox(dead)),
     T9 = [

@@ -89,7 +89,25 @@ function gen(keep) {
         z.sup = (z.sup || []).slice(0, Math.max(0, k - n));
         if (n) z.lin = z.lin.slice(0, k);
       };
-    if (!S.gm) r.U.main = r.U.main.slice(0, k);
+    // 그 레벨에 아직 못 구하는 스킬 젬은 빼고, 보조 젬은 구할 수 있는 단계로 낮춘다. 직접 넣은 스킬은 그대로 둔다
+    const tr = [1, 2, 3, 4, 5].filter(t => supLv[t] <= S.lv).pop(),
+      ok = z => gemLv(z.g) <= S.lv || (S.ak || []).includes(z.g.n),
+      dn = (L, g) => {
+        const F = new Set();
+        return (L || [])
+          .map(q => ({ ...q, s: K.lower(q.s, tr, g) }))
+          .filter(q => q.s && !F.has(q.s.f || q.s.n) && F.add(q.s.f || q.s.n));
+      };
+    r.F = r.F.filter(ok);
+    r.S.use = r.S.use.filter(z => ok(z) || ((r.S.spent -= z.c), 0));
+    r.S.add = r.S.add.filter(z => z.main || ok(z));
+    for (const z of [...r.F, ...r.S.use]) z.sup = dn(z.sup, z.g);
+    if (!S.gm) {
+      const R = K.stages(r).rows,
+        w = R.filter(x => x.lv <= S.lv).pop() || R[0];
+      r.U.main = w ? w.g.map(q => ({ s: q.s, v: 0, pct: 0 })) : dn(r.U.main, r.P.g).slice(0, k);
+      r.U.alt = dn(r.U.alt, r.P.g).filter(q => !r.U.main.some(m => m.s === q.s));
+    }
     r.F.forEach(c);
     r.S.use.forEach(c);
   }

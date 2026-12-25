@@ -1,3 +1,7 @@
+# 1.34.3 | 2026-12-25 | Fixed
+## Skills screen
+- Fixed the skills screen showing up empty and blocking the other menus.
+
 # 1.34.2 | 2026-12-25 | Improved
 ## Passives and ascendancy on the DPS screen
 - Instead of node names, the values on your nodes are added up by effect.

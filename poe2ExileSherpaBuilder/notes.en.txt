@@ -1,4 +1,4 @@
-# 1.27.1 | 2026-12-25 | Improved
+# 1.27.2 | 2026-12-25 | Improved
 ## Range row
 - The range buttons are narrower, and the level and range name boxes have a fixed width, so the buttons always start in the same place.
 

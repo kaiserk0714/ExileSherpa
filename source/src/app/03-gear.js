@@ -25,7 +25,7 @@ function reason(q) {
   return o;
 }
 const bkeys = q => q.hit.filter(k => E.BOOST[k] && (q.F.some(f => f.ty === 'trig' && f.k.includes(k)) || q.tier !== 3));
-const UN = { Ring: '반지', Amulet: '목걸이', Belt: '허리띠', Boots: '장화', Gloves: '장갑', Helmet: '투구', 'Body Armour': '갑옷', Quiver: '화살통', Shield: '방패', Buckler: '버클러', Focus: '집중구', Jewel: '주얼', Charm: '호신부', Bow: '활', Crossbow: '석궁', Spear: '창', Quarterstaff: '육척봉', 'One Handed Mace': '한손 철퇴', 'Two Handed Mace': '양손 철퇴', 'One Handed Sword': '한손 검', 'Two Handed Sword': '양손 검', Dagger: '단검', Talisman: '부적', Wand: '마법봉', Staff: '지팡이', Sceptre: '셉터', 'Trap Tool': '덫 도구', Trap: '덫', Unarmed: '맨손' };
+const UN = { Ring: '반지', Amulet: '목걸이', Belt: '허리띠', Boots: '장화', Gloves: '장갑', Helmet: '투구', 'Body Armour': '갑옷', Quiver: '화살통', Shield: '방패', Buckler: '버클러', Focus: '집중구', Jewel: '주얼', Charm: '호신부', Bow: '활', Crossbow: '석궁', Spear: '창', Quarterstaff: '육척봉', 'One Handed Mace': '한손 철퇴', 'Two Handed Mace': '양손 철퇴', 'One Handed Sword': '한손 검', 'Two Handed Sword': '양손 검', Dagger: '단검', Talisman: '부적', Wand: '마법봉', Staff: '지팡이', Sceptre: '셉터', 'Trap Tool': '덫 도구', Trap: '덫', Unarmed: '맨손', 'One Handed Axe': '한손 도끼', 'Two Handed Axe': '양손 도끼', Flail: '도리깨', Claw: '클로' };
 const cfgn = n => T(n.split(' / ').map(p => { const d = /^Dual /.test(p), k = p.replace(/^Dual /, ''), t = { 'Two Handed Sword': '양손 검', Sword: '한손 검', 'Two Handed Mace': '양손 철퇴', Mace: '한손 철퇴' }[k] || UN[k] || k; return d ? `${t} 2개` : t; }).join(' + '), n);
 const iname = n => { const m = n.match(/^(Rare|Magic|Normal) (.*)$/); return m ? T({ Rare: '희귀', Magic: '마법', Normal: '일반' }[m[1]] + ' ' + (UN[m[2]] || m[2]), n) : n; };
 const why1 = q => { const f = q.F.find(f => f.ty === 'trig' || f.gs) || q.F.find(f => f.ty === 'key') || q.F[0]; return f ? uv(q.s, q.u, f.i) : q.u.m.length ? uv(q.s, q.u, q.u.m[0]) : ''; };
@@ -55,7 +55,7 @@ function resBox() {
   return `<section class="resw" aria-label="저항"><details id="rsd"${rop ? ' open' : ''}><summary><strong>저항</strong>${[0, 1, 2, 3].map(card).join('')}<u>계산 내역</u></summary>${why}${b ? `<h3>${tag2(1)}</h3>` : ''}${tb(a)}${b ? `<h3 style="margin-top:14px">${tag2(2)}</h3>${tb(b)}` : ''}<p class="dim">${IM ? `불러온 장비에 실제로 붙은 수치예요. ${IM.q.length ? '호신부와 조건부 옵션은' : '호신부, 조건부 옵션과 캠페인 선택 보상은'}` : '희귀 장비를 각 부위에 적힌 저항 수치대로 맞췄을 때예요. 룬, 주얼, 호신부, 조건부 옵션과 캠페인 선택 보상은'} 넣지 않았어요. 스킬 젬이 주는 저항은 깃발처럼 잠깐 켜지는 효과뿐이라 역시 뺐어요.</p></details>${advOf('gear').some(z => z.key === 'res') ? `<ul class="avl">${advOf('gear').filter(z => z.key === 'res').map(z => advLi(z)).join('')}</ul>` : note ? `<p class="dim">${note}</p>` : ''}</section>`;
 }
 // 세트 2 장비 시뮬레이션
-const rb2 = () => RB && RB.set === 2 ? on2(() => rbBox(r.E.find(s => s.id === RB.slot))) : '';
+const rb2 = () => RB && RB.set === 2 ? on2(() => rbBox(rbS())) : '';
 $('t-gear').addEventListener('change', e => { const b = e.target.dataset.w2, v = e.target.value; if (!b) return; GD = ''; const u = { ...S.ws.u }; if (v === '@') delete u[b]; else u[b] = v.startsWith('u:') ? v.slice(2) : v; S.ws = { ...S.ws, u }; const y = $('t-gear').scrollTop, w = scrollY; save(); draw1(); paint(); $('t-gear').scrollTop = y; scrollTo(0, w); $('t-gear').querySelector(`[data-w2="${b}"]`)?.focus({ preventScroll: true }); });
 $('t-gear').addEventListener('toggle', e => { if (e.target.id === 'rsd') rop = e.target.open; }, true);
 $('t-gear').addEventListener('click', e => {

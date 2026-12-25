@@ -21,7 +21,7 @@ function makeSets(D, E, K) {
   function choose(r, ws) {
     const O = options(r), L0 = [...O.A, ...O.B, ...O.C], L = [...L0.filter(g => !util(g) && g !== r.P.g), ...L0.filter(g => util(g) || g === r.P.g)], sw = r.E.swap.uni.filter(z => wtype(z.u)), top = sw[0] && sw[0].pct >= 40 ? wtype(sw[0].u) : ''; let g = L.find(g => g.n === ws.sk2);
     if (!g) { const w = ws.w || ''; g = w && L.find(g => wf(g, r).includes(w)) || top && O.A.find(g => !util(g) && g !== r.P.g && wf(g, r).includes(top)) || L[0]; } if (!g) return null;
-    const W = wf(g, r); if (ws.im && ws.w && !W.includes(ws.w)) W.push(ws.w); return { g, W, w: W.includes(ws.w) ? ws.w : W.includes(top) ? top : W[0], O };
+    const W = wf(g, r); if ((ws.im || !E.needW(g)) && E.W[ws.w] && !W.includes(ws.w)) W.push(ws.w); return { g, W, w: W.includes(ws.w) ? ws.w : W.includes(top) ? top : W[0], O };
   }
   const pick2 = ws => !!(ws.two2 && (ws.two2.sh || ws.two2.du));
   function second(r, c, ws) {

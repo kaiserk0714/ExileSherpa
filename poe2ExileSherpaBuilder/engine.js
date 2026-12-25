@@ -89,6 +89,8 @@ function makeEngine(D, ASC, SPI) {
   // 한 손 무기의 반대 손: s 방패, d 쌍수
   const hands = (g, w) => !/^(sword1|mace1)$/.test(w) ? [] : /Shield/.test(g.w || '') ? ['s'] : /Dual/.test(g.w || '') ? ['d'] : ['s', 'd'];
   const weaponsFor = (g, cls, asc) => { const L = weapons0(g, cls), u = asc && usage(asc, g.n).s; if (!u) return L; const s = {}; for (const [n, p] of u.w) { const c = cfg(n); if (c.w) s[c.w] = (s[c.w] || 0) + p; } return [...L].sort((a, b) => (s[b] || 0) - (s[a] || 0)); };
+  // 무기를 가리는 스킬인지. 주문과 소환수는 어떤 무기를 들어도 쓸 수 있다
+  const needW = g => !!g.w || g.ty === 'Trap' || g.st.some(t => /ThrowsTrap|Shapeshift/.test(t)) || /Shapeshift/.test(g.g) || g.st.includes('Attack') && !g.st.includes('Spell');
   const weapons0 = (g, cls) => {
     const s = new Set(g.st), r = g.w, home = HOME[cls];
     const mart = ['bow', 'crossbow', 'spear', 'quarterstaff', 'mace2', 'mace1', 'sword2', 'sword1', 'dagger', 'talisman'];
@@ -127,7 +129,7 @@ function makeEngine(D, ASC, SPI) {
     if (mainEl === 'lightning') on('shock', .8); if (mainEl === 'cold') { on('chill', .7); on('freeze', .8); } if (/electrocut/.test(d)) on('electrocute'); if (/pin/.test(d) && /\bpin(s|ned|ning)?\b/.test(d)) on('pin');
     if (/ rage/.test(d) || k.shape) on('rage'); if (/combo/.test(d)) on('combo'); if (/stun/.test(d) || k.slam) on('stun', .8); if (/infusion/.test(d)) on('infusion'); if (/ charge/.test(d)) on('charge', .6);
     if (/trap/.test(d)) on('trap'); if (/corpse/.test(d)) on('corpse'); if (/impale/.test(d)) on('impale'); if (/darkness/.test(d)) on('darkness'); if (/armour/.test(d) && k.attack) on('abreak', .8);
-    const opts = weaponsFor(g0 ? D.G[o.main] : g, cls, o.asc), weapon = o.im && o.weapon || (opts.includes(o.weapon) ? o.weapon : opts[0]); const cf = U.s && U.s.w.map(z => ({ ...cfg(z[0]), n: z[0], p: z[1] })).find(z => z.w === weapon && z.p >= 3);
+    const opts = weaponsFor(g0 ? D.G[o.main] : g, cls, o.asc), weapon = o.im && o.weapon || (opts.includes(o.weapon) || o.weapon && !needW(g0 ? D.G[o.main] : g) ? o.weapon : opts[0]); const cf = U.s && U.s.w.map(z => ({ ...cfg(z[0]), n: z[0], p: z[1] })).find(z => z.w === weapon && z.p >= 3);
     on(weapon.replace(/[12]$/, '')); if (/mace2|sword2|staff|quarterstaff|bow|crossbow|talisman/.test(weapon)) on('twohand'); else if (weapon !== 'unarmed') on('onehand');
     const du = !o.im && o.du && hands(g, weapon).includes('d'), shield = o.im ? o.im.sh : du ? false : /Shield/.test(g.w) || (cf ? cf.shield && weapon !== 'spear' : (weapon === 'mace1') || (weapon === 'sword1' && !/Dual/.test(g.w))), dual = o.im ? o.im.du : du || !shield && (cf ? cf.dual : /dagger|sword1/.test(weapon)); if (shield) on('shield'); else if (dual) on('dual');
     if (!['wand', 'staff', 'sceptre'].includes(weapon)) on('martial');
@@ -469,6 +471,6 @@ function makeEngine(D, ASC, SPI) {
     const k = JSON.stringify([o.cls, o.asc, o.main, o.lv, o.qp, o.style, o.weapon, o.du, o.uni, o.uni === 2 ? o.uw : 0, o.boost, o.im, o.imN]); if (last && last.k === k) return cpR({ ...last.R, o: { ...o, keys: last.R.o.keys } });
     const R = !o.imN && opt.rate && /^(off|def)$/.test(o.style) ? styled(o) : generate(o); last = { k, R: cpR(R) }; return R;
   }
-  return { make, KEYT, FRIEND, SPI: sp, subSup, tree, usage, pctOf, extra, effects, COND, BOOST, MINN, PRAC, opt, GATES, fits, supScore, N, AN, HOME, isMain, hands, weaponsFor, generate, supports, profile, W, D, lineScore, stats };
+  return { make, KEYT, FRIEND, SPI: sp, subSup, tree, usage, pctOf, extra, effects, COND, BOOST, MINN, PRAC, opt, GATES, fits, supScore, N, AN, HOME, isMain, hands, weaponsFor, needW, generate, supports, profile, W, D, lineScore, stats };
 }
 if (typeof module !== 'undefined') module.exports = makeEngine;

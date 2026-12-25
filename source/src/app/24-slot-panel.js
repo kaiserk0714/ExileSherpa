@@ -48,7 +48,7 @@ function skSyn(lines, s) {
   } return O.slice(0, 4);
 }
 // 이 부위만 바꿔 껴 본 DPS와 저항
-const slotE = (s, o) => { const E2 = r.E.map(z => z === s ? o : z); E2.swap = r.E.swap; return E2; }, cUni = (s, u) => { const m = { ...WU }; delete m[s.id]; if (u) m[s.id] = u; return m; };
+const slotE = (s, o) => { const E2 = r.E.map(z => z === s || s.fk && z.id === s.id ? o : z); E2.swap = r.E.swap; return E2; }, cUni = (s, u) => { const m = { ...WU }; delete m[s.id]; if (u) m[s.id] = u; return m; };
 const mkIm = (s, L, base, u) => ({ ...s, cu: 1, im: u ? s.im : { u: null, name: '', base: base?.[0], lines: L, tr: L.map(l => [l, l]), qual: 20, rl: [], rn: [], rar: 'RARE' }, imu: u ? { u, lines: L, tr: [], qual: 20, rl: [], rn: [], base: u.b, raw: '' } : undefined, base: base || s.base, rn: S.rn?.[s.id] ? s.rn : undefined });
 const dTry = (s, o, u) => { const x = K.calc({ ...r, E: slotE(s, o) }, { boss: S.boss, q: S.q, uni: cUni(s, u), part }, nodes); return x ? x.a.dps : 0; };
 const rTry = (s, o, u) => { const E2 = slotE(s, o), a = RR0.solve({ ...r, E: E2 }, [{ nodes, slots: E2, uni: cUni(s, u) }])[0]; return [0, 1, 2, 3].map(i => i === 3 && a.imm ? 0 : Math.max(0, a.cap[i] - a.t[i])); };

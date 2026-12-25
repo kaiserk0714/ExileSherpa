@@ -1,3 +1,10 @@
+# 1.39.0 | 2026-12-25 | Added
+## Weapon crafting
+- Create new can now make every weapon type, plus shields, bucklers, foci and quivers.
+- Equipping a different weapon type switches your weapon and removes skill gems it can't use. The window lists those gems before you equip.
+- Spells stay whatever weapon you hold.
+- The list of saved items now shows the weapon type.
+
 # 1.38.0 | 2026-12-25 | Improved
 ## Analysis screen
 - The Analysis screen now goes from overall check to problem areas, fixes and details, in both Build View and the Leveling Guide.

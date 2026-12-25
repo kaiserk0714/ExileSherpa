@@ -1,5 +1,5 @@
 // 한국어판에서 자동으로 만든 영어판. 직접 고치지 않는다
-{ const M={"POE2 빌드 생성기": "POE2 Build Maker", "게임 데이터를 불러오는 중…": "Loading game data…", "직업": "Class", "전직": "Ascendancy", "주력 스킬": "Main skill", "스킬 검색": "Search skills", "스킬 이름이나 속성 검색": "Search by skill name or element", "무기": "Weapon", "성향": "Style", "화력": "Damage", "균형": "Balanced", "생존": "Defence", "목표 레벨": "Target level", "Lang / 언어": "Lang / 언어", "한글": "한글", "무기, 성향, 레벨, 언어 설정": "Weapon, style, level, language", "PoB 코드 복사": "Copy PoB code", "PoB 불러오기": "Import PoB", "저장함": "Saved", "빌드 파일": "Build file", "저장할 이름": "Name", "지금 빌드 저장": "Save this build", "닫기": "Close", "PoB의 Import/Export Build에서 Generate를 눌러 나온 코드를 붙여 넣으세요.": "In PoB, open Import/Export Build, press Generate and paste the code here.", "PoB 코드": "PoB code", "불러오기": "Import", "취소": "Cancel", "PoB가 없으면 poe.ninja에서 코드 복사하기": "No PoB? Copy a code from poe.ninja", "닉네임#1234": "Name#1234", "계정 이름": "Account name", "poe.ninja 열기": "Open poe.ninja", "캐릭터를 누르고 오른쪽 위 Path of Building 코드를 복사해 위 칸에 넣으세요.": "Click your character, copy the Path of Building code at the top right and paste it above.", "무기 세트": "Weapon set", "내 노드만": "My passives only", "노드 이름이나 효과 검색": "Search by passive name or effect", "패시브 노드 검색": "Search passives", "찍은 포인트": "Points taken", "공격": "Offence", "방어": "Defence", "능력치": "Attributes", "주얼 슬롯": "Jewel socket", "바꿀 노드": "To swap", "추천 노드": "Suggested", "세트 1 전용": "Set 1 only", "세트 2 전용": "Set 2 only", "번호는 찍는 순서예요. 이름과 효과는 목록의 같은 번호에 있어요.": "Numbers are the order to take them. Names and effects are in the list under the same number.", "패시브 트리 지도": "Passive tree map", "확대": "Zoom in", "축소": "Zoom out", "전체 보기": "Fit", "내 캐릭터 점검하는 순서": "How to check your character", "에 PoB 코드를 붙여 넣으세요.": " and paste your PoB code.", "점검": "Check", "탭의 빨간 항목부터 고치세요. 바꾸기 버튼을 누르면 바로 반영되고, 되돌릴 수 있어요.": " tab: start with the red items. The Swap button applies right away and can be undone.", "장비": "Gear", "탭에서 부위를 눌러 룬, 희귀, 고유를 바꿔 보고 거래소에서 찾으세요.": " tab: click a slot to try runes, rares and uniques, then find them on trade.", "탭에서 가장 약한 피해를 확인하세요.": " tab: see which damage you are weakest to.", "바꾸기 전 빌드는": "Before changing things, keep a copy in ", "에 넣어 두세요.": ".", "PoB에 넣기": "Put it in PoB", "PoB 코드를 복사해 Path of Building(PoE2)의 Import/Export Build 칸에 붙여 넣으세요. 트리, 스킬, 장비가 채워져요.": "Copy the PoB code and paste it into Import/Export Build in Path of Building (PoE2). The tree, skills and gear are filled in.", "게임에 넣기": "Put it in the game", "빌드 파일의 압축을 풀어 문서\\My Games\\Path of Exile 2\\BuildPlanner 폴더에 넣으세요.": "Unzip the build file into Documents\\My Games\\Path of Exile 2\\BuildPlanner.", "빌드 요약 복사": "Copy build summary", "DPS는 이렇게 계산해요": "How DPS is calculated", "15티어 맵 보스는 PoB의 보스 기본값(원소 저항 30%), 피나클 보스는 poe2db에 적힌 저항·방어도로 계산해요. 여러 형태가 있는 보스는 첫 형태 기준이에요. 무기·젬 레벨 수치에 증가 합산, 증폭 곱셈, 원소 전환, 치명타, 관통과 적 저항·방어도, 명중률을 적용해요. 스킬 한 번에 한 번 맞는 단일 대상 기준이에요. 여러 투사체가 겹쳐 맞는 경우, 전령·깃발·고사 중첩은 넣지 않았어요. 점화, 출혈, 중독은 확률과 지속시간, 중첩까지 계산하고, 석궁은 볼트 수와 재장전 시간을 넣어요. 가스 화살의 폭발처럼 터뜨려야 나오는 피해는 쏠 때마다 터진다고 봐요. 격노나 강력 기절처럼 실전에서 늘 켜져 있는 조건은 DPS 탭에서 켜세요. 장비가 주는 스킬은 DPS 탭 아래에 1회 피해로 따로 보여요. 직접 불러온 두 캐릭터로 PoB와 맞춰 봤지만, 다른 스킬은 차이가 날 수 있어요.": "The tier 15 map boss uses PoB's default boss (30% elemental resistance), and pinnacle bosses use the resistances and armour listed on poe2db. Bosses with several forms use the first one. It takes weapon and gem level values and applies increases, multipliers, elemental conversion, crits, penetration, enemy resistance and armour, and hit chance. It assumes one target hit once per use. Overlapping projectiles, heralds, banners and withered stacks are not included. Ignite, bleeding and poison include chance, duration and stacks, and crossbows include bolt count and reload time. Damage that needs a detonation, like Gas Arrow's explosion, is assumed to go off every shot. Turn on conditions that are usually up, like rage or heavy stun, in the DPS tab. Skills from gear are shown per use at the bottom of the DPS tab. It was compared with PoB on two imported characters, but other skills may differ.", "추천 기준": "How suggestions work", "보조 젬 단계": "Support gem steps", "보조 젬 단계는 두 가지로 나눠요. 소켓은 기본 2칸이고 하위·상위·완벽한 쥬얼러 오브(25·45·65레벨부터 드롭)로 3·4·5칸이 돼요. 미가공 보조 젬 1~5레벨은 지역 레벨 1·16·33·45·55부터 떨어져요. 보조 스킬과 정신력 스킬의 보조 젬은 같은 빌드 유저가 많이 꽂은 순서예요.": "Supports have two parts. Skills start with 2 sockets, and Lesser, Greater and Perfect Jeweller's Orbs (from levels 25, 45 and 65) raise that to 3, 4 and 5. Uncut Support Gems level 1 to 5 drop from area levels 1, 16, 33, 45 and 55. Supports for other skills and spirit skills are in the order players of the same build use them.", "고유 추천 구분": "Unique labels", "핵심": "Core", "은 유저 25% 이상이 쓰는 고유,": ": used by 25% or more of players.", "시너지": "Synergy", "는 스킬 부여나 자동 발동 같은 고정 효과의 조건을 이 빌드가 채우는 고유,": ": this build meets the condition of its fixed effect, such as a granted or triggered skill.", "선택": "Optional", "은 유저 7% 이상이 쓰는 고유예요.": ": used by 7% or more of players.", "PoB 코드가 없으면 poe.ninja에서 받으세요": "No PoB code? Get one from poe.ninja", "계정 연결하기": "Connect your account", "처음 한 번만 하면 돼요. 열린 페이지에서 연결을 누르고, 게임할 때 쓰는 계정으로 로그인해 허용하세요.": "Only needed once. On the page that opens, press Connect, log in with the account you play on, and allow access.", "계정 연결하러 가기": "Connect account", "내 캐릭터 열기": "Open your character", "게임 계정 이름을 #숫자까지 넣으세요.": "Enter your account name including the # number.", "캐릭터 보기": "View characters", "코드 복사하기": "Copy the code", "캐릭터를 누르고 오른쪽 위 Path of Building 코드를 복사해 맨 위 칸에 붙여 넣으세요.": "Click the character, copy the Path of Building code at the top right, and paste it into the box at the top.", "연결하면 poe.ninja 프로필이 공개돼요. 숨기려면 poe.ninja 계정 설정에서 바꾸세요. 캐릭터가 안 보이면 계정 페이지에서 새로고침하세요.": "Connecting makes your poe.ninja profile public. You can hide it in your poe.ninja account settings. If a character is missing, refresh it on the account page.", "게임 안 빌드 플래너에 띄우는 안내 파일이에요. 어떤 패시브를 찍고 어떤 젬과 장비를 쓸지 게임 화면에 표시돼요. 캐릭터가 자동으로 바뀌지는 않아요. 찍고 끼우는 건 직접 해야 해요.": "A guide file for the in-game Build Planner. It shows which passives, gems and gear to use on the game screen. It does not change your character; you still allocate and equip everything yourself.", "파일 받아서 압축 풀기": "Download and unzip", ".build 파일이 하나 들어 있어요.": "It contains one .build file.", "폴더에 넣기": "Put it in the folder", "문서 \\ My Games \\ Path of Exile 2 \\ BuildPlanner. 폴더가 없으면 만드세요.": "Documents \\ My Games \\ Path of Exile 2 \\ BuildPlanner. Create the folder if it is missing.", "게임에서 고르기": "Select it in game", "패시브 스킬 창(P)을 열고 왼쪽 위 빌드 플래너 아이콘을 누르세요.": "Open the Passive Skill Tree (P) and click the Build Planner icon at the top left.", "파일 받기": "Download file", "거래소 설정": "Trade settings", "거래소 버튼을 누를 때마다 이 설정으로 찾아요. 바꾸면 바로 저장돼요.": "Every Trade button searches with these settings. Changes are saved right away.", "완료": "Done", "처음 설정으로": "Reset to defaults", "패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.": "Build maker for Path of Exile 2 1.0. Pick a class, ascendancy and main skill to get an ascendancy board, passive tree, supports, spirit skills and gear chosen by DPS calculation and synergy, with estimated DPS.", "보조 젬 단계는 두 가지로 나눠요. 소켓은 기본 2칸이고 하위·상위·완벽한 쥬얼러 오브(25·45·65레벨부터 드롭)로 3·4·5칸이 돼요. 미가공 보조 젬 1~5레벨은 지역 레벨 1·16·33·45·55부터 떨어져요. 보조 스킬과 정신력 스킬의 보조 젬은 그 스킬의 효과에 맞는 순서예요.": "Supports progress in two ways. Skills start with 2 sockets; Lesser, Greater and Perfect Jeweller's Orbs (from levels 25, 45, 65) make 3, 4 and 5. Uncut Support Gems level 1-5 drop from area level 1, 16, 33, 45 and 55. Supports for other and spirit skills are ordered by how well they match what the skill does.", "은 추천 희귀보다 DPS가 10% 이상 오르거나 고정 효과가 맞물리면서 DPS도 오르는 고유,": " uniques give at least 10% more DPS than the suggested rare, or have effects that fit and also raise DPS;", "은 DPS가 조금 오르는 고유예요.": " uniques give a small DPS gain.", "초기화": "Reset", "새 빌드 만들기": "Make a new build", "위에서 직업, 전직, 주력 스킬을 차례로 고르면 빌드가 만들어져요.": "Pick a class, ascendancy and main skill at the top, in that order, to make a build.", "처음부터 새로 만들까요?": "Start from scratch?", "지금 보는 빌드를 지우고 직업부터 다시 골라요. 저장함, 내 주얼 보관함, 거래소 설정은 그대로 남아요.": "This clears the current build and starts again from class. Saved builds, your jewels and trade settings stay.", "저장함에 넣고 초기화": "Save it, then reset", "Exile Sherpa, POE2 빌드 생성기": "Exile Sherpa, POE2 build generator", "지금 빌드를 이 브라우저에 저장해 두고 언제든 다시 열 수 있어요. 방문 기록이나 쿠키를 지우면 같이 지워지니, 가끔 파일로 내보내 두세요.": "Keep builds in this browser and reopen them any time. Clearing site data removes them, so export a file now and then.", "전체를 파일로 내보내기": "Export all to a file", "파일에서 불러오기": "Import from a file", "저장함 파일 고르기": "Choose a saved-builds file", "계산 중…": "Calculating…", "데이터: Path of Building Community(PoE2) v0.27.0, 한글 이름과 보스 수치: PoE2DB, Exiled Exchange 2. 공식 번역을 찾지 못한 일부 문장은 직접 옮겼어요. 모두 감사드려요. 게임 데이터와 젬 그림의 권리는 Grinding Gear Games에 있고, 그림은 Grinding Gear Games 이미지 서버와 PoE2DB에서 불러와요. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.": "Data: Path of Building Community (PoE2) v0.27.0. Korean names and boss values: PoE2DB, Exiled Exchange 2. Some lines without an official translation were translated by hand. Thanks to all of them. Game data belongs to Grinding Gear Games. Gem icons belong to Grinding Gear Games and load from its image server and from PoE2DB. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.", "찍은 노드": "Nodes taken", "노드 거르기": "Filter nodes", "고른 노드": "Selected node", "유틸": "Utility", "선택 노드": "Selected node", "할당 노드": "Nodes taken", "할당 포인트": "Points taken", "교체 노드": "To swap", "스킬·속성 검색": "Search by skill name or element", "노드·효과 검색": "Search by passive name or effect", "캐릭터 점검 순서": "How to check your character", "가이드 불러오기": "Import guide", "받은 가이드 코드를 붙여 넣으세요. PoB 코드가 아니에요.": "Paste a guide code you received. This is not a PoB code.", "가이드 코드": "Guide code", "도움말 목차": "Help topics", "처음 쓰는 순서": "Getting started", "레벨링 가이드": "Leveling guide", "DPS 계산 방식": "How DPS is calculated", "데이터 출처": "Data sources", "PoB 코드나 poe.ninja 캐릭터 주소를 붙여 넣으면 지금 캐릭터가 그대로 들어와요. PoB가 없으면 직업, 전직, 주력 스킬을 골라 새로 만들 수 있어요.": "Paste a PoB code to load your character as it is. Without PoB, pick a class, ascendancy and main skill to start a new build.", "PoB 코드를 붙여 넣으면 지금 캐릭터가 그대로 들어와요. PoB가 없으면 직업, 전직, 주력 스킬을 골라 새로 만들 수 있어요.": "Paste a PoB code to load your character as it is. Without PoB, pick a class, ascendancy and main skill to start a new build.", "빨간 항목부터 고치기": "Fix the red items first", "점검 탭은 불러온 캐릭터에서 고칠 곳을 심한 순서로 보여 줘요. 바꾸기를 누르면 바로 반영되고 되돌릴 수 있어요.": "The Check tab lists what to fix on an imported character, worst first. Swap applies right away and can be undone.", "점검 탭 열기": "Open Check", "장비 바꿔 보기": "Try other gear", "장비 탭에서 부위를 누르면 룬, 희귀, 고유를 바꿔 볼 수 있어요. 마음에 들면 거래소에서 바로 찾으세요.": "On the Gear tab, click a slot to try runes, rares and uniques, then search for them on the trade site.", "장비 탭 열기": "Open Gear", "약한 피해 확인하기": "Check your weak spot", "생존 탭에서 한 번에 버틸 수 있는 피해가 가장 작은 속성을 확인하고 저항부터 채우세요.": "On the Defence tab, find the damage type you survive least and fix resistances first.", "생존 탭 열기": "Open Defence", "저장해 두기": "Save it", "바꾸기 전 빌드를 저장함에 넣어 두면 언제든 다시 열 수 있어요.": "Save a build before changing it so you can open it again any time.", "저장함 열기": "Open Saves", "현재 빌드 가져오기": "Copy current build", "로 지금 빌드를 넣거나,": "fills in the current build.", "앞 구간 복사해 오기": "Copy previous range", "로 가져와서 바뀐 것만 고치세요.": "lets you edit only what changes.", "적는 대로 이 브라우저에 저장돼요. 방문 기록이나 쿠키를 지우면 같이 지워지니": "What you write is saved in this browser. Clearing history or cookies deletes it, so keep a copy with", "가이드 코드 복사": "Copy guide code", "로 따로 보관하세요.": ".", "에 넣으세요.": ".", "위쪽의 PoB 코드 복사를 누르세요.": "Press Copy PoB code at the top.", "Path of Building(PoE2)에서 Import/Export Build를 여세요.": "Open Import/Export Build in Path of Building (PoE2).", "코드를 붙여 넣고 Import를 누르세요. 트리, 스킬, 장비가 채워져요.": "Paste the code and press Import. The tree, skills and gear are filled in.", "위쪽의 빌드 파일을 눌러 파일을 받고 압축을 푸세요.": "Press Build file at the top, download it and unzip it.", "문서 \\ My Games \\ Path of Exile 2 \\ BuildPlanner 폴더에 넣으세요. 폴더가 없으면 만드세요.": "Put it in Documents \\ My Games \\ Path of Exile 2 \\ BuildPlanner. Create the folder if it is missing.", "게임에서 패시브 스킬 창(P)을 열고 왼쪽 위 빌드 플래너 아이콘을 누르세요.": "In game, open the passive tree (P) and press the build planner icon at the top left.", "찍을 패시브와 쓸 젬, 장비가 게임 화면에 표시될 뿐, 캐릭터가 자동으로 바뀌지는 않아요.": "It shows which passives, gems and gear to use. It does not change your character.", "기준": "Based on", "스킬 한 번에 한 번 맞는 단일 대상이에요.": "A single target hit once per use.", "적": "Enemy", "15티어 맵 보스는 PoB의 보스 기본값(원소 저항 30%), 피나클 보스는 poe2db에 적힌 저항과 방어도예요. 여러 형태가 있으면 첫 형태 기준이에요.": "Tier 15 map bosses use PoB's boss defaults (30% elemental resistance). Pinnacle bosses use the resistances and armour listed on poe2db, first form.", "넣는 것": "Included", "무기와 젬 레벨 수치, 증가와 증폭, 원소 전환, 치명타, 관통, 적 저항과 방어도, 명중률, 점화·출혈·중독의 확률과 지속시간과 중첩, 석궁의 볼트 수와 재장전 시간": "Weapon and gem level values, increased and more, conversion, crit, penetration, enemy resistance and armour, hit chance, ignite, bleed and poison chance, duration and stacks, crossbow bolts and reload time", "안 넣는 것": "Not included", "여러 투사체가 겹쳐 맞는 경우, 전령·깃발·고사 중첩": "Overlapping projectiles; herald, banner and wither stacks", "직접 켜는 것": "Turn on yourself", "격노나 강력 기절처럼 실전에서 늘 켜져 있는 조건은 DPS 탭에서 켜세요.": "Conditions that are always up in play, such as rage or heavy stun, on the DPS tab.", "따로 보여 주는 것": "Shown separately", "장비가 주는 스킬은 DPS 탭 아래에 1회 피해로 보여요.": "Skills granted by gear, as damage per use at the bottom of the DPS tab.", "가스 화살의 폭발처럼 터뜨려야 나오는 피해는 쏠 때마다 터진다고 봐요. 스킬에 따라 PoB와 차이가 날 수 있어요.": "Damage that needs a trigger, such as the Gas Arrow explosion, is assumed to go off every shot. Some skills may differ from PoB.", "DPS가 얼마나 오르는지와 이 빌드와 맞물리는지를 같이 봐요.": "Both the DPS gain and how well it fits this build count.", "쓰는 조건이 까다로운 보조 젬은 점수를 깎아요.": "Support gems with hard conditions score lower.", "일반 패시브는 방어 점수도 함께 봐요.": "Regular passives also get a defence score.", "정신력은 캠페인 보상 100을 기본으로 잡아요.": "Spirit starts from the 100 given by the campaign.", "보조 젬 칸": "Support sockets", "기본": "Default", "2칸": "2 sockets", "하위 쥬얼러 오브": "Lesser Jeweller's Orb", "3칸, 25레벨부터 드롭": "3 sockets, drops from level 25", "상위 쥬얼러 오브": "Greater Jeweller's Orb", "4칸, 45레벨부터 드롭": "4 sockets, drops from level 45", "완벽한 쥬얼러 오브": "Perfect Jeweller's Orb", "5칸, 65레벨부터 드롭": "5 sockets, drops from level 65", "미가공 보조 젬": "Uncut support gems", "추천 희귀보다 DPS가 10% 이상 오르거나, 고정 효과가 맞물리면서 DPS도 오르는 고유": "Uniques that beat the suggested rare by 10% DPS or more, or whose fixed effect fits the build and also adds DPS", "스킬 부여나 자동 발동 같은 고정 효과의 조건을 이 빌드가 채우는 고유": "Uniques whose fixed effect, such as a granted skill or trigger, works with this build", "DPS가 조금 오르는 고유": "Uniques with a small DPS gain", "Path of Building Community(PoE2) v0.27.0, PoE2DB, Exiled Exchange 2의 자료를 써요. 모두 감사드려요.": "Data comes from Path of Building Community (PoE2) v0.27.0, PoE2DB and Exiled Exchange 2. Thank you all.", "공식 번역을 찾지 못한 일부 문장은 직접 옮겼어요. 게임 데이터와 젬 그림의 권리는 Grinding Gear Games에 있고, 그림은 Grinding Gear Games 이미지 서버와 PoE2DB에서 불러와요.": "Game data and gem art belong to Grinding Gear Games. Images load from the Grinding Gear Games image server and PoE2DB.", "1레벨 젬": "Level 1 gem", "지역 1레벨부터 드롭": "Drops from area level 1", "2레벨 젬": "Level 2 gem", "지역 16레벨부터 드롭": "Drops from area level 16", "3레벨 젬": "Level 3 gem", "지역 33레벨부터 드롭": "Drops from area level 33", "4레벨 젬": "Level 4 gem", "지역 45레벨부터 드롭": "Drops from area level 45", "5레벨 젬": "Level 5 gem", "지역 55레벨부터 드롭": "Drops from area level 55", "분석 탭 열기": "Open Analysis", "노란 상자는 작성자 코멘트예요. 추가, 변경, 교체, 유지는 앞 구간과 비교해서 자동으로 붙어요.": "Yellow boxes are author comments. New, changed, swapped and kept labels come from comparing with the previous range.", "가이드 코드는 ESG2-로 시작하고, PoB 코드와는 달라요. 예전 ESG1- 코드도 열려요. 받은 코드는": "Guide codes start with ESG2- and are not PoB codes. Older ESG1- codes also open. Paste one you received into", "장비는 부위마다 추천 목록을 만들어 두고 껴 보기로 그 구간의 DPS와 저항을 비교하세요.": "For gear, keep a recommended list per slot and use Try on to compare DPS and resistances in that range.", "구간을 누르면 빈 화면이 열려요. 직업, 전직, 주력 스킬부터 고르고 전직, 패시브, 스킬, 장비, 무기 세트를 직접 채우세요. 빌드 구성의 빌드는 바뀌지 않아요.": "Click a range to start with a blank build. Choose class, ascendancy and main skill, then fill in ascendancy, passives, skills, gear and weapon sets. The build in Build setup does not change.", "패시브는 트리에서 노드를 누르면 바로 찍혀요. 찍은 노드를 다시 누르면 능력치, 무기 세트를 바꾸거나 뺄 수 있어요.": "Click a node on the tree to take it. Click a taken node again to change its attribute or weapon set, or to remove it.", "앞 구간에서 찍은 전직과 패시브는 뒤 구간에 자동으로 들어가요. 앞 구간에서 빼면 뒤 구간에서도 빠져요. 스킬과 장비는 구간마다 따로 고르고, 필요하면 앞 구간에서 가져오세요.": "Ascendancy and passives you take in one range carry over to later ranges. Removing them removes them there too. Skills and gear are chosen per range; copy them from the previous range if you need.", "추천 빌드 채우기는 그 구간 레벨까지 나오는 젬, 소켓, 장비와 얻는 포인트만큼만 채워요. 소켓 수는 스킬 화면에서 스킬마다 바꿀 수 있어요.": "Fill recommended build uses only the gems, sockets, gear and points available up to that range's level. Change the socket count per skill in the Skills tab.", "글을 쓰다가": "While writing, type", "@와 이름": "@ and a name", "을 치면 스킬, 보조 젬, 패시브, 전직 노드 목록이 떠요. ↑↓와 Enter나 클릭으로 고르면 아이콘과 이름이 들어가고, 넣은 것을 누르면 아이콘만 남아요.": "to list skills, support gems, passives and ascendancy nodes. Pick with ↑↓ and Enter or a click to insert the icon and name. Click an inserted item to keep only its icon.", "PoB에서 가이드로 불러오기": "Load a guide from PoB", "구간에 넣기": "Load into ranges", "을 치면 등록된 스킬, 보조 젬, 고유 아이템, 패시브, 전직 노드가 전부 떠요. ↑↓와 Enter나 클릭으로 고르면 글에 들어가고, 넣은 것을 누르면 아이콘만 남아요. 고유 아이템은 이름만 들어가요.": " lists every skill, support, unique item, passive and ascendancy node. Pick with ↑↓ and Enter or a click to insert it, and click an inserted one to show only its icon. Unique items are inserted as names.", "전체 구간에 넣기": "Fill every range", "가이드 목록": "My guides", "이 브라우저에 저장된 가이드예요. 방문 기록이나 쿠키를 지우면 같이 지워지니, 중요한 가이드는 가이드 코드로 복사해 두세요.": "Guides saved in this browser. Clearing history or cookies deletes them, so keep a copy of the guide code for anything important.", "새 가이드": "New guide", "추천 스킬 채우기는 그 구간 레벨까지 나오는 스킬과 보조 젬만 채워요. 전직, 패시브, 장비는 그대로 둬요. 소켓 수는 스킬 화면에서 스킬마다 바꿀 수 있어요.": "Fill recommended skills adds only the skills and supports available by that range's level. Ascendancy, passives and gear stay as they are. You can change the socket count per skill on the skill screen.", "구간은 주력 스킬이 새로 열리는 레벨(1, 6, 14, 22, 31, 41, 52)마다 나뉘어 있고, 65부터는 맵핑, 90부터는 엔드게임이에요. 구간을 누르면 빈 화면이 열려요. 직업, 전직, 주력 스킬부터 고르고 전직, 패시브, 스킬, 장비, 무기 세트를 직접 채우세요. 빌드 구성의 빌드는 바뀌지 않아요.": "Ranges start at the levels where new main skills unlock (1, 6, 14, 22, 31, 41, 52); from 65 it is mapping and from 90 endgame. Click a range to start with a blank build. Choose class, ascendancy and main skill, then fill in ascendancy, passives, skills, gear and weapon sets. The build in Build setup does not change.", "장비는 부위마다 추천 목록을 만들어 두고 착용으로 그 구간의 DPS와 저항을 비교하세요.": "For gear, keep a recommended list per slot and use Equip to compare DPS and resistances in that range.", "장비 탭에서 칸을 누르고 장비 메뉴를 열면 새로 만들기, 고유, 룬으로 바꿔 볼 수 있어요. 마음에 들면 거래소에서 바로 찾으세요.": "In Gear, click a slot and open the Gear menu to craft new items, swap in uniques or change runes. If you like the result, find it on trade.", "더블클릭": "Double-click", "노드 찍기·빼기": "to allocate or remove a node", "분석 탭은 고칠 곳을 심한 순서로 보여 줘요. 불러온 캐릭터는 바꾸기를 누르면 바로 반영되고 되돌릴 수 있어요.": "The Analysis tab lists what to fix, worst first. For an imported character, changes apply at once and can be undone.", "캐릭터 이름": "Character name", "PoB 코드에는 이름이 없어서 직접 적어야 해요 (안 적어도 돼요)": "Optional. PoB codes do not contain the name", "구간을 누르면 빈 화면이 열려요. 직업, 전직, 주력 스킬부터 고르고 전직, 패시브, 스킬, 장비, 무기 세트를 직접 채우세요. 빌드 보기에 있는 빌드는 바뀌지 않아요.": "Click a range to start with a blank build. Choose class, ascendancy and main skill, then fill in ascendancy, passives, skills, gear and weapon sets. The build in Build View does not change.", "구간은 주력 스킬이 새로 열리는 레벨(1, 6, 14, 22, 31, 41, 52)마다 나뉘어 있고, 65부터는 맵핑, 90부터는 엔드게임이에요. 구간을 누르면 빈 화면이 열려요. 직업, 전직, 주력 스킬부터 고르고 전직, 패시브, 스킬, 장비, 무기 세트를 직접 채우세요. 빌드 보기에 있는 빌드는 바뀌지 않아요.": "Ranges start at the levels where new main skills unlock (1, 6, 14, 22, 31, 41, 52); from 65 it is mapping and from 90 endgame. Click a range to start with a blank build. Choose class, ascendancy and main skill, then fill in ascendancy, passives, skills, gear and weapon sets. The build in Build View does not change.", "알림": "Messages", "불러오기·저장 ▾": "Import & save ▾", "PoB 내보내기": "Export PoB", "PoB 저장": "Save PoB", "설정 ▾": "Settings ▾", "이 스킬에 더 맞는 직업이 있어요": "Another class fits this skill better", "위쪽의 불러오기·저장에서 PoB 내보내기를 누르세요.": "Open Import & save at the top and press Export PoB.", "위쪽의 불러오기·저장에서 빌드 파일을 눌러 파일을 받고 압축을 푸세요.": "Open Import & save at the top, press Build file, and unzip the download.", "가이드 내보내기": "Export guide", "가이드 리스트": "My guides", "새 가이드 작성": "Write new guide", "빌드 보기로 옮겨서 불러와요. 작성 중인 가이드는 바뀌지 않아요.": "This opens in View build. Your guide stays unchanged.", "모든 추천은 DPS 증가량과 이 빌드와의 시너지로 골라요. 쓰는 데 조건이 까다로운 보조 젬은 점수를 깎고, 일반 패시브는 방어 점수도 함께 봐요. 다른 유저들이 실제로 무엇을 쓰는지는 맨 위의 유저 통계 보기(poe.ninja)를 누르면 새 창에서 볼 수 있어요. 정신력은 캠페인 보상 100만 기본으로 잡아요.": "Everything is picked by DPS gain and synergy with the build. Supports that are awkward to use score lower, and regular passives also count defence. To see what other players use, press Player stats (poe.ninja) at the top; it opens in a new tab. Spirit assumes only the 100 from campaign rewards.", "다른 유저들이 무엇을 쓰는지는 맨 위의 유저 통계 보기(poe.ninja)로 확인하세요.": "To see what other players use, open the poe.ninja statistics link at the top.", "가이드 리스트 페이지": "My guides pages", "힘": "Strength", "민첩": "Dexterity", "지능": "Intelligence", "오른쪽 칸": "Right panel", "스킬 화면의 추천 스킬젬을 누르면 창이 떠요. 하나씩 추가하거나, 모두 추가로 그 구간 레벨까지 나오는 스킬과 보조 젬을 한 번에 채워요. 전직, 패시브, 장비는 그대로 둬요. 보조 젬 슬롯 수와 코멘트는 스킬마다 따로 정해요. 무기 세트 버튼을 누르면 세트 1과 세트 2를 나눠요.": "On the skill screen, Suggested skills opens a window. Add skills one by one, or use Add all to fill in every skill and support gem available up to that range's level. Ascendancy, passives and gear stay as they are. Support slots and comments are set per skill. The Weapon sets button lets you split set 1 and set 2.", "장비 화면의 추천 장비를 누르면 부위마다 1순위, 2순위 장비를 만들어 둘 수 있어요. 착용으로 그 구간의 DPS와 저항을 비교하세요.": "On the gear screen, Suggested gear lets you keep 1st and 2nd choices per slot. Use Equip to compare DPS and resistances in that range.", "전직과 패시브는 앞 구간에서 찍으면 뒤 구간에도 이어져요. 주력 스킬이나 무기가 바뀌는 레벨부터는 패시브 트리를 새로 짤 수 있어요. 패시브 화면 아래 노드 순서 막대로 몇 레벨에 어떤 노드를 찍는지 볼 수 있어요. 스킬과 장비는 구간마다 따로 골라요.": "Ascendancy and passive nodes taken in one range carry over to later ranges. From the level where the main skill or weapon changes, you can lay out a new tree. The Node order slider under the tree shows which node to take at each level. Skills and gear are picked per range."}, H=/[가-힣]/, tr=t=>{const k=t.trim(),v=M[k];return v===undefined?t:t.replace(k,()=>v)}, w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT), L=[]; while(w.nextNode()) L.push(w.currentNode); for(const n of L) if(H.test(n.data)&&!/^(SCRIPT|STYLE)$/.test(n.parentNode.tagName)) n.data=tr(n.data); for(const e of document.querySelectorAll('[aria-label],[placeholder],[title]')) for(const a of ['aria-label','placeholder','title']) if(H.test(e.getAttribute(a)||'')) e.setAttribute(a,tr(e.getAttribute(a))); document.title='POE2 Build Maker'; }
+{ const M={"POE2 빌드 생성기": "POE2 Build Maker", "게임 데이터를 불러오는 중…": "Loading game data…", "직업": "Class", "전직": "Ascendancy", "주력 스킬": "Main skill", "스킬 검색": "Search skills", "스킬 이름이나 속성 검색": "Search by skill name or element", "무기": "Weapon", "성향": "Style", "화력": "Damage", "균형": "Balanced", "생존": "Defence", "목표 레벨": "Target level", "Lang / 언어": "Lang / 언어", "한글": "한글", "무기, 성향, 레벨, 언어 설정": "Weapon, style, level, language", "PoB 코드 복사": "Copy PoB code", "PoB 불러오기": "Import PoB", "저장함": "Saved", "빌드 파일": "Build file", "저장할 이름": "Name", "지금 빌드 저장": "Save this build", "닫기": "Close", "PoB의 Import/Export Build에서 Generate를 눌러 나온 코드를 붙여 넣으세요.": "In PoB, open Import/Export Build, press Generate and paste the code here.", "PoB 코드": "PoB code", "불러오기": "Import", "취소": "Cancel", "PoB가 없으면 poe.ninja에서 코드 복사하기": "No PoB? Copy a code from poe.ninja", "닉네임#1234": "Name#1234", "계정 이름": "Account name", "poe.ninja 열기": "Open poe.ninja", "캐릭터를 누르고 오른쪽 위 Path of Building 코드를 복사해 위 칸에 넣으세요.": "Click your character, copy the Path of Building code at the top right and paste it above.", "무기 세트": "Weapon set", "내 노드만": "My passives only", "노드 이름이나 효과 검색": "Search by passive name or effect", "패시브 노드 검색": "Search passives", "찍은 포인트": "Points taken", "공격": "Offence", "방어": "Defence", "능력치": "Attributes", "주얼 슬롯": "Jewel socket", "바꿀 노드": "To swap", "추천 노드": "Suggested", "세트 1 전용": "Set 1 only", "세트 2 전용": "Set 2 only", "번호는 찍는 순서예요. 이름과 효과는 목록의 같은 번호에 있어요.": "Numbers are the order to take them. Names and effects are in the list under the same number.", "패시브 트리 지도": "Passive tree map", "확대": "Zoom in", "축소": "Zoom out", "전체 보기": "Fit", "내 캐릭터 점검하는 순서": "How to check your character", "에 PoB 코드를 붙여 넣으세요.": " and paste your PoB code.", "점검": "Check", "탭의 빨간 항목부터 고치세요. 바꾸기 버튼을 누르면 바로 반영되고, 되돌릴 수 있어요.": " tab: start with the red items. The Swap button applies right away and can be undone.", "장비": "Gear", "탭에서 부위를 눌러 룬, 희귀, 고유를 바꿔 보고 거래소에서 찾으세요.": " tab: click a slot to try runes, rares and uniques, then find them on trade.", "탭에서 가장 약한 피해를 확인하세요.": " tab: see which damage you are weakest to.", "바꾸기 전 빌드는": "Before changing things, keep a copy in ", "에 넣어 두세요.": ".", "PoB에 넣기": "Put it in PoB", "PoB 코드를 복사해 Path of Building(PoE2)의 Import/Export Build 칸에 붙여 넣으세요. 트리, 스킬, 장비가 채워져요.": "Copy the PoB code and paste it into Import/Export Build in Path of Building (PoE2). The tree, skills and gear are filled in.", "게임에 넣기": "Put it in the game", "빌드 파일의 압축을 풀어 문서\\My Games\\Path of Exile 2\\BuildPlanner 폴더에 넣으세요.": "Unzip the build file into Documents\\My Games\\Path of Exile 2\\BuildPlanner.", "빌드 요약 복사": "Copy build summary", "DPS는 이렇게 계산해요": "How DPS is calculated", "15티어 맵 보스는 PoB의 보스 기본값(원소 저항 30%), 피나클 보스는 poe2db에 적힌 저항·방어도로 계산해요. 여러 형태가 있는 보스는 첫 형태 기준이에요. 무기·젬 레벨 수치에 증가 합산, 증폭 곱셈, 원소 전환, 치명타, 관통과 적 저항·방어도, 명중률을 적용해요. 스킬 한 번에 한 번 맞는 단일 대상 기준이에요. 여러 투사체가 겹쳐 맞는 경우, 전령·깃발·고사 중첩은 넣지 않았어요. 점화, 출혈, 중독은 확률과 지속시간, 중첩까지 계산하고, 석궁은 볼트 수와 재장전 시간을 넣어요. 가스 화살의 폭발처럼 터뜨려야 나오는 피해는 쏠 때마다 터진다고 봐요. 격노나 강력 기절처럼 실전에서 늘 켜져 있는 조건은 DPS 탭에서 켜세요. 장비가 주는 스킬은 DPS 탭 아래에 1회 피해로 따로 보여요. 직접 불러온 두 캐릭터로 PoB와 맞춰 봤지만, 다른 스킬은 차이가 날 수 있어요.": "The tier 15 map boss uses PoB's default boss (30% elemental resistance), and pinnacle bosses use the resistances and armour listed on poe2db. Bosses with several forms use the first one. It takes weapon and gem level values and applies increases, multipliers, elemental conversion, crits, penetration, enemy resistance and armour, and hit chance. It assumes one target hit once per use. Overlapping projectiles, heralds, banners and withered stacks are not included. Ignite, bleeding and poison include chance, duration and stacks, and crossbows include bolt count and reload time. Damage that needs a detonation, like Gas Arrow's explosion, is assumed to go off every shot. Turn on conditions that are usually up, like rage or heavy stun, in the DPS tab. Skills from gear are shown per use at the bottom of the DPS tab. It was compared with PoB on two imported characters, but other skills may differ.", "추천 기준": "How suggestions work", "보조 젬 단계": "Support gem steps", "보조 젬 단계는 두 가지로 나눠요. 소켓은 기본 2칸이고 하위·상위·완벽한 쥬얼러 오브(25·45·65레벨부터 드롭)로 3·4·5칸이 돼요. 미가공 보조 젬 1~5레벨은 지역 레벨 1·16·33·45·55부터 떨어져요. 보조 스킬과 정신력 스킬의 보조 젬은 같은 빌드 유저가 많이 꽂은 순서예요.": "Supports have two parts. Skills start with 2 sockets, and Lesser, Greater and Perfect Jeweller's Orbs (from levels 25, 45 and 65) raise that to 3, 4 and 5. Uncut Support Gems level 1 to 5 drop from area levels 1, 16, 33, 45 and 55. Supports for other skills and spirit skills are in the order players of the same build use them.", "고유 추천 구분": "Unique labels", "핵심": "Core", "은 유저 25% 이상이 쓰는 고유,": ": used by 25% or more of players.", "시너지": "Synergy", "는 스킬 부여나 자동 발동 같은 고정 효과의 조건을 이 빌드가 채우는 고유,": ": this build meets the condition of its fixed effect, such as a granted or triggered skill.", "선택": "Optional", "은 유저 7% 이상이 쓰는 고유예요.": ": used by 7% or more of players.", "PoB 코드가 없으면 poe.ninja에서 받으세요": "No PoB code? Get one from poe.ninja", "계정 연결하기": "Connect your account", "처음 한 번만 하면 돼요. 열린 페이지에서 연결을 누르고, 게임할 때 쓰는 계정으로 로그인해 허용하세요.": "Only needed once. On the page that opens, press Connect, log in with the account you play on, and allow access.", "계정 연결하러 가기": "Connect account", "내 캐릭터 열기": "Open your character", "게임 계정 이름을 #숫자까지 넣으세요.": "Enter your account name including the # number.", "캐릭터 보기": "View characters", "코드 복사하기": "Copy the code", "캐릭터를 누르고 오른쪽 위 Path of Building 코드를 복사해 맨 위 칸에 붙여 넣으세요.": "Click the character, copy the Path of Building code at the top right, and paste it into the box at the top.", "연결하면 poe.ninja 프로필이 공개돼요. 숨기려면 poe.ninja 계정 설정에서 바꾸세요. 캐릭터가 안 보이면 계정 페이지에서 새로고침하세요.": "Connecting makes your poe.ninja profile public. You can hide it in your poe.ninja account settings. If a character is missing, refresh it on the account page.", "게임 안 빌드 플래너에 띄우는 안내 파일이에요. 어떤 패시브를 찍고 어떤 젬과 장비를 쓸지 게임 화면에 표시돼요. 캐릭터가 자동으로 바뀌지는 않아요. 찍고 끼우는 건 직접 해야 해요.": "A guide file for the in-game Build Planner. It shows which passives, gems and gear to use on the game screen. It does not change your character; you still allocate and equip everything yourself.", "파일 받아서 압축 풀기": "Download and unzip", ".build 파일이 하나 들어 있어요.": "It contains one .build file.", "폴더에 넣기": "Put it in the folder", "문서 \\ My Games \\ Path of Exile 2 \\ BuildPlanner. 폴더가 없으면 만드세요.": "Documents \\ My Games \\ Path of Exile 2 \\ BuildPlanner. Create the folder if it is missing.", "게임에서 고르기": "Select it in game", "패시브 스킬 창(P)을 열고 왼쪽 위 빌드 플래너 아이콘을 누르세요.": "Open the Passive Skill Tree (P) and click the Build Planner icon at the top left.", "파일 받기": "Download file", "거래소 설정": "Trade settings", "거래소 버튼을 누를 때마다 이 설정으로 찾아요. 바꾸면 바로 저장돼요.": "Every Trade button searches with these settings. Changes are saved right away.", "완료": "Done", "처음 설정으로": "Reset to defaults", "패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.": "Build maker for Path of Exile 2 1.0. Pick a class, ascendancy and main skill to get an ascendancy board, passive tree, supports, spirit skills and gear chosen by DPS calculation and synergy, with estimated DPS.", "보조 젬 단계는 두 가지로 나눠요. 소켓은 기본 2칸이고 하위·상위·완벽한 쥬얼러 오브(25·45·65레벨부터 드롭)로 3·4·5칸이 돼요. 미가공 보조 젬 1~5레벨은 지역 레벨 1·16·33·45·55부터 떨어져요. 보조 스킬과 정신력 스킬의 보조 젬은 그 스킬의 효과에 맞는 순서예요.": "Supports progress in two ways. Skills start with 2 sockets; Lesser, Greater and Perfect Jeweller's Orbs (from levels 25, 45, 65) make 3, 4 and 5. Uncut Support Gems level 1-5 drop from area level 1, 16, 33, 45 and 55. Supports for other and spirit skills are ordered by how well they match what the skill does.", "은 추천 희귀보다 DPS가 10% 이상 오르거나 고정 효과가 맞물리면서 DPS도 오르는 고유,": " uniques give at least 10% more DPS than the suggested rare, or have effects that fit and also raise DPS;", "은 DPS가 조금 오르는 고유예요.": " uniques give a small DPS gain.", "초기화": "Reset", "새 빌드 만들기": "Make a new build", "위에서 직업, 전직, 주력 스킬을 차례로 고르면 빌드가 만들어져요.": "Pick a class, ascendancy and main skill at the top, in that order, to make a build.", "처음부터 새로 만들까요?": "Start from scratch?", "지금 보는 빌드를 지우고 직업부터 다시 골라요. 저장함, 내 주얼 보관함, 거래소 설정은 그대로 남아요.": "This clears the current build and starts again from class. Saved builds, your jewels and trade settings stay.", "저장함에 넣고 초기화": "Save it, then reset", "Exile Sherpa, POE2 빌드 생성기": "Exile Sherpa, POE2 build generator", "지금 빌드를 이 브라우저에 저장해 두고 언제든 다시 열 수 있어요. 방문 기록이나 쿠키를 지우면 같이 지워지니, 가끔 파일로 내보내 두세요.": "Keep builds in this browser and reopen them any time. Clearing site data removes them, so export a file now and then.", "전체를 파일로 내보내기": "Export all to a file", "파일에서 불러오기": "Import from a file", "저장함 파일 고르기": "Choose a saved-builds file", "계산 중…": "Calculating…", "데이터: Path of Building Community(PoE2) v0.27.0, 한글 이름과 보스 수치: PoE2DB, Exiled Exchange 2. 공식 번역을 찾지 못한 일부 문장은 직접 옮겼어요. 모두 감사드려요. 게임 데이터와 젬 그림의 권리는 Grinding Gear Games에 있고, 그림은 Grinding Gear Games 이미지 서버와 PoE2DB에서 불러와요. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.": "Data: Path of Building Community (PoE2) v0.27.0. Korean names and boss values: PoE2DB, Exiled Exchange 2. Some lines without an official translation were translated by hand. Thanks to all of them. Game data belongs to Grinding Gear Games. Gem icons belong to Grinding Gear Games and load from its image server and from PoE2DB. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.", "찍은 노드": "Nodes taken", "노드 거르기": "Filter nodes", "고른 노드": "Selected node", "유틸": "Utility", "선택 노드": "Selected node", "할당 노드": "Nodes taken", "할당 포인트": "Points taken", "교체 노드": "To swap", "스킬·속성 검색": "Search by skill name or element", "노드·효과 검색": "Search by passive name or effect", "캐릭터 점검 순서": "How to check your character", "가이드 불러오기": "Import guide", "받은 가이드 코드를 붙여 넣으세요. PoB 코드가 아니에요.": "Paste a guide code you received. This is not a PoB code.", "가이드 코드": "Guide code", "도움말 목차": "Help topics", "처음 쓰는 순서": "Getting started", "레벨링 가이드": "Leveling guide", "DPS 계산 방식": "How DPS is calculated", "데이터 출처": "Data sources", "PoB 코드나 poe.ninja 캐릭터 주소를 붙여 넣으면 지금 캐릭터가 그대로 들어와요. PoB가 없으면 직업, 전직, 주력 스킬을 골라 새로 만들 수 있어요.": "Paste a PoB code to load your character as it is. Without PoB, pick a class, ascendancy and main skill to start a new build.", "PoB 코드를 붙여 넣으면 지금 캐릭터가 그대로 들어와요. PoB가 없으면 직업, 전직, 주력 스킬을 골라 새로 만들 수 있어요.": "Paste a PoB code to load your character as it is. Without PoB, pick a class, ascendancy and main skill to start a new build.", "빨간 항목부터 고치기": "Fix the red items first", "점검 탭은 불러온 캐릭터에서 고칠 곳을 심한 순서로 보여 줘요. 바꾸기를 누르면 바로 반영되고 되돌릴 수 있어요.": "The Check tab lists what to fix on an imported character, worst first. Swap applies right away and can be undone.", "점검 탭 열기": "Open Check", "장비 바꿔 보기": "Try other gear", "장비 탭에서 부위를 누르면 룬, 희귀, 고유를 바꿔 볼 수 있어요. 마음에 들면 거래소에서 바로 찾으세요.": "On the Gear tab, click a slot to try runes, rares and uniques, then search for them on the trade site.", "장비 탭 열기": "Open Gear", "약한 피해 확인하기": "Check your weak spot", "생존 탭에서 한 번에 버틸 수 있는 피해가 가장 작은 속성을 확인하고 저항부터 채우세요.": "On the Defence tab, find the damage type you survive least and fix resistances first.", "생존 탭 열기": "Open Defence", "저장해 두기": "Save it", "바꾸기 전 빌드를 저장함에 넣어 두면 언제든 다시 열 수 있어요.": "Save a build before changing it so you can open it again any time.", "저장함 열기": "Open Saves", "현재 빌드 가져오기": "Copy current build", "로 지금 빌드를 넣거나,": "fills in the current build.", "앞 구간 복사해 오기": "Copy previous range", "로 가져와서 바뀐 것만 고치세요.": "lets you edit only what changes.", "적는 대로 이 브라우저에 저장돼요. 방문 기록이나 쿠키를 지우면 같이 지워지니": "What you write is saved in this browser. Clearing history or cookies deletes it, so keep a copy with", "가이드 코드 복사": "Copy guide code", "로 따로 보관하세요.": ".", "에 넣으세요.": ".", "위쪽의 PoB 코드 복사를 누르세요.": "Press Copy PoB code at the top.", "Path of Building(PoE2)에서 Import/Export Build를 여세요.": "Open Import/Export Build in Path of Building (PoE2).", "코드를 붙여 넣고 Import를 누르세요. 트리, 스킬, 장비가 채워져요.": "Paste the code and press Import. The tree, skills and gear are filled in.", "위쪽의 빌드 파일을 눌러 파일을 받고 압축을 푸세요.": "Press Build file at the top, download it and unzip it.", "문서 \\ My Games \\ Path of Exile 2 \\ BuildPlanner 폴더에 넣으세요. 폴더가 없으면 만드세요.": "Put it in Documents \\ My Games \\ Path of Exile 2 \\ BuildPlanner. Create the folder if it is missing.", "게임에서 패시브 스킬 창(P)을 열고 왼쪽 위 빌드 플래너 아이콘을 누르세요.": "In game, open the passive tree (P) and press the build planner icon at the top left.", "찍을 패시브와 쓸 젬, 장비가 게임 화면에 표시될 뿐, 캐릭터가 자동으로 바뀌지는 않아요.": "It shows which passives, gems and gear to use. It does not change your character.", "기준": "Based on", "스킬 한 번에 한 번 맞는 단일 대상이에요.": "A single target hit once per use.", "적": "Enemy", "15티어 맵 보스는 PoB의 보스 기본값(원소 저항 30%), 피나클 보스는 poe2db에 적힌 저항과 방어도예요. 여러 형태가 있으면 첫 형태 기준이에요.": "Tier 15 map bosses use PoB's boss defaults (30% elemental resistance). Pinnacle bosses use the resistances and armour listed on poe2db, first form.", "넣는 것": "Included", "무기와 젬 레벨 수치, 증가와 증폭, 원소 전환, 치명타, 관통, 적 저항과 방어도, 명중률, 점화·출혈·중독의 확률과 지속시간과 중첩, 석궁의 볼트 수와 재장전 시간": "Weapon and gem level values, increased and more, conversion, crit, penetration, enemy resistance and armour, hit chance, ignite, bleed and poison chance, duration and stacks, crossbow bolts and reload time", "안 넣는 것": "Not included", "여러 투사체가 겹쳐 맞는 경우, 전령·깃발·고사 중첩": "Overlapping projectiles; herald, banner and wither stacks", "직접 켜는 것": "Turn on yourself", "격노나 강력 기절처럼 실전에서 늘 켜져 있는 조건은 DPS 탭에서 켜세요.": "Conditions that are always up in play, such as rage or heavy stun, on the DPS tab.", "따로 보여 주는 것": "Shown separately", "장비가 주는 스킬은 DPS 탭 아래에 1회 피해로 보여요.": "Skills granted by gear, as damage per use at the bottom of the DPS tab.", "가스 화살의 폭발처럼 터뜨려야 나오는 피해는 쏠 때마다 터진다고 봐요. 스킬에 따라 PoB와 차이가 날 수 있어요.": "Damage that needs a trigger, such as the Gas Arrow explosion, is assumed to go off every shot. Some skills may differ from PoB.", "DPS가 얼마나 오르는지와 이 빌드와 맞물리는지를 같이 봐요.": "Both the DPS gain and how well it fits this build count.", "쓰는 조건이 까다로운 보조 젬은 점수를 깎아요.": "Support gems with hard conditions score lower.", "일반 패시브는 방어 점수도 함께 봐요.": "Regular passives also get a defence score.", "정신력은 캠페인 보상 100을 기본으로 잡아요.": "Spirit starts from the 100 given by the campaign.", "보조 젬 칸": "Support sockets", "기본": "Default", "2칸": "2 sockets", "하위 쥬얼러 오브": "Lesser Jeweller's Orb", "3칸, 25레벨부터 드롭": "3 sockets, drops from level 25", "상위 쥬얼러 오브": "Greater Jeweller's Orb", "4칸, 45레벨부터 드롭": "4 sockets, drops from level 45", "완벽한 쥬얼러 오브": "Perfect Jeweller's Orb", "5칸, 65레벨부터 드롭": "5 sockets, drops from level 65", "미가공 보조 젬": "Uncut support gems", "추천 희귀보다 DPS가 10% 이상 오르거나, 고정 효과가 맞물리면서 DPS도 오르는 고유": "Uniques that beat the suggested rare by 10% DPS or more, or whose fixed effect fits the build and also adds DPS", "스킬 부여나 자동 발동 같은 고정 효과의 조건을 이 빌드가 채우는 고유": "Uniques whose fixed effect, such as a granted skill or trigger, works with this build", "DPS가 조금 오르는 고유": "Uniques with a small DPS gain", "Path of Building Community(PoE2) v0.27.0, PoE2DB, Exiled Exchange 2의 자료를 써요. 모두 감사드려요.": "Data comes from Path of Building Community (PoE2) v0.27.0, PoE2DB and Exiled Exchange 2. Thank you all.", "공식 번역을 찾지 못한 일부 문장은 직접 옮겼어요. 게임 데이터와 젬 그림의 권리는 Grinding Gear Games에 있고, 그림은 Grinding Gear Games 이미지 서버와 PoE2DB에서 불러와요.": "Game data and gem art belong to Grinding Gear Games. Images load from the Grinding Gear Games image server and PoE2DB.", "1레벨 젬": "Level 1 gem", "지역 1레벨부터 드롭": "Drops from area level 1", "2레벨 젬": "Level 2 gem", "지역 16레벨부터 드롭": "Drops from area level 16", "3레벨 젬": "Level 3 gem", "지역 33레벨부터 드롭": "Drops from area level 33", "4레벨 젬": "Level 4 gem", "지역 45레벨부터 드롭": "Drops from area level 45", "5레벨 젬": "Level 5 gem", "지역 55레벨부터 드롭": "Drops from area level 55", "분석 탭 열기": "Open Analysis", "노란 상자는 작성자 코멘트예요. 추가, 변경, 교체, 유지는 앞 구간과 비교해서 자동으로 붙어요.": "Yellow boxes are author comments. New, changed, swapped and kept labels come from comparing with the previous range.", "가이드 코드는 ESG2-로 시작하고, PoB 코드와는 달라요. 예전 ESG1- 코드도 열려요. 받은 코드는": "Guide codes start with ESG2- and are not PoB codes. Older ESG1- codes also open. Paste one you received into", "장비는 부위마다 추천 목록을 만들어 두고 껴 보기로 그 구간의 DPS와 저항을 비교하세요.": "For gear, keep a recommended list per slot and use Try on to compare DPS and resistances in that range.", "구간을 누르면 빈 화면이 열려요. 직업, 전직, 주력 스킬부터 고르고 전직, 패시브, 스킬, 장비, 무기 세트를 직접 채우세요. 빌드 구성의 빌드는 바뀌지 않아요.": "Click a range to start with a blank build. Choose class, ascendancy and main skill, then fill in ascendancy, passives, skills, gear and weapon sets. The build in Build setup does not change.", "패시브는 트리에서 노드를 누르면 바로 찍혀요. 찍은 노드를 다시 누르면 능력치, 무기 세트를 바꾸거나 뺄 수 있어요.": "Click a node on the tree to take it. Click a taken node again to change its attribute or weapon set, or to remove it.", "앞 구간에서 찍은 전직과 패시브는 뒤 구간에 자동으로 들어가요. 앞 구간에서 빼면 뒤 구간에서도 빠져요. 스킬과 장비는 구간마다 따로 고르고, 필요하면 앞 구간에서 가져오세요.": "Ascendancy and passives you take in one range carry over to later ranges. Removing them removes them there too. Skills and gear are chosen per range; copy them from the previous range if you need.", "추천 빌드 채우기는 그 구간 레벨까지 나오는 젬, 소켓, 장비와 얻는 포인트만큼만 채워요. 소켓 수는 스킬 화면에서 스킬마다 바꿀 수 있어요.": "Fill recommended build uses only the gems, sockets, gear and points available up to that range's level. Change the socket count per skill in the Skills tab.", "글을 쓰다가": "While writing, type", "@와 이름": "@ and a name", "을 치면 스킬, 보조 젬, 패시브, 전직 노드 목록이 떠요. ↑↓와 Enter나 클릭으로 고르면 아이콘과 이름이 들어가고, 넣은 것을 누르면 아이콘만 남아요.": "to list skills, support gems, passives and ascendancy nodes. Pick with ↑↓ and Enter or a click to insert the icon and name. Click an inserted item to keep only its icon.", "PoB에서 가이드로 불러오기": "Load a guide from PoB", "구간에 넣기": "Load into ranges", "을 치면 등록된 스킬, 보조 젬, 고유 아이템, 패시브, 전직 노드가 전부 떠요. ↑↓와 Enter나 클릭으로 고르면 글에 들어가고, 넣은 것을 누르면 아이콘만 남아요. 고유 아이템은 이름만 들어가요.": " lists every skill, support, unique item, passive and ascendancy node. Pick with ↑↓ and Enter or a click to insert it, and click an inserted one to show only its icon. Unique items are inserted as names.", "전체 구간에 넣기": "Fill every range", "가이드 목록": "My guides", "이 브라우저에 저장된 가이드예요. 방문 기록이나 쿠키를 지우면 같이 지워지니, 중요한 가이드는 가이드 코드로 복사해 두세요.": "Guides saved in this browser. Clearing history or cookies deletes them, so keep a copy of the guide code for anything important.", "새 가이드": "New guide", "추천 스킬 채우기는 그 구간 레벨까지 나오는 스킬과 보조 젬만 채워요. 전직, 패시브, 장비는 그대로 둬요. 소켓 수는 스킬 화면에서 스킬마다 바꿀 수 있어요.": "Fill recommended skills adds only the skills and supports available by that range's level. Ascendancy, passives and gear stay as they are. You can change the socket count per skill on the skill screen.", "구간은 주력 스킬이 새로 열리는 레벨(1, 6, 14, 22, 31, 41, 52)마다 나뉘어 있고, 65부터는 맵핑, 90부터는 엔드게임이에요. 구간을 누르면 빈 화면이 열려요. 직업, 전직, 주력 스킬부터 고르고 전직, 패시브, 스킬, 장비, 무기 세트를 직접 채우세요. 빌드 구성의 빌드는 바뀌지 않아요.": "Ranges start at the levels where new main skills unlock (1, 6, 14, 22, 31, 41, 52); from 65 it is mapping and from 90 endgame. Click a range to start with a blank build. Choose class, ascendancy and main skill, then fill in ascendancy, passives, skills, gear and weapon sets. The build in Build setup does not change.", "장비는 부위마다 추천 목록을 만들어 두고 착용으로 그 구간의 DPS와 저항을 비교하세요.": "For gear, keep a recommended list per slot and use Equip to compare DPS and resistances in that range.", "장비 탭에서 칸을 누르고 장비 메뉴를 열면 새로 만들기, 고유, 룬으로 바꿔 볼 수 있어요. 마음에 들면 거래소에서 바로 찾으세요.": "In Gear, click a slot and open the Gear menu to craft new items, swap in uniques or change runes. If you like the result, find it on trade.", "더블클릭": "Double-click", "노드 찍기·빼기": "to allocate or remove a node", "분석 탭은 고칠 곳을 심한 순서로 보여 줘요. 불러온 캐릭터는 바꾸기를 누르면 바로 반영되고 되돌릴 수 있어요.": "The Analysis tab lists what to fix, worst first. For an imported character, changes apply at once and can be undone.", "캐릭터 이름": "Character name", "PoB 코드에는 이름이 없어서 직접 적어야 해요 (안 적어도 돼요)": "Optional. PoB codes do not contain the name", "구간을 누르면 빈 화면이 열려요. 직업, 전직, 주력 스킬부터 고르고 전직, 패시브, 스킬, 장비, 무기 세트를 직접 채우세요. 빌드 보기에 있는 빌드는 바뀌지 않아요.": "Click a range to start with a blank build. Choose class, ascendancy and main skill, then fill in ascendancy, passives, skills, gear and weapon sets. The build in Build View does not change.", "구간은 주력 스킬이 새로 열리는 레벨(1, 6, 14, 22, 31, 41, 52)마다 나뉘어 있고, 65부터는 맵핑, 90부터는 엔드게임이에요. 구간을 누르면 빈 화면이 열려요. 직업, 전직, 주력 스킬부터 고르고 전직, 패시브, 스킬, 장비, 무기 세트를 직접 채우세요. 빌드 보기에 있는 빌드는 바뀌지 않아요.": "Ranges start at the levels where new main skills unlock (1, 6, 14, 22, 31, 41, 52); from 65 it is mapping and from 90 endgame. Click a range to start with a blank build. Choose class, ascendancy and main skill, then fill in ascendancy, passives, skills, gear and weapon sets. The build in Build View does not change.", "알림": "Messages", "불러오기·저장 ▾": "Import & save ▾", "PoB 내보내기": "Export PoB", "PoB 저장": "Save PoB", "설정 ▾": "Settings ▾", "이 스킬에 더 맞는 직업이 있어요": "Another class fits this skill better", "위쪽의 불러오기·저장에서 PoB 내보내기를 누르세요.": "Open Import & save at the top and press Export PoB.", "위쪽의 불러오기·저장에서 빌드 파일을 눌러 파일을 받고 압축을 푸세요.": "Open Import & save at the top, press Build file, and unzip the download.", "가이드 내보내기": "Export guide", "가이드 리스트": "My guides", "새 가이드 작성": "Write new guide", "빌드 보기로 옮겨서 불러와요. 작성 중인 가이드는 바뀌지 않아요.": "This opens in View build. Your guide stays unchanged.", "모든 추천은 DPS 증가량과 이 빌드와의 시너지로 골라요. 쓰는 데 조건이 까다로운 보조 젬은 점수를 깎고, 일반 패시브는 방어 점수도 함께 봐요. 다른 유저들이 실제로 무엇을 쓰는지는 맨 위의 유저 통계 보기(poe.ninja)를 누르면 새 창에서 볼 수 있어요. 정신력은 캠페인 보상 100만 기본으로 잡아요.": "Everything is picked by DPS gain and synergy with the build. Supports that are awkward to use score lower, and regular passives also count defence. To see what other players use, press Player stats (poe.ninja) at the top; it opens in a new tab. Spirit assumes only the 100 from campaign rewards.", "다른 유저들이 무엇을 쓰는지는 맨 위의 유저 통계 보기(poe.ninja)로 확인하세요.": "To see what other players use, open the poe.ninja statistics link at the top.", "가이드 리스트 페이지": "My guides pages", "힘": "Strength", "민첩": "Dexterity", "지능": "Intelligence", "오른쪽 칸": "Right panel", "스킬 화면의 추천 스킬젬을 누르면 창이 떠요. 하나씩 추가하거나, 모두 추가로 그 구간 레벨까지 나오는 스킬과 보조 젬을 한 번에 채워요. 전직, 패시브, 장비는 그대로 둬요. 보조 젬 슬롯 수와 코멘트는 스킬마다 따로 정해요. 무기 세트 버튼을 누르면 세트 1과 세트 2를 나눠요.": "On the skill screen, Suggested skills opens a window. Add skills one by one, or use Add all to fill in every skill and support gem available up to that range's level. Ascendancy, passives and gear stay as they are. Support slots and comments are set per skill. The Weapon sets button lets you split set 1 and set 2.", "장비 화면의 추천 장비를 누르면 부위마다 1순위, 2순위 장비를 만들어 둘 수 있어요. 착용으로 그 구간의 DPS와 저항을 비교하세요.": "On the gear screen, Suggested gear lets you keep 1st and 2nd choices per slot. Use Equip to compare DPS and resistances in that range.", "전직과 패시브는 앞 구간에서 찍으면 뒤 구간에도 이어져요. 주력 스킬이나 무기가 바뀌는 레벨부터는 패시브 트리를 새로 짤 수 있어요. 패시브 화면 아래 노드 순서 막대로 몇 레벨에 어떤 노드를 찍는지 볼 수 있어요. 스킬과 장비는 구간마다 따로 골라요.": "Ascendancy and passive nodes taken in one range carry over to later ranges. From the level where the main skill or weapon changes, you can lay out a new tree. The Node order slider under the tree shows which node to take at each level. Skills and gear are picked per range.", "불러온 상태로": "Back to the imported build"}, H=/[가-힣]/, tr=t=>{const k=t.trim(),v=M[k];return v===undefined?t:t.replace(k,()=>v)}, w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT), L=[]; while(w.nextNode()) L.push(w.currentNode); for(const n of L) if(H.test(n.data)&&!/^(SCRIPT|STYLE)$/.test(n.parentNode.tagName)) n.data=tr(n.data); for(const e of document.querySelectorAll('[aria-label],[placeholder],[title]')) for(const a of ['aria-label','placeholder','title']) if(H.test(e.getAttribute(a)||'')) e.setAttribute(a,tr(e.getAttribute(a))); document.title='POE2 Build Maker'; }
 {
 const $ = i => document.getElementById(i),
   esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -237,7 +237,7 @@ const loadUR = () =>
 async function boot() {
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]);
   try {
-    const res = await fetch(AT + 'data.json?v=3d9c10d3');
+    const res = await fetch(AT + 'data.json?v=a59f655c');
     if (!res.ok) throw 0;
     const rd = res.body.getReader(),
       ch = [];
@@ -3173,6 +3173,7 @@ function marks() {
       t +
       (L.length ? ` ${tri(red ? 2 : 1, `${red || L.length} warnings`)}<small class="tc${red ? '' : ' y'}">${red || L.length}</small>` : '');
   }
+  $('org').hidden = !IM || GM;
   mgUp();
 }
 let SYN = { L: [], on: new Set(), near: new Set() };
@@ -21391,7 +21392,6 @@ const anAFx = (id, re, ty, w) => {
       : `There is an open ${ty === 'P' ? 'Prefix' : 'Suffix'} slot, so nothing has to go. ${w}`,
     f: [anNm(z.s), z.del ? z.del.map(koL) : [ty === 'P' ? 'Empty prefix' : 'Empty suffix']],
     o: [anNm(z.s), [l]],
-    b: 'Open in the item simulator',
     act: { sim: { id, a: z.a.i, k: z.k, line: z.line, del: z.del, ty } }
   });
 };
@@ -21409,7 +21409,6 @@ const anRec = s => {
     w: 'Good mods to aim for on this slot at your level.',
     f: [anNm(s), anLs(s)],
     o: [bn(s.rec.base), s.rec.mods.map(EDC)],
-    b: 'Try the suggested gear',
     act: { ax: { rr: s.id } }
   });
 };
@@ -21418,7 +21417,7 @@ const anUq = (s, u, p) =>
     w: p ? `A unique ${p}% of players use.` : 'A unique that suits this build.',
     f: [anNm(s), s.im && s.im.rar === 'NONE' ? [] : anLs(s)],
     o: [fulN(u), u.m.slice(0, 6).map(i => jrg(T(D.S[i][1], D.S[i][0])))],
-    b: 'Try it on',
+    uq: u,
     act: { ax: { u: [s.id, u.n] } }
   });
 const anRr = (s, n = 3) =>
@@ -21455,7 +21454,8 @@ const anSup = del => {
             .join(' '),
           f: del ? [gn(del), []] : ['Empty socket', []],
           o: [gn(z.s), []],
-          b: del ? 'Swap' : 'Socket it',
+          dl: del,
+          nw: z.s,
           act: { ax: { gx: [...nm0, z.s.n] } }
         }
       )
@@ -21488,7 +21488,6 @@ const anRs = i => {
             w: 'Puts resistance runes in open sockets or over runes you can spare. Cheapest, since your gear stays.',
             f: ['Current runes', []],
             o: ['Resistance runes', k.map(id => `${sn(r.E.find(s => s.id === id))}: ${q.R[id].map(n => T(KOI.R?.[n], n)).join(', ')}`)],
-            b: 'Fix with runes',
             act: { rf: 1 }
           }
         )
@@ -21513,7 +21512,7 @@ const anRs = i => {
             'Fill the empty slots first',
             `Pick pieces with ${REL[i]} Resistance`,
             'You have empty slots, so filling them raises resistance a lot.',
-            GM ? { b: 'Auto-fill gear', act: { gd: 'recgear' } } : {}
+            GM ? { act: { gd: 'recgear' } } : {}
           )
         ]
       : [anNo(`Swap in gear with ${REL[i]} Resistance`, 'Start with rings, amulet and belt', 'Your current gear has no room for more resistance.')];
@@ -21544,7 +21543,7 @@ function anIm() {
               : 'Spends what is left on the best nodes for this build first.',
             f: [p.del.length ? `Remove ${p.del.length} points` : 'Unspent points', big(p.del)],
             o: [`Take ${p.add.length} points`, big(p.add)],
-            b: p.del.length ? 'Change all at once' : 'Take all at once',
+            dn: p.del.length,
             act: { fx: 'part' }
           }
         )
@@ -21609,7 +21608,6 @@ function anIm() {
                       w: 'The mods that raise this build\'s DPS the most, at their highest rolls.',
                       f: ['Empty jewel slot', []],
                       o: [jbn(z.b), l.map(jko)],
-                      b: 'Try it on',
                       act: { jw: { n: z.n, nd: nd9 } }
                     }
                   );
@@ -21684,7 +21682,7 @@ function anIm() {
             w: q && q.a < 0.005 && q.b >= 0.005 ? `DPS ${spc(q.b)} with conditions met.` : q?.k || '',
             f: [`Spirit ${r.S.spent} / ${r.S.tot}`, r.S.use.map(y => gn(y.g))],
             o: [`Spirit ${r.S.spent + z.c} / ${r.S.tot}`, [gn(z.g)]],
-            ...(k === 'pop' && m[2] > 0 ? {} : { b: 'Turn on', act: { ax: { sx: z.g.n } } })
+            ...(k === 'pop' && m[2] > 0 ? {} : { act: { ax: { sx: z.g.n } } })
           }
         )
       ]);
@@ -21720,8 +21718,8 @@ function anIm() {
             anNo(
               k === 'b2' ? 'Change set 2 passives' : 'Spend remaining points',
               a,
-              b,
-              w.act ? { b: 'Swap set 2 passives', act: { ax: w.act } } : {}
+              k === 'b2' ? b : 'These points are spent in set 1 but not in set 2.',
+              w.act ? { act: { ax: w.act } } : {}
             )
           ];
         }
@@ -21736,7 +21734,6 @@ function anIm() {
     if (n > 0)
       put(2, 'tree', 'ov', 'Passive points', `${n} points over level ${S.lv}`, () => [
         anNo(`Remove the ${n} extra points`, 'Starts with the least useful nodes', `More points are spent than level ${S.lv} gives. You can also raise the level again.`, {
-          b: 'Remove extra nodes',
           act: { cut: n }
         })
       ]);
@@ -21746,27 +21743,12 @@ function anIm() {
 // 불러온 캐릭터의 레벨을 낮췄을 때 그 레벨에서 못 찍는 포인트 수
 const anOv = () =>
   IM ? Math.max(0, nodes.length - lvP(S.lv) - Math.max(0, IM.nodes.length - lvP(JSON.parse(S.p0 || '{}').lv || S.lv))) : 0;
-// 끝에 달린 노드 가운데 DPS와 생존에 덜 보탬이 되는 것부터 n점 뺀다. 키스톤과 주얼 자리는 남긴다
-function anCut(n) {
-  const f = K.nodeVal(r, E.lineScore),
-    m = new Map(),
-    v = i => {
-      if (!m.has(i)) {
-        const q = E.N.get(i);
-        m.set(i, q.t === 3 ? 0.5 : f ? f(q._s || q.s) : 1);
-      }
-      return m.get(i);
-    },
-    o = new Set(ZZ.prune(new Set([r.T.start, ...nodes]), r.T.start, n, v).out),
-    L = nodes.filter(i => !o.has(i));
-  return L.length > nodes.length - n ? gyTrim(nodes, nodes.length - n) : L;
-}
 // 직접 만든 빌드와 가이드: 빠뜨린 것 위주로 본다
 function anMy() {
   const O = [],
     put = (l, a, k, p, t, F, tab) => O.push({ l, a, k, p, t, F, tab }),
     nm9 = GM && S.nm,
-    fill = GM ? { b: 'Auto-fill gear', act: { gd: 'recgear' } } : {};
+    fill = GM ? { act: { gd: 'recgear' } } : {};
   if (nm9)
     put(2, 'gem', 'nm', 'Main skill', 'Not chosen yet', () => [
       anNo('Pick a main skill', 'Pick a skill for this level on the Skills screen', 'DPS needs a main skill.')
@@ -21859,7 +21841,7 @@ function anMy() {
                 `Turn on ${gn(z.g)}`,
                 z.a >= 0.005 ? 'Always counted' : 'Applies when conditions are met',
                 { ...b, d: b.d * (1 + z.a), c: b.c * (1 + z.b) },
-                { w: z.k || '', b: 'Turn on', act: { sp: z.g.n } }
+                { w: z.k || '', act: { sp: z.g.n } }
               )
             )
           : [anNo('Turn on more Spirit skills', 'Pick them on the Skills screen')];
@@ -21894,11 +21876,73 @@ const anOk = a =>
                 : WS
                   ? `${gn(WS.c.g)}${WS.x ? ` ${fm(WS.x.a.dps)}` : ''}`
                   : 'Not in use';
+// 어디서 어떻게 바꾸는지 순서대로 적는다. 분석 화면은 알려 주기만 하고 빌드를 바꾸지 않는다
+function anSt(z, f) {
+  const a = f?.act || {},
+    x = a.ax || {},
+    L = [],
+    g = gn(r.P.g),
+    slot = id => L.push(`Press the ${sn(r.E.find(s => s.id === id))} slot on the left`),
+    gear = id => {
+      slot(id);
+      L.push('Press Suggested gear');
+    };
+  if (a.sim) {
+    slot(a.sim.id);
+    const s = r.E.find(s => s.id === a.sim.id);
+    L.push(s.im ? 'In Gear menu, press Edit item' : 'In Gear menu, press Craft new');
+    if (a.sim.del) L.push(`Remove: ${a.sim.del.map(koL).join(', ')}`);
+    L.push(`Add: ${koL(a.sim.line)}`, 'Press Wear');
+  } else if (x.rr) {
+    gear(x.rr);
+    L.push('Press Wear on the rare item at the top of the list');
+  } else if (x.u) {
+    slot(x.u[0]);
+    L.push('In Gear menu, press Swap to a unique', `Find and pick ${gn(f.uq)}${eul(gn(f.uq))}`);
+  } else if (x.gx) {
+    L.push(
+      `Press ${g}${eul(g)} in the list on the left`,
+      f.dl ? `In the support list, press Swap next to ${gn(f.dl)}` : 'Press Supports on the right',
+      `Press Add next to ${gn(f.nw)}`
+    );
+  } else if (x.sx || a.sp) {
+    const q = D.G.find(q => q.n === (x.sx || a.sp));
+    L.push('Press Spirit on the right', `Press Add next to ${gn(q)}`);
+  } else if (x.b2) L.push('Press Weapon set 2', 'Under Change passives on the right, press Swap set 2 passives');
+  else if (a.jw) L.push('Press Jewels at the top and pick an empty slot', 'Press Craft new', 'Pick the base and stats listed below, then press Wear');
+  else if (a.rf) L.push('Press each slot listed below', 'In the rune sockets, press Add a rune or Swap', 'Pick the runes listed below');
+  else if (a.fx)
+    L.push(
+      'Press Change passives at the top right',
+      f.dn ? 'Under Move only low-value nodes, press Apply' : 'Under Spend remaining points, press Apply',
+      'To do it by hand, double-click nodes on the tree'
+    );
+  else if (a.cut || f?.go) L.push('Double-click the node to remove on the tree');
+  else if (z.a === 'jewel') L.push('Press Jewels at the top and pick an empty slot', 'Press Craft new or Add from stash');
+  else if (z.a === 'tree') L.push('Double-click the node to take on the tree');
+  else if (z.a === 'asc') L.push('Click a node on the ascendancy board. Clicking a taken node removes it');
+  else if (z.a === 'ws') L.push('Press Weapon set 2', 'Double-click the node to take on the tree');
+  else if (z.k === 'nm') L.push('Press Main skill at the very top and pick a skill');
+  else if (/few|swap/.test(z.k)) L.push(`Press ${g}${eul(g)} in the list on the left`, 'Press Supports on the right and add gems');
+  else if (z.a === 'spi')
+    L.push(...(/over/.test(z.k) ? ['In the list on the left, press the spirit skill to turn off', 'Press Remove skill'] : ['Press Spirit on the right and add gems']));
+  else if (/miss/.test(z.k)) L.push('Press Skills on the right and add it');
+  else if (z.a === 'gem') L.push(`Press ${g}${eul(g)} in the list on the left`, 'Change the skill level');
+  else {
+    const s = r.E.find(s => s.id === z.tab) || r.E.find(s => sn(s) === z.p);
+    L.push(s ? `Press the ${sn(s)} slot on the left` : 'Press the slot to change on the left', 'In Gear menu, press Craft new');
+    if (a.gd) L.push('To fill everything at once, press Auto-fill gear at the top');
+  }
+  return L;
+}
+const anWay = (z, f) =>
+  `<div class="an-o9"><h4>How to change it</h4><p><span>${GM ? 'Leveling Guide' : 'Build View'}</span> ▸ <b>${TN2[z.k === 'nm' ? 'gem' : z.a === 'ws' ? 'tree' : AGO[z.a]]}</b></p><ol>${anSt(z, f)
+    .map(t => `<li>${esc(t)}</li>`)
+    .join('')}</ol></div>`;
 let CK = '',
   anI = 0,
   anPop = 0,
   anL = [],
-  anDn = [],
   anMm = null,
   anLd = 0,
   anGm = null,
@@ -21937,7 +21981,6 @@ function chk() {
   }
   if (!anMm || anMm.r !== r || anMm.X !== X || anMm.A !== ADV) anMm = { r, X, A: ADV, L: (IM ? anIm() : anMy()).sort((a, b) => b.l - a.l) };
   anL = anMm.L;
-  if (anDn.length && (!IM || HS.length < anDn[anDn.length - 1].n)) anDn = IM ? anDn.filter(z => z.n <= HS.length) : [];
   const L = anL,
     vw = `${GM}|${GM ? gyQ : ''}|${!!IM}`;
   if (anGm !== vw) {
@@ -22011,23 +22054,9 @@ function chk() {
         .join(''),
       n1
     ) +
-    (L.length ? '' : '<div class="an-e"><b>No problems found</b><span>It checks again whenever you change gear or passives.</span></div>') +
-    sec(
-      'd',
-      'Fixed',
-      anDn
-        .map(
-          q =>
-            `<div class="an-r d"><i></i><span><b>${esc(q.p)}</b><small>${esc(q.t)}</small></span><small>${ANA.find(y => y[0] === q.a)?.[1] || ''}</small></div>`
-        )
-        .join(''),
-      anDn.length
-    )
+    (L.length ? '' : '<div class="an-e"><b>No problems found</b><span>It checks again whenever you change gear or passives.</span></div>')
   }</div></section>`;
-  const un = !IM
-    ? ''
-    : `<button class="btn" data-un="1"${HS.length ? '' : ' disabled'}>Undo</button>${HS.length || Object.keys(S.ed || {}).length ? '<button class="btn" data-un="0">Back to the imported build</button>' : ''}`;
-  const C = `<section class="an-p">${hd(3, 'Needs fixing', un)}<div class="an-w" data-as="c">${z ? `<div class="an-q"><b>${esc(z.p)}</b><span>${esc(z.t)}</span></div>${z.fx ? F.map((q, i) => `<button class="an-r f" data-an="f:${i}" aria-pressed="${q === f}"><i></i><span><b>${esc(q.t)}</b><small>${esc(q.s)}</small></span><span class="v">${q.g}</span></button>`).join('') || '<p class="an-m">No quick fix found for your gear. Change it yourself on the screen below.</p>' : '<p class="an-m">Working out fixes.</p>'}${F.length > 1 ? '<p class="an-m">Any one of these is enough. The higher ones are worth trying first.</p>' : ''}` : '<div class="an-e"><span>Pick a problem to see how to fix it.</span></div>'}</div></section>`;
+  const C = `<section class="an-p">${hd(3, 'Needs fixing')}<div class="an-w" data-as="c">${z ? `<div class="an-q"><b>${esc(z.p)}</b><span>${esc(z.t)}</span></div>${z.fx ? F.map((q, i) => `<button class="an-r f" data-an="f:${i}" aria-pressed="${q === f}"><i></i><span><b>${esc(q.t)}</b><small>${esc(q.s)}</small></span><span class="v">${q.g}</span></button>`).join('') || '<p class="an-m">No fix found with the current gear.</p>' : '<p class="an-m">Working out fixes.</p>'}${F.length > 1 ? '<p class="an-m">Any one of these is enough. The higher ones are worth trying first.</p>' : ''}` : '<div class="an-e"><span>Pick a problem to see how to fix it.</span></div>'}</div></section>`;
   const cd = (t, q, c) =>
       `<div class="${c}"><small>${t}</small><b>${esc(q[0])}</b>${
         q[1].length
@@ -22036,13 +22065,10 @@ function chk() {
               .map(l => `<li>${esc(l)}</li>`)
               .join('')}</ul>`
           : ''
-      }</div>`,
-    go = z
-      ? `<button class="btn${f?.act && !ro ? '' : ' on'}" data-an="go">Open ${z.a === 'jewel' ? 'Jewels' : TN2[AGO[z.a]]}</button>`
-      : '';
+      }</div>`;
   const D9 = `<section class="an-p">${hd(4, 'Details')}${
     z
-      ? `<div class="an-w" data-as="d"><div class="an-d">${f ? `<h2>${esc(f.t)}</h2><p>${esc(f.s)}</p>` : `<h2>${esc(z.p)}</h2><p>${esc(z.t)}</p>`}</div>${f?.f ? `<div class="an-b">${cd('Now', f.f, '')}<span aria-hidden="true">▸</span>${cd('After', f.o, 'n')}</div>` : ''}${
+      ? `<div class="an-w" data-as="d"><div class="an-d">${f ? `<h2>${esc(f.t)}</h2><p>${esc(f.s)}</p>` : `<h2>${esc(z.p)}</h2><p>${esc(z.t)}</p>`}</div>${ro ? '' : anWay(z, f)}${f?.f ? `<div class="an-b">${cd('Now', f.f, '')}<span aria-hidden="true">▸</span>${cd('After', f.o, 'n')}</div>` : ''}${
           f?.v
             ? `<table class="an-v"><tr><th>Value</th><th>Now</th><th>After</th><th>Change</th></tr>${anT(f.v)
                 .map(
@@ -22051,7 +22077,7 @@ function chk() {
                 )
                 .join('')}</table>`
             : ''
-        }${f?.w ? `<p class="an-i"><b>Why</b> ${esc(f.w)}</p>` : ''}</div><div class="an-f">${f?.act && !ro ? `<button class="btn on" data-an="ok">${f.b}</button>` : ''}${go}</div>`
+        }${f?.w ? `<p class="an-i"><b>Why</b> ${esc(f.w)}</p>` : ''}</div>`
       : '<div class="an-e"><span>Pick a fix to see the numbers after it.</span></div>'
   }</section>`;
   el.innerHTML = `${A}<div class="an-x">${B}${C}${D9}</div>`;
@@ -22061,100 +22087,6 @@ function chk() {
       const q = el.querySelector(`[data-as="${k}"]`);
       if (q) q.scrollTop = v;
     }
-}
-// 해당 화면을 열고, 가능하면 그 부위를 골라 둔다
-async function anGo(z) {
-  const t = AGO[z.a],
-    id = z.tab && r.E.some(s => s.id === z.tab) ? z.tab : r.E.find(s => sn(s) === z.p)?.id,
-    n = z.fx?.[anI]?.go,
-    set = () => {
-      if (t === 'gear') {
-        gShut();
-        gtab = z.a === 'jewel' ? 'etc' : 'all';
-        gset = 1;
-        if (id) {
-          gk = id;
-          gsel = gsl = null;
-        }
-      }
-      if (t === 'tree') tset = 1;
-      if (t === 'gem') GU.sel = '';
-    };
-  set();
-  await tabGo((GM ? GTI[t] : 0) || t);
-  if (t === 'gear') {
-    set();
-    gUp();
-  }
-  if (t === 'tree' && n) {
-    sel = n;
-    tip(E.N.get(n));
-    info();
-    size();
-    pGo(n, 1);
-  }
-  $('b-' + curT())?.focus();
-}
-async function anDo(f, z) {
-  const a = f.act;
-  if (a.gd) {
-    document.querySelector(`[data-gd="${a.gd}"]`)
-      ? document.querySelector(`[data-gd="${a.gd}"]`).click()
-      : grGo(document.createElement('button'));
-    return;
-  }
-  if (a.sim) {
-    const q = a.sim;
-    await anGo({ ...z, tab: q.id, a: 'gear' });
-    try {
-      await Promise.all([loadAF(), loadRN(), loadIT(), loadJD()]);
-    } catch (e) {
-      return;
-    }
-    const s = r.E.find(s => s.id === q.id);
-    rbInit(s);
-    if (q.del) {
-      const D0 = q.del.map(tkey);
-      RB.L = RB.L.filter(y => !y.l.every(l => D0.includes(tkey(l))));
-    }
-    const o = rbA().find(y => y.i === q.a);
-    if (o) RB.L.push({ l: [q.line], ty: q.ty, g: o.i, top: o.top[1], k: q.k });
-    RB.cat = q.ty === 'P' ? 1 : 0;
-    gUp();
-    say(`${sn(s)}: the new mod is filled in. Press Equip if you like it.`);
-    return;
-  }
-  const lg = { p: z.p, a: z.a, t: f.t, n: HS.length + 1 };
-  if (a.cut) {
-    const L = anCut(a.cut);
-    redo(() => {
-      ES().nx = L;
-    });
-  } else if (a.sp)
-    addGo(() => {
-      S.dk = (S.dk || []).filter(n => n !== a.sp);
-      S.ak = [...(S.ak || []).filter(n => n !== a.sp), a.sp];
-    });
-  else if (a.rf) {
-    const b = document.createElement('button');
-    b.dataset.rf = '1';
-    b.hidden = true;
-    document.body.append(b);
-    b.click();
-    setTimeout(() => b.remove(), 1500);
-  } else if (a.fx) advAct({ fx: a.fx });
-  else if (a.jw) {
-    const j = jRec().find(q => q.n === a.jw.n);
-    if (a.jw.nd === undefined || !j) return;
-    redo(() => {
-      S.jw = { ...S.jw, [a.jw.nd]: { id: `g${a.jw.nd}`, n: '', b: j.b, l: [...j.l] } };
-    });
-  } else actRun(a.ax);
-  if (IM) {
-    anDn = [...anDn.filter(q => q.p !== lg.p), lg];
-    anI = 0;
-    if (!a.rf) say(`${f.t}: applied. Press Undo if you don't like it.`);
-  }
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('#t-chk [data-ck], #t-chk [data-an]');
@@ -22173,16 +22105,13 @@ document.addEventListener('click', e => {
     anUp(`[data-ck="${CSS.escape(CK)}"]`);
     return;
   }
-  const z = anL.find(q => q.k === CK),
-    f = z?.fx?.[anI];
   if (d.an === 'syn') {
     anPop = anPop ? 0 : 1;
     anUp('[data-an=syn]');
   } else if (d.an[0] === 'f') {
     anI = +d.an.slice(2);
     anUp(`[data-an="${d.an}"]`);
-  } else if (d.an === 'go' && z) anGo(z);
-  else if (d.an === 'ok' && f?.act) anDo(f, z);
+  }
 });
 // ---- 주력 스킬이 지금 직업과 안 맞으면 바꾸기 전에 맞는 전직을 보여 주고 묻는다
 // 직업의 능력치(힘, 민첩, 지능)와 주로 쓰는 무기로 맞는 직업을 고르고, 순서는 같은 레벨·성향의 추천 빌드 계산값으로 정한다

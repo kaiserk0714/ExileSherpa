@@ -154,6 +154,7 @@ function marks() {
       t +
       (L.length ? ` ${tri(red ? 2 : 1, `경고 ${red || L.length}개`)}<small class="tc${red ? '' : ' y'}">${red || L.length}</small>` : '');
   }
+  $('org').hidden = !IM || GM;
   mgUp();
 }
 let SYN = { L: [], on: new Set(), near: new Set() };

@@ -2358,7 +2358,7 @@ function makeEngine(D, ASC, SPI) {
       ],
       cold: [
         [17, 27],
-        [80, 125]
+        [76, 116]
       ],
       lightning: [
         [2, 48],
@@ -2376,42 +2376,62 @@ function makeEngine(D, ASC, SPI) {
         ? [`Adds ${f[0]} to ${f[1]} ${e} Damage`, `${E === 'chaos' ? '물리' : eK} 피해 ${f[0]}~${f[1]} 추가`]
         : [`Adds ${f[0]} to ${f[1]} ${e} damage to Attacks`, `공격 시 ${E === 'chaos' ? '물리' : eK} 피해 ${f[0]}~${f[1]} 추가`];
     };
+    // 무기 옵션은 그 무기에 실제로 붙는 것과 가장 높은 티어의 수치만 쓴다(tools/build/lvtab.js가 대조한다)
+    const sl = P.weapon === 'staff',
+      scep = P.weapon === 'sceptre',
+      // 스킬 레벨 옵션: 무기마다 붙는 종류가 다르다
+      wLv =
+        P.weapon === 'trap'
+          ? ['+4 to Level of all Trap Skills', '모든 덫 스킬 레벨 +4']
+          : PJ(P) && /bow|spear/.test(P.weapon)
+            ? ['+4 to Level of all Projectile Skills', '모든 투사체 스킬 레벨 +4']
+            : P.k.melee && !/bow/.test(P.weapon)
+              ? ['+4 to Level of all Melee Skills', '모든 근접 스킬 레벨 +4']
+              : ['60% increased Critical Hit Chance', '치명타 명중 확률 60% 증가'];
     let wm;
     if (atk)
       wm = [
         phys ? ['150% increased Physical Damage', '물리 피해 150% 증가'] : add(1, 1),
         phys ? add(0, 1) : ['110% increased Physical Damage', '물리 피해 110% 증가 (여유 시)'],
-        ['20% increased Attack Speed', '공격 속도 20% 증가'],
+        ['18% increased Attack Speed', '공격 속도 18% 증가'],
         ...(P.crit
           ? [
-              ['+3.5% to Critical Hit Chance', '치명타 확률 +3.5%'],
-              ['+30% to Critical Damage Bonus', '치명타 피해 보너스 +30%']
+              ['60% increased Critical Hit Chance', '치명타 명중 확률 60% 증가'],
+              ['+25% to Critical Damage Bonus', '치명타 피해 보너스 +25%']
             ]
-          : [
-              [`+${PJ(P) ? '4 to Level of all Projectile' : '4 to Level of all Melee'} Skills`, `${PJ(P) ? '투사체' : '근접'} 스킬 레벨 +4`]
-            ])
+          : [wLv])
       ];
-    else if (P.minion)
+    else if (scep)
       wm = [
-        ['+4 to Level of all Minion Skills', '소환수 스킬 레벨 +4'],
-        ['Minions deal 60% increased Damage', '소환수 피해 60% 증가'],
-        ['55% increased Spirit', '정신력 55% 증가'],
-        ['Allies in your Presence have 15% increased Attack Speed', '존재감 내 아군 공격 속도 15% 증가']
+        ['+4 to Level of all Minion Skills', '모든 소환수 스킬 레벨 +4'],
+        ['Allies in your Presence deal 110% increased Damage', '접근해 있는 동료가 주는 피해 110% 증가'],
+        ['60% increased Spirit', '정신력 60% 증가'],
+        ['Allies in your Presence have 15% increased Attack Speed', '접근해 있는 동료들의 공격 속도 15% 증가'],
+        ['Minions have 48% increased maximum Life', '소환수 최대 생명력 48% 증가']
       ];
     else
       wm = [
-        [`+${P.weapon === 'staff' ? 5 : 4} to Level of all ${cap} Spell Skills`, `${eK} 주문 스킬 레벨 +${P.weapon === 'staff' ? 5 : 4}`],
-        [
-          P.weapon === 'staff' ? '140% increased Spell Damage' : '80% increased Spell Damage',
-          `주문 피해 ${P.weapon === 'staff' ? 140 : 80}% 증가`
-        ],
-        [
-          `Gain ${P.weapon === 'staff' ? 40 : 22}% of Damage as Extra ${E === 'cold' ? 'Fire' : 'Cold'} Damage`,
-          `피해의 ${P.weapon === 'staff' ? 40 : 22}%를 추가 ${E === 'cold' ? '화염' : '냉기'} 피해로 획득`
-        ],
-        ['25% increased Cast Speed', '시전 속도 25% 증가'],
-        ...(P.crit ? [['60% increased Critical Hit Chance for Spells', '주문 치명타 확률 60% 증가']] : [])
+        ...(P.minion
+          ? [[`+${sl ? 4 : 3} to Level of all Spell Skills`, `모든 주문 스킬 레벨 +${sl ? 4 : 3}`]]
+          : [
+              [`+${sl ? 5 : 4} to Level of all ${cap} Spell Skills`, `${eK} 주문 스킬 레벨 +${sl ? 5 : 4}`],
+              [`${sl ? 94 : 55}% more Spell Damage`, `주문 피해 ${sl ? 94 : 55}% 증폭`],
+              [
+                `Gain ${sl ? 57 : 29}% of Damage as Extra ${E === 'cold' ? 'Fire' : 'Cold'} Damage`,
+                `피해의 ${sl ? 57 : 29}%를 추가 ${E === 'cold' ? '화염' : '냉기'} 피해로 획득`
+              ]
+            ]),
+        [`${sl ? 45 : 29}% increased Cast Speed`, `시전 속도 ${sl ? 45 : 29}% 증가`],
+        ...(P.crit ? [[`${sl ? 100 : 65}% increased Critical Hit Chance for Spells`, `주문 치명타 명중 확률 ${sl ? 100 : 65}% 증가`]] : [])
       ];
+    // 방패 옵션은 갑옷이 아니라 방패의 방어 종류를 따른다
+    const shT = { Armour: 'Armour', Evasion: 'Evasion', 'Armour/Evasion': 'Armour/Evasion' }[sub] || 'Armour',
+      shD = t =>
+        ({
+          Armour: ['95% increased Armour', '방어도 95% 증가'],
+          Evasion: ['95% increased Evasion Rating', '회피 95% 증가'],
+          'Armour/Evasion': ['95% increased Armour and Evasion', '방어도 및 회피 95% 증가']
+        })[t];
     const S = [];
     const slot = (id, name, sl, key, mods, why, i) => S.push({ id, name, sl, base: key ? pick(key, i) : null, key, mods, why });
     if (P.weapon !== 'unarmed')
@@ -2431,9 +2451,10 @@ function makeEngine(D, ASC, SPI) {
         'Quiver|',
         [
           add(0, 0),
-          ['+2 to Level of all Projectile Skills', '투사체 스킬 레벨 +2'],
-          ['12% increased Attack Speed', '공격 속도 12% 증가'],
-          P.crit ? ['30% increased Critical Hit Chance for Attacks', '공격 치명타 확률 30% 증가'] : life(80)
+          ['+1 to Level of all Projectile Skills', '모든 투사체 스킬 레벨 +1'],
+          ['15% increased Attack Speed', '공격 속도 15% 증가'],
+          ['43% increased Damage with Bow Skills', '활 스킬로 주는 피해 43% 증가'],
+          ...(P.crit ? [['36% increased Critical Hit Chance for Attacks', '공격 치명타 명중 확률 36% 증가']] : [])
         ],
         '투사체 레벨과 공격 속도'
       );
@@ -2445,16 +2466,17 @@ function makeEngine(D, ASC, SPI) {
         'Focus|',
         P.minion
           ? [
-              ['+2 to Level of all Minion Skills', '소환수 스킬 레벨 +2'],
-              ['80% increased Energy Shield', '에너지 보호막 80% 증가'],
+              ['+1 to Level of all Spell Skills', '모든 주문 스킬 레벨 +1'],
+              ['95% increased Energy Shield', '에너지 보호막 95% 증가'],
               res('Fire', '화염', 35),
               res('Cold', '냉기', 35)
             ]
           : [
-              [`+2 to Level of all ${cap} Spell Skills`, `${eK} 주문 스킬 레벨 +2`],
-              ['60% increased Spell Damage', '주문 피해 60% 증가'],
-              ['80% increased Energy Shield', '에너지 보호막 80% 증가'],
-              ['18% increased Cast Speed', '시전 속도 18% 증가']
+              ['+1 to Level of all Spell Skills', '모든 주문 스킬 레벨 +1'],
+              ['20% more Spell Damage', '주문 피해 20% 증폭'],
+              ['95% increased Energy Shield', '에너지 보호막 95% 증가'],
+              ['26% increased Cast Speed', '시전 속도 26% 증가'],
+              ...(P.crit ? [['56% increased Critical Hit Chance for Spells', '주문 치명타 명중 확률 56% 증가']] : [])
             ],
         '스킬 레벨과 보호막'
       );
@@ -2463,8 +2485,8 @@ function makeEngine(D, ASC, SPI) {
         'Weapon 2',
         '방패',
         '보조',
-        'Shield|' + ({ Armour: 'Armour', Evasion: 'Evasion', 'Armour/Evasion': 'Armour/Evasion' }[sub] || 'Armour'),
-        [life(100), dfl(90), ['25% increased Block chance', '막기 확률 25% 증가'], res('Lightning', '번개', 38)],
+        'Shield|' + shT,
+        [life(100), shD(shT), ['25% increased Block chance', '막기 확률 25% 증가'], res('Lightning', '번개', 38)],
         '막기와 저항 확보'
       );
     else if (P.dual || ['trap', 'spear'].includes(P.weapon)) {
@@ -2478,7 +2500,7 @@ function makeEngine(D, ASC, SPI) {
           '보호막과 저항'
         );
       else if (P.weapon === 'spear')
-        slot('Weapon 2', '버클러', '보조', 'Shield|Evasion', [life(90), dfl(90), res('Lightning', '번개', 38)], '흘려보내기와 생존');
+        slot('Weapon 2', '버클러', '보조', 'Shield|Evasion', [life(90), shD('Evasion'), res('Lightning', '번개', 38)], '흘려보내기와 생존');
       else slot('Weapon 2', '보조 무기', '무기', TY[P.weapon], wm, '쌍수 두 번째 무기');
     }
     slot(
@@ -2490,7 +2512,7 @@ function makeEngine(D, ASC, SPI) {
         life(110),
         dfl(85),
         P.minion
-          ? ['+2 to Level of all Minion Skills', '소환수 스킬 레벨 +2']
+          ? ['+2 to Level of all Minion Skills', '모든 소환수 스킬 레벨 +2']
           : atk
             ? ['+350 to Accuracy Rating', '정확도 +350']
             : ['+120 to maximum Mana', '최대 마나 +120'],
@@ -2516,12 +2538,14 @@ function makeEngine(D, ASC, SPI) {
         ? [
             add(0, 0),
             life(100),
-            ['+2 to Level of all ' + (PJ(P) ? 'Projectile' : 'Melee') + ' Skills', `${PJ(P) ? '투사체' : '근접'} 스킬 레벨 +2`],
-            P.crit ? ['+25% to Critical Damage Bonus', '치명타 피해 보너스 +25%'] : res('Cold', '냉기', 38),
+            P.k.melee
+              ? ['+2 to Level of all Melee Skills', '모든 근접 스킬 레벨 +2']
+              : ['15% increased Attack Speed', '공격 속도 15% 증가'],
+            P.crit ? ['32% increased Critical Hit Chance', '치명타 명중 확률 32% 증가'] : res('Cold', '냉기', 38),
             res('Fire', '화염', 38)
           ]
         : [life(100), dfl(85), res('Fire', '화염', 38), res('Cold', '냉기', 38), res('Lightning', '번개', 38)],
-      atk ? '공격 추가 피해와 스킬 레벨' : '저항 채우는 칸'
+      atk ? '공격 추가 피해와 공격 속도' : '저항 채우는 칸'
     );
     slot(
       'Boots',
@@ -2543,10 +2567,17 @@ function makeEngine(D, ASC, SPI) {
       '목걸이',
       'Amulet|',
       [
-        [
-          `+3 to Level of all ${P.minion ? 'Minion' : atk ? (PJ(P) ? 'Projectile' : 'Melee') : cap + ' Spell'} Skills`,
-          `${P.minion ? '소환수' : atk ? (PJ(P) ? '투사체' : '근접') : eK + ' 주문'} 스킬 레벨 +3`
-        ],
+        (([e, k]) => [`+3 to Level of all ${e} Skills`, `모든 ${k} 스킬 레벨 +3`])(
+          P.minion
+            ? ['Minion', '소환수']
+            : !atk
+              ? ['Spell', '주문']
+              : P.weapon === 'trap'
+                ? ['Trap', '덫']
+                : PJ(P)
+                  ? ['Projectile', '투사체']
+                  : ['Melee', '근접']
+        ),
         ['+50 to Spirit', '정신력 +50'],
         life(80),
         P.crit ? ['30% increased Critical Damage Bonus', '치명타 피해 보너스 30% 증가'] : [`+30 to ${at[0]}`, `${at[1]} +30`]
@@ -2559,7 +2590,11 @@ function makeEngine(D, ASC, SPI) {
       '반지',
       'Ring|',
       [
-        atk ? add(0, 0) : P.minion ? ['+100 to maximum Mana', '최대 마나 +100'] : [`25% increased ${cap} Damage`, `${eK} 피해 25% 증가`],
+        atk
+          ? add(0, 0)
+          : P.minion || E === 'physical'
+            ? ['+100 to maximum Mana', '최대 마나 +100']
+            : [`38% increased ${cap} Damage`, `${eK} 피해 38% 증가`],
         life(80),
         res('Fire', '화염', 38),
         res('Lightning', '번개', 38),
@@ -2586,13 +2621,7 @@ function makeEngine(D, ASC, SPI) {
       '허리띠',
       '허리띠',
       'Belt|',
-      [
-        life(140),
-        ['+30 to Strength', '힘 +30'],
-        res('Fire', '화염', 38),
-        res('Lightning', '번개', 38),
-        ['25% increased Flask Charges gained', '플라스크 충전 획득 25% 증가']
-      ],
+      [life(140), ['+30 to Strength', '힘 +30'], res('Fire', '화염', 38), res('Lightning', '번개', 38)],
       '생명력·저항'
     );
     const over = {

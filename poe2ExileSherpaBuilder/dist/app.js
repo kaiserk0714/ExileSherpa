@@ -235,7 +235,7 @@ const loadUR = () =>
 async function boot() {
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]);
   try {
-    const res = await fetch(AT + 'data.json?v=3d9c10d3');
+    const res = await fetch(AT + 'data.json?v=a59f655c');
     if (!res.ok) throw 0;
     const rd = res.body.getReader(),
       ch = [];
@@ -3175,6 +3175,7 @@ function marks() {
       t +
       (L.length ? ` ${tri(red ? 2 : 1, `경고 ${red || L.length}개`)}<small class="tc${red ? '' : ' y'}">${red || L.length}</small>` : '');
   }
+  $('org').hidden = !IM || GM;
   mgUp();
 }
 let SYN = { L: [], on: new Set(), near: new Set() };
@@ -21393,7 +21394,6 @@ const anAFx = (id, re, ty, w) => {
       : `${ty === 'P' ? '접두' : '접미'} 자리가 비어 있어서 다른 옵션을 안 빼도 돼요. ${w}`,
     f: [anNm(z.s), z.del ? z.del.map(koL) : [ty === 'P' ? '빈 접두' : '빈 접미']],
     o: [anNm(z.s), [l]],
-    b: '장비 시뮬레이션에서 보기',
     act: { sim: { id, a: z.a.i, k: z.k, line: z.line, del: z.del, ty } }
   });
 };
@@ -21411,7 +21411,6 @@ const anRec = s => {
     w: '지금 레벨에서 이 부위에 노릴 만한 옵션이에요.',
     f: [anNm(s), anLs(s)],
     o: [bn(s.rec.base), s.rec.mods.map(EDC)],
-    b: '추천 장비 끼워 보기',
     act: { ax: { rr: s.id } }
   });
 };
@@ -21420,7 +21419,7 @@ const anUq = (s, u, p) =>
     w: p ? `유저 ${p}%가 쓰는 고유 아이템이에요.` : '이 빌드와 잘 맞는 고유 아이템이에요.',
     f: [anNm(s), s.im && s.im.rar === 'NONE' ? [] : anLs(s)],
     o: [fulN(u), u.m.slice(0, 6).map(i => jrg(T(D.S[i][1], D.S[i][0])))],
-    b: '장착해 보기',
+    uq: u,
     act: { ax: { u: [s.id, u.n] } }
   });
 const anRr = (s, n = 3) =>
@@ -21457,7 +21456,8 @@ const anSup = del => {
             .join(' '),
           f: del ? [gn(del), []] : ['빈 소켓', []],
           o: [gn(z.s), []],
-          b: del ? '바꾸기' : '꽂기',
+          dl: del,
+          nw: z.s,
           act: { ax: { gx: [...nm0, z.s.n] } }
         }
       )
@@ -21490,7 +21490,6 @@ const anRs = i => {
             w: '빈 룬 소켓이나 바꿔도 되는 룬에 저항 룬을 넣어요. 장비를 안 바꿔도 돼서 가장 싸요.',
             f: ['지금 룬', []],
             o: ['저항 룬', k.map(id => `${sn(r.E.find(s => s.id === id))}: ${q.R[id].map(n => T(KOI.R?.[n], n)).join(', ')}`)],
-            b: '룬으로 맞추기',
             act: { rf: 1 }
           }
         )
@@ -21515,7 +21514,7 @@ const anRs = i => {
             '빈 장비부터 채우기',
             `${REL[i]} 저항이 붙은 걸로 고르세요`,
             '비어 있는 칸이 있어서 장비만 채워도 저항이 많이 올라요.',
-            GM ? { b: '장비 자동 채우기', act: { gd: 'recgear' } } : {}
+            GM ? { act: { gd: 'recgear' } } : {}
           )
         ]
       : [anNo(`${REL[i]} 저항이 붙은 장비로 바꾸기`, '반지, 목걸이, 허리띠부터 보세요', '지금 장비에는 저항을 더 붙일 자리가 없어요.')];
@@ -21546,7 +21545,7 @@ function anIm() {
               : '남은 포인트를 이 빌드에 좋은 노드부터 찍어요.',
             f: [p.del.length ? `빼는 노드 ${p.del.length}점` : '안 찍은 포인트', big(p.del)],
             o: [`찍는 노드 ${p.add.length}점`, big(p.add)],
-            b: p.del.length ? '한 번에 바꾸기' : '한 번에 찍기',
+            dn: p.del.length,
             act: { fx: 'part' }
           }
         )
@@ -21611,7 +21610,6 @@ function anIm() {
                       w: '이 빌드의 DPS를 가장 많이 올리는 옵션 조합이에요. 수치는 가장 높은 값 기준이에요.',
                       f: ['빈 주얼 슬롯', []],
                       o: [jbn(z.b), l.map(jko)],
-                      b: '끼워 보기',
                       act: { jw: { n: z.n, nd: nd9 } }
                     }
                   );
@@ -21686,7 +21684,7 @@ function anIm() {
             w: q && q.a < 0.005 && q.b >= 0.005 ? `조건을 채우면 DPS ${spc(q.b)}예요.` : q?.k || '',
             f: [`정신력 ${r.S.spent} / ${r.S.tot}`, r.S.use.map(y => gn(y.g))],
             o: [`정신력 ${r.S.spent + z.c} / ${r.S.tot}`, [gn(z.g)]],
-            ...(k === 'pop' && m[2] > 0 ? {} : { b: '켜기', act: { ax: { sx: z.g.n } } })
+            ...(k === 'pop' && m[2] > 0 ? {} : { act: { ax: { sx: z.g.n } } })
           }
         )
       ]);
@@ -21722,8 +21720,8 @@ function anIm() {
             anNo(
               k === 'b2' ? '세트 2 패시브 바꾸기' : '남은 포인트 찍기',
               a,
-              b,
-              w.act ? { b: '세트 2 패시브 교체', act: { ax: w.act } } : {}
+              k === 'b2' ? b : '세트 1에만 찍고 세트 2에는 안 찍은 포인트예요.',
+              w.act ? { act: { ax: w.act } } : {}
             )
           ];
         }
@@ -21738,7 +21736,6 @@ function anIm() {
     if (n > 0)
       put(2, 'tree', 'ov', '패시브 포인트', `${S.lv}레벨보다 ${n}점 많아요`, () => [
         anNo(`넘는 ${n}점 빼기`, '효율이 낮은 노드부터 빼요', `${S.lv}레벨에 얻는 포인트보다 많이 찍혀 있어요. 레벨을 다시 올려도 돼요.`, {
-          b: '넘는 노드 빼기',
           act: { cut: n }
         })
       ]);
@@ -21748,27 +21745,12 @@ function anIm() {
 // 불러온 캐릭터의 레벨을 낮췄을 때 그 레벨에서 못 찍는 포인트 수
 const anOv = () =>
   IM ? Math.max(0, nodes.length - lvP(S.lv) - Math.max(0, IM.nodes.length - lvP(JSON.parse(S.p0 || '{}').lv || S.lv))) : 0;
-// 끝에 달린 노드 가운데 DPS와 생존에 덜 보탬이 되는 것부터 n점 뺀다. 키스톤과 주얼 자리는 남긴다
-function anCut(n) {
-  const f = K.nodeVal(r, E.lineScore),
-    m = new Map(),
-    v = i => {
-      if (!m.has(i)) {
-        const q = E.N.get(i);
-        m.set(i, q.t === 3 ? 0.5 : f ? f(q._s || q.s) : 1);
-      }
-      return m.get(i);
-    },
-    o = new Set(ZZ.prune(new Set([r.T.start, ...nodes]), r.T.start, n, v).out),
-    L = nodes.filter(i => !o.has(i));
-  return L.length > nodes.length - n ? gyTrim(nodes, nodes.length - n) : L;
-}
 // 직접 만든 빌드와 가이드: 빠뜨린 것 위주로 본다
 function anMy() {
   const O = [],
     put = (l, a, k, p, t, F, tab) => O.push({ l, a, k, p, t, F, tab }),
     nm9 = GM && S.nm,
-    fill = GM ? { b: '장비 자동 채우기', act: { gd: 'recgear' } } : {};
+    fill = GM ? { act: { gd: 'recgear' } } : {};
   if (nm9)
     put(2, 'gem', 'nm', '주력 스킬', '아직 없어요', () => [
       anNo('주력 스킬 고르기', '스킬 화면에서 이 레벨에 쓸 스킬을 고르세요', '주력 스킬이 있어야 DPS를 계산할 수 있어요.')
@@ -21861,7 +21843,7 @@ function anMy() {
                 `${gn(z.g)} 켜기`,
                 z.a >= 0.005 ? '항상 적용' : '조건을 채웠을 때 적용',
                 { ...b, d: b.d * (1 + z.a), c: b.c * (1 + z.b) },
-                { w: z.k || '', b: '켜기', act: { sp: z.g.n } }
+                { w: z.k || '', act: { sp: z.g.n } }
               )
             )
           : [anNo('정신력 스킬 더 켜기', '스킬 화면에서 고르세요')];
@@ -21896,11 +21878,73 @@ const anOk = a =>
                 : WS
                   ? `${gn(WS.c.g)}${WS.x ? ` ${fm(WS.x.a.dps)}` : ''}`
                   : '안 쓰고 있어요';
+// 어디서 어떻게 바꾸는지 순서대로 적는다. 분석 화면은 알려 주기만 하고 빌드를 바꾸지 않는다
+function anSt(z, f) {
+  const a = f?.act || {},
+    x = a.ax || {},
+    L = [],
+    g = gn(r.P.g),
+    slot = id => L.push(`왼쪽 장비 그림에서 ${sn(r.E.find(s => s.id === id))} 칸을 누르세요`),
+    gear = id => {
+      slot(id);
+      L.push('추천 장비 버튼을 누르세요');
+    };
+  if (a.sim) {
+    slot(a.sim.id);
+    const s = r.E.find(s => s.id === a.sim.id);
+    L.push(s.im ? '장비 메뉴에서 장비 수정하기를 누르세요' : '장비 메뉴에서 새로 만들기를 누르세요');
+    if (a.sim.del) L.push(`빼기: ${a.sim.del.map(koL).join(', ')}`);
+    L.push(`추가: ${koL(a.sim.line)}`, '착용을 누르세요');
+  } else if (x.rr) {
+    gear(x.rr);
+    L.push('목록 맨 위 희귀 장비에서 착용을 누르세요');
+  } else if (x.u) {
+    slot(x.u[0]);
+    L.push('장비 메뉴에서 고유 아이템으로 변경을 누르세요', `${gn(f.uq)}${eul(gn(f.uq))} 찾아서 고르세요`);
+  } else if (x.gx) {
+    L.push(
+      `왼쪽 목록에서 ${g}${eul(g)} 누르세요`,
+      f.dl ? `보조 젬 목록에서 ${gn(f.dl)} 옆 바꾸기를 누르세요` : '오른쪽에서 보조젬을 누르세요',
+      `${gn(f.nw)} 옆 추가를 누르세요`
+    );
+  } else if (x.sx || a.sp) {
+    const q = D.G.find(q => q.n === (x.sx || a.sp));
+    L.push('오른쪽에서 정신력스킬젬을 누르세요', `${gn(q)} 옆 추가를 누르세요`);
+  } else if (x.b2) L.push('무기 세트 2를 누르세요', '오른쪽 패시브 변경에서 세트 2 패시브 교체를 누르세요');
+  else if (a.jw) L.push('위쪽 주얼을 누르고 빈 칸을 고르세요', '새로 만들기를 누르세요', '아래 적힌 베이스와 옵션을 고르고 착용을 누르세요');
+  else if (a.rf) L.push('아래 적힌 부위를 하나씩 누르세요', '룬 소켓의 룬 넣기나 바꾸기를 누르세요', '아래 적힌 룬을 고르세요');
+  else if (a.fx)
+    L.push(
+      '오른쪽 위 패시브 변경을 누르세요',
+      f.dn ? '저효율 노드 교체에서 적용을 누르세요' : '남은 포인트 할당에서 적용을 누르세요',
+      '직접 하려면 트리에서 노드를 더블클릭하세요'
+    );
+  else if (a.cut || f?.go) L.push('트리에서 뺄 노드를 더블클릭하세요');
+  else if (z.a === 'jewel') L.push('위쪽 주얼을 누르고 빈 칸을 고르세요', '새로 만들기나 보관함에서 넣기를 누르세요');
+  else if (z.a === 'tree') L.push('트리에서 찍을 노드를 더블클릭하세요');
+  else if (z.a === 'asc') L.push('전직 판에서 노드를 누르세요. 찍은 노드는 누르면 빠져요');
+  else if (z.a === 'ws') L.push('무기 세트 2를 누르세요', '트리에서 찍을 노드를 더블클릭하세요');
+  else if (z.k === 'nm') L.push('맨 위 주력 스킬 칸을 누르고 스킬을 고르세요');
+  else if (/few|swap/.test(z.k)) L.push(`왼쪽 목록에서 ${g}${eul(g)} 누르세요`, '오른쪽에서 보조젬을 누르고 추가하세요');
+  else if (z.a === 'spi')
+    L.push(...(/over/.test(z.k) ? ['왼쪽 목록에서 끌 정신력 스킬을 누르세요', '스킬 빼기를 누르세요'] : ['오른쪽에서 정신력스킬젬을 누르고 추가하세요']));
+  else if (/miss/.test(z.k)) L.push('오른쪽에서 스킬젬을 누르고 추가하세요');
+  else if (z.a === 'gem') L.push(`왼쪽 목록에서 ${g}${eul(g)} 누르세요`, '스킬 레벨을 바꾸세요');
+  else {
+    const s = r.E.find(s => s.id === z.tab) || r.E.find(s => sn(s) === z.p);
+    L.push(s ? `왼쪽 장비 그림에서 ${sn(s)} 칸을 누르세요` : '왼쪽 장비 그림에서 바꿀 칸을 누르세요', '장비 메뉴에서 새로 만들기를 누르세요');
+    if (a.gd) L.push('한 번에 채우려면 위쪽 장비 자동 채우기를 누르세요');
+  }
+  return L;
+}
+const anWay = (z, f) =>
+  `<div class="an-o9"><h4>바꾸는 방법</h4><p><span>${GM ? '레벨링 가이드' : '빌드 보기'}</span> ▸ <b>${TN2[z.k === 'nm' ? 'gem' : z.a === 'ws' ? 'tree' : AGO[z.a]]}</b></p><ol>${anSt(z, f)
+    .map(t => `<li>${esc(t)}</li>`)
+    .join('')}</ol></div>`;
 let CK = '',
   anI = 0,
   anPop = 0,
   anL = [],
-  anDn = [],
   anMm = null,
   anLd = 0,
   anGm = null,
@@ -21939,7 +21983,6 @@ function chk() {
   }
   if (!anMm || anMm.r !== r || anMm.X !== X || anMm.A !== ADV) anMm = { r, X, A: ADV, L: (IM ? anIm() : anMy()).sort((a, b) => b.l - a.l) };
   anL = anMm.L;
-  if (anDn.length && (!IM || HS.length < anDn[anDn.length - 1].n)) anDn = IM ? anDn.filter(z => z.n <= HS.length) : [];
   const L = anL,
     vw = `${GM}|${GM ? gyQ : ''}|${!!IM}`;
   if (anGm !== vw) {
@@ -22013,23 +22056,9 @@ function chk() {
         .join(''),
       n1
     ) +
-    (L.length ? '' : '<div class="an-e"><b>문제 있는 부위가 없어요</b><span>장비나 패시브를 바꾸면 다시 점검해요.</span></div>') +
-    sec(
-      'd',
-      '고친 부위',
-      anDn
-        .map(
-          q =>
-            `<div class="an-r d"><i></i><span><b>${esc(q.p)}</b><small>${esc(q.t)}</small></span><small>${ANA.find(y => y[0] === q.a)?.[1] || ''}</small></div>`
-        )
-        .join(''),
-      anDn.length
-    )
+    (L.length ? '' : '<div class="an-e"><b>문제 있는 부위가 없어요</b><span>장비나 패시브를 바꾸면 다시 점검해요.</span></div>')
   }</div></section>`;
-  const un = !IM
-    ? ''
-    : `<button class="btn" data-un="1"${HS.length ? '' : ' disabled'}>되돌리기</button>${HS.length || Object.keys(S.ed || {}).length ? '<button class="btn" data-un="0">불러온 상태로</button>' : ''}`;
-  const C = `<section class="an-p">${hd(3, '고쳐야 할 것', un)}<div class="an-w" data-as="c">${z ? `<div class="an-q"><b>${esc(z.p)}</b><span>${esc(z.t)}</span></div>${z.fx ? F.map((q, i) => `<button class="an-r f" data-an="f:${i}" aria-pressed="${q === f}"><i></i><span><b>${esc(q.t)}</b><small>${esc(q.s)}</small></span><span class="v">${q.g}</span></button>`).join('') || '<p class="an-m">지금 장비에서 바로 고칠 방법을 못 찾았어요. 아래 화면에서 직접 바꿔 보세요.</p>' : '<p class="an-m">고칠 방법을 계산하는 중이에요.</p>'}${F.length > 1 ? '<p class="an-m">하나만 골라서 고치면 돼요. 위에 있을수록 먼저 해 볼 만해요.</p>' : ''}` : '<div class="an-e"><span>문제 부위를 누르면 고칠 방법이 나와요.</span></div>'}</div></section>`;
+  const C = `<section class="an-p">${hd(3, '고쳐야 할 것')}<div class="an-w" data-as="c">${z ? `<div class="an-q"><b>${esc(z.p)}</b><span>${esc(z.t)}</span></div>${z.fx ? F.map((q, i) => `<button class="an-r f" data-an="f:${i}" aria-pressed="${q === f}"><i></i><span><b>${esc(q.t)}</b><small>${esc(q.s)}</small></span><span class="v">${q.g}</span></button>`).join('') || '<p class="an-m">지금 장비에서 고칠 방법을 못 찾았어요.</p>' : '<p class="an-m">고칠 방법을 계산하는 중이에요.</p>'}${F.length > 1 ? '<p class="an-m">하나만 골라서 고치면 돼요. 위에 있을수록 먼저 해 볼 만해요.</p>' : ''}` : '<div class="an-e"><span>문제 부위를 누르면 고칠 방법이 나와요.</span></div>'}</div></section>`;
   const cd = (t, q, c) =>
       `<div class="${c}"><small>${t}</small><b>${esc(q[0])}</b>${
         q[1].length
@@ -22038,13 +22067,10 @@ function chk() {
               .map(l => `<li>${esc(l)}</li>`)
               .join('')}</ul>`
           : ''
-      }</div>`,
-    go = z
-      ? `<button class="btn${f?.act && !ro ? '' : ' on'}" data-an="go">${z.a === 'jewel' ? '주얼' : TN2[AGO[z.a]]} 화면 열기</button>`
-      : '';
+      }</div>`;
   const D9 = `<section class="an-p">${hd(4, '상세 설명')}${
     z
-      ? `<div class="an-w" data-as="d"><div class="an-d">${f ? `<h2>${esc(f.t)}</h2><p>${esc(f.s)}</p>` : `<h2>${esc(z.p)}</h2><p>${esc(z.t)}</p>`}</div>${f?.f ? `<div class="an-b">${cd('지금', f.f, '')}<span aria-hidden="true">▸</span>${cd('바꾼 뒤', f.o, 'n')}</div>` : ''}${
+      ? `<div class="an-w" data-as="d"><div class="an-d">${f ? `<h2>${esc(f.t)}</h2><p>${esc(f.s)}</p>` : `<h2>${esc(z.p)}</h2><p>${esc(z.t)}</p>`}</div>${ro ? '' : anWay(z, f)}${f?.f ? `<div class="an-b">${cd('지금', f.f, '')}<span aria-hidden="true">▸</span>${cd('바꾼 뒤', f.o, 'n')}</div>` : ''}${
           f?.v
             ? `<table class="an-v"><tr><th>수치</th><th>지금</th><th>바꾼 뒤</th><th>차이</th></tr>${anT(f.v)
                 .map(
@@ -22053,7 +22079,7 @@ function chk() {
                 )
                 .join('')}</table>`
             : ''
-        }${f?.w ? `<p class="an-i"><b>이유</b> ${esc(f.w)}</p>` : ''}</div><div class="an-f">${f?.act && !ro ? `<button class="btn on" data-an="ok">${f.b}</button>` : ''}${go}</div>`
+        }${f?.w ? `<p class="an-i"><b>이유</b> ${esc(f.w)}</p>` : ''}</div>`
       : '<div class="an-e"><span>고칠 방법을 누르면 바꾼 뒤 수치가 나와요.</span></div>'
   }</section>`;
   el.innerHTML = `${A}<div class="an-x">${B}${C}${D9}</div>`;
@@ -22063,100 +22089,6 @@ function chk() {
       const q = el.querySelector(`[data-as="${k}"]`);
       if (q) q.scrollTop = v;
     }
-}
-// 해당 화면을 열고, 가능하면 그 부위를 골라 둔다
-async function anGo(z) {
-  const t = AGO[z.a],
-    id = z.tab && r.E.some(s => s.id === z.tab) ? z.tab : r.E.find(s => sn(s) === z.p)?.id,
-    n = z.fx?.[anI]?.go,
-    set = () => {
-      if (t === 'gear') {
-        gShut();
-        gtab = z.a === 'jewel' ? 'etc' : 'all';
-        gset = 1;
-        if (id) {
-          gk = id;
-          gsel = gsl = null;
-        }
-      }
-      if (t === 'tree') tset = 1;
-      if (t === 'gem') GU.sel = '';
-    };
-  set();
-  await tabGo((GM ? GTI[t] : 0) || t);
-  if (t === 'gear') {
-    set();
-    gUp();
-  }
-  if (t === 'tree' && n) {
-    sel = n;
-    tip(E.N.get(n));
-    info();
-    size();
-    pGo(n, 1);
-  }
-  $('b-' + curT())?.focus();
-}
-async function anDo(f, z) {
-  const a = f.act;
-  if (a.gd) {
-    document.querySelector(`[data-gd="${a.gd}"]`)
-      ? document.querySelector(`[data-gd="${a.gd}"]`).click()
-      : grGo(document.createElement('button'));
-    return;
-  }
-  if (a.sim) {
-    const q = a.sim;
-    await anGo({ ...z, tab: q.id, a: 'gear' });
-    try {
-      await Promise.all([loadAF(), loadRN(), loadIT(), loadJD()]);
-    } catch (e) {
-      return;
-    }
-    const s = r.E.find(s => s.id === q.id);
-    rbInit(s);
-    if (q.del) {
-      const D0 = q.del.map(tkey);
-      RB.L = RB.L.filter(y => !y.l.every(l => D0.includes(tkey(l))));
-    }
-    const o = rbA().find(y => y.i === q.a);
-    if (o) RB.L.push({ l: [q.line], ty: q.ty, g: o.i, top: o.top[1], k: q.k });
-    RB.cat = q.ty === 'P' ? 1 : 0;
-    gUp();
-    say(`${sn(s)}: 바꾼 옵션을 넣어 뒀어요. 마음에 들면 착용을 누르세요.`);
-    return;
-  }
-  const lg = { p: z.p, a: z.a, t: f.t, n: HS.length + 1 };
-  if (a.cut) {
-    const L = anCut(a.cut);
-    redo(() => {
-      ES().nx = L;
-    });
-  } else if (a.sp)
-    addGo(() => {
-      S.dk = (S.dk || []).filter(n => n !== a.sp);
-      S.ak = [...(S.ak || []).filter(n => n !== a.sp), a.sp];
-    });
-  else if (a.rf) {
-    const b = document.createElement('button');
-    b.dataset.rf = '1';
-    b.hidden = true;
-    document.body.append(b);
-    b.click();
-    setTimeout(() => b.remove(), 1500);
-  } else if (a.fx) advAct({ fx: a.fx });
-  else if (a.jw) {
-    const j = jRec().find(q => q.n === a.jw.n);
-    if (a.jw.nd === undefined || !j) return;
-    redo(() => {
-      S.jw = { ...S.jw, [a.jw.nd]: { id: `g${a.jw.nd}`, n: '', b: j.b, l: [...j.l] } };
-    });
-  } else actRun(a.ax);
-  if (IM) {
-    anDn = [...anDn.filter(q => q.p !== lg.p), lg];
-    anI = 0;
-    if (!a.rf) say(`${f.t}: 적용했어요. 마음에 안 들면 되돌리기를 누르세요.`);
-  }
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('#t-chk [data-ck], #t-chk [data-an]');
@@ -22175,16 +22107,13 @@ document.addEventListener('click', e => {
     anUp(`[data-ck="${CSS.escape(CK)}"]`);
     return;
   }
-  const z = anL.find(q => q.k === CK),
-    f = z?.fx?.[anI];
   if (d.an === 'syn') {
     anPop = anPop ? 0 : 1;
     anUp('[data-an=syn]');
   } else if (d.an[0] === 'f') {
     anI = +d.an.slice(2);
     anUp(`[data-an="${d.an}"]`);
-  } else if (d.an === 'go' && z) anGo(z);
-  else if (d.an === 'ok' && f?.act) anDo(f, z);
+  }
 });
 // ---- 주력 스킬이 지금 직업과 안 맞으면 바꾸기 전에 맞는 전직을 보여 주고 묻는다
 // 직업의 능력치(힘, 민첩, 지능)와 주로 쓰는 무기로 맞는 직업을 고르고, 순서는 같은 레벨·성향의 추천 빌드 계산값으로 정한다

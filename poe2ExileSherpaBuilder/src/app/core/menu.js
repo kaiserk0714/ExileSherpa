@@ -2,7 +2,7 @@
 let MG = null,
   mgL = '';
 const mgOf = t => {
-    let k = 'chk';
+    let k = 'asc';
     for (const [i] of TABS) {
       if (TGP[i]) k = i;
       if (i === t) return k;
@@ -20,6 +20,7 @@ function mgUp() {
       MG = JSON.parse(localStorage.getItem('poe2menu') || 'null');
     } catch (e) {}
     if (!MG || typeof MG !== 'object') MG = {};
+    if (MG.asc === undefined && MG.chk !== undefined) MG.asc = MG.chk;
     if (MG.gin === undefined && MG.gasc !== undefined) MG.gin = MG.gasc;
   }
   const c = mgOf(curT());
@@ -51,8 +52,8 @@ $('tabs').addEventListener('click', e => {
 });
 function tabs() {
   if (S.tab === 'spi') S.tab = 'gem';
-  if (GM && !GTI[S.tab] && !['gin', 'gq', 'help', 'news'].includes(S.tab)) S.tab = 'tree';
-  if (!TABS.some(t => t[0] === S.tab)) S.tab = 'dps';
+  if (GM && !GTI[S.tab] && !['gin', 'gq', 'help', 'news'].includes(S.tab)) S.tab = 'asc';
+  if (!TABS.some(t => t[0] === S.tab)) S.tab = 'asc';
   $('tabs').innerHTML =
     Object.keys(TGP)
       .map((k, n, A) => {

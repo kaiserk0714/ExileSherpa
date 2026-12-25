@@ -65,7 +65,7 @@ let D,
     uw: {},
     boost: [],
     ws: { on: 0 },
-    tab: 'dps',
+    tab: 'asc',
     lang: 'ko'
   },
   shown = 0,
@@ -330,26 +330,26 @@ const save = () => {
     localStorage.setItem('poe2gen', JSON.stringify(S));
   } catch (e) {}
 };
-const TGP = { chk: '빌드 보기', gin: '레벨링 가이드', lvl: '안내' },
+const TGP = { asc: '빌드 보기', gin: '레벨링 가이드', lvl: '안내' },
   TABS = [
-    ['chk', '분석'],
-    ['dps', 'DPS'],
-    ['def', '생존'],
     ['asc', '전직'],
     ['tree', '패시브'],
     ['gem', '스킬'],
     ['gear', '장비'],
     ['ws', '무기 세트'],
+    ['dps', 'DPS 분석'],
+    ['def', '생존 분석'],
+    ['chk', '최종 분석'],
     ['gin', '가이드 설명'],
-    ['gchk', '분석'],
-    ['gdps', 'DPS'],
-    ['gdef', '생존'],
     ['gasc', '전직'],
     ['gtree', '패시브'],
     ['ggem', '스킬'],
     ['ggear', '장비'],
     ['gws', '무기 세트'],
     ['gq', '필수 퀘스트'],
+    ['gdps', 'DPS 분석'],
+    ['gdef', '생존 분석'],
+    ['gchk', '최종 분석'],
     ['lvl', '다음 목표'],
     ['news', '패치 노트'],
     ['help', '도움말']
@@ -358,7 +358,7 @@ const TGP = { chk: '빌드 보기', gin: '레벨링 가이드', lvl: '안내' },
 let MG = null,
   mgL = '';
 const mgOf = t => {
-    let k = 'chk';
+    let k = 'asc';
     for (const [i] of TABS) {
       if (TGP[i]) k = i;
       if (i === t) return k;
@@ -376,6 +376,7 @@ function mgUp() {
       MG = JSON.parse(localStorage.getItem('poe2menu') || 'null');
     } catch (e) {}
     if (!MG || typeof MG !== 'object') MG = {};
+    if (MG.asc === undefined && MG.chk !== undefined) MG.asc = MG.chk;
     if (MG.gin === undefined && MG.gasc !== undefined) MG.gin = MG.gasc;
   }
   const c = mgOf(curT());
@@ -407,8 +408,8 @@ $('tabs').addEventListener('click', e => {
 });
 function tabs() {
   if (S.tab === 'spi') S.tab = 'gem';
-  if (GM && !GTI[S.tab] && !['gin', 'gq', 'help', 'news'].includes(S.tab)) S.tab = 'tree';
-  if (!TABS.some(t => t[0] === S.tab)) S.tab = 'dps';
+  if (GM && !GTI[S.tab] && !['gin', 'gq', 'help', 'news'].includes(S.tab)) S.tab = 'asc';
+  if (!TABS.some(t => t[0] === S.tab)) S.tab = 'asc';
   $('tabs').innerHTML =
     Object.keys(TGP)
       .map((k, n, A) => {
@@ -3466,7 +3467,7 @@ function advAct(d) {
   }
   if (d.ax !== undefined) {
     actRun(ADV.W[+d.ax].act);
-    say('바꿔서 다시 계산했어요. 되돌리기는 분석 화면에 있어요.');
+    say('바꿔서 다시 계산했어요. 되돌리기는 최종 분석에 있어요.');
   }
 }
 document.addEventListener(
@@ -9179,7 +9180,7 @@ function lvl() {
         return L.length
           ? `<section class="lvb"><h3>${IM ? (a === now ? '지금 바로' : `레벨 ${a}`) : b === 100 ? `레벨 ${a} 이후` : `레벨 ${a}~${b}`}</h3><ol class="lvl">${L.map(row).join('')}</ol></section>`
           : '';
-      }).join('') || `<p>${S.lv >= 100 ? '100레벨이라 새로 찍을 포인트가 없어요.' : '지금 레벨에서 더 할 일을 찾지 못했어요.'} 장비와 저항은 분석에서 확인하세요.</p>`
+      }).join('') || `<p>${S.lv >= 100 ? '100레벨이라 새로 찍을 포인트가 없어요.' : '지금 레벨에서 더 할 일을 찾지 못했어요.'} 장비와 저항은 최종 분석에서 확인하세요.</p>`
     }`;
 }
 // ---- 젬 툴팁: 이름 위에 1초 머물면 한글 설명과 수치를 보여 준다 (클릭하면 그대로 poe2db)

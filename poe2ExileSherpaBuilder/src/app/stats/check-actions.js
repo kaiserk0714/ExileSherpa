@@ -394,7 +394,7 @@ function advAct(d) {
   }
   if (d.ax !== undefined) {
     actRun(ADV.W[+d.ax].act);
-    say('바꿔서 다시 계산했어요. 되돌리기는 분석 화면에 있어요.');
+    say('바꿔서 다시 계산했어요. 되돌리기는 최종 분석에 있어요.');
   }
 }
 document.addEventListener(

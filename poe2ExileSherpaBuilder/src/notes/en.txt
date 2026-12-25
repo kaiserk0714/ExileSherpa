@@ -1,3 +1,9 @@
+# 1.46.0 | 2026-12-25 | Improved
+## Menu order
+- Build View and Leveling Guide menus now follow the order you build in: Ascendancy, Passives, Skills and Gear first, then DPS, Defence and Final Analysis.
+- Analysis is now Final Analysis, DPS is DPS Analysis and Defence is Defence Analysis.
+- New visitors start on Ascendancy. Importing from PoB opens Final Analysis.
+
 # 1.45.1 | 2026-12-25 | Fixed
 ## Crafting gear
 - Axes, flails and claws are no longer in the list of weapons you can create. They exist in the game data but aren't in the game yet.

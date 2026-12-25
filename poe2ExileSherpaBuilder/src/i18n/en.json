@@ -3627,5 +3627,10 @@
 "플라스크 사용": "Flask use",
 "최근 8초 안에 플라스크를 쓴 상태": "You used a flask in the past 8 seconds",
 "호신부 발동": "Charm active",
-"호신부 효과가 걸린 상태": "A charm effect is active"
+"호신부 효과가 걸린 상태": "A charm effect is active",
+"DPS 분석": "DPS Analysis",
+"생존 분석": "Defence Analysis",
+"최종 분석": "Final Analysis",
+"바꿔서 다시 계산했어요. 되돌리기는 최종 분석에 있어요.": "Changed and recalculated. Undo is in Final Analysis.",
+"§ 장비와 저항은 최종 분석에서 확인하세요.": "§ Check gear and resistances in Final Analysis."
 }

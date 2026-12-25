@@ -1,3 +1,11 @@
+# 1.24.0 | 2026-12-25 | Improved
+## Tame Beast: rarity, map areas and search
+- Monsters are split into rare and unique, and you can filter by either.
+- Added 27 unique beasts. Only a Spirit Walker with The Natural Order can tame them.
+- Every area a monster appears in is listed, including map names.
+- Search covers name, rarity, area, Spirit, life, damage and possible modifiers. Separate words are matched together, such as: act 3 haste aura
+- Typing a monster name in the skill search also finds Tame Beast.
+
 # 1.23.0 | 2026-12-25 | Added
 ## Tame Beast: choose the monster and modifiers
 - Adding Tame Beast in [Skills] now opens a window. Pick a rare beast from areas you can reach at that skill gem level, then up to 4 modifiers.

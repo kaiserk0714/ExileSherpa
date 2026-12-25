@@ -3103,5 +3103,20 @@
 "정신력 §% 점유, 생명력 §%, 피해 §%": "Reserves §% Spirit, life §%, damage §%",
 "정신력 §% 점유, 생명력 §%, 피해 §%. §": "Reserves §% Spirit, life §%, damage §%. §",
 "지역 정보 없음": "Area unknown",
-"짐승 길들이기": "Tame Beast"
+"짐승 길들이기": "Tame Beast",
+"rare 희귀": "rare",
+"unique 고유 보스 boss 스피릿 워커 자연의 질서": "unique boss Spirit Walker The Natural Order",
+"§, 정신력 §% 점유, 생명력 §%, 피해 §%": "§, reserves §% Spirit, life §%, damage §%",
+"고유 몬스터는 속성을 고를 수 없어요": "Unique monsters have fixed modifiers",
+"고유 몬스터는 속성이 정해져 있어서 고를 수 없어요.": "Unique monsters have fixed modifiers, so there is nothing to choose.",
+"고유 야수는 §.": "Unique beast: §.",
+"길들인 몬스터:": "Tamed monster:",
+"몬스터 등급": "Monster rarity",
+"생명력§%": "life§%",
+"속성: §§": "Modifiers: §§",
+"스피릿 워커가 자연의 질서를 찍어야 길들일 수 있어요": "Only a Spirit Walker with The Natural Order can tame it",
+"이름, 등급, 지역, 속성 검색": "Search name, rarity, area, modifier",
+"정신력§%": "spirit§%",
+"콘텐츠": "League",
+"피해§%": "damage§%"
 }

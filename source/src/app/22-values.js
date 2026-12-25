@@ -38,7 +38,7 @@ function rowsOf(s) {
 const lvOf = s => { const u = uOf(s), im = imOf(s, u), b = im && im.base || s.base?.[0]; if (im && im.rar === 'NONE' && !u) return null; if (u) return { w: Math.max(1, u.l || 1), i: im && im.ilv || 0, x: 1 }; const B = KOI?.B[b]; if (!B || !AF) return null; const m = Math.max(0, ...rowsOf(s).map(o => o.t ? o.t.t[0] : /^Has 2 Charm Slot/.test(o.L[0].l) ? 30 : 0)); return { w: Math.max(1, B[2], Math.floor(Math.max(0, ...rowsOf(s).map(o => o.t ? o.t.t[0] : 0)) * .8)), i: im && im.ilv || Math.max(1, B[2], m), x: im && im.ilv ? 1 : 0 }; }, lvIt = z => z.i ? z.x ? `${z.i}` : `${z.i} 이상` : '', lvTx = s => { const z = lvOf(s); return z ? `<small class="lvl${GM && !lvOk(z.w) ? ' dn' : ''}">착용 레벨 ${z.w}${z.i ? `, 아이템 레벨 ${lvIt(z)}` : ''}</small>` : ''; };
 const TBT = '티어', rgT = (a, b) => a === b ? fmN(a) : `${fmN(a)}~${fmN(b)}`, fmN = v => String(+(+v).toFixed(2)), lbl = (ko, k) => { const n = (ko.match(NUMR) || []).length; if (n !== 1 || k !== 1 || !/[가-힣]/.test(ko) || /\d%?[가-힣]/.test(ko)) return ko; return ko.replace(/\s*[+-]?\d+(?:\.\d+)?%?\s*/, ' ').replace(/\s+/g, ' ').trim() || ko; };
 // 분열·심연 옵션인지: 불러온 장비는 원문 표시, 만든 장비는 고른 값
-const xTg = (o, im) => { const i = o.L[0].i; if (im?.xt?.[i]) return im.xt[i]; const w = (im?.inf?.find(q => q.i === i)?.raw || []).join(); return /\{fractured\}/.test(w) ? 'f' : /\{desecrated\}/.test(w) || o.t?.a.d ? 'd' : ''; }, xBd = v => v ? `<em class="gv-tg ${v}">${v === 'f' ? '분열' : '심연'}</em> ` : '';
+const xTg = (o, im) => { const i = o.L[0].i; if (im?.xt?.[i]) return im.xt[i]; const w = (im?.inf?.find(q => q.i === i)?.raw || []).join(); return /\{fractured\}/.test(w) ? 'f' : /\{desecrated\}/.test(w) ? 'd' : o.t?.a.d ? XK[o.t.a.d] : ''; }, xBd = v => v ? `<em class="gv-tg ${v}">${{ f: '분열', d: '심연', e: '에센스', b: '피의 제련', r: '룬', y: '합금', g: '균열' }[v] || ''}</em> ` : '';
 // 한 줄: 티어, 이름, 범위, 숫자 칸
 function rowH(o, ed, s) {
   return o.L.map((z, x) => {
@@ -53,7 +53,7 @@ document.addEventListener('change', e => {
   { const b0 = imOf(s, uOf(s))?.base || s.base?.[0]; if (GM && !uOf(s) && AF?.B[b0]) { const h = affT(affs(b0), [{ l: setNum(row.l, j, v), src: '' }], ''); if (h && h.v && !lvOk(h.t[0])) { t.value = numsOf(row.l)[j]; lvSay(`T${h.n}`, h.t[0]); return; } } }
   const l = setNum(row.l, j, v), k = itK(s), old = X ? X.a.dps : 0;
   rbGo(() => {
-    if (s.cu) { S.ri = { ...S.ri, [s.id]: { ...S.ri[s.id], l: s.im.lines.map((q, x) => (s.im.inf?.[x]?.i ?? x) === i ? l : q) } }; return; }
+    if (s.cu) { S.ri = { ...S.ri, [s.id]: { ...S.ri[s.id], l: S.ri[s.id].l.map((q, x) => x === i ? l : q) } }; return; }
     if (S.uni !== 2) { const m = {}; for (const q in WU) m[q] = WU[q].n; S.uni = 2; S.uw = m; } const z = S.iv?.[s.id], w = z && z.k === k ? { ...z.v } : {}; const o0 = k.startsWith('u:') ? midl(D.S[uOf(s).m[i]][0]) : IM?.slots[s.id]?.lines[i]; if (l === o0) delete w[i]; else w[i] = l; S.iv = { ...S.iv, [s.id]: { k, v: w } };
   });
   const d = X && old ? X.a.dps / old - 1 : 0; if (Math.abs(d) >= .0005) say(`DPS ${fm(old)} → ${fm(X.a.dps)} (${d > 0 ? '+' : '−'}${(Math.abs(d) * 100).toFixed(1)}%)`); document.querySelector(`[data-iv="${i}-${j}"]`)?.focus({ preventScroll: true });

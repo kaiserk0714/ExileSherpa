@@ -1,3 +1,12 @@
+# 1.36.0 | 2026-12-25 | Added
+## New item simulator
+- Your mods are on the left, the mods you can add are in the middle, and the finished item is on the right. The list is grouped by type and each group can be collapsed.
+- New mods to pick: essence, alloy, Breach and Bloodforged mods, plus mods unlocked by runes (Destruction, Berserking, Marksman, Decay, Soul, Chronomancy)
+- Corrupting lets you choose an extra socket or an enchant. Enchants depend on the item type.
+- All 13 catalysts work on rings and amulets, and amulets can be anointed with a notable.
+- Runes can be added and removed in the same window.
+- Save keeps an item without equipping it. In the build planner it goes to your saved items, in the leveling guide to the recommended items.
+
 # 1.35.3 | 2026-12-25 | Improved
 ## Passive map
 - Nodes you have not picked are darker, so your own nodes stand out.

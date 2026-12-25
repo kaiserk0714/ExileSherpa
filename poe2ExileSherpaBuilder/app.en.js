@@ -1525,7 +1525,7 @@ function flFind() { const k = +gk.slice(-1), nz = t => t.toLowerCase().replace(/
 
 // ---- 전체 그리기
 function gear() {
-  const R = $('t-gear'), od = R.querySelector('.gv-db'), oy = od ? od.scrollTop : 0, ot = R.querySelector('.gv-dl')?.dataset.t, G = [['all', GM ? 'Gear' : 'Equipped gear'], ['etc', `Jewels ${jSock().filter(jAt).length}/${jSock().length}`]]; if (gtab === 'chm') gtab = 'all';
+  const R = $('t-gear'), od = R.querySelector('.gv-db'), oy = od ? od.scrollTop : 0, ot = R.querySelector('.gv-dl')?.dataset.t, G = [['all', GM ? 'Gear' : 'Equipped gear'], ['etc', 'Jewels']]; if (gtab === 'chm') gtab = 'all';
   if ((!AF || !RNS || !ITM || !JD) && !afT) { afT = 1; Promise.all([loadAF(), loadRN(), loadIT(), loadJD()]).then(() => { afT = 2; rbUp(); }).catch(() => { afT = 2; say('Gear data could not be loaded. Refresh to try again.'); }); }
   if (gsel !== gsl && gsel !== null && r.E[gsel]) { gk = r.E[gsel].id; gset = 1; } if (gk === 'Ring 3' && !r.E.some(s => s.id === gk) || gk === 'Phyl' && !phOn()) gk = 'Weapon 1'; { const i = r.E.findIndex(s => s.id === gk); gsel = i >= 0 ? i : null; gsl = gsel; }
   let h = ''; if (gtab === 'all') h = `${GM ? '' : resBox()}<div class="gv-eq">${gDoll()}<section class="gv-det">${gDet()}</section></div>`; else h = JD && AF ? gJtab() : '<p class="dim">Loading jewel data.</p>';

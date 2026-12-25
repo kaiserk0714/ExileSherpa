@@ -1,3 +1,7 @@
+# 1.28.1 | 2026-12-25 | Improved
+## Gear screen
+- Removed the count from the Jewels button.
+
 # 1.28.0 | 2026-12-25 | Improved
 ## Leveling guide gear screen
 - Tabs, resistances and buttons share one row, with three columns below: gear slots, the selected item and comments.

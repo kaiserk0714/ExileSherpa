@@ -36,7 +36,7 @@ function rbCap(s) {
   RB.L = RB.L.filter(z => { const a = rbA().find(a => a.i === z.g); if (!a || z.ty === 'I') return true; const k = tierAt(a, z.l, z.k ?? -1); let m = -1; a.t.forEach((t, i) => { if (lvOk(t[0])) m = i; }); if (m < 0) { n++; return false; } if (k > m || k < 0) { z.k = m; z.l = a.t[m][1].map(midl); n++; } return true; }); return n;
 }
 // 분열 f, 심연 d 표시를 옵션 줄 번호로 저장한다
-const rbXo = L => { const x = {}; let i = 0; for (const z of L) { if (z.tg) x[i] = z.tg; i += z.l.length; } return Object.keys(x).length ? x : undefined; }, rbX = () => rbXo(RB.L), XTG = { f: '{fractured}', d: '{desecrated}', b: '{fractured}', e: '{crafted}', y: '{crafted}' }, rbLines = () => RB.L.flatMap(z => z.l), rbItem = z => {
+const rbXo = L => { const x = {}; let i = 0; for (const z of L) { if (z.tg) x[i] = z.tg; i += z.l.length; } return Object.keys(x).length ? x : undefined; }, rbX = () => rbXo(RB.L), XTG = { f: '{fractured}', d: '{desecrated}', b: '{fractured}', e: '{crafted}', y: '{crafted}', m: '{crafted}' }, rbLines = () => RB.L.flatMap(z => z.l), rbItem = z => {
   const B = KOI.B[z.b] || [0, '|', 0], [ty, su] = B[1].split('|'), ex = [...(z.an ? [`Allocates ${z.an}`] : []), ...(z.cl || [])], q = +z.q || 0, tg = i => z.ct && z.tg?.[i] ? `{tags:${z.tg[i]}}` : '';
   const lines = [...z.l, ...ex], inf = lines.map((l, i) => ({ i, src: l, raw: [l], g: i < z.l.length ? '' : 'C', tg: z.tg?.[i] || '', cs: z.cs?.[i] || 0 }));
   return { rar: z.mg ? 'MAGIC' : 'RARE', name: 'Custom', base: z.b, bk: B[0], key: B[1], ty, su, lv: B[2], qual: q, spv: 0, u: null, uq: false, lines, inf, xt: z.x, ct: z.ct, raw: `Rarity: ${z.mg ? 'MAGIC' : 'RARE\nCustom'}\n${z.b}\n${z.ct ? `Catalyst: ${z.ct}\nCatalystQuality: ${q}` : `Quality: ${q}`}\nImplicits: ${ex.length}\n${[...ex.map(l => '{enchant}' + l), ...z.l.map((l, i) => tg(i) + (XTG[z.x?.[i]] || '') + l)].join('\n')}${z.c ? '\nCorrupted' : ''}` };
@@ -90,7 +90,7 @@ const CTN = { Flesh: '육체 (생명력)', Neural: '신경 (마나)', Carapace: 
 // 퀄리티 최대: 무기와 방어구 30, 반지와 목걸이는 20에 최대 퀄리티 옵션을 더한 값
 const qMax = () => qlOk(RB.b) ? 30 : catOk(RB.b) ? 20 + [...(AF.I[RB.b] || []), ...rbLines()].filter((l, i, L) => L.findIndex(q => tkey(q) === tkey(l)) === i).reduce((a, l) => { const m = l.match(/^\+(\d+)% to Maximum Quality$/i); return a + (m ? +m[1] : 0); }, 0) : 0;
 const smRg = l => esc(koL(l).replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, '($1~$2)')), smNm = l => l.map(q => { const h = koL(q), n = numsOf(q).length; return n === 1 ? lbN(h) : n === 2 && S.lang !== 'en' ? h.replace(/\s*[+-]?[\d.]+~[+-]?[\d.]+%?/, '').replace(/\s+/g, ' ').trim() : h; }).join(' / ');
-const smTg = v => { const n = { d: '심연', e: '에센스', b: '피의 제련', r: '룬', y: '합금', g: T('균열', 'Breach') }[v]; return n ? `<em class="gv-tg ${v}">${n}</em>` : ''; };
+const smTg = v => { const n = { d: '심연', e: '에센스', b: '피의 제련', r: '룬', y: '합금', m: '액체 감정', g: T('균열', 'Breach') }[v]; return n ? `<em class="gv-tg ${v}">${n}</em>` : ''; };
 const smTier = (a, k, at) => `<select ${at} aria-label="티어">${k < 0 ? '<option value="-1" selected>범위 밖</option>' : ''}${a.t.map((t, i) => [t, i]).reverse().map(([t, i]) => `<option value="${i}"${i === k ? ' selected' : ''}${lvOk(t[0]) ? '' : ' disabled'}>T${a.t.length - i}${lvOk(t[0]) ? '' : ` (${t[0]}레벨부터)`}</option>`).join('')}</select>`;
 // 넣은 옵션 한 칸. key: 옵션 번호, 타락 부여는 c
 function smSlot(z, key, lk) {
@@ -148,13 +148,13 @@ const rbSave = on => { const z = rbZ(); return { ...z, on: on ? 1 : 0, m: magZ(z
 function rb2Put() { let c = 0; on2(() => { c = rbCap(r.E.find(s => s.id === RB.slot)); }); if (c) { rbUp(); say(`${S.lv}레벨에 쓸 수 있는 베이스와 티어로 낮췄어요. 확인하고 착용을 다시 누르세요.`); return; } const id = RB.slot, z = on2(() => rbSave(1)); RB = null; rbGo(() => { S.ws = { ...S.ws, r: { ...S.ws.r, [id]: z }, u: { ...S.ws.u, [id]: '@r' } }; }); say(`${RM(2)} 무기를 바꿨어요.`); }
 // 만들어 둔 장비를 낀다. n: 룬 소켓 수, rn: 넣은 룬
 const rbPut = (id, z, rn, n) => { rbWear(id); S.sn = { ...S.sn, [id]: { k: 'ri', n, c: z.c ? 1 : 0 } }; if (n) S.rn = { ...S.rn, [id]: rn }; S.ri = { ...S.ri, [id]: { ...z, on: 1 } }; };
-const smUp = f => rbUp(f);
+const smUp = f => rbUp(f), smJump = t => { const l = t.closest('.ls'), n = t.nextElementSibling; if (!n?.classList.contains('tr')) return 0; const H = [...l.querySelectorAll('.gh')], x = H.indexOf(t), b = l.getBoundingClientRect(), q = n.getBoundingClientRect(), y0 = b.top + (x + 1) * 36, y1 = b.bottom - (H.length - 1 - x) * 36; if (q.top > y1 - 20 || q.top < y0 - 20) { l.scrollTop += q.top - y0; return 1; } return 0; };
 // 룬으로 열리는 옵션이 남아 있으면 그 룬은 못 뺀다
 const smNeed = n => RB.L.find(z => { const a = rbA().find(a => a.i === z.g); return a?.d === 5 && XRN[a.src][0] === n; }), smBlk = n => { if (RB.rn.filter(q => q === n).length < 2 && smNeed(n)) { say(`${smKo(n)}: 이 룬으로 붙인 옵션을 먼저 빼세요.`); return 1; } return 0; };
 function smAct(v) {
   const i = v.indexOf(':'), c = i < 0 ? v : v.slice(0, i), a = i < 0 ? '' : v.slice(i + 1), f = `[data-sm="${CSS.escape(v)}"]`;
   if (c === 'cat') { RB.cat = +a; smUp(f); return; }
-  if (c === 'g') { const t = document.querySelector(f), l = t.closest('.ls'), n = t.nextElementSibling; if (n?.classList.contains('tr')) { const H = [...l.querySelectorAll('.gh')], x = H.indexOf(t), b = l.getBoundingClientRect(), q = n.getBoundingClientRect(), y0 = b.top + (x + 1) * 36, y1 = b.bottom - (H.length - 1 - x) * 36; if (q.top > y1 - 20 || q.top < y0 - 20) { l.scrollTop += q.top - y0; return; } } smShut.has(a) ? smShut.delete(a) : smShut.add(a); smUp(f); return; }
+  if (c === 'g') { if (smJump(document.querySelector(f))) return; smShut.has(a) ? smShut.delete(a) : smShut.add(a); smUp(f); return; }
   if (c === 'ga') { const op = smL.G.some(k => !smShut.has(k)); smL.G.forEach(k => op ? smShut.add(k) : smShut.delete(k)); smUp(f); return; }
   if (c === 'ad') {
     const o = [...rbA(), ...rbC()].find(q => q.i === +a), z = rbSt(o); if (!o) return;

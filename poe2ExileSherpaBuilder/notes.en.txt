@@ -1,3 +1,15 @@
+# 1.37.0 | 2026-12-25 | Added
+## New simulation window for flasks, charms and jewels
+- They now use the same layout as gear simulation: your modifiers on the left, available ones in the middle, the finished item on the right. Works in both the build view and the leveling guide.
+- Jewels: pick Desecrated and Liquid Emotion modifiers, Refined Catalysts, and corruption (enchantment, +1 prefix, or +1 suffix). Magic jewels with a single modifier work too.
+- Flasks and charms: corrupting raises the quality cap to 23%. Saved ones can be equipped again from the right side of the gear screen. Flasks also have a trade button.
+## Time-Lost jewels
+- You can build Time-Lost Ruby, Emerald, Sapphire and Diamond. Small and Notable passives you allocated in radius are counted into DPS and defence.
+- Time-Lost jewels on imported characters now count their radius modifiers.
+## Fixed
+- Long modifier lines no longer show a different background.
+- Medium and Large radius upgrades were swapped in Korean text.
+
 # 1.36.1 | 2026-12-25 | Fixed
 ## English view fix
 - Fixed the leveling guide sometimes not drawing fully after switching language.

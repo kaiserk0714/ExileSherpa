@@ -28,6 +28,15 @@ function xSlot(s, u, D, cnt) {
   const im = imOf(s, u); if (im) { const L = xLines(im.lines, im.inf, filled(s, im), cnt); if (L === im.lines) return s; const i2 = { ...im, lines: L }; return im === s.imu ? { ...s, imu: i2 } : { ...s, im: i2 }; }
   if (!u) return s; const L0 = u.m.map(i => D.S[i][0]), L = xLines(L0, null, filled(s, null), cnt); return L === L0 ? s : { ...s, imu: { u, name: u.n, base: u.b, lines: L, tr: [], qual: 20, rl: [], rn: [], raw: '' } };
 }
+// 오래된 주얼: 반경 안에 찍은 소형·주요 패시브 수만큼 옵션을 받고, '패시브 효과 증가'는 그 노드의 수치에 더한다 (PoB와 같은 반경)
+const RADG = /^(Small|Notable) Passive Skills in Radius also grant (.+)$/i, RADE = /^([\d.]+)% (increased|reduced) Effect of (Small|Notable) Passive Skills in Radius$/i;
+function radJ(q, E, nodes, D) {
+  if (!q.lines.some(l => RADG.test(l) || RADE.test(l))) return q; const a = E.N.get(q.node), up = q.lines.map(l => l.match(/^Upgrades Radius to (Medium|Large|Very Large)$/i)).find(Boolean), R = 1.2 * (JRAD[(up ? up[1] : ((q.raw || '').match(/^Radius: (.+)$/m) || [0, 'small'])[1]).trim().toLowerCase()] || 1000);
+  const H = a ? nodes.map(i => E.N.get(i)).filter(n => n && n.t < 2 && (n.x - a.x) ** 2 + (n.y - a.y) ** 2 <= R * R) : [], C = [H.filter(n => n.t === 0), H.filter(n => n.t === 1)], out = [], L = q.inf ? q.lines.map((l, i) => q.inf[i]?.cs ? mulL(l, q.inf[i].cs) : l) : q.lines;
+  for (const l of L) { let m = l.match(RADG); if (m) { const k = C[/^n/i.test(m[1]) ? 1 : 0].length, n = m[2].match(/\d+(?:\.\d+)?/g) || []; if (k) { if (n.length === 1) out.push(m[2].replace(n[0], String(+(n[0] * k).toFixed(2)))); else for (let i = 0; i < k; i++) out.push(m[2]); } continue; }
+    m = l.match(RADE); if (m) { const v = (m[2] === 'reduced' ? -1 : 1) * m[1] / 100; for (const n of C[/^n/i.test(m[3]) ? 1 : 0]) for (const z of n._s || n.s) { const t = D.S[z][0], x = t.match(/\d+(?:\.\d+)?/g) || []; if (x.length !== 1 || !/^\+?[\d.]+%? |(increased|reduced) /.test(t)) continue; const w = +(x[0] * Math.abs(v)).toFixed(2), t2 = t.replace(x[0], String(w)); if (v > 0) out.push(t2); else if (/increased|reduced/.test(t)) out.push(t2.replace(/increased|reduced/, s => s === 'increased' ? 'reduced' : 'increased')); } continue; } out.push(l); }
+  return { ...q, lines: out, inf: null };
+}
 // 친화력: 태그가 맞는 옵션이 붙은 장비 수. 불러온 장비는 PoB 태그로, 직접 고른 장비는 문구로 센다
 const AFRE = { ailment: 'ignite|shock|chill|freeze|bleed|poison|ailment', aura: 'aura|in your presence|allies', caster: 'spell|cast speed', critical: 'critical', curse: 'curse', energy_shield: 'energy shield', resistance: 'resistance', fire: 'fire|all elemental resist', cold: 'cold|all elemental resist', lightning: 'lightning|all elemental resist', attack: 'attack|accuracy' };
 function affCnt(D, E1, uni) { const TG = {}; return t => TG[t] ??= E1.filter(s => { const u = uni[s.id], im = imOf(s, u); if (im && im.inf && im.inf.some(z => z.tg)) return im.inf.some(z => (z.tg || '').split(',').includes(t)); const re = new RegExp(AFRE[t] || t, 'i'); return (im ? im.lines : u ? u.m.map(i => D.S[i][0]) : s.mods.map(m => m[0])).some(l => re.test(l)); }).length; }
@@ -35,7 +44,7 @@ function affCnt(D, E1, uni) { const TG = {}; return t => TG[t] ??= E1.filter(s =
 function prep(D, E, r, nodes, E0, uni0) {
   const { E: E1, uni } = mirE(E0, uni0), cnt = affCnt(D, E1, uni);
   const E2 = E1.map(s => xSlot(s, uni[s.id], D, cnt)); E2.swap = E0.swap; let N2 = nodes; const jl = [];
-  for (const q of r.J || []) { const c = q.lines.map(l => l.match(/(?:by the line of|in tribute to) (\w+)/i)).find(Boolean); jl.push(...xLines(q.lines, q.inf, 0, cnt).flatMap(l => {
+  for (const q0 of r.J || []) { const q = radJ(q0, E, nodes, D), c = q.lines.map(l => l.match(/(?:by the line of|in tribute to) (\w+)/i)).find(Boolean); jl.push(...xLines(q.lines, q.inf, 0, cnt).flatMap(l => {
       // 친화: 해당 태그의 옵션이 붙은 장비 수만큼 앞에서부터 효과를 받는다
       const a = D.AF && l.match(/^Grants (.+ Affinity)$/i), f = a && D.AF[a[1].toLowerCase()]; if (!f) return [l]; const re = new RegExp(f[0].replace(/_/g, ' '), 'i');
       const n = E1.filter(s => { const u = uni[s.id], im = imOf(s, u); return im && im.inf && im.inf.some(z => z.tg) ? im.inf.some(z => (z.tg || '').split(',').includes(f[0])) : (im ? im.lines : u ? u.m.map(i => D.S[i][0]) : s.mods.map(m => m[0])).some(x => re.test(x)); }).length; return f[1].slice(0, n);

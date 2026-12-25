@@ -1,7 +1,8 @@
 // ---- 가이드 내용을 사람과 AI가 읽는 글로 푼다. 가이드 코드 안에도 readme로 같이 넣는다
 const AIU = 'https://exilesherpa.com/poe2',
   aiPl = s => String(s || '').replace(MRE, (_, a, b) => `[${mGet(a, b)?.n || b}]`);
-function aiDoc(g) {
+function aiDoc(g0) {
+  const g = w3N(g0);
   const L = aiSeg(g),
     nn = x => `[${gn(x)}]`,
     tx = (P, x) => (S.lang === 'en' ? x.d : TIPS?.[P][x.n]) || '',
@@ -50,6 +51,8 @@ function aiDoc(g) {
     if (N.length) o.push(`새로 찍는 패시브 (이 구간까지 ${m.ps.length}점)`);
     for (const n of N) o.push(`  [${nm(n)}]${ef(n) ? `: ${ef(n)}` : ''}${cm('n:' + n.id)}`);
     if (s.cm?.tree?.trim()) o.push(`  작성자 설명: ${aiPl(s.cm.tree.trim())}`);
+    if (s.st.w3?.on)
+      o.push(`무기 세트 3: ${gyGem(s.st.w3.sk2) ? `${nn(gyGem(s.st.w3.sk2))}, ` : ''}전용 패시브 ${(m.b3 || []).length}점${s.cm?.ws3?.trim() ? ` (작성자 코멘트: ${aiPl(s.cm.ws3.trim())})` : ''}`);
     if (m.a?.length || m.b?.length) o.push(`무기 세트 전용 패시브: 세트 1에 ${m.a.length}점, 세트 2에 ${m.b.length}점`);
     const Q = Object.entries(m.gr || {})
       .map(([id, q]) => [id, U(q[0])])

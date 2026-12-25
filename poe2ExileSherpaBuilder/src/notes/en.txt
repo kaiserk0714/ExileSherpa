@@ -1,3 +1,12 @@
+# 1.49.0 | 2026-12-26 | Added
+## Leveling guide
+- Added Weapon Set 3 to leveling guides. The Set 3 button appears in stages where Master at Arms has Manifold Master
+- Set 3 keeps its own skill, weapons, passives and comments, separate from Set 2
+- Filling recommended passives while viewing Set 3 now fills Set 3
+- Guide codes and the AI summary include Set 3
+## PoB
+- Fixed the Set 2 skill changing after exporting an edited build to PoB and importing it again
+
 # 1.48.1 | 2026-12-26 | Fixed
 ## Display
 - Fixed the language label being cut off in narrow windows

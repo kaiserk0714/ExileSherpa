@@ -57,6 +57,7 @@ function plO(p, t) {
   for (const z of p.n) if (E.N.has(z[0])) Q[z[1]].push(z[0]);
   const T1 = Q[1].length,
     T2 = Q[2].length,
+    T3 = (p.n3 || []).length,
     nb = (i, w) => E.N.get(i).a.some(v => on[3].has(v) || (w < 3 && on[w].has(v))),
     one = (w, l) => {
       const i = Q[w].findIndex(x => nb(x, w));
@@ -68,7 +69,7 @@ function plO(p, t) {
     };
   for (let l = 1; l <= t; l++) {
     const W = lvW(l),
-      m = lvP(l) - Math.max(Math.min(T1, W), Math.min(T2, W));
+      m = lvP(l) - Math.max(Math.min(T1, W), Math.min(T2, W), Math.min(T3, W));
     while (on[3].size - 1 < m && one(3, l));
     for (const w of [1, 2]) while (on[w].size < W && one(w, l));
   }
@@ -120,7 +121,7 @@ function plIn(i) {
       .reverse()
       .find(z => z.st),
     ws = plW({ ...gyClone(prev?.st.ws || { on: 0 }), im: 0, u: undefined, r: undefined }, p, g);
-  return { gp: { n: plCA(O), at: { ...p.at } }, ...(g.A.length || g.B.length ? { ws } : {}) };
+  return { v3: gyG().v3 || 0, gp: { n: plCA(O), at: { ...p.at } }, ...(g.A.length || g.B.length ? { ws } : {}), ...(prev?.st.w3?.on ? { w3: { ...gyClone(prev.st.w3), im: 0, u: undefined, r: undefined } } : {}) };
 }
 
 // ---- 단계 나누기
@@ -140,6 +141,8 @@ const plNew = (c, p, x) => ({
   n: p ? p.n.map(z => [z[0], z[1], 0]) : [],
   at: { ...p?.at },
   ...(p?.ws ? { ws: gyClone(p.ws) } : {}),
+  ...(p?.w3 ? { w3: gyClone(p.w3) } : {}),
+  ...(p?.n3 ? { n3: p.n3.map(z => [z[0], 0]) } : {}),
   c,
   e: 0,
   ...x
@@ -318,7 +321,7 @@ const plSg = () =>
   plSnap = () => {
     gyAll();
     gyUT = Date.now();
-    plU.push({ i: gyI, s: plSg(), p: JSON.stringify(gyG().sg.map(z => z.pl || 0)) });
+    plU.push({ i: gyI, s: plSg(), p: JSON.stringify(gyG().sg.map(z => z.pl || 0)), v3: gyG().v3 });
     if (plU.length > 40) plU.shift();
   };
 // 뒤 단계를 아직 손대지 않았으면 앞 단계를 그대로 따라간다
@@ -391,6 +394,7 @@ function plBack() {
   if (!plUok()) return;
   const z = plU.pop(),
     P = JSON.parse(z.p);
+  if (!!z.v3 !== !!gyG().v3) for (const p of P) if (p) w3Pl(p);
   gyAll();
   gyUT = Date.now();
   gyG().sg.forEach((s, i) => {
@@ -590,6 +594,7 @@ async function plFill(all) {
     v0 = plV9,
     K9 = all ? plKs(L) : [k0],
     q0 = gyQ,
+    s3 = !!S.v3, // 세트 3을 보던 중이면 세트 3을 채운다
     R = [];
   let no = 0,
     n = 0;
@@ -623,6 +628,11 @@ async function plFill(all) {
         gp: { n: [], at: {} },
         ws: { ...gyClone(st.ws || { on: 0 }), ...(st.ws?.gw ? { gw: [[], []] } : {}) }
       });
+      if (s3 && !S.v3 && w3On()) {
+        w3Swap();
+        if (S.ws.gw) S.ws = { ...S.ws, gw: [[], []] };
+        gen(1);
+      }
       gyB = 1;
       const h = new Set(p.n.filter(z => z[2] === 2).map(z => z[0])),
         z = plGen(plKeep(p, t)),
@@ -645,6 +655,14 @@ async function plFill(all) {
   for (const z of L) if (z.st) z.st.style = sy;
   gyQ = q0;
   await gyOpenSeg();
+  if (s3 && !S.v3 && w3On()) {
+    w3Swap();
+    gen(1);
+  }
+  if (s3) {
+    plPut9(1);
+    plLive(1);
+  }
   plK9 = k0;
   plKq = `${gyI}|${gyQ}`;
   plV9 = v0;
@@ -888,15 +906,22 @@ var plMd = 3;
 function plTs() {
   const v = plLv(),
     g = plSp(plAll().filter(o => o[1] <= v)),
-    W = lvW(v);
+    W = lvW(v),
+    pr = k => (k === 4 ? plMd === 2 && !!S.v3 : k === 2 ? plMd === 2 && !S.v3 : plMd === k);
   $('tsw').innerHTML = [
     [3, '기본', g.C.length],
     [1, '세트 1', `${g.A.length}/${W}`],
-    [2, '세트 2', `${g.B.length}/${W}`]
+    ...(w3On()
+      ? [2, 3].map(n => [
+          n === 3 ? 4 : 2,
+          W3N(n),
+          `${(n === 3) === !!S.v3 ? g.B.length : Math.min(W, (plP().n3 || []).length)}/${W}`
+        ])
+      : [[2, '세트 2', `${g.B.length}/${W}`]])
   ]
     .map(
       ([k, t, n]) =>
-        `<button data-p9="${k}" class="s${k}${plMd === k ? ' on' : ''}" aria-pressed="${plMd === k}">${t} <small>${n}</small></button>`
+        `<button data-p9="${k}" data-l3="1" class="s${k}${pr(k) ? ' on' : ''}" aria-pressed="${pr(k)}">${t} <small>${n}</small></button>`
     )
     .join('');
   // 지금 보는 트리에서 능력치 노드로 얻는 힘, 민첩, 지능 (노드 하나에 +5)

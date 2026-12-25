@@ -3655,5 +3655,7 @@
 "이 칸에 새길 수 있는 룬 §개§": "§ runes fit this slot§",
 "장갑 룬": "Gloves Rune",
 "장화 룬": "Boots Rune",
-"투구 룬": "Helmet Rune"
+"투구 룬": "Helmet Rune",
+"- 무기 세트 전용 패시브: 세트 1에 §점, §에 §점": "- Weapon set passives: § points in Set 1, § § points",
+"무기 세트 3: §전용 패시브 §점§": "Weapon Set 3: §§ dedicated passives§"
 }

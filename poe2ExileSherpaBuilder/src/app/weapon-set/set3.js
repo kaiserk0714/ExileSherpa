@@ -1,9 +1,11 @@
 // ---- 무기 세트 3: 마스터 앳 암즈의 다재다능한 대가를 찍었을 때만 보인다
 // 화면의 두 번째 자리에 세트 2나 세트 3 가운데 하나를 올려서 같은 화면을 쓴다. S.v3이면 세트 3이 올라온 상태, S.w3은 내려 둔 쪽
-const w3On = () => !!r && !GM && r.A.order.includes(50042);
+const w3On = () => !!r && r.A.order.includes(50042);
 // 불러온 캐릭터의 세트별 무기, 패시브, 스킬도 올라온 쪽에 맞춘다
 function w3Im() {
   document.body.classList.toggle('v3', !!S.v3);
+  const l = $('lgs')?.lastChild; // 트리 아래 설명은 고정 글자라 직접 바꾼다
+  if (l?.nodeType === 3) l.data = l.data.replace(/(세트|Set) [23]/, `$1 ${S.v3 ? 3 : 2}`);
   if (!IM || !!IM.sw3 === !!S.v3) return;
   IM.sw3 = !!S.v3;
   [IM.B, IM.C] = [IM.C, IM.B];
@@ -22,10 +24,58 @@ function w3Im() {
     a.set = (a.set & 1) | (s3 ? 2 : 0) || 3;
   }
 }
-function w3Swap() {
+// 지금 화면(S)만 바꾼다
+function w3S() {
   [S.ws, S.w3] = [S.w3 || { on: 0 }, S.ws];
   S.v3 = S.v3 ? 0 : 1;
   w3Im();
+}
+// 가이드에 적힌 것: 단계의 패시브(n의 2번과 n3), 구간의 무기 세트 설정, 요약, 세트 2·3 코멘트를 서로 바꾼다. g.v3이면 세트 3이 올라온 상태
+function w3Pl(p) {
+  const on = new Set(p.n.filter(z => z[1] !== 2).map(z => z[0])),
+    B = p.n.filter(z => z[1] === 2).map(z => [z[0], z[2]]);
+  p.n = [...p.n.filter(z => z[1] !== 2), ...(p.n3 || []).filter(z => !on.has(z[0])).map(z => [z[0], 2, z[1]])];
+  p.n3 = B;
+  [p.ws, p.w3] = [p.w3, p.ws];
+  for (const k of ['ws', 'w3', 'n3']) if (!p[k] || (k === 'n3' && !p.n3.length)) delete p[k];
+}
+const w3St = st => {
+  [st.ws, st.w3] = [st.w3 || { on: 0 }, st.ws || { on: 0 }];
+};
+function w3G(g) {
+  g.v3 = g.v3 ? 0 : 1;
+  for (const s of g.sg) {
+    if (s.st) {
+      w3St(s.st);
+      s.st.v3 = g.v3;
+    }
+    if (s.sm) [s.sm.b, s.sm.b3] = [s.sm.b3 || [], s.sm.b || []];
+    if (s.pl) w3Pl(s.pl);
+    if (s.cm)
+      s.cm = Object.fromEntries(
+        Object.entries(s.cm).map(([k, v]) => [
+          k === 'ws2' ? 'ws3' : k === 'ws3' ? 'ws2' : /^gear:.*:2$/.test(k) ? k.slice(0, -1) + '3' : /^gear:.*:3$/.test(k) ? k.slice(0, -1) + '2' : k,
+          v
+        ])
+      );
+  }
+  return g;
+}
+// 가이드를 보고 있으면 가이드에 적힌 쪽을 따른다
+const w3Fit = () => {
+  if (GM && gyL && !!S.v3 !== !!gyG()?.v3) w3S();
+  w3Im();
+};
+// 저장하고 나눌 때 쓰는 원래 순서의 가이드
+const w3N = g => {
+  if (!g.v3) return g;
+  const q = w3G(JSON.parse(JSON.stringify(g)));
+  delete q.v3;
+  return q;
+};
+function w3Swap() {
+  if (GM && gyL && gyG()) w3G(gyG());
+  w3S();
 }
 // 내려 둔 세트의 계산 결과
 let w3C = null;
@@ -34,7 +84,7 @@ function w3Ot() {
   if (w3C && w3C.r === r && w3C.k === JSON.stringify(S.w3)) return w3C.z;
   const k = JSON.stringify(S.w3);
   let z = null;
-  w3Swap();
+  w3S();
   try {
     z = ZZ.build(r, nodes, S.ws, WU, { boss: S.boss, q: S.q });
     if (z) {
@@ -44,7 +94,7 @@ function w3Ot() {
   } catch (e) {
     console.warn(e);
   } finally {
-    w3Swap();
+    w3S();
   }
   w3C = { r, k, z };
   return z;
@@ -54,11 +104,11 @@ function w3Nat(f) {
   const o = w3Ot(),
     me = xws();
   if (!S.v3) return f(me, o);
-  w3Swap();
+  w3S();
   try {
     return f(o, me);
   } finally {
-    w3Swap();
+    w3S();
   }
 }
 const W3N = n => (S.lang === 'en' ? 'Set ' + n : '세트 ' + n),
@@ -82,19 +132,27 @@ const w3Rv = () => {
 document.addEventListener(
   'click',
   e => {
-    const b = e.target.closest('[data-gs2],[data-rv],[data-ts],[data-v3]');
+    const b = e.target.closest('[data-gs2],[data-rv],[data-ts],[data-p9],[data-v3]');
     if (!b || !w3On()) return;
-    const k = ['gs2', 'rv', 'ts', 'v3'].find(k => b.dataset[k] !== undefined),
-      n = +b.dataset[k];
+    // 가이드 패시브의 단추(p9)는 3이 기본이라 세트 3은 4로 적는다
+    const k = ['gs2', 'rv', 'ts', 'p9', 'v3'].find(k => b.dataset[k] !== undefined),
+      v = +b.dataset[k],
+      n = k !== 'p9' ? v : v === 4 ? 3 : v === 2 ? 2 : 0;
     if (n < 2) return;
     if ((n === 3) !== !!S.v3) {
-      if (IM) {
+      if (IM && !GM) {
         HS.push(snap());
         if (HS.length > 30) HS.shift();
       }
       w3Swap();
       gen(1);
       sets();
+      if (GM) {
+        info();
+        guide();
+        paint();
+        gyStore();
+      }
     }
     if (k === 'v3') {
       e.stopImmediatePropagation();

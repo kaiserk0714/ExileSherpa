@@ -78,7 +78,7 @@ function gen(keep) {
     asel = null;
   }
   if (!keep) dropIM();
-  w3Im();
+  w3Fit();
   save();
   r = E.make({
     ...S,

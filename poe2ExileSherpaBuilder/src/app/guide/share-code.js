@@ -5,7 +5,8 @@ const gyDl = (A, p) => {
     d = [A.filter(i => !b.has(i)), p.filter(i => !a.has(i))];
   return gyUd(d, p).join() === A.join() ? d : A;
 };
-function gyPack(g) {
+function gyPack(g0) {
+  const g = w3N(g0);
   let p = [],
     q = [],
     x = [],
@@ -72,7 +73,10 @@ const gyStOk = st => {
   q.lv = Math.min(100, Math.max(1, Math.round(+q.lv) || 1));
   if (q.gp?.n) q.gp.n = q.gp.n.filter(i => E.N.has(i));
   if (q.ed?.nx) q.ed.nx = q.ed.nx.filter(i => E.N.has(i));
-  if (q.ws.gw) q.ws.gw = [0, 1].map(i => (Array.isArray(q.ws.gw[i]) ? q.ws.gw[i] : []).filter(n => E.N.has(n)));
+  if (!q.w3 || typeof q.w3 !== 'object') q.w3 = { on: 0 };
+  q.v3 = 0;
+  if (!q.tt || typeof q.tt !== 'object') q.tt = {};
+  for (const w of [q.ws, q.w3]) if (w.gw) w.gw = [0, 1].map(i => (Array.isArray(w.gw[i]) ? w.gw[i] : []).filter(n => E.N.has(n)));
   q.pob = pob ?? '';
   if (p0 !== undefined) q.p0 = p0;
   return q;
@@ -89,9 +93,16 @@ function plClean(p) {
       .filter(z => Array.isArray(z) && E.N.has(z[0]) && [1, 2, 3].includes(z[1]) && !seen.has(z[0]) && seen.add(z[0]))
       .map(z => [z[0], z[1], z[2] === 2 ? 2 : 0]),
     at,
-    ...(p.ws && typeof p.ws === 'object'
-      ? { ws: { on: 1, ...(gyGem(p.ws.sk2) ? { sk2: p.ws.sk2 } : {}), ...(typeof p.ws.w === 'string' ? { w: gySafe(p.ws.w) } : {}) } }
+    ...(Array.isArray(p.n3)
+      ? {
+          n3: [...new Map(p.n3.slice(0, 60).filter(z => Array.isArray(z) && E.N.has(z[0])).map(z => [z[0], z[1] === 2 ? 2 : 0]))]
+        }
       : {}),
+    ...Object.fromEntries(
+      ['ws', 'w3']
+        .filter(k => p[k] && typeof p[k] === 'object')
+        .map(k => [k, { on: 1, ...(gyGem(p[k].sk2) ? { sk2: p[k].sk2 } : {}), ...(typeof p[k].w === 'string' ? { w: gySafe(p[k].w) } : {}) }])
+    ),
     c: p.c,
     e: p.e ? 1 : 0,
     ...(p.au ? { au: 1 } : {})
@@ -172,6 +183,7 @@ function gyClean2(o) {
           ps: nums(m.ps),
           a: nums(m.a),
           b: nums(m.b),
+          ...(m.b3?.length ? { b3: nums(m.b3) } : {}),
           sk: (Array.isArray(m.sk) ? m.sk : [])
             .slice(0, 40)
             .filter(z => Array.isArray(z) && (z[0] === '' || gyGem(z[0])))

@@ -180,7 +180,7 @@ function gyPut(quiet) {
   const a = JSON.stringify(q),
     b = JSON.stringify(s.st || null);
   if (a === b) return;
-  if (!quiet && Date.now() - gyUT > 400) gyPush({ k: 's', i: gyI, q: gyQ, st: s.st });
+  if (!quiet && Date.now() - gyUT > 400) gyPush({ k: 's', i: gyI, q: gyQ, st: s.st, v3: g.v3 });
   if (!quiet) gyUT = Date.now();
   s.st = JSON.parse(a);
   g.c = D.C[S.cls].n;
@@ -229,6 +229,7 @@ function gySum() {
     ps: [...nodes],
     a: WS && S.ws.on ? [...WS.A] : [],
     b: WS && S.ws.on ? [...WS.B] : [],
+    ...(o?.b3?.length ? { b3: o.b3 } : {}),
     sk: [
       S.nm ? ['', [], []] : [r.P.g.n, r.U.main.map(q => q.s.n), []],
       ...[...r.F, ...r.S.use].filter(z => !inPar(z) && !z.px && z.g !== r.P.g).map(z => [z.g.n, sp(z), kidsOf(z).map(k => k.n)])

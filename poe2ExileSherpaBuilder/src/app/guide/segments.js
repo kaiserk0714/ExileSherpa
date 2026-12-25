@@ -81,6 +81,8 @@ const gyIn = p => {
   const at = { ...p.st.gp?.at, ...m.at },
     w = m.a?.length || m.b?.length;
   return {
+    v3: gyG().v3 || 0,
+    ...(p.st.w3?.on ? { w3: { ...gyClone(p.st.w3), im: 0, u: undefined, r: undefined } } : {}),
     gp: { n: [...m.ps], at },
     aa: [...m.as],
     ap: { ...p.st.ap, ...m.ap },

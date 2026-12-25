@@ -122,7 +122,7 @@ function aiText(g) {
       W2.map(n => tk('g', n))
     )
   );
-  if (ws) q.push(`- 무기 세트 전용 패시브: 세트 1에 ${F.m.a.length}점, 세트 2에 ${F.m.b.length}점`);
+  if (ws) q.push(`- 무기 세트 전용 패시브: 세트 1에 ${F.m.a.length}점, ${W3N(S.v3 ? 3 : 2)}에 ${F.m.b.length}점`);
   const so = [3, 4, 5].map(n => [n, first(z => (z.m.sk[0]?.[1].length || 0) >= n)]).filter(z => z[1]);
   if (so.length) q.push(`- 주력 스킬 보조 젬: ${so.map(([n, z]) => `${n}칸은 ${no(z)}부터`).join(', ')}`);
   // 장점, 단점: 입력한 것에서 확인되는 것만

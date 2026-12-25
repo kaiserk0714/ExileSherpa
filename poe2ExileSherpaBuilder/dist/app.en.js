@@ -680,7 +680,7 @@ function gen(keep) {
     asel = null;
   }
   if (!keep) dropIM();
-  w3Im();
+  w3Fit();
   save();
   r = E.make({
     ...S,
@@ -2642,10 +2642,12 @@ $('tsw').addEventListener('click', e => {
 });
 // ---- 무기 세트 3: 마스터 앳 암즈의 다재다능한 대가를 찍었을 때만 보인다
 // 화면의 두 번째 자리에 세트 2나 세트 3 가운데 하나를 올려서 같은 화면을 쓴다. S.v3이면 세트 3이 올라온 상태, S.w3은 내려 둔 쪽
-const w3On = () => !!r && !GM && r.A.order.includes(50042);
+const w3On = () => !!r && r.A.order.includes(50042);
 // 불러온 캐릭터의 세트별 무기, 패시브, 스킬도 올라온 쪽에 맞춘다
 function w3Im() {
   document.body.classList.toggle('v3', !!S.v3);
+  const l = $('lgs')?.lastChild; // 트리 아래 설명은 고정 글자라 직접 바꾼다
+  if (l?.nodeType === 3) l.data = l.data.replace(/(세트|Set) [23]/, `$1 ${S.v3 ? 3 : 2}`);
   if (!IM || !!IM.sw3 === !!S.v3) return;
   IM.sw3 = !!S.v3;
   [IM.B, IM.C] = [IM.C, IM.B];
@@ -2664,10 +2666,58 @@ function w3Im() {
     a.set = (a.set & 1) | (s3 ? 2 : 0) || 3;
   }
 }
-function w3Swap() {
+// 지금 화면(S)만 바꾼다
+function w3S() {
   [S.ws, S.w3] = [S.w3 || { on: 0 }, S.ws];
   S.v3 = S.v3 ? 0 : 1;
   w3Im();
+}
+// 가이드에 적힌 것: 단계의 패시브(n의 2번과 n3), 구간의 무기 세트 설정, 요약, 세트 2·3 코멘트를 서로 바꾼다. g.v3이면 세트 3이 올라온 상태
+function w3Pl(p) {
+  const on = new Set(p.n.filter(z => z[1] !== 2).map(z => z[0])),
+    B = p.n.filter(z => z[1] === 2).map(z => [z[0], z[2]]);
+  p.n = [...p.n.filter(z => z[1] !== 2), ...(p.n3 || []).filter(z => !on.has(z[0])).map(z => [z[0], 2, z[1]])];
+  p.n3 = B;
+  [p.ws, p.w3] = [p.w3, p.ws];
+  for (const k of ['ws', 'w3', 'n3']) if (!p[k] || (k === 'n3' && !p.n3.length)) delete p[k];
+}
+const w3St = st => {
+  [st.ws, st.w3] = [st.w3 || { on: 0 }, st.ws || { on: 0 }];
+};
+function w3G(g) {
+  g.v3 = g.v3 ? 0 : 1;
+  for (const s of g.sg) {
+    if (s.st) {
+      w3St(s.st);
+      s.st.v3 = g.v3;
+    }
+    if (s.sm) [s.sm.b, s.sm.b3] = [s.sm.b3 || [], s.sm.b || []];
+    if (s.pl) w3Pl(s.pl);
+    if (s.cm)
+      s.cm = Object.fromEntries(
+        Object.entries(s.cm).map(([k, v]) => [
+          k === 'ws2' ? 'ws3' : k === 'ws3' ? 'ws2' : /^gear:.*:2$/.test(k) ? k.slice(0, -1) + '3' : /^gear:.*:3$/.test(k) ? k.slice(0, -1) + '2' : k,
+          v
+        ])
+      );
+  }
+  return g;
+}
+// 가이드를 보고 있으면 가이드에 적힌 쪽을 따른다
+const w3Fit = () => {
+  if (GM && gyL && !!S.v3 !== !!gyG()?.v3) w3S();
+  w3Im();
+};
+// 저장하고 나눌 때 쓰는 원래 순서의 가이드
+const w3N = g => {
+  if (!g.v3) return g;
+  const q = w3G(JSON.parse(JSON.stringify(g)));
+  delete q.v3;
+  return q;
+};
+function w3Swap() {
+  if (GM && gyL && gyG()) w3G(gyG());
+  w3S();
 }
 // 내려 둔 세트의 계산 결과
 let w3C = null;
@@ -2676,7 +2726,7 @@ function w3Ot() {
   if (w3C && w3C.r === r && w3C.k === JSON.stringify(S.w3)) return w3C.z;
   const k = JSON.stringify(S.w3);
   let z = null;
-  w3Swap();
+  w3S();
   try {
     z = ZZ.build(r, nodes, S.ws, WU, { boss: S.boss, q: S.q });
     if (z) {
@@ -2686,7 +2736,7 @@ function w3Ot() {
   } catch (e) {
     console.warn(e);
   } finally {
-    w3Swap();
+    w3S();
   }
   w3C = { r, k, z };
   return z;
@@ -2696,11 +2746,11 @@ function w3Nat(f) {
   const o = w3Ot(),
     me = xws();
   if (!S.v3) return f(me, o);
-  w3Swap();
+  w3S();
   try {
     return f(o, me);
   } finally {
-    w3Swap();
+    w3S();
   }
 }
 const W3N = n => (S.lang === 'en' ? 'Set ' + n : 'Set  ' + n),
@@ -2724,19 +2774,27 @@ const w3Rv = () => {
 document.addEventListener(
   'click',
   e => {
-    const b = e.target.closest('[data-gs2],[data-rv],[data-ts],[data-v3]');
+    const b = e.target.closest('[data-gs2],[data-rv],[data-ts],[data-p9],[data-v3]');
     if (!b || !w3On()) return;
-    const k = ['gs2', 'rv', 'ts', 'v3'].find(k => b.dataset[k] !== undefined),
-      n = +b.dataset[k];
+    // 가이드 패시브의 단추(p9)는 3이 기본이라 세트 3은 4로 적는다
+    const k = ['gs2', 'rv', 'ts', 'p9', 'v3'].find(k => b.dataset[k] !== undefined),
+      v = +b.dataset[k],
+      n = k !== 'p9' ? v : v === 4 ? 3 : v === 2 ? 2 : 0;
     if (n < 2) return;
     if ((n === 3) !== !!S.v3) {
-      if (IM) {
+      if (IM && !GM) {
         HS.push(snap());
         if (HS.length > 30) HS.shift();
       }
       w3Swap();
       gen(1);
       sets();
+      if (GM) {
+        info();
+        guide();
+        paint();
+        gyStore();
+      }
     }
     if (k === 'v3') {
       e.stopImmediatePropagation();
@@ -14633,7 +14691,7 @@ function gyPut(quiet) {
   const a = JSON.stringify(q),
     b = JSON.stringify(s.st || null);
   if (a === b) return;
-  if (!quiet && Date.now() - gyUT > 400) gyPush({ k: 's', i: gyI, q: gyQ, st: s.st });
+  if (!quiet && Date.now() - gyUT > 400) gyPush({ k: 's', i: gyI, q: gyQ, st: s.st, v3: g.v3 });
   if (!quiet) gyUT = Date.now();
   s.st = JSON.parse(a);
   g.c = D.C[S.cls].n;
@@ -14682,6 +14740,7 @@ function gySum() {
     ps: [...nodes],
     a: WS && S.ws.on ? [...WS.A] : [],
     b: WS && S.ws.on ? [...WS.B] : [],
+    ...(o?.b3?.length ? { b3: o.b3 } : {}),
     sk: [
       S.nm ? ['', [], []] : [r.P.g.n, r.U.main.map(q => q.s.n), []],
       ...[...r.F, ...r.S.use].filter(z => !inPar(z) && !z.px && z.g !== r.P.g).map(z => [z.g.n, sp(z), kidsOf(z).map(k => k.n)])
@@ -14786,6 +14845,8 @@ const gyIn = p => {
   const at = { ...p.st.gp?.at, ...m.at },
     w = m.a?.length || m.b?.length;
   return {
+    v3: gyG().v3 || 0,
+    ...(p.st.w3?.on ? { w3: { ...gyClone(p.st.w3), im: 0, u: undefined, r: undefined } } : {}),
     gp: { n: [...m.ps], at },
     aa: [...m.as],
     ap: { ...p.st.ap, ...m.ap },
@@ -16220,7 +16281,15 @@ const gyAct = {
         L0.forEach((g, i) => {
           if (g.it) gyL[i].it = g.it;
         });
-    } else if (z.st) gyL[z.i].sg[z.q].st = z.st;
+    } else if (z.st) {
+      const v = gyL[z.i].v3;
+      if (!!z.v3 !== !!v) {
+        z.st = gyClone(z.st);
+        w3St(z.st);
+        z.st.v3 = v || 0;
+      }
+      gyL[z.i].sg[z.q].st = z.st;
+    }
     else delete gyL[z.i].sg[z.q].st;
     gyUT = Date.now();
     await gyOpenSeg();
@@ -16488,7 +16557,8 @@ const gyDl = (A, p) => {
     d = [A.filter(i => !b.has(i)), p.filter(i => !a.has(i))];
   return gyUd(d, p).join() === A.join() ? d : A;
 };
-function gyPack(g) {
+function gyPack(g0) {
+  const g = w3N(g0);
   let p = [],
     q = [],
     x = [],
@@ -16555,7 +16625,10 @@ const gyStOk = st => {
   q.lv = Math.min(100, Math.max(1, Math.round(+q.lv) || 1));
   if (q.gp?.n) q.gp.n = q.gp.n.filter(i => E.N.has(i));
   if (q.ed?.nx) q.ed.nx = q.ed.nx.filter(i => E.N.has(i));
-  if (q.ws.gw) q.ws.gw = [0, 1].map(i => (Array.isArray(q.ws.gw[i]) ? q.ws.gw[i] : []).filter(n => E.N.has(n)));
+  if (!q.w3 || typeof q.w3 !== 'object') q.w3 = { on: 0 };
+  q.v3 = 0;
+  if (!q.tt || typeof q.tt !== 'object') q.tt = {};
+  for (const w of [q.ws, q.w3]) if (w.gw) w.gw = [0, 1].map(i => (Array.isArray(w.gw[i]) ? w.gw[i] : []).filter(n => E.N.has(n)));
   q.pob = pob ?? '';
   if (p0 !== undefined) q.p0 = p0;
   return q;
@@ -16572,9 +16645,16 @@ function plClean(p) {
       .filter(z => Array.isArray(z) && E.N.has(z[0]) && [1, 2, 3].includes(z[1]) && !seen.has(z[0]) && seen.add(z[0]))
       .map(z => [z[0], z[1], z[2] === 2 ? 2 : 0]),
     at,
-    ...(p.ws && typeof p.ws === 'object'
-      ? { ws: { on: 1, ...(gyGem(p.ws.sk2) ? { sk2: p.ws.sk2 } : {}), ...(typeof p.ws.w === 'string' ? { w: gySafe(p.ws.w) } : {}) } }
+    ...(Array.isArray(p.n3)
+      ? {
+          n3: [...new Map(p.n3.slice(0, 60).filter(z => Array.isArray(z) && E.N.has(z[0])).map(z => [z[0], z[1] === 2 ? 2 : 0]))]
+        }
       : {}),
+    ...Object.fromEntries(
+      ['ws', 'w3']
+        .filter(k => p[k] && typeof p[k] === 'object')
+        .map(k => [k, { on: 1, ...(gyGem(p[k].sk2) ? { sk2: p[k].sk2 } : {}), ...(typeof p[k].w === 'string' ? { w: gySafe(p[k].w) } : {}) }])
+    ),
     c: p.c,
     e: p.e ? 1 : 0,
     ...(p.au ? { au: 1 } : {})
@@ -16655,6 +16735,7 @@ function gyClean2(o) {
           ps: nums(m.ps),
           a: nums(m.a),
           b: nums(m.b),
+          ...(m.b3?.length ? { b3: nums(m.b3) } : {}),
           sk: (Array.isArray(m.sk) ? m.sk : [])
             .slice(0, 40)
             .filter(z => Array.isArray(z) && (z[0] === '' || gyGem(z[0])))
@@ -17057,7 +17138,7 @@ function aiText(g) {
       W2.map(n => tk('g', n))
     )
   );
-  if (ws) q.push(`- Weapon set passives: ${F.m.a.length} points in set 1, ${F.m.b.length} points in set 2`);
+  if (ws) q.push(`- Weapon set passives: ${F.m.a.length} points in Set 1, ${W3N(S.v3 ? 3 : 2)} ${F.m.b.length} points`);
   const so = [3, 4, 5].map(n => [n, first(z => (z.m.sk[0]?.[1].length || 0) >= n)]).filter(z => z[1]);
   if (so.length) q.push(`- Main skill support gems: ${so.map(([n, z]) => `${n} sockets from ${no(z)}`).join(', ')}`);
   // 장점, 단점: 입력한 것에서 확인되는 것만
@@ -17452,7 +17533,8 @@ document.addEventListener('click', e => {
 // ---- 가이드 내용을 사람과 AI가 읽는 글로 푼다. 가이드 코드 안에도 readme로 같이 넣는다
 const AIU = 'https://exilesherpa.com/poe2',
   aiPl = s => String(s || '').replace(MRE, (_, a, b) => `[${mGet(a, b)?.n || b}]`);
-function aiDoc(g) {
+function aiDoc(g0) {
+  const g = w3N(g0);
   const L = aiSeg(g),
     nn = x => `[${gn(x)}]`,
     tx = (P, x) => (S.lang === 'en' ? x.d : TIPS?.[P][x.n]) || '',
@@ -17501,6 +17583,8 @@ function aiDoc(g) {
     if (N.length) o.push(`New passives (${m.ps.length} points by this range)`);
     for (const n of N) o.push(`  [${nm(n)}]${ef(n) ? `: ${ef(n)}` : ''}${cm('n:' + n.id)}`);
     if (s.cm?.tree?.trim()) o.push(`  Author note: ${aiPl(s.cm.tree.trim())}`);
+    if (s.st.w3?.on)
+      o.push(`Weapon Set 3: ${gyGem(s.st.w3.sk2) ? `${nn(gyGem(s.st.w3.sk2))}, ` : ''}${(m.b3 || []).length} dedicated passives${s.cm?.ws3?.trim() ? ` (author comment: ${aiPl(s.cm.ws3.trim())})` : ''}`);
     if (m.a?.length || m.b?.length) o.push(`Weapon set passives: ${m.a.length} points in set 1, ${m.b.length} points in set 2`);
     const Q = Object.entries(m.gr || {})
       .map(([id, q]) => [id, U(q[0])])
@@ -20807,6 +20891,7 @@ function plO(p, t) {
   for (const z of p.n) if (E.N.has(z[0])) Q[z[1]].push(z[0]);
   const T1 = Q[1].length,
     T2 = Q[2].length,
+    T3 = (p.n3 || []).length,
     nb = (i, w) => E.N.get(i).a.some(v => on[3].has(v) || (w < 3 && on[w].has(v))),
     one = (w, l) => {
       const i = Q[w].findIndex(x => nb(x, w));
@@ -20818,7 +20903,7 @@ function plO(p, t) {
     };
   for (let l = 1; l <= t; l++) {
     const W = lvW(l),
-      m = lvP(l) - Math.max(Math.min(T1, W), Math.min(T2, W));
+      m = lvP(l) - Math.max(Math.min(T1, W), Math.min(T2, W), Math.min(T3, W));
     while (on[3].size - 1 < m && one(3, l));
     for (const w of [1, 2]) while (on[w].size < W && one(w, l));
   }
@@ -20870,7 +20955,7 @@ function plIn(i) {
       .reverse()
       .find(z => z.st),
     ws = plW({ ...gyClone(prev?.st.ws || { on: 0 }), im: 0, u: undefined, r: undefined }, p, g);
-  return { gp: { n: plCA(O), at: { ...p.at } }, ...(g.A.length || g.B.length ? { ws } : {}) };
+  return { v3: gyG().v3 || 0, gp: { n: plCA(O), at: { ...p.at } }, ...(g.A.length || g.B.length ? { ws } : {}), ...(prev?.st.w3?.on ? { w3: { ...gyClone(prev.st.w3), im: 0, u: undefined, r: undefined } } : {}) };
 }
 
 // ---- 단계 나누기
@@ -20890,6 +20975,8 @@ const plNew = (c, p, x) => ({
   n: p ? p.n.map(z => [z[0], z[1], 0]) : [],
   at: { ...p?.at },
   ...(p?.ws ? { ws: gyClone(p.ws) } : {}),
+  ...(p?.w3 ? { w3: gyClone(p.w3) } : {}),
+  ...(p?.n3 ? { n3: p.n3.map(z => [z[0], 0]) } : {}),
   c,
   e: 0,
   ...x
@@ -21068,7 +21155,7 @@ const plSg = () =>
   plSnap = () => {
     gyAll();
     gyUT = Date.now();
-    plU.push({ i: gyI, s: plSg(), p: JSON.stringify(gyG().sg.map(z => z.pl || 0)) });
+    plU.push({ i: gyI, s: plSg(), p: JSON.stringify(gyG().sg.map(z => z.pl || 0)), v3: gyG().v3 });
     if (plU.length > 40) plU.shift();
   };
 // 뒤 단계를 아직 손대지 않았으면 앞 단계를 그대로 따라간다
@@ -21141,6 +21228,7 @@ function plBack() {
   if (!plUok()) return;
   const z = plU.pop(),
     P = JSON.parse(z.p);
+  if (!!z.v3 !== !!gyG().v3) for (const p of P) if (p) w3Pl(p);
   gyAll();
   gyUT = Date.now();
   gyG().sg.forEach((s, i) => {
@@ -21340,6 +21428,7 @@ async function plFill(all) {
     v0 = plV9,
     K9 = all ? plKs(L) : [k0],
     q0 = gyQ,
+    s3 = !!S.v3, // 세트 3을 보던 중이면 세트 3을 채운다
     R = [];
   let no = 0,
     n = 0;
@@ -21373,6 +21462,11 @@ async function plFill(all) {
         gp: { n: [], at: {} },
         ws: { ...gyClone(st.ws || { on: 0 }), ...(st.ws?.gw ? { gw: [[], []] } : {}) }
       });
+      if (s3 && !S.v3 && w3On()) {
+        w3Swap();
+        if (S.ws.gw) S.ws = { ...S.ws, gw: [[], []] };
+        gen(1);
+      }
       gyB = 1;
       const h = new Set(p.n.filter(z => z[2] === 2).map(z => z[0])),
         z = plGen(plKeep(p, t)),
@@ -21395,6 +21489,14 @@ async function plFill(all) {
   for (const z of L) if (z.st) z.st.style = sy;
   gyQ = q0;
   await gyOpenSeg();
+  if (s3 && !S.v3 && w3On()) {
+    w3Swap();
+    gen(1);
+  }
+  if (s3) {
+    plPut9(1);
+    plLive(1);
+  }
   plK9 = k0;
   plKq = `${gyI}|${gyQ}`;
   plV9 = v0;
@@ -21638,15 +21740,22 @@ var plMd = 3;
 function plTs() {
   const v = plLv(),
     g = plSp(plAll().filter(o => o[1] <= v)),
-    W = lvW(v);
+    W = lvW(v),
+    pr = k => (k === 4 ? plMd === 2 && !!S.v3 : k === 2 ? plMd === 2 && !S.v3 : plMd === k);
   $('tsw').innerHTML = [
     [3, 'Basic', g.C.length],
     [1, 'Set 1', `${g.A.length}/${W}`],
-    [2, 'Set 2', `${g.B.length}/${W}`]
+    ...(w3On()
+      ? [2, 3].map(n => [
+          n === 3 ? 4 : 2,
+          W3N(n),
+          `${(n === 3) === !!S.v3 ? g.B.length : Math.min(W, (plP().n3 || []).length)}/${W}`
+        ])
+      : [[2, 'Set 2', `${g.B.length}/${W}`]])
   ]
     .map(
       ([k, t, n]) =>
-        `<button data-p9="${k}" class="s${k}${plMd === k ? ' on' : ''}" aria-pressed="${plMd === k}">${t} <small>${n}</small></button>`
+        `<button data-p9="${k}" data-l3="1" class="s${k}${pr(k) ? ' on' : ''}" aria-pressed="${pr(k)}">${t} <small>${n}</small></button>`
     )
     .join('');
   // 지금 보는 트리에서 능력치 노드로 얻는 힘, 민첩, 지능 (노드 하나에 +5)

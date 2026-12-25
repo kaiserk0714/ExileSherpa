@@ -270,7 +270,15 @@ const gyAct = {
         L0.forEach((g, i) => {
           if (g.it) gyL[i].it = g.it;
         });
-    } else if (z.st) gyL[z.i].sg[z.q].st = z.st;
+    } else if (z.st) {
+      const v = gyL[z.i].v3;
+      if (!!z.v3 !== !!v) {
+        z.st = gyClone(z.st);
+        w3St(z.st);
+        z.st.v3 = v || 0;
+      }
+      gyL[z.i].sg[z.q].st = z.st;
+    }
     else delete gyL[z.i].sg[z.q].st;
     gyUT = Date.now();
     await gyOpenSeg();

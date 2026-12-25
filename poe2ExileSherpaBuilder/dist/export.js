@@ -159,9 +159,12 @@ function pobXML(D, r, E, nodes, uni, ws, ws3, tt) {
       return p === null ? '' : `<VariantOverride nodeId="${i}" effectId="${E.AN[aName].get(i).e.o[p][2]}"/>`;
     })
     .join('');
+  // 세트 2·3의 대표 스킬을 앞에 둬서 다시 불러와도 같은 스킬로 읽힌다
+  const rk = z => (z.g === ws?.c.g ? 2 : z.g === ws3?.c.g ? 1 : 0),
+    sF = [...r.F].sort((a, b) => rk(b) - rk(a));
   const pen = !r.IM && lv < 65 ? -10 * [15, 32, 45, 54, 60, 65].filter(v => lv > v).length : null,
     cf = `${pen === null ? '' : `<Input name="resistancePenalty" number="${pen}"/>`}${tb && r.bl ? `<CustomModifierBlock title="Companion: ${xe(tb.tb.n)}" enabled="true">${xe(r.bl.join('\n'))}</CustomModifierBlock>` : ''}`;
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<PathOfBuilding2>\n<Build level="${lv}" targetVersion="0_1" className="${c.n}" ascendClassName="${xe(aName)}" mainSocketGroup="1" viewMode="TREE" characterLevelAutoMode="false"${r.pk && r.pk.g === r.P.g.n ? ` esScale="${r.pk.k.toFixed(6)}" esCond="${r.pk.c}" esQ="1"` : ''}${tb ? `><BeastCompanion id="${xe(tb.tb.id)}"/></Build>` : '/>'}\n<Skills activeSkillSet="1" defaultGemQuality="0"><SkillSet id="1" title="Main">${grp(r.P.g, r.U.main)}${r.S.use.map(z => (z.tb ? tbg(z) : grp(z.g, full(z), 1, kd(z)))).join('')}${r.F.filter(
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<PathOfBuilding2>\n<Build level="${lv}" targetVersion="0_1" className="${c.n}" ascendClassName="${xe(aName)}" mainSocketGroup="1" viewMode="TREE" characterLevelAutoMode="false"${r.pk && r.pk.g === r.P.g.n ? ` esScale="${r.pk.k.toFixed(6)}" esCond="${r.pk.c}" esQ="1"` : ''}${tb ? `><BeastCompanion id="${xe(tb.tb.id)}"/></Build>` : '/>'}\n<Skills activeSkillSet="1" defaultGemQuality="0"><SkillSet id="1" title="Main">${grp(r.P.g, r.U.main)}${r.S.use.map(z => (z.tb ? tbg(z) : grp(z.g, full(z), 1, kd(z)))).join('')}${sF.filter(
     z => !z.par || z.px
   )
     .map(z => grp(z.g, s2(z), 1, kd(z)))

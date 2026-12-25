@@ -1,6 +1,6 @@
 // ---- 전직 판
 function asc() {
-  const m = E.AN[S.asc], M = [...m.values()].filter(n => !n.e.m), pickd = new Set(r.A.order), ju = r.P.U.e || r.P.U.a, st0 = M.find(n => n.t === 5), big = r.A.order.map(i => m.get(i)).filter(n => n.t === 1); let c = 0; const ptAt = {}; for (const i of r.A.order) { if (!m.get(i).e.f) c++; ptAt[i] = c; }
+  const m = E.AN[S.asc], M = [...m.values()].filter(n => !n.e.m), pickd = new Set(r.A.order), ju = r.P.U.e || r.P.U.a, st0 = M.find(n => n.t === 5), big = r.A.order.map(i => m.get(i)).filter(n => n && n.t === 1); let c = 0; const ptAt = {}; if (r.A.order.some(i => !m.has(i))) return; for (const i of r.A.order) { if (!m.get(i).e.f) c++; ptAt[i] = c; }
   // 게임 좌표를 그대로 쓰고(가로세로 같은 비율), 이름표만 빈 곳을 찾아 놓는다
   const mob = innerWidth <= 860, W0 = mob ? 460 : 820, H0 = mob ? 540 : 570, vis = M.filter(n => !n.e.v), xs = vis.map(n => n.x), ys = vis.map(n => n.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), k = Math.min((W0 - (mob ? 110 : 260)) / Math.max(1, x1 - x0), (H0 - 84) / Math.max(1, y1 - y0)), px = n => W0 / 2 + (n.x - (x0 + x1) / 2) * k, py = n => H0 / 2 + (n.y - (y0 + y1) / 2) * k - 4, pc = n => ju ? E.pctOf(ju.A, n.n) : 0, pcs = !!NIC, rad = n => n === st0 ? 8 : n.t === 1 ? pcs ? 23 : 14 : pcs ? 12 : 6;
   const V = new Set(vis.map(n => n.id)), seen = new Set(), pts = []; let ln = '', nd = '', tx = '';

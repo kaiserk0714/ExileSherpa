@@ -171,7 +171,7 @@ function arc(a, b) {
 }
 // ---- 전직 판
 function asc() {
-  const m = E.AN[S.asc], M = [...m.values()].filter(n => !n.e.m), pickd = new Set(r.A.order), ju = r.P.U.e || r.P.U.a, st0 = M.find(n => n.t === 5), big = r.A.order.map(i => m.get(i)).filter(n => n.t === 1); let c = 0; const ptAt = {}; for (const i of r.A.order) { if (!m.get(i).e.f) c++; ptAt[i] = c; }
+  const m = E.AN[S.asc], M = [...m.values()].filter(n => !n.e.m), pickd = new Set(r.A.order), ju = r.P.U.e || r.P.U.a, st0 = M.find(n => n.t === 5), big = r.A.order.map(i => m.get(i)).filter(n => n && n.t === 1); let c = 0; const ptAt = {}; if (r.A.order.some(i => !m.has(i))) return; for (const i of r.A.order) { if (!m.get(i).e.f) c++; ptAt[i] = c; }
   // 게임 좌표를 그대로 쓰고(가로세로 같은 비율), 이름표만 빈 곳을 찾아 놓는다
   const mob = innerWidth <= 860, W0 = mob ? 460 : 820, H0 = mob ? 540 : 570, vis = M.filter(n => !n.e.v), xs = vis.map(n => n.x), ys = vis.map(n => n.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), k = Math.min((W0 - (mob ? 110 : 260)) / Math.max(1, x1 - x0), (H0 - 84) / Math.max(1, y1 - y0)), px = n => W0 / 2 + (n.x - (x0 + x1) / 2) * k, py = n => H0 / 2 + (n.y - (y0 + y1) / 2) * k - 4, pc = n => ju ? E.pctOf(ju.A, n.n) : 0, pcs = !!NIC, rad = n => n === st0 ? 8 : n.t === 1 ? pcs ? 23 : 14 : pcs ? 12 : 6;
   const V = new Set(vis.map(n => n.id)), seen = new Set(), pts = []; let ln = '', nd = '', tx = '';
@@ -850,12 +850,12 @@ const SUN = { Armour: '방어도', Evasion: '회피', 'Energy Shield': '에너�
 const RFX = /^(Runeforged|Runemastered|Runefather's) /, plB = n => KOI.B[n.replace(RFX, '')] ? n.replace(RFX, '') : n;
 const rbBG = s => { const G = {}; for (const n in KOI.B) if (AF.B[n] && !RFX.test(n) && (n === RB.b || /[가-힣]/.test(KOI.B[n][0])) && (n === RB.b || lvOk(KOI.B[n][2])) && bfit(n, rkey(s.og || s))) { const su = KOI.B[n][1].split('|')[1] || ''; (G[su] = G[su] || []).push(n); } for (const k in G) G[k].sort((a, b) => KOI.B[b][2] - KOI.B[a][2]); return G; };
 // ---- 창: 위 한 줄(종류, 베이스, 퀄리티, 단추), 왼쪽 넣은 옵션, 가운데 고를 목록, 오른쪽 완성된 아이템
-const smShut = new Set(), smL = { lv: 0 }, SMN = ['접미', '접두', '타락 부여', '룬 소켓', '핵심 노드 부여'], SMC = ['ss', 'pp', 'cc', 'rr', 'nn'], SMX = () => [['일반', ''], ['심연', '아이템마다 1개'], ['에센스', '해당 에센스로만 붙음'], ['피의 제련', '피의 징표로만 붙음, 아이템마다 1개'], ['타락 부여', ''], ['룬', ''], ['합금', '해당 합금으로만 붙음'], ['균열', '균열에서 만든 반지, 허리띠에만 붙음']], SMO = [0, 2, 1, 7, 6, 5, 3, 4];
+const smShut = new Set(), smL = { lv: 0 }, SMN = ['접미', '접두', '타락 부여', '룬 소켓', '핵심 노드 부여'], SMC = ['ss', 'pp', 'cc', 'rr', 'nn'], SMX = () => [['일반', ''], ['심연', '아이템마다 1개'], ['에센스', '해당 에센스로만 붙음'], ['피의 제련', '피의 징표로만 붙음, 아이템마다 1개'], ['타락 부여', ''], ['룬', ''], ['합금', '해당 합금으로만 붙음'], [T('균열', 'Breach'), '균열에서 만든 반지, 허리띠에만 붙음']], SMO = [0, 2, 1, 7, 6, 5, 3, 4];
 const CTN = { Flesh: '육체 (생명력)', Neural: '신경 (마나)', Carapace: '갑각 (방어도, 회피, 에너지 보호막)', "Uul-Netol's": '울네톨 (물리)', "Xoph's": '조프 (화염)', "Tul's": '툴 (냉기)', "Esh's": '에쉬 (번개)', "Chayula's": '차율라 (카오스)', Reaver: '강탈자 (공격)', Sibilant: '쇳소리 (시전)', Skittering: '달리는 (속도)', Adaptive: '적응형 (능력치)', Necrotic: '괴사 (소환수)' }, RKY = { Rune: '룬', SoulCore: '영혼 핵', Idol: '우상' };
 // 퀄리티 최대: 무기와 방어구 30, 반지와 목걸이는 20에 최대 퀄리티 옵션을 더한 값
 const qMax = () => qlOk(RB.b) ? 30 : catOk(RB.b) ? 20 + [...(AF.I[RB.b] || []), ...rbLines()].filter((l, i, L) => L.findIndex(q => tkey(q) === tkey(l)) === i).reduce((a, l) => { const m = l.match(/^\+(\d+)% to Maximum Quality$/i); return a + (m ? +m[1] : 0); }, 0) : 0;
 const smRg = l => esc(koL(l).replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, '($1~$2)')), smNm = l => l.map(q => { const h = koL(q), n = numsOf(q).length; return n === 1 ? lbN(h) : n === 2 && S.lang !== 'en' ? h.replace(/\s*[+-]?[\d.]+~[+-]?[\d.]+%?/, '').replace(/\s+/g, ' ').trim() : h; }).join(' / ');
-const smTg = v => { const n = { d: '심연', e: '에센스', b: '피의 제련', r: '룬', y: '합금', g: '균열' }[v]; return n ? `<em class="gv-tg ${v}">${n}</em>` : ''; };
+const smTg = v => { const n = { d: '심연', e: '에센스', b: '피의 제련', r: '룬', y: '합금', g: T('균열', 'Breach') }[v]; return n ? `<em class="gv-tg ${v}">${n}</em>` : ''; };
 const smTier = (a, k, at) => `<select ${at} aria-label="티어">${k < 0 ? '<option value="-1" selected>범위 밖</option>' : ''}${a.t.map((t, i) => [t, i]).reverse().map(([t, i]) => `<option value="${i}"${i === k ? ' selected' : ''}${lvOk(t[0]) ? '' : ' disabled'}>T${a.t.length - i}${lvOk(t[0]) ? '' : ` (${t[0]}레벨부터)`}</option>`).join('')}</select>`;
 // 넣은 옵션 한 칸. key: 옵션 번호, 타락 부여는 c
 function smSlot(z, key, lk) {
@@ -1395,7 +1395,7 @@ function rowsOf(s) {
 const lvOf = s => { const u = uOf(s), im = imOf(s, u), b = im && im.base || s.base?.[0]; if (im && im.rar === 'NONE' && !u) return null; if (u) return { w: Math.max(1, u.l || 1), i: im && im.ilv || 0, x: 1 }; const B = KOI?.B[b]; if (!B || !AF) return null; const m = Math.max(0, ...rowsOf(s).map(o => o.t ? o.t.t[0] : /^Has 2 Charm Slot/.test(o.L[0].l) ? 30 : 0)); return { w: Math.max(1, B[2], Math.floor(Math.max(0, ...rowsOf(s).map(o => o.t ? o.t.t[0] : 0)) * .8)), i: im && im.ilv || Math.max(1, B[2], m), x: im && im.ilv ? 1 : 0 }; }, lvIt = z => z.i ? z.x ? `${z.i}` : `${z.i} 이상` : '', lvTx = s => { const z = lvOf(s); return z ? `<small class="lvl${GM && !lvOk(z.w) ? ' dn' : ''}">착용 레벨 ${z.w}${z.i ? `, 아이템 레벨 ${lvIt(z)}` : ''}</small>` : ''; };
 const TBT = '티어', rgT = (a, b) => a === b ? fmN(a) : `${fmN(a)}~${fmN(b)}`, fmN = v => String(+(+v).toFixed(2)), lbl = (ko, k) => { const n = (ko.match(NUMR) || []).length; if (n !== 1 || k !== 1 || !/[가-힣]/.test(ko) || /\d%?[가-힣]/.test(ko)) return ko; return ko.replace(/\s*[+-]?\d+(?:\.\d+)?%?\s*/, ' ').replace(/\s+/g, ' ').trim() || ko; };
 // 분열·심연 옵션인지: 불러온 장비는 원문 표시, 만든 장비는 고른 값
-const xTg = (o, im) => { const i = o.L[0].i; if (im?.xt?.[i]) return im.xt[i]; const w = (im?.inf?.find(q => q.i === i)?.raw || []).join(); return /\{fractured\}/.test(w) ? 'f' : /\{desecrated\}/.test(w) ? 'd' : o.t?.a.d ? XK[o.t.a.d] : ''; }, xBd = v => v ? `<em class="gv-tg ${v}">${{ f: '분열', d: '심연', e: '에센스', b: '피의 제련', r: '룬', y: '합금', g: '균열' }[v] || ''}</em> ` : '';
+const xTg = (o, im) => { const i = o.L[0].i; if (im?.xt?.[i]) return im.xt[i]; const w = (im?.inf?.find(q => q.i === i)?.raw || []).join(); return /\{fractured\}/.test(w) ? 'f' : /\{desecrated\}/.test(w) ? 'd' : o.t?.a.d ? XK[o.t.a.d] : ''; }, xBd = v => v ? `<em class="gv-tg ${v}">${{ f: '분열', d: '심연', e: '에센스', b: '피의 제련', r: '룬', y: '합금', g: T('균열', 'Breach') }[v] || ''}</em> ` : '';
 // 한 줄: 티어, 이름, 범위, 숫자 칸
 function rowH(o, ed, s) {
   return o.L.map((z, x) => {

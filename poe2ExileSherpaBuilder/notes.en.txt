@@ -1,3 +1,7 @@
+# 1.36.1 | 2026-12-25 | Fixed
+## English view fix
+- Fixed the leveling guide sometimes not drawing fully after switching language.
+
 # 1.36.0 | 2026-12-25 | Added
 ## New item simulator
 - Your mods are on the left, the mods you can add are in the middle, and the finished item is on the right. The list is grouped by type and each group can be collapsed.

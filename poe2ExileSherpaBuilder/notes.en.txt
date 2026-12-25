@@ -1,3 +1,14 @@
+# 1.37.1 | 2026-12-25 | Improved
+## Unique jewels in the new window
+- Heart of the Well, Prism of Belief and Pale Sovereign's Demand now open in the same simulation window, with corruption enchantments.
+- Heart of the Well: recommended sets and per-modifier DPS on one screen.
+- Prism of Belief: search and pick any skill, not only your main one.
+- Pale Sovereign's Demand: see DPS and which lines your gear turns on for every affinity.
+## Fixed
+- Increased Effect of Prefixes/Suffixes on imported jewels is now calculated.
+- DPS in the simulation window now matches DPS after equipping, including builds that scale with mana or attributes.
+- Pressing Wear or Save right after typing a value now works on the first click.
+
 # 1.37.0 | 2026-12-25 | Added
 ## New simulation window for flasks, charms and jewels
 - They now use the same layout as gear simulation: your modifiers on the left, available ones in the middle, the finished item on the right. Works in both the build view and the leveling guide.

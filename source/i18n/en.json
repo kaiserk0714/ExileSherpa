@@ -3412,5 +3412,18 @@
 "플라스크": "Flask",
 "플라스크 수치": "Flask stats",
 "해당 액체 감정으로만 붙음, 아이템마다 1개": "Only from that Liquid Emotion, one per item",
-"호신부 수치": "Charm stats"
+"호신부 수치": "Charm stats",
+"2개가 다 찼어요. 하나를 빼면 추가할 수 있어요.": "Both slots are full. Remove one to add another.",
+"§ / § 켜짐": "§ / § active",
+"§ 옵션이 붙은 장비 §개": "§ gear: §",
+"가장 높은 수치 기준, 접두 2개와 접미 2개": "At max rolls, 2 prefixes and 2 suffixes",
+"고를 수 있는 스킬": "Available skills",
+"고를 수 있는 친화력": "Available affinities",
+"내 주력 스킬": "My main skill",
+"스킬 고르기": "Choose a skill",
+"스킬 레벨": "Skill level",
+"스킬 레벨 +3 기준": "At +3 levels",
+"스킬 이름 검색": "Search skills",
+"없을 수 있음": "Optional",
+"장비에 맞는 태그의 옵션이 많을수록 위에서부터 켜져요": "More gear with matching modifiers turns on more lines, top first"
 }

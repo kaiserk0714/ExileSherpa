@@ -77,7 +77,7 @@ function nwUp() {
 }
 function nwGo() { GM = gyE = 0;
   const keep = { lang: S.lang, tr: S.tr }; dropIM(); for (const k in S) delete S[k]; Object.assign(S, JSON.parse(S0), keep, { cls: D.C.findIndex(c => c.n === 'Warrior'), nw: 1 }); S.asc = D.C[S.cls].as_[0][0]; S.main = D.G.findIndex(g => g.n === 'Lightning Arrow');
-  RO = null; RI = -1; riOff(); RB = null; JS = null; jq = ''; uq = ''; FQ = ''; FS = null; $('tfq').value = ''; stg = -1; gsel = asel = uop = null; gtab = 'all'; gset = 1; gk = 'Weapon 1'; gShut(); part = null; pop(false); save(); tabs(); form(); say(''); scrollTo(0, 0); $('cls').focus();
+  RO = null; RI = -1; riOff(); RB = null; SZ = null; uq = ''; FQ = ''; FS = null; $('tfq').value = ''; stg = -1; gsel = asel = uop = null; gtab = 'all'; gset = 1; gk = 'Weapon 1'; gShut(); part = null; pop(false); save(); tabs(); form(); say(''); scrollTo(0, 0); $('cls').focus();
 }
 // 젬 퀄리티: 직접 바꾼 값, 불러온 값, 기본값(65레벨부터 20%) 순서
 let QB = 0, QM = {}; const gB = g => S.gq?.[g.n] ?? IM?.act.get(g.n)?.q ?? (S.lv >= 65 ? 20 : 0), gQ = g => gB(g) + gX(g), gX = g => QB + (QM[g.n] || 0);

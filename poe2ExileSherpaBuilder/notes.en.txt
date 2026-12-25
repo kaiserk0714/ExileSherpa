@@ -1,3 +1,8 @@
+# 1.35.1 | 2026-12-25 | Improved
+## Clearer wording
+- Clearer headings in the conditions, cost and spirit tables.
+- Identical conditional effects are now added together, and effects wrongly listed under recent critical hits are fixed.
+
 # 1.35.0 | 2026-12-25 | Added
 ## What is usually true in fights
 - Instead of one 'other conditions' switch, every conditional effect on your character is listed.

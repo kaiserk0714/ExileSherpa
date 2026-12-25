@@ -119,7 +119,7 @@ function pfSum() {
   };
   for (const i of c.L) { const n = E.N.get(i); for (const z of n._s || n.s) add(z, n.t === 0 ? sm : 1); } for (const i of q.A.order) { const n = E.AN[q.o.asc].get(i); if (!n) continue; const p = q.A.pick(i); for (const z of p !== null ? n.e.o[p][1] : n.s) add(z, 1); }
   const f = v => String(+v.toFixed(1)), row = o => { if (o.n === null) return `<div class="pfr w"><span>${esc(o.t)}</span>${o.x > 1 ? `<b>×${o.x}</b>` : ''}</div>`; const t = o.t.replace(o.n, f(Math.abs(o.v))), m = t.match(/^([^%]*?) ([\d.]+%) (증가|감소)$/) || t.match(/^([\d.]+%) (increased) ([^%]*)$/); if (!m) return `<div class="pfr w"><span>${esc(t)}</span></div>`; const E9 = /^[\d.]+%$/.test(m[1]); return `<div class="pfr"><span>${esc(E9 ? m[3] : m[1])}</span><b>${o.v < 0 || !E9 && m[3] === '감소' ? '−' : ''}${E9 ? m[1] : m[2]}</b></div>`; };
-  const Z = [...M.values()].filter(z => z.n === null || z.v).sort((a, b) => (a.n === null) - (b.n === null) || b.v - a.v), A = Z.filter(z => !z.c), B = Z.filter(z => z.c); return `${A.map(row).join('')}${B.length ? `<h5>조건을 채워야 적용</h5>${B.map(row).join('')}` : ''}` || '<p class="dim">피해를 올리는 효과가 없어요.</p>';
+  const Z = [...M.values()].filter(z => z.n === null || z.v).sort((a, b) => (a.n === null) - (b.n === null) || b.v - a.v), A = Z.filter(z => !z.c), B = Z.filter(z => z.c); return `${A.map(row).join('')}${B.length ? `<h5>조건부 효과</h5>${B.map(row).join('')}` : ''}` || '<p class="dim">피해를 올리는 효과가 없어요.</p>';
 }
 function dpDraw(el, top, B, T9, i9, key) {
   const y9 = [...el.querySelectorAll('.dp-s, .dp-q')].map(x => x.scrollTop), k9 = el.dataset.k; el.dataset.k = i9;

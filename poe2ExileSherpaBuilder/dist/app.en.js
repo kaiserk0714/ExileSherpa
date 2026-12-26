@@ -25742,6 +25742,7 @@ let bdOn = 0,
   bdV = null,
   bdTyped = 0,
   bdSeq = 0;
+const BD_LC = new Map();
 bdEl.id = 'bd';
 bdEl.hidden = true;
 $('main').append(bdEl);
@@ -25878,9 +25879,19 @@ const bdBand = (name, extra, write) => `<div class="bd-h bd-bar"><h2>${name}</h2
     return g ? gn(g) : n;
   },
   bdKind = x => (x ? `${esc(cn(x.c))} · ${esc(cn(x.a))} · ${esc(bdSkill(x.k))}` : 'Class · Ascendancy · Skill');
+// 받은 목록은 기억해 두고 먼저 보여 준 뒤, 새로 받은 것이 다르면 바꾼다
 async function bdList(v, put) {
-  const r = await bdApi(`posts?board=${v.board}&page=${v.page || 1}${bdQuery(v)}`),
-    write = bdWrite(v.board),
+  const path = `posts?board=${v.board}&page=${v.page || 1}${bdQuery(v)}`,
+    old = BD_LC.get(path);
+  if (old) bdRows(v, JSON.parse(old), put);
+  const r = await bdApi(path),
+    now = JSON.stringify(r);
+  if (now === old) return;
+  BD_LC.set(path, now);
+  bdRows(v, r, put);
+}
+function bdRows(v, r, put) {
+  const write = bdWrite(v.board),
     qna = v.board === 'qna';
   if (v.board === 'build') return bdCards(v, r, write, put);
   const row = p =>
@@ -25904,11 +25915,12 @@ function bdBuild(b, ask) {
   return `<div class="bd-bld"><div class="i"><small class="dim">${bdKind(x)}</small><b>${esc(b.title)}</b></div><div class="d"><b>${x?.d ? fm(x.d) : '-'}</b> <small class="dim">Expected DPS</small></div><div class="bt">${buttons}</div></div>`;
 }
 async function bdPost(v, put) {
-  const { post: p, comments } = await bdApi('posts/' + v.id),
+  const { post: p, comments, near } = await bdApi(`posts/${v.id}${bdQuery(v).replace('&', '?')}`),
     qna = v.board === 'qna';
   v.post = p;
-  // 질문 글은 태그한 빌드를 받아 카드로 보인다
-  v.build = v.board === 'build' ? p : p.tag?.id ? await bdApi('posts/' + p.tag.id).then(r => r.post, () => null) : null;
+  // 질문 글은 태그한 빌드를 카드로 보인다
+  v.build = v.board === 'build' ? p : p.tag?.id ? p.tag : null;
+  const nav = k => (near?.[k] ? `data-post="${near[k]}"` : 'disabled');
   const info = bdSplit(v.build?.buildCode)[2],
     chip = v.board === 'build' && info ? `<i class="bd-st">${esc(cn(info.c))}</i>` : qna ? bdAnswer(comments.length) : p.pinned ? '<i class="bd-badge">Pinned</i>' : bdStatus(p.status),
     badge = c =>
@@ -25918,7 +25930,7 @@ async function bdPost(v, put) {
   put(
     bdBand(BD_NAME[v.board], bdPublic(v.board), bdWrite(v.board)) +
       `<article class="bd-box"><header class="bd-ph"><div class="h"><div class="tt">${chip}<h3>${esc(p.title)}</h3></div><p class="dim">${bdWho(p.author)} · ${bdDate(p.createdAt, 1)} · <span>Views</span> ${p.views ?? 0} · <span>Suggested</span> ${p.likes ?? 0} · <span>${count}</span> ${comments.length}</p></div>
-<div class="bd-nav"><button type="button" class="btn" data-near="prev" disabled>‹ <span>Older</span></button><button type="button" class="btn" data-act="list">List</button><button type="button" class="btn" data-near="next" disabled><span>Newer</span> ›</button></div></header><div class="bd-pb">` +
+<div class="bd-nav"><button type="button" class="btn" ${nav('prev')}>‹ <span>Older</span></button><button type="button" class="btn" data-act="list">List</button><button type="button" class="btn" ${nav('next')}><span>Newer</span> ›</button></div></header><div class="bd-pb">` +
       (p.tag ? `<p class="bd-tag"><span>${p.tag.id ? 'Asked to' : 'Tagged build'}</span>: ${p.tag.id ? `<b>@${bdWho(p.tag.author)}</b> · <button type="button" data-tag="${p.tag.id}">${esc(p.tag.title)}</button>` : '<span>Deleted build</span>'}</p>` : '') +
       bdBuild(v.build, v.board === 'build') +
       (p.blind ? '<p class="au-warn">This post is temporarily hidden.</p>' : '') +
@@ -25937,7 +25949,6 @@ async function bdPost(v, put) {
         : '<p class="dim">Sign in to write a comment</p>') +
       '</div></section>'
   );
-  bdNear(v, bdSeq).catch(e => console.warn(e));
 }
 // 댓글 아래에 대댓글을 붙인다. 부모가 지워진 대댓글은 '삭제된 댓글' 아래에 모은다
 function bdThread(list, draw) {
@@ -25962,29 +25973,6 @@ function bdReply(b) {
     `<form data-bdf="comment" class="bd-cf bd-rf" data-of="${b.dataset.re}"><input type="hidden" name="parentId" value="${b.dataset.re}"><textarea name="body" rows="2" maxlength="1000" placeholder="Write a reply" required></textarea><button class="btn on">Post reply</button><p class="au-e" role="alert"></p></form>`
   );
   box.nextElementSibling.querySelector('textarea').focus();
-}
-// 목록에서 바로 앞뒤 글을 찾는다. 쪽 끝이면 옆 쪽까지 본다
-async function bdNear(v, seq) {
-  const list = n => bdApi(`posts?board=${v.board}&page=${n}${bdQuery(v)}`);
-  let n = v.page || 1,
-    r = await list(n),
-    i = r.items.findIndex(x => x.id === v.id);
-  for (let k = 1; i < 0 && k <= r.pageCount; k++) {
-    r = await list((n = k));
-    i = r.items.findIndex(x => x.id === v.id);
-  }
-  if (i < 0 || seq !== bdSeq) return;
-  const near = {
-    next: r.items[i - 1] || (n > 1 ? (await list(n - 1)).items.at(-1) : null),
-    prev: r.items[i + 1] || (n < r.pageCount ? (await list(n + 1)).items[0] : null)
-  };
-  for (const [k, x] of Object.entries(near)) {
-    const b = bdEl.querySelector(`[data-near="${k}"]`);
-    if (b && x) {
-      b.disabled = false;
-      b.dataset.post = x.id;
-    }
-  }
 }
 // 신고 사유를 고르는 창
 function bdReport(path) {
@@ -26026,7 +26014,7 @@ const bdGuide = c => /^\s*ESG\d+-/.test(c),
     return [code, pob, i];
   };
 // 빌드 소개 목록: 직업 단추, 제목 검색, 카드. 글이 없으면 빈 카드 한 칸
-async function bdCards(v, r, write, put) {
+function bdCards(v, r, write, put) {
   const posts = r.items,
     info = posts.map(p => bdSplit(p.buildCode)[2]),
     card = (p, x) =>
@@ -26105,6 +26093,7 @@ async function bdMsg(v, put) {
 }
 // 인증한 지 30분이 지나 서버가 번호를 달라고 할 때만 창을 띄워 받고 같은 요청을 다시 보낸다
 async function bdSend(path, method, body) {
+  BD_LC.clear();
   try {
     return await bdApi(path, method, body);
   } catch (err) {

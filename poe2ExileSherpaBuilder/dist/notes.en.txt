@@ -1,3 +1,8 @@
+# 1.62.24 | 2026-12-27 | Fixed
+## Screen
+- Board lists appear right away when reopened
+- Posts open faster
+
 # 1.62.23 | 2026-12-27 | Fixed
 ## Screen
 - Ascendancy and item skills use the game gem images

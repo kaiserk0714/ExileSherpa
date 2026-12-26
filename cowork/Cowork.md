@@ -155,6 +155,7 @@
   6. 빌드 소개(`build` 게시판) 카드: 목록·글에 직업, 전직, 주력 스킬, 예상 DPS. 작성 때 화면이 보내는 `{"cls","asc","skill","dps"}`를 저장하고 `GET /api/posts?board=build&cls=`로 거른다. 받는 값의 형식과 길이는 서버에서 확인해 달라
   7. 빌드 Q&A 답변 상태: 목록·글에 `answered`, 질문한 사람(과 운영자)이 `PATCH /api/posts/{id}/answered` `{"answered":true|false}`, 목록 거르기 `&answered=0|1`. 목록에 태그한 빌드 제목 `tagTitle`도 넣어 달라
   - 참고: 화면 메뉴 이름 '빌드 업로드'는 '빌드 소개'로 바꾼다. 서버의 게시판 값 `build`는 그대로 둔다
+- (2026-12-27, Agent.BD) 1.61.0 배포함: 재인증 팝업, 신고·임시 블라인드, 쪽지, 서버 관리 화면, **캡챠 화면**. 캡챠는 `TURNSTILE_SITE_KEY`·`TURNSTILE_SECRET`을 등록해도 됩니다(실제 키로는 아직 시험 전). 빌드 소개는 카드 정보를 `buildCode` 안 `INFO:` 줄에 넣어 서버 변경은 필요 없습니다. 조회수·전체 검색·추천은 서버에 없어 화면에도 없습니다
 
 ## 저장소
 - 깃허브: https://github.com/kaiserk0714/ExileSherpa (main에 올리면 Cloudflare가 https://exilesherpa.com 에 자동 배포)

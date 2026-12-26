@@ -1,6 +1,8 @@
 # 1.56.0 | 2026-12-26 | Improved
 ## Home
 - Added a Terms and Privacy Policy popup
+## Account
+- Added deleted-post retention to the sign-up notice
 
 # 1.55.0 | 2026-12-26 | Improved
 ## Account

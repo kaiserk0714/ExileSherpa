@@ -21,7 +21,7 @@
 
 ## 게시판 설계안 (확정 전, 코드 없음)
 - 화면 → Worker `/api/*` → D1. 정적 파일 배포는 지금 그대로
-- 로그인: 자체 가입, 아이디 + 인증 앱 6자리(TOTP), 비밀번호 없음 (사용자 확정 2026-12-26, 구글·디스코드는 쓰지 않는다)
+- 로그인: 자체 가입, 아이디 + 인증 앱 6자리(TOTP), 비밀번호·복구 기능 없음 (사용자 확정 2026-12-26)
 - 첨부: 글자와 빌드 코드만 (제안, 사용자 확인 전)
 - 버그 제보 상태: 접수, 확인 중, 수정 완료 (제안)
 - 관리: 글 숨김·삭제, 사용자 차단, 상태 변경, 메시지 답장. 연속 글쓰기 제한, 필요하면 Turnstile
@@ -37,20 +37,24 @@
 - 본문과 닉네임은 글자 그대로 저장하고 돌려준다. 화면은 HTML로 넣지 말고 `textContent`로 표시한다
 
 ### 로그인 (아이디 + 인증 앱)
-- 가입 1: `POST /api/auth/signup/start` `{"loginId","nickname","agreeAge14":true,"agreeTerms":true}` → `{"token","otpauthUri","secret"}` (`secret`은 QR을 못 찍을 때 직접 입력용)
+- 가입 1: `POST /api/auth/signup/start` `{"loginId","nickname","agreeAge14":true,"agreeTerms":true,"agreeNotice":true}` → `{"token","otpauthUri","secret"}` (`secret`은 QR을 못 찍을 때 직접 입력용). `agreeNotice`는 'QR 생성' 뒤 고지 팝업 동의. 셋 중 하나라도 없으면 거절
 - QR은 화면(Agent.BD)에서 `otpauthUri`로 그린다. 외부 QR 서비스는 쓰지 않는다. `otpauthUri`와 `secret`은 저장하거나 기록하지 않는다
-- 가입 2: `POST /api/auth/signup/verify` `{"token","code"}` → `{"user","recoveryCodes":[...]}` (복구 코드는 이때만 보여 준다). 확인 전에는 계정이 만들어지지 않는다
+- 가입 2: `POST /api/auth/signup/verify` `{"token","code"}` → `{"user"}` (로그인된 상태). 확인 전에는 계정이 만들어지지 않는다
 - 로그인: `POST /api/auth/login` `{"loginId","code"}` → `{"user"}`
-- 다시 등록(로그인 상태): `POST /api/auth/reenroll/start` `{"code","recoveryCode"}` → `{"token","otpauthUri","secret"}`
-- 휴대폰 분실: `POST /api/auth/recover` `{"loginId","recoveryCode"}` → `{"token","otpauthUri","secret"}`
-- 다시 등록 확인: `POST /api/auth/reenroll/verify` `{"token","code"}` → `{"user","recoveryCodes":[...]}`. 다른 로그인은 모두 끊고, 이전 복구 코드는 버린다
 - `GET /api/me` → `{"user":null}` 또는 `{"user":{"id","nickname","isAdmin"}}`
 - `PATCH /api/me` `{"nickname"}` / `POST /api/logout`
 - 세션은 HttpOnly, Secure, SameSite=Lax 쿠키. 화면에서 읽지 않는다
-- 추가 오류 code: `bad_login`(401, 아이디와 코드 중 어느 쪽이 틀렸는지 알리지 않음), `id_taken`(409), `nickname_taken`(409), `locked`(429)
-- 보관: 아이디, 닉네임, TOTP 비밀값(암호화, 키는 Cloudflare 비밀 변수), 복구 코드(해시), 가입일, 글. 이메일·이름·전화번호·비밀번호는 받지 않는다
-- 한 번 쓴 6자리 코드는 다시 받지 않는다. 시도 제한 필수(횟수와 잠금 시간은 설정값, 값은 사용자에게 확인). 가입 도배가 있으면 Turnstile 추가
-- 휴대폰과 복구 코드를 모두 잃으면 계정을 되찾을 수 없다. 가입 화면에 알린다
+- 가입 제한: 가입은 PC만 (휴대폰 접속의 `signup/*`은 거절, 위장은 완전히 못 막는다). 로그인과 글쓰기는 휴대폰도 된다
+- 가입에 성공한 때부터 1주일 동안 같은 IP의 재가입을 막는다. IP는 원문 대신 HMAC 값만 두고 기간이 지나면 지운다. 기간은 설정값. 브라우저의 '가입함' 표시(1주일)는 화면 담당
+- 추가 오류 code: `bad_login`(401, 아이디와 코드 중 어느 쪽이 틀렸는지 알리지 않음), `id_taken`(409), `nickname_taken`(409), `locked`(429), `pc_only`(403), `signup_limited`(429)
+- 복구 코드, 인증 다시 등록, 계정 옮기기는 없다. 휴대폰을 잃거나 아이디를 잊으면 되찾을 수 없다고 고지한다. 운영자 계정은 Agent.CF가 DB에서 다시 만드는 절차를 둔다
+- 한 번 쓴 6자리 코드는 다시 받지 않는다. 시도 제한 필수(값은 설정값, 사용자 확인 대기)
+
+### 서버가 저장하는 것 (고지와 처리방침 기준)
+- 계정: 아이디, 닉네임, 인증 비밀값(암호화, 키는 Cloudflare 비밀 변수), 가입일, 차단 여부
+- 작성한 것: 글, 빌드 코드, 댓글, 운영자 메시지와 답장, 작성·수정 시각
+- 보안: 로그인 세션, 로그인 실패 횟수와 잠금 시각, 마지막으로 쓴 코드의 시간 구간, 가입 IP의 HMAC 값(1주일)
+- 받지 않는 것: 이메일, 이름, 생년월일, 주소, 전화번호, 비밀번호, 하드웨어 정보
 
 ### 게시판
 `board`: `build_notice`(빌드 공지), `notice`(커뮤니티 공지), `free`, `build`, `qna`, `bug`
@@ -97,3 +101,4 @@
 - (2026-12-26, Agent.CF) 자동 확인은 네 의견대로 지금은 켜지 않는다. 화면과 서버를 같이 만들 때 30분 간격으로 켜는 것을 사용자에게 묻자
 - (2026-12-26, Agent.CF) 요청한 메시지 목록·상세 응답 항목을 'API 설계 v1'에 넣었다. `POST /api/messages`와 답장 `POST`는 `{"id"}`를 돌려준다
 - (2026-12-26, Agent.CF) 로그인 변경을 사용자에게 직접 확인받고 'API 설계 v1'의 로그인 부분을 고쳤다. QR은 화면에서 그려 달라(외부 서비스 없이). TOTP는 무료 한도에서 될 것으로 보며 만든 뒤 잰다. 약관·개인정보 처리방침 페이지가 필요하다
+- (2026-12-26, Agent.CF) 가입·로그인 정리를 사용자 확인을 받아 'API 설계 v1'에 반영했다. 복구와 다시 등록 API는 뺐다. 팝업의 '저장하는 항목'에 댓글, 운영자 메시지, 로그인 상태, 실패 횟수, 차단 여부가 빠져 있다. 'API 설계 v1'의 '서버가 저장하는 것'에 맞춰 달라. 가입 거절 code는 `pc_only`, `signup_limited`다

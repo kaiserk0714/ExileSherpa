@@ -12,16 +12,24 @@ const toHex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padSta
 export const randomToken = () => toBase64(crypto.getRandomValues(new Uint8Array(32)));
 export const sha256 = async (value) => toHex(await crypto.subtle.digest('SHA-256', encoder.encode(value)));
 
-// 비밀 변수 하나에서 용도별 키를 나눠 만든다
-async function deriveKey(env, info, algorithm, usages) {
+const derived = new Map();
+
+// 비밀 변수 하나에서 용도별 키를 나눠 만들고, 같은 서버 인스턴스에서는 다시 쓴다
+function deriveKey(env, info, algorithm, usages) {
   if (!env.APP_SECRET || env.APP_SECRET.length < 32) throw new Error('missing secret APP_SECRET');
-  const base = await crypto.subtle.importKey('raw', encoder.encode(env.APP_SECRET), 'HKDF', false, ['deriveKey']);
-  const params = { name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(), info: encoder.encode(info) };
-  return crypto.subtle.deriveKey(params, base, algorithm, false, usages);
+  const cacheKey = `${info}\n${env.APP_SECRET}`;
+  if (!derived.has(cacheKey)) {
+    const params = { name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(), info: encoder.encode(info) };
+    derived.set(cacheKey, crypto.subtle.importKey('raw', encoder.encode(env.APP_SECRET), 'HKDF', false, ['deriveKey'])
+      .then((base) => crypto.subtle.deriveKey(params, base, algorithm, false, usages)));
+  }
+  return derived.get(cacheKey);
 }
 
+const sealKey = (env, purpose) => deriveKey(env, purpose, { name: 'AES-GCM', length: 256 }, ['encrypt', 'decrypt']);
+
 export async function seal(env, purpose, value) {
-  const key = await deriveKey(env, purpose, { name: 'AES-GCM', length: 256 }, ['encrypt']);
+  const key = await sealKey(env, purpose);
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoder.encode(JSON.stringify(value)));
   return `${toBase64(iv)}.${toBase64(new Uint8Array(data))}`;
@@ -29,7 +37,7 @@ export async function seal(env, purpose, value) {
 
 export async function open(env, purpose, sealed) {
   const [iv, data] = String(sealed).split('.');
-  const key = await deriveKey(env, purpose, { name: 'AES-GCM', length: 256 }, ['decrypt']);
+  const key = await sealKey(env, purpose);
   const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromBase64(iv) }, key, fromBase64(data));
   return JSON.parse(decoder.decode(plain));
 }
@@ -72,8 +80,10 @@ export function base32Decode(s) {
 
 export const newSecret = () => base32Encode(crypto.getRandomValues(new Uint8Array(SECRET_BYTES)));
 
-export async function totpCode(secret, step) {
-  const key = await crypto.subtle.importKey('raw', base32Decode(secret), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+const totpKey = (secret) =>
+  crypto.subtle.importKey('raw', base32Decode(secret), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+
+async function codeAt(key, step) {
   const counter = new DataView(new ArrayBuffer(8));
   counter.setBigUint64(0, BigInt(step));
   const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, counter.buffer));
@@ -82,13 +92,16 @@ export async function totpCode(secret, step) {
   return String(number % 10 ** TOTP_DIGITS).padStart(TOTP_DIGITS, '0');
 }
 
+export const totpCode = async (secret, step) => codeAt(await totpKey(secret), step);
+
 // 맞는 코드의 시간 구간을 돌려주고 없으면 null
 export async function matchStep(secret, code, seconds, window) {
   if (typeof code !== 'string' || !/^\d{6}$/.test(code)) return null;
   const current = Math.floor(seconds / TOTP_PERIOD);
+  const key = await totpKey(secret);
   let matched = null;
   for (let step = current - window; step <= current + window; step++) {
-    if ((await totpCode(secret, step)) === code) matched = step;
+    if ((await codeAt(key, step)) === code) matched = step;
   }
   return matched;
 }

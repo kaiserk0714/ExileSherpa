@@ -185,6 +185,13 @@ export async function login(env, request, body) {
   return startSession(env, user);
 }
 
+// "횟수:일수"를 쉼표로 이은 설정값을 횟수 순으로 읽는다
+export const warnBans = (env) => String(env.WARN_BANS).split(',').map((rule) => {
+  const [count, days] = rule.split(':').map(Number);
+  if (!(count > 0 && days > 0)) throw new Error('missing setting WARN_BANS');
+  return { count, days };
+}).sort((a, b) => a.count - b.count);
+
 // 화면이 안내에 쓰는 값만 골라서 내보낸다
 export async function publicConfig(env) {
   return json({
@@ -199,6 +206,8 @@ export async function publicConfig(env) {
     adminPanel: true,
     report: true,
     banDays: String(env.BAN_DAYS).split(',').map(Number),
+    warnBans: warnBans(env),
+    moderation: true,
     reauthSeconds: setting(env, 'REAUTH_SECONDS'),
   });
 }
@@ -231,6 +240,7 @@ export function accountRemoval(env, user) {
     unlink('posts'), unlink('comments'), unlink('messages'), unlink('replies'),
     env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM reports WHERE user_id = ?').bind(user.id),
+    env.DB.prepare('DELETE FROM notices WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM users WHERE id = ?').bind(user.id),
   ];
 }

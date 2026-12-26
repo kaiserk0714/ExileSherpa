@@ -13,8 +13,17 @@ CREATE TABLE IF NOT EXISTS users (
   last_step INTEGER NOT NULL DEFAULT 0,
   last_write_at INTEGER NOT NULL DEFAULT 0,
   news_read_at TEXT,
-  banned_until INTEGER NOT NULL DEFAULT 0
+  banned_until INTEGER NOT NULL DEFAULT 0,
+  warnings INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS notices (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  note TEXT NOT NULL,
+  banned_until TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS notices_user ON notices (user_id);
 CREATE TABLE IF NOT EXISTS sessions (
   token_hash TEXT PRIMARY KEY,
   user_id INTEGER NOT NULL,
@@ -62,7 +71,8 @@ CREATE TABLE IF NOT EXISTS messages (
   author_id INTEGER,
   title TEXT NOT NULL,
   body TEXT NOT NULL,
-  created_at TEXT NOT NULL
+  created_at TEXT NOT NULL,
+  admin_read INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS messages_author ON messages (author_id, id DESC);
 CREATE TABLE IF NOT EXISTS replies (

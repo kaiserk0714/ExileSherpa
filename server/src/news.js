@@ -1,6 +1,6 @@
 import { json, nowIso, setting } from './http.js';
 import { requireUser } from './auth.js';
-import { BLIND_TEXT, author } from './board.js';
+import { author, hiddenText, isHidden } from './board.js';
 
 // 내 앞으로 온 소식을 모으며, ?1은 내 번호이고 운영자에게는 새 메시지와 이용자 답장이 더해진다
 function newsSql(isAdmin) {
@@ -12,6 +12,7 @@ function newsSql(isAdmin) {
     `SELECT 'reply', m.id, 'msg', m.title, r.author_id, r.created_at, NULL, 0
        FROM replies r JOIN messages m ON m.id = r.message_id
        WHERE r.author_id IS NOT ?1${isAdmin ? '' : ' AND m.author_id = ?1'}`,
+    `SELECT 'notice', id, NULL, note, NULL, created_at, banned_until, 0 FROM notices WHERE user_id = ?1`,
   ];
   if (isAdmin) {
     parts.push(`SELECT 'message', id, 'msg', title, author_id, created_at, NULL, 0 FROM messages WHERE author_id IS NOT ?1`);
@@ -28,11 +29,15 @@ export async function listNews(env, request) {
   const { results } = await env.DB.prepare(
     `${all} SELECT n.*, u.nickname FROM news n LEFT JOIN users u ON u.id = n.author_id ORDER BY n.created_at DESC LIMIT ?2`
   ).bind(user.id, setting(env, 'PAGE_SIZE')).all();
-  const items = results.map((row) => ({
-    type: row.type, id: row.id, board: row.board, title: row.blind === 1 && row.type === 'tag' ? BLIND_TEXT : row.title, author: author(row),
-    createdAt: row.created_at, new: row.created_at > seen,
-    ...(row.type === 'tag' ? { buildTitle: row.build_title } : {}),
-  }));
+  // 쪽지는 보낸 운영자를 알리지 않으며, title 칸에 내용이, build_title 칸에 정지 끝 시각이 온다
+  const items = results.map((row) => (row.type === 'notice'
+    ? { type: row.type, id: row.id, note: row.title, bannedUntil: row.build_title, createdAt: row.created_at, new: row.created_at > seen }
+    : {
+      type: row.type, id: row.id, board: row.board,
+      title: isHidden(row) && row.type === 'tag' ? hiddenText(row) : row.title, author: author(row),
+      createdAt: row.created_at, new: row.created_at > seen,
+      ...(row.type === 'tag' ? { buildTitle: row.build_title } : {}),
+    }));
   return json({ unread: count.n, items });
 }
 

@@ -1,18 +1,24 @@
 import { fail, json, nowIso, nowSeconds, setting, text } from './http.js';
-import { accountRemoval, bannedUntil, codeFree, currentUser, isBanned, requireUser, useCode } from './auth.js';
+import { accountRemoval, bannedUntil, codeFree, currentUser, isBanned, requireUser, useCode, warnBans } from './auth.js';
 
 const BOARDS = ['build_notice', 'notice', 'free', 'build', 'qna', 'bug'];
 const ADMIN_BOARDS = ['build_notice', 'notice'];
-const BUG_STATUS = ['received', 'checking', 'fixed'];
+const BUG_STATUS = ['received', 'checking', 'working', 'fixed'];
+const MESSAGE_STATES = ['new', 'waiting', 'done'];
 const GONE = '탈퇴한 사용자';
 const TAG_OPTIONAL = 'free';
 const TAG_REQUIRED = 'qna';
 const BUILD_BOARD = 'build';
 const REPORT_REASONS = ['abuse', 'ad', 'spam', 'etc'];
 export const BLIND_TEXT = '신고가 누적되어 임시로 가려졌습니다';
+const ADMIN_BLIND_TEXT = '운영자가 가렸습니다';
+
+// blind 1은 신고 누적, 3은 운영자가 직접 가린 것이다
+export const isHidden = (row) => row.blind === 1 || row.blind === 3;
+export const hiddenText = (row) => (row.blind === 3 ? ADMIN_BLIND_TEXT : BLIND_TEXT);
 
 // 가려진 내용은 작성자와 운영자에게만 그대로 보인다
-export const shown = (row, value, user) => (row.blind === 1 && !owns(user, row) ? BLIND_TEXT : value);
+export const shown = (row, value, user) => (isHidden(row) && !owns(user, row) ? hiddenText(row) : value);
 
 export const author = (row) => (row.author_id === null || row.nickname === null
   ? { id: null, nickname: GONE }
@@ -149,15 +155,20 @@ function postFields(env, boardName, body) {
 export async function listPosts(env, request, body, params, url) {
   const board = url.searchParams.get('board');
   if (!BOARDS.includes(board)) fail('invalid');
-  const p = await paging(env, url, 'SELECT COUNT(*) AS n FROM posts WHERE board = ?', [board]);
+  const status = url.searchParams.get('status');
+  if (status !== null && (board !== 'bug' || !BUG_STATUS.includes(status))) fail('invalid');
+  const where = status === null ? 'p.board = ?' : 'p.board = ? AND p.status = ?';
+  const binds = status === null ? [board] : [board, status];
+  const p = await paging(env, url, `SELECT COUNT(*) AS n FROM posts p WHERE ${where}`, binds);
   const { results } = await env.DB.prepare(
     `SELECT p.id, p.board, p.title, p.blind, p.author_id, p.status, p.created_at, u.nickname,
        (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) AS comment_count
-     FROM posts p LEFT JOIN users u ON u.id = p.author_id WHERE p.board = ? ORDER BY p.id DESC LIMIT ? OFFSET ?`
-  ).bind(board, p.size, p.offset).all();
+     FROM posts p LEFT JOIN users u ON u.id = p.author_id WHERE ${where}
+     ORDER BY p.id DESC LIMIT ? OFFSET ?`
+  ).bind(...binds, p.size, p.offset).all();
   const items = results.map((row) => ({
     id: row.id, board: row.board, title: shown(row, row.title), author: author(row), createdAt: row.created_at,
-    commentCount: row.comment_count, status: row.status, blind: row.blind === 1,
+    commentCount: row.comment_count, status: row.status, blind: isHidden(row),
   }));
   return json({ items, page: p.page, pageCount: p.pageCount });
 }
@@ -170,13 +181,13 @@ export async function getPost(env, request, body, [id]) {
   ).bind(row.id).all();
   const comments = results.map((c) => ({
     id: c.id, author: author(c), body: shown(c, c.body, user), createdAt: c.created_at, canDelete: owns(user, c),
-    blind: c.blind === 1,
+    blind: isHidden(c),
   }));
   return json({
     post: {
       id: row.id, board: row.board, title: shown(row, row.title, user), author: author(row), createdAt: row.created_at,
       commentCount: comments.length, status: row.status, body: shown(row, row.body, user),
-      buildCode: row.blind === 1 && !owns(user, row) ? '' : row.build_code, blind: row.blind === 1,
+      buildCode: isHidden(row) && !owns(user, row) ? '' : row.build_code, blind: isHidden(row),
       updatedAt: row.updated_at, canEdit: owns(user, row), tag: await tagOf(env, row),
     },
     comments,
@@ -260,23 +271,30 @@ export async function createMessage(env, request, body) {
   return json({ id: done.meta.last_row_id });
 }
 
+// 마지막 답장이 운영자 것이면 답한 문의로 본다
+const ANSWERED = `COALESCE((SELECT ru.is_admin FROM replies r LEFT JOIN users ru ON ru.id = r.author_id
+  WHERE r.message_id = m.id ORDER BY r.id DESC LIMIT 1), 0)`;
+const STATE = `CASE WHEN ${ANSWERED} = 1 THEN 'done' WHEN m.admin_read = 1 THEN 'waiting' ELSE 'new' END`;
+
 export async function listMessages(env, request, body, params, url) {
   const user = await requireUser(env, request);
-  const where = user.is_admin ? '' : 'WHERE m.author_id = ?';
-  const binds = user.is_admin ? [] : [user.id];
+  const state = user.is_admin ? url.searchParams.get('state') : null;
+  if (state !== null && !MESSAGE_STATES.includes(state)) fail('invalid');
+  const where = !user.is_admin ? 'WHERE m.author_id = ?' : state ? `WHERE ${STATE} = ?` : '';
+  const binds = !user.is_admin ? [user.id] : state ? [state] : [];
   const p = await paging(env, url, `SELECT COUNT(*) AS n FROM messages m ${where}`, binds);
   const { results } = await env.DB.prepare(
     `SELECT m.id, m.title, m.author_id, m.created_at, u.nickname,
        (SELECT COUNT(*) FROM replies r WHERE r.message_id = m.id) AS reply_count,
        (SELECT MAX(r.created_at) FROM replies r WHERE r.message_id = m.id) AS last_reply_at,
-       COALESCE((SELECT ru.is_admin FROM replies r LEFT JOIN users ru ON ru.id = r.author_id
-         WHERE r.message_id = m.id ORDER BY r.id DESC LIMIT 1), 0) AS answered
+       ${ANSWERED} AS answered, ${STATE} AS state
      FROM messages m LEFT JOIN users u ON u.id = m.author_id ${where}
      ORDER BY ${user.is_admin ? 'answered, ' : ''}m.id DESC LIMIT ? OFFSET ?`
   ).bind(...binds, p.size, p.offset).all();
   const items = results.map((row) => ({
     id: row.id, title: row.title, author: author(row), createdAt: row.created_at,
     replyCount: row.reply_count, lastReplyAt: row.last_reply_at, answered: !!row.answered,
+    ...(user.is_admin ? { state: row.state } : {}),
   }));
   return json({ items, page: p.page, pageCount: p.pageCount });
 }
@@ -291,6 +309,7 @@ async function ownMessage(env, user, id) {
 export async function getMessage(env, request, body, [id]) {
   const user = await requireUser(env, request);
   const row = await ownMessage(env, user, id);
+  if (user.is_admin) await env.DB.prepare('UPDATE messages SET admin_read = 1 WHERE id = ?').bind(row.id).run();
   const { results } = await env.DB.prepare(
     `SELECT r.*, u.nickname, u.is_admin FROM replies r LEFT JOIN users u ON u.id = r.author_id
      WHERE r.message_id = ? ORDER BY r.id`
@@ -310,26 +329,33 @@ export async function createReply(env, request, body, [id]) {
   await confirmWrite(env, user, body.code);
   const done = await env.DB.prepare('INSERT INTO replies (message_id, author_id, body, created_at) VALUES (?, ?, ?, ?)')
     .bind(row.id, user.id, content, nowIso(env)).run();
+  await env.DB.prepare('UPDATE messages SET admin_read = ? WHERE id = ?').bind(user.is_admin ? 1 : 0, row.id).run();
   return json({ id: done.meta.last_row_id });
 }
 
-// 마지막 답장이 운영자 것이면 답한 문의로 보며, 회원 목록은 운영자만 본다
+// 회원 목록은 운영자만 본다
 export async function listUsers(env, request, body, params, url) {
   await requireUser(env, request, { admin: true });
   const p = await paging(env, url, 'SELECT COUNT(*) AS n FROM users', []);
   const { results } = await env.DB.prepare(
-    `SELECT u.id, u.login_id, u.nickname, u.is_admin, u.banned, u.banned_until, u.created_at,
+    `SELECT u.id, u.login_id, u.nickname, u.is_admin, u.banned, u.banned_until, u.warnings, u.created_at,
        (SELECT COUNT(*) FROM posts p WHERE p.author_id = u.id) AS post_count,
        (SELECT COUNT(*) FROM comments c WHERE c.author_id = u.id) AS comment_count
      FROM users u ORDER BY u.id DESC LIMIT ? OFFSET ?`
   ).bind(p.size, p.offset).all();
   const items = results.map((row) => ({
     id: row.id, loginId: row.login_id, nickname: row.nickname, isAdmin: !!row.is_admin, banned: isBanned(env, row),
-    bannedUntil: bannedUntil(env, row),
+    bannedUntil: bannedUntil(env, row), warnings: row.warnings,
     createdAt: row.created_at, postCount: row.post_count, commentCount: row.comment_count,
   }));
   return json({ items, page: p.page, pageCount: p.pageCount });
 }
+
+const note = (env, value) => text(value, setting(env, 'COMMENT_MAX'), { multiline: true });
+
+const addNotice = (env, userId, content, until) => env.DB.prepare(
+  'INSERT INTO notices (user_id, note, banned_until, created_at) VALUES (?, ?, ?, ?)'
+).bind(userId, content, until ? new Date(until * 1000).toISOString() : null, nowIso(env));
 
 async function setBan(env, request, body, id, banned) {
   const user = await requireUser(env, request, { write: true, admin: true });
@@ -338,18 +364,47 @@ async function setBan(env, request, body, id, banned) {
   if (target.is_admin) fail('forbidden');
   // 0일은 영구정지로, 아이디·닉네임을 탈퇴자 목록에 올리고 계정을 지운다
   if (banned && body.days !== 0 && !String(env.BAN_DAYS).split(',').map(Number).includes(body.days)) fail('invalid');
+  const message = banned && body.days && body.note ? note(env, body.note) : '';
   await confirmWrite(env, user, body.code, { always: true });
   if (banned && body.days === 0) {
     await env.DB.batch(accountRemoval(env, await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(target.id).first()));
   } else {
-    await env.DB.prepare('UPDATE users SET banned = ?, banned_until = ? WHERE id = ?')
-      .bind(banned, banned ? nowSeconds(env) + body.days * 86400 : 0, target.id).run();
+    const until = banned ? nowSeconds(env) + body.days * 86400 : 0;
+    await env.DB.batch([
+      env.DB.prepare('UPDATE users SET banned = ?, banned_until = ? WHERE id = ?').bind(banned, until, target.id),
+      ...(banned ? [addNotice(env, target.id, message, until)] : []),
+    ]);
   }
   return json({});
 }
 
 export const ban = (env, request, body, [id]) => setBan(env, request, body, id, 1);
 export const unban = (env, request, body, [id]) => setBan(env, request, body, id, 0);
+
+// 설정한 횟수에 닿으면 정지하고, 마지막 횟수를 넘으면 받을 때마다 마지막 정지를 건다
+export async function warnUser(env, request, body, [id]) {
+  const user = await requireUser(env, request, { write: true, admin: true });
+  const target = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(Number(id)).first();
+  if (!target) fail('not_found');
+  if (target.is_admin) fail('forbidden');
+  const message = note(env, body.note);
+  const rules = warnBans(env);
+  const count = target.warnings + 1;
+  const last = rules[rules.length - 1];
+  const rule = rules.find((r) => r.count === count) || (last && count > last.count ? last : null);
+  await confirmWrite(env, user, body.code, { always: !!rule });
+  const until = rule ? Math.max(nowSeconds(env) + rule.days * 86400, isBanned(env, target) ? target.banned_until : 0) : 0;
+  // 기간 없이 정지된 계정은 그대로 둔다
+  const permanent = isBanned(env, target) && !target.banned_until;
+  await env.DB.batch([
+    env.DB.prepare('UPDATE users SET warnings = ? WHERE id = ?').bind(count, target.id),
+    ...(rule && !permanent
+      ? [env.DB.prepare('UPDATE users SET banned = 1, banned_until = ? WHERE id = ?').bind(until, target.id)]
+      : []),
+    addNotice(env, target.id, message, permanent ? 0 : until),
+  ]);
+  return json({ warnings: count, bannedUntil: until && !permanent ? new Date(until * 1000).toISOString() : null });
+}
 
 export async function removeUser(env, request, body, [id]) {
   const user = await requireUser(env, request, { write: true, admin: true });
@@ -399,32 +454,57 @@ export async function listReports(env, request, body, params, url) {
      LEFT JOIN users a ON a.id = COALESCE(p.author_id, c.author_id)
      LEFT JOIN users u ON u.id = r.user_id
      WHERE r.dismissed = 0 AND COALESCE(p.id, c.id) IS NOT NULL`;
-  const p = await paging(env, url, `SELECT COUNT(*) AS n FROM (SELECT 1 ${from} GROUP BY r.kind, r.target_id)`, []);
+  const kind = url.searchParams.get('kind');
+  if (kind !== null && !['post', 'comment'].includes(kind)) fail('invalid');
+  const where = kind === null ? from : `${from} AND r.kind = ?`;
+  const binds = kind === null ? [] : [kind];
+  const p = await paging(env, url, `SELECT COUNT(*) AS n FROM (SELECT 1 ${where} GROUP BY r.kind, r.target_id)`, binds);
   const { results } = await env.DB.prepare(
     `SELECT r.kind, r.target_id, COALESCE(p.id, cp.id) AS post_id, COALESCE(p.board, cp.board) AS board,
        COALESCE(p.title, cp.title) AS title, COALESCE(p.body, c.body) AS body, COALESCE(p.blind, c.blind) AS blind,
-       COALESCE(p.author_id, c.author_id) AS author_id, a.nickname, COUNT(*) AS n, MAX(r.created_at) AS last_at,
-       json_group_array(json_object('id', r.user_id, 'nickname', u.nickname, 'reason', r.reason, 'createdAt', r.created_at)) AS reporters
-     ${from} GROUP BY r.kind, r.target_id ORDER BY last_at DESC, MAX(r.id) DESC LIMIT ? OFFSET ?`
-  ).bind(p.size, p.offset).all();
+       COALESCE(p.author_id, c.author_id) AS author_id, a.nickname, a.warnings, COUNT(*) AS n, MAX(r.created_at) AS last_at,
+       json_group_array(json_object('id', r.user_id, 'nickname', u.nickname, 'warnings', u.warnings, 'reason', r.reason, 'createdAt', r.created_at)) AS reporters
+     ${where} GROUP BY r.kind, r.target_id ORDER BY last_at DESC, MAX(r.id) DESC LIMIT ? OFFSET ?`
+  ).bind(...binds, p.size, p.offset).all();
   const items = results.map((row) => ({
     kind: row.kind, id: row.target_id, postId: row.post_id, board: row.board, title: row.title, body: row.body,
-    author: author(row), blind: row.blind === 1, count: row.n, lastAt: row.last_at,
+    author: { ...author(row), warnings: row.warnings ?? 0 }, blind: isHidden(row), count: row.n, lastAt: row.last_at,
     reporters: JSON.parse(row.reporters),
   }));
   return json({ items, page: p.page, pageCount: p.pageCount });
 }
 
-async function restore(env, request, body, id, kind, table) {
+async function setBlind(env, request, body, id, kind, table, value) {
   const user = await requireUser(env, request, { write: true, admin: true });
   const row = await find(env, table, id);
   await confirmWrite(env, user, body.code);
   await env.DB.batch([
-    env.DB.prepare(`UPDATE ${table} SET blind = 2 WHERE id = ?`).bind(row.id),
+    env.DB.prepare(`UPDATE ${table} SET blind = ? WHERE id = ?`).bind(value, row.id),
     env.DB.prepare('UPDATE reports SET dismissed = 1 WHERE kind = ? AND target_id = ?').bind(kind, row.id),
   ]);
   return json({});
 }
 
-export const restorePost = (env, request, body, [id]) => restore(env, request, body, id, 'post', 'posts');
-export const restoreComment = (env, request, body, [id]) => restore(env, request, body, id, 'comment', 'comments');
+export const restorePost = (env, request, body, [id]) => setBlind(env, request, body, id, 'post', 'posts', 2);
+export const restoreComment = (env, request, body, [id]) => setBlind(env, request, body, id, 'comment', 'comments', 2);
+export const blindPost = (env, request, body, [id]) => setBlind(env, request, body, id, 'post', 'posts', 3);
+export const blindComment = (env, request, body, [id]) => setBlind(env, request, body, id, 'comment', 'comments', 3);
+
+export async function adminSummary(env, request) {
+  await requireUser(env, request, { admin: true });
+  const count = async (sql) => (await env.DB.prepare(sql).all()).results;
+  const messages = await count(`SELECT ${STATE} AS k, COUNT(*) AS n FROM messages m GROUP BY k`);
+  const reports = await count(`SELECT r.kind AS k, COUNT(DISTINCT r.target_id) AS n FROM reports r
+    LEFT JOIN posts p ON r.kind = 'post' AND p.id = r.target_id
+    LEFT JOIN comments c ON r.kind = 'comment' AND c.id = r.target_id
+    WHERE r.dismissed = 0 AND COALESCE(p.id, c.id) IS NOT NULL GROUP BY r.kind`);
+  const bugs = await count("SELECT status AS k, COUNT(*) AS n FROM posts WHERE board = 'bug' GROUP BY status");
+  const of = (rows, key) => rows.find((row) => row.k === key)?.n ?? 0;
+  return json({
+    newMessages: of(messages, 'new'), waiting: of(messages, 'waiting'), done: of(messages, 'done'),
+    unanswered: of(messages, 'new') + of(messages, 'waiting'),
+    reportPosts: of(reports, 'post'), reportComments: of(reports, 'comment'),
+    bugReceived: of(bugs, 'received'), bugChecking: of(bugs, 'checking'),
+    bugWorking: of(bugs, 'working'), bugFixed: of(bugs, 'fixed'),
+  });
+}

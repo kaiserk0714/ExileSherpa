@@ -70,7 +70,7 @@ test('TOTP matches the RFC 6238 SHA-1 vector', async () => {
 test('public config exposes only the sign-up limits', async () => {
   const response = await call('GET', '/api/config');
   assert.deepEqual(response.data, {
-    loginIdMin: 4, loginIdMax: 20, nicknameMin: 2, nicknameMax: 15, signupBlockSeconds: 604800, buildTag: true, news: true, mine: true, adminPanel: true, report: true, banDays: [1, 3, 7, 30], reauthSeconds: 1800,
+    loginIdMin: 4, loginIdMax: 20, nicknameMin: 2, nicknameMax: 15, signupBlockSeconds: 604800, buildTag: true, news: true, mine: true, adminPanel: true, report: true, banDays: [1, 3, 7, 30], warnBans: [{ count: 3, days: 3 }, { count: 5, days: 30 }], moderation: true, reauthSeconds: 1800,
   });
 });
 
@@ -432,4 +432,59 @@ test('reports: three reporters blind a post, admin restores, timed ban lets mess
   assert.equal((await get(bad, '/api/me')).data.user, null);
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM withdrawn WHERE value_key = 'rep0xx'").get().n, 1);
   assert.equal(env.DB.raw.prepare(`SELECT COUNT(*) AS n FROM reports WHERE user_id = ${bad.id}`).get().n, 0);
+});
+
+test('warnings, notes, manual blind, message and bug states', async () => {
+  env.DB = d1();
+  const admin = await signup('chief', '대장', '10.9.0.1');
+  env.DB.raw.exec('UPDATE users SET is_admin = 1');
+  const user = await signup('member', '회원', '10.9.0.2');
+  const send = async (who, method, path, extra = {}) => {
+    later();
+    return call(method, path, { ...extra, code: await codeFor(who.secret) }, { cookie: who.cookie });
+  };
+  const get = async (who, path) => (await call('GET', path, null, { cookie: who.cookie })).data;
+
+  const warn = () => send(admin, 'POST', `/api/admin/users/${user.id}/warn`, { note: '주의' });
+  const days = [];
+  for (let i = 1; i <= 6; i++) {
+    const r = await warn();
+    assert.equal(r.status, 200, r.code);
+    assert.equal(r.data.warnings, i);
+    days.push(r.data.bannedUntil ? Math.round((Date.parse(r.data.bannedUntil) - clock) / 86400000) : 0);
+  }
+  assert.deepEqual(days, [0, 0, 3, 0, 30, 30]);
+  assert.equal((await send(user, 'POST', '/api/posts', { board: 'free', title: 't', body: 'b' })).code, 'banned');
+  const news = await get(user, '/api/me/news');
+  assert.equal(news.items.filter((i) => i.type === 'notice').length, 6);
+  assert.equal(news.items[0].note, '주의');
+  assert.equal((await get(admin, '/api/admin/users')).items.find((u) => u.id === user.id).warnings, 6);
+  assert.equal((await send(user, 'POST', `/api/admin/users/${admin.id}/warn`, { note: 'x' })).code, 'banned');
+  await send(admin, 'DELETE', `/api/admin/users/${user.id}/ban`);
+
+  const bug = (await send(user, 'POST', '/api/posts', { board: 'bug', title: '버그', body: '본문' })).data.id;
+  assert.equal((await send(admin, 'PATCH', `/api/posts/${bug}/status`, { status: 'working' })).status, 200);
+  assert.equal((await get(admin, '/api/posts?board=bug&status=working')).items.length, 1);
+  assert.equal((await get(admin, '/api/posts?board=bug&status=received')).items.length, 0);
+
+  assert.equal((await send(admin, 'POST', `/api/admin/posts/${bug}/blind`)).status, 200);
+  assert.equal((await get({}, `/api/posts/${bug}`)).post.title, '운영자가 가렸습니다');
+  assert.equal((await get(user, `/api/posts/${bug}`)).post.title, '버그');
+  await send(admin, 'POST', `/api/admin/posts/${bug}/restore`);
+  assert.equal((await get({}, `/api/posts/${bug}`)).post.title, '버그');
+
+  const id = (await send(user, 'POST', '/api/messages', { title: '문의', body: '내용' })).data.id;
+  const state = async () => (await get(admin, '/api/messages')).items[0].state;
+  assert.equal(await state(), 'new');
+  await get(admin, `/api/messages/${id}`);
+  assert.equal(await state(), 'waiting');
+  await send(admin, 'POST', `/api/messages/${id}/replies`, { body: '답' });
+  assert.equal(await state(), 'done');
+  await send(user, 'POST', `/api/messages/${id}/replies`, { body: '다시' });
+  assert.equal(await state(), 'new');
+  assert.equal((await get(admin, '/api/messages?state=new')).items.length, 1);
+  assert.equal((await get(admin, '/api/messages?state=done')).items.length, 0);
+
+  const summary = await get(admin, '/api/admin/summary');
+  assert.deepEqual([summary.newMessages, summary.unanswered, summary.bugWorking, summary.reportPosts], [1, 1, 1, 0]);
 });

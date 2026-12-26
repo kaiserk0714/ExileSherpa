@@ -1,3 +1,8 @@
+# 1.58.0 | 2026-12-26 | Improved
+## Boards
+- A yellow mark on My account when there are new tags, comments or replies
+- My account rebuilt around the list of what’s new
+
 # 1.57.0 | 2026-12-26 | Improved
 ## Boards
 - Added Community (announcements, free board, shared builds, build Q&A) and Support (bug reports, message the operator) to the left menu

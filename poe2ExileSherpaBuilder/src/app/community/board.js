@@ -184,6 +184,7 @@ async function bdMsg(v, put) {
 }
 // 6자리 번호를 받고 실행하는 창 (삭제, 탈퇴)
 function bdAsk(title, text, label, run) {
+  bdD.className = 'dl au';
   bdD.innerHTML = `<div class="au-h"><h2>${title}</h2><button type="button" class="btn" data-x="1" aria-label="닫기">✕</button></div>${text}<form>${bdCode}<p class="au-e" role="alert"></p><button class="btn on au-go">${label}</button></form>`;
   bdD.onsubmit = async e => {
     e.preventDefault();
@@ -200,44 +201,44 @@ function bdAsk(title, text, label, run) {
   bdD.showModal();
   bdD.querySelector('input').focus();
 }
+const BD_NEWS = { tag: '빌드 태그', comment: '댓글', reply: '답장', message: '새 메시지' };
 function bdMe() {
   bdD.onsubmit = null;
-  bdD.innerHTML = `<div class="au-h"><h2>내정보</h2><button type="button" class="btn" data-x="1" aria-label="닫기">✕</button></div><p><b>${esc(auUser.nickname)}</b></p><div class="bd-row"><button type="button" class="btn" data-me="msg">운영자 메시지</button><button type="button" class="btn" data-me="quit">탈퇴</button></div>`;
+  bdD.className = 'dl au au-me';
+  const tabs = [['news', '새 소식'], ...(auCfg.mine ? [['posts', '내 글'], ['comments', '내 댓글']] : [])];
+  bdD.innerHTML = `<div class="au-h"><h2>${esc(auUser.nickname)}</h2>${auUser.createdAt ? `<small class="dim"><span>가입</span> ${bdDate(auUser.createdAt).slice(0, 10)}</small>` : ''}<button type="button" class="btn" data-x="1" aria-label="닫기">✕</button></div><div class="bd-tabs" role="tablist">${tabs.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}"><span>${t}</span></button>`).join('')}</div><div class="bd-list"></div><div class="bd-foot"><button type="button" class="btn" data-me="msg">운영자에게 메시지</button><button type="button" class="btn q" data-me="quit">탈퇴</button></div>`;
   bdD.showModal();
-  if (auCfg.news) {
-    bdD.insertAdjacentHTML('beforeend', '<h3>새 소식</h3><div class="bd-news"></div>');
-    bdNews();
-  }
-  if (auCfg.buildTag) {
-    bdD.insertAdjacentHTML('beforeend', '<h3>내 빌드를 태그한 글</h3><div class="bd-mine"></div>');
-    bdTags(1);
-  }
+  bdTab('news');
 }
-const BD_NEWS = { tag: '빌드 태그', comment: '댓글', reply: '답장', message: '새 메시지' };
-// 목록을 보여 준 뒤 읽음으로 바꾼다
-async function bdNews() {
-  const box = bdD.querySelector('.bd-news');
+const bdItem = (i, kind, sub, on) =>
+  `<div class="bd-it${on ? ' new' : ''}">${kind ? `<span class="k">${kind}</span>` : ''}<div><button type="button" data-go="${i.id}" data-board="${i.board}">${esc(i.title)}</button><small class="dim">${sub}</small></div>${on ? '<i></i>' : ''}</div>`;
+// 새 소식은 목록을 보여 준 뒤 읽음으로 바꾸고, 내 글·내 댓글은 쪽을 이어 붙인다
+async function bdTab(tab, page = 1) {
+  const box = bdD.querySelector('.bd-list');
+  bdD.querySelectorAll('[data-tab]').forEach(n => n.setAttribute('aria-selected', n.dataset.tab === tab));
+  box.dataset.on = tab;
+  if (page === 1) box.innerHTML = '';
+  const none = '<p class="dim">아직 없습니다</p>';
   try {
-    const r = await auApi('me/news');
-    box.innerHTML = r.items.length
-      ? r.items.map(i => `<p class="${i.new ? 'new' : ''}"><button type="button" data-go="${i.id}" data-board="${i.board}">${esc(i.title)}</button><small class="dim"><span>${BD_NEWS[i.type]}</span> · ${bdWho(i.author)} · ${bdDate(i.createdAt)}</small></p>`).join('')
-      : '<p class="dim">아직 없습니다</p>';
-    if (r.unread) await bdApi('me/news/read', 'POST');
-    auUnread = 0;
-    auNews(false);
-  } catch (e) {
-    box.textContent = bdWhy(e);
-  }
-}
-async function bdTags(page) {
-  const box = bdD.querySelector('.bd-mine');
-  try {
-    const r = await bdApi('me/tags?page=' + page);
+    if (tab === 'news') {
+      if (!auCfg.news) return void (box.innerHTML = none);
+      const r = await auApi('me/news');
+      if (box.dataset.on !== tab) return;
+      box.innerHTML = r.items.map(i => bdItem(i, BD_NEWS[i.type], `${bdWho(i.author)} · ${bdDate(i.createdAt)}${i.buildTitle ? ` · <span>태그한 빌드</span>: ${esc(i.buildTitle)}` : ''}`, i.new)).join('') || none;
+      const n = bdD.querySelector('[data-tab="news"]');
+      n.querySelector('em')?.remove();
+      if (r.unread) n.insertAdjacentHTML('beforeend', `<em>${r.unread}</em>`);
+      if (r.unread) await bdApi('me/news/read', 'POST');
+      auUnread = 0;
+      return auNews(false);
+    }
+    const r = await bdApi(`me/${tab}?page=${page}`);
+    if (box.dataset.on !== tab) return;
     box.querySelector('[data-more]')?.remove();
     box.insertAdjacentHTML(
       'beforeend',
-      r.items.map(i => `<p><button type="button" data-go="${i.id}" data-board="${i.board}">${esc(i.title)}</button><small class="dim">${BD_NAME[i.board]} · ${bdWho(i.author)} · ${bdDate(i.createdAt)} · ${esc(i.buildTitle)}</small></p>`).join('') +
-        (r.page < r.pageCount ? `<button type="button" class="btn" data-more="${r.page + 1}">더 보기</button>` : r.items.length ? '' : '<p class="dim">아직 없습니다</p>')
+      r.items.map(i => bdItem(i, '', `${BD_NAME[i.board]} · ${bdDate(i.createdAt)}${i.body ? ` · ${esc(i.body.slice(0, 60))}` : ''}`)).join('') +
+        (r.page < r.pageCount ? `<button type="button" class="btn" data-more="${r.page + 1}">더 보기</button>` : page === 1 && !r.items.length ? none : '')
     );
   } catch (e) {
     box.textContent = bdWhy(e);
@@ -246,8 +247,10 @@ async function bdTags(page) {
 bdD.addEventListener('click', async e => {
   if (e.target.closest('[data-x]')) return bdD.close();
   const go = e.target.closest('[data-go]'),
-    more = e.target.closest('[data-more]');
-  if (more) return bdTags(+more.dataset.more);
+    more = e.target.closest('[data-more]'),
+    tab = e.target.closest('[data-tab]');
+  if (tab) return bdTab(tab.dataset.tab);
+  if (more) return bdTab(bdD.querySelector('.bd-list').dataset.on, +more.dataset.more);
   if (go) {
     bdD.close();
     if (bdLeave()) bdGo({ board: go.dataset.board, id: +go.dataset.go });

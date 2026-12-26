@@ -16162,12 +16162,24 @@ div.sm {
 /* 게시판 */
 .usr-new { display: inline-block; font-style: normal; font-weight: 700; margin-left: 4px; min-width: 16px; line-height: 16px; border-radius: 50%; background: #f2dc6b; color: #14171c; }
 .usr-new[hidden] { display: none; }
-.bd-news p { margin: 8px 0; overflow-wrap: anywhere; }
-.bd-news p.new { font-weight: 700; }
-.bd-news small { display: block; font-weight: 400; }
-.bd-news p button, .bd-tag button, .bd-mine p button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline; }
-.bd-mine p { margin: 8px 0; overflow-wrap: anywhere; }
-.bd-mine small { display: block; }
+.bd-tag button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline; }
+.au.au-me { width: min(620px, calc(100vw - 24px)); }
+.au-me .au-h small { margin-right: auto; margin-left: 10px; }
+.bd-tabs { display: flex; gap: 4px; border-bottom: 1px solid #353c46; }
+.bd-tabs button { font: inherit; color: #98a0ac; background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 14px; cursor: pointer; }
+.bd-tabs button[aria-selected='true'] { color: #fff; font-weight: 700; border-bottom-color: #f2dc6b; }
+.bd-tabs em { display: inline-block; font-style: normal; font-size: 11px; min-width: 16px; line-height: 16px; border-radius: 8px; margin-left: 6px; background: #f2dc6b; color: #14171c; }
+.bd-list { min-height: 260px; max-height: 50vh; overflow-y: auto; }
+.bd-it { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #2b313a; }
+.bd-it .k { flex: none; width: 76px; text-align: center; font-size: 12px; padding: 3px 0; border: 1px solid #444d59; border-radius: 5px; }
+.bd-it div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bd-it div button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.bd-it div button:hover { text-decoration: underline; }
+.bd-it.new div button { font-weight: 700; }
+.bd-it small { display: block; }
+.bd-it i { flex: none; width: 8px; height: 8px; border-radius: 4px; background: #f2dc6b; }
+.bd-foot { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid #353c46; padding-top: 12px; margin-top: 8px; }
+.bd-foot .q { opacity: 0.7; }
 #bd select#bd-tg { flex: 1; min-width: 0; margin: 4px 0 12px; }
 #main.bdm > :not(#tabs):not(#bd) { display: none !important; }
 #bd { grid-column: 2; grid-row: 1 / -1; overflow: auto; padding: 24px 32px; min-width: 0; }

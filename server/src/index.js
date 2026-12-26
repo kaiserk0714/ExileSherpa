@@ -22,6 +22,7 @@ const ROUTES = [
   ['POST', 'messages', board.createMessage],
   ['GET', 'messages/:id', board.getMessage],
   ['POST', 'messages/:id/replies', board.createReply],
+  ['DELETE', 'admin/users/:id', board.removeUser],
   ['POST', 'admin/users/:id/ban', board.ban],
   ['DELETE', 'admin/users/:id/ban', board.unban],
 ].map(([method, path, handler]) => [method, new RegExp(`^/api/${path.replace(':id', '(\\d{1,15})')}$`), handler]);
@@ -44,9 +45,9 @@ async function readBody(env, request, url) {
   }
 }
 
-// 요청이 없어도 만료된 가입 IP 값과 로그인 기록을 지운다
+// 요청이 없어도 만료된 가입 IP 값, 로그인 기록, 삭제 백업을 지운다
 async function purgeExpired(env) {
-  await env.DB.batch(['signup_ips', 'sessions'].map(
+  await env.DB.batch(['signup_ips', 'sessions', 'deleted_content'].map(
     (table) => env.DB.prepare(`DELETE FROM ${table} WHERE expires_at <= ?`).bind(nowSeconds(env))
   ));
 }

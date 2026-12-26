@@ -160,3 +160,50 @@ test('scheduled run removes only expired rows', async () => {
   assert.equal(count('signup_ips'), 1);
   assert.equal(count('sessions'), 1);
 });
+
+test('deleted content is backed up, and an admin can remove an account', async () => {
+  env.DB = d1();
+  const rows = (sql) => env.DB.raw.prepare(sql).all();
+  const admin = await signup('boss', '대장', '10.0.0.1');
+  env.DB.raw.exec('UPDATE users SET is_admin = 1');
+  const user = await signup('writer', '글쓴이', '10.0.0.2');
+  const write = async (who, method, path, extra = {}) => {
+    later();
+    const result = await call(method, path, { ...extra, code: await codeFor(who.secret) }, { cookie: who.cookie });
+    assert.equal(result.status, 200, `${path} ${result.code}`);
+    return result.data.id;
+  };
+  const post = { board: 'free', title: '제목', body: '본문', buildCode: 'abc' };
+
+  const first = await write(user, 'POST', '/api/posts', post);
+  const comment = await write(admin, 'POST', `/api/posts/${first}/comments`, { body: '댓글1' });
+  await write(admin, 'POST', `/api/posts/${first}/comments`, { body: '댓글2' });
+  await write(admin, 'DELETE', `/api/comments/${comment}`);
+  await write(user, 'DELETE', `/api/posts/${first}`);
+  assert.deepEqual(rows('SELECT kind, body, login_id FROM deleted_content ORDER BY id').map((r) => [r.kind, r.body, r.login_id]),
+    [['comment', '댓글1', 'boss'], ['post', '본문', 'writer'], ['comment', '댓글2', 'boss']]);
+  assert.equal(rows('SELECT * FROM posts').length + rows('SELECT * FROM comments').length, 0);
+
+  const mine = await write(user, 'POST', '/api/posts', post);
+  const other = await write(admin, 'POST', '/api/posts', post);
+  await write(admin, 'POST', `/api/posts/${mine}/comments`, { body: '남의 댓글' });
+  await write(user, 'POST', `/api/posts/${other}/comments`, { body: '내 댓글' });
+  later();
+  assert.equal((await call('DELETE', `/api/admin/users/${admin.id}`, { deleteContent: true, code: await codeFor(user.secret) }, { cookie: user.cookie })).code, 'forbidden');
+  assert.equal((await call('DELETE', `/api/admin/users/${admin.id}`, { deleteContent: true, code: await codeFor(admin.secret) }, { cookie: admin.cookie })).code, 'forbidden');
+  await write(admin, 'DELETE', `/api/admin/users/${user.id}`, { deleteContent: true });
+  assert.deepEqual(rows('SELECT id FROM posts').map((r) => r.id), [other]);
+  assert.equal(rows('SELECT * FROM comments').length, 0);
+  assert.equal(rows(`SELECT * FROM users WHERE id = ${user.id}`).length, 0);
+  assert.equal(rows('SELECT * FROM deleted_content').length, 6);
+  assert.equal(rows("SELECT * FROM withdrawn WHERE value_key = 'writer'").length, 1);
+
+  const third = await signup('third', '셋째', '10.0.0.3');
+  const kept = await write(third, 'POST', '/api/posts', post);
+  await write(admin, 'DELETE', `/api/admin/users/${third.id}`, { deleteContent: false });
+  assert.equal(rows(`SELECT author_id FROM posts WHERE id = ${kept}`)[0].author_id, null);
+
+  later(Number(config.DELETED_KEEP_SECONDS));
+  await worker.scheduled({}, env);
+  assert.equal(rows('SELECT * FROM deleted_content').length, 0);
+});

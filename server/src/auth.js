@@ -185,14 +185,19 @@ export async function logout(env, request) {
 export async function withdraw(env, request, body) {
   const user = await requireUser(env, request);
   await useCode(env, user, body.code);
+  await env.DB.batch(accountRemoval(env, user));
+  return json({}, 200, { 'set-cookie': cookie('', 0) });
+}
+
+// 계정을 지우고 아이디·닉네임은 탈퇴자 목록에, 남는 글은 작성자 없이 둔다
+export function accountRemoval(env, user) {
   const unlink = (table) => env.DB.prepare(`UPDATE ${table} SET author_id = NULL WHERE author_id = ?`).bind(user.id);
   const keep = (kind, key) => env.DB.prepare('INSERT OR IGNORE INTO withdrawn (kind, value_key) VALUES (?, ?)').bind(kind, key);
-  await env.DB.batch([
+  return [
     keep('id', user.login_id_key),
     keep('nickname', user.nickname_key),
     unlink('posts'), unlink('comments'), unlink('messages'), unlink('replies'),
     env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM users WHERE id = ?').bind(user.id),
-  ]);
-  return json({}, 200, { 'set-cookie': cookie('', 0) });
+  ];
 }

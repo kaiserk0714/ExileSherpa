@@ -64,3 +64,19 @@ CREATE TABLE IF NOT EXISTS replies (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS replies_message ON replies (message_id, id);
+CREATE TABLE IF NOT EXISTS deleted_content (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL,
+  original_id INTEGER NOT NULL,
+  post_id INTEGER NOT NULL,
+  board TEXT,
+  title TEXT,
+  body TEXT NOT NULL,
+  build_code TEXT NOT NULL DEFAULT '',
+  author_id INTEGER,
+  login_id TEXT,
+  nickname TEXT,
+  created_at TEXT NOT NULL,
+  deleted_at TEXT NOT NULL,
+  expires_at INTEGER NOT NULL
+);

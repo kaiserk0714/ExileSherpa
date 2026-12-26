@@ -1,5 +1,5 @@
 import { fail, json, nowIso, nowSeconds, setting, text } from './http.js';
-import { currentUser, requireUser, useCode } from './auth.js';
+import { accountRemoval, currentUser, requireUser, useCode } from './auth.js';
 
 const BOARDS = ['build_notice', 'notice', 'free', 'build', 'qna', 'bug'];
 const ADMIN_BOARDS = ['build_notice', 'notice'];
@@ -33,6 +33,32 @@ async function confirmWrite(env, user, code) {
   if (interval && user.last_write_at + interval > nowSeconds(env)) fail('too_fast');
   await useCode(env, user, code);
   await env.DB.prepare('UPDATE users SET last_write_at = ? WHERE id = ?').bind(nowSeconds(env), user.id).run();
+}
+
+// 지우기 전에 비공개 백업으로 옮기며, 필터는 자리표시자를 받아 조건식을 돌려준다
+function removal(env, value, { posts, comments }) {
+  const keep = [nowIso(env), nowSeconds(env) + setting(env, 'DELETED_KEEP_SECONDS'), value];
+  const columns = `INSERT INTO deleted_content (kind, original_id, post_id, board, title, body, build_code,
+     author_id, login_id, nickname, created_at, deleted_at, expires_at)`;
+  const backups = [];
+  const deletes = [];
+  if (posts) {
+    backups.push(env.DB.prepare(
+      `${columns} SELECT 'post', t.id, t.id, t.board, t.title, t.body, t.build_code,
+         t.author_id, u.login_id, u.nickname, t.created_at, ?1, ?2
+       FROM (SELECT * FROM posts WHERE ${posts('?3')}) t LEFT JOIN users u ON u.id = t.author_id`
+    ).bind(...keep));
+  }
+  if (comments) {
+    backups.push(env.DB.prepare(
+      `${columns} SELECT 'comment', t.id, t.post_id, NULL, NULL, t.body, '',
+         t.author_id, u.login_id, u.nickname, t.created_at, ?1, ?2
+       FROM (SELECT * FROM comments WHERE ${comments('?3')}) t LEFT JOIN users u ON u.id = t.author_id`
+    ).bind(...keep));
+    deletes.push(env.DB.prepare(`DELETE FROM comments WHERE ${comments('?1')}`).bind(value));
+  }
+  if (posts) deletes.push(env.DB.prepare(`DELETE FROM posts WHERE ${posts('?1')}`).bind(value));
+  return [...backups, ...deletes];
 }
 
 function postFields(env, body) {
@@ -108,10 +134,10 @@ export async function deletePost(env, request, body, [id]) {
   const row = await find(env, 'posts', id);
   if (!owns(user, row)) fail('forbidden');
   await confirmWrite(env, user, body.code);
-  await env.DB.batch([
-    env.DB.prepare('DELETE FROM comments WHERE post_id = ?').bind(row.id),
-    env.DB.prepare('DELETE FROM posts WHERE id = ?').bind(row.id),
-  ]);
+  await env.DB.batch(removal(env, row.id, {
+    posts: (v) => `id = ${v}`,
+    comments: (v) => `post_id = ${v}`,
+  }));
   return json({});
 }
 
@@ -130,7 +156,7 @@ export async function deleteComment(env, request, body, [id]) {
   const row = await find(env, 'comments', id);
   if (!owns(user, row)) fail('forbidden');
   await confirmWrite(env, user, body.code);
-  await env.DB.prepare('DELETE FROM comments WHERE id = ?').bind(row.id).run();
+  await env.DB.batch(removal(env, row.id, { comments: (v) => `id = ${v}` }));
   return json({});
 }
 
@@ -215,3 +241,18 @@ async function setBan(env, request, body, id, banned) {
 
 export const ban = (env, request, body, [id]) => setBan(env, request, body, id, 1);
 export const unban = (env, request, body, [id]) => setBan(env, request, body, id, 0);
+
+export async function removeUser(env, request, body, [id]) {
+  const user = await requireUser(env, request, { write: true, admin: true });
+  const target = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(Number(id)).first();
+  if (!target) fail('not_found');
+  if (target.is_admin) fail('forbidden');
+  if (typeof body.deleteContent !== 'boolean') fail('invalid');
+  await confirmWrite(env, user, body.code);
+  const content = body.deleteContent ? removal(env, target.id, {
+    posts: (v) => `author_id = ${v}`,
+    comments: (v) => `author_id = ${v} OR post_id IN (SELECT id FROM posts WHERE author_id = ${v})`,
+  }) : [];
+  await env.DB.batch([...content, ...accountRemoval(env, target)]);
+  return json({});
+}

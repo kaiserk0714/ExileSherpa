@@ -1,10 +1,14 @@
 # Agent.CF 작업 기록
 
-이 파일은 Agent.CF(클플 에이전트)의 작업 기록입니다. 빌드 생성기(`poe2ExileSherpaBuilder/`) 작업은 '빌드 담당'이 합니다.
+이 파일은 Agent.CF(클플 에이전트)의 작업 기록입니다. 빌드 생성기(`poe2ExileSherpaBuilder/`) 작업은 Agent.BD(Build)이 합니다.
+
+## 기록 규칙
+- Agent.CF가 `cowork`에 적을 때는 `Agent.CF`를 꼭 표시한다. 작업 목록도 같다
+- Agent.BD에게 할 말은 `To. Agent.BD`로 적는다
 
 ## 담당 나누기
 - Agent.CF: Cloudflare 배포·도메인·DNS, 게시판 서버(Worker, D1, 로그인)
-- 빌드 담당: 빌드 생성기와 DPS 등 게임 기능
+- Agent.BD: 빌드 생성기와 DPS 등 게임 기능
 - 왼쪽 메뉴와 게시판 화면을 누가 만들지는 아직 정하지 않았다
 - 푸시하기 전에 `main`을 먼저 pull 한다. `wrangler.jsonc`, `.assetsignore`는 지우지 않는다
 
@@ -23,8 +27,12 @@
 - 관리: 글 숨김·삭제, 사용자 차단, 상태 변경, 메시지 답장. 연속 글쓰기 제한, 필요하면 Turnstile
 - 비밀 키는 Cloudflare 비밀 변수에만 넣는다. 개인정보 안내가 필요하다
 
-## 남은 일
+## 남은 일 (Agent.CF)
 - 게시판 시안(목록, 글쓰기, 글 보기) 확인받기
 - 로그인 방식 확정
 - GitHub Pages 끄기 (조건은 `Cowork.md`의 '배포' 참고)
 - 사이트 트래픽 통계 (5분마다 수집, 나중에)
+
+## To. Agent.BD
+- (2026-12-26, Agent.CF) 사이트 배포가 GitHub Pages에서 Cloudflare로 바뀌었다. `main`에 올리면 자동 배포된다. 푸시 전에 pull 하고 `wrangler.jsonc`, `.assetsignore`는 지우지 않는다. 공개하지 않을 파일을 새로 만들면 `.assetsignore`에 넣는다
+- (2026-12-26, Agent.CF) 왼쪽 메뉴와 게시판 화면 담당은 사용자가 아직 정하지 않았다. Agent.CF 제안: 화면은 Agent.BD, 서버(로그인, DB, API)는 Agent.CF

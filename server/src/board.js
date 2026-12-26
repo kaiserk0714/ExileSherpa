@@ -9,6 +9,8 @@ const GONE = '탈퇴한 사용자';
 const TAG_OPTIONAL = 'free';
 const TAG_REQUIRED = 'qna';
 const BUILD_BOARD = 'build';
+const CAPTCHA_BOARDS = ['free', 'build', 'qna'];
+const CAPTCHA_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const REPORT_REASONS = ['abuse', 'ad', 'spam', 'etc'];
 export const BLIND_TEXT = '신고가 누적되어 임시로 가려졌습니다';
 const ADMIN_BLIND_TEXT = '운영자가 가렸습니다';
@@ -194,12 +196,28 @@ export async function getPost(env, request, body, [id]) {
   });
 }
 
+// 비밀값을 등록하기 전에는 확인하지 않으며, 인증번호가 필요한 요청은 토큰을 쓰기 전에 돌려보낸다
+async function checkCaptcha(env, request, user, body) {
+  if (!env.TURNSTILE_SECRET) return;
+  if (!body.code && !codeFree(env, user)) fail('code_required');
+  if (typeof body.captcha !== 'string' || !body.captcha) fail('captcha');
+  const response = await (env.FETCH || fetch)(CAPTCHA_URL, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      secret: env.TURNSTILE_SECRET, response: body.captcha, remoteip: request.headers.get('cf-connecting-ip'),
+    }),
+  });
+  if (!(await response.json()).success) fail('captcha');
+}
+
 export async function createPost(env, request, body) {
   const user = await requireUser(env, request, { write: true });
   if (!BOARDS.includes(body.board)) fail('invalid');
   if (ADMIN_BOARDS.includes(body.board) && !user.is_admin) fail('forbidden');
   const f = postFields(env, body.board, body);
   const tag = await tagFor(env, body.board, body.tagId);
+  if (CAPTCHA_BOARDS.includes(body.board)) await checkCaptcha(env, request, user, body);
   await confirmWrite(env, user, body.code);
   const now = nowIso(env);
   const done = await env.DB.prepare(

@@ -488,3 +488,24 @@ test('warnings, notes, manual blind, message and bug states', async () => {
   const summary = await get(admin, '/api/admin/summary');
   assert.deepEqual([summary.newMessages, summary.unanswered, summary.bugWorking, summary.reportPosts], [1, 1, 1, 0]);
 });
+
+test('captcha is checked only when the secret is set, and only on member boards', async () => {
+  env.DB = d1();
+  const user = await signup('human', '사람', '10.11.0.1');
+  const send = async (extra) => {
+    later();
+    return call('POST', '/api/posts', { board: 'free', title: 't', body: 'b', ...extra, code: await codeFor(user.secret) }, { cookie: user.cookie });
+  };
+  assert.equal((await send({})).status, 200);
+  env.TURNSTILE_SECRET = 'test-turnstile';
+  env.TURNSTILE_SITE_KEY = 'site';
+  env.FETCH = async (url, init) => Response.json({ success: JSON.parse(init.body).response === 'ok' });
+  assert.equal((await send({})).code, 'captcha');
+  assert.equal((await send({ captcha: 'no' })).code, 'captcha');
+  assert.equal((await send({ captcha: 'ok' })).status, 200);
+  assert.equal((await send({ board: 'bug' })).status, 200);
+  assert.equal((await call('GET', '/api/config')).data.captchaSiteKey, 'site');
+  delete env.TURNSTILE_SECRET;
+  delete env.FETCH;
+  env.TURNSTILE_SITE_KEY = '';
+});

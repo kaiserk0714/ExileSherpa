@@ -1,0 +1,6 @@
+# dist의 js·json은 주소에 ?v=내용값이 붙으므로 오래 저장한다. html과 txt는 기본값을 쓴다
+/poe2ExileSherpaBuilder/dist/*.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/poe2ExileSherpaBuilder/dist/*.json
+  Cache-Control: public, max-age=31536000, immutable

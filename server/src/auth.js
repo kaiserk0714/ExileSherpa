@@ -208,6 +208,7 @@ export async function publicConfig(env) {
     banDays: String(env.BAN_DAYS).split(',').map(Number),
     warnBans: warnBans(env),
     moderation: true,
+    ...(env.TURNSTILE_SITE_KEY ? { captchaSiteKey: env.TURNSTILE_SITE_KEY } : {}),
     reauthSeconds: setting(env, 'REAUTH_SECONDS'),
   });
 }

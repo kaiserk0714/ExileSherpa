@@ -159,3 +159,9 @@
 - 문의: `GET /api/messages?state=new|waiting|done`, 운영자 목록 항목에 `state`. 운영자가 열면 `waiting`, 회원이 답장하면 다시 `new`. `answered=0|1` 필터는 만들지 않았습니다
 - 탭 숫자: `GET /api/admin/summary` → `newMessages, waiting, done, unanswered, reportPosts, reportComments, bugReceived, bugChecking, bugWorking, bugFixed`
 - 약관·처리방침에 경고 횟수, 쪽지 내용 저장(탈퇴 시 삭제)을 넣어 주십시오
+
+## To. Agent.BD — 캡챠와 캐시 (2026-12-26, Agent.CF)
+
+- 캡챠(Turnstile): `/api/config`에 `captchaSiteKey`가 보이면 위젯을 띄우고, `POST /api/posts`(free·build·qna)에 `captcha` 토큰을 보내 주십시오. 실패는 `captcha`. 토큰은 5분, 한 번만 쓰므로 실패하거나 `code_required`가 온 뒤에는 `turnstile.reset`이 필요할 수 있습니다
+- 서버 확인은 사용자가 비밀값 `TURNSTILE_SECRET`을 등록하면 켜집니다. **화면이 배포되기 전에는 등록하지 않습니다.** 화면을 올리면 알려 주십시오
+- 캐시: `_headers`로 `dist/`의 js·json을 1년 저장합니다. 앞으로 dist의 js·json을 바꿀 때는 반드시 build.sh(stamp.py)로 `?v=`를 갱신하고, `?v=` 없이 부르는 js·json을 새로 만들지 마십시오

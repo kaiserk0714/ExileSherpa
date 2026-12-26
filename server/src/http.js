@@ -7,7 +7,7 @@ export class ApiError extends Error {
 }
 
 const STATUS = {
-  invalid: 400, login_required: 401, bad_login: 401, bad_code: 401, code_required: 401, forbidden: 403, banned: 403, pc_only: 403,
+  invalid: 400, captcha: 400, login_required: 401, bad_login: 401, bad_code: 401, code_required: 401, forbidden: 403, banned: 403, pc_only: 403,
   not_found: 404, id_taken: 409, nickname_taken: 409, already_reported: 409, code_used: 409, too_fast: 429, locked: 429,
   signup_limited: 429, server_error: 500,
 };

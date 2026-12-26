@@ -1,5 +1,5 @@
 import { fail, json, nowIso, nowSeconds, setting, text } from './http.js';
-import { accountRemoval, currentUser, requireUser, useCode } from './auth.js';
+import { accountRemoval, codeFree, currentUser, requireUser, useCode } from './auth.js';
 
 const BOARDS = ['build_notice', 'notice', 'free', 'build', 'qna', 'bug'];
 const ADMIN_BOARDS = ['build_notice', 'notice'];
@@ -31,10 +31,15 @@ async function paging(env, url, countSql, binds) {
 }
 
 // 입력 검사가 끝난 뒤에 코드를 써야 틀린 입력으로 코드가 소모되지 않는다
-async function confirmWrite(env, user, code) {
+async function confirmWrite(env, user, code, { always = false } = {}) {
   const interval = setting(env, 'WRITE_INTERVAL_SECONDS');
   if (interval && user.last_write_at + interval > nowSeconds(env)) fail('too_fast');
-  await useCode(env, user, code);
+  if (code === undefined || code === '') {
+    if (always || !codeFree(env, user)) fail('code_required');
+  } else {
+    await useCode(env, user, code);
+    await env.DB.prepare('UPDATE sessions SET verified_at = ? WHERE token_hash = ?').bind(nowSeconds(env), user.token_hash).run();
+  }
   await env.DB.prepare('UPDATE users SET last_write_at = ? WHERE id = ?').bind(nowSeconds(env), user.id).run();
 }
 
@@ -323,7 +328,7 @@ async function setBan(env, request, body, id, banned) {
   const target = await env.DB.prepare('SELECT id, is_admin FROM users WHERE id = ?').bind(Number(id)).first();
   if (!target) fail('not_found');
   if (target.is_admin) fail('forbidden');
-  await confirmWrite(env, user, body.code);
+  await confirmWrite(env, user, body.code, { always: true });
   await env.DB.prepare('UPDATE users SET banned = ? WHERE id = ?').bind(banned, target.id).run();
   return json({});
 }
@@ -337,7 +342,7 @@ export async function removeUser(env, request, body, [id]) {
   if (!target) fail('not_found');
   if (target.is_admin) fail('forbidden');
   if (typeof body.deleteContent !== 'boolean') fail('invalid');
-  await confirmWrite(env, user, body.code);
+  await confirmWrite(env, user, body.code, { always: true });
   const content = body.deleteContent ? removal(env, target.id, {
     posts: (v) => `author_id = ${v}`,
     comments: (v) => `author_id = ${v} OR post_id IN (SELECT id FROM posts WHERE author_id = ${v})`,

@@ -4,7 +4,8 @@ const BD_MENU = [
   ['sp', '지원', [['bug', '버그 제보'], ['msg', '운영자에게 메시지']]]
 ];
 const BD_NAME = Object.fromEntries(BD_MENU.flatMap(g => g[2])),
-  BD_CODE = ['build', 'qna'],
+  // 빌드 태그를 쓰는 게시판: 1이면 꼭 골라야 한다. 서버가 /api/config에 buildTag를 줄 때만 켠다
+  BD_TAG = { free: 0, qna: 1 },
   BD_ST = { received: '접수', checking: '확인 중', fixed: '수정 완료' };
 const bdEl = document.createElement('section'),
   bdD = document.createElement('dialog'),
@@ -125,6 +126,7 @@ async function bdPost(v, put) {
   put(
     `<div class="bd-h"><button type="button" class="btn" data-act="list">목록</button><h2>${BD_NAME[v.board]}</h2></div>
 <article class="bd-card"><h3>${bdStatus(p.status)}${esc(p.title)}</h3><p class="dim">${bdWho(p.author)} · ${bdDate(p.createdAt, 1)}</p><div class="bd-b">${esc(p.body)}</div>` +
+      (p.tag ? `<p class="bd-tag"><span>태그한 빌드</span>: ${p.tag.id ? `<button type="button" data-tag="${p.tag.id}">${esc(p.tag.title)}</button> · ${bdWho(p.tag.author)}` : '<span>삭제된 빌드</span>'}</p>` : '') +
       (p.buildCode ? `<div class="bd-code"><code>${esc(p.buildCode.slice(0, 90))}</code><button type="button" class="btn" data-act="copy">코드 복사</button><button type="button" class="btn on" data-act="open">이 빌드 열기</button></div>` : '') +
       (v.board === 'bug' && auUser?.isAdmin
         ? `<form data-bdf="status" class="bd-row"><select name="status">${Object.entries(BD_ST).map(([k, t]) => `<option value="${k}"${p.status === k ? ' selected' : ''}>${t}</option>`).join('')}</select>${bdCode}<button class="btn">상태 바꾸기</button><p class="au-e" role="alert"></p></form>`
@@ -137,14 +139,24 @@ async function bdPost(v, put) {
       '</div>'
   );
 }
+const bdOpts = (list, cur) => list.map(i => `<option value="${i.id}"${i.id === cur ? ' selected' : ''}>${esc(i.title)} · ${esc(i.author?.nickname || '')}</option>`).join('');
 async function bdForm(v, put) {
   if (!auUser) return put(bdLoginBox());
   const p = v.id ? v.post : null,
-    msg = v.board === 'msg';
+    msg = v.board === 'msg',
+    tagged = auCfg.buildTag && v.board in BD_TAG;
+  let tag = '';
+  if (tagged) {
+    const r = await bdApi('posts?board=build&page=1'),
+      cur = p?.tag?.id,
+      list = cur && !r.items.some(i => i.id === cur) ? [p.tag, ...r.items] : r.items;
+    v.tagPage = 1;
+    tag = `<label for="bd-tg">빌드 태그</label><div class="bd-row top"><select id="bd-tg" name="tagId"${BD_TAG[v.board] ? ' required' : ''}><option value="">${BD_TAG[v.board] ? '태그할 빌드를 골라 주십시오' : '선택 안 함'}</option>${bdOpts(list, cur)}</select>${r.pageCount > 1 ? '<button type="button" class="btn" data-act="more">더 보기</button>' : ''}</div>`;
+  }
   put(
     `<div class="bd-h"><h2><span>${BD_NAME[v.board]}</span> · <span>${p ? '수정' : '글쓰기'}</span></h2>${msg ? '<span class="dim">보낸 사람과 운영자만 볼 수 있습니다</span>' : ''}</div>
-<form data-bdf="write" class="bd-card"><label for="bd-ti">제목</label><input id="bd-ti" name="title" maxlength="100" required value="${p ? esc(p.title) : ''}"><label for="bd-bo">내용</label><textarea id="bd-bo" name="body" rows="12" maxlength="10000" required>${p ? esc(p.body) : ''}</textarea>` +
-      (!BD_CODE.includes(v.board) ? '' : `<label for="bd-bc">빌드 코드</label><div class="bd-row top"><textarea id="bd-bc" name="buildCode" rows="3" maxlength="100000" placeholder="빌드 코드 붙여넣기">${p ? esc(p.buildCode) : ''}</textarea><button type="button" class="btn" data-act="mine">지금 빌드 넣기</button></div>`) +
+<form data-bdf="write" class="bd-card"><label for="bd-ti">제목</label><input id="bd-ti" name="title" maxlength="100" required value="${p ? esc(p.title) : ''}">${tag}<label for="bd-bo">내용</label><textarea id="bd-bo" name="body" rows="12" maxlength="10000" required>${p ? esc(p.body) : ''}</textarea>` +
+      (v.board !== 'build' ? '' : `<label for="bd-bc">빌드 코드</label><div class="bd-row top"><textarea id="bd-bc" name="buildCode" rows="3" maxlength="100000" placeholder="빌드 코드 붙여넣기">${p ? esc(p.buildCode) : ''}</textarea><button type="button" class="btn" data-act="mine">지금 빌드 넣기</button></div>`) +
       `<div class="bd-row">${bdCode}<button type="button" class="btn" data-act="cancel">취소</button><button class="btn on">${p ? '저장' : '등록'}</button></div><p class="au-e" role="alert"></p></form>`
   );
 }
@@ -191,9 +203,35 @@ function bdMe() {
   bdD.onsubmit = null;
   bdD.innerHTML = `<div class="au-h"><h2>내정보</h2><button type="button" class="btn" data-x="1" aria-label="닫기">✕</button></div><p><b>${esc(auUser.nickname)}</b></p><div class="bd-row"><button type="button" class="btn" data-me="msg">운영자 메시지</button><button type="button" class="btn" data-me="out">로그아웃</button><button type="button" class="btn" data-me="quit">탈퇴</button></div>`;
   bdD.showModal();
+  if (auCfg.buildTag) {
+    bdD.insertAdjacentHTML('beforeend', '<h3>내 빌드를 태그한 글</h3><div class="bd-mine"></div>');
+    bdTags(1);
+  }
+}
+async function bdTags(page) {
+  const box = bdD.querySelector('.bd-mine');
+  try {
+    const r = await bdApi('me/tags?page=' + page);
+    box.querySelector('[data-more]')?.remove();
+    box.insertAdjacentHTML(
+      'beforeend',
+      r.items.map(i => `<p><button type="button" data-go="${i.id}" data-board="${i.board}">${esc(i.title)}</button><small class="dim">${BD_NAME[i.board]} · ${bdWho(i.author)} · ${bdDate(i.createdAt)} · ${esc(i.buildTitle)}</small></p>`).join('') +
+        (r.page < r.pageCount ? `<button type="button" class="btn" data-more="${r.page + 1}">더 보기</button>` : r.items.length ? '' : '<p class="dim">아직 없습니다</p>')
+    );
+  } catch (e) {
+    box.textContent = bdWhy(e);
+  }
 }
 bdD.addEventListener('click', async e => {
   if (e.target.closest('[data-x]')) return bdD.close();
+  const go = e.target.closest('[data-go]'),
+    more = e.target.closest('[data-more]');
+  if (more) return bdTags(+more.dataset.more);
+  if (go) {
+    bdD.close();
+    if (bdLeave()) bdGo({ board: go.dataset.board, id: +go.dataset.go });
+    return;
+  }
   const k = e.target.closest('[data-me]')?.dataset.me;
   if (!k) return;
   bdD.close();
@@ -220,6 +258,7 @@ bdEl.addEventListener('click', e => {
   const v = bdV,
     board = v.board;
   if (b.dataset.post) return bdGo({ board, id: +b.dataset.post, page: v.page });
+  if (b.dataset.tag) return bdGo({ board: 'build', id: +b.dataset.tag });
   if (b.dataset.page) return bdGo({ board, page: +b.dataset.page });
   if (b.dataset.delc)
     return bdAsk('댓글 삭제', '<p>삭제하면 되돌릴 수 없습니다.</p>', '삭제', async code => {
@@ -238,7 +277,14 @@ bdEl.addEventListener('click', e => {
       await bdApi('posts/' + v.id, 'DELETE', { code });
       bdGo({ board });
     });
-  else if (act === 'copy') copy(v.post.buildCode, '빌드 코드를 복사했어요.');
+  else if (act === 'more') {
+    bdApi('posts?board=build&page=' + ++v.tagPage)
+      .then(r => {
+        bdEl.querySelector('#bd-tg').insertAdjacentHTML('beforeend', bdOpts(r.items.filter(i => !bdEl.querySelector(`#bd-tg option[value="${i.id}"]`))));
+        if (r.page >= r.pageCount) b.remove();
+      })
+      .catch(e => (bdEl.querySelector('.au-e').textContent = bdWhy(e)));
+  } else if (act === 'copy') copy(v.post.buildCode, '빌드 코드를 복사했어요.');
   else if (act === 'open') {
     bdClose();
     tabGo('asc').then(() => {
@@ -269,6 +315,7 @@ bdEl.addEventListener('submit', async e => {
     d = Object.fromEntries(new FormData(f)),
     b = f.querySelector('button.on') || f.querySelector('button:not([type])');
   b.disabled = true;
+  if ('tagId' in d) d.tagId = d.tagId ? +d.tagId : null;
   try {
     let next = v;
     if (f.dataset.bdf === 'comment') await bdApi(`posts/${v.id}/comments`, 'POST', d);

@@ -16103,6 +16103,10 @@ div.sm {
 }
 
 /* 게시판 */
+.bd-tag button, .bd-mine p button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline; }
+.bd-mine p { margin: 8px 0; overflow-wrap: anywhere; }
+.bd-mine small { display: block; }
+#bd select#bd-tg { flex: 1; min-width: 0; margin: 4px 0 12px; }
 #main.bdm > :not(#tabs):not(#bd) { display: none !important; }
 #bd { grid-column: 2; grid-row: 1 / -1; overflow: auto; padding: 24px 32px; min-width: 0; }
 .bd-w { max-width: 1100px; }

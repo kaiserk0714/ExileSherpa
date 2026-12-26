@@ -3831,5 +3831,13 @@
 "탈퇴하면 되돌릴 수 없습니다.": "Deleting your account cannot be undone.",
 "탈퇴한 사용자": "Deleted user",
 "화면을 옮기면 입력한 내용이 사라집니다. 옮길까요?": "What you typed will be lost. Leave this screen?",
-"확인 중": "Checking"
+"확인 중": "Checking",
+  "빌드 태그": "Tagged build",
+  "태그할 빌드를 골라 주십시오": "Choose a build to tag",
+  "선택 안 함": "None",
+  "더 보기": "Show more",
+  "태그한 빌드": "Tagged build",
+  "삭제된 빌드": "Deleted build",
+  "내 빌드를 태그한 글": "Posts that tag my builds",
+  "아직 없습니다": "Nothing yet"
 }

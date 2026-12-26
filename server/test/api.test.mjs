@@ -36,7 +36,7 @@ function d1() {
 }
 
 let clock = Date.parse('2026-12-26T09:00:00Z');
-const env = { ...config, APP_SECRET: 'test-secret-only-for-local-tests-0123456789', DB: d1(), NOW_MS: () => clock };
+const env = { ...config, TURNSTILE_SITE_KEY: '', APP_SECRET: 'test-secret-only-for-local-tests-0123456789', DB: d1(), NOW_MS: () => clock };
 const later = (seconds = 30) => { clock += seconds * 1000; };
 const codeFor = (secret) => totpCode(secret, Math.floor(clock / 30000));
 

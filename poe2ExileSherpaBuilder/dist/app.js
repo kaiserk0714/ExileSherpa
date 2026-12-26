@@ -25295,8 +25295,13 @@ const auMsg = {
   forbidden: '권한이 없습니다',
   banned: '작성이 차단된 계정입니다',
   not_found: '삭제되었거나 없는 글입니다',
-  too_fast: '잠시 뒤에 다시 써 주십시오'
+  too_fast: '잠시 뒤에 다시 써 주십시오',
+  nick_long: '닉네임은 한글 10자, 영문 15자까지입니다'
 };
+// 닉네임 길이는 영문·숫자·_를 1, 그 밖의 글자를 1.5로 센다
+const AU_NICK_MAX = 15,
+  AU_NICK_WIDE = 1.5,
+  auNickLen = s => [...s].reduce((n, c) => n + (c.charCodeAt(0) < 128 ? 1 : AU_NICK_WIDE), 0);
 const auErr = e => {
   const p = auD.querySelector('.au-e');
   if (p) p.textContent = auMsg[e.message] || '서버에 연결하지 못했습니다. 잠시 뒤에 다시 시도해 주십시오';
@@ -25362,7 +25367,7 @@ function auLogin() {
 function auJoin() {
   const c = auCfg,
     len = (a, b) => (a && b ? ` minlength="${a}" maxlength="${b}"` : '');
-  auShow(`${auHead('가입 1/2')}<form data-au="agree"><label for="au-id">아이디</label><input id="au-id" name="loginId"${len(c.loginIdMin, c.loginIdMax)} pattern="[A-Za-z0-9_]+" autocomplete="off" required><small>${c.loginIdMin ? `${c.loginIdMin}~${c.loginIdMax}자, ` : ''}<span>영문, 숫자, _</span></small><label for="au-nick">닉네임 (글에 표시됩니다)</label><input id="au-nick" name="nickname"${len(c.nicknameMin, c.nicknameMax)} autocomplete="off" required><small>${c.nicknameMin ? `${c.nicknameMin}~${c.nicknameMax}자, ` : ''}<span>글자, 숫자, _ (공백 불가)</span></small><label class="au-ck"><input type="checkbox" name="age" required> <span>만 14세 이상입니다</span></label><label class="au-ck"><input type="checkbox" name="terms" required> <span>이용약관과 개인정보 처리방침에 동의합니다</span></label><p class="au-e" role="alert"></p><button class="btn on au-go">QR 생성</button></form>`);
+  auShow(`${auHead('가입 1/2')}<form data-au="agree"><label for="au-id">아이디</label><input id="au-id" name="loginId"${len(c.loginIdMin, c.loginIdMax)} pattern="[A-Za-z0-9_]+" autocomplete="off" required><small>${c.loginIdMin ? `${c.loginIdMin}~${c.loginIdMax}자, ` : ''}<span>영문, 숫자, _</span></small><label for="au-nick">닉네임 (글에 표시됩니다)</label><input id="au-nick" name="nickname"${len(c.nicknameMin, AU_NICK_MAX)} autocomplete="off" required><small><span>한글 10자, 영문 15자까지</span>, <span>글자, 숫자, _ (공백 불가)</span></small><label class="au-ck"><input type="checkbox" name="age" required> <span>만 14세 이상입니다</span></label><label class="au-ck"><input type="checkbox" name="terms" required> <span>이용약관과 개인정보 처리방침에 동의합니다</span></label><p class="au-e" role="alert"></p><button class="btn on au-go">QR 생성</button></form>`);
   for (const [k, v] of Object.entries(auForm)) {
     const i = auD.querySelector(`[name="${k}"]`);
     if (i) i[i.type === 'checkbox' ? 'checked' : 'value'] = v;
@@ -25390,6 +25395,7 @@ auD.addEventListener('submit', async e => {
     b = f.querySelector('.au-go');
   if (step === 'agree') {
     Object.assign(auForm, { loginId: d.loginId.trim(), nickname: d.nickname.trim(), age: true, terms: true });
+    if (auNickLen(auForm.nickname) > AU_NICK_MAX) return auErr(new Error('nick_long'));
     return auAgree();
   }
   b.disabled = true;

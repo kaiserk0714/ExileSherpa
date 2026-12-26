@@ -25293,8 +25293,13 @@ const auMsg = {
   forbidden: 'You do not have permission',
   banned: 'This account is blocked from posting',
   not_found: 'This post was deleted or does not exist',
-  too_fast: 'Please try again in a moment'
+  too_fast: 'Please try again in a moment',
+  nick_long: 'Nicknames can be up to 15 English or 10 Korean characters'
 };
+// 닉네임 길이는 영문·숫자·_를 1, 그 밖의 글자를 1.5로 센다
+const AU_NICK_MAX = 15,
+  AU_NICK_WIDE = 1.5,
+  auNickLen = s => [...s].reduce((n, c) => n + (c.charCodeAt(0) < 128 ? 1 : AU_NICK_WIDE), 0);
 const auErr = e => {
   const p = auD.querySelector('.au-e');
   if (p) p.textContent = auMsg[e.message] || 'Could not reach the server. Please try again shortly';
@@ -25360,7 +25365,7 @@ function auLogin() {
 function auJoin() {
   const c = auCfg,
     len = (a, b) => (a && b ? ` minlength="${a}" maxlength="${b}"` : '');
-  auShow(`${auHead('Sign up 1/2')}<form data-au="agree"><label for="au-id">ID</label><input id="au-id" name="loginId"${len(c.loginIdMin, c.loginIdMax)} pattern="[A-Za-z0-9_]+" autocomplete="off" required><small>${c.loginIdMin ? `${c.loginIdMin} to ${c.loginIdMax} characters, ` : ''}<span>English letters, numbers, _</span></small><label for="au-nick">Nickname (shown on your posts)</label><input id="au-nick" name="nickname"${len(c.nicknameMin, c.nicknameMax)} autocomplete="off" required><small>${c.nicknameMin ? `${c.nicknameMin} to ${c.nicknameMax} characters, ` : ''}<span>letters, numbers, _ (no spaces)</span></small><label class="au-ck"><input type="checkbox" name="age" required> <span>I am 14 or older</span></label><label class="au-ck"><input type="checkbox" name="terms" required> <span>I agree to the Terms of Use and Privacy Policy</span></label><p class="au-e" role="alert"></p><button class="btn on au-go">Create QR</button></form>`);
+  auShow(`${auHead('Sign up 1/2')}<form data-au="agree"><label for="au-id">ID</label><input id="au-id" name="loginId"${len(c.loginIdMin, c.loginIdMax)} pattern="[A-Za-z0-9_]+" autocomplete="off" required><small>${c.loginIdMin ? `${c.loginIdMin} to ${c.loginIdMax} characters, ` : ''}<span>English letters, numbers, _</span></small><label for="au-nick">Nickname (shown on your posts)</label><input id="au-nick" name="nickname"${len(c.nicknameMin, AU_NICK_MAX)} autocomplete="off" required><small><span>up to 15 English or 10 Korean characters</span>, <span>letters, numbers, _ (no spaces)</span></small><label class="au-ck"><input type="checkbox" name="age" required> <span>I am 14 or older</span></label><label class="au-ck"><input type="checkbox" name="terms" required> <span>I agree to the Terms of Use and Privacy Policy</span></label><p class="au-e" role="alert"></p><button class="btn on au-go">Create QR</button></form>`);
   for (const [k, v] of Object.entries(auForm)) {
     const i = auD.querySelector(`[name="${k}"]`);
     if (i) i[i.type === 'checkbox' ? 'checked' : 'value'] = v;
@@ -25388,6 +25393,7 @@ auD.addEventListener('submit', async e => {
     b = f.querySelector('.au-go');
   if (step === 'agree') {
     Object.assign(auForm, { loginId: d.loginId.trim(), nickname: d.nickname.trim(), age: true, terms: true });
+    if (auNickLen(auForm.nickname) > AU_NICK_MAX) return auErr(new Error('nick_long'));
     return auAgree();
   }
   b.disabled = true;

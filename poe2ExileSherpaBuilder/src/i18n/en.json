@@ -3842,5 +3842,7 @@
   "아직 없습니다": "Nothing yet",
   "새 소식": "What’s new",
   "새 소식이 있습니다": "You have something new",
-  "새 메시지": "New message"
+  "새 메시지": "New message",
+  "닉네임은 한글 10자, 영문 15자까지입니다": "Nicknames can be up to 15 English or 10 Korean characters",
+  "한글 10자, 영문 15자까지": "up to 15 English or 10 Korean characters"
 }

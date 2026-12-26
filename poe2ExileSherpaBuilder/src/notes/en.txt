@@ -4,6 +4,10 @@
 - My account rebuilt around the list of what’s new
 - Fixed Community and Support menus not collapsing while viewing a board
 - Renamed “Message the operator” to “Contact us”
+## Menu
+- Announcements and patch notes moved to their own items at the top
+- Next goals moved under Leveling guide
+- Replaced the Info group with Help > How to use
 
 # 1.57.0 | 2026-12-26 | Improved
 ## Boards

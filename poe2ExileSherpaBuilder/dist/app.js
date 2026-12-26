@@ -339,8 +339,9 @@ const save = () => {
     localStorage.setItem('poe2gen', JSON.stringify(S));
   } catch (e) {}
 };
-const TGP = { asc: '빌드 보기', gin: '레벨링 가이드', lvl: '안내' },
+const TGP = { asc: '빌드 보기', gin: '레벨링 가이드', help: '도움말' },
   TABS = [
+    ['news', '패치 노트'],
     ['asc', '전직'],
     ['tree', '패시브'],
     ['gem', '스킬'],
@@ -360,13 +361,13 @@ const TGP = { asc: '빌드 보기', gin: '레벨링 가이드', lvl: '안내' },
     ['gdef', '생존 분석'],
     ['gchk', '최종 분석'],
     ['lvl', '다음 목표'],
-    ['news', '패치 노트'],
-    ['help', '도움말']
+    ['help', '사용방법']
   ];
 // 왼쪽 메뉴: 묶음 이름을 누르면 펼치고 접는다. 다른 곳에서 탭으로 이동하면 그 묶음은 자동으로 펼친다
 let MG = null,
   mgL = '';
 const mgOf = t => {
+    if (t === 'news') return t; // 묶음 밖의 단독 메뉴
     let k = 'asc';
     for (const [i] of TABS) {
       if (TGP[i]) k = i;
@@ -419,7 +420,10 @@ function tabs() {
   if (S.tab === 'spi') S.tab = 'gem';
   if (GM && !GTI[S.tab] && !['gin', 'gq', 'help', 'news'].includes(S.tab)) S.tab = 'asc';
   if (!TABS.some(t => t[0] === S.tab)) S.tab = 'asc';
+  const tb = ([i, t], c = '') =>
+    `<button role="tab"${c} id="b-${i}" aria-controls="t-${i}" aria-selected="${curT() === i || curT() === { gem: 'ws', ggem: 'gws' }[i]}" data-v="${i}">${t}</button>`;
   $('tabs').innerHTML =
+    tb(TABS[0], ' class="solo"') +
     Object.keys(TGP)
       .map((k, n, A) => {
         const s = TABS.findIndex(t => t[0] === k),
@@ -429,10 +433,7 @@ function tabs() {
           e
         )
           .filter(([i]) => i !== 'ws' && i !== 'gws')
-          .map(
-            ([i, t]) =>
-              `<button role="tab" id="b-${i}" aria-controls="t-${i}" aria-selected="${curT() === i || curT() === { gem: 'ws', ggem: 'gws' }[i]}" data-v="${i}">${t}</button>`
-          )
+          .map(t => tb(t))
           .join('')}</div>`;
       })
       .join('') + (D.V ? `<p class="ver" role="presentation">게임 패치 ${D.V.p}<br>자료 ${D.V.d}</p>` : '');
@@ -25473,7 +25474,8 @@ const BD_MENU = [
   ['cm', '커뮤니티', [['notice', '공지사항'], ['free', '자유게시판'], ['build', '빌드 업로드'], ['qna', '빌드 Q&A']]],
   ['sp', '지원', [['bug', '버그 제보'], ['msg', '문의하기']]]
 ];
-const BD_NAME = Object.fromEntries(BD_MENU.flatMap(g => g[2])),
+// 빌드 공지는 묶음 밖 맨 위의 단독 메뉴다
+const BD_NAME = Object.fromEntries([['build_notice', '공지사항'], ...BD_MENU.flatMap(g => g[2])]),
   // 빌드 태그를 쓰는 게시판: 1이면 꼭 골라야 한다. 서버가 /api/config에 buildTag를 줄 때만 켠다
   BD_TAG = { free: 0, qna: 1 },
   BD_ST = { received: '접수', checking: '확인 중', fixed: '수정 완료' };
@@ -25523,8 +25525,10 @@ function bdMenu() {
     n.innerHTML =
       `<button type="button" class="tgp${cur ? ' cur' : ''}" data-bdg="${k}" aria-expanded="${!!open}"><span>${name}</span><i class="mw"></i><i class="ch" aria-hidden="true"></i></button>` +
       items.map(([i, t]) => `<button type="button" role="tab" data-bd="${i}" aria-selected="${!!bdOn && bdV.board === i}">${t}</button>`).join('');
-    box.insertBefore(n, before);
+    // 커뮤니티는 도움말 위, 지원은 맨 아래
+    box.insertBefore(n, (k === 'cm' && $('m-help')?.parentNode) || before);
   }
+  box.insertAdjacentHTML('afterbegin', `<button type="button" role="tab" class="solo bd-ng" data-bd="build_notice" aria-selected="${!!bdOn && bdV.board === 'build_notice'}">${BD_NAME.build_notice}</button>`);
   if (bdOn) box.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-selected', 'false'));
 }
 // 쓰던 내용이 있으면 화면을 옮기기 전에 묻는다
@@ -25582,7 +25586,7 @@ async function bdDraw() {
 }
 async function bdList(v, put) {
   const r = await bdApi(`posts?board=${v.board}&page=${v.page || 1}`),
-    admin = v.board === 'notice',
+    admin = v.board === 'notice' || v.board === 'build_notice',
     write = admin && !auUser?.isAdmin ? '' : `<button type="button" class="btn on" data-act="new">${v.board === 'bug' ? '제보하기' : '글쓰기'}</button>`;
   put(
     `<div class="bd-h"><h2>${BD_NAME[v.board]}</h2>${v.board === 'bug' ? '<span class="dim">모두에게 공개됩니다</span>' : ''}<span class="r">${write}</span></div>` +

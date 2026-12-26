@@ -2,6 +2,7 @@
 let MG = null,
   mgL = '';
 const mgOf = t => {
+    if (t === 'news') return t; // 묶음 밖의 단독 메뉴
     let k = 'asc';
     for (const [i] of TABS) {
       if (TGP[i]) k = i;
@@ -54,7 +55,10 @@ function tabs() {
   if (S.tab === 'spi') S.tab = 'gem';
   if (GM && !GTI[S.tab] && !['gin', 'gq', 'help', 'news'].includes(S.tab)) S.tab = 'asc';
   if (!TABS.some(t => t[0] === S.tab)) S.tab = 'asc';
+  const tb = ([i, t], c = '') =>
+    `<button role="tab"${c} id="b-${i}" aria-controls="t-${i}" aria-selected="${curT() === i || curT() === { gem: 'ws', ggem: 'gws' }[i]}" data-v="${i}">${t}</button>`;
   $('tabs').innerHTML =
+    tb(TABS[0], ' class="solo"') +
     Object.keys(TGP)
       .map((k, n, A) => {
         const s = TABS.findIndex(t => t[0] === k),
@@ -64,10 +68,7 @@ function tabs() {
           e
         )
           .filter(([i]) => i !== 'ws' && i !== 'gws')
-          .map(
-            ([i, t]) =>
-              `<button role="tab" id="b-${i}" aria-controls="t-${i}" aria-selected="${curT() === i || curT() === { gem: 'ws', ggem: 'gws' }[i]}" data-v="${i}">${t}</button>`
-          )
+          .map(t => tb(t))
           .join('')}</div>`;
       })
       .join('') + (D.V ? `<p class="ver" role="presentation">게임 패치 ${D.V.p}<br>자료 ${D.V.d}</p>` : '');

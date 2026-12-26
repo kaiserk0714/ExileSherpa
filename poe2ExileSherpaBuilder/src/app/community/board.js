@@ -3,7 +3,8 @@ const BD_MENU = [
   ['cm', '커뮤니티', [['notice', '공지사항'], ['free', '자유게시판'], ['build', '빌드 업로드'], ['qna', '빌드 Q&A']]],
   ['sp', '지원', [['bug', '버그 제보'], ['msg', '문의하기']]]
 ];
-const BD_NAME = Object.fromEntries(BD_MENU.flatMap(g => g[2])),
+// 빌드 공지는 묶음 밖 맨 위의 단독 메뉴다
+const BD_NAME = Object.fromEntries([['build_notice', '공지사항'], ...BD_MENU.flatMap(g => g[2])]),
   // 빌드 태그를 쓰는 게시판: 1이면 꼭 골라야 한다. 서버가 /api/config에 buildTag를 줄 때만 켠다
   BD_TAG = { free: 0, qna: 1 },
   BD_ST = { received: '접수', checking: '확인 중', fixed: '수정 완료' };
@@ -53,8 +54,10 @@ function bdMenu() {
     n.innerHTML =
       `<button type="button" class="tgp${cur ? ' cur' : ''}" data-bdg="${k}" aria-expanded="${!!open}"><span>${name}</span><i class="mw"></i><i class="ch" aria-hidden="true"></i></button>` +
       items.map(([i, t]) => `<button type="button" role="tab" data-bd="${i}" aria-selected="${!!bdOn && bdV.board === i}">${t}</button>`).join('');
-    box.insertBefore(n, before);
+    // 커뮤니티는 도움말 위, 지원은 맨 아래
+    box.insertBefore(n, (k === 'cm' && $('m-help')?.parentNode) || before);
   }
+  box.insertAdjacentHTML('afterbegin', `<button type="button" role="tab" class="solo bd-ng" data-bd="build_notice" aria-selected="${!!bdOn && bdV.board === 'build_notice'}">${BD_NAME.build_notice}</button>`);
   if (bdOn) box.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-selected', 'false'));
 }
 // 쓰던 내용이 있으면 화면을 옮기기 전에 묻는다
@@ -112,7 +115,7 @@ async function bdDraw() {
 }
 async function bdList(v, put) {
   const r = await bdApi(`posts?board=${v.board}&page=${v.page || 1}`),
-    admin = v.board === 'notice',
+    admin = v.board === 'notice' || v.board === 'build_notice',
     write = admin && !auUser?.isAdmin ? '' : `<button type="button" class="btn on" data-act="new">${v.board === 'bug' ? '제보하기' : '글쓰기'}</button>`;
   put(
     `<div class="bd-h"><h2>${BD_NAME[v.board]}</h2>${v.board === 'bug' ? '<span class="dim">모두에게 공개됩니다</span>' : ''}<span class="r">${write}</span></div>` +

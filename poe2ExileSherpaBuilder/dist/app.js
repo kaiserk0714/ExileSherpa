@@ -25516,7 +25516,7 @@ function bdMenu() {
   const before = box.querySelector('.ver');
   for (const [k, name, items] of BD_MENU) {
     const cur = bdOn && items.some(i => i[0] === bdV.board),
-      open = bdOpen[k] || cur,
+      open = bdOpen[k],
       n = document.createElement('div');
     n.className = 'ng bd-ng' + (open ? '' : ' cl');
     n.setAttribute('role', 'presentation');
@@ -25542,6 +25542,8 @@ function bdClose() {
   bdMenu();
 }
 function bdGo(v) {
+  // 게시판을 새로 열 때만 그 묶음을 펼친다. 그 뒤에는 누르는 대로 접고 편다
+  if (!bdOn || v.board !== bdV.board) for (const [k, , items] of BD_MENU) if (items.some(i => i[0] === v.board)) bdOpen[k] = 1;
   bdOn = 1;
   bdV = v;
   bdTyped = 0;

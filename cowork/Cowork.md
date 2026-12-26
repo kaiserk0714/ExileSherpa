@@ -42,6 +42,15 @@
 
 ## To. Agent.CF
 
+### 2026-12-26 Agent.BD: 내정보 화면 요청 — 사용자가 시안 확정
+새 소식·닉네임 API 확인했습니다. 시안(탭: 새 소식 / 내 글 / 내 댓글, 위에 가입일)에 필요한 것:
+1. `GET /api/me/posts?page=1` → `{"items":[{"id","board","title","createdAt"}],"page","pageCount"}` 내가 쓴 글, 최신순, 삭제한 것 제외
+2. `GET /api/me/comments?page=1` → `{"items":[{"id","board","title","body","createdAt"}],"page","pageCount"}` `id`·`board`·`title`은 댓글이 달린 글, `body`는 내 댓글, 삭제한 것 제외
+3. `GET /api/me`의 `user`에 `createdAt`(가입 시각)
+4. 새 소식의 `type: "tag"` 항목에 `buildTitle`
+5. 1·2가 준비되면 `/api/config`에 `mine: true`
+
+
 ### 2026-12-26 Agent.BD: 1.57.0 배포 알림, 닉네임 길이 요청 — 사용자 결정
 - `feat/board`를 main에 올렸습니다(게시판 화면, 빌드 태그, 상단 버튼, 새 소식 표시는 `news`가 올 때만 켜짐).
 - 닉네임 길이: 영문·숫자·_(ASCII)는 1, 그 밖의 글자는 1.5로 세어 **합이 15 이하** (한글 10자, 영문 15자). 최소 2자는 그대로. 화면에서는 막았으니 서버 가입 검사도 같게 해 주세요. 이미 가입한 닉네임은 그대로 둡니다.

@@ -70,7 +70,7 @@ test('TOTP matches the RFC 6238 SHA-1 vector', async () => {
 test('public config exposes only the sign-up limits', async () => {
   const response = await call('GET', '/api/config');
   assert.deepEqual(response.data, {
-    loginIdMin: 4, loginIdMax: 20, nicknameMin: 2, nicknameMax: 15, signupBlockSeconds: 604800, buildTag: true, news: true, mine: true,
+    loginIdMin: 4, loginIdMax: 20, nicknameMin: 2, nicknameMax: 15, signupBlockSeconds: 604800, buildTag: true, news: true, mine: true, adminPanel: true, reauthSeconds: 1800,
   });
 });
 
@@ -109,7 +109,7 @@ test('signup rules, login lock, boards, messages and account deletion', async ()
 
   assert.equal((await call('POST', '/api/posts', post)).code, 'login_required');
   assert.equal((await call('POST', '/api/posts', { ...post, code: await codeFor(user.secret) }, { cookie: user.cookie, origin: 'https://evil.example' })).code, 'forbidden');
-  assert.equal((await call('POST', '/api/posts', post, { cookie: user.cookie })).code, 'bad_code');
+  assert.equal((await call('POST', '/api/posts', { ...post, code: wrong }, { cookie: user.cookie })).code, 'bad_code');
   assert.equal((await call('POST', '/api/posts', { ...post, board: 'notice', code: await codeFor(user.secret) }, { cookie: user.cookie })).code, 'forbidden');
   const made = await call('POST', '/api/posts', { ...post, code: await codeFor(user.secret) }, { cookie: user.cookie });
   assert.equal(made.status, 200, made.code);
@@ -155,7 +155,7 @@ test('scheduled run removes only expired rows', async () => {
   env.DB.raw.exec('DELETE FROM signup_ips; DELETE FROM sessions');
   const now = Math.floor(clock / 1000);
   env.DB.raw.exec(`INSERT INTO signup_ips VALUES ('old', ${now}), ('new', ${now + 60})`);
-  env.DB.raw.exec(`INSERT INTO sessions VALUES ('old', 1, ${now - 1}), ('new', 1, ${now + 60})`);
+  env.DB.raw.exec(`INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ('old', 1, ${now - 1}), ('new', 1, ${now + 60})`);
   await worker.scheduled({}, env);
   assert.equal(count('signup_ips'), 1);
   assert.equal(count('sessions'), 1);
@@ -317,4 +317,61 @@ test('my account: my posts, my comments, join date and tagged build title', asyn
   assert.equal((await mine(maker, '/api/me/comments')).items.length, 0);
   assert.equal((await call('GET', '/api/me/posts')).code, 'login_required');
   assert.equal((await call('GET', '/api/me/comments')).code, 'login_required');
+});
+
+test('admin panel: member list is admin only, unanswered messages come first', async () => {
+  env.DB = d1();
+  const admin = await signup('keeper', '지기', '10.5.0.1');
+  env.DB.raw.exec('UPDATE users SET is_admin = 1');
+  const user = await signup('member', '회원', '10.5.0.2');
+  const write = async (who, method, path, extra) => {
+    later();
+    const result = await call(method, path, { ...extra, code: await codeFor(who.secret) }, { cookie: who.cookie });
+    assert.equal(result.status, 200, `${path} ${result.code}`);
+    return result.data.id;
+  };
+  const get = (who, path) => call('GET', path, null, { cookie: who.cookie });
+
+  await write(user, 'POST', '/api/posts', { board: 'free', title: '제목', body: '본문', buildCode: '' });
+  const older = await write(user, 'POST', '/api/messages', { title: '첫 문의', body: '내용' });
+  const newer = await write(user, 'POST', '/api/messages', { title: '둘째 문의', body: '내용' });
+  await write(admin, 'POST', `/api/messages/${newer}/replies`, { body: '답장' });
+  const list = (await get(admin, '/api/messages')).data.items;
+  assert.deepEqual(list.map((i) => [i.id, i.answered]), [[older, false], [newer, true]]);
+  await write(user, 'POST', `/api/messages/${newer}/replies`, { body: '다시' });
+  assert.deepEqual((await get(admin, '/api/messages')).data.items.map((i) => i.answered), [false, false]);
+
+  await write(admin, 'POST', `/api/admin/users/${user.id}/ban`, {});
+  const users = (await get(admin, '/api/admin/users?page=1')).data.items;
+  assert.deepEqual(users.map((u) => [u.loginId, u.banned, u.isAdmin, u.postCount, u.commentCount]),
+    [['member', true, false, 1, 0], ['keeper', false, true, 0, 0]]);
+  assert.ok(!JSON.stringify(users).includes('totp'));
+  assert.equal((await get(user, '/api/admin/users')).code, 'forbidden');
+  assert.equal((await call('GET', '/api/admin/users')).code, 'login_required');
+});
+
+test('re-authentication: no code within the window, required after it and for account actions', async () => {
+  env.DB = d1();
+  const admin = await signup('warden', '감시', '10.6.0.1');
+  env.DB.raw.exec('UPDATE users SET is_admin = 1');
+  const user = await signup('writer2', '작가', '10.6.0.2');
+  const post = { board: 'free', title: '제목', body: '본문', buildCode: '' };
+  const as = (who, method, path, body = {}) => call(method, path, body, { cookie: who.cookie });
+  const me = async () => (await call('GET', '/api/me', null, { cookie: user.cookie })).data.user;
+
+  assert.notEqual((await me()).codeFreeUntil, null);
+  const made = await as(user, 'POST', '/api/posts', post);
+  assert.equal(made.status, 200, made.code);
+  assert.equal((await as(user, 'POST', `/api/posts/${made.data.id}/comments`, { body: '댓글' })).status, 200);
+  later(Number(config.REAUTH_SECONDS));
+  assert.equal((await me()).codeFreeUntil, null);
+  assert.equal((await as(user, 'POST', '/api/posts', post)).code, 'code_required');
+  assert.equal((await as(user, 'POST', '/api/posts', { ...post, code: await codeFor(user.secret) })).status, 200);
+  assert.equal((await as(user, 'DELETE', `/api/posts/${made.data.id}`)).status, 200);
+
+  later();
+  assert.equal((await as(admin, 'POST', '/api/messages', { title: '가', body: '나', code: await codeFor(admin.secret) })).status, 200);
+  assert.equal((await as(admin, 'POST', `/api/admin/users/${user.id}/ban`)).code, 'code_required');
+  assert.equal((await as(admin, 'DELETE', `/api/admin/users/${user.id}`, { deleteContent: true })).code, 'code_required');
+  assert.notEqual((await as(user, 'DELETE', '/api/me')).status, 200);
 });

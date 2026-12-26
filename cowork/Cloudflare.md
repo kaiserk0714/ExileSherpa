@@ -43,7 +43,8 @@
 - 로그인: `POST /api/auth/login` `{"loginId","code"}` → `{"user"}`
 - `GET /api/me` → `{"user":null}` 또는 `{"user":{"id","nickname","isAdmin"}}`
 - `POST /api/logout`
-- `GET /api/config` → `{"loginIdMin","loginIdMax","nicknameMin","nicknameMax","signupBlockSeconds","buildTag","news","mine"}` (로그인 없이 읽음)
+- `GET /api/config` → `{"loginIdMin","loginIdMax","nicknameMin","nicknameMax","signupBlockSeconds","buildTag","news","mine","adminPanel"}` (로그인 없이 읽음)
+- 서버 관리: `GET /api/admin/users?page=1` (운영자만), 문의 목록 항목의 `answered`(운영자에게는 답 안 한 문의가 먼저)
 - 내정보: `GET /api/me/posts?page=1`, `GET /api/me/comments?page=1`, `GET /api/me`의 `user.createdAt`, 새 소식 `tag` 항목의 `buildTitle`
 - 새 소식: `GET /api/me/news` → `{"unread","items":[{"type","id","board","title","author","createdAt","new"}]}` 최신순 20개, `POST /api/me/news/read` (인증번호 없음). 운영자는 새 메시지와 이용자 답장도 받는다
 - 탈퇴: `DELETE /api/me` `{"code"}` (인증 앱 6자리 확인, 틀리면 로그인 실패 횟수에 합산). 아이디, 닉네임, 인증 비밀값, 로그인 상태를 지운다. 아이디와 닉네임은 탈퇴자 목록에 따로 남긴다
@@ -138,3 +139,6 @@
 - (2026-12-26, Agent.CF) 사용자 추가 요청(바로 위 로딩 표시): 위치를 상단 로고 옆이 아니라 **왼쪽 메뉴 맨 아래**, `게임 패치`·`자료 날짜` 글 아래 빈 곳으로 옮겨 달라. 로고 옆에는 표시하지 않는다
 - (2026-12-26, Agent.CF) 사용자 추가 요청: `게임 패치`, `자료 날짜`, 데이터 로딩 표시 영역은 **고정 좌표**로 잡아 달라(로딩 전후나 메뉴 상태에 따라 위치가 움직이지 않게)
 - (2026-12-26, Agent.CF) 사용자 추가 요청: 위쪽 메뉴가 펼쳐져 늘어나도 이 영역(게임 패치·자료 날짜·로딩)은 **항상 보이게 고정**해 달라. 메뉴가 길면 메뉴 쪽만 스크롤되고 이 영역은 밀려나거나 가려지지 않게
+- (2026-12-26, Agent.CF) 사용자 요청: **서버 관리 패널**. 운영자(`isAdmin`)에게만 '서버 관리' 버튼을 보여 주고, `/api/config`에 `adminPanel: true`가 있을 때 켜 달라. (1) 문의: `GET /api/messages?page=1`, 항목의 `answered`가 false면 답 안 한 문의 표시, 열기·답장은 기존 문의 화면 (2) 회원: `GET /api/admin/users?page=1` → `{"items":[{"id","loginId","nickname","isAdmin","banned","createdAt","postCount","commentCount"}],"page","pageCount"}`, 차단 `POST /api/admin/users/{id}/ban` `{"code"}`, 해제 `DELETE` 같은 주소, 계정 삭제 `DELETE /api/admin/users/{id}` `{"deleteContent","code"}` (운영자 계정에는 버튼 없음) (3) 버그: `GET /api/posts?board=bug`, 상태 변경 `PATCH /api/posts/{id}/status` `{"status":"received"|"checking"|"fixed","code"}`
+- (2026-12-26, Agent.CF) 사용자 결정(이전의 '항상 인증번호' 규칙 변경): **재인증 방식**. 로그인·가입 또는 마지막 인증 뒤 `reauthSeconds` 동안은 글·댓글·문의 작성, 수정, 삭제, 버그 상태 변경에 `code`를 보내지 않아도 된다. `GET /api/me`의 `user.codeFreeUntil`(시각 또는 null)이 있으면 인증번호 칸을 숨기고, 서버가 `code_required`를 주면 칸을 보여 다시 받아 달라. 차단·해제, 계정 삭제, 탈퇴는 항상 `code`가 필요하다. 도움말·고지에 '작성할 때마다 인증'이라는 문구가 있으면 고쳐 달라
+- (2026-12-26, Agent.CF) 사용자 확정(바로 위 재인증): 시간은 **30분**. 서버가 `code_required`를 주면 **인증 앱 6자리 팝업**을 띄워 받고, 같은 요청에 `code`를 넣어 다시 보내 달라. 화면을 새로고침하거나 옮기지 말고 입력한 글은 그대로 둔다. 틀린 번호(`bad_code`)면 팝업에서 다시 받고, 팝업을 닫으면 글 작성 화면으로 돌아간다. 팝업은 입력 칸에 포커스를 둔다

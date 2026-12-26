@@ -1,5 +1,5 @@
 import { fail, json, nowIso, nowSeconds, setting, text } from './http.js';
-import { accountRemoval, currentUser, requireUser, useCode } from './auth.js';
+import { accountRemoval, codeFree, currentUser, requireUser, useCode } from './auth.js';
 
 const BOARDS = ['build_notice', 'notice', 'free', 'build', 'qna', 'bug'];
 const ADMIN_BOARDS = ['build_notice', 'notice'];
@@ -31,10 +31,15 @@ async function paging(env, url, countSql, binds) {
 }
 
 // 입력 검사가 끝난 뒤에 코드를 써야 틀린 입력으로 코드가 소모되지 않는다
-async function confirmWrite(env, user, code) {
+async function confirmWrite(env, user, code, { always = false } = {}) {
   const interval = setting(env, 'WRITE_INTERVAL_SECONDS');
   if (interval && user.last_write_at + interval > nowSeconds(env)) fail('too_fast');
-  await useCode(env, user, code);
+  if (code === undefined || code === '') {
+    if (always || !codeFree(env, user)) fail('code_required');
+  } else {
+    await useCode(env, user, code);
+    await env.DB.prepare('UPDATE sessions SET verified_at = ? WHERE token_hash = ?').bind(nowSeconds(env), user.token_hash).run();
+  }
   await env.DB.prepare('UPDATE users SET last_write_at = ? WHERE id = ?').bind(nowSeconds(env), user.id).run();
 }
 
@@ -256,12 +261,15 @@ export async function listMessages(env, request, body, params, url) {
   const { results } = await env.DB.prepare(
     `SELECT m.id, m.title, m.author_id, m.created_at, u.nickname,
        (SELECT COUNT(*) FROM replies r WHERE r.message_id = m.id) AS reply_count,
-       (SELECT MAX(r.created_at) FROM replies r WHERE r.message_id = m.id) AS last_reply_at
-     FROM messages m LEFT JOIN users u ON u.id = m.author_id ${where} ORDER BY m.id DESC LIMIT ? OFFSET ?`
+       (SELECT MAX(r.created_at) FROM replies r WHERE r.message_id = m.id) AS last_reply_at,
+       COALESCE((SELECT ru.is_admin FROM replies r LEFT JOIN users ru ON ru.id = r.author_id
+         WHERE r.message_id = m.id ORDER BY r.id DESC LIMIT 1), 0) AS answered
+     FROM messages m LEFT JOIN users u ON u.id = m.author_id ${where}
+     ORDER BY ${user.is_admin ? 'answered, ' : ''}m.id DESC LIMIT ? OFFSET ?`
   ).bind(...binds, p.size, p.offset).all();
   const items = results.map((row) => ({
     id: row.id, title: row.title, author: author(row), createdAt: row.created_at,
-    replyCount: row.reply_count, lastReplyAt: row.last_reply_at,
+    replyCount: row.reply_count, lastReplyAt: row.last_reply_at, answered: !!row.answered,
   }));
   return json({ items, page: p.page, pageCount: p.pageCount });
 }
@@ -298,12 +306,29 @@ export async function createReply(env, request, body, [id]) {
   return json({ id: done.meta.last_row_id });
 }
 
+// 마지막 답장이 운영자 것이면 답한 문의로 보며, 회원 목록은 운영자만 본다
+export async function listUsers(env, request, body, params, url) {
+  await requireUser(env, request, { admin: true });
+  const p = await paging(env, url, 'SELECT COUNT(*) AS n FROM users', []);
+  const { results } = await env.DB.prepare(
+    `SELECT u.id, u.login_id, u.nickname, u.is_admin, u.banned, u.created_at,
+       (SELECT COUNT(*) FROM posts p WHERE p.author_id = u.id) AS post_count,
+       (SELECT COUNT(*) FROM comments c WHERE c.author_id = u.id) AS comment_count
+     FROM users u ORDER BY u.id DESC LIMIT ? OFFSET ?`
+  ).bind(p.size, p.offset).all();
+  const items = results.map((row) => ({
+    id: row.id, loginId: row.login_id, nickname: row.nickname, isAdmin: !!row.is_admin, banned: !!row.banned,
+    createdAt: row.created_at, postCount: row.post_count, commentCount: row.comment_count,
+  }));
+  return json({ items, page: p.page, pageCount: p.pageCount });
+}
+
 async function setBan(env, request, body, id, banned) {
   const user = await requireUser(env, request, { write: true, admin: true });
   const target = await env.DB.prepare('SELECT id, is_admin FROM users WHERE id = ?').bind(Number(id)).first();
   if (!target) fail('not_found');
   if (target.is_admin) fail('forbidden');
-  await confirmWrite(env, user, body.code);
+  await confirmWrite(env, user, body.code, { always: true });
   await env.DB.prepare('UPDATE users SET banned = ? WHERE id = ?').bind(banned, target.id).run();
   return json({});
 }
@@ -317,7 +342,7 @@ export async function removeUser(env, request, body, [id]) {
   if (!target) fail('not_found');
   if (target.is_admin) fail('forbidden');
   if (typeof body.deleteContent !== 'boolean') fail('invalid');
-  await confirmWrite(env, user, body.code);
+  await confirmWrite(env, user, body.code, { always: true });
   const content = body.deleteContent ? removal(env, target.id, {
     posts: (v) => `author_id = ${v}`,
     comments: (v) => `author_id = ${v} OR post_id IN (SELECT id FROM posts WHERE author_id = ${v})`,

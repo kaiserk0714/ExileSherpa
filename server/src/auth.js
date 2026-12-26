@@ -9,6 +9,16 @@ function publicUser(user) {
   return { id: user.id, nickname: user.nickname, isAdmin: !!user.is_admin, createdAt: user.created_at };
 }
 
+// 마지막 인증 뒤 설정한 시간까지는 작성에 인증번호를 묻지 않는다
+export const codeFree = (env, user) => user.verified_at + setting(env, 'REAUTH_SECONDS') > nowSeconds(env);
+
+const signedIn = (env, user) => ({
+  ...publicUser(user),
+  codeFreeUntil: codeFree(env, user)
+    ? new Date((user.verified_at + setting(env, 'REAUTH_SECONDS')) * 1000).toISOString()
+    : null,
+});
+
 const cookie = (value, maxAge) => `${COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 
 function sessionToken(request) {
@@ -20,7 +30,7 @@ export async function currentUser(env, request) {
   const token = sessionToken(request);
   if (!token) return null;
   return env.DB.prepare(
-    'SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?'
+    'SELECT u.*, s.verified_at, s.token_hash FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?'
   ).bind(await sha256(token), nowSeconds(env)).first();
 }
 
@@ -37,10 +47,10 @@ async function startSession(env, user) {
   const lifetime = setting(env, 'SESSION_SECONDS');
   await env.DB.batch([
     env.DB.prepare('DELETE FROM sessions WHERE expires_at <= ?').bind(nowSeconds(env)),
-    env.DB.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)')
-      .bind(await sha256(token), user.id, nowSeconds(env) + lifetime),
+    env.DB.prepare('INSERT INTO sessions (token_hash, user_id, expires_at, verified_at) VALUES (?, ?, ?, ?)')
+      .bind(await sha256(token), user.id, nowSeconds(env) + lifetime, nowSeconds(env)),
   ]);
-  return json({ user: publicUser(user) }, 200, { 'set-cookie': cookie(token, lifetime) });
+  return json({ user: signedIn(env, { ...user, verified_at: nowSeconds(env) }) }, 200, { 'set-cookie': cookie(token, lifetime) });
 }
 
 // 시도 횟수를 먼저 차감해 동시 요청으로 잠금을 피하지 못하게 한다
@@ -178,12 +188,14 @@ export async function publicConfig(env) {
     buildTag: true,
     news: true,
     mine: true,
+    adminPanel: true,
+    reauthSeconds: setting(env, 'REAUTH_SECONDS'),
   });
 }
 
 export async function me(env, request) {
   const user = await currentUser(env, request);
-  return json({ user: user ? publicUser(user) : null });
+  return json({ user: user ? signedIn(env, user) : null });
 }
 
 export async function logout(env, request) {

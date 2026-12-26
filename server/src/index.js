@@ -28,6 +28,7 @@ const ROUTES = [
   ['POST', 'messages', board.createMessage],
   ['GET', 'messages/:id', board.getMessage],
   ['POST', 'messages/:id/replies', board.createReply],
+  ['GET', 'admin/users', board.listUsers],
   ['DELETE', 'admin/users/:id', board.removeUser],
   ['POST', 'admin/users/:id/ban', board.ban],
   ['DELETE', 'admin/users/:id/ban', board.unban],

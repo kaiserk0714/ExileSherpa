@@ -222,6 +222,9 @@ test('build tags: required on qna, optional on free, listed for the build author
   const view = async (id) => (await call('GET', `/api/posts/${id}`)).data.post;
 
   assert.equal((await view(build)).buildCode, 'abc');
+  const listed = async (board) => (await call('GET', `/api/posts?board=${board}`)).data.items;
+  assert.equal((await listed('build'))[0].buildCode, 'abc');
+  assert.ok((await listed('free')).every((item) => !('buildCode' in item)));
   assert.equal((await view(talk)).buildCode, '');
   assert.equal((await view(talk)).tag, null);
   assert.equal((await send(asker, 'POST', '/api/posts', post('qna'))).code, 'invalid');

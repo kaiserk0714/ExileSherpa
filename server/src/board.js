@@ -162,13 +162,17 @@ export async function listPosts(env, request, body, params, url) {
   const where = status === null ? 'p.board = ?' : 'p.board = ? AND p.status = ?';
   const binds = status === null ? [board] : [board, status];
   const p = await paging(env, url, `SELECT COUNT(*) AS n FROM posts p WHERE ${where}`, binds);
+  const build = board === 'build';
   const { results } = await env.DB.prepare(
-    `SELECT p.id, p.board, p.title, p.blind, p.author_id, p.status, p.created_at, u.nickname,
+    `SELECT p.id, p.board, p.title, p.blind, p.author_id, p.status, p.created_at, u.nickname,${build ? ' p.build_code,' : ''}
        (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) AS comment_count
      FROM posts p LEFT JOIN users u ON u.id = p.author_id WHERE ${where}
      ORDER BY p.id DESC LIMIT ? OFFSET ?`
   ).bind(...binds, p.size, p.offset).all();
+  // 빌드 소개는 카드를 그릴 빌드 코드를 함께 보낸다. 가려진 글은 작성자와 운영자에게만 준다
+  const viewer = build && results.some(isHidden) ? await currentUser(env, request) : null;
   const items = results.map((row) => ({
+    ...(build && { buildCode: isHidden(row) && !owns(viewer, row) ? '' : row.build_code }),
     id: row.id, board: row.board, title: shown(row, row.title), author: author(row), createdAt: row.created_at,
     commentCount: row.comment_count, status: row.status, blind: isHidden(row),
   }));

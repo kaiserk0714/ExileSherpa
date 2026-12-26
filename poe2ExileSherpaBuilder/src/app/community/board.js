@@ -211,7 +211,7 @@ function bdMe() {
   bdD.onsubmit = null;
   bdD.className = 'dl au au-me';
   const tabs = [['news', '새 소식'], ...(auCfg.mine ? [['posts', '내 글'], ['comments', '내 댓글']] : [])];
-  bdD.innerHTML = `<div class="au-h"><h2>${esc(auUser.nickname)}</h2>${auUser.createdAt ? `<small class="dim"><span>가입</span> ${bdDate(auUser.createdAt).slice(0, 10)}</small>` : ''}<button type="button" class="btn" data-x="1" aria-label="닫기">✕</button></div><div class="bd-tabs" role="tablist">${tabs.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}"><span>${t}</span></button>`).join('')}</div><div class="bd-list"></div><div class="bd-foot"><button type="button" class="btn" data-me="msg">문의하기</button><button type="button" class="btn q" data-me="quit">탈퇴</button></div>`;
+  bdD.innerHTML = `<div class="au-h"><h2>${esc(auUser.nickname)}</h2>${auUser.createdAt ? `<small class="dim"><span>가입</span> ${bdDate(auUser.createdAt, 1).slice(0, 10)}</small>` : ''}<button type="button" class="btn" data-x="1" aria-label="닫기">✕</button></div><div class="bd-tabs" role="tablist">${tabs.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}"><span>${t}</span></button>`).join('')}</div><div class="bd-list"></div><div class="bd-foot"><button type="button" class="btn" data-me="msg">문의하기</button><button type="button" class="btn q" data-me="quit">탈퇴</button></div>`;
   bdD.showModal();
   bdTab('news');
 }

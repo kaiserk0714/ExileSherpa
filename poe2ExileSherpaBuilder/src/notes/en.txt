@@ -1,7 +1,7 @@
 # 1.58.0 | 2026-12-26 | Improved
 ## Boards
 - A yellow mark on My account when there are new tags, comments or replies
-- My account rebuilt around the list of what’s new
+- My account now has What’s new, My posts and My comments tabs and your join date
 - Fixed Community and Support menus not collapsing while viewing a board
 - Renamed “Message the operator” to “Contact us”
 ## Menu

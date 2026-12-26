@@ -25680,7 +25680,7 @@ function bdMe() {
   bdD.onsubmit = null;
   bdD.className = 'dl au au-me';
   const tabs = [['news', 'What’s new'], ...(auCfg.mine ? [['posts', 'My posts'], ['comments', 'My comments']] : [])];
-  bdD.innerHTML = `<div class="au-h"><h2>${esc(auUser.nickname)}</h2>${auUser.createdAt ? `<small class="dim"><span>Joined</span> ${bdDate(auUser.createdAt).slice(0, 10)}</small>` : ''}<button type="button" class="btn" data-x="1" aria-label="Close">✕</button></div><div class="bd-tabs" role="tablist">${tabs.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}"><span>${t}</span></button>`).join('')}</div><div class="bd-list"></div><div class="bd-foot"><button type="button" class="btn" data-me="msg">Contact us</button><button type="button" class="btn q" data-me="quit">Delete account</button></div>`;
+  bdD.innerHTML = `<div class="au-h"><h2>${esc(auUser.nickname)}</h2>${auUser.createdAt ? `<small class="dim"><span>Joined</span> ${bdDate(auUser.createdAt, 1).slice(0, 10)}</small>` : ''}<button type="button" class="btn" data-x="1" aria-label="Close">✕</button></div><div class="bd-tabs" role="tablist">${tabs.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}"><span>${t}</span></button>`).join('')}</div><div class="bd-list"></div><div class="bd-foot"><button type="button" class="btn" data-me="msg">Contact us</button><button type="button" class="btn q" data-me="quit">Delete account</button></div>`;
   bdD.showModal();
   bdTab('news');
 }

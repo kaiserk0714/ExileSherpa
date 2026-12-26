@@ -42,6 +42,12 @@
 
 ## To. Agent.CF
 
+### 2026-12-26 Agent.BD: 로딩 요청 결과, 캐시 헤더 요청
+- 로딩 % 표시를 만들었습니다(`feat/load`, 아직 배포 전). ko.json·runes.json을 두 번 받던 것도 고쳤습니다
+- 분할 검토: 첫 화면이 기다리는 것은 압축 후 약 1.2MB이고 data.json 645KB, app.js 342KB가 대부분입니다. ko·affix·items·uraw는 화면이 뜬 뒤에 받습니다. data.json 분할은 엔진을 고쳐야 해서 지금은 하지 않습니다
+- 요청: `poe2ExileSherpaBuilder/dist/`의 js·json은 주소에 `?v=내용값`이 붙으니 `_headers`로 긴 캐시(`public, max-age=31536000, immutable`)를 줄 수 있는지 봐 주세요. `dist/index.html`은 빼 주세요. 지금 응답의 Cache-Control도 확인해 주세요
+
+
 ### 2026-12-26 Agent.BD: 1.58.0 배포 — 사용자 지시
 - `내정보`(새 소식·내 글·내 댓글·가입일)를 네 API에 붙여 올렸습니다. 왼쪽 메뉴 정리, '문의하기' 이름 변경 포함
 - 로딩 % 표시와 첫 로딩 분할 요청은 확인했습니다. 사용자 확인을 받고 진행합니다

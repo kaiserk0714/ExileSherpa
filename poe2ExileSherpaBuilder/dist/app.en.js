@@ -25923,9 +25923,9 @@ async function bdCards(v, r, write, put) {
   const posts = r.items,
     info = posts.map(p => bdSplit(p.buildCode)[2]),
     card = (p, x) =>
-      `<div class="bd-bcard" data-row data-who="${esc(p.author?.nickname || '')}" data-cls="${x ? esc(x.c) : ''}" data-asc="${x ? esc(x.a) : ''}"><small class="dim">${bdKind(x)}</small><button type="button" class="t" data-post="${p.id}">${esc(p.title)}</button><div class="m"><span><b>${x?.d ? fm(x.d) : '-'}</b> <small class="dim">Expected DPS</small></span><small class="dim">${bdWho(p.author)} · <span>Views</span> ${p.views ?? 0} · <span>Suggested</span> ${p.likes ?? 0} · <span>Comments</span> ${p.commentCount}</small></div><button type="button" class="btn" data-open="${p.id}"${bdGuide(p.buildCode || '') ? '' : ' disabled'}>Open build</button></div>`,
+      `<div class="bd-bcard" data-row data-who="${esc(p.author?.nickname || '')}" data-cls="${x ? esc(x.c) : ''}" data-asc="${x ? esc(x.a) : ''}"><small class="dim">${bdKind(x)}</small><button type="button" class="t" data-post="${p.id}">${esc(p.title)}</button><div class="m"><span><b>${x?.d ? fm(x.d) : '-'}</b> <small class="dim">Expected DPS</small></span><small class="dim">${bdWho(p.author)} · <span>Views</span> ${p.views ?? 0} · <span>Suggested</span> ${p.likes ?? 0} · <span>Comments</span> ${p.commentCount}</small></div></div>`,
     empty =
-      `<div class="bd-bcard none"><small class="dim">Class · Ascendancy · Skill</small><span class="t dim">${v.q ? 'No results' : 'No posts yet'}</span><div class="m"><span><b>-</b> <small class="dim">Expected DPS</small></span></div><button type="button" class="btn" disabled>Open build</button></div>`;
+      `<div class="bd-bcard none"><small class="dim">Class · Ascendancy · Skill</small><span class="t dim">${v.q ? 'No results' : 'No posts yet'}</span><div class="m"><span><b>-</b> <small class="dim">Expected DPS</small></span></div></div>`;
   v.cards = posts;
   put(
     bdBand(BD_NAME[v.board], '', write) +

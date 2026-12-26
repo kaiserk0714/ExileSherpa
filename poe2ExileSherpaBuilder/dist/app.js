@@ -25925,9 +25925,9 @@ async function bdCards(v, r, write, put) {
   const posts = r.items,
     info = posts.map(p => bdSplit(p.buildCode)[2]),
     card = (p, x) =>
-      `<div class="bd-bcard" data-row data-who="${esc(p.author?.nickname || '')}" data-cls="${x ? esc(x.c) : ''}" data-asc="${x ? esc(x.a) : ''}"><small class="dim">${bdKind(x)}</small><button type="button" class="t" data-post="${p.id}">${esc(p.title)}</button><div class="m"><span><b>${x?.d ? fm(x.d) : '-'}</b> <small class="dim">예상 DPS</small></span><small class="dim">${bdWho(p.author)} · <span>조회</span> ${p.views ?? 0} · <span>추천</span> ${p.likes ?? 0} · <span>댓글</span> ${p.commentCount}</small></div><button type="button" class="btn" data-open="${p.id}"${bdGuide(p.buildCode || '') ? '' : ' disabled'}>빌드 열기</button></div>`,
+      `<div class="bd-bcard" data-row data-who="${esc(p.author?.nickname || '')}" data-cls="${x ? esc(x.c) : ''}" data-asc="${x ? esc(x.a) : ''}"><small class="dim">${bdKind(x)}</small><button type="button" class="t" data-post="${p.id}">${esc(p.title)}</button><div class="m"><span><b>${x?.d ? fm(x.d) : '-'}</b> <small class="dim">예상 DPS</small></span><small class="dim">${bdWho(p.author)} · <span>조회</span> ${p.views ?? 0} · <span>추천</span> ${p.likes ?? 0} · <span>댓글</span> ${p.commentCount}</small></div></div>`,
     empty =
-      `<div class="bd-bcard none"><small class="dim">직업 · 전직 · 스킬</small><span class="t dim">${v.q ? '검색 결과가 없습니다' : '아직 글이 없습니다'}</span><div class="m"><span><b>-</b> <small class="dim">예상 DPS</small></span></div><button type="button" class="btn" disabled>빌드 열기</button></div>`;
+      `<div class="bd-bcard none"><small class="dim">직업 · 전직 · 스킬</small><span class="t dim">${v.q ? '검색 결과가 없습니다' : '아직 글이 없습니다'}</span><div class="m"><span><b>-</b> <small class="dim">예상 DPS</small></span></div></div>`;
   v.cards = posts;
   put(
     bdBand(BD_NAME[v.board], '', write) +

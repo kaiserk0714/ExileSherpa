@@ -1,3 +1,7 @@
+# 1.62.16 | 2026-12-27 | Fixed
+## Screen
+- Removed the open build button from the build list
+
 # 1.62.15 | 2026-12-27 | Fixed
 ## Screen
 - Clicking anywhere on a build card now opens the post

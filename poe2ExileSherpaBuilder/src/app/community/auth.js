@@ -37,6 +37,15 @@ function auTop() {
 }
 const auCodeIn = '<label for="au-code">인증 앱 6자리</label><input id="au-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>';
 const auHead = t => `<div class="au-h"><h2 id="auh">${t}</h2><button type="button" class="btn" data-aux="1" aria-label="닫기">✕</button></div>`;
+// 가입한 브라우저에 끝나는 시각을 적어 두고, 그때까지는 가입 창을 열지 않는다
+function auJoined(set) {
+  try {
+    if (set && auCfg.signupBlockSeconds) localStorage.setItem('poe2joined', Date.now() + auCfg.signupBlockSeconds * 1000);
+    return Date.now() < +localStorage.getItem('poe2joined');
+  } catch (e) {
+    return false;
+  }
+}
 // 창의 한 단계를 그린다. 닫기 확인에 쓰는 표시는 단계가 바뀔 때 지운다
 function auShow(html, wide) {
   auD.classList.toggle('au-w', !!wide);
@@ -90,6 +99,7 @@ auD.addEventListener('submit', async e => {
     } else {
       auUser = (await auApi('auth/signup/verify', { token: auReg.token, code: d.code })).user;
       auReg = null;
+      auJoined(true);
       auDone();
     }
     auTop();
@@ -103,6 +113,7 @@ auD.addEventListener('click', async e => {
   const b = e.target.closest('button[data-au]'),
     k = b?.dataset.au;
   if (k === 'join') {
+    if (auJoined()) return auErr(new Error('signup_limited'));
     lvDirty.delete(auD);
     auJoin();
   } else if (k === 'back') auJoin();

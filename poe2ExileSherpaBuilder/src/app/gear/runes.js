@@ -3,14 +3,17 @@ let RNS = null,
   RO = null,
   RI = -1,
   roQ = '';
-async function loadRN() {
-  await loadKO();
-  if (!RNS) {
+let RNP = null;
+const loadRN = () =>
+  (RNP ||= (async () => {
+    await loadKO();
     const q = await fetch(AT + 'runes.json');
     if (!q.ok) throw 0;
     RNS = new Map((await q.json()).map(z => [z[0], z]));
-  }
-}
+  })().catch(e => {
+    RNP = null;
+    throw e;
+  }));
 const rkOf = s => {
   const u = WU[s.id] || (S.uw?.[s.id] && D.U.find(u => u.n === S.uw[s.id])),
     [t, su] = (u ? `${u.ty}|${u.su || ''}` : s.key || '').split('|');

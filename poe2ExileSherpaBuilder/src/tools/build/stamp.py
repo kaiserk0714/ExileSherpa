@@ -16,6 +16,8 @@ def write(p, s):
 for f in ["app.js", "app.en.js"]:
     s, n = re.subn(r"AT \+ '([\w.]+\.json)'", lambda m: f"AT + '{m[1]}?v={h[m[1]]}'", read(DIST + f))
     assert n >= 10, n
+    assert s.count("'__DATA_SIZE__'") == 1, f
+    s = s.replace("__DATA_SIZE__", str(os.path.getsize(DIST + "data.json")))
     write(DIST + f, s)
     h[f] = hashlib.md5(s.encode()).hexdigest()[:8]
 s, n = re.subn(r"'(app(?:\.en)?\.js)'", lambda m: f"'{m[1]}?v={h[m[1]]}'", read(DIST + "boot.js"))

@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><title>Exile Sherpa - POE2 빌드</title><link rel="icon" type="image/png" href="favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="boot.js?v=97fc1530"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=6f2564ad"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=4001fd2d"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=b6a4aea2">
+<script src="boot.js?v=5de5dfb3"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=6f2564ad"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=4001fd2d"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=b6a4aea2">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -16235,7 +16235,7 @@ div.sm {
 </style>
 </head><body>
 <div id="app"><div id="bz" role="status" hidden>계산 중…</div>
-<header id="top"><h1><a id="hm"><img src="logo.webp?v=907d1e11" width="640" height="238" alt="Exile Sherpa, POE2 빌드 생성기"></a></h1><p class="dim" id="load">게임 데이터를 불러오는 중…</p>
+<header id="top"><h1><a id="hm"><img src="logo.webp?v=907d1e11" width="640" height="238" alt="Exile Sherpa, POE2 빌드 생성기"></a></h1><p class="dim" id="load">데이터 로딩 중…</p>
 <div id="form" hidden><div><label for="cls">직업</label><select id="cls"></select></div><div><label for="asc">전직</label><select id="asc"></select></div>
 <div id="skw"><span class="lab" id="skn">주력 스킬</span><button id="skb" aria-labelledby="skn skb" aria-expanded="false" aria-controls="skp"></button><div id="skp" hidden><input id="skq" aria-label="스킬 검색" placeholder="스킬·속성 검색" autocomplete="off"><div id="skl"></div></div></div>
 <div class="xt"><label for="wep">무기</label><select id="wep"></select></div><div class="xt"><label for="sty">성향</label><select id="sty"><option value="off">화력</option><option value="bal">균형</option><option value="def">생존</option></select></div>

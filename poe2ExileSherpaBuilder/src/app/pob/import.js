@@ -9,14 +9,17 @@ function dropIM() {
   S.ed = {};
   HS = [];
 }
-async function loadKO() {
-  if (!KOI) {
+let KOP = null;
+const loadKO = () =>
+  (KOP ||= (async () => {
     const q = await fetch(AT + 'ko.json');
     if (!q.ok) throw IMPE('옵션 자료를 받지 못했어요. 인터넷 연결을 확인하고 다시 누르세요.');
     KOI = await q.json();
     IP = makeImport(D, E, KOI);
-  }
-}
+  })().catch(e => {
+    KOP = null;
+    throw e;
+  }));
 let PK = null;
 const pk2 = () => !!(IM && IM.pw === 2 && WS && WS.x && WS.c.g.n === IM.main && r.P.g.n === IM.main),
   hX = () => (pk2() ? WS.x : X),

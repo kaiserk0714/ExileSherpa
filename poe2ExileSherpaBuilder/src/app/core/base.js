@@ -238,6 +238,8 @@ const loadUR = () =>
     .catch(() => {
       URP = null;
     }));
+// data.json의 압축을 푼 크기. 빌드 때 stamp.py가 채운다
+const DATA_SIZE = +'__DATA_SIZE__';
 async function boot() {
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]);
   try {
@@ -251,7 +253,7 @@ async function boot() {
       if (done) break;
       ch.push(value);
       n += value.length;
-      $('load').textContent = `게임 데이터를 불러오는 중… ${(n / 1048576).toFixed(1)}MB`;
+      $('load').textContent = `데이터 로딩 중 ${Math.min(100, Math.floor((n * 100) / DATA_SIZE))}%`;
     }
     D = JSON.parse(await new Blob(ch).text())[0];
     // 전직·장비가 주는 스킬(gr)은 D.G 뒤에 붙인다. 젬 목록에는 D.G0만 쓴다

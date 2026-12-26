@@ -1,3 +1,8 @@
+# 1.58.1 | 2026-12-26 | Fixed
+## Screen
+- The first loading message now shows a percentage
+- Fixed option data being downloaded twice
+
 # 1.58.0 | 2026-12-26 | Improved
 ## Boards
 - A yellow mark on My account when there are new tags, comments or replies

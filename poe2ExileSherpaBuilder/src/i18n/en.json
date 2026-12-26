@@ -5,7 +5,7 @@
 "카오스": "Chaos",
 "물리": "Physical",
 "무기 세트 2": "Weapon set 2",
-"게임 데이터를 불러오는 중… §MB": "Loading game data… §MB",
+"데이터 로딩 중 §%": "Loading data §%",
 "데이터를 불러오지 못했어요. 새로고침해 주세요.": "Could not load the data. Please refresh.",
 "결과": "Results",
 "빌드 구성": "Build",

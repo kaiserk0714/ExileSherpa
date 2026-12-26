@@ -16418,3 +16418,5 @@ div.sm {
 #main.bdm #ntc { border: 0; padding: 0; min-height: 0; }
 #bd .bd-bcard:not(.none) { cursor: pointer; }
 #bd .bd-bcard:not(.none):hover { border-color: #b89a4a; }
+#bd .bd-t tr:has([data-post]) { cursor: pointer; }
+#bd .bd-t tr:has([data-post]):hover td { background: #222833; }

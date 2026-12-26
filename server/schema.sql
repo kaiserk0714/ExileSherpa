@@ -52,6 +52,7 @@ CREATE TABLE IF NOT EXISTS comments (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS comments_post ON comments (post_id, id);
+CREATE INDEX IF NOT EXISTS comments_author ON comments (author_id);
 CREATE TABLE IF NOT EXISTS messages (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   author_id INTEGER,

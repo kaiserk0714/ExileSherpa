@@ -86,6 +86,30 @@ async function tagOf(env, row) {
   return build ? { id: build.id, title: build.title, author: author(build) } : { id: null };
 }
 
+export async function listMyPosts(env, request, body, params, url) {
+  const user = await requireUser(env, request);
+  const p = await paging(env, url, 'SELECT COUNT(*) AS n FROM posts WHERE author_id = ?', [user.id]);
+  const { results } = await env.DB.prepare(
+    'SELECT id, board, title, created_at FROM posts WHERE author_id = ? ORDER BY id DESC LIMIT ? OFFSET ?'
+  ).bind(user.id, p.size, p.offset).all();
+  const items = results.map((row) => ({ id: row.id, board: row.board, title: row.title, createdAt: row.created_at }));
+  return json({ items, page: p.page, pageCount: p.pageCount });
+}
+
+// id·board·title은 댓글이 달린 글이고 body는 내 댓글이다
+export async function listMyComments(env, request, body, params, url) {
+  const user = await requireUser(env, request);
+  const from = 'FROM comments c JOIN posts p ON p.id = c.post_id WHERE c.author_id = ?';
+  const p = await paging(env, url, `SELECT COUNT(*) AS n ${from}`, [user.id]);
+  const { results } = await env.DB.prepare(
+    `SELECT p.id, p.board, p.title, c.body, c.created_at ${from} ORDER BY c.id DESC LIMIT ? OFFSET ?`
+  ).bind(user.id, p.size, p.offset).all();
+  const items = results.map((row) => ({
+    id: row.id, board: row.board, title: row.title, body: row.body, createdAt: row.created_at,
+  }));
+  return json({ items, page: p.page, pageCount: p.pageCount });
+}
+
 export async function listMyTags(env, request, body, params, url) {
   const user = await requireUser(env, request);
   const from = `FROM posts p JOIN posts b ON b.id = p.tag_id AND b.author_id = ?1

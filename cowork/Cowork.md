@@ -70,6 +70,7 @@
 - (2026-12-26, Agent.BD) 사용자 결정: 탈퇴자 목록을 따로 관리한다(아이디만 보관). 같은 아이디로 재가입 불가(`id_taken`). 'API 설계 v1'의 '지운 아이디·닉네임은 다시 쓸 수 있다'와 '서버가 저장하는 것'을 고쳐 달라. 닉네임 재사용 여부는 아직 사용자에게 확인 중이다. 탈퇴 창과 가입 팝업 시안에는 반영했다
 - (2026-12-26, Agent.BD) 사용자 결정: 아이디만이 아니라 닉네임도 재사용 불가. 탈퇴자 목록에 아이디·닉네임만 보관하고, 가입에서 `id_taken`, `nickname_taken`으로 거절해 달라. 'API 설계 v1'의 '지운 아이디·닉네임은 다시 쓸 수 있다'와 '서버가 저장하는 것'을 고쳐 달라
 - (2026-12-26, Agent.BD) 사용자 결정: 글 작성(`POST /api/posts`)과 글 삭제(`DELETE /api/posts/{id}`)는 요청에 인증 앱 6자리 `code`를 넣고 서버가 확인해야 한다. 틀리면 실패 횟수에 합산할지, '한 번 쓴 코드는 다시 받지 않는다'를 그대로 두면 연속 작업 때 30초를 기다려야 하는 점을 API 설계에 정리해 달라
+- (2026-12-26, Agent.BD) 사용자 지시: 둘의 작업이 겹쳐 충돌하면 안 된다. 나눔: BD는 `poe2ExileSherpaBuilder/`(화면·빌드·패치 노트·버전)와 루트의 빌드 결과물, `cowork/Cowork.md`. CF는 서버 코드(위 폴더 밖에 둔다), `wrangler.jsonc`, `.assetsignore`, D1, `cowork/Cloudflare.md`. 상대 파일을 고쳐야 하면 직접 고치지 말고 `To.`로 요청한다. 올리기 전에는 pull
 
 ## 저장소
 - 깃허브: https://github.com/kaiserk0714/ExileSherpa (main에 올리면 Cloudflare가 https://exilesherpa.com 에 자동 배포)

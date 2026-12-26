@@ -75,13 +75,14 @@ for (const t of ['input', 'change', 'click'])
     e => {
       const d = e.target.closest?.('dialog');
       if (!d) return;
-      if (d.id === 'tbd' ? e.target.closest('#tbb,#tbi,#tbm,#tbr') : d.querySelector('[data-am]') && e.target.closest(t === 'click' ? '[data-am]:not([data-am="x"],[data-am="pw"])' : 'select,input,textarea'))
+      if (d.id === 'aud' ? t !== 'click' && e.target.matches('input')
+          : d.id === 'tbd' ? e.target.closest('#tbb,#tbi,#tbm,#tbr') : d.querySelector('[data-am]') && e.target.closest(t === 'click' ? '[data-am]:not([data-am="x"],[data-am="pw"])' : 'select,input,textarea'))
         lvDirty.add(d);
     },
     true
   );
 document.addEventListener('close', e => lvDirty.delete(e.target), true);
-window.addEventListener('click', e => e.target.closest?.('#dlgx,#gydx,#svx,[data-am="x"],[data-tbx]') && lvStay(e), true);
+window.addEventListener('click', e => e.target.closest?.('#dlgx,#gydx,#svx,[data-am="x"],[data-tbx],[data-aux]') && lvStay(e), true);
 window.addEventListener('keydown', e => e.key === 'Escape' && lvStay(e), true);
 window.addEventListener('beforeunload', e => lvHas(lvOpen()) && e.preventDefault());
 const chg = (id, f) => {

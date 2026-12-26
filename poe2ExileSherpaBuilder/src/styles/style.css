@@ -15996,3 +15996,98 @@ div.sm {
   background: var(--ink);
   color: var(--bg);
 }
+/* 로그인·가입 */
+#usr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  align-self: center;
+}
+#usr[hidden] {
+  display: none;
+}
+.au {
+  width: min(420px, calc(100vw - 32px));
+}
+.au.au-w {
+  width: min(640px, calc(100vw - 32px));
+  line-height: 1.7;
+}
+.au-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.au h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.au h3 {
+  margin: 14px 0 4px;
+  font-size: 15px;
+}
+.au.au-w p {
+  margin: 0;
+}
+.au label {
+  display: block;
+  font-size: 14px;
+  color: var(--dim);
+}
+.au input:not([type='checkbox']) {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  margin: 6px 0 4px;
+  padding: 8px 12px;
+  background: var(--in);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font: inherit;
+}
+.au small {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--dim);
+}
+.au .au-ck {
+  margin: 8px 0;
+  color: var(--ink);
+}
+.au .au-go {
+  width: 100%;
+  margin-top: 6px;
+}
+.au .au-e:empty {
+  display: none;
+}
+.au-e,
+.au-warn {
+  color: #f2dc6b;
+}
+.au-b {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+.au-b .btn {
+  flex: 1;
+}
+.au-b .btn.on {
+  flex: 2;
+}
+.au-qr {
+  display: block;
+  width: 220px;
+  height: 220px;
+  margin: 0 auto 14px;
+}
+.au-id {
+  font-size: 18px;
+}
+.au .lk {
+  margin-top: 12px;
+}

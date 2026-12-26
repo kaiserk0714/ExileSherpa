@@ -93,3 +93,5 @@ skill/window.js
 gear/screen-parts.js
 pob/output.js
 skill/squire.js
+community/qr.js
+community/auth.js

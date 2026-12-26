@@ -20397,13 +20397,14 @@ for (const t of ['input', 'change', 'click'])
     e => {
       const d = e.target.closest?.('dialog');
       if (!d) return;
-      if (d.id === 'tbd' ? e.target.closest('#tbb,#tbi,#tbm,#tbr') : d.querySelector('[data-am]') && e.target.closest(t === 'click' ? '[data-am]:not([data-am="x"],[data-am="pw"])' : 'select,input,textarea'))
+      if (d.id === 'aud' ? t !== 'click' && e.target.matches('input')
+          : d.id === 'tbd' ? e.target.closest('#tbb,#tbi,#tbm,#tbr') : d.querySelector('[data-am]') && e.target.closest(t === 'click' ? '[data-am]:not([data-am="x"],[data-am="pw"])' : 'select,input,textarea'))
         lvDirty.add(d);
     },
     true
   );
 document.addEventListener('close', e => lvDirty.delete(e.target), true);
-window.addEventListener('click', e => e.target.closest?.('#dlgx,#gydx,#svx,[data-am="x"],[data-tbx]') && lvStay(e), true);
+window.addEventListener('click', e => e.target.closest?.('#dlgx,#gydx,#svx,[data-am="x"],[data-tbx],[data-aux]') && lvStay(e), true);
 window.addEventListener('keydown', e => e.key === 'Escape' && lvStay(e), true);
 window.addEventListener('beforeunload', e => lvHas(lvOpen()) && e.preventDefault());
 const chg = (id, f) => {
@@ -25156,4 +25157,255 @@ document.addEventListener('click', async e => {
     SC9.showModal();
   }
 });
+// QR 코드(바이트 모드, 오류 정정 M, 버전 1~10)를 검은 칸 배열로 만든다. 표의 숫자는 QR 규격 값
+function qrMake(str) {
+  const data = [...new TextEncoder().encode(str)],
+    TOT = [26, 44, 70, 100, 134, 172, 196, 242, 292, 346],
+    ECC = [10, 16, 26, 18, 24, 16, 18, 22, 22, 26],
+    BLK = [1, 1, 1, 2, 2, 4, 4, 4, 5, 5],
+    ALN = [[], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+  const v = TOT.findIndex((t, i) => (t - ECC[i] * BLK[i]) * 8 >= 4 + (i < 9 ? 8 : 16) + data.length * 8) + 1;
+  if (!v) return null;
+  const cap = TOT[v - 1] - ECC[v - 1] * BLK[v - 1],
+    bits = [],
+    put = (x, n) => {
+      for (let i = n - 1; i >= 0; i--) bits.push((x >> i) & 1);
+    };
+  put(4, 4);
+  put(data.length, v < 10 ? 8 : 16);
+  data.forEach(b => put(b, 8));
+  put(0, Math.min(4, cap * 8 - bits.length));
+  while (bits.length % 8) bits.push(0);
+  const cw = [];
+  for (let i = 0; i < bits.length; i += 8) cw.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+  for (let p = 0; cw.length < cap; p ^= 1) cw.push(p ? 17 : 236);
+  const mul = (a, b) => {
+    let r = 0;
+    for (let i = 7; i >= 0; i--) r = (r << 1) ^ ((r >> 7) * 285) ^ (((b >> i) & 1) * a);
+    return r;
+  };
+  let gen = [1];
+  for (let i = 0, root = 1; i < ECC[v - 1]; i++, root = mul(root, 2)) {
+    const next = [...gen, 0];
+    gen.forEach((g, j) => (next[j + 1] ^= mul(g, root)));
+    gen = next;
+  }
+  const blocks = [],
+    n = BLK[v - 1],
+    short = Math.floor(cap / n);
+  for (let b = 0, at = 0; b < n; b++) {
+    const d = cw.slice(at, (at += short + (b >= n - (cap % n) ? 1 : 0))),
+      r = [...d, ...Array(ECC[v - 1]).fill(0)];
+    for (let i = 0; i < d.length; i++) {
+      const f = r[i];
+      gen.forEach((g, j) => (r[i + j] ^= mul(g, f)));
+    }
+    blocks.push([d, r.slice(d.length)]);
+  }
+  const all = [];
+  for (let i = 0; i <= short; i++) blocks.forEach(([d]) => i < d.length && all.push(d[i]));
+  for (let i = 0; i < ECC[v - 1]; i++) blocks.forEach(([, e]) => all.push(e[i]));
+  const size = 17 + 4 * v,
+    m = Array.from({ length: size }, () => Array(size).fill(null)),
+    set = (r, c, on) => (m[r][c] = on ? 1 : 0);
+  for (const [r0, c0] of [[0, 0], [0, size - 7], [size - 7, 0]])
+    for (let r = -1; r <= 7; r++)
+      for (let c = -1; c <= 7; c++) {
+        const y = r0 + r,
+          x = c0 + c,
+          d = Math.max(Math.abs(r - 3), Math.abs(c - 3));
+        if (y >= 0 && x >= 0 && y < size && x < size) set(y, x, d !== 2 && d !== 4);
+      }
+  for (const y of ALN[v - 1])
+    for (const x of ALN[v - 1])
+      if (m[y][x] === null)
+        for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) set(y + r, x + c, Math.max(Math.abs(r), Math.abs(c)) !== 1);
+  for (let i = 8; i < size - 8; i++) {
+    set(6, i, i % 2 === 0);
+    set(i, 6, i % 2 === 0);
+  }
+  const bch = (x, poly, len) => {
+    let r = x << len;
+    for (let i = 31 - Math.clz32(r); i >= len; i--) if ((r >> i) & 1) r ^= poly << (i - len);
+    return (x << len) | r;
+  };
+  const fmt = bch(0, 1335, 10) ^ 21522;
+  for (let i = 0; i < 15; i++) {
+    const on = (fmt >> i) & 1;
+    set(i < 6 ? i : i < 8 ? i + 1 : size - 15 + i, 8, on);
+    set(8, i < 8 ? size - 1 - i : i < 9 ? 7 : 14 - i, on);
+  }
+  set(size - 8, 8, 1);
+  if (v > 6)
+    for (let i = 0, x = bch(v, 7973, 12); i < 18; i++) {
+      set(Math.floor(i / 3), size - 11 + (i % 3), (x >> i) & 1);
+      set(size - 11 + (i % 3), Math.floor(i / 3), (x >> i) & 1);
+    }
+  let k = 0;
+  for (let right = size - 1, up = true; right > 0; right -= 2, up = !up) {
+    if (right === 6) right--;
+    for (let i = 0; i < size; i++)
+      for (const c of [right, right - 1]) {
+        const r = up ? size - 1 - i : i;
+        if (m[r][c] !== null) continue;
+        const bit = k < all.length * 8 ? (all[k >> 3] >> (7 - (k & 7))) & 1 : 0;
+        k++;
+        set(r, c, bit ^ ((r + c) % 2 === 0));
+      }
+  }
+  return m;
+}
+// 흰 여백 4칸을 둔 SVG로 그린다
+function qrSvg(str, label) {
+  const m = qrMake(str);
+  if (!m) return '';
+  const d = m.map((row, y) => row.map((on, x) => (on ? `M${x + 4} ${y + 4}h1v1h-1z` : '')).join('')).join('');
+  return `<svg class="au-qr" viewBox="0 0 ${m.length + 8} ${m.length + 8}" role="img" aria-label="${label}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+const auD = document.createElement('dialog');
+auD.id = 'aud';
+auD.className = 'dl au';
+auD.setAttribute('aria-labelledby', 'auh');
+document.body.append(auD);
+const auForm = {};
+let auUser = null,
+  auCfg = {},
+  auReg = null;
+const auApi = async (path, body) => {
+  const res = await fetch('/api/' + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error?.code || 'server_error');
+  return data;
+};
+const auMsg = {
+  bad_login: 'Wrong ID or code',
+  bad_code: 'Wrong code',
+  code_used: 'That code was already used. Please wait for the next one',
+  locked: 'Locked after too many wrong codes. Please try again later',
+  id_taken: 'This ID is already taken',
+  nickname_taken: 'This nickname is not available',
+  pc_only: 'Sign-up is available on a PC only',
+  signup_limited: 'This network cannot sign up again for a while',
+  invalid: 'Please check what you entered'
+};
+const auErr = e => {
+  const p = auD.querySelector('.au-e');
+  if (p) p.textContent = auMsg[e.message] || 'Could not reach the server. Please try again shortly';
+};
+// 상단 오른쪽: 로그인 전에는 로그인 버튼, 로그인 뒤에는 닉네임과 로그아웃
+function auTop() {
+  $('usr').hidden = false;
+  $('usr').innerHTML = auUser
+    ? `<b>${esc(auUser.nickname)}</b><button type="button" class="btn" id="auo">Log out</button>`
+    : '<button type="button" class="btn on" id="aui">Log in</button>';
+}
+const auCodeIn = '<label for="au-code">6-digit code from your app</label><input id="au-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>';
+const auHead = t => `<div class="au-h"><h2 id="auh">${t}</h2><button type="button" class="btn" data-aux="1" aria-label="Close">✕</button></div>`;
+// 창의 한 단계를 그린다. 닫기 확인에 쓰는 표시는 단계가 바뀔 때 지운다
+function auShow(html, wide) {
+  auD.classList.toggle('au-w', !!wide);
+  auD.innerHTML = html;
+  if (!auD.open) auD.showModal();
+  auD.querySelector('input:not([type="checkbox"]),button.on')?.focus();
+}
+function auLogin() {
+  lvDirty.delete(auD);
+  auShow(`${auHead('Log in')}<form data-au="login"><label for="au-id">ID</label><input id="au-id" name="loginId" autocomplete="username" required>${auCodeIn}<p class="au-e" role="alert"></p><button class="btn on au-go">Log in</button></form><button type="button" class="lk" data-au="join">Sign up</button>`);
+}
+function auJoin() {
+  const c = auCfg,
+    len = (a, b) => (a && b ? ` minlength="${a}" maxlength="${b}"` : '');
+  auShow(`${auHead('Sign up 1/2')}<form data-au="agree"><label for="au-id">ID</label><input id="au-id" name="loginId"${len(c.loginIdMin, c.loginIdMax)} pattern="[A-Za-z0-9_]+" autocomplete="off" required><small>${c.loginIdMin ? `${c.loginIdMin} to ${c.loginIdMax} characters, ` : ''}<span>English letters, numbers, _</span></small><label for="au-nick">Nickname (shown on your posts)</label><input id="au-nick" name="nickname"${len(c.nicknameMin, c.nicknameMax)} autocomplete="off" required><small>${c.nicknameMin ? `${c.nicknameMin} to ${c.nicknameMax} characters, ` : ''}<span>letters, numbers, _ (no spaces)</span></small><label class="au-ck"><input type="checkbox" name="age" required> <span>I am 14 or older</span></label><label class="au-ck"><input type="checkbox" name="terms" required> <span>I agree to the Terms of Use and Privacy Policy</span></label><p class="au-e" role="alert"></p><button class="btn on au-go">Create QR</button></form>`);
+  for (const [k, v] of Object.entries(auForm)) {
+    const i = auD.querySelector(`[name="${k}"]`);
+    if (i) i[i.type === 'checkbox' ? 'checked' : 'value'] = v;
+  }
+}
+function auAgree() {
+  auShow(
+    `<h2 id="auh">Please read before signing up</h2><h3>What we do not collect</h3><p>Email · name · date of birth · address · phone number · password · hardware information</p><h3>What we store</h3><p>Account: ID · nickname · authenticator secret (encrypted) · sign-up date · ban status</p><p>Content: posts · build codes · comments · messages to the operator and replies · created and edited times</p><p>Security: login sessions · failed attempts and lock time · time window of the last used code</p><p>A converted form of your sign-up IP (to prevent duplicate accounts, deleted after 1 week)</p><p>If you delete your account, only the ID and nickname are kept so they cannot be reused.</p><h3>Important</h3><p class="au-warn">If you forget your ID, or cannot verify because your phone is lost or damaged, the account can never be recovered.</p><p class="au-warn">In that case your posts remain and you cannot delete them.</p><p>After signing up you cannot sign up again for 1 week.</p><p class="au-e" role="alert"></p><div class="au-b"><button type="button" class="btn" data-au="back">Decline</button><button type="button" class="btn on" data-au="start">Agree and create QR</button></div>`,
+    true
+  );
+}
+function auQr() {
+  auShow(`${auHead('Sign up 2/2')}<p>Scan the QR code with an authenticator app such as Google Authenticator. Do not screenshot or share it.</p>${qrSvg(auReg.otpauthUri, 'Authenticator setup QR')}<form data-au="verify">${auCodeIn}<p><span>If you cannot scan it, type this key:</span> <code>${auReg.secret.match(/.{1,4}/g).join(' ')}</code></p><p class="au-e" role="alert"></p><button class="btn on au-go">Finish sign-up</button></form>`);
+  lvDirty.add(auD);
+}
+function auDone() {
+  lvDirty.delete(auD);
+  auShow(`${auHead('Sign-up complete')}<p><b>${esc(auUser.nickname)}</b> <span>, welcome. You are now logged in.</span></p><label>Your ID</label><p><code class="au-id">${esc(auForm.loginId)}</code></p><p class="au-warn">Your ID cannot be recovered, so write it down.</p><button type="button" class="btn on au-go" data-aux="1">OK</button>`);
+}
+auD.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target,
+    step = f.dataset.au,
+    d = Object.fromEntries(new FormData(f)),
+    b = f.querySelector('.au-go');
+  if (step === 'agree') {
+    Object.assign(auForm, { loginId: d.loginId.trim(), nickname: d.nickname.trim(), age: true, terms: true });
+    return auAgree();
+  }
+  b.disabled = true;
+  try {
+    if (step === 'login') {
+      auUser = (await auApi('auth/login', { loginId: d.loginId.trim(), code: d.code })).user;
+      lvDirty.delete(auD);
+      auD.close();
+    } else {
+      auUser = (await auApi('auth/signup/verify', { token: auReg.token, code: d.code })).user;
+      auReg = null;
+      auDone();
+    }
+    auTop();
+  } catch (err) {
+    auErr(err);
+    b.disabled = false;
+  }
+});
+auD.addEventListener('click', async e => {
+  if (e.target.closest('[data-aux]')) return auD.close();
+  const b = e.target.closest('button[data-au]'),
+    k = b?.dataset.au;
+  if (k === 'join') {
+    lvDirty.delete(auD);
+    auJoin();
+  } else if (k === 'back') auJoin();
+  else if (k === 'start') {
+    b.disabled = true;
+    try {
+      auReg = await auApi('auth/signup/start', { loginId: auForm.loginId, nickname: auForm.nickname, agreeAge14: true, agreeTerms: true, agreeNotice: true });
+      auQr();
+    } catch (err) {
+      auJoin();
+      auErr(err);
+    }
+  }
+});
+auD.addEventListener('close', () => {
+  auD.innerHTML = '';
+  auReg = null;
+  for (const k of Object.keys(auForm)) delete auForm[k];
+});
+$('usr').addEventListener('click', async e => {
+  if (e.target.id === 'aui') auLogin();
+  else if (e.target.id === 'auo') {
+    try {
+      await auApi('logout', {});
+      auUser = null;
+      auTop();
+    } catch (err) {}
+  }
+});
+// 서버가 있을 때만 상단에 로그인 자리를 보여 준다. 규칙 값(/api/config)은 서버에 있으면 쓴다
+(async () => {
+  try {
+    auUser = (await auApi('me')).user;
+  } catch (e) {
+    return;
+  }
+  auTop();
+  try {
+    auCfg = await auApi('config');
+  } catch (e) {}
+})();
 }

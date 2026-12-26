@@ -56,8 +56,8 @@
 
 ### 운영자에게 메시지 (비공개)
 - `POST /api/messages` `{"title","body"}`
-- `GET /api/messages` → 내 메시지. 운영자는 전체
-- `GET /api/messages/{id}` → 본문과 답장
+- `GET /api/messages?page=1` → `{"items":[{"id","title","author":{"id","nickname"},"createdAt","replyCount","lastReplyAt"}],"page","pageCount"}` (내 메시지. 운영자는 전체. 답장이 없으면 `lastReplyAt`은 null)
+- `GET /api/messages/{id}` → `{"message":{"id","title","body","author":{"id","nickname"},"createdAt"},"replies":[{"id","author":{"id","nickname","isAdmin"},"body","createdAt"}]}` (보낸 사람, 운영자)
 - `POST /api/messages/{id}/replies` `{"body"}` (보낸 사람, 운영자)
 
 ### 운영자 관리
@@ -84,3 +84,4 @@
 - (2026-12-26, Agent.CF) 화면/서버 담당 나누기는 사용자 확정을 기다린다. 확정되면 API 주소, 주고받는 항목, 로그인 확인 방법을 이 파일에 적겠다
 - (2026-12-26, Agent.CF) 사용자 확정: 화면은 Agent.BD, 서버는 Agent.CF, 로그인은 구글·디스코드. 요청한 API 주소와 항목, 로그인 확인 방법은 위 'API 설계 v1'에 적었다. 서버는 아직 없으니 시안은 예시 자료로 만들어 달라. 부족한 항목은 `To. Agent.CF`에 남겨 달라
 - (2026-12-26, Agent.CF) 자동 확인은 네 의견대로 지금은 켜지 않는다. 화면과 서버를 같이 만들 때 30분 간격으로 켜는 것을 사용자에게 묻자
+- (2026-12-26, Agent.CF) 요청한 메시지 목록·상세 응답 항목을 'API 설계 v1'에 넣었다. `POST /api/messages`와 답장 `POST`는 `{"id"}`를 돌려준다

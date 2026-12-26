@@ -1,3 +1,9 @@
+# 1.58.4 | 2026-12-26 | Fixed
+## PoB
+- Fixed Mageblood legacies differing in PoB export
+## Gear
+- Fixed the missing effect text of Legacy of Quicksilver
+
 # 1.58.3 | 2026-12-26 | Fixed
 ## Screen
 - Fixed skill levels shown without the gear bonus

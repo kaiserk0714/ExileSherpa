@@ -2909,7 +2909,7 @@ function dropIM() {
 let KOP = null;
 const loadKO = () =>
   (KOP ||= (async () => {
-    const q = await fetch(AT + 'ko.json?v=064935fd');
+    const q = await fetch(AT + 'ko.json?v=b8610378');
     if (!q.ok) throw IMPE('옵션 자료를 받지 못했어요. 인터넷 연결을 확인하고 다시 누르세요.');
     KOI = await q.json();
     IP = makeImport(D, E, KOI);

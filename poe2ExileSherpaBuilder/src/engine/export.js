@@ -59,8 +59,14 @@ function pobXML(D, r, E, nodes, uni, ws, ws3, tt) {
       im = im0 && im0.raw ? im0 : null;
     if (s.im && !im && !u && !s.im.raw) continue;
     if (im) raw = im.raw.trim();
-    else if (u)
+    else if (u) {
       raw = 'Rarity: UNIQUE\n' + (/^Weapon /.test(s.id) && !/Quiver/.test(u.ty) ? u.raw.replace(/^(.*\n.*\n)/, '$1Quality: 20\n') : u.raw);
+      // 마법사의 피: 계산에 쓴 유산을 PoB의 선택 값으로 적는다
+      const lg = (u.m || []).map(i => D.S[i][0]).filter(l => /^Legacy of /.test(l)),
+        V = [...raw.matchAll(/^Variant: (.+)$/gm)].map(m => m[1]);
+      let k = 0;
+      if (lg.length) raw = raw.replace(/^(Selected (?:Alt )?Variant[^:]*): \d+$/gm, (m, key) => (V.includes(lg[k]) ? `${key}: ${V.indexOf(lg[k++]) + 1}` : m));
+    }
     else if (b)
       raw =
         `Rarity: RARE\n${s.id} Target\n${b[0]}\nItem Level: 82\nQuality: ${/반지|목걸이|허리띠|화살통/.test(s.name) ? 0 : 20}\nImplicits: ${[baseImp(D, b[0]).length, ...baseImp(D, b[0])].join('\n')}\n` +

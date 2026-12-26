@@ -179,6 +179,19 @@ const GTB = { gchk: 'chk', gdps: 'dps', gdef: 'def', gasc: 'asc', gtree: 'tree',
     return q;
   },
   curT = () => (GM && GTI[S.tab]) || S.tab;
+// 첫 페이지에서 들어오면 마지막 위치를 버리고 전직 화면에서 시작한다. 새로고침은 그대로 둔다
+let fromHome = false;
+try {
+  const r = new URL(document.referrer);
+  fromHome = performance.getEntriesByType('navigation')[0].type === 'navigate' && r.host === location.host && /^\/(index\.html)?$/.test(r.pathname);
+} catch (e) {}
+if (fromHome)
+  try {
+    S.tab = 'asc';
+    localStorage.setItem('poe2gen', JSON.stringify({ ...JSON.parse(localStorage.getItem('poe2gen') || '{}'), tab: 'asc' }));
+    const q = JSON.parse(localStorage.getItem('poe2guide2') || 'null');
+    if (q) localStorage.setItem('poe2guide2', JSON.stringify({ ...q, on: '' }));
+  } catch (e) {}
 try {
   const q = JSON.parse(localStorage.getItem('poe2guide2') || 'null'),
     g = q && q.on && !S.nw && gyOpen(q.L[q.i]),
@@ -315,6 +328,7 @@ async function boot() {
   }
   tabs();
   form();
+  bdBoot();
   if (S.pob) {
     const c = S.pob;
     loadPob(c, 1)

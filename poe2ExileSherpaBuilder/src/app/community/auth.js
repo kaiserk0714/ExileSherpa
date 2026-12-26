@@ -203,4 +203,5 @@ $('usr').addEventListener('click', e => {
     auCfg = await auApi('config');
   } catch (e) {}
   auTop();
+  if (bdOn && !bdTyped) bdDraw();
 })();

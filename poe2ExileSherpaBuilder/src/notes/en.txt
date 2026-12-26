@@ -1,3 +1,8 @@
+# 1.62.2 | 2026-12-27 | Fixed
+## Screen
+- Reloading on a board keeps you on that board
+- Entering from the home page starts at the ascendancy screen
+
 # 1.62.1 | 2026-12-27 | Fixed
 ## Screen
 - Build showcase class buttons are now an ascendancy picker

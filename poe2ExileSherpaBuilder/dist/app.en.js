@@ -182,6 +182,19 @@ const GTB = { gchk: 'chk', gdps: 'dps', gdef: 'def', gasc: 'asc', gtree: 'tree',
     return q;
   },
   curT = () => (GM && GTI[S.tab]) || S.tab;
+// 첫 페이지에서 들어오면 마지막 위치를 버리고 전직 화면에서 시작한다. 새로고침은 그대로 둔다
+let fromHome = false;
+try {
+  const r = new URL(document.referrer);
+  fromHome = performance.getEntriesByType('navigation')[0].type === 'navigate' && r.host === location.host && /^\/(index\.html)?$/.test(r.pathname);
+} catch (e) {}
+if (fromHome)
+  try {
+    S.tab = 'asc';
+    localStorage.setItem('poe2gen', JSON.stringify({ ...JSON.parse(localStorage.getItem('poe2gen') || '{}'), tab: 'asc' }));
+    const q = JSON.parse(localStorage.getItem('poe2guide2') || 'null');
+    if (q) localStorage.setItem('poe2guide2', JSON.stringify({ ...q, on: '' }));
+  } catch (e) {}
 try {
   const q = JSON.parse(localStorage.getItem('poe2guide2') || 'null'),
     g = q && q.on && !S.nw && gyOpen(q.L[q.i]),
@@ -318,6 +331,7 @@ async function boot() {
   }
   tabs();
   form();
+  bdBoot();
   if (S.pob) {
     const c = S.pob;
     loadPob(c, 1)
@@ -25481,6 +25495,7 @@ $('usr').addEventListener('click', e => {
     auCfg = await auApi('config');
   } catch (e) {}
   auTop();
+  if (bdOn && !bdTyped) bdDraw();
 })();
 // ---- 가이드 코드 → 구간을 모두 담은 PoB 코드 하나 (PoB의 Loadouts)
 function gyMergePob(xml, names) {
@@ -25674,6 +25689,13 @@ function bdClose() {
   bdEl.inert = false;
   $('main').classList.remove('bdm');
   bdMenu();
+  if (/^#b=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+}
+// 새로고침하면 주소에 적힌 게시판으로 돌아온다
+function bdBoot() {
+  const h = new URLSearchParams(location.hash.slice(1)),
+    board = h.get('b');
+  if (BD_NAME[board]) bdGo({ board, id: +h.get('id') || undefined, page: +h.get('p') || undefined });
 }
 function bdGo(v) {
   // 게시판을 새로 열 때만 그 묶음을 펼친다. 그 뒤에는 누르는 대로 접고 편다
@@ -25682,6 +25704,7 @@ function bdGo(v) {
   bdV = v;
   bdTyped = 0;
   bdEl.hidden = false;
+  history.replaceState(null, '', `${location.pathname}${location.search}#b=${v.board}${v.id && !v.form ? `&id=${v.id}` : ''}${v.page > 1 ? `&p=${v.page}` : ''}`);
   $('main').classList.add('bdm');
   bdMenu();
   auNews();

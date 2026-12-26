@@ -74,6 +74,13 @@ function bdClose() {
   bdEl.inert = false;
   $('main').classList.remove('bdm');
   bdMenu();
+  if (/^#b=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+}
+// 새로고침하면 주소에 적힌 게시판으로 돌아온다
+function bdBoot() {
+  const h = new URLSearchParams(location.hash.slice(1)),
+    board = h.get('b');
+  if (BD_NAME[board]) bdGo({ board, id: +h.get('id') || undefined, page: +h.get('p') || undefined });
 }
 function bdGo(v) {
   // 게시판을 새로 열 때만 그 묶음을 펼친다. 그 뒤에는 누르는 대로 접고 편다
@@ -82,6 +89,7 @@ function bdGo(v) {
   bdV = v;
   bdTyped = 0;
   bdEl.hidden = false;
+  history.replaceState(null, '', `${location.pathname}${location.search}#b=${v.board}${v.id && !v.form ? `&id=${v.id}` : ''}${v.page > 1 ? `&p=${v.page}` : ''}`);
   $('main').classList.add('bdm');
   bdMenu();
   auNews();

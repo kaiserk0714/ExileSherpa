@@ -25480,9 +25480,120 @@ $('usr').addEventListener('click', e => {
   } catch (e) {}
   auNews();
 })();
+// ---- 가이드 코드 → 구간을 모두 담은 PoB 코드 하나 (PoB의 Loadouts)
+function gyMergePob(xml, names) {
+  const P = xml.map(x => new DOMParser().parseFromString(x, 'application/xml')),
+    base = P[P.length - 1],
+    root = base.documentElement,
+    one = (d, t) => d.documentElement.getElementsByTagName(t)[0],
+    empty = e => {
+      while (e.firstChild) e.firstChild.remove();
+      return e;
+    };
+  const src = P.map(d => d.cloneNode(true)),
+    S0 = empty(one(base, 'Skills')),
+    I0 = empty(one(base, 'Items')),
+    T0 = empty(one(base, 'Tree'));
+  let C0 = one(base, 'Config'),
+    n = 0;
+  if (!C0 && src.some(d => one(d, 'Config'))) C0 = root.insertBefore(base.createElement('Config'), one(base, 'Notes'));
+  if (C0) empty(C0);
+  src.forEach((d, i) => {
+    const id = String(i + 1),
+      tag = (e, k) => {
+        const q = base.importNode(e, true);
+        if (k !== 'Spec') q.setAttribute('id', id);
+        q.setAttribute('title', names[i]);
+        return q;
+      },
+      map = {};
+    for (const it of [...one(d, 'Items').children].filter(e => e.tagName === 'Item')) {
+      const q = base.importNode(it, true);
+      map[it.getAttribute('id')] = String(++n);
+      q.setAttribute('id', String(n));
+      I0.append(q);
+    }
+    const set = tag(one(d, 'ItemSet'), 'ItemSet'),
+      sp = tag(one(d, 'Spec'), 'Spec'),
+      cf = one(d, 'ConfigSet');
+    for (const e of [...set.getElementsByTagName('Slot'), ...sp.getElementsByTagName('Socket')])
+      if (map[e.getAttribute('itemId')]) e.setAttribute('itemId', map[e.getAttribute('itemId')]);
+    I0.append(set);
+    T0.append(sp);
+    S0.append(tag(one(d, 'SkillSet'), 'SkillSet'));
+    if (C0) {
+      const c = cf ? tag(cf, 'ConfigSet') : base.createElement('ConfigSet');
+      c.setAttribute('id', id);
+      c.setAttribute('title', names[i]);
+      C0.append(c);
+    }
+  });
+  const last = String(src.length);
+  T0.setAttribute('activeSpec', last);
+  S0.setAttribute('activeSkillSet', last);
+  I0.setAttribute('activeItemSet', last);
+  if (C0) C0.setAttribute('activeConfigSet', last);
+  return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(root);
+}
+// 가이드를 잠깐 화면에 올려 구간마다 XML을 만들고, 끝나면 보던 상태와 저장값을 그대로 되돌린다
+let gyCv = null;
+function gyToPob(code) {
+  return (gyCv ||= gyConvertPob(code).finally(() => (gyCv = null)));
+}
+async function gyConvertPob(code) {
+  const g = await gyDec(code),
+    sg = g.sg.filter(s => s.st);
+  if (!sg.length) throw new Error('no_build');
+  if (GM) gyFlush();
+  gyLoad();
+  const keys = ['poe2gen', 'poe2guide2'],
+    store = keys.map(k => localStorage.getItem(k)),
+    was = { S: JSON.stringify(S), IM, PK, HS, RB, GM, gyL, gyI, gyQ, gyV, gyE, gyP0 };
+  const xml = [];
+  try {
+    await loadUR();
+    GM = 1;
+    gyL = [g];
+    gyI = 0;
+    gyV = 1;
+    gyE = 0;
+    for (const s of sg) {
+      gyQ = g.sg.indexOf(s);
+      await gyState(gyRaw(g, s.st));
+      r.ch = chPob();
+      xml.push(w3Nat((a, b) => pobXML(D, r, E, nodes, WU, a, b, ttPob())));
+    }
+  } finally {
+    clearTimeout(gyTm);
+    gyTm = 0;
+    ({ GM, gyL, gyI, gyQ, gyV, gyE, gyP0 } = was);
+    const q = JSON.parse(was.S);
+    IM = was.IM;
+    PK = was.PK;
+    Object.assign(S, { pob: q.pob, p0: q.p0 });
+    await gyState(q);
+    HS = was.HS;
+    RB = was.RB;
+    keys.forEach((k, i) => (store[i] === null ? localStorage.removeItem(k) : localStorage.setItem(k, store[i])));
+    tabs();
+  }
+  return pobCode(
+    xml.length < 2 ? xml[0] : gyMergePob(xml, sg.map((s, i) => `${i + 1}. Lv ${s.f}-${s.t}`))
+  );
+}
+// 누른 직후에 복사를 걸어 두고 내용은 변환이 끝나면 채운다 (오래 걸려도 복사가 막히지 않는다)
+async function gyCopyPob(code, say2) {
+  const p = gyToPob(code);
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ 'text/plain': p.then(t => new Blob([t], { type: 'text/plain' })) })]);
+    say2();
+  } catch (e) {
+    await copy(await p, 'PoB 코드를 복사했어요. PoB의 Import/Export Build 칸에 붙여 넣으세요.');
+  }
+}
 // ---- 게시판·문의·내정보. 남이 쓴 글자는 모두 esc로 막고 넣는다
 const BD_MENU = [
-  ['cm', '커뮤니티', [['notice', '공지사항'], ['free', '자유게시판'], ['build', '빌드 업로드'], ['qna', '빌드 Q&A']]],
+  ['cm', '커뮤니티', [['notice', '공지사항'], ['free', '자유게시판'], ['build', '빌드 소개'], ['qna', '빌드 Q&A']]],
   ['sp', '지원', [['bug', '버그 제보'], ['msg', '문의하기']]]
 ];
 // 빌드 공지는 묶음 밖 맨 위의 단독 메뉴다
@@ -25614,7 +25725,11 @@ async function bdPost(v, put) {
     `<div class="bd-h"><button type="button" class="btn" data-act="list">목록</button><h2>${BD_NAME[v.board]}</h2></div>
 <article class="bd-card"><h3>${bdStatus(p.status)}${esc(p.title)}</h3><p class="dim">${bdWho(p.author)} · ${bdDate(p.createdAt, 1)}</p><div class="bd-b">${esc(p.body)}</div>` +
       (p.tag ? `<p class="bd-tag"><span>태그한 빌드</span>: ${p.tag.id ? `<button type="button" data-tag="${p.tag.id}">${esc(p.tag.title)}</button> · ${bdWho(p.tag.author)}` : '<span>삭제된 빌드</span>'}</p>` : '') +
-      (p.buildCode ? `<div class="bd-code"><code>${esc(p.buildCode.slice(0, 90))}</code><button type="button" class="btn" data-act="copy">코드 복사</button><button type="button" class="btn on" data-act="open">이 빌드 열기</button></div>` : '') +
+      (!p.buildCode
+        ? ''
+        : bdGuide(p.buildCode)
+          ? `<div class="bd-code"><span class="r"></span><button type="button" class="btn on" data-act="gopen">빌드 열기</button><button type="button" class="btn" data-act="gpob">PoB 코드</button><button type="button" class="btn" data-act="ask">질문하기</button></div>`
+          : `<div class="bd-code"><code>${esc(p.buildCode.slice(0, 90))}</code><button type="button" class="btn" data-act="copy">코드 복사</button><button type="button" class="btn on" data-act="open">이 빌드 열기</button></div>`) +
       (v.board === 'bug' && auUser?.isAdmin
         ? `<form data-bdf="status" class="bd-row"><select name="status">${Object.entries(BD_ST).map(([k, t]) => `<option value="${k}"${p.status === k ? ' selected' : ''}>${t}</option>`).join('')}</select>${bdCode}<button class="btn">상태 바꾸기</button><p class="au-e" role="alert"></p></form>`
         : '') +
@@ -25626,6 +25741,8 @@ async function bdPost(v, put) {
       '</div>'
   );
 }
+const bdGuide = c => /^\s*ESG\d+-/.test(c),
+  bdSplit = c => (c || '').split('\nPOB:');
 const bdOpts = (list, cur) => list.map(i => `<option value="${i.id}"${i.id === cur ? ' selected' : ''}>${esc(i.title)} · ${esc(i.author?.nickname || '')}</option>`).join('');
 async function bdForm(v, put) {
   if (!auUser) return put(bdLoginBox());
@@ -25635,15 +25752,15 @@ async function bdForm(v, put) {
   let tag = '';
   if (tagged) {
     const r = await bdApi('posts?board=build&page=1'),
-      cur = p?.tag?.id,
-      list = cur && !r.items.some(i => i.id === cur) ? [p.tag, ...r.items] : r.items;
+      cur = p?.tag?.id || v.tag,
+      list = cur && !r.items.some(i => i.id === cur) ? [p ? p.tag : v.tagPost, ...r.items] : r.items;
     v.tagPage = 1;
     tag = `<label for="bd-tg">빌드 태그</label><div class="bd-row top"><select id="bd-tg" name="tagId"${BD_TAG[v.board] ? ' required' : ''}><option value="">${BD_TAG[v.board] ? '태그할 빌드를 골라 주십시오' : '선택 안 함'}</option>${bdOpts(list, cur)}</select>${r.pageCount > 1 ? '<button type="button" class="btn" data-act="more">더 보기</button>' : ''}</div>`;
   }
   put(
     `<div class="bd-h"><h2><span>${BD_NAME[v.board]}</span> · <span>${p ? '수정' : '글쓰기'}</span></h2>${msg ? '<span class="dim">보낸 사람과 운영자만 볼 수 있습니다</span>' : ''}</div>
 <form data-bdf="write" class="bd-card"><label for="bd-ti">제목</label><input id="bd-ti" name="title" maxlength="100" required value="${p ? esc(p.title) : ''}">${tag}<label for="bd-bo">내용</label><textarea id="bd-bo" name="body" rows="12" maxlength="10000" required>${p ? esc(p.body) : ''}</textarea>` +
-      (v.board !== 'build' ? '' : `<label for="bd-bc">빌드 코드</label><div class="bd-row top"><textarea id="bd-bc" name="buildCode" rows="3" maxlength="100000" placeholder="빌드 코드 붙여넣기">${p ? esc(p.buildCode) : ''}</textarea><button type="button" class="btn" data-act="mine">지금 빌드 넣기</button></div>`) +
+      (v.board !== 'build' ? '' : `<label for="bd-bc">가이드 코드</label><div class="bd-row top"><textarea id="bd-bc" name="buildCode" rows="3" maxlength="100000" placeholder="ESG2-로 시작하는 가이드 코드 붙여넣기">${p ? esc(bdSplit(p.buildCode)[0]) : ''}</textarea><button type="button" class="btn" data-act="mine">지금 가이드 넣기</button></div>`) +
       `<div class="bd-row">${bdCode}<button type="button" class="btn" data-act="cancel">취소</button><button class="btn on">${p ? '저장' : '등록'}</button></div><p class="au-e" role="alert"></p></form>`
   );
 }
@@ -25801,14 +25918,36 @@ bdEl.addEventListener('click', e => {
       $('dlgt').value = v.post.buildCode;
       $('dlgo').click();
     });
+  } else if (act === 'gopen') {
+    const code = bdSplit(v.post.buildCode)[0];
+    bdClose();
+    tabGo('gin').then(async () => {
+      gyDlg();
+      $('gyt').value = code;
+      await $('gyt').oninput();
+      $('gyo').click();
+    });
+  } else if (act === 'gpob') {
+    const [code, pob] = bdSplit(v.post.buildCode),
+      done = 'PoB 코드를 복사했어요. PoB의 Import/Export Build 칸에 붙여 넣으세요.';
+    if (pob) copy(pob, done);
+    else
+      gyCopyPob(code, () => say(done)).catch(e => {
+        console.warn(e);
+        say('PoB 코드로 바꾸지 못했습니다');
+      });
+  } else if (act === 'ask') {
+    if (!auUser) return auLogin();
+    bdGo({ board: 'qna', form: 1, tag: v.post.id, tagPost: { id: v.post.id, title: v.post.title, author: v.post.author } });
   } else if (act === 'mine') {
     b.disabled = true;
-    pobNow()
+    gyLoad();
+    (gyG().sg.some(z => z.st) ? gyEnc(gyG()) : Promise.reject())
       .then(code => {
         bdEl.querySelector('#bd-bc').value = code;
         bdTyped = 1;
       })
-      .catch(() => (bdEl.querySelector('.au-e').textContent = '지금 빌드의 코드를 만들지 못했습니다'))
+      .catch(() => (bdEl.querySelector('.au-e').textContent = '작성한 가이드가 없습니다'))
       .finally(() => (b.disabled = false));
   }
 });
@@ -25824,6 +25963,27 @@ bdEl.addEventListener('submit', async e => {
     d = Object.fromEntries(new FormData(f)),
     b = f.querySelector('button.on') || f.querySelector('button:not([type])');
   b.disabled = true;
+  if (board === 'build' && d.buildCode !== undefined && d.buildCode.trim() && !bdGuide(d.buildCode) && !(v.id && d.buildCode === bdSplit(v.post.buildCode)[0])) {
+    f.querySelector('.au-e').textContent = '가이드 코드를 넣어 주십시오. ESG2-로 시작합니다';
+    b.disabled = false;
+    return;
+  }
+  // 가이드 코드는 올릴 때 PoB 코드로 바꿔 같이 저장한다. 바꾸지 못하면 가이드 코드만 저장하고 누를 때 다시 바꾼다
+  if (board === 'build' && bdGuide(d.buildCode || '')) {
+    const code = d.buildCode.replace(/\s+/g, ''),
+      note = f.querySelector('.au-e');
+    note.textContent = 'PoB 코드로 변환 중…';
+    try {
+      const both = `${code}\nPOB:${await gyToPob(code)}`;
+      d.buildCode = both.length <= +bdEl.querySelector('#bd-bc').maxLength ? both : code;
+    } catch (err) {
+      console.warn(err);
+      note.textContent = '가이드 코드를 읽지 못했습니다. 다시 복사해 주십시오';
+      b.disabled = false;
+      return;
+    }
+    note.textContent = '';
+  }
   if ('tagId' in d) d.tagId = d.tagId ? +d.tagId : null;
   try {
     let next = v;

@@ -95,4 +95,5 @@ pob/output.js
 skill/squire.js
 community/qr.js
 community/auth.js
+guide/to-pob.js
 community/board.js

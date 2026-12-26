@@ -3846,5 +3846,17 @@
   "가입": "Joined",
   "내 글": "My posts",
   "내 댓글": "My comments",
-  "사용방법": "How to use"
+  "사용방법": "How to use",
+  "빌드 소개": "Build showcase",
+  "빌드 열기": "Open build",
+  "PoB 코드": "PoB code",
+  "질문하기": "Ask",
+  "가이드 코드": "Guide code",
+  "ESG2-로 시작하는 가이드 코드 붙여넣기": "Paste a guide code starting with ESG2-",
+  "지금 가이드 넣기": "Insert current guide",
+  "작성한 가이드가 없습니다": "There is no guide yet",
+  "PoB 코드로 바꾸지 못했습니다": "Could not convert to a PoB code",
+  "가이드 코드를 넣어 주십시오. ESG2-로 시작합니다": "Enter a guide code. It starts with ESG2-",
+  "PoB 코드로 변환 중…": "Converting to PoB code…",
+  "가이드 코드를 읽지 못했습니다. 다시 복사해 주십시오": "Could not read the guide code. Copy it again"
 }

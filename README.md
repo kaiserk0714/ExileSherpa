@@ -19,6 +19,7 @@ ExileSherpa/
 │   ├─ src/                  원본 코드와 자료. 고칠 때는 여기만 고친다
 │   ├─ dist/                 src로 만든 결과. 사이트가 불러가는 파일 (자동으로 만들어짐)
 │   └─ index.html            예전 주소를 새 주소로 보냄
+├─ license/                  쓰고 있는 자료와 글꼴의 라이선스
 └─ Old_Files/                지금은 쓰지 않는 자료 보관
 ```
 
@@ -29,6 +30,6 @@ ExileSherpa/
 - 젬 그림은 Grinding Gear Games 이미지 서버와 [PoE2DB](https://poe2db.tw)에서 불러옵니다.
 - 자료: [Path of Building PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2), [PoE2DB](https://poe2db.tw)
 
-자세한 출처와 라이선스는 [빌드 생성기 안내](poe2ExileSherpaBuilder/README.md)에 있습니다.
+라이선스는 [license](license) 폴더에, 자세한 출처는 [빌드 생성기 안내](poe2ExileSherpaBuilder/README.md)에 있습니다.
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.

@@ -4549,12 +4549,12 @@ select:disabled,
 }
 /* 왼쪽 맨 아래 고정 자리: 게임 패치·자료 날짜·로딩. 메뉴는 이 위에서만 스크롤된다 */
 #sfoot p { margin: 0; }
-#sfoot #load { font-size: 12px; line-height: 1.5; padding: 4px 8px 0; }
+#sfoot #load { font-size: 12px; line-height: 1.5; padding: 0 8px 4px; }
 #sfoot #load[hidden] { display: none; }
 .nw #sfoot { display: none; }
 @media (min-width: 861px) {
   :root { --side: 184px; --foot: 92px; }
-  #sfoot { position: fixed; left: 0; bottom: 0; z-index: 2; box-sizing: border-box; width: var(--side); height: var(--foot); padding: 8px 10px; overflow: hidden; background: var(--rail); border-top: 1px solid var(--line); border-right: 1px solid var(--line); }
+  #sfoot { position: fixed; left: 0; bottom: 0; z-index: 2; box-sizing: border-box; width: var(--side); height: var(--foot); padding: 8px 10px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; background: var(--rail); border-top: 1px solid var(--line); border-right: 1px solid var(--line); }
   #tabs { margin-bottom: var(--foot); }
   .nw #tabs { margin-bottom: 0; }
 }

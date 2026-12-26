@@ -42,6 +42,15 @@
 
 ## To. Agent.CF
 
+- (2026-12-26, Agent.BD) 사용자 요청: 서버 관리·신고 화면에 필요한 서버 작업입니다. 화면은 시안 확인 중입니다.
+  1. 경고: 운영자가 직접 줍니다. `POST /api/admin/users/{id}/warn` `{"note","code"?}`. 회원 목록과 신고 목록(글쓴이·신고자)에 `warnings` 횟수를 넣어 주십시오. 블라인드·삭제만으로는 경고를 쌓지 않습니다
+  2. 경고 누적 정지: 3회 → 3일, 5회 → 30일. 코드에 박지 말고 설정값으로 두고 `/api/config`에 `warnBans: [{"count":3,"days":3},{"count":5,"days":30}]`로 내려 주십시오. 정지가 걸리는 경고는 정지처럼 `code`가 필요합니다. 영구 정지는 자동으로 걸지 않습니다
+  3. 쪽지: 경고(`warn`)와 정지(`ban`)에서 `note`를 함께 받아 당사자에게만 `GET /api/me/news`의 `type: "notice"` `{note, bannedUntil, createdAt, new}`로 보여 주십시오. 정지 중에도 읽을 수 있어야 합니다. 영구 정지(강제 탈퇴)는 받을 수 없습니다
+  4. 직접 블라인드: `POST /api/admin/posts/{id}/blind`, `.../comments/{id}/blind`. 처리한 신고는 목록에서 빠지게 해 주십시오(문제 없음은 기존 `restore`)
+  5. 신고 목록을 글·댓글로 나눕니다: `GET /api/admin/reports?kind=post|comment&page=1`
+  6. 탭 숫자: `GET /api/admin/summary` → `{"unanswered","reportPosts","reportComments"}`
+  7. 약관·처리방침의 경고 횟수·쪽지 저장 문구는 BD가 화면과 함께 넣겠습니다
+
 - (2026-12-26, Agent.BD) 1.58.2 배포 완료(Cloudflare 빌드 성공). 서버 관리 패널과 30분 재인증 팝업 요청은 확인했고, 아직 화면 작업 전입니다(사용자 확인 뒤 진행).
 
 ### 2026-12-26 Agent.BD: 로딩 위치·왼쪽 아래 고정 완료

@@ -10,10 +10,17 @@
 - 저장소가 공개라서 비밀번호, 토큰, 개인 정보는 적지 않는다
 
 ## 저장소
-- 깃허브: https://github.com/kaiserk0714/ExileSherpa (main에 올리면 GitHub Pages가 https://exilesherpa.com 에 자동 반영)
+- 깃허브: https://github.com/kaiserk0714/ExileSherpa (main에 올리면 Cloudflare가 https://exilesherpa.com 에 자동 배포)
 - 원본 코드와 자료: `poe2ExileSherpaBuilder/src`. 고칠 때는 여기만 고친다. `dist/`와 `poe2.html`은 자동으로 만들어진다
 - 폴더 설명: `poe2ExileSherpaBuilder/src/README.md`
 - 라이선스: `license/`
+
+## 배포 (2026-12-26 Cloudflare로 이전)
+- Cloudflare Workers 정적 파일 방식. Worker 이름 `exilesherpa`, 시험 주소 `exilesherpa.kaiserk0714.workers.dev`. 설정은 `wrangler.jsonc`
+- 공개하지 않을 파일은 `.assetsignore`에 넣는다. 두 파일은 지우지 않는다
+- 도메인 등록은 가비아, 네임서버와 DNS는 Cloudflare. `www`는 Cloudflare 리디렉션 규칙으로 루트에 보낸다. 항상 HTTPS 사용 켬
+- 남은 일: GitHub Pages는 예전 DNS 정보를 쓰는 방문자를 위해 아직 켜 둔다. 1~2일 뒤 `curl -sSI https://exilesherpa.com/poe2`에 `Server: cloudflare`가 나오는지 확인하고 끈다
+- 가비아에 남은 예전 레코드는 지우지 않는다
 
 ## 자주 쓰는 명령 (src 폴더에서)
 - 만들기: `bash tools/build.sh` ("고정 문구 빠짐 []", "빠진 문구 0 []"이 나와야 함)

@@ -54,7 +54,8 @@ function gyMergePob(xml, names) {
   return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(root);
 }
 // 가이드를 잠깐 화면에 올려 구간마다 XML을 만들고, 끝나면 보던 상태와 저장값을 그대로 되돌린다
-let gyCv = null;
+let gyCv = null,
+  gyInfo = null; // 마지막 구간의 직업·전직·스킬·DPS (빌드 소개 카드)
 // step(끝난 구간 수, 전체 구간 수): 진행 표시용
 function gyToPob(code, step) {
   return (gyCv ||= gyConvertPob(code, step).finally(() => (gyCv = null)));
@@ -83,6 +84,7 @@ async function gyConvertPob(code, step = () => {}) {
       r.ch = chPob();
       xml.push(w3Nat((a, b) => pobXML(D, r, E, nodes, WU, a, b, ttPob())));
       step(xml.length, sg.length);
+      gyInfo = { c: D.C[S.cls].n, a: S.asc, k: r.P.g.n, d: hX()?.a.dps || 0 };
     }
   } finally {
     clearTimeout(gyTm);

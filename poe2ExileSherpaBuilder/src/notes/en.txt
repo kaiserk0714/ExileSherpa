@@ -1,3 +1,7 @@
+# 1.60.0 | 2026-12-26 | Added
+## Screen
+- Build showcase shown as cards with class buttons and title search
+
 # 1.59.0 | 2026-12-26 | Added
 ## Screen
 - Renamed the Shared builds board to Build showcase

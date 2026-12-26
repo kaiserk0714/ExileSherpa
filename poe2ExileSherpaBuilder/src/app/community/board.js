@@ -116,6 +116,7 @@ async function bdList(v, put) {
   const r = await bdApi(`posts?board=${v.board}&page=${v.page || 1}`),
     admin = v.board === 'notice' || v.board === 'build_notice',
     write = admin && !auUser?.isAdmin ? '' : `<button type="button" class="btn on" data-act="new">${v.board === 'bug' ? '제보하기' : '글쓰기'}</button>`;
+  if (v.board === 'build') return bdCards(v, r, write, put);
   put(
     `<div class="bd-h"><h2>${BD_NAME[v.board]}</h2>${v.board === 'bug' ? '<span class="dim">모두에게 공개됩니다</span>' : ''}<span class="r">${write}</span></div>` +
       (r.items.length
@@ -149,7 +150,49 @@ async function bdPost(v, put) {
   );
 }
 const bdGuide = c => /^\s*ESG\d+-/.test(c),
-  bdSplit = c => (c || '').split('\nPOB:');
+  // 저장 모양: 가이드 코드, INFO(카드 정보), POB(PoB 코드)
+  bdSplit = c => {
+    const [head, pob] = (c || '').split('\nPOB:'),
+      [code, info] = head.split('\nINFO:');
+    let i = null;
+    try {
+      i = JSON.parse(info || 'null');
+    } catch (e) {}
+    return [code, pob, i];
+  };
+// 빌드 소개 목록: 직업 단추, 제목 검색, 카드. 글이 없으면 빈 카드 한 칸
+async function bdCards(v, r, write, put) {
+  const posts = await Promise.all(r.items.map(i => bdApi('posts/' + i.id).then(x => x.post))),
+    info = posts.map(p => bdSplit(p.buildCode)[2]),
+    cls = D.C.filter((c, i) => D.C.findIndex(x => x.n === c.n) === i),
+    skill = n => {
+      const g = D.G.find(x => x.n === n);
+      return g ? gn(g) : n;
+    },
+    card = (p, x) =>
+      `<div class="bd-bcard" data-cls="${x ? esc(x.c) : ''}"><small class="dim">${x ? `${esc(cn(x.c))} · ${esc(cn(x.a))} · ${esc(skill(x.k))}` : '직업 · 전직 · 스킬'}</small><button type="button" class="t" data-post="${p.id}">${esc(p.title)}</button><div class="m"><span><b>${x?.d ? fm(x.d) : '-'}</b> <small class="dim">예상 DPS</small></span><small class="dim">${bdWho(p.author)} · <span>댓글</span> ${p.commentCount}</small></div><button type="button" class="btn" data-open="${p.id}"${bdGuide(p.buildCode) ? '' : ' disabled'}>빌드 열기</button></div>`,
+    empty =
+      '<div class="bd-bcard none"><small class="dim">직업 · 전직 · 스킬</small><span class="t dim">아직 글이 없습니다</span><div class="m"><span><b>-</b> <small class="dim">예상 DPS</small></span></div><button type="button" class="btn" disabled>빌드 열기</button></div>';
+  v.cards = posts;
+  put(
+    `<div class="bd-h bd-bar"><h2>${BD_NAME[v.board]}</h2><span class="r">${write}</span></div>` +
+      `<div class="bd-flt"><button type="button" class="btn on" data-cls="">전체</button>${cls.map(c => `<button type="button" class="btn" data-cls="${esc(c.n)}">${esc(cn(c.n))}</button>`).join('')}<input type="search" data-find placeholder="제목 검색" aria-label="제목 검색"></div>` +
+      `<div class="bd-grid">${posts.map((p, i) => card({ ...r.items[i], ...p }, info[i])).join('')}${empty}</div>${bdPager(r.page, r.pageCount)}`
+  );
+  bdFind();
+}
+// 고른 직업과 검색어에 맞는 카드만 보이고, 하나도 없으면 빈 카드를 보인다
+function bdFind() {
+  const c = bdEl.querySelector('.bd-flt .on')?.dataset.cls || '',
+    q = (bdEl.querySelector('[data-find]')?.value || '').trim().toLowerCase();
+  let n = 0;
+  bdEl.querySelectorAll('.bd-bcard:not(.none)').forEach(e => {
+    e.hidden = (c && e.dataset.cls !== c) || !e.querySelector('.t').textContent.toLowerCase().includes(q);
+    n += !e.hidden;
+  });
+  const none = bdEl.querySelector('.bd-bcard.none');
+  if (none) none.hidden = n > 0;
+}
 const bdOpts = (list, cur) => list.map(i => `<option value="${i.id}"${i.id === cur ? ' selected' : ''}>${esc(i.title)} · ${esc(i.author?.nickname || '')}</option>`).join('');
 async function bdForm(v, put) {
   if (!auUser) return put(bdLoginBox());
@@ -332,7 +375,12 @@ bdEl.addEventListener('click', e => {
       await bdSend('comments/' + b.dataset.delc, 'DELETE');
       bdDraw();
     });
-  const act = b.dataset.act;
+  if (b.dataset.cls !== undefined) {
+    bdEl.querySelectorAll('.bd-flt .btn').forEach(n => n.classList.toggle('on', n === b));
+    return bdFind();
+  }
+  if (b.dataset.open) v.post = v.cards.find(p => p.id === +b.dataset.open);
+  const act = b.dataset.open ? 'gopen' : b.dataset.act;
   if (act === 'login') auLogin();
   else if (act === 'list') bdGo({ board, page: v.page });
   else if (act === 'new') (auUser ? bdGo({ board, form: 1 }) : auLogin());
@@ -383,6 +431,7 @@ bdEl.addEventListener('click', e => {
   }
 });
 bdEl.addEventListener('input', e => {
+  if (e.target.dataset.find !== undefined) return bdFind();
   if (e.target.name !== 'code' && e.target.name !== 'status') bdTyped = 1;
 });
 // 실패하면 쓴 내용을 그대로 두고 이유만 보여 준다
@@ -418,7 +467,8 @@ bdEl.addEventListener('submit', async e => {
       };
     note.textContent = '';
     try {
-      const both = `${code}\nPOB:${await gyToPob(code, step)}`;
+      const pob = await gyToPob(code, step),
+        both = `${code}\nINFO:${JSON.stringify(gyInfo)}\nPOB:${pob}`;
       d.buildCode = both.length <= +bdEl.querySelector('#bd-bc').maxLength ? both : code;
     } catch (err) {
       console.warn(err);

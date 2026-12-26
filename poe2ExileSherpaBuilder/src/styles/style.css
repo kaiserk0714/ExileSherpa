@@ -16256,3 +16256,55 @@ div.sm {
   height: 14px;
   accent-color: var(--ac);
 }
+.bd-bar {
+  padding: 14px 20px;
+  background: var(--card, #1e232b);
+  border-left: 4px solid #f2dc6b;
+  border-bottom: 2px solid var(--line);
+}
+.bd-flt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.bd-flt input {
+  margin-left: auto;
+}
+.bd-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 12px;
+}
+.bd-bcard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.bd-bcard[hidden] {
+  display: none;
+}
+.bd-bcard .t {
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+}
+.bd-bcard .m {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.bd-bcard .m b {
+  font-size: 20px;
+  color: #f2dc6b;
+}
+.bd-bcard > .btn {
+  align-self: flex-end;
+}

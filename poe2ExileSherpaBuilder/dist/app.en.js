@@ -24836,7 +24836,7 @@ document.body.append(SD, SC9);
 const sqDps = x =>
   x.no
     ? `<b>Squire DPS</b><b class="sqn">-</b><small>${x.no}</small>`
-    : `<b>Squire DPS</b><b class="sqn">${fm(x.a)}</b><small>With conditions met</small><b>${fm(x.b)}</b><small class="gr"></small><small>Based on ${esc(gn(x.g))}, estimate</small>`;
+    : `<b>Squire DPS</b><b class="sqn">Being verified</b><small>Based on ${esc(gn(x.g))}. We are checking that the number is right.</small>`;
 const sqHead = (t, a) =>
   `<div class="sqh"><h2>${t}</h2><button type="button" class="btn" data-sqx="1" aria-label="Close"${a || ''}>✕</button></div>`;
 function sqSet(f) {
@@ -25133,7 +25133,7 @@ $('t-gem').addEventListener('change', e => {
       const html = `<div class="sqx"><h4>Squire DPS</h4>${
         x.no
           ? `<p class="dim">${x.no}.</p>`
-          : `<div class="zrdp"><b>${fm(x.a)}</b><small>Basic</small><span class="gr"></span><small>With conditions met</small><b class="up">${fm(x.b)}</b></div><p class="dim">Based on ${esc(gn(x.g))}. Estimate, not checked against PoB. Not added to your DPS.</p><button type="button" class="btn" data-sqc="1">Squire contribution</button>`
+          : `<div class="zrdp"><b>Being verified</b></div><p class="dim">Based on ${esc(gn(x.g))}. We are checking that the number is right.</p>`
       }</div>`;
       h ? h.insertAdjacentHTML('beforebegin', html) : box.insertAdjacentHTML('beforeend', html);
     }

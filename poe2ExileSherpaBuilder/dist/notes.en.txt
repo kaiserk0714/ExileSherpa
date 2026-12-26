@@ -1,3 +1,8 @@
+# 1.54.1 | 2026-12-26 | Fixed
+## Squire
+- Changed Squire DPS to Being verified until the number is checked
+- Hid the Squire contribution view until then
+
 # 1.54.0 | 2026-12-26 | Improved
 ## Squire
 - Added six Squire gear slots and five gem sockets for Knight

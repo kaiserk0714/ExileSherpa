@@ -146,7 +146,7 @@ document.body.append(SD, SC9);
 const sqDps = x =>
   x.no
     ? `<b>종자 DPS</b><b class="sqn">-</b><small>${x.no}</small>`
-    : `<b>종자 DPS</b><b class="sqn">${fm(x.a)}</b><small>조건 충족 시</small><b>${fm(x.b)}</b><small class="gr"></small><small>${esc(gn(x.g))} 기준, 추정값</small>`;
+    : `<b>종자 DPS</b><b class="sqn">검증 중</b><small>${esc(gn(x.g))} 기준. 값이 맞는지 확인하고 있어요.</small>`;
 const sqHead = (t, a) =>
   `<div class="sqh"><h2>${t}</h2><button type="button" class="btn" data-sqx="1" aria-label="닫기"${a || ''}>✕</button></div>`;
 function sqSet(f) {
@@ -443,7 +443,7 @@ $('t-gem').addEventListener('change', e => {
       const html = `<div class="sqx"><h4>종자 DPS</h4>${
         x.no
           ? `<p class="dim">${x.no}.</p>`
-          : `<div class="zrdp"><b>${fm(x.a)}</b><small>기본</small><span class="gr"></span><small>조건 충족 시</small><b class="up">${fm(x.b)}</b></div><p class="dim">${esc(gn(x.g))} 기준. 추정값, PoB와 대조 안 됨. 내 DPS에는 더하지 않아요.</p><button type="button" class="btn" data-sqc="1">종자 기여도 보기</button>`
+          : `<div class="zrdp"><b>검증 중</b></div><p class="dim">${esc(gn(x.g))} 기준. 값이 맞는지 확인하고 있어요.</p>`
       }</div>`;
       h ? h.insertAdjacentHTML('beforebegin', html) : box.insertAdjacentHTML('beforeend', html);
     }

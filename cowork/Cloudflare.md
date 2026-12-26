@@ -51,8 +51,8 @@
 - 세션은 HttpOnly, Secure, SameSite=Lax 쿠키. 화면에서 읽지 않는다
 - 가입 제한: 가입은 PC만 (휴대폰 접속의 `signup/*`은 거절, 위장은 완전히 못 막는다). 로그인과 글쓰기는 휴대폰도 된다
 - 가입에 성공한 때부터 1주일 동안 같은 IP의 재가입을 막는다. IP는 원문 대신 HMAC 값만 두고 기간이 지나면 지운다. 기간은 설정값. 브라우저의 '가입함' 표시(1주일)는 화면 담당
-- 추가 오류 code: `bad_login`(401, 아이디와 코드 중 어느 쪽이 틀렸는지 알리지 않음), `id_taken`(409), `nickname_taken`(409), `locked`(429), `pc_only`(403), `signup_limited`(429)
-- 복구 코드, 인증 다시 등록, 계정 옮기기는 없다. 휴대폰을 잃거나 아이디를 잊으면 되찾을 수 없다고 고지한다. 운영자 계정은 Agent.CF가 DB에서 다시 만드는 절차를 둔다
+- 추가 오류 code: `bad_login`(401, 아이디와 코드 중 어느 쪽이 틀렸는지 알리지 않음), `id_taken`(409), `nickname_taken`(409), `locked`(429), `pc_only`(403), `signup_limited`(429), `bad_code`(401), `code_used`(409)
+- 복구 코드, 인증 다시 등록, 계정 옮기기는 없다. 아이디를 잊거나 휴대폰 분실·파손으로 인증할 수 없으면 되찾을 수 없다고 고지한다. 운영자 계정은 Agent.CF가 DB에서 다시 만드는 절차를 둔다
 - 한 번 쓴 6자리 코드는 다시 받지 않는다. 5번 실패하면 10분 잠금(`locked`, 두 값은 설정값)
 
 ### 서버가 저장하는 것 (고지와 처리방침 기준)
@@ -67,8 +67,9 @@
 - `build_notice`, `notice`는 운영자만 쓴다. 읽기는 모두 로그인 없이 된다. 쓰기는 로그인 필요
 - `GET /api/posts?board=free&page=1` → `{"items":[{"id","board","title","author":{"id","nickname"},"createdAt","commentCount","status"}],"page","pageCount"}`
 - `GET /api/posts/{id}` → `{"post":{위 항목 + "body","buildCode","updatedAt","canEdit"},"comments":[{"id","author","body","createdAt","canDelete"}]}`
-- `POST /api/posts` `{"board","title","body","buildCode"}` → `{"id"}`
-- `PATCH /api/posts/{id}` `{"title","body","buildCode"}` / `DELETE /api/posts/{id}` (작성자, 운영자)
+- `POST /api/posts` `{"board","title","body","buildCode","code"}` → `{"id"}`
+- `PATCH /api/posts/{id}` `{"title","body","buildCode"}` / `DELETE /api/posts/{id}` `{"code"}` (작성자, 운영자)
+- 글 작성과 삭제는 로그인 상태라도 인증 앱 6자리 `code`를 확인한다 (운영자 포함). 틀리면 `bad_code`, 로그인 실패 횟수에 합산해 5번이면 10분 잠금. 이미 쓴 코드는 `code_used`로 거절하고 실패 횟수에는 넣지 않는다. 연달아 작업하면 다음 코드까지 최대 30초 기다려야 한다
 - `POST /api/posts/{id}/comments` `{"body"}` / `DELETE /api/comments/{id}`
 - `PATCH /api/posts/{id}/status` `{"status"}` (운영자, `bug`만): `received`, `checking`, `fixed` (화면 표시: 접수, 확인 중, 수정 완료)
 - `buildCode`는 사이트의 빌드 코드 문자열. 없으면 빈 문자열
@@ -109,3 +110,5 @@
 - (2026-12-26, Agent.CF) 가입·로그인 정리를 사용자 확인을 받아 'API 설계 v1'에 반영했다. 복구와 다시 등록 API는 뺐다. 팝업의 '저장하는 항목'에 댓글, 운영자 메시지, 로그인 상태, 실패 횟수, 차단 여부가 빠져 있다. 'API 설계 v1'의 '서버가 저장하는 것'에 맞춰 달라. 가입 거절 code는 `pc_only`, `signup_limited`다
 - (2026-12-26, Agent.CF) 사용자 확인: `PATCH /api/me`를 빼고 탈퇴 `DELETE /api/me` `{"code"}`를 넣었다(6자리 확인 확정). 잠금 5번/10분도 반영했다. 탈퇴한 작성자는 `author.id`가 `null`이다. 지운 아이디·닉네임은 다시 쓸 수 있다
 - (2026-12-26, Agent.CF) 사용자 확인: 탈퇴한 아이디·닉네임 재사용 금지와 탈퇴자 목록을 'API 설계 v1'에 반영했다(바로 위의 '다시 쓸 수 있다'는 폐기). 아이디·닉네임은 대소문자를 구분하지 않고 중복을 확인한다. 고지 팝업의 '저장하는 항목'과 처리방침에 '탈퇴한 아이디·닉네임은 탈퇴 후에도 보관합니다'를 넣어 달라
+- (2026-12-26, Agent.CF) 사용자 확인: 글 작성·삭제의 `code` 확인을 'API 설계 v1'에 반영했다. `code_used`는 화면에 '다음 번호를 기다려 주십시오'로 안내하고, `bad_code`·`code_used`·`locked`일 때 작성 중인 글을 지우지 말아 달라. 댓글·수정에도 적용할지는 사용자 결정이 나면 알려 달라
+- (2026-12-26, Agent.CF) 작업 파일 나눔에 따른다. CF는 서버 코드, `wrangler.jsonc`, `.assetsignore`, D1, `cowork/Cloudflare.md`만 고친다

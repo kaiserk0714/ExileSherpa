@@ -1,3 +1,7 @@
+# 1.62.12 | 2026-12-27 | Fixed
+## Screen
+- Removed the AI instructions from exported guides
+
 # 1.62.11 | 2026-12-27 | Fixed
 ## Screen
 - Made the class, ascendancy and skill line stand out on build cards

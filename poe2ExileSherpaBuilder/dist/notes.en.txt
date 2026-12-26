@@ -1,3 +1,7 @@
+# 1.62.22 | 2026-12-27 | Fixed
+## Screen
+- Cast on Block uses its gem image
+
 # 1.62.21 | 2026-12-27 | Fixed
 ## Screen
 - The top bar stays visible on board pages

@@ -26469,6 +26469,8 @@ let adV = {},
 const adSum = { msg: 'newMessages', new: 'newMessages', waiting: 'waiting', done: 'done', post: 'reportPosts', comment: 'reportComments', received: 'bugReceived', checking: 'bugChecking', working: 'bugWorking', fixed: 'bugFixed' };
 function adOpen() {
   adV = { tab: 'msg', sub: 'new', page: 1 };
+  adC.clear();
+  adHtml = adD.innerHTML = '';
   adD.showModal();
   adDraw();
 }
@@ -26479,14 +26481,28 @@ const adActs = u => `${adBtn(0, `data-warn="${u.id}"`, '경고 주기')}${u.bann
 const adCm = (label, who, when, body, me) => `<div class="ad-cm${me ? ' me' : ''}"><b>${label}</b><div class="bd-b">${esc(body)}</div><small class="dim">${who} · ${bdDate(when, 1)}</small></div>`;
 // 상자 하나: 윗줄 · 가운데(넘치면 스크롤) · 아랫줄
 const adBox = (top, mid, foot = '') => `<div class="ad-box">${top ? `<div class="ad-h">${top}</div>` : ''}<div class="ad-m">${mid}</div>${foot ? `<div class="ad-f">${foot}</div>` : ''}</div>`;
-// 지금 탭의 목록과 고른 항목을 다시 그린다
+// 받아 둔 응답. 같은 분류를 다시 누르면 먼저 보여 주고 새로 받아 바뀐 것만 다시 그린다
+const adC = new Map(),
+  adGet = u => bdApi(u).then(d => (adC.set(u, d), d));
+let adHtml = '';
+function adShow(html) {
+  const m = adD.querySelector('.ad-main');
+  if (m) m.style.opacity = '';
+  if (html === adHtml && m) return;
+  // 쓰던 답장은 같은 항목이면 남긴다
+  const old = adD.querySelector('textarea'),
+    text = old?.value,
+    at = old?.form.dataset.at;
+  adD.innerHTML = adHtml = html;
+  const t = adD.querySelector('textarea');
+  if (t && text && t.form.dataset.at === at) t.value = text;
+}
 async function adDraw() {
   const seq = ++adSeq,
     { tab, sub, page } = adV;
-  try {
-    const url = { msg: `messages?state=${sub}&page=${page}`, rep: `admin/reports?kind=${sub}&page=${page}`, user: `admin/users?page=${page}`, bug: `posts?board=bug&status=${sub}&page=${page}`, del: `admin/deleted?${sub ? `kind=${sub}&` : ''}page=${page}` }[tab],
-      [r, n] = await Promise.all([bdApi(url), bdApi('admin/summary')]);
-    if (seq !== adSeq) return;
+  const url = { msg: `messages?state=${sub}&page=${page}`, rep: `admin/reports?kind=${sub}&page=${page}`, user: `admin/users?page=${page}`, bug: `posts?board=bug&status=${sub}&page=${page}`, del: `admin/deleted?${sub ? `kind=${sub}&` : ''}page=${page}` }[tab],
+    detail = id => ({ msg: 'messages/', bug: 'posts/' })[tab] + id;
+  const paint = (r, n) => {
     adList = r.items;
     const key = i => (tab === 'rep' ? i.kind + i.id : i.id),
       cur = adList.find(i => key(i) === adV.id) || adList[0];
@@ -26497,15 +26513,14 @@ async function adDraw() {
     }).join('')}</div>`;
     const pager = `<div class="ad-pg">${adBtn(0, `data-pg="${page - 1}"${page > 1 ? '' : ' disabled'}`, '‹')}<span>${page} / ${Math.max(1, r.pageCount)}</span>${adBtn(0, `data-pg="${page + 1}"${page < r.pageCount ? '' : ' disabled'}`, '›')}</div>`;
     if (tab === 'user') {
-      adD.innerHTML = `${head}<div class="ad-main">${adBox('', `<table class="bd-t ad-u"><tr><th>닉네임</th><th>아이디</th><th>가입일</th><th>게시글</th><th>댓글</th><th>경고</th><th>상태</th><th class="a"></th></tr>${adList
+      return `${head}<div class="ad-main">${adBox('', `<table class="bd-t ad-u"><tr><th>닉네임</th><th>아이디</th><th>가입일</th><th>게시글</th><th>댓글</th><th>경고</th><th>상태</th><th class="a"></th></tr>${adList
         .map(u => `<tr><td>${esc(u.nickname)}</td><td>${esc(u.loginId)}</td><td>${bdDate(u.createdAt, 1).slice(0, 10)}</td><td>${u.postCount}</td><td>${u.commentCount}</td><td>${adWarns(u.warnings || 0)}</td><td>${u.isAdmin ? '운영자' : u.banned ? '정지' : '회원'}</td><td class="a">${u.isAdmin ? '' : adActs(u) + adBtn(0, `data-del="${u.id}"`, '계정 삭제', ' bad')}</td></tr>`)
         .join('')}</table>`, pager)}</div>`;
-      return;
     }
     if (tab === 'del') {
       // 보기만 한다. 줄을 누르면 내용이 펼쳐진다
       const day = t => (t ? bdDate(t, 1).slice(0, 10) : '');
-      adD.innerHTML = `${head}<div class="ad-main">${adBox(`<div class="ad-sub">${[['', '전체'], ['post', '게시글'], ['comment', '댓글']].map(([k, t]) => adBtn(k === sub, `data-sub="${k}"`, t)).join('')}</div>`, `<table class="bd-t ad-u ad-del"><tr><th>구분</th><th>게시판</th><th>제목</th><th>작성자</th><th>삭제 날짜</th><th>보관 만료</th></tr>${
+      return `${head}<div class="ad-main">${adBox(`<div class="ad-sub">${[['', '전체'], ['post', '게시글'], ['comment', '댓글']].map(([k, t]) => adBtn(k === sub, `data-sub="${k}"`, t)).join('')}</div>`, `<table class="bd-t ad-u ad-del"><tr><th>구분</th><th>게시판</th><th>제목</th><th>작성자</th><th>삭제 날짜</th><th>보관 만료</th></tr>${
         adList
           .map(i => {
             const k = i.kind + i.id,
@@ -26514,7 +26529,6 @@ async function adDraw() {
           })
           .join('') || '<tr><td colspan="6" class="e dim">아직 없습니다</td></tr>'
       }</table>`, pager)}</div>`;
-      return;
     }
     const subs = tab === 'msg' ? AD_MSG : tab === 'bug' ? AD_BUG : [['post', '게시글'], ['comment', '댓글']];
     const side = adBox(
@@ -26527,32 +26541,52 @@ async function adDraw() {
     let top = '<span class="dim">선택한 항목이 없습니다</span>',
       body = '',
       foot = '';
-    if (cur && tab === 'msg') {
-      const { message: m, replies } = await bdApi('messages/' + cur.id);
+    const det = cur && tab !== 'rep' && adC.get(detail(cur.id));
+    if (cur && tab !== 'rep' && !det) top = `<h3>${esc(cur.title)}</h3>`;
+    else if (cur && tab === 'msg') {
+      const { message: m, replies } = det;
       top = `<h3>${esc(m.title)}</h3>`;
       body = `${adCm('문의 내용', bdWho(m.author), m.createdAt, m.body)}${replies.map(c => adCm(c.author.isAdmin ? '운영자 답장' : '추가 문의', bdWho(c.author), c.createdAt, c.body, c.author.isAdmin)).join('')}`;
-      foot = `<form data-f="reply"><textarea name="body" rows="3" maxlength="10000" placeholder="답장 입력" required></textarea><button class="btn on">답장 보내기</button></form>`;
+      foot = `<form data-f="reply" data-at="m${m.id}"><textarea name="body" rows="3" maxlength="10000" placeholder="답장 입력" required></textarea><button class="btn on">답장 보내기</button></form>`;
     } else if (cur && tab === 'bug') {
-      const { post: p, comments } = await bdApi('posts/' + cur.id);
+      const { post: p, comments } = det;
       top = `<h3>${esc(p.title)}</h3><div class="ad-foot">${AD_BUG.map(([k, t]) => adBtn(p.status === k, `data-st="${k}"`, t)).join('')}${adBtn(0, 'data-rm="1"', '게시글 삭제', ' bad')}</div>`;
       body = `${adCm('제보 내용', bdWho(p.author), p.createdAt, p.body)}${comments.map(c => adCm('댓글', bdWho(c.author), c.createdAt, c.body)).join('')}`;
-      foot = `<form data-f="comment"><textarea name="body" rows="3" maxlength="1000" placeholder="댓글 입력" required></textarea><button class="btn on">댓글 등록</button></form>`;
+      foot = `<form data-f="comment" data-at="b${p.id}"><textarea name="body" rows="3" maxlength="1000" placeholder="댓글 입력" required></textarea><button class="btn on">댓글 등록</button></form>`;
     } else if (cur) {
       const a = cur.author || {},
         row = (u, mid) => `<div class="ad-row"><span>${esc(u.nickname || '탈퇴한 사용자')} ${adWarns(u.warnings || 0)}</span>${mid}${u.id ? `<span>${adActs(u)}</span>` : ''}</div>`;
       top = `<h3>${cur.kind === 'post' ? '신고된 게시글' : '신고된 댓글'}</h3><div class="ad-foot">${adBtn(0, 'data-ok="1"', '문제 없음')}${adBtn(1, 'data-blind="1"', '블라인드')}${adBtn(0, 'data-rm="1"', '삭제', ' bad')}</div>`;
       body = `<div class="ad-cm"><button type="button" class="lk" data-go="${cur.postId}" data-board="${cur.board}">${esc(cur.title)}</button><div class="bd-b">${esc(cur.body)}</div></div><small class="dim">${cur.kind === 'post' ? '게시글 쓴 사람' : '댓글 쓴 사람'}</small>${row(a, '')}<small class="dim">신고한 사람</small>${cur.reporters.map(u => row(u, `<span>${AD_REASON[u.reason] || u.reason}</span><span class="dim">${bdDate(u.createdAt)}</span>`)).join('')}`;
     }
+    return `${head}<div class="ad-main two">${side}${adBox(top, body, foot)}</div>`;
+  };
+  try {
+    const got = adC.get(url),
+      sum = adC.get('admin/summary');
+    if (got && sum) adShow(paint(got, sum));
+    else {
+      const m = adD.querySelector('.ad-main');
+      if (m) m.style.opacity = '.45';
+    }
+    const [r, n] = await Promise.all([adGet(url), adGet('admin/summary')]);
     if (seq !== adSeq) return;
-    adD.innerHTML = `${head}<div class="ad-main two">${side}${adBox(top, body, foot)}</div>`;
+    // 목록을 먼저 띄우고 고른 항목의 내용을 이어서 채운다
+    adShow(paint(r, n));
+    if ((tab === 'msg' || tab === 'bug') && adList.length) {
+      await adGet(detail(adV.id));
+      if (seq === adSeq) adShow(paint(r, n));
+    }
   } catch (err) {
-    adD.innerHTML = `<div class="au-h"><h2>서버 관리</h2><button type="button" class="btn" data-x="1" aria-label="닫기">✕</button></div><p class="au-e">${bdWhy(err)}</p>`;
+    if (seq !== adSeq) return;
+    adShow(`<div class="au-h"><h2>서버 관리</h2><button type="button" class="btn" data-x="1" aria-label="닫기">✕</button></div><p class="au-e">${bdWhy(err)}</p>`);
   }
 }
 // 경고·정지·삭제를 확인받는 창
 function adAsk(title, html, label, run) {
   bdAsk(title, '', label, async () => {
     await run(bdD.querySelector('form'));
+    adC.clear();
     adDraw();
   });
   bdD.querySelector('form').insertAdjacentHTML('afterbegin', html);
@@ -26565,6 +26599,10 @@ adD.addEventListener('click', async e => {
   if (!b || (b.form && b.type === 'submit')) return;
   const d = b.dataset;
   if (d.x) return adD.close();
+  if (d.t) adD.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-selected', x === b));
+  if (d.sub !== undefined) adD.querySelectorAll('[data-sub]').forEach(x => x.classList.toggle('on', x === b));
+  if (d.it) adD.querySelectorAll('[data-it]').forEach(x => x.classList.toggle('on', x === b));
+  if (d.t || d.sub !== undefined || d.it) adHtml = '';
   if (d.t) {
     adV = { tab: d.t, sub: { msg: 'new', rep: 'post', bug: 'received', del: '' }[d.t], page: 1 };
     return adDraw();
@@ -26599,6 +26637,7 @@ adD.addEventListener('click', async e => {
   if (d.st) {
     try {
       await bdSend(`posts/${cur.id}/status`, 'PATCH', { status: d.st });
+      adC.clear();
       adDraw();
     } catch (err) {
       console.warn(err);
@@ -26613,6 +26652,9 @@ adD.addEventListener('submit', async e => {
   b.disabled = true;
   try {
     await bdSend(f.dataset.f === 'reply' ? `messages/${adV.id}/replies` : `posts/${adV.id}/comments`, 'POST', { body: text });
+    f.reset();
+    b.disabled = false;
+    adC.clear();
     adDraw();
   } catch (err) {
     b.disabled = false;

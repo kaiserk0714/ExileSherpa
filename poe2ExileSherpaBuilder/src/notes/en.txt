@@ -1,3 +1,10 @@
+# 1.59.0 | 2026-12-26 | Added
+## Screen
+- Renamed the Shared builds board to Build showcase
+- Guide code posts in Build showcase with open build, PoB code copy and ask buttons
+- Progress window for PoB code conversion
+- Verification code asked in a popup only when needed
+
 # 1.58.5 | 2026-12-26 | Fixed
 ## Gear
 - Fixed missing effect text of the other Mageblood legacies

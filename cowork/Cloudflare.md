@@ -1,9 +1,9 @@
-# 클플 담당 작업 기록
+# Agent.CF 작업 기록
 
-이 파일은 '클플 담당' 에이전트의 작업 기록입니다. 빌드 생성기(`poe2ExileSherpaBuilder/`) 작업은 '빌드 담당'이 합니다.
+이 파일은 Agent.CF(클플 에이전트)의 작업 기록입니다. 빌드 생성기(`poe2ExileSherpaBuilder/`) 작업은 '빌드 담당'이 합니다.
 
 ## 담당 나누기
-- 클플 담당: Cloudflare 배포·도메인·DNS, 게시판 서버(Worker, D1, 로그인)
+- Agent.CF: Cloudflare 배포·도메인·DNS, 게시판 서버(Worker, D1, 로그인)
 - 빌드 담당: 빌드 생성기와 DPS 등 게임 기능
 - 왼쪽 메뉴와 게시판 화면을 누가 만들지는 아직 정하지 않았다
 - 푸시하기 전에 `main`을 먼저 pull 한다. `wrangler.jsonc`, `.assetsignore`는 지우지 않는다

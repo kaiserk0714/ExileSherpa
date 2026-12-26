@@ -16,7 +16,7 @@
 - 라이선스: `license/`
 
 ## 배포 (2026-12-26 Cloudflare로 이전)
-- Cloudflare와 게시판은 '클플 담당'이 맡는다. 자세한 내용은 `cowork/Cloudflare.md`
+- Cloudflare와 게시판은 Agent.CF가 맡는다. 자세한 내용은 `cowork/Cloudflare.md`
 - Cloudflare Workers 정적 파일 방식. Worker 이름 `exilesherpa`, 시험 주소 `exilesherpa.kaiserk0714.workers.dev`. 설정은 `wrangler.jsonc`
 - 공개하지 않을 파일은 `.assetsignore`에 넣는다. 두 파일은 지우지 않는다
 - 도메인 등록은 가비아, 네임서버와 DNS는 Cloudflare. `www`는 Cloudflare 리디렉션 규칙으로 루트에 보낸다. 항상 HTTPS 사용 켬

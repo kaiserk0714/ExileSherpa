@@ -196,10 +196,9 @@ export async function getPost(env, request, body, [id]) {
   });
 }
 
-// 비밀값을 등록하기 전에는 확인하지 않으며, 인증번호가 필요한 요청은 토큰을 쓰기 전에 돌려보낸다
-async function checkCaptcha(env, request, user, body) {
+// 비밀값을 등록하기 전에는 확인하지 않으며, 토큰이 헛되이 쓰이지 않게 인증번호 확인 뒤에 부른다
+async function checkCaptcha(env, request, body) {
   if (!env.TURNSTILE_SECRET) return;
-  if (!body.code && !codeFree(env, user)) fail('code_required');
   if (typeof body.captcha !== 'string' || !body.captcha) fail('captcha');
   const response = await (env.FETCH || fetch)(CAPTCHA_URL, {
     method: 'POST',
@@ -217,8 +216,8 @@ export async function createPost(env, request, body) {
   if (ADMIN_BOARDS.includes(body.board) && !user.is_admin) fail('forbidden');
   const f = postFields(env, body.board, body);
   const tag = await tagFor(env, body.board, body.tagId);
-  if (CAPTCHA_BOARDS.includes(body.board)) await checkCaptcha(env, request, user, body);
   await confirmWrite(env, user, body.code);
+  if (CAPTCHA_BOARDS.includes(body.board)) await checkCaptcha(env, request, body);
   const now = nowIso(env);
   const done = await env.DB.prepare(
     `INSERT INTO posts (board, author_id, title, body, build_code, status, tag_id, created_at, updated_at)

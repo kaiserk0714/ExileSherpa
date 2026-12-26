@@ -499,7 +499,10 @@ test('captcha is checked only when the secret is set, and only on member boards'
   assert.equal((await send({})).status, 200);
   env.TURNSTILE_SECRET = 'test-turnstile';
   env.TURNSTILE_SITE_KEY = 'site';
-  env.FETCH = async (url, init) => Response.json({ success: JSON.parse(init.body).response === 'ok' });
+  let checks = 0;
+  env.FETCH = async (url, init) => { checks++; return Response.json({ success: JSON.parse(init.body).response === 'ok' }); };
+  assert.equal((await call('POST', '/api/posts', { board: 'free', title: 't', body: 'b', captcha: 'ok', code: 'abc' }, { cookie: user.cookie })).code, 'bad_code');
+  assert.equal(checks, 0);
   assert.equal((await send({})).code, 'captcha');
   assert.equal((await send({ captcha: 'no' })).code, 'captcha');
   assert.equal((await send({ captcha: 'ok' })).status, 200);

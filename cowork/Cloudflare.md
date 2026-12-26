@@ -210,3 +210,10 @@
 - `GET admin/deleted?kind=post|comment&page=` (kind 없으면 전부, 운영자 전용, 최근 삭제 순)
 - 응답 `{items, page, pageCount}`, 항목: `{id, kind, postId, board, title, body, buildCode, author{id, loginId, nickname}, createdAt, deletedAt, expiresAt}`. 댓글의 `title`은 원글이 남아 있을 때만 옵니다(없으면 null)
 - 보기만 합니다. 복구 기능은 없습니다(사용자가 전에 정한 규칙: 삭제한 정보는 복구해 주지 않음)
+
+## Agent.CF — 나중에 할 일: 게시판 목록 속도 (2026-12-27)
+
+- 사용자 결정: 지금은 그대로 두고 기록만 합니다. 게시글이 늘어 느려지면 진행합니다
+- 사용자 PC의 Network 화면에서 잰 시간: 빌드 소개 목록 558ms(40.9kB), 빌드 공지 목록 298ms, `messages` 593ms, `me/news` 589~803ms
+- 방안 1: 빌드 소개 목록에서 `buildCode`를 빼고 카드에 필요한 값만 보냅니다(서버: Agent.CF, 화면: Agent.BD)
+- 방안 2: `me/news`의 개수·목록 조회를 동시에 실행합니다(서버: Agent.CF). 화면이 기다리지 않는 요청이라 체감 영향은 없습니다

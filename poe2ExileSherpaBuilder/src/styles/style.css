@@ -16408,3 +16408,5 @@ div.sm {
 #bd .bd-rf { margin-bottom: 10px; }
 #bd .bd-flt .btn, #bd .bd-sr select, #bd .bd-sr input { min-height: 36px; }
 #bd .bd-t th + th, #bd .bd-t td + td { border-left: 1px solid #454e5c; }
+#bd .bd-t .s { width: 190px; }
+@media (max-width: 900px) { #bd .bd-t .s { width: 90px; } }

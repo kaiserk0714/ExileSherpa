@@ -879,10 +879,12 @@ function makeCalc(D, E) {
         if (L.some(m => m.c && !m.xk)) L = L.map(m => (m.c && !m.xk ? { ...m, xk: 'x:' + n + ':' + id } : m));
         if (L.length) S.push({ n, id, L: q === 1 ? L : L.map(m => (m.v === undefined ? m : { ...m, v: m.v * q })) });
       };
-    const sm = SMALL(r);
+    // o.tg: 어느 문구에서 왔는지 적어 둔다(lose에서 씀)
+    const LN = (L, z) => (o.tg ? L.map(m => ({ ...m, ln: z })) : L),
+      sm = SMALL(r);
     for (const i of nodes) {
       const n = E.N.get(i),
-        M = (n._s || n.s).flatMap(z => PS(D.S[z][0]));
+        M = (n._s || n.s).flatMap(z => LN(PS(D.S[z][0]), z));
       if (MN && n.t === 3 && (r.at[i] ?? P.g.r.indexOf(Math.max(...P.g.r))) === 2) M.push({ k: 'mf', v: 10, c: 0 });
       push('패시브', i, sm > 1 && n.t === 0 ? M.map(scm) : M);
     }
@@ -902,7 +904,7 @@ function makeCalc(D, E) {
                   ? ASC[i]
                   : []
                 : ASC[i]
-          : (p !== null ? n.e.o[p][1] : n.s).flatMap(z => PS(D.S[z][0])))
+          : (p !== null ? n.e.o[p][1] : n.s).flatMap(z => LN(PS(D.S[z][0]), z))).map(m => (o.tg && m.ln === undefined ? { ...m, an: i } : m))
       ]);
     }
     // 호신부와 고유 플라스크. 늘 걸려 있는 게 아니라서 모두 조건부로 넣는다
@@ -1454,7 +1456,8 @@ function makeCalc(D, E) {
       grd = /Ignited Ground/.test(p.l),
       mult = nh || grd ? 0 : sl,
       dps = hit * rate * hc * both * mult,
-      x = {};
+      x = {},
+      xi = {};
     const av = { p: (pre.physical + pre.chaos) * cm, b: pre.physical * cm, i: pre.fire * cm };
     // PoB와 같은 순서: 확률 x 지속시간 x 명중 횟수로 평균 중첩을 구하고, 겹칠수록 큰 피해와 치명타 쪽으로 당긴다
     const lot = t => {
@@ -1476,6 +1479,7 @@ function makeCalc(D, E) {
         lo = lot(a === 'ignite' ? 'fire' : 'physical'),
         rg = 2 * (lo + (1 - 2 * lo) * roll),
         cc2 = 1 - Math.pow(1 - cch, Math.max(sp, 1));
+      xi[a] = { dur, st: Math.min(st, n), n, per: (rate * hc * both * (mult || sl) * ch) };
       x[a] =
         base *
         rg *
@@ -1573,7 +1577,7 @@ function makeCalc(D, E) {
       }
     const cnt = g.n === 'Wolf Pack' ? 3 + Math.floor((glv - 1) / 6) : part.min && r.S.main ? r.S.main.n : 1,
       ex = Object.values(x).reduce((a, b) => a + b, 0);
-    return { sg, sl, hit, dps: (dps + ex) * cnt, hd: dps * cnt, x, cch, cb, rate, spd, hc, glv, lim, by, sh, cnt, both };
+    return { sg, sl, hit, dps: (dps + ex) * cnt, hd: dps * cnt, x, xi, cch, cb, rate, spd, hc, glv, lim, by, sh, cnt, both };
   }
   const mix = (a, b, w) => (a > 0 && b > 0 ? Math.pow(a, 1 - w) * Math.pow(b, w) : a * (1 - w) + b * w);
   function parts(g) {
@@ -1604,6 +1608,7 @@ function makeCalc(D, E) {
     const R = ps.map((p, i) => ({ i, l: p.l, a: kx(run(r, o, L, W, p, c0)), b: kx(run(r, o, L, W, p, true)) }));
     let m = o.part != null && R[o.part] ? o.part : R.reduce((b, x) => (x.a.dps > R[b].a.dps && !VAR.test(x.l) ? x.i : b), 0);
     const X = R[m];
+    let TG = null;
     const wo = f => {
       const Q = S.filter(s => !f(s)).flatMap(s => s.L);
       return [run(r, o, Q, W, ps[m], c0).dps * k0, run(r, o, Q, W, ps[m], true).dps * k0];
@@ -1618,6 +1623,16 @@ function makeCalc(D, E) {
       gain: f => {
         const [p, q] = wo(f);
         return [X.a.dps / Math.max(1, p) - 1, X.b.dps / Math.max(1, q) - 1];
+      },
+      // 패시브와 전직에서 고른 문구들(ln)이나 전직 노드(an)만 뺐을 때 줄어드는 DPS
+      lose: f => {
+        if (!TG) {
+          TG = sources(r, { ...o, tg: 1 }, nodes);
+          TG.v = TG.S.flatMap(s => s.L);
+          TG.b = [run(r, o, TG.v, W, ps[m], c0).dps, run(r, o, TG.v, W, ps[m], true).dps];
+        }
+        const Q = TG.S.flatMap(s => (s.n === '패시브' || s.n === '전직' ? s.L.filter(m => !f(m)) : s.L));
+        return [(TG.b[0] - run(r, o, Q, W, ps[m], c0).dps) * k0, (TG.b[1] - run(r, o, Q, W, ps[m], true).dps) * k0];
       }
     };
   }

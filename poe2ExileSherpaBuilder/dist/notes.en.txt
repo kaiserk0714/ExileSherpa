@@ -1,3 +1,10 @@
+# 1.53.0 | 2026-12-26 | Improved
+## DPS analysis
+- Show hit damage, Poison, Ignite, Bleeding and damage over time separately, with share, duration and stacks
+- Builds made here now show why a skill may differ from PoB
+- DPS contribution can be switched between % increase and individual DPS
+- Renamed "Aftershock and Ancestral Boost" to "Extra hits"
+
 # 1.52.0 | 2026-12-26 | Improved
 ## DPS
 - Compared 237 skills with PoB (up from 217) and fixed more differences. Skills within 10% of PoB went from 190 to 217

@@ -367,7 +367,7 @@ function dps0() {
       [
         'DPS 기여도',
         '',
-        `<div class="dp-u"><p>${dpU ? `<b>항목마다 따로 계산한 DPS예요.</b> 효과끼리 서로 곱해져서, 다 더해도 전체 DPS ${fm(a.dps)}와 같지 않아요.` : '<b>그 항목 덕분에 오른 비율이에요.</b> 패시브와 전직은 노드에 적힌 수치를 같은 효과끼리 더한 값이에요.'}</p><div class="seg" role="group" aria-label="단위">${['% 증가', '개별 DPS'].map((t, i) => `<button data-dpu="${i}" class="${dpU === i ? 'on' : ''}" aria-pressed="${dpU === i}">${t}</button>`).join('')}</div></div><div class="dp-g">${G.map(z => `<div><h4>${z[0]}</h4><div class="dp-q" tabindex="0" role="group" aria-label="${z[0]}">${z[1] ? z[1].map(row).join('') : pfSum()}</div></div>`).join('')}</div><p class="dim">${nt}</p>`
+        `<div class="dp-u"><p>${dpU ? `<b>항목마다 따로 계산한 DPS예요.</b> 효과끼리 서로 곱해져서, 다 더해도 전체 DPS(${fm(a.dps)})와 같지 않아요.` : '<b>그 항목 덕분에 오른 비율이에요.</b> 패시브와 전직은 노드에 적힌 수치를 같은 효과끼리 더한 값이에요.'}</p><div class="seg" role="group" aria-label="단위">${['% 증가', '개별 DPS'].map((t, i) => `<button data-dpu="${i}" class="${dpU === i ? 'on' : ''}" aria-pressed="${dpU === i}">${t}</button>`).join('')}</div></div><div class="dp-g">${G.map(z => `<div><h4>${z[0]}</h4><div class="dp-q" tabindex="0" role="group" aria-label="${z[0]}">${z[1] ? z[1].map(row).join('') : pfSum()}</div></div>`).join('')}</div><p class="dim">${nt}</p>`
       ],
       ['사용 비용', '', costTab()],
       ['상시 적용 조건', '', cnB && `<div class="dp-w">${cnB}<p class="dim">조건 충족 시 DPS는 ${cb}</p></div>`],

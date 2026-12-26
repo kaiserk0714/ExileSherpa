@@ -1123,7 +1123,7 @@ function pfSum() {
     M = new Map(),
     sm = q.A.order.includes(30115) ? 1.5 : 1,
     num = /\d+(?:\.\d+)?/,
-    add = (z, k) => {
+    add = (z, k, an) => {
       const [e0, k0] = D.S[z],
         rd = /^[\d.]+% reduced /.test(e0) && (!k0 || / 감소$/.test(k0)),
         en = rd ? e0.replace(' reduced ', ' increased ') : e0,
@@ -1140,10 +1140,14 @@ function pfSum() {
           n: solo ? null : m[0],
           v: 0,
           x: 0,
+          z: new Set(),
+          an: new Set(),
           c: ms.some(w => w.c) || /\b(if|when|while|against|per|recently)\b/i.test(en)
         };
       o.v += m ? +m[0] * k * (rd ? -1 : 1) : 0;
       o.x++;
+      o.z.add(z);
+      if (an) o.an.add(an);
       M.set(key, o);
     };
   for (const i of c.L) {
@@ -1154,10 +1158,20 @@ function pfSum() {
     const n = E.AN[q.o.asc].get(i);
     if (!n) continue;
     const p = q.A.pick(i);
-    for (const z of p !== null ? n.e.o[p][1] : n.s) add(z, 1);
+    for (const z of p !== null ? n.e.o[p][1] : n.s) add(z, 1, i);
   }
+  const D9 = o => {
+    if (!dpU || !c.x.lose) return null;
+    const g = c.x.lose(m => o.z.has(m.ln) || o.an.has(m.an)),
+      cd = g[0] < g[1] * 0.3;
+    return { v: cd ? g[1] : g[0], c: cd };
+  };
   const f = v => String(+v.toFixed(1)),
     row = o => {
+      if (o.d) {
+        const t = o.n === null ? o.t : o.t.replace(o.n, f(Math.abs(o.v)));
+        return `<div class="pfr"><span>${esc(t)}${o.x > 1 && o.n === null ? ` ×${o.x}` : ''}</span><b>${dv9(o.d.v)}</b></div>`;
+      }
       if (o.n === null) return `<div class="pfr w"><span>${esc(o.t)}</span>${o.x > 1 ? `<b>×${o.x}</b>` : ''}</div>`;
       const t = o.t.replace(o.n, f(Math.abs(o.v))),
         m = t.match(/^([^%]*?) ([\d.]+%) (증가|감소)$/) || t.match(/^([\d.]+%) (increased) ([^%]*)$/);
@@ -1166,8 +1180,9 @@ function pfSum() {
       return `<div class="pfr"><span>${esc(E9 ? m[3] : m[1])}</span><b>${o.v < 0 || (!E9 && m[3] === '감소') ? '−' : ''}${E9 ? m[1] : m[2]}</b></div>`;
     };
   const Z = [...M.values()].filter(z => z.n === null || z.v).sort((a, b) => (a.n === null) - (b.n === null) || b.v - a.v),
-    A = Z.filter(z => !z.c),
-    B = Z.filter(z => z.c);
+    ds = dpU ? Z.map(z => ({ ...z, d: D9(z) })).sort((a, b) => b.d.v - a.d.v) : Z,
+    A = ds.filter(z => !z.c && !(z.d && z.d.c)),
+    B = ds.filter(z => z.c || (z.d && z.d.c));
   return (
     `${A.map(row).join('')}${B.length ? `<h5>Conditional effects</h5>${B.map(row).join('')}` : ''}` ||
     '<p class="dim">No effects that raise damage.</p>'
@@ -1189,9 +1204,18 @@ document.addEventListener('click', e => {
   rDraw();
   document.querySelector(`#t-${S.tab} [data-rv="${rv}"]`)?.focus();
 });
-let dpHd = '',
+let dpU = 0, // DPS 기여도 단위: 0 %, 1 실제 DPS
+  dpHd = '',
   dpTb = 0,
   dfTb = 0;
+const dv9 = v => (Math.abs(v) < 1 ? '-' : `${v < 0 ? '−' : '+'}${fm(Math.abs(v))}`);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-dpu]');
+  if (!b) return;
+  dpU = +b.dataset.dpu;
+  rDraw();
+  document.querySelector(`[data-dpu="${dpU}"]`)?.focus();
+});
 const rDraw = () => {
   if (!r || S.nw) return;
   const t = S.tab;
@@ -1205,6 +1229,42 @@ function dps() {
   if (S.tab !== 'chk') rDraw();
   lvl();
 } // 분석 탭은 점검이 끝난 뒤 advise()가 그린다
+// 상태 이상: 명중 피해와 따로 보여 준다
+const alBox = (a, AL) => {
+  const L = Object.entries(a.x).filter(z => z[1] > a.dps * 0.001);
+  if (!L.length) return '';
+  const p = v => (v < 1 ? 'Under 1%' : `${Math.round(v)}%`),
+    hd = a.hd || 0;
+  return `<h4>Damage types</h4><div class="alb"><div class="alr"><b>Hit damage</b><b>${hd > 0 ? fm(hd) : 'None'}</b><small>${hd > 0 ? p((hd / a.dps) * 100) : ''}</small></div>${L.map(([k, v]) => {
+    const i = a.xi && a.xi[k],
+      n = i && (i.n === Infinity ? `average ${i.st.toFixed(1)} stacks, no limit` : i.n > 1 ? `average ${i.st.toFixed(1)} stacks, max ${i.n}` : '');
+    return `<div class="alr"><b>${AL[k]}</b><b>${fm(v * a.cnt)}</b><small>${p(((v * a.cnt) / a.dps) * 100)}</small>${i ? `<span>Duration ${i.dur.toFixed(1)}s${n ? `, ${n}` : ''}</span>` : ''}</div>`;
+  }).join('')}</div>`;
+};
+// PoB와 다르게 나올 수 있는 스킬: tools/pob-check/gap.md에서 까닭을 확인한 것만
+const PGF = ['Bloodied Blade', 'Cluster Trap', 'Devour', 'Flame Breath', 'Flash Grenade', 'Frost Bomb', 'Incendiary Shot', 'Incinerate', 'Oil Grenade', 'Shield Wall', 'Shred'];
+function pgWhy() {
+  if (IM && r.pk && r.pk.g === r.P.g.n) return [];
+  const g = r.P.g.n,
+    sp = r.U.main.map(z => z.s),
+    use = [...r.S.use, ...r.F].filter(z => !z.off),
+    o = [];
+  for (const n of ['Deliberation', 'Overchannel']) {
+    const s = sp.find(z => z.n === n);
+    if (s) o.push(`PoB does not calculate damage from ${gn(s)}`);
+  }
+  if (/^(Infernal Step|Fangs of Agnar)$/.test(g) && use.some(z => z.g.n === 'Infernal Cry')) o.push('PoB does not calculate extra empowerments from warcry supports');
+  if (/^(Acidic|Bleeding|Fulminating|Shattering|Explosive) Concoction$/.test(g) && nodes.includes(64601)) o.push('PoB adds Grasp of the Void\'s attack speed');
+  if (/^(Ice Shot|Perfect Squall|Toxic Growth|Poisonburst Arrow)$/.test(g) && use.some(z => z.g.n === 'Barrage')) o.push('We count Barrage uses differently from PoB');
+  if (g === 'Dark Effigy') o.push('PoB assumes the enemy has a chaos debuff');
+  if (/^(Blazing Vortex|Unearth)$/.test(g)) o.push('PoB does not calculate this skill\'s damage');
+  if (PGF.includes(g)) o.push('We are still narrowing the gap');
+  return o;
+}
+const pgBox = () => {
+  const L = pgWhy();
+  return L.length ? `<p class="pgb"><b>May differ from PoB</b>${L.map(z => `<span>${z}</span>`).join('')}</p>` : '';
+};
 const SKN = { 'Pyromantic Pact': 'Pyromantic Pact', 'Demon Form': 'Demon Form', 'Sigil of Power': 'Sigil of Power' };
 function dps0() {
   if (GM && S.nm) {
@@ -1288,7 +1348,7 @@ function dps0() {
         z = L.find(q => q.t === '장비' && q.id === s.id),
         g = w || (z ? z.g : [0, 0]),
         v = Math.max(g[0], g[1]);
-      return { n: sn(s), t: 'Gear', v: Math.abs(v) > 0.005 ? v : 0, c: v > 0.005 && g[0] < g[1] * 0.3, w: !!w, e: gNone(s) };
+      return { n: sn(s), t: 'Gear', v: Math.abs(v) > 0.005 ? v : 0, c: v > 0.005 && g[0] < g[1] * 0.3, w: !!w, e: gNone(s), g };
     }),
     ...L.filter(q => q.t === '장비' && !r.E.some(e => e.id === q.id)),
     ...L.filter(q => q.t === 'Charm' || q.t === 'Flask'),
@@ -1303,12 +1363,16 @@ function dps0() {
     ...r.U.main.filter(z => !L.some(q => q.t === '보조 젬' && q.id === z.s.n)).map(z => z0(gn(z.s))),
     ...[...r.F, ...r.S.use].filter(z => !L.some(q => q.t === '버프' && q.id === z.g.n)).map(z => z0(gn(z.g)))
   ]);
+  // 실제 DPS로 볼 때: 그 항목을 뺐을 때 줄어드는 DPS. 막대와 순서도 그 값을 따른다
+  const dvO = z => (z.g && z.v ? (z.c ? (b.dps * z.g[1]) / (1 + z.g[1]) : (a.dps * z.g[0]) / (1 + z.g[0])) : 0),
+    dvM = Math.max(1, ...[...SK, ...GE].map(dvO));
+  if (dpU) SK.sort((p, q) => dvO(q) - dvO(p));
   const d = rDf(),
     oth = f.r[0] === f.r[1] && f.r[1] === f.r[2],
     row = z =>
       !z.v
         ? `<div class="zrr ze"><span class="gr">${esc(z.n)}</span><span></span><b class="zrv">${z.e ? 'Empty' : '-'}</b></div>`
-        : `<div class="zrr"${z.w ? ' title="Compared with the same base weapon without mods"' : ''}><span class="gr">${esc(z.n)}${z.c ? ' <span class="gtg">Conditional</span>' : ''}</span>${rBar((Math.min(z.v, 1) / mx2) * 100, z.c ? '#8b8378' : 'var(--ac)')}<b class="zrv">${pct(z.v)}</b></div>`,
+        : `<div class="zrr"${z.w ? ' title="Compared with the same base weapon without mods"' : ''}><span class="gr">${esc(z.n)}${z.c ? ' <span class="gtg">Conditional</span>' : ''}</span>${rBar(dpU ? (dvO(z) / dvM) * 100 : (Math.min(z.v, 1) / mx2) * 100, z.c ? '#8b8378' : 'var(--ac)')}<b class="zrv">${dpU && z.g ? dv9(dvO(z)) : pct(z.v)}</b></div>`,
     G = [
       ['Skills and supports', SK],
       ['Gear and jewels', GE],
@@ -1365,7 +1429,7 @@ function dps0() {
     ['Crit chance', `${(a.cch * 100).toFixed(0)}%`],
     ['Crit damage', a.cch ? (1 + a.cb).toFixed(2) + '×' : '-'],
     ['Gem level', a.glv],
-    ...(a.sl > 1.01 ? [['Aftershock and Ancestral Boost', `×${a.sl.toFixed(2)}`]] : []),
+    ...(a.sl > 1.01 ? [['Extra hits', `×${a.sl.toFixed(2)}`]] : []),
     ...(a.cnt > 1 ? [['Minions', `${a.cnt}`]] : []),
     ...(IM?.cfg?.multiplierRage ? [['rage', IM.cfg.multiplierRage, 'PoB config']] : [])
   ];
@@ -1373,11 +1437,7 @@ function dps0() {
       `<div class="dp-k">${L9.map(z => `<div><span>${z[0]}${z[2] ? ` <small>${z[2]}</small>` : ''}</span><b>${z[1]}</b></div>`).join('')}</div>`,
     body = h => h.replace(/^<section class="zrp"><div class="zrh">[^]*?<\/div><div class="zrb">/, '').replace(/<\/div><\/section>$/, ''),
     cb = 'the value with every conditional mod such as recent crits or shocked enemies, marks, curses and 20% shock active. Expect real fights to land between the two numbers.';
-  const B = `<section class="zrp dp-l"><div class="zrh"><h3>${r.pk && r.pk.g === r.P.g.n ? 'PoB-based DPS' : 'Expected DPS'}</h3><small>vs ${esc(foeN(S.boss))}</small></div><div class="dp-s"><div class="zrdp"><b>${fm(a.dps)}</b><small>Basic</small><span class="gr"></span><small>With conditions met</small><b class="up">${fm(b.dps)}</b></div>${rBar((a.dps / Math.max(1, b.dps)) * 100, 'var(--ac)')}<h4>Key numbers</h4>${kv(N1)}<h4>Damage breakdown</h4><i class="zrmix">${by.map(([t, v]) => `<i style="width:${(v / a.hit) * 100}%;background:${EC[t]}"></i>`).join('')}</i><p>${by.map(([t, v]) => `<span class="zrkey"><i style="background:${EC[t]}"></i>${ek(t)} ${((v / a.hit) * 100).toFixed(0)}%</span>`).join('')}</p>${Object.entries(
-    a.x
-  )
-    .map(([k, v]) => rR(AL[k], `${fm(v)}/s`))
-    .join('')}<h4>Enemy defences</h4>${kv(foe)}</div></section>`;
+  const B = `<section class="zrp dp-l"><div class="zrh"><h3>${r.pk && r.pk.g === r.P.g.n ? 'PoB-based DPS' : 'Expected DPS'}</h3><small>vs ${esc(foeN(S.boss))}</small></div><div class="dp-s"><div class="zrdp"><b>${fm(a.dps)}</b><small>Basic</small><span class="gr"></span><small>With conditions met</small><b class="up">${fm(b.dps)}</b></div>${rBar((a.dps / Math.max(1, b.dps)) * 100, 'var(--ac)')}${pgBox()}<h4>Key numbers</h4>${kv(N1)}<h4>Damage breakdown</h4><i class="zrmix">${by.map(([t, v]) => `<i style="width:${(v / a.hit) * 100}%;background:${EC[t]}"></i>`).join('')}</i><p>${by.map(([t, v]) => `<span class="zrkey"><i style="background:${EC[t]}"></i>${ek(t)} ${((v / a.hit) * 100).toFixed(0)}%</span>`).join('')}</p>${alBox(a, AL)}<h4>Enemy defences</h4>${kv(foe)}</div></section>`;
   const nt = `${IM ? 'Calculated with the real stats on your imported gear.' : GM ? 'Calculated with the exact stats set on the Gear screen.' : 'Rare gear quality is how much of the target stats in the Gear tab you have.'}${X.R.length > 1 && !inS2 ? ` This skill has ${X.R.length} separate hits, so pick one at a time.` : ''}${r.pk && r.pk.g === r.P.g.n ? ' DPS is matched to the value saved in your PoB code. This site calculates the difference your changes make.' : ''}`;
   const cnB = body(cnBox()),
     noB = body(noBox(dead)),
@@ -1385,7 +1445,7 @@ function dps0() {
       [
         'What raises your DPS',
         '',
-        `<div class="dp-g">${G.map(z => `<div><h4>${z[0]}</h4><div class="dp-q" tabindex="0" role="group" aria-label="${z[0]}">${z[1] ? z[1].map(row).join('') : pfSum()}</div></div>`).join('')}</div><p class="dim">Skills, supports and gear show how much DPS they add. Passives and ascendancy show the node values added up by effect. ${nt}</p>`
+        `<div class="dp-u"><p>${dpU ? `<b>DPS calculated for each item on its own.</b> Effects multiply each other, so they do not add up to total DPS (${fm(a.dps)}).` : '<b>How much each item raises your DPS.</b> Passives and ascendancy show node values added up by effect.'}</p><div class="seg" role="group" aria-label="Unit">${['% increase', 'Individual DPS'].map((t, i) => `<button data-dpu="${i}" class="${dpU === i ? 'on' : ''}" aria-pressed="${dpU === i}">${t}</button>`).join('')}</div></div><div class="dp-g">${G.map(z => `<div><h4>${z[0]}</h4><div class="dp-q" tabindex="0" role="group" aria-label="${z[0]}">${z[1] ? z[1].map(row).join('') : pfSum()}</div></div>`).join('')}</div><p class="dim">${nt}</p>`
       ],
       ['Cost to use', '', costTab()],
       ['What is usually true in fights', '', cnB && `<div class="dp-w">${cnB}<p class="dim">DPS with conditions met is ${cb}</p></div>`],
@@ -10438,7 +10498,7 @@ document.addEventListener('click', e => {
 let RFD = null;
 const loadRF = async () => {
   if (!RFD) {
-    const q = await fetch(AT + 'rf.json?v=4001fd2d');
+    const q = await fetch(AT + 'rf.json?v=8df36f2e');
     if (!q.ok) throw 0;
     RFD = await q.json();
   }

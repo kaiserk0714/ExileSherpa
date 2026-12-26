@@ -16404,3 +16404,6 @@ div.sm {
 #bd .bd-cm small { font-size: 13px; }
 #bd .bd-badge { font-style: normal; font-size: 11px; line-height: 16px; padding: 0 6px; color: #f2dc6b; border: 1px solid #f2dc6b; border-radius: 6px; font-weight: 400; }
 #bd .bd-pin { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; font-weight: 700; }
+#bd .bd-cm.re, #bd .bd-rf { margin-left: 36px; }
+#bd .bd-rf { margin-bottom: 10px; }
+#bd .bd-flt .btn, #bd .bd-sr select, #bd .bd-sr input { min-height: 36px; }

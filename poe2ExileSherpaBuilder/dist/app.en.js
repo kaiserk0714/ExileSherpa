@@ -25696,6 +25696,8 @@ function bdBoot() {
   const h = new URLSearchParams(location.hash.slice(1)),
     board = h.get('b');
   if (BD_NAME[board]) bdGo({ board, id: +h.get('id') || undefined, page: +h.get('p') || undefined });
+  // 첫 페이지에서 들어오면 맨 위 공지사항을 연다. 패치 노트로 온 때는 그대로 둔다
+  else if (fromHome && S.tab !== 'news') bdGo({ board: 'build_notice' });
 }
 function bdGo(v) {
   // 게시판을 새로 열 때만 그 묶음을 펼친다. 그 뒤에는 누르는 대로 접고 편다
@@ -25745,7 +25747,9 @@ const bdBand = (name, extra, write) => `<div class="bd-h bd-bar"><h2>${name}</h2
     (board === 'notice' || board === 'build_notice') && !auUser?.isAdmin ? '' : `<button type="button" class="btn on" data-act="new">${board === 'bug' ? 'Report' : 'Write'}</button>`,
   bdNotice = board => board === 'notice' || board === 'build_notice',
   bdPublic = board => (board === 'bug' ? '<span class="dim">Visible to everyone</span>' : ''),
-  bdSearch = '<span class="bd-sr"><select data-find data-by aria-label="Search in"><option value="title">Title</option><option value="body">Content</option><option value="who">Author</option></select><input type="search" data-find data-q maxlength="15" placeholder="Search" aria-label="Search"></span>',
+  bdQuery = v => (v.q ? `&q=${encodeURIComponent(v.q)}&by=${v.by}` : ''),
+  bdSearch = v =>
+    `<span class="bd-sr"><select data-find data-by aria-label="Search in">${[['title', 'Title'], ['body', 'Content'], ['who', 'Author']].map(([k, t]) => `<option value="${k}"${v.by === k ? ' selected' : ''}>${t}</option>`).join('')}</select><input type="search" data-find data-q maxlength="15" placeholder="Search" aria-label="Search" value="${esc(v.q || '')}"></span>`,
   bdChip = (key, text, on) => `<button type="button" class="btn${on ? ' on' : ''}" data-cls="${key}">${text}</button>`,
   // 댓글이 하나라도 있으면 답변이 달린 질문으로 본다
   bdAnswer = n => `<i class="bd-st${n ? ' fixed' : ' checking'}">${n ? 'Answered' : 'Waiting'}</i>`,
@@ -25755,7 +25759,7 @@ const bdBand = (name, extra, write) => `<div class="bd-h bd-bar"><h2>${name}</h2
   },
   bdKind = x => (x ? `${esc(cn(x.c))} · ${esc(cn(x.a))} · ${esc(bdSkill(x.k))}` : 'Class · Ascendancy · Skill');
 async function bdList(v, put) {
-  const r = await bdApi(`posts?board=${v.board}&page=${v.page || 1}`),
+  const r = await bdApi(`posts?board=${v.board}&page=${v.page || 1}${bdQuery(v)}`),
     write = bdWrite(v.board),
     qna = v.board === 'qna';
   if (v.board === 'build') return bdCards(v, r, write, put);
@@ -25763,9 +25767,9 @@ async function bdList(v, put) {
     `<tr${p.pinned ? ' class="pin"' : ''} data-row data-who="${esc(p.author?.nickname || '')}" data-cls="${qna ? (p.commentCount ? 'done' : 'wait') : ''}"><td class="n">${p.pinned ? '<i class="bd-badge">Pinned</i>' : (p.no ?? p.id)}</td>${qna ? `<td class="c-st">${bdAnswer(p.commentCount)}</td>` : ''}<td>${bdStatus(p.status)}<button type="button" class="t" data-post="${p.id}">${esc(p.title)}</button>${p.commentCount ? `<b>[${p.commentCount}]</b>` : ''}</td>${qna ? `<td class="c-tg">${p.tag?.id ? `<button type="button" data-tag="${p.tag.id}">${esc(p.tag.title)}</button>` : '-'}</td>` : ''}<td class="s">${bdWho(p.author)}</td><td class="d">${bdDate(p.createdAt)}</td><td class="v">${p.views ?? 0}</td><td class="v">${p.likes ?? 0}</td></tr>`;
   put(
     bdBand(BD_NAME[v.board], bdPublic(v.board), write) +
-      `<div class="bd-flt">${qna ? bdChip('', 'All', 1) + bdChip('wait', 'Waiting') + bdChip('done', 'Answered') : ''}${bdSearch}</div>` +
+      `<div class="bd-flt">${qna ? bdChip('', 'All', 1) + bdChip('wait', 'Waiting') + bdChip('done', 'Answered') : ''}${bdSearch(v)}</div>` +
       `<table class="bd-t"><tr><th class="n">No.</th>${qna ? '<th class="c-st">Status</th>' : ''}<th>Title</th>${qna ? '<th class="c-tg">Tagged build</th>' : ''}<th class="s">Author</th><th class="d">Date</th><th class="v">Views</th><th class="v">Suggested</th></tr>${
-        [...r.items].sort((a, b) => !!b.pinned - !!a.pinned).map(row).join('') || `<tr><td colspan="${qna ? 8 : 6}" class="e dim">No posts yet</td></tr>`
+        [...r.items].sort((a, b) => !!b.pinned - !!a.pinned).map(row).join('') || `<tr><td colspan="${qna ? 8 : 6}" class="e dim">${v.q ? 'No results' : 'No posts yet'}</td></tr>`
       }</table>` +
       (bdPager(r.page, r.pageCount) || '<div class="bd-pg"><button type="button" class="btn on" data-page="1">1</button></div>')
   );
@@ -25803,12 +25807,11 @@ async function bdPost(v, put) {
       (v.board === 'bug' && auUser?.isAdmin
         ? `<form data-bdf="status" class="bd-row"><select name="status">${Object.entries(BD_ST).map(([k, t]) => `<option value="${k}"${p.status === k ? ' selected' : ''}>${t}</option>`).join('')}</select><button class="btn">Change status</button><p class="au-e" role="alert"></p></form>`
         : '') +
-      `</div></article><section class="bd-box"><header class="bd-ph"><b><span>${count}</span> ${comments.length}</b></header><div class="bd-pb">${comments
-        .map(
-          c =>
-            `<div class="bd-cm"><p><b>${bdWho(c.author)}</b>${badge(c)}<small class="dim">${bdDate(c.createdAt, 1)}</small>${c.blind ? '<small class="dim">Temporarily hidden</small>' : ''}<span class="r">${c.canDelete ? `<button type="button" data-delc="${c.id}">Delete</button>` : ''}${auUser && c.author?.id !== auUser.id ? `<button type="button" data-report="comments/${c.id}">Report</button>` : ''}</span></p><div class="bd-b">${esc(c.body)}</div></div>`
-        )
-        .join('')}` +
+      `</div></article><section class="bd-box"><header class="bd-ph"><b><span>${count}</span> ${comments.length}</b></header><div class="bd-pb">${bdThread(
+          comments,
+          (c, sub) =>
+            `<div class="bd-cm${sub ? ' re' : ''}"><p><b>${bdWho(c.author)}</b>${badge(c)}<small class="dim">${bdDate(c.createdAt, 1)}</small>${c.blind ? '<small class="dim">Temporarily hidden</small>' : ''}<span class="r">${auUser && !sub ? `<button type="button" data-re="${c.id}">Reply</button>` : ''}${c.canDelete ? `<button type="button" data-delc="${c.id}">Delete</button>` : ''}${auUser && c.author?.id !== auUser.id ? `<button type="button" data-report="comments/${c.id}">Report</button>` : ''}</span></p><div class="bd-b">${esc(c.body)}</div></div>`
+        )}` +
       (auUser
         ? `<form data-bdf="comment" class="bd-cf"><textarea name="body" rows="2" maxlength="1000" placeholder="${qna ? 'Write an answer' : 'Write a comment'}" required></textarea><button class="btn on">${qna ? 'Post answer' : 'Post comment'}</button><p class="au-e" role="alert"></p></form>`
         : '<p class="dim">Sign in to write a comment</p>') +
@@ -25816,9 +25819,33 @@ async function bdPost(v, put) {
   );
   bdNear(v, bdSeq).catch(e => console.warn(e));
 }
+// 댓글 아래에 대댓글을 붙인다. 부모가 지워진 대댓글은 '삭제된 댓글' 아래에 모은다
+function bdThread(list, draw) {
+  const top = list.filter(c => !c.parentId),
+    ids = new Set(top.map(c => c.id)),
+    under = id => list.filter(c => c.parentId === id).map(c => draw(c, 1)).join(''),
+    gone = [...new Set(list.filter(c => c.parentId && !ids.has(c.parentId)).map(c => c.parentId))];
+  return [...top.map(c => [c.id, draw(c)]), ...gone.map(id => [id, '<div class="bd-cm"><p class="dim">Deleted comment</p></div>'])]
+    .sort((a, b) => a[0] - b[0])
+    .map(([id, html]) => html + under(id))
+    .join('');
+}
+// 답글 입력칸은 한 번에 하나만 연다. 다시 누르면 닫는다
+function bdReply(b) {
+  const box = b.closest('.bd-cm'),
+    open = bdEl.querySelector('.bd-rf'),
+    same = open?.dataset.of === b.dataset.re;
+  open?.remove();
+  if (same) return;
+  box.insertAdjacentHTML(
+    'afterend',
+    `<form data-bdf="comment" class="bd-cf bd-rf" data-of="${b.dataset.re}"><input type="hidden" name="parentId" value="${b.dataset.re}"><textarea name="body" rows="2" maxlength="1000" placeholder="Write a reply" required></textarea><button class="btn on">Post reply</button><p class="au-e" role="alert"></p></form>`
+  );
+  box.nextElementSibling.querySelector('textarea').focus();
+}
 // 목록에서 바로 앞뒤 글을 찾는다. 쪽 끝이면 옆 쪽까지 본다
 async function bdNear(v, seq) {
-  const list = n => bdApi(`posts?board=${v.board}&page=${n}`);
+  const list = n => bdApi(`posts?board=${v.board}&page=${n}${bdQuery(v)}`);
   let n = v.page || 1,
     r = await list(n),
     i = r.items.findIndex(x => x.id === v.id);
@@ -25885,11 +25912,11 @@ async function bdCards(v, r, write, put) {
     card = (p, x) =>
       `<div class="bd-bcard" data-row data-who="${esc(p.author?.nickname || '')}" data-cls="${x ? esc(x.c) : ''}" data-asc="${x ? esc(x.a) : ''}"><small class="dim">${bdKind(x)}</small><button type="button" class="t" data-post="${p.id}">${esc(p.title)}</button><div class="m"><span><b>${x?.d ? fm(x.d) : '-'}</b> <small class="dim">Expected DPS</small></span><small class="dim">${bdWho(p.author)} · <span>Views</span> ${p.views ?? 0} · <span>Suggested</span> ${p.likes ?? 0} · <span>Comments</span> ${p.commentCount}</small></div><button type="button" class="btn" data-open="${p.id}"${bdGuide(p.buildCode || '') ? '' : ' disabled'}>Open build</button></div>`,
     empty =
-      '<div class="bd-bcard none"><small class="dim">Class · Ascendancy · Skill</small><span class="t dim">No posts yet</span><div class="m"><span><b>-</b> <small class="dim">Expected DPS</small></span></div><button type="button" class="btn" disabled>Open build</button></div>';
+      `<div class="bd-bcard none"><small class="dim">Class · Ascendancy · Skill</small><span class="t dim">${v.q ? 'No results' : 'No posts yet'}</span><div class="m"><span><b>-</b> <small class="dim">Expected DPS</small></span></div><button type="button" class="btn" disabled>Open build</button></div>`;
   v.cards = posts;
   put(
     bdBand(BD_NAME[v.board], '', write) +
-      `<div class="bd-flt"><button type="button" class="btn" data-ascbtn>Choose ascendancy</button>${bdSearch}</div>${bdAscPop()}` +
+      `<div class="bd-flt"><button type="button" class="btn" data-ascbtn>Choose ascendancy</button>${bdSearch(v)}</div>${bdAscPop()}` +
       `<div class="bd-grid">${posts.map((p, i) => card(p, info[i])).join('')}${empty}</div>${bdPager(r.page, r.pageCount)}`
   );
   bdFind();
@@ -25897,15 +25924,13 @@ async function bdCards(v, r, write, put) {
 // 직업마다 한 줄씩 전직을 늘어놓은 표
 const bdAscPop = () =>
   `<div class="bd-popw"><div class="bd-pop" hidden><div><b></b><button type="button" data-pick="">All</button></div>${D.C.map(c => `<div><b>${esc(cn(c.n))}</b>${c.as_.map(([a]) => `<button type="button" data-pick="${esc(a)}">${esc(cn(a))}</button>`).join('')}</div>`).join('')}</div></div>`;
-// 고른 직업과 검색어에 맞는 카드만 보이고, 하나도 없으면 빈 카드를 보인다
+// 고른 직업에 맞는 카드만 보이고, 하나도 없으면 빈 카드를 보인다
 function bdFind() {
   const c = bdEl.querySelector('.bd-flt [data-cls].on')?.dataset.cls || '',
-    a = bdEl.querySelector('[data-ascbtn]')?.dataset.v || '',
-    q = (bdEl.querySelector('[data-q]')?.value || '').trim().toLowerCase(),
-    by = bdEl.querySelector('[data-by]')?.value;
+    a = bdEl.querySelector('[data-ascbtn]')?.dataset.v || '';
   let n = 0;
   bdEl.querySelectorAll('[data-row]').forEach(e => {
-    e.hidden = (c && e.dataset.cls !== c) || (a && e.dataset.asc !== a) || !(by === 'body' || (by === 'who' ? e.dataset.who : e.querySelector('.t').textContent).toLowerCase().includes(q));
+    e.hidden = (c && e.dataset.cls !== c) || (a && e.dataset.asc !== a);
     n += !e.hidden;
   });
   const none = bdEl.querySelector('.bd-bcard.none');
@@ -26090,15 +26115,16 @@ bdEl.addEventListener('click', e => {
   if (!b || b.form?.dataset.bdf && b.type === 'submit') return;
   const v = bdV,
     board = v.board;
-  if (b.dataset.post) return bdGo({ board, id: +b.dataset.post, page: v.page });
+  if (b.dataset.post) return bdGo({ board, id: +b.dataset.post, page: v.page, q: v.q, by: v.by });
   if (b.dataset.tag) return bdGo({ board: 'build', id: +b.dataset.tag });
-  if (b.dataset.page) return bdGo({ board, page: +b.dataset.page });
+  if (b.dataset.page) return bdGo({ board, page: +b.dataset.page, q: v.q, by: v.by });
   if (b.dataset.report) return bdReport(b.dataset.report);
   if (b.dataset.delc)
     return bdAsk('Delete comment', '<p>Deletion cannot be undone.</p>', 'Delete', async () => {
       await bdSend('comments/' + b.dataset.delc, 'DELETE');
       bdDraw();
     });
+  if (b.dataset.re) return bdReply(b);
   if (b.dataset.ascbtn !== undefined) {
     const pop = bdEl.querySelector('.bd-pop');
     pop.hidden = !pop.hidden;
@@ -26120,7 +26146,7 @@ bdEl.addEventListener('click', e => {
   if (b.dataset.open) v.build = v.cards.find(p => p.id === +b.dataset.open);
   const act = b.dataset.open ? 'gopen' : b.dataset.act;
   if (act === 'login') auLogin();
-  else if (act === 'list') bdGo({ board, page: v.page });
+  else if (act === 'list') bdGo({ board, page: v.page, q: v.q, by: v.by });
   else if (act === 'new') (auUser ? bdGo({ board, form: 1 }) : auLogin());
   else if (act === 'cancel') {
     if (bdLeave()) bdGo(v.id ? { board, id: v.id } : { board });
@@ -26175,17 +26201,22 @@ bdEl.addEventListener('click', e => {
     if (!auUser) return auLogin();
     bdApi(`posts/${v.id}/like`, 'POST').then(
       () => bdDraw(),
-      () => say('Recommending is not ready yet')
+      err => say(bdWhy(err))
     );
   }
 });
 bdEl.addEventListener('input', e => {
   if (e.target.dataset.find !== undefined) {
-    // 내용 검색은 서버 기능이 있어야 한다
-    if (e.target.dataset.by !== undefined && e.target.value === 'body') say('Content search is not ready yet');
-    return bdFind();
+    return;
   }
   if (e.target.name !== 'code' && e.target.name !== 'status') bdTyped = 1;
+});
+// 검색어를 넣고 Enter를 누르거나 검색 대상을 바꾸면 게시판 전체에서 찾는다
+bdEl.addEventListener('change', e => {
+  if (e.target.dataset.find === undefined) return;
+  const q = bdEl.querySelector('[data-q]').value.trim(),
+    by = bdEl.querySelector('[data-by]').value;
+  if (q || bdV.q) bdGo({ board: bdV.board, q, by });
 });
 // 실패하면 쓴 내용을 그대로 두고 이유만 보여 준다
 bdEl.addEventListener('submit', async e => {
@@ -26233,6 +26264,7 @@ bdEl.addEventListener('submit', async e => {
     bar.remove();
   }
   if (f.elements.pinned) d.pinned = f.elements.pinned.checked;
+  if (d.parentId) d.parentId = +d.parentId;
   if ('tagId' in d) d.tagId = d.tagId ? +d.tagId : null;
   const cap = f.querySelector('#bd-cap');
   delete d['cf-turnstile-response'];

@@ -1,3 +1,11 @@
+# 1.62.3 | 2026-12-27 | Added
+## Screen
+- Added replies to comments
+- Search now covers the whole board (type and press Enter)
+- Added view and recommendation records to the privacy policy
+- Entering from the home page now opens Notices
+- Matched the height of the search selector and box
+
 # 1.62.2 | 2026-12-27 | Fixed
 ## Screen
 - Reloading on a board keeps you on that board

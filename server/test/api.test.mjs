@@ -1,0 +1,139 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import worker from '../src/index.js';
+import { base32Encode, totpCode } from '../src/crypto.js';
+
+const config = JSON.parse(readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8')).vars;
+
+function d1() {
+  const db = new DatabaseSync(':memory:');
+  db.exec(readFileSync(new URL('../schema.sql', import.meta.url), 'utf8'));
+  const prepare = (sql, binds = []) => ({
+    bind: (...values) => prepare(sql, values),
+    first: async () => db.prepare(sql).get(...binds) ?? null,
+    all: async () => ({ results: db.prepare(sql).all(...binds) }),
+    run: async () => {
+      const r = db.prepare(sql).run(...binds);
+      return { meta: { changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid) } };
+    },
+  });
+  return {
+    raw: db,
+    prepare,
+    batch: async (list) => {
+      db.exec('BEGIN');
+      try {
+        for (const s of list) await s.run();
+        db.exec('COMMIT');
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+    },
+  };
+}
+
+let clock = Date.parse('2026-12-26T09:00:00Z');
+const env = { ...config, APP_SECRET: 'test-secret-only-for-local-tests-0123456789', DB: d1(), NOW_MS: () => clock };
+const later = (seconds = 30) => { clock += seconds * 1000; };
+const codeFor = (secret) => totpCode(secret, Math.floor(clock / 30000));
+
+async function call(method, path, body, { cookie, ip = '1.1.1.1', agent = 'Mozilla/5.0 (Windows NT 10.0)', origin } = {}) {
+  const headers = { 'content-type': 'application/json', 'cf-connecting-ip': ip, 'user-agent': agent };
+  if (cookie) headers.cookie = cookie;
+  if (origin) headers.origin = origin;
+  const response = await worker.fetch(
+    new Request(`https://exilesherpa.com${path}`, { method, headers, body: method === 'GET' ? undefined : JSON.stringify(body ?? {}) }), env);
+  const data = await response.json();
+  return { status: response.status, data, code: data.error?.code, cookie: response.headers.get('set-cookie')?.split(';')[0] };
+}
+
+const agree = { agreeAge14: true, agreeTerms: true, agreeNotice: true };
+
+async function signup(loginId, nickname, ip) {
+  const start = await call('POST', '/api/auth/signup/start', { loginId, nickname, ...agree }, { ip });
+  assert.equal(start.status, 200, start.code);
+  const done = await call('POST', '/api/auth/signup/verify', { token: start.data.token, code: await codeFor(start.data.secret) }, { ip });
+  assert.equal(done.status, 200, done.code);
+  later();
+  return { secret: start.data.secret, cookie: done.cookie, id: done.data.user.id };
+}
+
+test('TOTP matches the RFC 6238 SHA-1 vector', async () => {
+  const secret = base32Encode(new TextEncoder().encode('12345678901234567890'));
+  assert.equal(await totpCode(secret, Math.floor(59 / 30)), '287082');
+  assert.equal(await totpCode(secret, Math.floor(1111111109 / 30)), '081804');
+});
+
+test('signup rules, login lock, boards, messages and account deletion', async () => {
+  const post = { board: 'free', title: '제목', body: '본문\n둘째 줄', buildCode: '' };
+  assert.equal((await call('POST', '/api/auth/signup/start', { loginId: 'owner', nickname: '주인', agreeAge14: true, agreeTerms: true })).code, 'invalid');
+  assert.equal((await call('POST', '/api/auth/signup/start', { loginId: 'owner', nickname: '주인', ...agree }, { agent: 'iPhone Mobile' })).code, 'pc_only');
+
+  const admin = await signup('owner', '주인', '1.1.1.1');
+  env.DB.raw.exec('UPDATE users SET is_admin = 1');
+  const stored = env.DB.raw.prepare('SELECT totp_secret FROM users').get().totp_secret;
+  assert.ok(!stored.includes(admin.secret));
+  assert.equal((await call('POST', '/api/auth/signup/start', { loginId: 'other', nickname: '다른이', ...agree })).code, 'signup_limited');
+  assert.equal((await call('POST', '/api/auth/signup/start', { loginId: 'OWNER', nickname: '새이름', ...agree }, { ip: '2.2.2.2' })).code, 'id_taken');
+  assert.equal((await call('POST', '/api/auth/signup/start', { loginId: 'fake', nickname: '운영자', ...agree }, { ip: '2.2.2.2' })).code, 'nickname_taken');
+  const user = await signup('Tester', '테스터', '2001:db8:1:2::5');
+  assert.equal((await call('POST', '/api/auth/signup/start', { loginId: 'again', nickname: '또가입', ...agree }, { ip: '2001:db8:1:2:ffff::1' })).code, 'signup_limited');
+
+  const login = (code) => call('POST', '/api/auth/login', { loginId: 'tester', code });
+  const good = await codeFor(user.secret);
+  assert.equal((await login(good)).status, 200);
+  assert.equal((await login(good)).code, 'code_used');
+  later(120);
+  const wrong = (await codeFor(user.secret)) === '000000' ? '111111' : '000000';
+  for (let i = 0; i < 4; i++) assert.equal((await login(wrong)).code, 'bad_login');
+  assert.equal((await login(wrong)).code, 'locked');
+  assert.equal((await login(await codeFor(user.secret))).code, 'locked');
+  later(601);
+  assert.equal((await login(await codeFor(user.secret))).status, 200);
+  later();
+
+  assert.equal((await call('POST', '/api/posts', post)).code, 'login_required');
+  assert.equal((await call('POST', '/api/posts', { ...post, code: await codeFor(user.secret) }, { cookie: user.cookie, origin: 'https://evil.example' })).code, 'forbidden');
+  assert.equal((await call('POST', '/api/posts', post, { cookie: user.cookie })).code, 'bad_code');
+  assert.equal((await call('POST', '/api/posts', { ...post, board: 'notice', code: await codeFor(user.secret) }, { cookie: user.cookie })).code, 'forbidden');
+  const made = await call('POST', '/api/posts', { ...post, code: await codeFor(user.secret) }, { cookie: user.cookie });
+  assert.equal(made.status, 200, made.code);
+  const id = made.data.id;
+  assert.equal((await call('POST', `/api/posts/${id}/comments`, { body: '댓글', code: await codeFor(user.secret) }, { cookie: user.cookie })).code, 'code_used');
+  later();
+  assert.equal((await call('PATCH', `/api/posts/${id}`, { ...post, title: '수정', code: await codeFor(user.secret) }, { cookie: user.cookie })).status, 200);
+  later();
+  assert.equal((await call('POST', `/api/posts/${id}/comments`, { body: '댓글', code: await codeFor(user.secret) }, { cookie: user.cookie })).status, 200);
+  later();
+  const view = await call('GET', `/api/posts/${id}`);
+  assert.equal(view.data.post.title, '수정');
+  assert.equal(view.data.post.canEdit, false);
+  assert.equal(view.data.comments.length, 1);
+
+  const message = await call('POST', '/api/messages', { title: '문의', body: '내용', code: await codeFor(user.secret) }, { cookie: user.cookie });
+  assert.equal(message.status, 200, message.code);
+  later();
+  assert.equal((await call('POST', `/api/messages/${message.data.id}/replies`, { body: '답장', code: await codeFor(admin.secret) }, { cookie: admin.cookie })).status, 200);
+  later();
+  const stranger = await signup('stranger', '낯선이', '3.3.3.3');
+  assert.equal((await call('GET', `/api/messages/${message.data.id}`, null, { cookie: stranger.cookie })).code, 'not_found');
+  assert.equal((await call('GET', '/api/messages?page=1', null, { cookie: stranger.cookie })).data.items.length, 0);
+  assert.equal((await call('DELETE', `/api/posts/${id}`, { code: await codeFor(stranger.secret) }, { cookie: stranger.cookie })).code, 'forbidden');
+
+  assert.equal((await call('POST', `/api/admin/users/${stranger.id}/ban`, { code: await codeFor(admin.secret) }, { cookie: admin.cookie })).status, 200);
+  assert.equal((await call('POST', '/api/posts', { ...post, code: await codeFor(stranger.secret) }, { cookie: stranger.cookie })).code, 'banned');
+  later();
+
+  assert.equal((await call('DELETE', '/api/me', { code: await codeFor(user.secret) }, { cookie: user.cookie })).status, 200);
+  assert.equal((await call('GET', '/api/me', null, { cookie: user.cookie })).data.user, null);
+  const after = await call('GET', `/api/posts/${id}`);
+  assert.deepEqual(after.data.post.author, { id: null, nickname: '탈퇴한 사용자' });
+  assert.equal(after.data.comments[0].author.id, null);
+  later(604800);
+  assert.equal((await call('POST', '/api/auth/signup/start', { loginId: 'tester', nickname: '새이름', ...agree }, { ip: '4.4.4.4' })).code, 'id_taken');
+  assert.equal((await call('POST', '/api/auth/signup/start', { loginId: 'newid', nickname: '테스터', ...agree }, { ip: '4.4.4.4' })).code, 'nickname_taken');
+  assert.equal((await call('GET', '/api/nothing')).code, 'not_found');
+});

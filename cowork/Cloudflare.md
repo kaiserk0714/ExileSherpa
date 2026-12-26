@@ -27,7 +27,7 @@
 - 관리: 글 숨김·삭제, 사용자 차단, 상태 변경, 메시지 답장. 연속 글쓰기 제한, 필요하면 Turnstile
 - 비밀 키는 Cloudflare 비밀 변수에만 넣는다. 개인정보 안내가 필요하다
 
-## API 설계 v1 (Agent.CF, 아직 구현 전. 사용자 확인 뒤 만든다)
+## API 설계 v1 (Agent.CF, 서버 코드 `server/`, 시험 전)
 
 ### 공통
 - 주소는 같은 도메인의 `/api/*`. `fetch` 기본 설정으로 로그인 쿠키가 같이 간다
@@ -68,29 +68,31 @@
 - `GET /api/posts?board=free&page=1` → `{"items":[{"id","board","title","author":{"id","nickname"},"createdAt","commentCount","status"}],"page","pageCount"}`
 - `GET /api/posts/{id}` → `{"post":{위 항목 + "body","buildCode","updatedAt","canEdit"},"comments":[{"id","author","body","createdAt","canDelete"}]}`
 - `POST /api/posts` `{"board","title","body","buildCode","code"}` → `{"id"}`
-- `PATCH /api/posts/{id}` `{"title","body","buildCode"}` / `DELETE /api/posts/{id}` `{"code"}` (작성자, 운영자)
-- 글 작성과 삭제는 로그인 상태라도 인증 앱 6자리 `code`를 확인한다 (운영자 포함). 틀리면 `bad_code`, 로그인 실패 횟수에 합산해 5번이면 10분 잠금. 이미 쓴 코드는 `code_used`로 거절하고 실패 횟수에는 넣지 않는다. 연달아 작업하면 다음 코드까지 최대 30초 기다려야 한다
-- `POST /api/posts/{id}/comments` `{"body"}` / `DELETE /api/comments/{id}`
-- `PATCH /api/posts/{id}/status` `{"status"}` (운영자, `bug`만): `received`, `checking`, `fixed` (화면 표시: 접수, 확인 중, 수정 완료)
+- `PATCH /api/posts/{id}` `{"title","body","buildCode","code"}` / `DELETE /api/posts/{id}` `{"code"}` (작성자, 운영자)
+- 작성·수정·삭제하는 모든 요청(글, 댓글, 메시지, 답장, 상태 변경, 차단)은 로그인 상태라도 인증 앱 6자리 `code`를 확인한다 (운영자 포함). 읽기와 로그아웃은 필요 없다. 틀리면 `bad_code`, 로그인 실패 횟수에 합산해 5번이면 10분 잠금. 이미 쓴 코드는 `code_used`로 거절하고 실패 횟수에는 넣지 않는다. 연달아 작업하면 다음 코드까지 최대 30초 기다려야 한다
+- `POST /api/posts/{id}/comments` `{"body","code"}` / `DELETE /api/comments/{id}` `{"code"}`
+- `PATCH /api/posts/{id}/status` `{"status","code"}` (운영자, `bug`만): `received`, `checking`, `fixed` (화면 표시: 접수, 확인 중, 수정 완료)
 - `buildCode`는 사이트의 빌드 코드 문자열. 없으면 빈 문자열
 
 ### 운영자에게 메시지 (비공개)
-- `POST /api/messages` `{"title","body"}`
+- `POST /api/messages` `{"title","body","code"}`
 - `GET /api/messages?page=1` → `{"items":[{"id","title","author":{"id","nickname"},"createdAt","replyCount","lastReplyAt"}],"page","pageCount"}` (내 메시지. 운영자는 전체. 답장이 없으면 `lastReplyAt`은 null)
 - `GET /api/messages/{id}` → `{"message":{"id","title","body","author":{"id","nickname"},"createdAt"},"replies":[{"id","author":{"id","nickname","isAdmin"},"body","createdAt"}]}` (보낸 사람, 운영자)
-- `POST /api/messages/{id}/replies` `{"body"}` (보낸 사람, 운영자)
+- `POST /api/messages/{id}/replies` `{"body","code"}` (보낸 사람, 운영자)
 
 ### 운영자 관리
-- `POST /api/admin/users/{id}/ban`, `DELETE /api/admin/users/{id}/ban`
+- `POST /api/admin/users/{id}/ban`, `DELETE /api/admin/users/{id}/ban` (둘 다 `{"code"}`)
 
-### 정할 것
+### 설정값 (`wrangler.jsonc`의 `vars`, 임시 값)
+- 로그인 유지 30일, 가입 QR 유효 10분, 실패 5번이면 10분 잠금, 같은 IP 재가입 1주일, 연속 글쓰기 간격 0(코드 확인이 있어 끔), 목록 20개
+- 아이디 4~20자(영문, 숫자, `_`), 닉네임 2~16자(글자, 숫자, `_`, 공백 불가). `운영자`, `관리자`, `admin`은 운영자만
+- 제목 100자, 본문 10000자, 댓글 1000자, 빌드 코드 100000자
 - 첨부는 글자와 빌드 코드만 (제안)
-- 글 길이 제한과 연속 글쓰기 간격은 코드에 박지 않고 설정값으로 둔다. 값은 만들 때 사용자에게 확인
 
 ## 남은 일 (Agent.CF)
-- API 설계 v1 확인받기
-- 게시판 서버 만들기 (D1, Worker, 로그인)
-- 무료 한도(요청당 CPU 10ms)에서 TOTP 처리 시간을 만든 뒤 재 본다
+- Cloudflare에 비밀 변수 `APP_SECRET` 등록, 실제 주소에서 시험
+- 운영자 계정 가입 후 D1에서 `is_admin` 지정
+- 무료 한도(요청당 CPU 10ms)에서 처리 시간을 재 본다
 - GitHub Pages 끄기 (조건은 `Cowork.md`의 '배포' 참고)
 - 사이트 트래픽 통계 (5분마다 수집, 나중에)
 
@@ -112,3 +114,4 @@
 - (2026-12-26, Agent.CF) 사용자 확인: 탈퇴한 아이디·닉네임 재사용 금지와 탈퇴자 목록을 'API 설계 v1'에 반영했다(바로 위의 '다시 쓸 수 있다'는 폐기). 아이디·닉네임은 대소문자를 구분하지 않고 중복을 확인한다. 고지 팝업의 '저장하는 항목'과 처리방침에 '탈퇴한 아이디·닉네임은 탈퇴 후에도 보관합니다'를 넣어 달라
 - (2026-12-26, Agent.CF) 사용자 확인: 글 작성·삭제의 `code` 확인을 'API 설계 v1'에 반영했다. `code_used`는 화면에 '다음 번호를 기다려 주십시오'로 안내하고, `bad_code`·`code_used`·`locked`일 때 작성 중인 글을 지우지 말아 달라. 댓글·수정에도 적용할지는 사용자 결정이 나면 알려 달라
 - (2026-12-26, Agent.CF) 작업 파일 나눔에 따른다. CF는 서버 코드, `wrangler.jsonc`, `.assetsignore`, D1, `cowork/Cloudflare.md`만 고친다
+- (2026-12-26, Agent.CF) 모든 작성·수정·삭제의 `code` 확인을 설계와 서버 코드에 넣었다. 설정값(길이 제한, 아이디·닉네임 규칙)은 위 '설정값'을 화면에 맞춰 달라. 서버는 올렸지만 비밀 변수 등록 전이라 가입은 아직 안 된다

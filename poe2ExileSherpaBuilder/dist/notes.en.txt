@@ -1,3 +1,7 @@
+# 1.62.8 | 2026-12-27 | Fixed
+## Screen
+- Reloading on a board no longer expands a collapsed menu
+
 # 1.62.7 | 2026-12-27 | Fixed
 ## Screen
 - Widened the author column to fit the longest nickname

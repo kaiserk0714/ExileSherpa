@@ -409,8 +409,9 @@ function mgUp() {
   }
   const c = mgOf(curT());
   if (c !== mgL) {
+    // 게시판에서 새로고침한 때는 접어 둔 묶음을 펼치지 않는다
+    if (mgL || !/^#b=/.test(location.hash)) MG[c] = 1;
     mgL = c;
-    MG[c] = 1;
     mgS();
   }
   for (const k in TGP) {

@@ -4404,10 +4404,14 @@ document.addEventListener('change', e => {
   $('gqn')?.focus({ preventScroll: true });
 });
 const gLv = g => {
-  const me = IM && IM.act.get(g.n);
-  // 주력 스킬은 장비가 올려 준 레벨까지 더한 계산값을 보여 준다
+  const me = IM && IM.act.get(g.n),
+    n = K.GL.filter(x => x <= (lsOn() ? lsAt() : S.lv)).length;
   if (g === r.P.g && X) return X.a.glv - (!me && lsOn() ? K.GL.filter(x => x > lsAt() && x <= S.lv).length : 0);
-  return (me && me.lv) || Math.max(1, K.GL.filter(x => x <= (lsOn() ? lsAt() : S.lv)).length);
+  // 다른 스킬도 그 스킬이 든 무기 세트의 장비·패시브 보너스를 더해 보여 준다
+  const z = [...r.F, ...r.S.use].find(z => z.g === g),
+    s2 = !!WS && ZZ.setOf(g, r, WS, S.ws) === 2,
+    plus = K.lvPlus(s2 ? WS.q : r, { boss: S.boss, q: S.q, uni: s2 ? WS.uni : WU, part }, s2 ? WS.L : nodes);
+  return ((me && me.lv) || (z && z.glv) || Math.max(1, n)) + plus(g);
 };
 
 function gMid(c) {

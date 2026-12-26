@@ -1,3 +1,7 @@
+# 1.62.20 | 2026-12-27 | Fixed
+## Screen
+- Ascendancy and item skill icons were hidden by a cached file
+
 # 1.62.19 | 2026-12-27 | Fixed
 ## Screen
 - Gems, banners and spells can be socketed into ascendancy and item skills

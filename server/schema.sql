@@ -71,7 +71,7 @@ CREATE TABLE IF NOT EXISTS post_views (
   expires_at INTEGER NOT NULL,
   PRIMARY KEY (post_id, ip_hash)
 );
-CREATE INDEX IF NOT EXISTS posts_board ON posts (board, id DESC);
+CREATE INDEX IF NOT EXISTS posts_list ON posts (board, pinned DESC, id DESC);
 CREATE INDEX IF NOT EXISTS posts_tag ON posts (tag_id);
 CREATE INDEX IF NOT EXISTS posts_author ON posts (author_id);
 CREATE TABLE IF NOT EXISTS comments (

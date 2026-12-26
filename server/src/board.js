@@ -37,11 +37,18 @@ async function find(env, table, id) {
   return row;
 }
 
-async function paging(env, url, countSql, binds) {
+function pageAt(env, url) {
   const size = setting(env, 'PAGE_SIZE');
-  const total = await env.DB.prepare(countSql).bind(...binds).first();
   const page = Math.max(1, Math.floor(Number(url.searchParams.get('page'))) || 1);
-  return { size, offset: (page - 1) * size, page, pageCount: Math.max(1, Math.ceil(total.n / size)) };
+  return { size, page, offset: (page - 1) * size };
+}
+
+const pagesOf = (total, size) => Math.max(1, Math.ceil(total.n / size));
+
+async function paging(env, url, countSql, binds) {
+  const at = pageAt(env, url);
+  const total = await env.DB.prepare(countSql).bind(...binds).first();
+  return { ...at, pageCount: pagesOf(total, at.size) };
 }
 
 // 입력 검사가 끝난 뒤에 코드를 써야 틀린 입력으로 코드가 소모되지 않는다
@@ -190,16 +197,20 @@ export async function listPosts(env, request, body, params, url) {
   const where = (status === null ? 'p.board = ?' : 'p.board = ? AND p.status = ?') + found.sql;
   const binds = [...(status === null ? [board] : [board, status]), ...found.binds];
   const from = 'FROM posts p LEFT JOIN users u ON u.id = p.author_id';
-  const p = await paging(env, url, `SELECT COUNT(*) AS n ${from} WHERE ${where}`, binds);
+  // 글 수와 목록을 동시에 읽어 왕복을 한 번으로 줄인다
+  const at = pageAt(env, url);
   const build = board === BUILD_BOARD;
   const tagged = board === TAG_REQUIRED;
-  const { results } = await env.DB.prepare(
+  const [total, { results }] = await Promise.all([
+    env.DB.prepare(`SELECT COUNT(*) AS n ${from} WHERE ${where}`).bind(...binds).first(),
+    env.DB.prepare(
     `SELECT p.id, p.no, p.board, p.title, p.blind, p.author_id, p.status, p.views, p.pinned, p.created_at, u.nickname,${build ? ' p.build_code,' : ''}
        ${tagged ? 'p.tag_id, t.id AS t_id, t.title AS t_title, t.blind AS t_blind,' : ''}
        (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) AS comment_count, ${LIKES}
      ${from} ${tagged ? 'LEFT JOIN posts t ON t.id = p.tag_id' : ''} WHERE ${where}
      ORDER BY p.pinned DESC, p.id DESC LIMIT ? OFFSET ?`
-  ).bind(...binds, p.size, p.offset).all();
+    ).bind(...binds, at.size, at.offset).all(),
+  ]);
   // 빌드 소개는 카드를 그릴 빌드 코드를 함께 보낸다. 가려진 글은 작성자와 운영자에게만 준다
   const viewer = build && results.some(isHidden) ? await currentUser(env, request) : null;
   const tagItem = (row) => {
@@ -213,7 +224,7 @@ export async function listPosts(env, request, body, params, url) {
     id: row.id, no: row.no, board: row.board, title: shown(row, row.title), author: author(row), createdAt: row.created_at,
     commentCount: row.comment_count, status: row.status, views: row.views, likes: row.like_count, blind: isHidden(row), pinned: !!row.pinned,
   }));
-  return json({ items, page: p.page, pageCount: p.pageCount });
+  return json({ items, page: at.page, pageCount: pagesOf(total, at.size) });
 }
 
 // 같은 IP의 조회는 설정한 시간 안에 한 번만 센다. IP는 변환값만 남긴다
@@ -246,22 +257,26 @@ export async function likePost(env, request, body, [id]) {
 }
 
 export async function getPost(env, request, body, [id]) {
-  const row = await find(env, 'posts', id);
-  const user = await currentUser(env, request);
-  const { results } = await env.DB.prepare(
-    'SELECT c.*, u.nickname FROM comments c LEFT JOIN users u ON u.id = c.author_id WHERE c.post_id = ? ORDER BY c.id'
-  ).bind(row.id).all();
+  // 서로 기다릴 필요가 없는 조회는 동시에 보내 왕복을 줄인다
+  const [row, user] = await Promise.all([find(env, 'posts', id), currentUser(env, request)]);
+  const [{ results }, counted, likes, tag] = await Promise.all([
+    env.DB.prepare(
+      'SELECT c.*, u.nickname FROM comments c LEFT JOIN users u ON u.id = c.author_id WHERE c.post_id = ? ORDER BY c.id'
+    ).bind(row.id).all(),
+    countView(env, request, row.id),
+    likesOf(env, row.id, user),
+    tagOf(env, row),
+  ]);
   const comments = results.map((c) => ({
     id: c.id, author: author(c), body: shown(c, c.body, user), createdAt: c.created_at, canDelete: owns(user, c),
     blind: isHidden(c), parentId: c.parent_id,
   }));
-  const views = row.views + await countView(env, request, row.id);
   return json({
     post: {
-      id: row.id, no: row.no, pinned: !!row.pinned, views, ...await likesOf(env, row.id, user), board: row.board, title: shown(row, row.title, user), author: author(row), createdAt: row.created_at,
+      id: row.id, no: row.no, pinned: !!row.pinned, views: row.views + counted, ...likes, board: row.board, title: shown(row, row.title, user), author: author(row), createdAt: row.created_at,
       commentCount: comments.length, status: row.status, body: shown(row, row.body, user),
       buildCode: isHidden(row) && !owns(user, row) ? '' : row.build_code, blind: isHidden(row),
-      updatedAt: row.updated_at, canEdit: owns(user, row), tag: await tagOf(env, row),
+      updatedAt: row.updated_at, canEdit: owns(user, row), tag,
     },
     comments,
   });

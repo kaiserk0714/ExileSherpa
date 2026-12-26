@@ -3040,7 +3040,7 @@ function makeEngine(D, ASC, SPI) {
     const k = g.n + '|' + (mx || 0);
     let q = memoS.get(k);
     if (q) return q;
-    const dm = isMain(g) && !g.st.includes('Warcry') && !(g.sp > 0),
+    const dm = D.G.includes(g) && isMain(g) && !g.st.includes('Warcry') && !(g.sp > 0), // 전직·장비 스킬은 D.G에 없다
       P = dm
         ? profile({ cls: D.C.findIndex(c => c.as_.some(a => a[0] === asc)), asc, main: D.G.indexOf(g), lv: 90, style: 'bal', weapon: '' })
         : null;

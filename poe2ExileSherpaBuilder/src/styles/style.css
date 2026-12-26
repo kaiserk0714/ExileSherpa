@@ -16243,3 +16243,16 @@ div.sm {
   .bd-t .d { width: 64px; }
   .bd-t th, .bd-t td { padding: 8px 6px; }
 }
+.bd-prog[open] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  width: min(380px, 90vw);
+  padding: 20px;
+}
+.bd-prog progress {
+  width: 100%;
+  height: 14px;
+  accent-color: var(--ac);
+}

@@ -379,17 +379,31 @@ bdEl.addEventListener('submit', async e => {
   if (board === 'build' && bdGuide(d.buildCode || '')) {
     const code = d.buildCode.replace(/\s+/g, ''),
       note = f.querySelector('.au-e');
-    note.textContent = 'PoB 코드로 변환 중…';
+    const bar = document.createElement('dialog');
+    bar.className = 'dl bd-prog';
+    bar.innerHTML = '<span>PoB 코드로 변환 중…</span><b></b><progress></progress>';
+    bar.oncancel = x => x.preventDefault();
+    document.body.append(bar);
+    bar.showModal();
+    const
+      step = (i, n) => {
+        const p = bar.querySelector('progress');
+        p.max = n;
+        p.value = i;
+        bar.querySelector('b').textContent = `${i}/${n}`;
+      };
+    note.textContent = '';
     try {
-      const both = `${code}\nPOB:${await gyToPob(code)}`;
+      const both = `${code}\nPOB:${await gyToPob(code, step)}`;
       d.buildCode = both.length <= +bdEl.querySelector('#bd-bc').maxLength ? both : code;
     } catch (err) {
       console.warn(err);
+      bar.remove();
       note.textContent = '가이드 코드를 읽지 못했습니다. 다시 복사해 주십시오';
       b.disabled = false;
       return;
     }
-    note.textContent = '';
+    bar.remove();
   }
   if ('tagId' in d) d.tagId = d.tagId ? +d.tagId : null;
   try {

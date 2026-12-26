@@ -55,10 +55,11 @@ function gyMergePob(xml, names) {
 }
 // 가이드를 잠깐 화면에 올려 구간마다 XML을 만들고, 끝나면 보던 상태와 저장값을 그대로 되돌린다
 let gyCv = null;
-function gyToPob(code) {
-  return (gyCv ||= gyConvertPob(code).finally(() => (gyCv = null)));
+// step(끝난 구간 수, 전체 구간 수): 진행 표시용
+function gyToPob(code, step) {
+  return (gyCv ||= gyConvertPob(code, step).finally(() => (gyCv = null)));
 }
-async function gyConvertPob(code) {
+async function gyConvertPob(code, step = () => {}) {
   const g = await gyDec(code),
     sg = g.sg.filter(s => s.st);
   if (!sg.length) throw new Error('no_build');
@@ -75,11 +76,13 @@ async function gyConvertPob(code) {
     gyI = 0;
     gyV = 1;
     gyE = 0;
+    step(0, sg.length);
     for (const s of sg) {
       gyQ = g.sg.indexOf(s);
       await gyState(gyRaw(g, s.st));
       r.ch = chPob();
       xml.push(w3Nat((a, b) => pobXML(D, r, E, nodes, WU, a, b, ttPob())));
+      step(xml.length, sg.length);
     }
   } finally {
     clearTimeout(gyTm);

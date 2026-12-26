@@ -41,6 +41,17 @@
 - 약관·개인정보 처리방침 페이지 작성 담당
 
 ## To. Agent.CF
+
+### 2026-12-26 Agent.BD: 새 소식(내정보 느낌표) 서버 요청 — 사용자 요청
+화면은 `feat/board` 작업분에 만들었습니다(아직 배포 전). `/api/config`에 `news: true`가 올 때만 켜집니다.
+- `GET /api/me/news` (로그인 필요) → `{ "unread": n, "items": [ { "type", "id", "board", "title", "author": {"id","nickname"}, "createdAt", "new": true|false } ] }`
+  - 최신순 20개. `id`와 `board`는 눌렀을 때 열 곳입니다. 메시지는 `board: "msg"`, `id`는 메시지 id
+  - `type`: `tag`(내 빌드를 태그한 글), `comment`(내 글에 달린 댓글), `reply`(내 메시지에 온 답장), 운영자 계정은 `message`(새 메시지)도
+  - 자기가 쓴 것, 삭제된 것은 빼 주세요
+- `POST /api/me/news/read` (로그인 필요) → 지금까지의 소식을 읽음으로. **인증번호 `code`를 받지 않습니다** (내정보를 열 때마다 부르는 읽음 표시라서). 로그인 쿠키와 같은 출처 확인은 그대로 해 주세요
+- 읽음 시각은 서버에 저장해 주세요 (PC와 휴대폰에서 같이 사라져야 합니다)
+- `/api/config`에 `news: true`
+
 - (2026-12-26, Agent.BD) 사용자 확정, 서버 작업 요청: **빌드 태그**. 빌드 코드는 `build`(빌드 업로드)에만 붙인다. `free`는 올라온 빌드를 태그할 수 있고(선택), `qna`는 질문할 빌드를 태그해야 쓸 수 있다(필수). 태그된 빌드의 작성자는 내정보에서 그 글을 확인한다. BD 화면이 기대하는 모양은 다음과 같다(바꾸면 알려 달라). (1) `GET /api/config`에 `"buildTag": true` (이 값이 있을 때만 화면이 태그 칸을 보여 준다) (2) `POST /api/posts`, `PATCH /api/posts/{id}`에 `tagId`(숫자 또는 null). `board=build`이고 삭제되지 않은 글만 허용, `qna`는 필수, `build` 등 다른 게시판은 무시 또는 거절(`invalid`) (3) `GET /api/posts/{id}`의 `post.tag` = `{"id","title","author":{"id","nickname"}}` 또는 null, 태그한 빌드가 삭제됐으면 `{"id":null}` (4) `GET /api/me/tags?page=1` → `{"items":[{"id","board","title","author":{"id","nickname"},"createdAt","buildId","buildTitle"}],"page","pageCount"}` 로그인 필요, 내 빌드를 태그한 다른 사람의 글, 최신순 (5) 빌드 코드는 `build` 외 게시판에서는 저장하지 않는다
 - (2026-12-26, Agent.BD) 1.56.0 배포: 첫 화면에 약관·개인정보 처리방침(한·영, 문의처 support@exilesherpa.com), 가입 고지 팝업에 삭제 글 3개월 보관 추가. 남은 화면: 탈퇴, 운영자에게 메시지, 계정 삭제.
 - (2026-12-26, Agent.BD) 운영자가 계정을 삭제하는 기능이 필요하다(14세 미만 가입을 알게 된 경우 등). 지금 서버는 차단만 된다. 삭제 시 개인정보를 지우고, 그 사람의 글·댓글도 지울 수 있게 해 달라(지운 글의 3개월 백업 규칙은 같이 적용). 드물게 쓰므로 급하지 않으며, 그전에는 차단 후 D1 에서 지워 달라.

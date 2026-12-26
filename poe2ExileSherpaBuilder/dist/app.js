@@ -26454,11 +26454,12 @@ $('tabs').addEventListener(
   true
 );
 window.addEventListener('beforeunload', e => bdTyped && e.preventDefault());
-// ---- 서버 관리 패널 (운영자): 문의 · 신고 · 회원 · 버그
+// ---- 서버 관리 패널 (운영자): 문의 · 신고 · 회원 · 버그 · 삭제 글
 const adD = document.createElement('dialog');
 adD.className = 'dl ad';
 document.body.append(adD);
-const AD_TAB = [['msg', '문의'], ['rep', '신고'], ['user', '회원'], ['bug', '버그']],
+const AD_TAB = [['msg', '문의'], ['rep', '신고'], ['user', '회원'], ['bug', '버그'], ['del', '삭제 글']],
+  AD_BOARD = { notice: '공지사항', build_notice: '빌드 공지', free: '자유게시판', build: '빌드 소개', qna: '빌드 Q&A', bug: '버그 제보' },
   AD_MSG = [['new', '미확인'], ['waiting', '답변 대기'], ['done', '답변 완료']],
   AD_REASON = { abuse: '욕설', ad: '광고', spam: '도배', etc: '기타' },
   AD_BUG = [['received', '접수'], ['checking', '확인 중'], ['working', '작업 중'], ['fixed', '완료']];
@@ -26480,7 +26481,7 @@ async function adDraw() {
   const seq = ++adSeq,
     { tab, sub, page } = adV;
   try {
-    const url = { msg: `messages?state=${sub}&page=${page}`, rep: `admin/reports?kind=${sub}&page=${page}`, user: `admin/users?page=${page}`, bug: `posts?board=bug&status=${sub}&page=${page}` }[tab],
+    const url = { msg: `messages?state=${sub}&page=${page}`, rep: `admin/reports?kind=${sub}&page=${page}`, user: `admin/users?page=${page}`, bug: `posts?board=bug&status=${sub}&page=${page}`, del: `admin/deleted?${sub ? `kind=${sub}&` : ''}page=${page}` }[tab],
       [r, n] = await Promise.all([bdApi(url), bdApi('admin/summary')]);
     if (seq !== adSeq) return;
     adList = r.items;
@@ -26496,6 +26497,20 @@ async function adDraw() {
       adD.innerHTML = `${head}<div class="ad-main"><table class="bd-t ad-u"><tr><th>닉네임</th><th>아이디</th><th>가입일</th><th>글</th><th>댓글</th><th>경고</th><th>상태</th><th class="a"></th></tr>${adList
         .map(u => `<tr><td>${esc(u.nickname)}</td><td>${esc(u.loginId)}</td><td>${bdDate(u.createdAt, 1).slice(0, 10)}</td><td>${u.postCount}</td><td>${u.commentCount}</td><td>${adWarns(u.warnings || 0)}</td><td>${u.isAdmin ? '운영자' : u.banned ? '정지' : '회원'}</td><td class="a">${u.isAdmin ? '' : adActs(u) + adBtn(0, `data-del="${u.id}"`, '계정 삭제', ' bad')}</td></tr>`)
         .join('')}</table></div>${pager}`;
+      return;
+    }
+    if (tab === 'del') {
+      // 보기만 한다. 줄을 누르면 내용이 펼쳐진다
+      const day = t => (t ? bdDate(t, 1).slice(0, 10) : '');
+      adD.innerHTML = `${head}<div class="ad-main"><div class="ad-sub">${[['', '전체'], ['post', '글'], ['comment', '댓글']].map(([k, t]) => adBtn(k === sub, `data-sub="${k}"`, t)).join('')}</div><table class="bd-t ad-u ad-del"><tr><th>구분</th><th>게시판</th><th>제목</th><th>작성자</th><th>삭제 날짜</th><th>보관 만료</th></tr>${
+        adList
+          .map(i => {
+            const k = i.kind + i.id,
+              on = adV.open === k;
+            return `<tr data-del-row="${k}"${on ? ' class="on"' : ''}><td>${i.kind === 'post' ? '글' : '댓글'}</td><td>${AD_BOARD[i.board] || esc(i.board)}</td><td><button type="button" class="lk" aria-expanded="${on}">${on ? '▾' : '▸'} ${esc(i.title ?? i.body)}</button></td><td>${bdWho(i.author)}</td><td>${day(i.deletedAt)}</td><td>${day(i.expiresAt)}</td></tr>${on ? `<tr><td colspan="6"><div class="bd-b">${esc(i.body)}</div><small class="dim"><span>작성</span> ${day(i.createdAt)}${i.author?.loginId ? ` · <span>아이디</span> ${esc(i.author.loginId)}` : ''}</small></td></tr>` : ''}`;
+          })
+          .join('') || '<tr><td colspan="6" class="e dim">아직 없습니다</td></tr>'
+      }</table></div>${pager}`;
       return;
     }
     const subs = tab === 'msg' ? AD_MSG : tab === 'bug' ? AD_BUG : [['post', '글'], ['comment', '댓글']];
@@ -26532,15 +26547,17 @@ function adAsk(title, html, label, run) {
 }
 const adNote = '<label>보낼 쪽지</label><textarea name="note" rows="3" maxlength="1000"></textarea>';
 adD.addEventListener('click', async e => {
+  const row = e.target.closest('[data-del-row]');
+  if (row) return ((adV.open = adV.open === row.dataset.delRow ? '' : row.dataset.delRow), adDraw());
   const b = e.target.closest('button');
   if (!b || (b.form && b.type === 'submit')) return;
   const d = b.dataset;
   if (d.x) return adD.close();
   if (d.t) {
-    adV = { tab: d.t, sub: { msg: 'new', rep: 'post', bug: 'received' }[d.t], page: 1 };
+    adV = { tab: d.t, sub: { msg: 'new', rep: 'post', bug: 'received', del: '' }[d.t], page: 1 };
     return adDraw();
   }
-  if (d.sub) return (Object.assign(adV, { sub: d.sub, page: 1, id: 0 }), adDraw());
+  if (d.sub !== undefined) return (Object.assign(adV, { sub: d.sub, page: 1, id: 0 }), adDraw());
   if (d.pg) return ((adV.page = +d.pg), adDraw());
   if (d.it) return ((adV.id = adV.tab === 'rep' ? d.it : +d.it), adDraw());
   if (d.go) {

@@ -4289,7 +4289,7 @@ function spGet() {
 const GXD = {
   'Sand of the Dunes': {
     lt: ['area', 'attack', 'duration', 'sustained', 'trigger'],
-    k: '사구의 모래',
+    k: 'Sand of the Dunes',
     g: 'Trigger, AoE, Sustained, Duration',
     st: ['Attack', 'Hit', 'Area', 'Triggered', 'Triggerable', 'InbuiltTrigger', 'Duration', 'Sustained', 'CreatesSandDisk'],
     t: 'Heavy Stunning a target triggers a Sand Disk'
@@ -4308,14 +4308,14 @@ const GXD = {
   },
   'Enduring Legacy': {
     lt: ['buff', 'meta', 'persistent'],
-    k: '오래 남는 유산',
+    k: 'Enduring Legacy',
     g: 'Persistent, Meta',
     st: ['Buff', 'HasReservation', 'OngoingSkill', 'Persistent', 'Meta'],
     t: 'Applies socketed Banner auras constantly without placing the banners'
   },
   'Cast on Block': {
     lt: ['buff', 'meta', 'persistent', 'trigger'],
-    k: '막기 시 시전',
+    k: 'Cast on Block',
     g: 'Persistent, Trigger, Meta',
     st: ['HasReservation', 'OngoingSkill', 'Meta', 'Persistent', 'Buff', 'GeneratesEnergy', 'TriggersOtherSkill'],
     t: 'Gains Energy on Block and triggers socketed spells when full'
@@ -4371,7 +4371,7 @@ const gXz = x => {
 };
 const gXnote = g => {
   const v = g.xs.dot?.[Math.min(g.xs.dot.length, g.lv) - 1];
-  return `${g.src}. ${g.xs.t || ''}${v ? `. 1초마다 ${(v / 60).toFixed(1)}의 물리 피해` : ''}`;
+  return `${g.src}. ${g.xs.t || ''}${v ? `. ${(v / 60).toFixed(1)} physical damage per second` : ''}`;
 };
 const GXN = { 'Demon Magus': 'Demon Magus' };
 function gLeft(c) {
@@ -26452,11 +26452,12 @@ $('tabs').addEventListener(
   true
 );
 window.addEventListener('beforeunload', e => bdTyped && e.preventDefault());
-// ---- 서버 관리 패널 (운영자): 문의 · 신고 · 회원 · 버그
+// ---- 서버 관리 패널 (운영자): 문의 · 신고 · 회원 · 버그 · 삭제 글
 const adD = document.createElement('dialog');
 adD.className = 'dl ad';
 document.body.append(adD);
-const AD_TAB = [['msg', 'Inquiries'], ['rep', 'Report'], ['user', 'Member'], ['bug', 'Bugs']],
+const AD_TAB = [['msg', 'Inquiries'], ['rep', 'Report'], ['user', 'Member'], ['bug', 'Bugs'], ['del', 'Deleted']],
+  AD_BOARD = { notice: 'Announcements', build_notice: 'Build notices', free: 'Free board', build: 'Build showcase', qna: 'Build Q&A', bug: 'Bug reports' },
   AD_MSG = [['new', 'New'], ['waiting', 'Waiting'], ['done', 'Answered']],
   AD_REASON = { abuse: 'Abuse', ad: 'Advertising', spam: 'Spam', etc: 'Other' },
   AD_BUG = [['received', 'Received'], ['checking', 'Checking'], ['working', 'Working'], ['fixed', 'Done']];
@@ -26478,7 +26479,7 @@ async function adDraw() {
   const seq = ++adSeq,
     { tab, sub, page } = adV;
   try {
-    const url = { msg: `messages?state=${sub}&page=${page}`, rep: `admin/reports?kind=${sub}&page=${page}`, user: `admin/users?page=${page}`, bug: `posts?board=bug&status=${sub}&page=${page}` }[tab],
+    const url = { msg: `messages?state=${sub}&page=${page}`, rep: `admin/reports?kind=${sub}&page=${page}`, user: `admin/users?page=${page}`, bug: `posts?board=bug&status=${sub}&page=${page}`, del: `admin/deleted?${sub ? `kind=${sub}&` : ''}page=${page}` }[tab],
       [r, n] = await Promise.all([bdApi(url), bdApi('admin/summary')]);
     if (seq !== adSeq) return;
     adList = r.items;
@@ -26494,6 +26495,20 @@ async function adDraw() {
       adD.innerHTML = `${head}<div class="ad-main"><table class="bd-t ad-u"><tr><th>Nickname</th><th>ID</th><th>Joined</th><th>Posts</th><th>Comments</th><th>Warnings</th><th>Status</th><th class="a"></th></tr>${adList
         .map(u => `<tr><td>${esc(u.nickname)}</td><td>${esc(u.loginId)}</td><td>${bdDate(u.createdAt, 1).slice(0, 10)}</td><td>${u.postCount}</td><td>${u.commentCount}</td><td>${adWarns(u.warnings || 0)}</td><td>${u.isAdmin ? 'Operator' : u.banned ? 'Suspend' : 'Member'}</td><td class="a">${u.isAdmin ? '' : adActs(u) + adBtn(0, `data-del="${u.id}"`, 'Delete account', ' bad')}</td></tr>`)
         .join('')}</table></div>${pager}`;
+      return;
+    }
+    if (tab === 'del') {
+      // 보기만 한다. 줄을 누르면 내용이 펼쳐진다
+      const day = t => (t ? bdDate(t, 1).slice(0, 10) : '');
+      adD.innerHTML = `${head}<div class="ad-main"><div class="ad-sub">${[['', 'All'], ['post', 'Posts'], ['comment', 'Comments']].map(([k, t]) => adBtn(k === sub, `data-sub="${k}"`, t)).join('')}</div><table class="bd-t ad-u ad-del"><tr><th>Type</th><th>Board</th><th>Title</th><th>Author</th><th>Deleted on</th><th>Kept until</th></tr>${
+        adList
+          .map(i => {
+            const k = i.kind + i.id,
+              on = adV.open === k;
+            return `<tr data-del-row="${k}"${on ? ' class="on"' : ''}><td>${i.kind === 'post' ? 'Posts' : 'Comments'}</td><td>${AD_BOARD[i.board] || esc(i.board)}</td><td><button type="button" class="lk" aria-expanded="${on}">${on ? '▾' : '▸'} ${esc(i.title ?? i.body)}</button></td><td>${bdWho(i.author)}</td><td>${day(i.deletedAt)}</td><td>${day(i.expiresAt)}</td></tr>${on ? `<tr><td colspan="6"><div class="bd-b">${esc(i.body)}</div><small class="dim"><span>Written</span> ${day(i.createdAt)}${i.author?.loginId ? ` · <span>ID</span> ${esc(i.author.loginId)}` : ''}</small></td></tr>` : ''}`;
+          })
+          .join('') || '<tr><td colspan="6" class="e dim">Nothing yet</td></tr>'
+      }</table></div>${pager}`;
       return;
     }
     const subs = tab === 'msg' ? AD_MSG : tab === 'bug' ? AD_BUG : [['post', 'Posts'], ['comment', 'Comments']];
@@ -26530,15 +26545,17 @@ function adAsk(title, html, label, run) {
 }
 const adNote = '<label>Note to send</label><textarea name="note" rows="3" maxlength="1000"></textarea>';
 adD.addEventListener('click', async e => {
+  const row = e.target.closest('[data-del-row]');
+  if (row) return ((adV.open = adV.open === row.dataset.delRow ? '' : row.dataset.delRow), adDraw());
   const b = e.target.closest('button');
   if (!b || (b.form && b.type === 'submit')) return;
   const d = b.dataset;
   if (d.x) return adD.close();
   if (d.t) {
-    adV = { tab: d.t, sub: { msg: 'new', rep: 'post', bug: 'received' }[d.t], page: 1 };
+    adV = { tab: d.t, sub: { msg: 'new', rep: 'post', bug: 'received', del: '' }[d.t], page: 1 };
     return adDraw();
   }
-  if (d.sub) return (Object.assign(adV, { sub: d.sub, page: 1, id: 0 }), adDraw());
+  if (d.sub !== undefined) return (Object.assign(adV, { sub: d.sub, page: 1, id: 0 }), adDraw());
   if (d.pg) return ((adV.page = +d.pg), adDraw());
   if (d.it) return ((adV.id = adV.tab === 'rep' ? d.it : +d.it), adDraw());
   if (d.go) {

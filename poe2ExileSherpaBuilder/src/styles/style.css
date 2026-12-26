@@ -16426,3 +16426,8 @@ div.sm {
 .nw-d > summary small { opacity: .65; font-weight: 400; }
 .nw-d > article { padding-left: 12px; padding-right: 12px; }
 .nw-d > button { width: 100%; }
+
+.ad-del { width: 100%; margin-top: 8px; }
+.ad-del tr[data-del-row] { cursor: pointer; }
+.ad-del tr.on { background: rgba(255, 255, 255, .07); }
+.ad-del td[colspan] .bd-b { white-space: pre-wrap; margin-bottom: 6px; }

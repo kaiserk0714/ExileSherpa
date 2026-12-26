@@ -3936,5 +3936,16 @@
 "장착한 깃발 스킬의 오라를 깃발을 꽂지 않고 계속 적용합니다": "Applies socketed Banner auras constantly without placing the banners",
 "막기에 성공하면 에너지를 얻고, 가득 차면 장착한 주문이 발동합니다": "Gains Energy on Block and triggers socketed spells when full",
 "모래 원반이 만료될 때 모래 원반의 크기에 따라 일정 범위에 피의 지대를 생성합니다": "Creates Blood Ground the size of a Sand Disk when it expires",
-"1초마다 §의 물리 피해": "§ Physical damage per second"
+"1초마다 §의 물리 피해": "§ Physical damage per second",
+". 1초마다 §의 물리 피해": ". § physical damage per second",
+"게시판": "Board",
+"구분": "Type",
+"막기 시 시전": "Cast on Block",
+"보관 만료": "Kept until",
+"빌드 공지": "Build notices",
+"사구의 모래": "Sand of the Dunes",
+"삭제 글": "Deleted",
+"삭제 날짜": "Deleted on",
+"오래 남는 유산": "Enduring Legacy",
+"작성": "Written"
 }

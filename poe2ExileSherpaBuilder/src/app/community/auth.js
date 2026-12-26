@@ -37,7 +37,7 @@ const auErr = e => {
 function auTop() {
   $('usr').hidden = false;
   $('usr').innerHTML = auUser
-    ? `<b>${esc(auUser.nickname)}</b><button type="button" class="btn" id="aum">내정보</button>`
+    ? `<b title="${esc(auUser.nickname)}">${esc(auUser.nickname)}</b><span><button type="button" class="btn" id="auo">로그아웃</button><button type="button" class="btn" id="aum">내정보</button></span>`
     : '<button type="button" class="btn on" id="aui">로그인</button>';
 }
 const auCodeIn = '<label for="au-code">인증 앱 6자리</label><input id="au-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>';
@@ -149,6 +149,7 @@ async function auOut() {
 }
 $('usr').addEventListener('click', e => {
   if (e.target.id === 'aui') auLogin();
+  else if (e.target.id === 'auo') auOut();
   else if (e.target.id === 'aum') bdMe();
 });
 // 서버가 있을 때만 상단에 로그인 자리를 보여 준다. 규칙 값(/api/config)은 서버에 있으면 쓴다

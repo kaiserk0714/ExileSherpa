@@ -25303,7 +25303,7 @@ const auErr = e => {
 function auTop() {
   $('usr').hidden = false;
   $('usr').innerHTML = auUser
-    ? `<b>${esc(auUser.nickname)}</b><button type="button" class="btn" id="aum">My account</button>`
+    ? `<b title="${esc(auUser.nickname)}">${esc(auUser.nickname)}</b><span><button type="button" class="btn" id="auo">Log out</button><button type="button" class="btn" id="aum">My account</button></span>`
     : '<button type="button" class="btn on" id="aui">Log in</button>';
 }
 const auCodeIn = '<label for="au-code">6-digit code from your app</label><input id="au-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>';
@@ -25415,6 +25415,7 @@ async function auOut() {
 }
 $('usr').addEventListener('click', e => {
   if (e.target.id === 'aui') auLogin();
+  else if (e.target.id === 'auo') auOut();
   else if (e.target.id === 'aum') bdMe();
 });
 // 서버가 있을 때만 상단에 로그인 자리를 보여 준다. 규칙 값(/api/config)은 서버에 있으면 쓴다
@@ -25632,7 +25633,7 @@ function bdAsk(title, text, label, run) {
 }
 function bdMe() {
   bdD.onsubmit = null;
-  bdD.innerHTML = `<div class="au-h"><h2>My account</h2><button type="button" class="btn" data-x="1" aria-label="Close">✕</button></div><p><b>${esc(auUser.nickname)}</b></p><div class="bd-row"><button type="button" class="btn" data-me="msg">Messages</button><button type="button" class="btn" data-me="out">Log out</button><button type="button" class="btn" data-me="quit">Delete account</button></div>`;
+  bdD.innerHTML = `<div class="au-h"><h2>My account</h2><button type="button" class="btn" data-x="1" aria-label="Close">✕</button></div><p><b>${esc(auUser.nickname)}</b></p><div class="bd-row"><button type="button" class="btn" data-me="msg">Messages</button><button type="button" class="btn" data-me="quit">Delete account</button></div>`;
   bdD.showModal();
   if (auCfg.buildTag) {
     bdD.insertAdjacentHTML('beforeend', '<h3>Posts that tag my builds</h3><div class="bd-mine"></div>');
@@ -25668,8 +25669,7 @@ bdD.addEventListener('click', async e => {
   bdD.close();
   if (k === 'msg') {
     if (bdLeave()) bdGo({ board: 'msg' });
-  } else if (k === 'out') auOut();
-  else
+  } else
     bdAsk(
       'Delete account',
       '<p class="au-warn">Deleting your account cannot be undone.</p><p>Your posts, comments and messages to the operator stay and are shown as "Deleted user". Delete anything you want removed first.</p><p>Your ID and nickname cannot be used again.</p>',

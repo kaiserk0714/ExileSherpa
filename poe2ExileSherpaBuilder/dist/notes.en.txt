@@ -3,7 +3,10 @@
 - Added Community (announcements, free board, shared builds, build Q&A) and Support (bug reports, message the operator) to the left menu
 - Six-digit authenticator code required to write, edit or delete
 - Attach a build code and open it from a post
-- Added sign-out and account deletion under My account
+- Added Log out and My account buttons at the top, with account deletion under My account
+- Tag a shared build in posts (required in Q&A); posts that tag your build are listed under My account
+## Screen
+- Fixed the top selectors changing width with the sign-in state
 
 # 1.56.0 | 2026-12-26 | Improved
 ## Home

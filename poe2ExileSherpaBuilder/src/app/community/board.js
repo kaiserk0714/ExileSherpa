@@ -201,7 +201,7 @@ function bdAsk(title, text, label, run) {
 }
 function bdMe() {
   bdD.onsubmit = null;
-  bdD.innerHTML = `<div class="au-h"><h2>내정보</h2><button type="button" class="btn" data-x="1" aria-label="닫기">✕</button></div><p><b>${esc(auUser.nickname)}</b></p><div class="bd-row"><button type="button" class="btn" data-me="msg">운영자 메시지</button><button type="button" class="btn" data-me="out">로그아웃</button><button type="button" class="btn" data-me="quit">탈퇴</button></div>`;
+  bdD.innerHTML = `<div class="au-h"><h2>내정보</h2><button type="button" class="btn" data-x="1" aria-label="닫기">✕</button></div><p><b>${esc(auUser.nickname)}</b></p><div class="bd-row"><button type="button" class="btn" data-me="msg">운영자 메시지</button><button type="button" class="btn" data-me="quit">탈퇴</button></div>`;
   bdD.showModal();
   if (auCfg.buildTag) {
     bdD.insertAdjacentHTML('beforeend', '<h3>내 빌드를 태그한 글</h3><div class="bd-mine"></div>');
@@ -237,8 +237,7 @@ bdD.addEventListener('click', async e => {
   bdD.close();
   if (k === 'msg') {
     if (bdLeave()) bdGo({ board: 'msg' });
-  } else if (k === 'out') auOut();
-  else
+  } else
     bdAsk(
       '탈퇴',
       '<p class="au-warn">탈퇴하면 되돌릴 수 없습니다.</p><p>글, 댓글, 운영자 메시지는 남고 "탈퇴한 사용자"로 표시됩니다. 지우려는 글은 먼저 삭제해 주십시오.</p><p>아이디와 닉네임은 다시 사용할 수 없습니다.</p>',

@@ -1751,7 +1751,7 @@ function makeCalc(D, E) {
     const { S, W } = sources(r, o, nodes),
       base = S.flatMap(s => s.L);
     const f = L => Math.max(...ps.map(p => mix(run(r, o, L, W, p, false).dps, run(r, o, L, W, p, true).dps, 0.26)));
-    const C = D.P.filter(s => !s.L && s.T > 0 && E.fits(r.P.g, s))
+    const C = D.P.filter(s => !s.L && s.T > 0 && E.fits(r.P.g, s) && E.canUse(r.P.g, s, r.o.asc, r.P.el.cold > 0))
         .map(s => ({ s, v: E.supScore(s, r.P, r.P.g), M: supMods(s, r.P) }))
         .map(z => ({ ...z, cd: z.M.some(m => m.c) && !z.M.some(m => !m.c && m.v > 0) }))
         .filter(z => z.v > 3)

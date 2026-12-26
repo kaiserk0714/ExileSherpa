@@ -1,7 +1,7 @@
 // 젬 퀄리티: 직접 바꾼 값, 불러온 값, 기본값(65레벨부터 20%) 순서
 let QB = 0,
   QM = {};
-const gB = g => S.gq?.[g.n] ?? IM?.act.get(g.n)?.q ?? (S.lv >= 65 ? 20 : 0),
+const gB = g => S.gq?.[g.n] ?? IM?.act.get(g.n)?.q ?? (!g.gr && !g.xs && S.lv >= 65 ? 20 : 0), // 전직·장비 스킬은 퀄리티를 못 올린다
   gQ = g => gB(g) + gX(g),
   gX = g => QB + (QM[g.n] || 0);
 // 패시브와 장비가 주는 "모든 스킬의 퀄리티 +N%"

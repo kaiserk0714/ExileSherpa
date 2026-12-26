@@ -1,3 +1,8 @@
+# 1.62.29 | 2026-12-27 | Fixed
+## Screen
+- Ascendancy and item skills show 0% quality
+- Support recommendations skip gems whose condition cannot be met (darkness, freeze, speed on triggered skills)
+
 # 1.62.28 | 2026-12-27 | Fixed
 ## Screen
 - Fixed the empty support gem picker for ascendancy and item skills

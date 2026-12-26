@@ -118,13 +118,14 @@ function makeAdvise(D, E, K, Z, RO) {
       M = new Map(),
       u = r.P.U && r.P.U.s;
     for (const z of [...(r.R0 || r).U.main, ...(r.R0 || r).U.alt, ...r.U.lin]) M.set(z.s, z.pct || 0);
+    const ok = s => E.fits(r.P.g, s) && E.canUse(r.P.g, s, r.o.asc, r.P.el.cold > 0);
     if (u)
       for (const [n, p] of u.g) {
         const s = D.P.find(q => q.n === n);
-        if (s && p >= (s.L ? 10 : 3) && E.fits(r.P.g, s)) M.set(s, p);
+        if (s && p >= (s.L ? 10 : 3) && ok(s)) M.set(s, p);
       }
     {
-      const C = D.P.filter(s => s.T > 0 && !s.L && !M.has(s) && E.fits(r.P.g, s))
+      const C = D.P.filter(s => s.T > 0 && !s.L && !M.has(s) && ok(s))
         .map(s => [s, E.supScore(s, r.P, r.P.g) * E.PRAC(s) + synOf(s, r, on).length * 8])
         .filter(z => z[1] > 3)
         .sort((a, b) => b[1] - a[1])

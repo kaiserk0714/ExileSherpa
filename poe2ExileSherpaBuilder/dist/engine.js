@@ -2078,6 +2078,17 @@ function makeEngine(D, ASC, SPI) {
       M = s.im ? T : new Set([...g.st, ...g.mt]);
     return !(s.x.length && rpn(s.x, T)) && (!s.q.length || rpn(s.q, M));
   };
+  // 추천 전용: 장착은 되지만 조건을 만들 수 없어 효과가 없는 보조 젬을 뺀다. 새 조건은 여기에만 넣는다(cowork/Cowork.md)
+  const canUse = (g, s, asc, cold) => {
+    const d = s.d;
+    if (/Consum\w+ Darkness|spend Darkness|grant you Darkness/i.test(d) && asc !== 'Acolyte of Chayula') return false;
+    if (
+      /Freezing a target|Frozen (targets|enemies)|Consume Freeze|it Freezes|inflicts Freeze|Freeze it inflicts|effective at Freezing/i.test(d) &&
+      !(cold || g.st.includes('Cold'))
+    )
+      return false;
+    return !(/(Attack|cast) faster/i.test(d) && (g.st.includes('Triggered') || g.st.includes('InbuiltTrigger')));
+  };
   function supScore(s, P, g) {
     let r = 0;
     const k = P.k,
@@ -3036,8 +3047,8 @@ function makeEngine(D, ASC, SPI) {
     if (/less damage|cannot|no longer/.test(t) && dmg) v -= 6;
     return v;
   }
-  function subSup(asc, g, mx) {
-    const k = g.n + '|' + (mx || 0);
+  function subSup(asc, g, mx, cold) {
+    const k = [g.n, mx || 0, asc, cold ? 1 : 0].join('|');
     let q = memoS.get(k);
     if (q) return q;
     const dm = D.G.includes(g) && isMain(g) && !g.st.includes('Warcry') && !(g.sp > 0), // 전직·장비 스킬은 D.G에 없다
@@ -3046,7 +3057,7 @@ function makeEngine(D, ASC, SPI) {
         : null;
     const F = new Set(),
       sup = [],
-      C = D.P.filter(s => !s.L && s.T > 0 && fits(g, s))
+      C = D.P.filter(s => !s.L && s.T > 0 && fits(g, s) && canUse(g, s, asc, cold))
         .map(s => ({ s, v: subVal(g, s) + (P ? Math.min(40, supScore(s, P, g)) * PRAC(s) * 0.5 : 0) }))
         .sort((a, b) => b.v - a.v || b.s.T - a.s.T);
     for (const z of C) {
@@ -3407,6 +3418,7 @@ function makeEngine(D, ASC, SPI) {
     FRIEND,
     SPI: sp,
     subSup,
+    canUse,
     tree,
     usage,
     pctOf,

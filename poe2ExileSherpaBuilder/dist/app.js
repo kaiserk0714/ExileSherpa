@@ -633,7 +633,7 @@ function nwGo() {
 // 젬 퀄리티: 직접 바꾼 값, 불러온 값, 기본값(65레벨부터 20%) 순서
 let QB = 0,
   QM = {};
-const gB = g => S.gq?.[g.n] ?? IM?.act.get(g.n)?.q ?? (S.lv >= 65 ? 20 : 0),
+const gB = g => S.gq?.[g.n] ?? IM?.act.get(g.n)?.q ?? (!g.gr && !g.xs && S.lv >= 65 ? 20 : 0), // 전직·장비 스킬은 퀄리티를 못 올린다
   gQ = g => gB(g) + gX(g),
   gX = g => QB + (QM[g.n] || 0);
 // 패시브와 장비가 주는 "모든 스킬의 퀄리티 +N%"
@@ -11423,7 +11423,11 @@ const sRole = s => {
 function subRecL(z) {
   const cur = [...(z.sup || []), ...(z.lin || [])],
     F = new Set(cur.map(q => q.s.f || q.s.n)),
-    J = E.subSup(S.asc, z.g, 16),
+    // 공격은 장비에 냉기 피해가 있으면 동결할 수 있다
+    cold =
+      r.P.el.cold > 0 ||
+      (z.g.st.includes('Attack') && !!IM && Object.values(IM.slots).some(s => s.lines.some(l => /(Adds|Gain).*Cold/i.test(l)))),
+    J = E.subSup(S.asc, z.g, 16, cold),
     full = cur.length >= 5,
     cr = /^(Infernal|Seismic) Cry$/.test(z.g.n),
     L = [...J.sup, ...J.lin]

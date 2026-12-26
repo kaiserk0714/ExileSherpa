@@ -640,7 +640,11 @@ const sRole = s => {
 function subRecL(z) {
   const cur = [...(z.sup || []), ...(z.lin || [])],
     F = new Set(cur.map(q => q.s.f || q.s.n)),
-    J = E.subSup(S.asc, z.g, 16),
+    // 공격은 장비에 냉기 피해가 있으면 동결할 수 있다
+    cold =
+      r.P.el.cold > 0 ||
+      (z.g.st.includes('Attack') && !!IM && Object.values(IM.slots).some(s => s.lines.some(l => /(Adds|Gain).*Cold/i.test(l)))),
+    J = E.subSup(S.asc, z.g, 16, cold),
     full = cur.length >= 5,
     cr = /^(Infernal|Seismic) Cry$/.test(z.g.n),
     L = [...J.sup, ...J.lin]

@@ -49,13 +49,28 @@ function news() {
       });
     return;
   }
-  el.innerHTML = `<div class="nw-w"><nav class="nw-n" aria-label="버전 목록">${NW.map((z, i) => `<button data-nw="${i}"><b>Ver ${esc(z.v)}</b><small>${esc(z.d)}</small></button>`).join('')}</nav><div class="nw-b" tabindex="0">${NW.map((z, i) => `<article id="nw-${i}"><header><h2>Ver ${esc(z.v)}</h2><time>${esc(z.d)}</time>${z.g.map(g => `<span class="nw-g">${esc(g)}</span>`).join('')}${i ? '' : '<span class="nw-g on">최신</span>'}</header>${z.p.map(p => `<p class="nw-p">${esc(p)}</p>`).join('')}${z.s.map(s => `<h3>${esc(s.t)}</h3><ul>${s.i.map(q => `<li>${esc(q)}</li>`).join('')}</ul>`).join('')}</article>`).join('')}</div></div>`;
+  const btn = (z, i) => `<button data-nw="${i}"><b>Ver ${esc(z.v)}</b><small>${esc(z.d)}</small></button>`,
+    art = (z, i) => `<article id="nw-${i}"><header><h2>Ver ${esc(z.v)}</h2><time>${esc(z.d)}</time>${z.g.map(g => `<span class="nw-g">${esc(g)}</span>`).join('')}${i ? '' : '<span class="nw-g on">최신</span>'}</header>${z.p.map(p => `<p class="nw-p">${esc(p)}</p>`).join('')}${z.s.map(s => `<h3>${esc(s.t)}</h3><ul>${s.i.map(q => `<li>${esc(q)}</li>`).join('')}</ul>`).join('')}</article>`;
+  // 최신 9개만 그대로 두고 나머지는 날짜별로 접는다
+  const list = f => {
+    const M = new Map();
+    NW.slice(9).forEach((z, i) => (M.get(z.d) || M.set(z.d, []).get(z.d)).push(f(z, i + 9)));
+    return (
+      NW.slice(0, 9).map(f).join('') +
+      [...M].map(([d, a]) => `<details class="nw-d"><summary><span>${esc(d)}</span><small>${a.length}개</small></summary>${a.join('')}</details>`).join('')
+    );
+  };
+  el.innerHTML = `<div class="nw-w"><nav class="nw-n" aria-label="버전 목록">${list(btn)}</nav><div class="nw-b" tabindex="0">${list(art)}</div></div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-nw]');
-  if (b)
-    $('nw-' + b.dataset.nw)?.scrollIntoView({
+  if (b) {
+    const a = $('nw-' + b.dataset.nw),
+      d = a?.closest('details');
+    if (d) d.open = true;
+    a?.scrollIntoView({
       block: 'start',
       behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'
     });
+  }
 });

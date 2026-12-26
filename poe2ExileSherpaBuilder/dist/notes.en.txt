@@ -1,3 +1,7 @@
+# 1.62.26 | 2026-12-27 | Fixed
+## Screen
+- Patch notes show the latest 9; older ones are folded by date
+
 # 1.62.25 | 2026-12-27 | Fixed
 ## Data
 - Added the missing Repulsion skill gem

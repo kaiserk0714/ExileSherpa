@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><title>Exile Sherpa - POE2 빌드</title><link rel="icon" type="image/png" href="favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="boot.js?v=43bb61aa"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=b69619cb"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=4001fd2d"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=b6a4aea2">
+<script src="boot.js?v=e069436f"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=b69619cb"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=4001fd2d"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=b6a4aea2">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -16424,6 +16424,15 @@ div.sm {
 #bd .bd-bcard:not(.none):hover { border-color: #b89a4a; }
 #bd .bd-t tr:has([data-post]) { cursor: pointer; }
 #bd .bd-t tr:has([data-post]):hover td { background: #222833; }
+
+.nw-d { flex: none; margin: 6px 0; border: 1px solid var(--line, #444); border-radius: 4px; }
+.nw-d > summary { display: flex; gap: 8px; padding: 9px 12px; font-weight: 700; cursor: pointer; }
+.nw-d > summary::before { content: '▸'; opacity: .7; }
+.nw-d[open] > summary::before { content: '▾'; }
+.nw-d > summary span { margin-right: auto; }
+.nw-d > summary small { opacity: .65; font-weight: 400; }
+.nw-d > article { padding-left: 12px; padding-right: 12px; }
+.nw-d > button { width: 100%; }
 </style>
 </head><body>
 <div id="app"><div id="bz" role="status" hidden>계산 중…</div>

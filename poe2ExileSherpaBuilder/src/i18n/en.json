@@ -1832,7 +1832,6 @@
 "스킬·속성 검색": "Search by skill name or element",
 "고유·효과 검색": "Search by unique name or effect",
 "룬·효과 검색": "Search by rune name or effect",
-"불러온 상태로": "Back to the imported build",
 "소켓 추가 방법": "How to get more sockets",
 "게임 적용 방법": "How to set this up in game",
 "보조 젬·스킬 찾기": "Find supports and skills",
@@ -3958,5 +3957,6 @@
 "신고된 게시글": "Reported post",
 "운영자 답장": "Admin reply",
 "제보 내용": "Report",
-"추가 문의": "Follow-up"
+"추가 문의": "Follow-up",
+"빌드 되돌리기": "Revert build"
 }

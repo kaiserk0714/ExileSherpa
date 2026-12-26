@@ -1,3 +1,7 @@
+# 1.62.32 | 2026-12-27 | Fixed
+## Screen
+- Settings menu item renamed to 'Revert build'
+
 # 1.62.31 | 2026-12-27 | Fixed
 ## Screen
 - Server management: clearer panels, scrollbar, button spacing

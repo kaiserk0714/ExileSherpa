@@ -69,6 +69,7 @@ function bdLeave() {
 function bdClose() {
   bdOn = 0;
   bdSeq++;
+  mgL = '';
   bdEl.hidden = true;
   bdEl.innerHTML = '';
   bdEl.inert = false;
@@ -82,18 +83,18 @@ function bdBoot() {
     board = h.get('b');
   if (BD_NAME[board]) bdGo({ board, id: +h.get('id') || undefined, page: +h.get('p') || undefined });
   // 첫 페이지에서 들어오면 맨 위 공지사항을 연다. 패치 노트로 온 때는 그대로 둔다
-  else if (fromHome && S.tab !== 'news') {
-    // 펼쳐 둔 메뉴 묶음도 모두 접는다
-    MG = {};
-    mgL = mgOf(curT());
-    mgS();
-    bdGo({ board: 'build_notice' });
-    mgUp();
-  }
+  else if (fromHome && S.tab !== 'news') bdGo({ board: 'build_notice' });
 }
 function bdGo(v) {
   // 게시판을 새로 열 때만 그 묶음을 펼친다. 그 뒤에는 누르는 대로 접고 편다
-  if (!bdOn || v.board !== bdV.board) for (const [k, , items] of BD_MENU) if (items.some(i => i[0] === v.board)) bdOpen[k] = 1;
+  if (!bdOn || v.board !== bdV.board) for (const [k, , items] of BD_MENU) bdOpen[k] = items.some(i => i[0] === v.board) ? 1 : 0;
+  // 게시판에 들어오면 전에 열었던 묶음은 접는다
+  if (!bdOn) {
+    MG = {};
+    mgL = mgOf(curT());
+    mgS();
+    mgUp();
+  }
   bdOn = 1;
   bdV = v;
   bdTyped = 0;

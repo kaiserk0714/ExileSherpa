@@ -1,3 +1,7 @@
+# 1.62.9 | 2026-12-27 | Fixed
+## Screen
+- Opening or reloading a board keeps only that board's menu open
+
 # 1.62.8 | 2026-12-27 | Fixed
 ## Screen
 - Reloading on a board no longer expands a collapsed menu

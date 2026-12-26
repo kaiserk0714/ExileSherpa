@@ -149,3 +149,14 @@ test('signup rules, login lock, boards, messages and account deletion', async ()
   assert.equal((await call('POST', '/api/auth/signup/start', { loginId: 'newid', nickname: '테스터', ...agree }, { ip: '4.4.4.4' })).code, 'nickname_taken');
   assert.equal((await call('GET', '/api/nothing')).code, 'not_found');
 });
+
+test('scheduled run removes only expired rows', async () => {
+  const count = (table) => env.DB.raw.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n;
+  env.DB.raw.exec('DELETE FROM signup_ips; DELETE FROM sessions');
+  const now = Math.floor(clock / 1000);
+  env.DB.raw.exec(`INSERT INTO signup_ips VALUES ('old', ${now}), ('new', ${now + 60})`);
+  env.DB.raw.exec(`INSERT INTO sessions VALUES ('old', 1, ${now - 1}), ('new', 1, ${now + 60})`);
+  await worker.scheduled({}, env);
+  assert.equal(count('signup_ips'), 1);
+  assert.equal(count('sessions'), 1);
+});

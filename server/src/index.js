@@ -1,4 +1,4 @@
-import { ApiError, fail, json } from './http.js';
+import { ApiError, fail, json, nowSeconds } from './http.js';
 import * as auth from './auth.js';
 import * as board from './board.js';
 
@@ -44,7 +44,18 @@ async function readBody(env, request, url) {
   }
 }
 
+// 요청이 없어도 만료된 가입 IP 값과 로그인 기록을 지운다
+async function purgeExpired(env) {
+  await env.DB.batch(['signup_ips', 'sessions'].map(
+    (table) => env.DB.prepare(`DELETE FROM ${table} WHERE expires_at <= ?`).bind(nowSeconds(env))
+  ));
+}
+
 export default {
+  async scheduled(controller, env) {
+    await purgeExpired(env);
+  },
+
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);

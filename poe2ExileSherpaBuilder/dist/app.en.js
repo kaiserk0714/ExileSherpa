@@ -255,13 +255,13 @@ const loadUR = () =>
       URP = null;
     }));
 // data.json의 압축을 푼 크기. 빌드 때 stamp.py가 채운다
-const DATA_SIZE = +'2448124';
+const DATA_SIZE = +'2448947';
 async function boot() {
   // 게임 패치·자료 날짜는 빌드 때 채워서 자료를 받기 전부터 같은 자리에 보인다
   $('ver').innerHTML = `Game patch ${'1.0.1'}<br>Data ${'2026-12-24'}`;
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]);
   try {
-    const res = await fetch(AT + 'data.json?v=6f2564ad');
+    const res = await fetch(AT + 'data.json?v=b69619cb');
     if (!res.ok) throw 0;
     const rd = res.body.getReader(),
       ch = [];
@@ -4073,7 +4073,7 @@ const gKind = g => {
 };
 // 젬 그림: GGG 이미지 서버 주소를 그대로 불러오고, 거기 주소가 없는 젬만 poe2db 주소를 쓴다(파일은 저장하지 않음). 주소가 없거나 못 불러오면 위 기호가 남는다
 let ICN = null;
-fetch(AT + 'icons.json?v=1c6cec92')
+fetch(AT + 'icons.json?v=0993abdc')
   .then(x => x.json())
   .then(x => {
     ICN = x;
@@ -9801,7 +9801,7 @@ function lvl() {
 }
 // ---- 젬 툴팁: 이름 위에 1초 머물면 한글 설명과 수치를 보여 준다 (클릭하면 그대로 poe2db)
 let TIPS = null;
-fetch(AT + 'tips.json?v=5b0da11d')
+fetch(AT + 'tips.json?v=441b36cd')
   .then(x => x.json())
   .then(x => {
     TIPS = x;

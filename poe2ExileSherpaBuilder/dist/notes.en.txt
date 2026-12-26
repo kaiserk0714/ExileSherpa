@@ -1,3 +1,7 @@
+# 1.62.25 | 2026-12-27 | Fixed
+## Data
+- Added the missing Repulsion skill gem
+
 # 1.62.24 | 2026-12-27 | Fixed
 ## Screen
 - Board lists appear right away when reopened

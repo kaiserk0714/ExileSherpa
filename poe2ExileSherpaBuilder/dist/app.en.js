@@ -2907,7 +2907,7 @@ function dropIM() {
 let KOP = null;
 const loadKO = () =>
   (KOP ||= (async () => {
-    const q = await fetch(AT + 'ko.json?v=b8610378');
+    const q = await fetch(AT + 'ko.json?v=cf7e5b07');
     if (!q.ok) throw IMPE('Could not download the stat data. Check your connection and press again.');
     KOI = await q.json();
     IP = makeImport(D, E, KOI);

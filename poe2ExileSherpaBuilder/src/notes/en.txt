@@ -1,3 +1,7 @@
+# 1.58.5 | 2026-12-26 | Fixed
+## Gear
+- Fixed missing effect text of the other Mageblood legacies
+
 # 1.58.4 | 2026-12-26 | Fixed
 ## PoB
 - Fixed Mageblood legacies differing in PoB export

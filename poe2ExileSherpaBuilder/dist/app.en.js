@@ -25732,13 +25732,13 @@ async function bdPost(v, put) {
           ? `<div class="bd-code"><span class="r"></span><button type="button" class="btn on" data-act="gopen">Open build</button><button type="button" class="btn" data-act="gpob">PoB code</button><button type="button" class="btn" data-act="ask">Ask</button></div>`
           : `<div class="bd-code"><code>${esc(p.buildCode.slice(0, 90))}</code><button type="button" class="btn" data-act="copy">Copy code</button><button type="button" class="btn on" data-act="open">Open this build</button></div>`) +
       (v.board === 'bug' && auUser?.isAdmin
-        ? `<form data-bdf="status" class="bd-row"><select name="status">${Object.entries(BD_ST).map(([k, t]) => `<option value="${k}"${p.status === k ? ' selected' : ''}>${t}</option>`).join('')}</select>${bdCode}<button class="btn">Change status</button><p class="au-e" role="alert"></p></form>`
+        ? `<form data-bdf="status" class="bd-row"><select name="status">${Object.entries(BD_ST).map(([k, t]) => `<option value="${k}"${p.status === k ? ' selected' : ''}>${t}</option>`).join('')}</select><button class="btn">Change status</button><p class="au-e" role="alert"></p></form>`
         : '') +
       (p.canEdit ? '<div class="bd-row"><button type="button" class="btn" data-act="edit">Crystal</button><button type="button" class="btn" data-act="del">Delete</button></div>' : '') +
       `</article><div class="bd-card"><b><span>Comments</span> ${comments.length}</b>${comments
         .map(c => `<div class="bd-cm"><p class="dim">${bdWho(c.author)} · ${bdDate(c.createdAt, 1)}${c.canDelete ? ` · <button type="button" data-delc="${c.id}">Delete</button>` : ''}</p><div class="bd-b">${esc(c.body)}</div></div>`)
         .join('')}` +
-      (auUser ? `<form data-bdf="comment"><textarea name="body" rows="2" maxlength="1000" placeholder="Write a comment" required></textarea><div class="bd-row">${bdCode}<button class="btn on">Post comment</button></div><p class="au-e" role="alert"></p></form>` : '<p class="dim">Sign in to write a comment</p>') +
+      (auUser ? `<form data-bdf="comment"><textarea name="body" rows="2" maxlength="1000" placeholder="Write a comment" required></textarea><div class="bd-row"><button class="btn on">Post comment</button></div><p class="au-e" role="alert"></p></form>` : '<p class="dim">Sign in to write a comment</p>') +
       '</div>'
   );
 }
@@ -25761,8 +25761,8 @@ async function bdForm(v, put) {
   put(
     `<div class="bd-h"><h2><span>${BD_NAME[v.board]}</span> · <span>${p ? 'Crystal' : 'Write'}</span></h2>${msg ? '<span class="dim">Only you and the operator can see this</span>' : ''}</div>
 <form data-bdf="write" class="bd-card"><label for="bd-ti">Title</label><input id="bd-ti" name="title" maxlength="100" required value="${p ? esc(p.title) : ''}">${tag}<label for="bd-bo">Content</label><textarea id="bd-bo" name="body" rows="12" maxlength="10000" required>${p ? esc(p.body) : ''}</textarea>` +
-      (v.board !== 'build' ? '' : `<label for="bd-bc">Guide code</label><div class="bd-row top"><textarea id="bd-bc" name="buildCode" rows="3" maxlength="100000" placeholder="Paste a guide code starting with ESG2-">${p ? esc(bdSplit(p.buildCode)[0]) : ''}</textarea><button type="button" class="btn" data-act="mine">Insert current guide</button></div>`) +
-      `<div class="bd-row">${bdCode}<button type="button" class="btn" data-act="cancel">Cancel</button><button class="btn on">${p ? 'Save' : 'Post'}</button></div><p class="au-e" role="alert"></p></form>`
+      (v.board !== 'build' ? '' : `<label for="bd-bc">Guide code</label><div class="bd-row top"><textarea id="bd-bc" name="buildCode" rows="3" maxlength="100000" placeholder="Paste a guide code starting with ESG2-">${p ? esc(bdSplit(p.buildCode)[0]) : ''}</textarea></div>`) +
+      `<div class="bd-row"><button type="button" class="btn" data-act="cancel">Cancel</button><button class="btn on">${p ? 'Save' : 'Post'}</button></div><p class="au-e" role="alert"></p></form>`
   );
 }
 async function bdMsg(v, put) {
@@ -25783,27 +25783,60 @@ async function bdMsg(v, put) {
   put(
     `<div class="bd-h"><button type="button" class="btn" data-act="list">List</button><h2>Contact us</h2></div><article class="bd-card"><h3>${esc(m.title)}</h3><p class="dim">${bdWho(m.author)} · ${bdDate(m.createdAt, 1)}</p><div class="bd-b">${esc(m.body)}</div></article><div class="bd-card"><b><span>Replies</span> ${replies.length}</b>${replies
       .map(c => `<div class="bd-cm"><p class="dim">${bdWho(c.author)}${c.author.isAdmin ? ' (<span>Operator</span>)' : ''} · ${bdDate(c.createdAt, 1)}</p><div class="bd-b">${esc(c.body)}</div></div>`)
-      .join('')}<form data-bdf="reply"><textarea name="body" rows="3" maxlength="10000" placeholder="Write a reply" required></textarea><div class="bd-row">${bdCode}<button class="btn on">Send reply</button></div><p class="au-e" role="alert"></p></form></div>`
+      .join('')}<form data-bdf="reply"><textarea name="body" rows="3" maxlength="10000" placeholder="Write a reply" required></textarea><div class="bd-row"><button class="btn on">Send reply</button></div><p class="au-e" role="alert"></p></form></div>`
   );
 }
-// 6자리 번호를 받고 실행하는 창 (삭제, 탈퇴)
-function bdAsk(title, text, label, run) {
+// 인증한 지 30분이 지나 서버가 번호를 달라고 할 때만 창을 띄워 받고 같은 요청을 다시 보낸다
+async function bdSend(path, method, body) {
+  try {
+    return await bdApi(path, method, body);
+  } catch (err) {
+    if (err.message !== 'code_required') throw err;
+  }
+  return new Promise((ok, no) => {
+    const d = document.createElement('dialog');
+    d.className = 'dl au';
+    d.innerHTML = `<div class="au-h"><h2>Verification</h2><button type="button" class="btn" data-x="1" aria-label="Close">✕</button></div><form>${bdCode}<p class="au-e" role="alert"></p><button class="btn on au-go">OK</button></form>`;
+    d.onclick = e => e.target.closest('[data-x]') && d.close();
+    d.onclose = () => {
+      d.remove();
+      no(new Error('cancel'));
+    };
+    d.onsubmit = async e => {
+      e.preventDefault();
+      const b = d.querySelector('.au-go');
+      b.disabled = true;
+      try {
+        ok(await bdApi(path, method, { ...body, code: e.target.code.value }));
+        d.close();
+      } catch (err) {
+        d.querySelector('.au-e').textContent = bdWhy(err);
+        b.disabled = false;
+      }
+    };
+    document.body.append(d);
+    d.showModal();
+    d.querySelector('input').focus();
+  });
+}
+// 확인하고 실행하는 창 (삭제, 탈퇴). 탈퇴는 항상 번호를 받는다
+function bdAsk(title, text, label, run, code) {
   bdD.className = 'dl au';
-  bdD.innerHTML = `<div class="au-h"><h2>${title}</h2><button type="button" class="btn" data-x="1" aria-label="Close">✕</button></div>${text}<form>${bdCode}<p class="au-e" role="alert"></p><button class="btn on au-go">${label}</button></form>`;
+  bdD.innerHTML = `<div class="au-h"><h2>${title}</h2><button type="button" class="btn" data-x="1" aria-label="Close">✕</button></div>${text}<form>${code ? bdCode : ''}<p class="au-e" role="alert"></p><button class="btn on au-go">${label}</button></form>`;
   bdD.onsubmit = async e => {
     e.preventDefault();
     const b = e.target.querySelector('.au-go');
     b.disabled = true;
     try {
-      await run(e.target.code.value);
+      await run(e.target.code?.value);
       bdD.close();
     } catch (err) {
-      bdD.querySelector('.au-e').textContent = bdWhy(err);
+      bdD.querySelector('.au-e').textContent = err.message === 'cancel' ? '' : bdWhy(err);
       b.disabled = false;
     }
   };
   bdD.showModal();
-  bdD.querySelector('input').focus();
+  bdD.querySelector('input')?.focus();
 }
 const BD_NEWS = { tag: 'Tagged build', comment: 'Comments', reply: 'Replies', message: 'New inquiry' };
 function bdMe() {
@@ -25875,7 +25908,8 @@ bdD.addEventListener('click', async e => {
         auUser = null;
         auTop();
         if (bdOn) bdGo({ board: bdV.board });
-      }
+      },
+      true
     );
 });
 
@@ -25888,8 +25922,8 @@ bdEl.addEventListener('click', e => {
   if (b.dataset.tag) return bdGo({ board: 'build', id: +b.dataset.tag });
   if (b.dataset.page) return bdGo({ board, page: +b.dataset.page });
   if (b.dataset.delc)
-    return bdAsk('Delete comment', '<p>Deletion cannot be undone.</p>', 'Delete', async code => {
-      await bdApi('comments/' + b.dataset.delc, 'DELETE', { code });
+    return bdAsk('Delete comment', '<p>Deletion cannot be undone.</p>', 'Delete', async () => {
+      await bdSend('comments/' + b.dataset.delc, 'DELETE');
       bdDraw();
     });
   const act = b.dataset.act;
@@ -25900,8 +25934,8 @@ bdEl.addEventListener('click', e => {
     if (bdLeave()) bdGo(v.id ? { board, id: v.id } : { board });
   } else if (act === 'edit') bdGo({ board, id: v.id, post: v.post, form: 1 });
   else if (act === 'del')
-    bdAsk('Delete post', '<p>Deletion cannot be undone. Comments are deleted too.</p>', 'Delete', async code => {
-      await bdApi('posts/' + v.id, 'DELETE', { code });
+    bdAsk('Delete post', '<p>Deletion cannot be undone. Comments are deleted too.</p>', 'Delete', async () => {
+      await bdSend('posts/' + v.id, 'DELETE');
       bdGo({ board });
     });
   else if (act === 'more') {
@@ -25940,16 +25974,6 @@ bdEl.addEventListener('click', e => {
   } else if (act === 'ask') {
     if (!auUser) return auLogin();
     bdGo({ board: 'qna', form: 1, tag: v.post.id, tagPost: { id: v.post.id, title: v.post.title, author: v.post.author } });
-  } else if (act === 'mine') {
-    b.disabled = true;
-    gyLoad();
-    (gyG().sg.some(z => z.st) ? gyEnc(gyG()) : Promise.reject())
-      .then(code => {
-        bdEl.querySelector('#bd-bc').value = code;
-        bdTyped = 1;
-      })
-      .catch(() => (bdEl.querySelector('.au-e').textContent = 'There is no guide yet'))
-      .finally(() => (b.disabled = false));
   }
 });
 bdEl.addEventListener('input', e => {

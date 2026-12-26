@@ -18,6 +18,10 @@ for f in ["app.js", "app.en.js"]:
     assert n >= 10, n
     assert s.count("'__DATA_SIZE__'") == 1, f
     s = s.replace("__DATA_SIZE__", str(os.path.getsize(DIST + "data.json")))
+    V = json.load(open(DIST + "data.json", encoding="utf-8"))[0]["V"]
+    for k, v in (("__PATCH__", V["p"]), ("__DATE__", V["d"])):
+        assert s.count(f"'{k}'") == 1, (f, k)
+        s = s.replace(k, v)
     write(DIST + f, s)
     h[f] = hashlib.md5(s.encode()).hexdigest()[:8]
 s, n = re.subn(r"'(app(?:\.en)?\.js)'", lambda m: f"'{m[1]}?v={h[m[1]]}'", read(DIST + "boot.js"))

@@ -44,7 +44,6 @@ const bdWho = a => (a?.id ? esc(a.nickname) : '<span>탈퇴한 사용자</span>'
 function bdMenu() {
   const box = $('tabs');
   box.querySelectorAll('.bd-ng').forEach(n => n.remove());
-  const before = box.querySelector('.ver');
   for (const [k, name, items] of BD_MENU) {
     const cur = bdOn && items.some(i => i[0] === bdV.board),
       open = bdOpen[k],
@@ -55,7 +54,7 @@ function bdMenu() {
       `<button type="button" class="tgp${cur ? ' cur' : ''}" data-bdg="${k}" aria-expanded="${!!open}"><span>${name}</span><i class="mw"></i><i class="ch" aria-hidden="true"></i></button>` +
       items.map(([i, t]) => `<button type="button" role="tab" data-bd="${i}" aria-selected="${!!bdOn && bdV.board === i}">${t}</button>`).join('');
     // 커뮤니티는 도움말 위, 지원은 맨 아래
-    box.insertBefore(n, (k === 'cm' && $('m-help')?.parentNode) || before);
+    box.insertBefore(n, (k === 'cm' && $('m-help')?.parentNode) || null);
   }
   box.insertAdjacentHTML('afterbegin', `<button type="button" role="tab" class="solo bd-ng" data-bd="build_notice" aria-selected="${!!bdOn && bdV.board === 'build_notice'}">${BD_NAME.build_notice}</button>`);
   if (bdOn) box.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-selected', 'false'));

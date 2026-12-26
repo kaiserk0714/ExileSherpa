@@ -241,6 +241,8 @@ const loadUR = () =>
 // data.json의 압축을 푼 크기. 빌드 때 stamp.py가 채운다
 const DATA_SIZE = +'__DATA_SIZE__';
 async function boot() {
+  // 게임 패치·자료 날짜는 빌드 때 채워서 자료를 받기 전부터 같은 자리에 보인다
+  $('ver').innerHTML = `게임 패치 ${'__PATCH__'}<br>자료 ${'__DATE__'}`;
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]);
   try {
     const res = await fetch(AT + 'data.json');

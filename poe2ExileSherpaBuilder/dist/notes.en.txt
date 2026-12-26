@@ -1,3 +1,8 @@
+# 1.58.2 | 2026-12-26 | Fixed
+## Screen
+- The loading message moved to the bottom of the left menu
+- Game patch and data date stay in place; only the menu scrolls
+
 # 1.58.1 | 2026-12-26 | Fixed
 ## Screen
 - The first loading message now shows a percentage

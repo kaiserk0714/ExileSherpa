@@ -244,6 +244,8 @@ const loadUR = () =>
 // data.json의 압축을 푼 크기. 빌드 때 stamp.py가 채운다
 const DATA_SIZE = +'2448124';
 async function boot() {
+  // 게임 패치·자료 날짜는 빌드 때 채워서 자료를 받기 전부터 같은 자리에 보인다
+  $('ver').innerHTML = `Game patch ${'1.0.1'}<br>Data ${'2026-12-24'}`;
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]);
   try {
     const res = await fetch(AT + 'data.json?v=6f2564ad');
@@ -440,7 +442,7 @@ function tabs() {
           .map(t => tb(t))
           .join('')}</div>`;
       })
-      .join('') + (D.V ? `<p class="ver" role="presentation">Game patch ${D.V.p}<br>Data ${D.V.d}</p>` : '');
+      .join('');
   if (typeof bdMenu === 'function') bdMenu();
   for (const [i] of TABS) $('t-' + i).hidden = S.tab !== i;
   if (r) {
@@ -25521,7 +25523,6 @@ const bdWho = a => (a?.id ? esc(a.nickname) : '<span>Deleted user</span>');
 function bdMenu() {
   const box = $('tabs');
   box.querySelectorAll('.bd-ng').forEach(n => n.remove());
-  const before = box.querySelector('.ver');
   for (const [k, name, items] of BD_MENU) {
     const cur = bdOn && items.some(i => i[0] === bdV.board),
       open = bdOpen[k],
@@ -25532,7 +25533,7 @@ function bdMenu() {
       `<button type="button" class="tgp${cur ? ' cur' : ''}" data-bdg="${k}" aria-expanded="${!!open}"><span>${name}</span><i class="mw"></i><i class="ch" aria-hidden="true"></i></button>` +
       items.map(([i, t]) => `<button type="button" role="tab" data-bd="${i}" aria-selected="${!!bdOn && bdV.board === i}">${t}</button>`).join('');
     // 커뮤니티는 도움말 위, 지원은 맨 아래
-    box.insertBefore(n, (k === 'cm' && $('m-help')?.parentNode) || before);
+    box.insertBefore(n, (k === 'cm' && $('m-help')?.parentNode) || null);
   }
   box.insertAdjacentHTML('afterbegin', `<button type="button" role="tab" class="solo bd-ng" data-bd="build_notice" aria-selected="${!!bdOn && bdV.board === 'build_notice'}">${BD_NAME.build_notice}</button>`);
   if (bdOn) box.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-selected', 'false'));

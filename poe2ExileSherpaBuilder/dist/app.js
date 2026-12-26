@@ -4075,7 +4075,7 @@ const gKind = g => {
 };
 // 젬 그림: GGG 이미지 서버 주소를 그대로 불러오고, 거기 주소가 없는 젬만 poe2db 주소를 쓴다(파일은 저장하지 않음). 주소가 없거나 못 불러오면 위 기호가 남는다
 let ICN = null;
-fetch(AT + 'icons.json?v=10503484')
+fetch(AT + 'icons.json?v=1c6cec92')
   .then(x => x.json())
   .then(x => {
     ICN = x;

@@ -1,3 +1,7 @@
+# 1.62.23 | 2026-12-27 | Fixed
+## Screen
+- Ascendancy and item skills use the game gem images
+
 # 1.62.22 | 2026-12-27 | Fixed
 ## Screen
 - Cast on Block uses its gem image

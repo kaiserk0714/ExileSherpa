@@ -27,7 +27,7 @@
     "NICKNAME_WIDE_WEIGHT": "1.5",
     "RESERVED_NICKNAME_PARTS": "운영,관리,어드민,admin,operator",
     "RESERVED_NICKNAMES": "gm",
-    "TITLE_MAX": "100",
+    "TITLE_MAX": "49",
     "BODY_MAX": "10000",
     "COMMENT_MAX": "1000",
     "BUILD_CODE_MAX": "100000",

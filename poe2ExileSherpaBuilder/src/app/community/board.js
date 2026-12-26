@@ -169,12 +169,12 @@ async function bdMsg(v, put) {
   if (!v.id) {
     const r = await bdApi('messages?page=' + (v.page || 1));
     return put(
-      `<div class="bd-h"><h2>문의하기</h2><span class="dim">보낸 사람과 운영자만 볼 수 있습니다</span><span class="r"><button type="button" class="btn on" data-act="new">메시지 쓰기</button></span></div>` +
+      `<div class="bd-h"><h2>문의하기</h2><span class="dim">보낸 사람과 운영자만 볼 수 있습니다</span><span class="r"><button type="button" class="btn on" data-act="new">문의 쓰기</button></span></div>` +
         (r.items.length
           ? `<table class="bd-t"><tr><th>제목</th><th class="s">보낸 사람</th><th class="d">날짜</th></tr>${r.items
               .map(m => `<tr><td><button type="button" data-post="${m.id}">${esc(m.title)}</button>${m.replyCount ? `<b>[${m.replyCount}]</b>` : ''}</td><td class="s">${bdWho(m.author)}</td><td class="d">${bdDate(m.createdAt)}</td></tr>`)
               .join('')}</table>${bdPager(r.page, r.pageCount)}`
-          : '<p class="bd-card dim">보낸 메시지가 없습니다</p>')
+          : '<p class="bd-card dim">보낸 문의가 없습니다</p>')
     );
   }
   const { message: m, replies } = await bdApi('messages/' + v.id);

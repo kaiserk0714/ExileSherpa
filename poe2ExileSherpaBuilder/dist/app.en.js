@@ -25637,12 +25637,12 @@ async function bdMsg(v, put) {
   if (!v.id) {
     const r = await bdApi('messages?page=' + (v.page || 1));
     return put(
-      `<div class="bd-h"><h2>Contact us</h2><span class="dim">Only you and the operator can see this</span><span class="r"><button type="button" class="btn on" data-act="new">New message</button></span></div>` +
+      `<div class="bd-h"><h2>Contact us</h2><span class="dim">Only you and the operator can see this</span><span class="r"><button type="button" class="btn on" data-act="new">New inquiry</button></span></div>` +
         (r.items.length
           ? `<table class="bd-t"><tr><th>Title</th><th class="s">From</th><th class="d">Date</th></tr>${r.items
               .map(m => `<tr><td><button type="button" data-post="${m.id}">${esc(m.title)}</button>${m.replyCount ? `<b>[${m.replyCount}]</b>` : ''}</td><td class="s">${bdWho(m.author)}</td><td class="d">${bdDate(m.createdAt)}</td></tr>`)
               .join('')}</table>${bdPager(r.page, r.pageCount)}`
-          : '<p class="bd-card dim">No messages yet</p>')
+          : '<p class="bd-card dim">No inquiries yet</p>')
     );
   }
   const { message: m, replies } = await bdApi('messages/' + v.id);

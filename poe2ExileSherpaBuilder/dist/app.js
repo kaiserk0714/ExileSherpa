@@ -3832,6 +3832,7 @@ const nzt = t => t.toLowerCase().replace(/\s/g, '');
 const has2 = (g, ...t) => t.every(k => g.st.includes(k)),
   isMeta = g => g.st.includes('Meta');
 const MTK = {
+    'Enduring Legacy': ['깃발', g => has2(g, 'Banner')],
     Blasphemy: ['저주', g => has2(g, 'AppliesCurse') && !has2(g, 'Mark')],
     'Hand of Chayula': ['징표·저주', g => has2(g, 'AppliesCurse') || has2(g, 'Mark')],
     'Spell Totem': ['주문', g => has2(g, 'Spell', 'Totemable') && !has2(g, 'Cooldown')],
@@ -3844,7 +3845,7 @@ const MTK = {
     'Feral Invocation': ['변신 공격', g => has2(g, 'Attack', 'Shapeshift')]
   },
   mtK = p => MTK[p.n] || ['주문', g => has2(g, 'Spell', 'Triggerable')],
-  mtOk = (p, g) => !(g.sp > 0) && !isMeta(g) && mtK(p)[1](g);
+  mtOk = (p, g) => (p.n === 'Enduring Legacy' ? g.st.includes('Banner') : !(g.sp > 0) && !isMeta(g) && mtK(p)[1](g));
 // 메타 젬마다 꽂힌 스킬 젬을 맞춘다. S.mg: 직접 넣고 뺀 결과
 function metaIn() {
   const P = [...r.F, ...r.S.use].filter(z => isMeta(z.g) && !z.par),
@@ -4184,6 +4185,13 @@ const gSk = () => GU.tab === 'recs' || GU.tab === 'skill' || GU.tab === 'spi';
 
 // 고른 스킬. 주력이면 z가 없다
 const gCur = () => {
+  const x = GU.x && IM?.xs?.find(z => z.n === GU.x);
+  if (x) {
+    const z = gXz(x),
+      L = z.sup;
+    return { z, g: z.g, L, max: Math.max(L.length, S.so?.[x.n] ?? 5) };
+  }
+  GU.x = '';
   const z = GU.sel && [...r.F, ...r.S.use].find(z => z.g.n === GU.sel && !inPar(z));
   if (!z) GU.sel = '';
   return z
@@ -4280,22 +4288,89 @@ function spGet() {
   if (nt.includes("Beidat's Will")) sr.push(['전직 노드', '최대 생명력 25당 +1']);
   return `<div class="gspg"><b>정신력 출처</b>${sr.map(z => `<p>${esc(z[0])}: <span class="dim">${esc(z[1])}</span></p>`).join('')}</div>`;
 }
-// 젬 자료가 없는 전직·장비 스킬: 설명과 장착한 젬을 보여 준다
+// 젬 자료에 없는 전직·장비 스킬. PoB의 태그·설명을 옮겨 다른 스킬처럼 젬을 장착하게 한다. dot은 레벨별 분당 피해(PoB 값)
 const GXD = {
-  'Sand of the Dunes': '대상을 강타 기절시키면 모래 원반이 발동합니다',
-  'Blood Pool': '모래 원반이 사라지면 그 크기만큼 피 지대가 생깁니다',
-  'Enduring Legacy': '장착한 깃발 스킬의 오라를 깃발을 꽂지 않고 계속 적용합니다',
-  'Cast on Block': '막기에 성공하면 에너지를 얻고, 가득 차면 장착한 주문이 발동합니다'
+  'Sand of the Dunes': {
+    k: '사구의 모래',
+    g: 'Trigger, AoE, Sustained, Duration',
+    st: ['Attack', 'Hit', 'Area', 'Triggered', 'Triggerable', 'InbuiltTrigger', 'Duration', 'Sustained', 'CreatesSandDisk'],
+    t: '대상을 강타 기절시키면 모래 원반이 발동합니다'
+  },
+  'Blood Pool': {
+    k: '피 웅덩이',
+    g: 'AoE, Physical, Duration',
+    st: ['Physical', 'Triggerable', 'Triggered', 'InbuiltTrigger', 'Area', 'Duration', 'CreatesGroundEffect', 'DamageOverTime'],
+    t: '모래 원반이 만료될 때 모래 원반의 크기에 따라 일정 범위에 피의 지대를 생성합니다',
+    dot: [
+      550, 804, 1172, 1597, 2089, 2659, 3319, 4083, 4968, 5995, 7188, 8573, 10185, 12063, 14252, 16809, 19797, 23296, 27398, 32214, 37878,
+      44547, 52413, 61706, 72703, 85738, 101215, 119624, 141558, 167739, 199047, 236556, 281578, 335720, 400956, 479711, 574977, 690445,
+      830681, 1001346
+    ]
+  },
+  'Enduring Legacy': {
+    k: '오래 남는 유산',
+    g: 'Persistent, Meta',
+    st: ['Buff', 'HasReservation', 'OngoingSkill', 'Persistent', 'Meta'],
+    t: '장착한 깃발 스킬의 오라를 깃발을 꽂지 않고 계속 적용합니다'
+  },
+  'Cast on Block': {
+    k: '막기 시 시전',
+    g: 'Persistent, Trigger, Meta',
+    st: ['HasReservation', 'OngoingSkill', 'Meta', 'Persistent', 'Buff', 'GeneratesEnergy', 'TriggersOtherSkill'],
+    t: '막기에 성공하면 에너지를 얻고, 가득 차면 장착한 주문이 발동합니다'
+  }
 };
-const gXsrc = z => (z.src === 'i' ? '장비가 주는 스킬' : z.src ? '전직이 주는 스킬' : 'DPS 계산 제외'),
-  gXsup = z => z.sup.map(n => gn(D.P.find(s => s.n === n))),
-  gXin = z => (z.in || []).map(n => gn(D.G.find(g => g.n === n))),
-  gXmid = z =>
-    `<section class="gbx ghd"><h2>${esc(T(E.gsk(z.n) || z.n, z.n))}</h2><p class="dim">${gXsrc(z)}</p>${GXD[z.n] ? `<p>${GXD[z.n]}</p>` : ''}</section>` +
-    [['장착 스킬', gXin(z)], ['보조 젬', gXsup(z)]]
-      .filter(([, L]) => L.length)
-      .map(([t, L]) => `<section class="gbx"><h3>${t} ${L.length}</h3>${L.map(n => `<p>${esc(n)}</p>`).join('')}</section>`)
-      .join('');
+const GXG = new Map(),
+  gXg = n => {
+    if (!GXG.has(n)) {
+      const x = GXD[n] || {},
+        st = x.st || [];
+      GXG.set(n, {
+        n,
+        k: x.k || E.gsk(n) || n,
+        g: x.g || '',
+        st,
+        ty: '',
+        w: '',
+        r: [0, 0, 0],
+        T: 0,
+        mt: [],
+        d: '',
+        sp: 0,
+        c: { p: [] },
+        ql: [],
+        gr: {},
+        xs: x
+      });
+    }
+    return GXG.get(n);
+  };
+const gXsrc = z => (z.src === 'i' ? '장비가 주는 스킬' : z.src ? '전직이 주는 스킬' : 'DPS 계산 제외');
+// 화면용 스킬 줄. 직접 바꾼 젬(S.gs, S.mg)이 있으면 그것을 쓴다
+const gXz = x => {
+  const g = gXg(x.n);
+  g.lv = x.lv || 1;
+  g.src = gXsrc(x);
+  return {
+    g,
+    k: '',
+    c: 0,
+    x: 1,
+    sup: (S.gs?.[x.n] || x.sup)
+      .map(n => D.P.find(s => s.n === n))
+      .filter(Boolean)
+      .map(s => ({ s, pct: 0 })),
+    lin: [],
+    inner: (S.mg?.[x.n] || x.in || [])
+      .map(n => D.G.find(q => q.n === n))
+      .filter(Boolean)
+      .map(q => ({ g: q }))
+  };
+};
+const gXnote = g => {
+  const v = g.xs.dot?.[Math.min(g.xs.dot.length, g.lv) - 1];
+  return `${g.src}. ${g.xs.t || ''}${v ? `. 1초마다 ${(v / 60).toFixed(1)}의 물리 피해` : ''}`;
+};
 const GXN = { 'Demon Magus': '악마 신관' };
 function gLeft(c) {
   const st = (g, z) => {
@@ -4391,10 +4466,10 @@ function gLeft(c) {
           '전직·장비 스킬',
           `${IM.xs.length}개`,
           IM.xs
-            .map(
-              z =>
-                `<button class="gcd gcx${GU.x === z.n ? ' on' : ''}" data-gxs="${esc(z.n)}" aria-pressed="${GU.x === z.n}"><span class="gr"><b>${esc(T(E.gsk(z.n) || z.n, z.n))}</b><small>${gXsrc(z)}</small>${gXin(z).length ? `<small>장착 스킬: ${gXin(z).map(esc).join(', ')}</small>` : ''}${z.sup.length ? `<small>보조 젬: ${gXsup(z).map(esc).join(', ')}</small>` : ''}</span></button>`
-            )
+            .map(x => {
+              const z = gXz(x);
+              return card(z.g, z, gXsrc(x), sup(z)).replace('data-gs="', 'data-gxs="');
+            })
             .join('')
         )
       : '')
@@ -4442,6 +4517,7 @@ document.addEventListener('change', e => {
   $('gqn')?.focus({ preventScroll: true });
 });
 const gLv = g => {
+  if (g.xs) return g.lv;
   const me = IM && IM.act.get(g.n),
     n = K.GL.filter(x => x <= (lsOn() ? lsAt() : S.lv)).length;
   if (g === r.P.g && X) return X.a.glv - (!me && lsOn() ? K.GL.filter(x => x > lsAt() && x <= S.lv).length : 0);
@@ -4467,9 +4543,11 @@ function gMid(c) {
     s1 = z ? AV.synSk(g, r, SYN.near) : [],
     why0 = (z && why(z.k, g)) || '',
     bt = z
-      ? `${mnOk(g) ? `<button class="btn" data-gms="${esc(g.n)}">주력으로 바꾸기</button>` : ''}<button class="btn" data-kd="${esc(g.n)}">스킬 빼기</button>`
+      ? g.xs
+        ? ''
+        : `${mnOk(g) ? `<button class="btn" data-gms="${esc(g.n)}">주력으로 바꾸기</button>` : ''}<button class="btn" data-kd="${esc(g.n)}">스킬 빼기</button>`
       : '<button class="btn" data-gmp="1">주력 스킬 바꾸기</button>',
-    head = `<section class="gbx ghd"><div class="ghr">${gIc(g).replace('gic', 'gic xl')}<div class="gr gh1"><h2>${gl(g)}</h2><div class="gh2"><span class="dim">레벨 ${gLv(g)}, ${z ? (own ? `정신력 스킬, ${spc3(z)}` : '보조 스킬') : `주력 스킬, ${r.S.main ? `${r.S.main.n}마리 소환, ` : ''}${ek(r.P.mainEl)}, ${wn(r.P.weapon)}`}</span><div class="gts">${tagH(g)}${gSyn(s1)}${WS ? `<span class="gtg">${['', RM(1), RM(2), '세트 1·2 공용'][ZZ.setOf(g, r, WS, S.ws)]}</span>` : ''}${(S.ak || []).includes(g.n) ? '<span class="gtg">직접 추가</span>' : ''}</div></div></div><div class="gdp">${big}</div></div>${qBox(g).replace('<!--gq-->', () => `<div class="gqr">${bt}</div>`)}<p class="dim gsc">${why0 ? `${why0}. ` : ''}${skc(g)}</p></section>`;
+    head = `<section class="gbx ghd"><div class="ghr">${gIc(g).replace('gic', 'gic xl')}<div class="gr gh1"><h2>${gl(g)}</h2><div class="gh2"><span class="dim">레벨 ${gLv(g)}, ${z ? (own ? `정신력 스킬, ${spc3(z)}` : '보조 스킬') : `주력 스킬, ${r.S.main ? `${r.S.main.n}마리 소환, ` : ''}${ek(r.P.mainEl)}, ${wn(r.P.weapon)}`}</span><div class="gts">${tagH(g)}${gSyn(s1)}${WS ? `<span class="gtg">${['', RM(1), RM(2), '세트 1·2 공용'][ZZ.setOf(g, r, WS, S.ws)]}</span>` : ''}${(S.ak || []).includes(g.n) ? '<span class="gtg">직접 추가</span>' : ''}</div></div></div><div class="gdp">${big}</div></div>${qBox(g).replace('<!--gq-->', () => `<div class="gqr">${bt}</div>`)}<p class="dim gsc">${why0 ? `${why0}. ` : ''}${g.xs ? gXnote(g) : skc(g)}</p></section>`;
   const L = c.L,
     pm = new Map(r.U.main.map(q => [q.s.n, q])),
     ro = false,
@@ -4717,10 +4795,8 @@ function gems() {
     GU.pend = '';
   }
   $('gL').innerHTML = gLeft(c);
-  const xz = IM?.xs?.find(z => z.n === GU.x);
-  $('gC').innerHTML = xz
-    ? gXmid(xz)
-    : GM && S.nm && !c.z
+  $('gC').innerHTML =
+    GM && S.nm && !c.z
       ? `<section class="gbx ghd"><h2>${gyV ? '이 구간에는 주력 스킬이 없어요' : '주력 스킬을 아직 안 정했어요'}</h2>${gyV ? '' : `<p class="dim">${S.lv}레벨에 쓸 수 있는 스킬을 고르세요. 원하는 주력 스킬을 아직 못 쓰면 비워 두고, 쓸 수 있는 구간에서 고르면 돼요.</p><button class="btn on" data-gmp="1">주력 스킬 고르기</button>`}</section>`
       : gMid(c);
   gwDraw(c);
@@ -4763,15 +4839,17 @@ $('t-gem').addEventListener(
     }
     if (t.dataset.gxs !== undefined) {
       GU.x = t.dataset.gxs;
+      GU.sel = '';
+      GU.slot = -1;
+      GU.pend = '';
+      GU.tab = isMeta(gXg(GU.x)) ? 'in' : 'all';
+      GU.n = 30;
+      $('gls').scrollTop = 0;
+      $('gC').scrollTop = 0;
       gems();
       return;
     }
-    if (GU.x) {
-      GU.x = '';
-      gems();
-      if (t.dataset.gs !== undefined) $('t-gem').querySelector(`[data-gs="${CSS.escape(t.dataset.gs)}"]`)?.click();
-      if (t.dataset.gs !== undefined) return;
-    }
+    if (t.dataset.gs !== undefined || t.dataset.gmp !== undefined) GU.x = '';
     const d = t.dataset,
       c = gCur(),
       N = c.L.map(q => q.s.n),

@@ -4,6 +4,7 @@ const nzt = t => t.toLowerCase().replace(/\s/g, '');
 const has2 = (g, ...t) => t.every(k => g.st.includes(k)),
   isMeta = g => g.st.includes('Meta');
 const MTK = {
+    'Enduring Legacy': ['깃발', g => has2(g, 'Banner')],
     Blasphemy: ['저주', g => has2(g, 'AppliesCurse') && !has2(g, 'Mark')],
     'Hand of Chayula': ['징표·저주', g => has2(g, 'AppliesCurse') || has2(g, 'Mark')],
     'Spell Totem': ['주문', g => has2(g, 'Spell', 'Totemable') && !has2(g, 'Cooldown')],
@@ -16,7 +17,7 @@ const MTK = {
     'Feral Invocation': ['변신 공격', g => has2(g, 'Attack', 'Shapeshift')]
   },
   mtK = p => MTK[p.n] || ['주문', g => has2(g, 'Spell', 'Triggerable')],
-  mtOk = (p, g) => !(g.sp > 0) && !isMeta(g) && mtK(p)[1](g);
+  mtOk = (p, g) => (p.n === 'Enduring Legacy' ? g.st.includes('Banner') : !(g.sp > 0) && !isMeta(g) && mtK(p)[1](g));
 // 메타 젬마다 꽂힌 스킬 젬을 맞춘다. S.mg: 직접 넣고 뺀 결과
 function metaIn() {
   const P = [...r.F, ...r.S.use].filter(z => isMeta(z.g) && !z.par),

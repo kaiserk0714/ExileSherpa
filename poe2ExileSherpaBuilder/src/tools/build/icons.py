@@ -31,6 +31,8 @@ P2 = json.load(open("input/icons_poe2db.json"))
 n2 = [x["n"] for k in "GP" for x in D[k] if x["n"] not in o and x["n"] in P2]
 o.update((n, P2[n]) for n in n2)
 print("poe2db에서 불러오는 것", len(n2), "그림 없음", sum(x["n"] not in o for k in "GP" for x in D[k]))  # GGG 주소가 없는 젬만
+# 젬 자료에 없는 전직·장비 스킬
+o.update((n, P2[n]) for n in ("Sand of the Dunes", "Blood Pool", "Enduring Legacy", "Cast on Block"))
 u = sorted(set(o.values()))
 ix = {v: i for i, v in enumerate(u)}
 json.dump({"u": u, "g": {n: ix[v] for n, v in o.items()}}, open("../../dist/icons.json", "w"), separators=(",", ":"))

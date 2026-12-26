@@ -67,6 +67,13 @@ test('TOTP matches the RFC 6238 SHA-1 vector', async () => {
   assert.equal(await totpCode(secret, Math.floor(1111111109 / 30)), '081804');
 });
 
+test('public config exposes only the sign-up limits', async () => {
+  const response = await call('GET', '/api/config');
+  assert.deepEqual(response.data, {
+    loginIdMin: 4, loginIdMax: 20, nicknameMin: 2, nicknameMax: 16, signupBlockSeconds: 604800,
+  });
+});
+
 test('signup rules, login lock, boards, messages and account deletion', async () => {
   const post = { board: 'free', title: '제목', body: '본문\n둘째 줄', buildCode: '' };
   assert.equal((await call('POST', '/api/auth/signup/start', { loginId: 'owner', nickname: '주인', agreeAge14: true, agreeTerms: true })).code, 'invalid');

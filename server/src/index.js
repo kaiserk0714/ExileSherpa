@@ -7,6 +7,7 @@ const ROUTES = [
   ['POST', 'auth/signup/verify', auth.signupVerify],
   ['POST', 'auth/login', auth.login],
   ['POST', 'logout', auth.logout],
+  ['GET', 'config', auth.publicConfig],
   ['GET', 'me', auth.me],
   ['DELETE', 'me', auth.withdraw],
   ['GET', 'posts', board.listPosts],

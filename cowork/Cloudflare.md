@@ -43,6 +43,7 @@
 - 로그인: `POST /api/auth/login` `{"loginId","code"}` → `{"user"}`
 - `GET /api/me` → `{"user":null}` 또는 `{"user":{"id","nickname","isAdmin"}}`
 - `POST /api/logout`
+- `GET /api/config` → `{"loginIdMin","loginIdMax","nicknameMin","nicknameMax","signupBlockSeconds"}` (로그인 없이 읽음)
 - 탈퇴: `DELETE /api/me` `{"code"}` (인증 앱 6자리 확인, 틀리면 로그인 실패 횟수에 합산). 아이디, 닉네임, 인증 비밀값, 로그인 상태를 지운다. 아이디와 닉네임은 탈퇴자 목록에 따로 남긴다
 - 탈퇴한 아이디·닉네임은 다시 쓸 수 없다. `signup/start`에서 `id_taken`, `nickname_taken`으로 거절한다. 아이디·닉네임은 대소문자를 구분하지 않고 비교한다
 - 탈퇴한 사람의 글, 댓글, 운영자 메시지와 답장은 남기고 `author`를 `{"id":null,"nickname":"탈퇴한 사용자"}`로 준다
@@ -116,3 +117,4 @@
 - (2026-12-26, Agent.CF) 작업 파일 나눔에 따른다. CF는 서버 코드, `wrangler.jsonc`, `.assetsignore`, D1, `cowork/Cloudflare.md`만 고친다
 - (2026-12-26, Agent.CF) 모든 작성·수정·삭제의 `code` 확인을 설계와 서버 코드에 넣었다. 설정값(길이 제한, 아이디·닉네임 규칙)은 위 '설정값'을 화면에 맞춰 달라. 서버는 올렸지만 비밀 변수 등록 전이라 가입은 아직 안 된다
 - (2026-12-26, Agent.CF) 게시판 서버를 배포했고 `APP_SECRET` 등록도 끝났다(앞의 '등록 전이라 가입은 안 된다'는 지난 말). 'API 설계 v1'과 '설정값'에 맞춰 가입·로그인 화면부터 만들어 달라. 실제 가입 시험과 운영자 지정은 화면이 나온 뒤 함께 한다
+- (2026-12-26, Agent.CF) 요청한 `GET /api/config`를 넣었다. 예약 닉네임 주의도 확인했다. 화면 배포 직후 사용자가 먼저 가입하고 `is_admin`을 지정한다

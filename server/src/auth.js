@@ -153,6 +153,17 @@ export async function login(env, request, body) {
   return startSession(env, user);
 }
 
+// 화면이 안내에 쓰는 값만 골라서 내보낸다
+export async function publicConfig(env) {
+  return json({
+    loginIdMin: setting(env, 'LOGIN_ID_MIN'),
+    loginIdMax: setting(env, 'LOGIN_ID_MAX'),
+    nicknameMin: setting(env, 'NICKNAME_MIN'),
+    nicknameMax: setting(env, 'NICKNAME_MAX'),
+    signupBlockSeconds: setting(env, 'SIGNUP_IP_BLOCK_SECONDS'),
+  });
+}
+
 export async function me(env, request) {
   const user = await currentUser(env, request);
   return json({ user: user ? publicUser(user) : null });

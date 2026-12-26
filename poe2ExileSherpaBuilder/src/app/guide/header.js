@@ -515,7 +515,7 @@ const gyAct = {
   quest: () => tabGo('gq'),
   copy: async () => {
     gyFlush();
-    const c = aiHead(gyG()) + (await gyEnc(gyG()));
+    const c = await gyEnc(gyG());
     copy(c, `가이드 코드를 복사했어요 (${c.length.toLocaleString()}자). 받은 사람은 가이드 불러오기에 붙여 넣으면 돼요.`);
   },
   imp: () => gyDlg()

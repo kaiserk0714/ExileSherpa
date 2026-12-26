@@ -16697,7 +16697,7 @@ const gyAct = {
   quest: () => tabGo('gq'),
   copy: async () => {
     gyFlush();
-    const c = aiHead(gyG()) + (await gyEnc(gyG()));
+    const c = await gyEnc(gyG());
     copy(c, `Guide code copied (${c.length.toLocaleString()} characters). Others can paste it into Import guide.`);
   },
   imp: () => gyDlg()
@@ -17766,9 +17766,6 @@ function aiDoc(g0) {
 // AI가 답을 쓰는 모양
 const aiFm = () =>
   `■ Introduction\n(two or three sentences on what the build is and who it suits)\n▶ Range 1 (Act 1 start, levels 1-5)\n- Skills: (main skill and supports, other skills, order of use)\n- Ascendancy: (nodes and why)\n- Passives: (nodes to take first and why)\n- Gear: (weapon and what to look for)\n(repeat for every range, leaving out lines that do not apply)\n\n■ Key points\n▶ Skills\n- (up to three lines)\n▶ Ascendancy\n- (up to three lines)\n▶ Passives\n- (up to three lines)\n▶ Gear\n- (up to three lines)\n\n■ Pros\n- (up to five lines)\n\n■ Cons\n- (up to five lines)\n\n■ Before you start\n- (gems, gear, currency)`;
-// 가이드 코드 위에 붙이는 안내. 코드는 항상 맨 끝에 둔다
-const aiHead = g =>
-  `[Exile Sherpa 레벨링 가이드] ${gyTtl(g)}\n사이트: ${AIU}\n여는 법: 레벨링 가이드의 가이드 불러오기에 이 글을 통째로 붙여 넣으세요.\n\n`;
 const aiAsk9 = g =>
   `[Exile Sherpa leveling guide] ${AIU}\nYou write Path of Exile 2 leveling guides. Using only the guide content below, write five parts that a beginner can follow.\n\nRules\n- Keep the ■ and ▶ headings of the answer format exactly. Replace the hints in parentheses with content.\n- Split the introduction by range with ▶ headings, and split the key points into skills, ascendancy, passives and gear. Do not mix kinds in one line.\n- Keep skill, gem, node and unique item names inside [ ] exactly as written below.\n- Do not invent items, numbers or effects that are not below. Leave out anything uncertain.\n- No tables, bold text or links. Reply with the answer only.\n\nAnswer format\n${aiFm()}\n\nGuide content\n${aiDoc(g)}\n`;
 // AI가 준 답을 다섯 칸으로 나눈다

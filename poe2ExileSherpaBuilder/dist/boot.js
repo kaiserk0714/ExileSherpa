@@ -17,7 +17,7 @@ window.AT = document.currentScript.src.replace(/[^/]*$/, '');
   }
   window.LG = l;
   document.documentElement.lang = l;
-  const u = AT + (l === 'en' ? 'app.en.js?v=b170c96b' : 'app.js?v=6095136c'),
+  const u = AT + (l === 'en' ? 'app.en.js?v=95042c3d' : 'app.js?v=7edc7ec6'),
     k = document.createElement('link');
   k.rel = 'preload';
   k.as = 'script';

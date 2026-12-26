@@ -1,3 +1,7 @@
+# 1.62.4 | 2026-12-27 | Fixed
+## Screen
+- Entering from the home page now collapses the left menu
+
 # 1.62.3 | 2026-12-27 | Added
 ## Screen
 - Added replies to comments

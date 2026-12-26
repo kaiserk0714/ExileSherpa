@@ -82,7 +82,14 @@ function bdBoot() {
     board = h.get('b');
   if (BD_NAME[board]) bdGo({ board, id: +h.get('id') || undefined, page: +h.get('p') || undefined });
   // 첫 페이지에서 들어오면 맨 위 공지사항을 연다. 패치 노트로 온 때는 그대로 둔다
-  else if (fromHome && S.tab !== 'news') bdGo({ board: 'build_notice' });
+  else if (fromHome && S.tab !== 'news') {
+    // 펼쳐 둔 메뉴 묶음도 모두 접는다
+    MG = {};
+    mgL = mgOf(curT());
+    mgS();
+    bdGo({ board: 'build_notice' });
+    mgUp();
+  }
 }
 function bdGo(v) {
   // 게시판을 새로 열 때만 그 묶음을 펼친다. 그 뒤에는 누르는 대로 접고 편다

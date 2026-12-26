@@ -1,3 +1,9 @@
+# 1.62.0 | 2026-12-27 | Fixed
+## Screen
+- New layout for board lists, posts and comments
+- No more blank loading screen between boards
+- Faster build showcase list
+
 # 1.61.1 | 2026-12-27 | Fixed
 ## Screen
 - Fixed posting and commenting failing 30 minutes after login

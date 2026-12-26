@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><title>Exile Sherpa - POE2 빌드</title><link rel="icon" type="image/png" href="favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="boot.js?v=d7b5cc6a"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=6f2564ad"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=4001fd2d"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=b6a4aea2">
+<script src="boot.js?v=f53a60de"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=6f2564ad"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=4001fd2d"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=b6a4aea2">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -16212,7 +16212,7 @@ div.sm {
 #bd select#bd-tg { flex: 1; min-width: 0; margin: 4px 0 12px; }
 #main.bdm > :not(#tabs):not(#bd) { display: none !important; }
 #bd { grid-column: 2; grid-row: 1 / -1; overflow: auto; padding: 24px 32px; min-width: 0; }
-.bd-w { max-width: 1100px; }
+.bd-w { max-width: 1350px; }
 .bd-h { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; }
 .bd-h h2 { margin: 0; font-size: 24px; }
 .bd-h .r { margin-left: auto; }
@@ -16333,6 +16333,43 @@ div.sm {
 .btn.bad { border-color: #a04444; }
 .ad-pg { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 10px; }
 .bd-t .e { height: 120px; text-align: center; }
+
+.bd-t { border-top: 2px solid #7d8796; }
+.bd-t .st { width: 100px; }
+.bd-t .tg { width: 230px; }
+.bd-t .v { width: 60px; color: var(--dim); }
+.bd-t .tg button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+@media (max-width: 800px) { .bd-t .v, .bd-t .tg { display: none; } }
+.bd-box { border: 2px solid #6b7482; border-radius: 8px; background: #252b35; margin: 0 0 16px; overflow: hidden; }
+.bd-ph { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 20px; background: #333b47; border-bottom: 2px solid #6b7482; }
+.bd-ph .h { min-width: 0; flex: 1 1 260px; }
+.bd-ph .tt { display: flex; align-items: center; gap: 10px; }
+.bd-ph h3 { margin: 0; font-size: 20px; overflow-wrap: anywhere; }
+.bd-ph p { margin: 8px 0 0; font-size: 13px; }
+.bd-ph .bd-st { margin: 0; flex: none; }
+.bd-ph .bd-nav { margin: 0; }
+.bd-pb { padding: 16px 20px; }
+.bd-bld { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; padding: 14px 20px; border: 2px solid #a8914a; border-radius: 8px; background: #161a21; margin-bottom: 14px; }
+.bd-bld .i { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.bd-bld .d b { font-size: 22px; color: #f2dc6b; }
+.bd-bld .bt { display: flex; flex-wrap: wrap; gap: 10px; margin-left: auto; }
+.bd-bld .bt .btn { min-width: 110px; }
+.bd-body { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.9; padding: 18px 22px; min-height: 90px; border-radius: 8px; background: #f4f5f7; color: #14171c; }
+.bd-act { position: relative; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; margin-top: 16px; }
+.bd-act .lk { min-width: 130px; }
+.bd-act .r { position: absolute; right: 0; display: flex; gap: 6px; }
+.bd-box .bd-tag { margin: 0 0 12px; }
+.bd-box .bd-cm { border: 1px solid #4a5361; border-radius: 8px; background: #171b22; padding: 10px 16px; margin: 0 0 10px; }
+.bd-cm p { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bd-cm .r { margin-left: auto; display: flex; gap: 10px; }
+.bd-cm .r button { font: inherit; font-size: 13px; color: var(--dim); background: none; border: 0; padding: 0; cursor: pointer; }
+.bd-cm .bd-b { margin: 6px 0 0; }
+.bd-badge { font-style: normal; font-size: 12px; color: #f2dc6b; border: 1px solid #f2dc6b; border-radius: 4px; padding: 0 6px; }
+.bd-cf { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+#bd .bd-cf textarea { flex: 1 1 240px; width: auto; margin: 0; background: #f4f5f7; color: #14171c; }
+.bd-cf .btn { min-width: 110px; }
+.bd-cf .au-e { flex-basis: 100%; margin: 0; }
+@media (max-width: 600px) { .bd-act .r { position: static; } }
 </style>
 </head><body>
 <div id="app"><div id="bz" role="status" hidden>계산 중…</div>

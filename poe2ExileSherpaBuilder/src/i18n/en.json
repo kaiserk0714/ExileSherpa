@@ -3909,5 +3909,13 @@
   "PoB 코드로 바꾸지 못했습니다": "Could not convert to a PoB code",
   "가이드 코드를 넣어 주십시오. ESG2-로 시작합니다": "Enter a guide code. It starts with ESG2-",
   "PoB 코드로 변환 중…": "Converting to PoB code…",
-  "가이드 코드를 읽지 못했습니다. 다시 복사해 주십시오": "Could not read the guide code. Copy it again"
+  "가이드 코드를 읽지 못했습니다. 다시 복사해 주십시오": "Could not read the guide code. Copy it again",
+"답변": "Answers",
+"답변 등록": "Post answer",
+"답변 입력": "Write an answer",
+"빌드 작성자": "Build author",
+"작성자": "Author",
+"조회": "Views",
+"질문 대상": "Asked to",
+"추천은 아직 준비 중입니다": "Recommending is not ready yet"
 }

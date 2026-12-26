@@ -71,6 +71,7 @@ function bdClose() {
   bdSeq++;
   bdEl.hidden = true;
   bdEl.innerHTML = '';
+  bdEl.inert = false;
   $('main').classList.remove('bdm');
   bdMenu();
 }
@@ -101,9 +102,12 @@ async function bdDraw() {
   const seq = ++bdSeq,
     v = bdV,
     put = html => {
-      if (seq === bdSeq) bdEl.innerHTML = `<div class="bd-w">${html}</div>`;
+      if (seq !== bdSeq) return;
+      bdEl.inert = false;
+      bdEl.innerHTML = `<div class="bd-w">${html}</div>`;
     };
-  put('<p class="dim">불러오는 중…</p>');
+  // 새 화면을 받을 때까지 이전 화면을 두되 누를 수는 없게 한다
+  bdEl.inert = true;
   try {
     if (v.board === 'msg') await bdMsg(v, put);
     else if (v.form) await bdForm(v, put);
@@ -113,44 +117,78 @@ async function bdDraw() {
     put(e.message === 'login_required' ? bdLoginBox() : `<p class="au-e">${bdWhy(e)}</p><button type="button" class="btn" data-act="list">목록</button>`);
   }
 }
+const bdBand = (name, extra, write) => `<div class="bd-h bd-bar"><h2>${name}</h2>${extra || ''}<span class="r">${write}</span></div>`,
+  bdWrite = board =>
+    (board === 'notice' || board === 'build_notice') && !auUser?.isAdmin ? '' : `<button type="button" class="btn on" data-act="new">${board === 'bug' ? '제보하기' : '글쓰기'}</button>`,
+  bdPublic = board => (board === 'bug' ? '<span class="dim">모두에게 공개됩니다</span>' : ''),
+  bdSearch = '<input type="search" data-find placeholder="제목 검색" aria-label="제목 검색">',
+  bdChip = (key, text, on) => `<button type="button" class="btn${on ? ' on' : ''}" data-cls="${key}">${text}</button>`,
+  // 댓글이 하나라도 있으면 답변이 달린 질문으로 본다
+  bdAnswer = n => `<i class="bd-st${n ? ' fixed' : ' checking'}">${n ? '답변 완료' : '답변 대기'}</i>`,
+  bdSkill = n => {
+    const g = D.G.find(x => x.n === n);
+    return g ? gn(g) : n;
+  },
+  bdKind = x => (x ? `${esc(cn(x.c))} · ${esc(cn(x.a))} · ${esc(bdSkill(x.k))}` : '직업 · 전직 · 스킬');
 async function bdList(v, put) {
   const r = await bdApi(`posts?board=${v.board}&page=${v.page || 1}`),
-    admin = v.board === 'notice' || v.board === 'build_notice',
-    write = admin && !auUser?.isAdmin ? '' : `<button type="button" class="btn on" data-act="new">${v.board === 'bug' ? '제보하기' : '글쓰기'}</button>`;
+    write = bdWrite(v.board),
+    qna = v.board === 'qna';
   if (v.board === 'build') return bdCards(v, r, write, put);
+  const row = p =>
+    `<tr data-row data-cls="${qna ? (p.commentCount ? 'done' : 'wait') : ''}"><td class="n">${p.no ?? p.id}</td>${qna ? `<td class="st">${bdAnswer(p.commentCount)}</td>` : ''}<td>${bdStatus(p.status)}<button type="button" class="t" data-post="${p.id}">${esc(p.title)}</button>${p.commentCount ? `<b>[${p.commentCount}]</b>` : ''}</td>${qna ? `<td class="tg">${p.tag?.id ? `<button type="button" data-tag="${p.tag.id}">${esc(p.tag.title)}</button>` : '-'}</td>` : ''}<td class="s">${bdWho(p.author)}</td><td class="d">${bdDate(p.createdAt)}</td><td class="v">${p.views ?? 0}</td><td class="v">${p.likes ?? 0}</td></tr>`;
   put(
-    `<div class="bd-h bd-bar"><h2>${BD_NAME[v.board]}</h2>${v.board === 'bug' ? '<span class="dim">모두에게 공개됩니다</span>' : ''}<span class="r">${write}</span></div>` +
-      `<table class="bd-t"><tr><th class="n">번호</th><th>제목</th><th class="s">글쓴이</th><th class="d">날짜</th></tr>${
-        r.items
-          .map(p => `<tr><td class="n">${p.id}</td><td>${bdStatus(p.status)}<button type="button" data-post="${p.id}">${esc(p.title)}</button>${p.commentCount ? `<b>[${p.commentCount}]</b>` : ''}</td><td class="s">${bdWho(p.author)}</td><td class="d">${bdDate(p.createdAt)}</td></tr>`)
-            .join('') || '<tr><td colspan="4" class="e dim">아직 글이 없습니다</td></tr>'
+    bdBand(BD_NAME[v.board], bdPublic(v.board), write) +
+      `<div class="bd-flt">${qna ? bdChip('', '전체', 1) + bdChip('wait', '답변 대기') + bdChip('done', '답변 완료') : ''}${bdSearch}</div>` +
+      `<table class="bd-t"><tr><th class="n">번호</th>${qna ? '<th class="st">상태</th>' : ''}<th>제목</th>${qna ? '<th class="tg">태그한 빌드</th>' : ''}<th class="s">글쓴이</th><th class="d">날짜</th><th class="v">조회</th><th class="v">추천</th></tr>${
+        r.items.map(row).join('') || `<tr><td colspan="${qna ? 8 : 6}" class="e dim">아직 글이 없습니다</td></tr>`
       }</table>` +
       (bdPager(r.page, r.pageCount) || '<div class="bd-pg"><button type="button" class="btn on" data-page="1">1</button></div>')
   );
 }
+// 가이드 코드가 있는 글의 빌드 카드
+function bdBuild(b, ask) {
+  if (!b?.buildCode) return '';
+  const x = bdSplit(b.buildCode)[2],
+    buttons = bdGuide(b.buildCode)
+      ? `<button type="button" class="btn on" data-act="gopen">빌드 열기</button><button type="button" class="btn" data-act="gpob">PoB 코드</button>${ask ? '<button type="button" class="btn" data-act="ask">질문하기</button>' : ''}`
+      : '<button type="button" class="btn" data-act="copy">코드 복사</button><button type="button" class="btn on" data-act="open">이 빌드 열기</button>';
+  return `<div class="bd-bld"><div class="i"><small class="dim">${bdKind(x)}</small><b>${esc(b.title)}</b></div><div class="d"><b>${x?.d ? fm(x.d) : '-'}</b> <small class="dim">예상 DPS</small></div><div class="bt">${buttons}</div></div>`;
+}
 async function bdPost(v, put) {
-  const { post: p, comments } = await bdApi('posts/' + v.id);
+  const { post: p, comments } = await bdApi('posts/' + v.id),
+    qna = v.board === 'qna';
   v.post = p;
+  // 질문 글은 태그한 빌드를 받아 카드로 보인다
+  v.build = v.board === 'build' ? p : p.tag?.id ? await bdApi('posts/' + p.tag.id).then(r => r.post, () => null) : null;
+  const info = bdSplit(v.build?.buildCode)[2],
+    chip = v.board === 'build' && info ? `<i class="bd-st">${esc(cn(info.c))}</i>` : qna ? bdAnswer(comments.length) : bdStatus(p.status),
+    badge = c =>
+      qna && c.author?.id && c.author.id === p.tag?.author?.id ? '<i class="bd-badge">빌드 작성자</i>' : c.author?.id && c.author.id === p.author?.id ? '<i class="bd-badge">작성자</i>' : '',
+    count = qna ? '답변' : '댓글',
+    other = auUser && p.author?.id !== auUser.id;
   put(
-    `<div class="bd-h bd-bar"><h2>${BD_NAME[v.board]}</h2></div><div class="bd-nav"><button type="button" class="btn" data-near="prev" disabled>‹ <span>이전글</span></button><button type="button" class="btn" data-act="list">목록</button><button type="button" class="btn" data-near="next" disabled><span>다음글</span> ›</button></div>
-<article class="bd-card"><h3>${bdStatus(p.status)}${esc(p.title)}</h3><p class="dim">${bdWho(p.author)} · ${bdDate(p.createdAt, 1)}</p><div class="bd-b">${esc(p.body)}</div>` +
-      (p.tag ? `<p class="bd-tag"><span>태그한 빌드</span>: ${p.tag.id ? `<button type="button" data-tag="${p.tag.id}">${esc(p.tag.title)}</button> · ${bdWho(p.tag.author)}` : '<span>삭제된 빌드</span>'}</p>` : '') +
-      (!p.buildCode
-        ? ''
-        : bdGuide(p.buildCode)
-          ? `<div class="bd-code"><span class="r"></span><button type="button" class="btn on" data-act="gopen">빌드 열기</button><button type="button" class="btn" data-act="gpob">PoB 코드</button><button type="button" class="btn" data-act="ask">질문하기</button></div>`
-          : `<div class="bd-code"><code>${esc(p.buildCode.slice(0, 90))}</code><button type="button" class="btn" data-act="copy">코드 복사</button><button type="button" class="btn on" data-act="open">이 빌드 열기</button></div>`) +
+    bdBand(BD_NAME[v.board], bdPublic(v.board), bdWrite(v.board)) +
+      `<article class="bd-box"><header class="bd-ph"><div class="h"><div class="tt">${chip}<h3>${esc(p.title)}</h3></div><p class="dim">${bdWho(p.author)} · ${bdDate(p.createdAt, 1)} · <span>조회</span> ${p.views ?? 0} · <span>추천</span> ${p.likes ?? 0} · <span>${count}</span> ${comments.length}</p></div>
+<div class="bd-nav"><button type="button" class="btn" data-near="prev" disabled>‹ <span>이전글</span></button><button type="button" class="btn" data-act="list">목록</button><button type="button" class="btn" data-near="next" disabled><span>다음글</span> ›</button></div></header><div class="bd-pb">` +
+      (p.tag ? `<p class="bd-tag"><span>${p.tag.id ? '질문 대상' : '태그한 빌드'}</span>: ${p.tag.id ? `<b>@${bdWho(p.tag.author)}</b> · <button type="button" data-tag="${p.tag.id}">${esc(p.tag.title)}</button>` : '<span>삭제된 빌드</span>'}</p>` : '') +
+      bdBuild(v.build, v.board === 'build') +
+      (p.blind ? '<p class="au-warn">임시 블라인드된 글입니다.</p>' : '') +
+      `<div class="bd-body">${esc(p.body)}</div>` +
+      `<div class="bd-act"><button type="button" class="btn lk${p.liked ? ' on' : ''}" data-act="like">▲ <span>추천</span> ${p.likes ?? 0}</button><span class="r">${p.canEdit ? '<button type="button" class="btn" data-act="edit">수정</button><button type="button" class="btn" data-act="del">삭제</button>' : ''}${other ? `<button type="button" class="btn" data-report="posts/${p.id}">신고</button>` : ''}</span></div>` +
       (v.board === 'bug' && auUser?.isAdmin
         ? `<form data-bdf="status" class="bd-row"><select name="status">${Object.entries(BD_ST).map(([k, t]) => `<option value="${k}"${p.status === k ? ' selected' : ''}>${t}</option>`).join('')}</select><button class="btn">상태 바꾸기</button><p class="au-e" role="alert"></p></form>`
         : '') +
-      (p.blind ? '<p class="au-warn">임시 블라인드된 글입니다.</p>' : '') +
-      (auUser && p.author?.id !== auUser.id ? `<div class="bd-row"><button type="button" class="btn" data-report="posts/${p.id}">신고</button></div>` : '') +
-      (p.canEdit ? '<div class="bd-row"><button type="button" class="btn" data-act="edit">수정</button><button type="button" class="btn" data-act="del">삭제</button></div>' : '') +
-      `</article><div class="bd-card"><b><span>댓글</span> ${comments.length}</b>${comments
-        .map(c => `<div class="bd-cm"><p class="dim">${bdWho(c.author)} · ${bdDate(c.createdAt, 1)}${c.canDelete ? ` · <button type="button" data-delc="${c.id}">삭제</button>` : ''}${c.blind ? ' · <span>임시 블라인드</span>' : ''}${auUser && c.author?.id !== auUser.id ? ` · <button type="button" data-report="comments/${c.id}">신고</button>` : ''}</p><div class="bd-b">${esc(c.body)}</div></div>`)
+      `</div></article><section class="bd-box"><header class="bd-ph"><b><span>${count}</span> ${comments.length}</b></header><div class="bd-pb">${comments
+        .map(
+          c =>
+            `<div class="bd-cm"><p><b>${bdWho(c.author)}</b>${badge(c)}<small class="dim">${bdDate(c.createdAt, 1)}</small>${c.blind ? '<small class="dim">임시 블라인드</small>' : ''}<span class="r">${c.canDelete ? `<button type="button" data-delc="${c.id}">삭제</button>` : ''}${auUser && c.author?.id !== auUser.id ? `<button type="button" data-report="comments/${c.id}">신고</button>` : ''}</span></p><div class="bd-b">${esc(c.body)}</div></div>`
+        )
         .join('')}` +
-      (auUser ? `<form data-bdf="comment"><textarea name="body" rows="2" maxlength="1000" placeholder="댓글 입력" required></textarea><div class="bd-row"><button class="btn on">댓글 등록</button></div><p class="au-e" role="alert"></p></form>` : '<p class="dim">댓글은 로그인 후에 쓸 수 있습니다</p>') +
-      '</div>'
+      (auUser
+        ? `<form data-bdf="comment" class="bd-cf"><textarea name="body" rows="2" maxlength="1000" placeholder="${qna ? '답변 입력' : '댓글 입력'}" required></textarea><button class="btn on">${qna ? '답변 등록' : '댓글 등록'}</button><p class="au-e" role="alert"></p></form>`
+        : '<p class="dim">댓글은 로그인 후에 쓸 수 있습니다</p>') +
+      '</div></section>'
   );
   bdNear(v, bdSeq).catch(e => console.warn(e));
 }
@@ -218,22 +256,18 @@ const bdGuide = c => /^\s*ESG\d+-/.test(c),
   };
 // 빌드 소개 목록: 직업 단추, 제목 검색, 카드. 글이 없으면 빈 카드 한 칸
 async function bdCards(v, r, write, put) {
-  const posts = await Promise.all(r.items.map(i => bdApi('posts/' + i.id).then(x => x.post))),
+  const posts = r.items,
     info = posts.map(p => bdSplit(p.buildCode)[2]),
     cls = D.C.filter((c, i) => D.C.findIndex(x => x.n === c.n) === i),
-    skill = n => {
-      const g = D.G.find(x => x.n === n);
-      return g ? gn(g) : n;
-    },
     card = (p, x) =>
-      `<div class="bd-bcard" data-cls="${x ? esc(x.c) : ''}"><small class="dim">${x ? `${esc(cn(x.c))} · ${esc(cn(x.a))} · ${esc(skill(x.k))}` : '직업 · 전직 · 스킬'}</small><button type="button" class="t" data-post="${p.id}">${esc(p.title)}</button><div class="m"><span><b>${x?.d ? fm(x.d) : '-'}</b> <small class="dim">예상 DPS</small></span><small class="dim">${bdWho(p.author)} · <span>댓글</span> ${p.commentCount}</small></div><button type="button" class="btn" data-open="${p.id}"${bdGuide(p.buildCode) ? '' : ' disabled'}>빌드 열기</button></div>`,
+      `<div class="bd-bcard" data-row data-cls="${x ? esc(x.c) : ''}"><small class="dim">${bdKind(x)}</small><button type="button" class="t" data-post="${p.id}">${esc(p.title)}</button><div class="m"><span><b>${x?.d ? fm(x.d) : '-'}</b> <small class="dim">예상 DPS</small></span><small class="dim">${bdWho(p.author)} · <span>조회</span> ${p.views ?? 0} · <span>추천</span> ${p.likes ?? 0} · <span>댓글</span> ${p.commentCount}</small></div><button type="button" class="btn" data-open="${p.id}"${bdGuide(p.buildCode || '') ? '' : ' disabled'}>빌드 열기</button></div>`,
     empty =
       '<div class="bd-bcard none"><small class="dim">직업 · 전직 · 스킬</small><span class="t dim">아직 글이 없습니다</span><div class="m"><span><b>-</b> <small class="dim">예상 DPS</small></span></div><button type="button" class="btn" disabled>빌드 열기</button></div>';
   v.cards = posts;
   put(
-    `<div class="bd-h bd-bar"><h2>${BD_NAME[v.board]}</h2><span class="r">${write}</span></div>` +
-      `<div class="bd-flt"><button type="button" class="btn on" data-cls="">전체</button>${cls.map(c => `<button type="button" class="btn" data-cls="${esc(c.n)}">${esc(cn(c.n))}</button>`).join('')}<input type="search" data-find placeholder="제목 검색" aria-label="제목 검색"></div>` +
-      `<div class="bd-grid">${posts.map((p, i) => card({ ...r.items[i], ...p }, info[i])).join('')}${empty}</div>${bdPager(r.page, r.pageCount)}`
+    bdBand(BD_NAME[v.board], '', write) +
+      `<div class="bd-flt">${bdChip('', '전체', 1)}${cls.map(c => bdChip(esc(c.n), esc(cn(c.n)))).join('')}${bdSearch}</div>` +
+      `<div class="bd-grid">${posts.map((p, i) => card(p, info[i])).join('')}${empty}</div>${bdPager(r.page, r.pageCount)}`
   );
   bdFind();
 }
@@ -242,7 +276,7 @@ function bdFind() {
   const c = bdEl.querySelector('.bd-flt .on')?.dataset.cls || '',
     q = (bdEl.querySelector('[data-find]')?.value || '').trim().toLowerCase();
   let n = 0;
-  bdEl.querySelectorAll('.bd-bcard:not(.none)').forEach(e => {
+  bdEl.querySelectorAll('[data-row]').forEach(e => {
     e.hidden = (c && e.dataset.cls !== c) || !e.querySelector('.t').textContent.toLowerCase().includes(q);
     n += !e.hidden;
   });
@@ -278,7 +312,7 @@ async function bdMsg(v, put) {
   if (!v.id) {
     const r = await bdApi('messages?page=' + (v.page || 1));
     return put(
-      `<div class="bd-h"><h2>문의하기</h2><span class="dim">보낸 사람과 운영자만 볼 수 있습니다</span><span class="r"><button type="button" class="btn on" data-act="new">문의 쓰기</button></span></div>` +
+      bdBand('문의하기', '<span class="dim">보낸 사람과 운영자만 볼 수 있습니다</span>', '<button type="button" class="btn on" data-act="new">문의 쓰기</button>') +
         (r.items.length
           ? `<table class="bd-t"><tr><th>제목</th><th class="s">보낸 사람</th><th class="d">날짜</th></tr>${r.items
               .map(m => `<tr><td><button type="button" data-post="${m.id}">${esc(m.title)}</button>${m.replyCount ? `<b>[${m.replyCount}]</b>` : ''}</td><td class="s">${bdWho(m.author)}</td><td class="d">${bdDate(m.createdAt)}</td></tr>`)
@@ -288,9 +322,11 @@ async function bdMsg(v, put) {
   }
   const { message: m, replies } = await bdApi('messages/' + v.id);
   put(
-    `<div class="bd-h"><button type="button" class="btn" data-act="list">목록</button><h2>문의하기</h2></div><article class="bd-card"><h3>${esc(m.title)}</h3><p class="dim">${bdWho(m.author)} · ${bdDate(m.createdAt, 1)}</p><div class="bd-b">${esc(m.body)}</div></article><div class="bd-card"><b><span>답장</span> ${replies.length}</b>${replies
-      .map(c => `<div class="bd-cm"><p class="dim">${bdWho(c.author)}${c.author.isAdmin ? ' (<span>운영자</span>)' : ''} · ${bdDate(c.createdAt, 1)}</p><div class="bd-b">${esc(c.body)}</div></div>`)
-      .join('')}<form data-bdf="reply"><textarea name="body" rows="3" maxlength="10000" placeholder="답장 입력" required></textarea><div class="bd-row"><button class="btn on">답장 보내기</button></div><p class="au-e" role="alert"></p></form></div>`
+    bdBand('문의하기', '', '') +
+      `<article class="bd-box"><header class="bd-ph"><div class="h"><div class="tt"><h3>${esc(m.title)}</h3></div><p class="dim">${bdWho(m.author)} · ${bdDate(m.createdAt, 1)}</p></div><div class="bd-nav"><button type="button" class="btn" data-act="list">목록</button></div></header><div class="bd-pb"><div class="bd-body">${esc(m.body)}</div></div></article>` +
+      `<section class="bd-box"><header class="bd-ph"><b><span>답장</span> ${replies.length}</b></header><div class="bd-pb">${replies
+        .map(c => `<div class="bd-cm"><p><b>${bdWho(c.author)}</b>${c.author.isAdmin ? '<i class="bd-badge">운영자</i>' : ''}<small class="dim">${bdDate(c.createdAt, 1)}</small></p><div class="bd-b">${esc(c.body)}</div></div>`)
+        .join('')}<form data-bdf="reply" class="bd-cf"><textarea name="body" rows="3" maxlength="10000" placeholder="답장 입력" required></textarea><button class="btn on">답장 보내기</button><p class="au-e" role="alert"></p></form></div></section>`
   );
 }
 // 인증한 지 30분이 지나 서버가 번호를 달라고 할 때만 창을 띄워 받고 같은 요청을 다시 보낸다
@@ -438,7 +474,7 @@ bdEl.addEventListener('click', e => {
     bdEl.querySelectorAll('.bd-flt .btn').forEach(n => n.classList.toggle('on', n === b));
     return bdFind();
   }
-  if (b.dataset.open) v.post = v.cards.find(p => p.id === +b.dataset.open);
+  if (b.dataset.open) v.build = v.cards.find(p => p.id === +b.dataset.open);
   const act = b.dataset.open ? 'gopen' : b.dataset.act;
   if (act === 'login') auLogin();
   else if (act === 'list') bdGo({ board, page: v.page });
@@ -458,16 +494,16 @@ bdEl.addEventListener('click', e => {
         if (r.page >= r.pageCount) b.remove();
       })
       .catch(e => (bdEl.querySelector('.au-e').textContent = bdWhy(e)));
-  } else if (act === 'copy') copy(v.post.buildCode, '빌드 코드를 복사했어요.');
+  } else if (act === 'copy') copy(v.build.buildCode, '빌드 코드를 복사했어요.');
   else if (act === 'open') {
     bdClose();
     tabGo('asc').then(() => {
       $('imp').click();
-      $('dlgt').value = v.post.buildCode;
+      $('dlgt').value = v.build.buildCode;
       $('dlgo').click();
     });
   } else if (act === 'gopen') {
-    const code = bdSplit(v.post.buildCode)[0];
+    const code = bdSplit(v.build.buildCode)[0];
     bdClose();
     tabGo('gin').then(async () => {
       gyDlg();
@@ -476,7 +512,7 @@ bdEl.addEventListener('click', e => {
       $('gyo').click();
     });
   } else if (act === 'gpob') {
-    const [code, pob] = bdSplit(v.post.buildCode),
+    const [code, pob] = bdSplit(v.build.buildCode),
       done = 'PoB 코드를 복사했어요. PoB의 Import/Export Build 칸에 붙여 넣으세요.';
     if (pob) copy(pob, done);
     else
@@ -486,7 +522,13 @@ bdEl.addEventListener('click', e => {
       });
   } else if (act === 'ask') {
     if (!auUser) return auLogin();
-    bdGo({ board: 'qna', form: 1, tag: v.post.id, tagPost: { id: v.post.id, title: v.post.title, author: v.post.author } });
+    bdGo({ board: 'qna', form: 1, tag: v.build.id, tagPost: { id: v.build.id, title: v.build.title, author: v.build.author } });
+  } else if (act === 'like') {
+    if (!auUser) return auLogin();
+    bdApi(`posts/${v.id}/like`, 'POST').then(
+      () => bdDraw(),
+      () => say('추천은 아직 준비 중입니다')
+    );
   }
 });
 bdEl.addEventListener('input', e => {

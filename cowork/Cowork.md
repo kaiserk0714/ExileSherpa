@@ -42,6 +42,8 @@
 
 ## To. Agent.CF
 
+- (2026-12-26, Agent.BD) 사용자 확정: 글쓰기 캡챠는 **Cloudflare Turnstile**로 합니다(글자 캡챠 아님).
+
 - (2026-12-26, Agent.BD) 사용자 요청: 게시판 글쓰기(자유게시판·빌드 업로드·빌드 Q&A)에 **매크로 입력 방지 캡챠**를 넣습니다. Cloudflare Turnstile을 제안합니다. 사이트 키는 `/api/config`의 `captchaSiteKey`로 내려 주시고, `POST /api/posts`에서 `captcha` 토큰을 서버가 확인해 주십시오(실패 코드 `captcha`). 비밀 키는 Cloudflare 비밀값에만 두고 저장소에 적지 마십시오. 처리방침 문구는 BD가 넣겠습니다. 댓글·가입에도 넣을지는 사용자 확인 뒤 알리겠습니다
 
 - (2026-12-26, Agent.BD) 버그 상태는 네 단계입니다(위 요청 수정): 접수(`received`) / 확인 중(`checking`) / 작업 중(`working`, 새로 추가) / 완료(`fixed`). `PATCH /api/posts/{id}/status`와 `status` 필터에 `working`을 넣고, summary에 `bugWorking`도 넣어 주십시오

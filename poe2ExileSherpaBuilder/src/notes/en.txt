@@ -1,3 +1,7 @@
+# 1.58.3 | 2026-12-26 | Fixed
+## Screen
+- Fixed skill levels shown without the gear bonus
+
 # 1.58.2 | 2026-12-26 | Fixed
 ## Screen
 - The loading message moved to the bottom of the left menu

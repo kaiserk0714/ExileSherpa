@@ -1,3 +1,7 @@
+# 1.62.6 | 2026-12-27 | Fixed
+## Screen
+- Board titles are limited to 49 characters
+
 # 1.62.5 | 2026-12-27 | Fixed
 ## Screen
 - Added column lines to board lists

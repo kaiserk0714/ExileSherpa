@@ -240,3 +240,4 @@
 - 빌드 Q&A 목록 `items[]`: `tag: {id, title}` (태그한 빌드 칸)
 - 검색: `GET posts?board=&q=&by=title|body|who`로 전체 글 검색 (화면은 지금 이 쪽의 제목·작성자만 거릅니다. 내용 검색은 이 기능이 있어야 합니다)
 - 공지 상단 고정(`notice`, `build_notice`): 글 등록·수정(`POST posts`, `PATCH posts/:id`)의 `pinned`(운영자만)를 저장하고 목록·조회에 `pinned`를 내려 주며, 목록은 고정 글을 먼저 정렬
+- 제목 길이: 화면 입력칸을 49자로 제한했습니다. 서버 `TITLE_MAX`(wrangler.jsonc, 지금 100)도 49로 맞춰 주십시오

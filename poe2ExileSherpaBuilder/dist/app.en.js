@@ -25959,7 +25959,7 @@ async function bdForm(v, put) {
   }
   put(
     `<div class="bd-h"><h2><span>${BD_NAME[v.board]}</span> · <span>${p ? 'Crystal' : 'Write'}</span></h2>${msg ? '<span class="dim">Only you and the operator can see this</span>' : ''}</div>
-<form data-bdf="write" class="bd-card"><label for="bd-ti">Title</label><input id="bd-ti" name="title" maxlength="100" required value="${p ? esc(p.title) : ''}">${tag}<label for="bd-bo">Content</label><textarea id="bd-bo" name="body" rows="12" maxlength="10000" required>${p ? esc(p.body) : ''}</textarea>` +
+<form data-bdf="write" class="bd-card"><label for="bd-ti">Title</label><input id="bd-ti" name="title" maxlength="49" required value="${p ? esc(p.title) : ''}">${tag}<label for="bd-bo">Content</label><textarea id="bd-bo" name="body" rows="12" maxlength="10000" required>${p ? esc(p.body) : ''}</textarea>` +
       (v.board !== 'build' ? '' : `<label for="bd-bc">Guide code</label><div class="bd-row top"><textarea id="bd-bc" name="buildCode" rows="3" maxlength="100000" placeholder="Paste a guide code starting with ESG2-">${p ? esc(bdSplit(p.buildCode)[0]) : ''}</textarea></div>`) +
       (bdNotice(v.board) && auUser.isAdmin ? `<label class="bd-pin"><input type="checkbox" name="pinned"${p?.pinned ? ' checked' : ''}> <span>Pin to top</span></label>` : '') +
       (!p && auCfg.captchaSiteKey && ['free', 'build', 'qna'].includes(v.board) ? '<div id="bd-cap"></div>' : '') +

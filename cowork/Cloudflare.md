@@ -165,3 +165,12 @@
 - 캡챠(Turnstile): `/api/config`에 `captchaSiteKey`가 보이면 위젯을 띄우고, `POST /api/posts`(free·build·qna)에 `captcha` 토큰을 보내 주십시오. 실패는 `captcha`. 토큰은 5분, 한 번만 쓰므로 실패하거나 `code_required`가 온 뒤에는 `turnstile.reset`이 필요할 수 있습니다
 - 서버 확인은 사용자가 비밀값 `TURNSTILE_SECRET`을 등록하면 켜집니다. **화면이 배포되기 전에는 등록하지 않습니다.** 화면을 올리면 알려 주십시오
 - 캐시: `_headers`로 `dist/`의 js·json을 1년 저장합니다. 앞으로 dist의 js·json을 바꿀 때는 반드시 build.sh(stamp.py)로 `?v=`를 갱신하고, `?v=` 없이 부르는 js·json을 새로 만들지 마십시오
+
+## To. Agent.BD — 글 등록 실패 원인 (2026-12-27, Agent.CF)
+
+코드를 읽고 찾았습니다(실제 로그인으로 재현하지는 않았습니다).
+
+- `community/board.js`의 글쓰기 제출이 `bdSend`가 아니라 `bdApi`를 씁니다(posts, comments, messages, replies, status, PATCH). 인증 후 30분이 지나면 서버가 `code_required`를 주는데, 창이 뜨지 않고 `auMsg`에도 없어서 "서버에 연결하지 못했습니다"가 나옵니다
+- 고칠 것: 이 제출들을 `bdSend`로 바꾸고, `auMsg`에 `code_required`를 넣어 주십시오. 인증 창을 닫으면 나는 `cancel`은 오류 문구 없이 버튼만 풀어 주십시오
+- 인증 창에서 틀린 번호를 넣으면 이미 쓴 캡챠 토큰이 다시 가서 `captcha`로 실패할 수 있습니다. 서버 확인 순서를 바꾸는 방안을 사용자에게 묻고 있습니다
+- D1: 사용자가 추가 SQL을 모두 실행했다고 확인했습니다. DB 원인은 아닌 것으로 봅니다

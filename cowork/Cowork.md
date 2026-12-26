@@ -238,3 +238,5 @@
 - 추천: `POST posts/:id/like` (로그인 필요, 누를 때마다 켜고 끔)
 - 목록 `items[]`: `no`(게시판별 번호, 삭제해도 당기지 않음). 없으면 화면은 `id`를 씁니다
 - 빌드 Q&A 목록 `items[]`: `tag: {id, title}` (태그한 빌드 칸)
+- 검색: `GET posts?board=&q=&by=title|body|who`로 전체 글 검색 (화면은 지금 이 쪽의 제목·작성자만 거릅니다. 내용 검색은 이 기능이 있어야 합니다)
+- 공지 상단 고정(`notice`, `build_notice`): 글 등록·수정(`POST posts`, `PATCH posts/:id`)의 `pinned`(운영자만)를 저장하고 목록·조회에 `pinned`를 내려 주며, 목록은 고정 글을 먼저 정렬

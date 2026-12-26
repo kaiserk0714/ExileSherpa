@@ -1,3 +1,12 @@
+# 1.62.1 | 2026-12-27 | Fixed
+## Screen
+- Build showcase class buttons are now an ascendancy picker
+- Board search now has a title, content or author selector and a short box
+- Fixed the tagged build and status columns and the search box in Build Q&A
+- Fixed the recommend button
+- Added pinned notices (works once the server supports it)
+- Updated the post header and comment styles
+
 # 1.62.0 | 2026-12-27 | Fixed
 ## Screen
 - New layout for board lists, posts and comments

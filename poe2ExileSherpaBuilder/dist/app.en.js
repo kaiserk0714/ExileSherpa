@@ -26456,7 +26456,7 @@ window.addEventListener('beforeunload', e => bdTyped && e.preventDefault());
 const adD = document.createElement('dialog');
 adD.className = 'dl ad';
 document.body.append(adD);
-const AD_TAB = [['msg', 'Inquiries'], ['rep', 'Report'], ['user', 'Member'], ['bug', 'Bugs'], ['del', 'Deleted']],
+const AD_TAB = [['msg', 'Inquiries'], ['rep', 'Report'], ['user', 'Member'], ['bug', 'Bugs'], ['del', 'Deleted posts']],
   AD_BOARD = { notice: 'Announcements', build_notice: 'Build notices', free: 'Free board', build: 'Build showcase', qna: 'Build Q&A', bug: 'Bug reports' },
   AD_MSG = [['new', 'New'], ['waiting', 'Waiting'], ['done', 'Answered']],
   AD_REASON = { abuse: 'Abuse', ad: 'Advertising', spam: 'Spam', etc: 'Other' },
@@ -26473,7 +26473,10 @@ function adOpen() {
 const adBtn = (on, attr, label, cls = '') => `<button type="button" class="btn${on ? ' on' : ''}${cls}" ${attr}>${label}</button>`;
 const adWarns = n => `<em class="ad-w${n ? ' hot' : ''}"><span>Warnings</span> ${n}</em>`;
 const adActs = u => `${adBtn(0, `data-warn="${u.id}"`, 'Warn')}${u.banned ? adBtn(0, `data-unban="${u.id}"`, 'Lift') : adBtn(0, `data-ban="${u.id}"`, 'Suspend')}`;
-const adCm = (who, when, body, me) => `<div class="ad-cm${me ? ' me' : ''}"><small class="dim">${who} · ${bdDate(when, 1)}</small><div class="bd-b">${esc(body)}</div></div>`;
+// 이름표 → 내용 → 작성자·날짜 순
+const adCm = (label, who, when, body, me) => `<div class="ad-cm${me ? ' me' : ''}"><b>${label}</b><div class="bd-b">${esc(body)}</div><small class="dim">${who} · ${bdDate(when, 1)}</small></div>`;
+// 상자 하나: 윗줄 · 가운데(넘치면 스크롤) · 아랫줄
+const adBox = (top, mid, foot = '') => `<div class="ad-box">${top ? `<div class="ad-h">${top}</div>` : ''}<div class="ad-m">${mid}</div>${foot ? `<div class="ad-f">${foot}</div>` : ''}</div>`;
 // 지금 탭의 목록과 고른 항목을 다시 그린다
 async function adDraw() {
   const seq = ++adSeq,
@@ -26492,45 +26495,54 @@ async function adDraw() {
     }).join('')}</div>`;
     const pager = `<div class="ad-pg">${adBtn(0, `data-pg="${page - 1}"${page > 1 ? '' : ' disabled'}`, '‹')}<span>${page} / ${Math.max(1, r.pageCount)}</span>${adBtn(0, `data-pg="${page + 1}"${page < r.pageCount ? '' : ' disabled'}`, '›')}</div>`;
     if (tab === 'user') {
-      adD.innerHTML = `${head}<div class="ad-main"><table class="bd-t ad-u"><tr><th>Nickname</th><th>ID</th><th>Joined</th><th>Posts</th><th>Comments</th><th>Warnings</th><th>Status</th><th class="a"></th></tr>${adList
+      adD.innerHTML = `${head}<div class="ad-main">${adBox('', `<table class="bd-t ad-u"><tr><th>Nickname</th><th>ID</th><th>Joined</th><th>Posts</th><th>Comments</th><th>Warnings</th><th>Status</th><th class="a"></th></tr>${adList
         .map(u => `<tr><td>${esc(u.nickname)}</td><td>${esc(u.loginId)}</td><td>${bdDate(u.createdAt, 1).slice(0, 10)}</td><td>${u.postCount}</td><td>${u.commentCount}</td><td>${adWarns(u.warnings || 0)}</td><td>${u.isAdmin ? 'Operator' : u.banned ? 'Suspend' : 'Member'}</td><td class="a">${u.isAdmin ? '' : adActs(u) + adBtn(0, `data-del="${u.id}"`, 'Delete account', ' bad')}</td></tr>`)
-        .join('')}</table></div>${pager}`;
+        .join('')}</table>`, pager)}</div>`;
       return;
     }
     if (tab === 'del') {
       // 보기만 한다. 줄을 누르면 내용이 펼쳐진다
       const day = t => (t ? bdDate(t, 1).slice(0, 10) : '');
-      adD.innerHTML = `${head}<div class="ad-main"><div class="ad-sub">${[['', 'All'], ['post', 'Posts'], ['comment', 'Comments']].map(([k, t]) => adBtn(k === sub, `data-sub="${k}"`, t)).join('')}</div><table class="bd-t ad-u ad-del"><tr><th>Type</th><th>Board</th><th>Title</th><th>Author</th><th>Deleted on</th><th>Kept until</th></tr>${
+      adD.innerHTML = `${head}<div class="ad-main">${adBox(`<div class="ad-sub">${[['', 'All'], ['post', 'Posts'], ['comment', 'Comments']].map(([k, t]) => adBtn(k === sub, `data-sub="${k}"`, t)).join('')}</div>`, `<table class="bd-t ad-u ad-del"><tr><th>Type</th><th>Board</th><th>Title</th><th>Author</th><th>Deleted on</th><th>Kept until</th></tr>${
         adList
           .map(i => {
             const k = i.kind + i.id,
               on = adV.open === k;
-            return `<tr data-del-row="${k}"${on ? ' class="on"' : ''}><td>${i.kind === 'post' ? 'Posts' : 'Comments'}</td><td>${AD_BOARD[i.board] || esc(i.board)}</td><td><button type="button" class="lk" aria-expanded="${on}">${on ? '▾' : '▸'} ${esc(i.title ?? i.body)}</button></td><td>${bdWho(i.author)}</td><td>${day(i.deletedAt)}</td><td>${day(i.expiresAt)}</td></tr>${on ? `<tr><td colspan="6"><div class="bd-b">${esc(i.body)}</div><small class="dim"><span>Written</span> ${day(i.createdAt)}${i.author?.loginId ? ` · <span>ID</span> ${esc(i.author.loginId)}` : ''}</small></td></tr>` : ''}`;
+            return `<tr data-del-row="${k}"${on ? ' class="on"' : ''}><td>${i.kind === 'post' ? 'Posts' : 'Comments'}</td><td>${AD_BOARD[i.board] || esc(i.board || '–')}</td><td><button type="button" class="lk" aria-expanded="${on}">${on ? '▾' : '▸'} ${esc(i.title ?? i.body)}</button></td><td>${bdWho(i.author)}</td><td>${day(i.deletedAt)}</td><td>${day(i.expiresAt)}</td></tr>${on ? `<tr><td colspan="6"><div class="bd-b">${esc(i.body)}</div><small class="dim"><span>Written</span> ${day(i.createdAt)}${i.author?.loginId ? ` · <span>ID</span> ${esc(i.author.loginId)}` : ''}</small></td></tr>` : ''}`;
           })
           .join('') || '<tr><td colspan="6" class="e dim">Nothing yet</td></tr>'
-      }</table></div>${pager}`;
+      }</table>`, pager)}</div>`;
       return;
     }
     const subs = tab === 'msg' ? AD_MSG : tab === 'bug' ? AD_BUG : [['post', 'Posts'], ['comment', 'Comments']];
-    const side = `<div class="ad-side"><div class="ad-sub">${subs.map(([k, t]) => adBtn(k === sub, `data-sub="${k}"`, `<span>${t}</span> ${n[adSum[k]] ?? 0}`)).join('')}</div>${
+    const side = adBox(
+      `<div class="ad-sub">${subs.map(([k, t]) => adBtn(k === sub, `data-sub="${k}"`, `<span>${t}</span> ${n[adSum[k]] ?? 0}`)).join('')}</div>`,
       adList
         .map(i => `<button type="button" class="ad-it${key(i) === adV.id ? ' on' : ''}" data-it="${key(i)}"><b>${esc(tab === 'rep' && i.kind === 'comment' ? i.body : i.title)}</b><small class="dim">${bdWho(i.author)} · ${tab === 'rep' ? `<span>Report</span> ${i.count} · ${bdDate(i.lastAt)}` : bdDate(i.createdAt)}</small></button>`)
-        .join('') || '<p class="dim">Nothing yet</p>'
-    }</div>`;
-    let body = '';
+        .join('') || '<p class="dim">Nothing yet</p>',
+      pager
+    );
+    let top = '<span class="dim">Nothing selected</span>',
+      body = '',
+      foot = '';
     if (cur && tab === 'msg') {
       const { message: m, replies } = await bdApi('messages/' + cur.id);
-      body = `<h3>${esc(m.title)}</h3>${adCm(bdWho(m.author), m.createdAt, m.body)}${replies.map(c => adCm(bdWho(c.author), c.createdAt, c.body, c.author.isAdmin)).join('')}<form data-f="reply"><textarea name="body" rows="3" maxlength="10000" placeholder="Write a reply" required></textarea><button class="btn on">Send reply</button></form>`;
+      top = `<h3>${esc(m.title)}</h3>`;
+      body = `${adCm('Message', bdWho(m.author), m.createdAt, m.body)}${replies.map(c => adCm(c.author.isAdmin ? 'Admin reply' : 'Follow-up', bdWho(c.author), c.createdAt, c.body, c.author.isAdmin)).join('')}`;
+      foot = `<form data-f="reply"><textarea name="body" rows="3" maxlength="10000" placeholder="Write a reply" required></textarea><button class="btn on">Send reply</button></form>`;
     } else if (cur && tab === 'bug') {
       const { post: p, comments } = await bdApi('posts/' + cur.id);
-      body = `<h3>${esc(p.title)}</h3>${adCm(bdWho(p.author), p.createdAt, p.body)}${comments.map(c => adCm(bdWho(c.author), c.createdAt, c.body)).join('')}<form data-f="comment"><textarea name="body" rows="3" maxlength="1000" placeholder="Write a comment" required></textarea><button class="btn on">Post comment</button></form><div class="ad-foot">${AD_BUG.map(([k, t]) => adBtn(p.status === k, `data-st="${k}"`, t)).join('')}${adBtn(0, 'data-rm="1"', 'Delete post', ' bad')}</div>`;
+      top = `<h3>${esc(p.title)}</h3><div class="ad-foot">${AD_BUG.map(([k, t]) => adBtn(p.status === k, `data-st="${k}"`, t)).join('')}${adBtn(0, 'data-rm="1"', 'Delete post', ' bad')}</div>`;
+      body = `${adCm('Report', bdWho(p.author), p.createdAt, p.body)}${comments.map(c => adCm('Comments', bdWho(c.author), c.createdAt, c.body)).join('')}`;
+      foot = `<form data-f="comment"><textarea name="body" rows="3" maxlength="1000" placeholder="Write a comment" required></textarea><button class="btn on">Post comment</button></form>`;
     } else if (cur) {
       const a = cur.author || {},
         row = (u, mid) => `<div class="ad-row"><span>${esc(u.nickname || 'Deleted user')} ${adWarns(u.warnings || 0)}</span>${mid}${u.id ? `<span>${adActs(u)}</span>` : ''}</div>`;
-      body = `<small class="dim">${cur.kind === 'post' ? 'Reported post' : 'Reported comment'}</small><div class="ad-cm"><button type="button" class="lk" data-go="${cur.postId}" data-board="${cur.board}">${esc(cur.title)}</button><div class="bd-b">${esc(cur.body)}</div></div><small class="dim">${cur.kind === 'post' ? 'Post author' : 'Comment author'}</small>${row(a, '')}<small class="dim">Reporters</small>${cur.reporters.map(u => row(u, `<span>${AD_REASON[u.reason] || u.reason}</span><span class="dim">${bdDate(u.createdAt)}</span>`)).join('')}<div class="ad-foot">${adBtn(0, 'data-ok="1"', 'No problem')}${adBtn(1, 'data-blind="1"', 'Hide')}${adBtn(0, 'data-rm="1"', 'Delete', ' bad')}</div>`;
+      top = `<h3>${cur.kind === 'post' ? 'Reported post' : 'Reported comment'}</h3><div class="ad-foot">${adBtn(0, 'data-ok="1"', 'No problem')}${adBtn(1, 'data-blind="1"', 'Hide')}${adBtn(0, 'data-rm="1"', 'Delete', ' bad')}</div>`;
+      body = `<div class="ad-cm"><button type="button" class="lk" data-go="${cur.postId}" data-board="${cur.board}">${esc(cur.title)}</button><div class="bd-b">${esc(cur.body)}</div></div><small class="dim">${cur.kind === 'post' ? 'Post author' : 'Comment author'}</small>${row(a, '')}<small class="dim">Reporters</small>${cur.reporters.map(u => row(u, `<span>${AD_REASON[u.reason] || u.reason}</span><span class="dim">${bdDate(u.createdAt)}</span>`)).join('')}`;
     }
     if (seq !== adSeq) return;
-    adD.innerHTML = `${head}<div class="ad-main two">${side}<div class="ad-body">${body}</div></div>${pager}`;
+    adD.innerHTML = `${head}<div class="ad-main two">${side}${adBox(top, body, foot)}</div>`;
   } catch (err) {
     adD.innerHTML = `<div class="au-h"><h2>Admin</h2><button type="button" class="btn" data-x="1" aria-label="Close">✕</button></div><p class="au-e">${bdWhy(err)}</p>`;
   }

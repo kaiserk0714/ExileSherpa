@@ -87,13 +87,20 @@ async function signupGate(env, request) {
   return hash;
 }
 
+// PARTS는 들어가기만 해도, NAMES는 숫자와 _를 뺀 이름이 같을 때 예약된 것으로 본다
+function isReserved(env, nickname) {
+  const list = (value) => String(value || '').split(',').map((n) => nameKey(n.trim())).filter(Boolean);
+  const key = nameKey(nickname);
+  return list(env.RESERVED_NICKNAME_PARTS).some((part) => key.includes(part))
+    || list(env.RESERVED_NICKNAMES).includes(key.replace(/[\p{N}_]/gu, ''));
+}
+
 async function ensureFree(env, loginId, nickname) {
   const taken = (kind, column, key) => env.DB.prepare(
     `SELECT 1 FROM users WHERE ${column} = ?1 UNION ALL SELECT 1 FROM withdrawn WHERE kind = ?2 AND value_key = ?1`
   ).bind(key, kind).first();
   if (await taken('id', 'login_id_key', nameKey(loginId))) fail('id_taken');
-  const reserved = String(env.RESERVED_NICKNAMES || '').split(',').map((n) => nameKey(n.trim())).filter(Boolean);
-  if (reserved.includes(nameKey(nickname))) {
+  if (isReserved(env, nickname)) {
     const owner = await env.DB.prepare('SELECT COUNT(*) AS n FROM users WHERE is_admin = 1').first();
     if (owner.n > 0) fail('nickname_taken');
   }

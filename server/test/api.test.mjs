@@ -86,6 +86,11 @@ test('signup rules, login lock, boards, messages and account deletion', async ()
   assert.equal((await call('POST', '/api/auth/signup/start', { loginId: 'other', nickname: '다른이', ...agree })).code, 'signup_limited');
   assert.equal((await call('POST', '/api/auth/signup/start', { loginId: 'OWNER', nickname: '새이름', ...agree }, { ip: '2.2.2.2' })).code, 'id_taken');
   assert.equal((await call('POST', '/api/auth/signup/start', { loginId: 'fake', nickname: '운영자', ...agree }, { ip: '2.2.2.2' })).code, 'nickname_taken');
+  const start = (nickname) => call('POST', '/api/auth/signup/start', { loginId: 'someone', nickname, ...agree }, { ip: '2.2.2.2' });
+  for (const name of ['운영자1', '운영관리자', 'GameAdmin', 'Operator', '어드민', 'GM', 'gm1', 'GM_']) {
+    assert.equal((await start(name)).code, 'nickname_taken', name);
+  }
+  for (const name of ['sigma', 'gmail']) assert.equal((await start(name)).status, 200, name);
   const user = await signup('Tester', '테스터', '2001:db8:1:2::5');
   assert.equal((await call('POST', '/api/auth/signup/start', { loginId: 'again', nickname: '또가입', ...agree }, { ip: '2001:db8:1:2:ffff::1' })).code, 'signup_limited');
 

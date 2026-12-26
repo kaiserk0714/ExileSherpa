@@ -25303,9 +25303,38 @@ const auErr = e => {
 function auTop() {
   $('usr').hidden = false;
   $('usr').innerHTML = auUser
-    ? `<div class="usr-card"><b title="${esc(auUser.nickname)}">${esc(auUser.nickname)}</b><button type="button" class="btn" id="auo">Log out</button><button type="button" class="btn" id="aum">My account</button></div>`
+    ? `<div class="usr-card"><b title="${esc(auUser.nickname)}">${esc(auUser.nickname)}</b><button type="button" class="btn" id="auo">Log out</button><button type="button" class="btn" id="aum">My account<i class="usr-new" title="You have something new" hidden>!</i></button></div>`
     : '<button type="button" class="btn on" id="aui">Log in</button>';
+  auFit();
+  auNews();
 }
+// 긴 닉네임은 칸 폭을 재서 다 들어갈 만큼만 글씨를 줄인다
+function auFit() {
+  const b = $('usr').querySelector('b');
+  if (!b) return;
+  b.style.fontSize = '';
+  if (!b.clientWidth || b.scrollWidth <= b.clientWidth) return;
+  const c = window.getComputedStyle(b),
+    pad = parseFloat(c.paddingLeft) + parseFloat(c.paddingRight);
+  // 여백은 글씨와 함께 줄지 않으므로 빼고 비율을 구한다. 1px은 반올림 몫
+  b.style.fontSize = `${Math.floor(((parseFloat(c.fontSize) * (b.clientWidth - pad - 1)) / (b.scrollWidth - pad)) * 10) / 10}px`;
+}
+// 내 앞으로 온 새 소식이 있으면 내정보에 표시한다. 서버가 news를 줄 때만 묻는다
+let auUnread = 0;
+async function auNews(ask) {
+  if (!auUser || !auCfg.news) return;
+  if (ask !== false) {
+    try {
+      auUnread = (await auApi('me/news')).unread;
+    } catch (e) {
+      return;
+    }
+  }
+  const m = $('usr').querySelector('.usr-new');
+  if (m) m.hidden = !auUnread;
+}
+window.addEventListener('resize', auFit);
+document.fonts?.ready.then(auFit);
 const auCodeIn = '<label for="au-code">6-digit code from your app</label><input id="au-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>';
 const auHead = t => `<div class="au-h"><h2 id="auh">${t}</h2><button type="button" class="btn" data-aux="1" aria-label="Close">✕</button></div>`;
 // 가입한 브라우저에 끝나는 시각을 적어 두고, 그때까지는 가입 창을 열지 않는다
@@ -25429,6 +25458,7 @@ $('usr').addEventListener('click', e => {
   try {
     auCfg = await auApi('config');
   } catch (e) {}
+  auNews();
 })();
 // ---- 게시판·운영자 메시지·내정보. 남이 쓴 글자는 모두 esc로 막고 넣는다
 const BD_MENU = [
@@ -25510,6 +25540,7 @@ function bdGo(v) {
   bdEl.hidden = false;
   $('main').classList.add('bdm');
   bdMenu();
+  auNews();
   return bdDraw();
 }
 const bdCode = '<label class="bd-cd"><span>6-digit code from your app</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required></label>';
@@ -25635,9 +25666,29 @@ function bdMe() {
   bdD.onsubmit = null;
   bdD.innerHTML = `<div class="au-h"><h2>My account</h2><button type="button" class="btn" data-x="1" aria-label="Close">✕</button></div><p><b>${esc(auUser.nickname)}</b></p><div class="bd-row"><button type="button" class="btn" data-me="msg">Messages</button><button type="button" class="btn" data-me="quit">Delete account</button></div>`;
   bdD.showModal();
+  if (auCfg.news) {
+    bdD.insertAdjacentHTML('beforeend', '<h3>What’s new</h3><div class="bd-news"></div>');
+    bdNews();
+  }
   if (auCfg.buildTag) {
     bdD.insertAdjacentHTML('beforeend', '<h3>Posts that tag my builds</h3><div class="bd-mine"></div>');
     bdTags(1);
+  }
+}
+const BD_NEWS = { tag: 'Tagged build', comment: 'Comments', reply: 'Replies', message: 'New message' };
+// 목록을 보여 준 뒤 읽음으로 바꾼다
+async function bdNews() {
+  const box = bdD.querySelector('.bd-news');
+  try {
+    const r = await auApi('me/news');
+    box.innerHTML = r.items.length
+      ? r.items.map(i => `<p class="${i.new ? 'new' : ''}"><button type="button" data-go="${i.id}" data-board="${i.board}">${esc(i.title)}</button><small class="dim"><span>${BD_NEWS[i.type]}</span> · ${bdWho(i.author)} · ${bdDate(i.createdAt)}</small></p>`).join('')
+      : '<p class="dim">Nothing yet</p>';
+    if (r.unread) await bdApi('me/news/read', 'POST');
+    auUnread = 0;
+    auNews(false);
+  } catch (e) {
+    box.textContent = bdWhy(e);
   }
 }
 async function bdTags(page) {

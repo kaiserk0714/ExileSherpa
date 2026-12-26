@@ -78,6 +78,7 @@ function bdGo(v) {
   bdEl.hidden = false;
   $('main').classList.add('bdm');
   bdMenu();
+  auNews();
   return bdDraw();
 }
 const bdCode = '<label class="bd-cd"><span>인증 앱 6자리</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required></label>';
@@ -203,9 +204,29 @@ function bdMe() {
   bdD.onsubmit = null;
   bdD.innerHTML = `<div class="au-h"><h2>내정보</h2><button type="button" class="btn" data-x="1" aria-label="닫기">✕</button></div><p><b>${esc(auUser.nickname)}</b></p><div class="bd-row"><button type="button" class="btn" data-me="msg">운영자 메시지</button><button type="button" class="btn" data-me="quit">탈퇴</button></div>`;
   bdD.showModal();
+  if (auCfg.news) {
+    bdD.insertAdjacentHTML('beforeend', '<h3>새 소식</h3><div class="bd-news"></div>');
+    bdNews();
+  }
   if (auCfg.buildTag) {
     bdD.insertAdjacentHTML('beforeend', '<h3>내 빌드를 태그한 글</h3><div class="bd-mine"></div>');
     bdTags(1);
+  }
+}
+const BD_NEWS = { tag: '빌드 태그', comment: '댓글', reply: '답장', message: '새 메시지' };
+// 목록을 보여 준 뒤 읽음으로 바꾼다
+async function bdNews() {
+  const box = bdD.querySelector('.bd-news');
+  try {
+    const r = await auApi('me/news');
+    box.innerHTML = r.items.length
+      ? r.items.map(i => `<p class="${i.new ? 'new' : ''}"><button type="button" data-go="${i.id}" data-board="${i.board}">${esc(i.title)}</button><small class="dim"><span>${BD_NEWS[i.type]}</span> · ${bdWho(i.author)} · ${bdDate(i.createdAt)}</small></p>`).join('')
+      : '<p class="dim">아직 없습니다</p>';
+    if (r.unread) await bdApi('me/news/read', 'POST');
+    auUnread = 0;
+    auNews(false);
+  } catch (e) {
+    box.textContent = bdWhy(e);
   }
 }
 async function bdTags(page) {

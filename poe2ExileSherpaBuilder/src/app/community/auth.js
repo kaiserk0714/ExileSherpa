@@ -37,9 +37,38 @@ const auErr = e => {
 function auTop() {
   $('usr').hidden = false;
   $('usr').innerHTML = auUser
-    ? `<div class="usr-card"><b title="${esc(auUser.nickname)}">${esc(auUser.nickname)}</b><button type="button" class="btn" id="auo">로그아웃</button><button type="button" class="btn" id="aum">내정보</button></div>`
+    ? `<div class="usr-card"><b title="${esc(auUser.nickname)}">${esc(auUser.nickname)}</b><button type="button" class="btn" id="auo">로그아웃</button><button type="button" class="btn" id="aum">내정보<i class="usr-new" title="새 소식이 있습니다" hidden>!</i></button></div>`
     : '<button type="button" class="btn on" id="aui">로그인</button>';
+  auFit();
+  auNews();
 }
+// 긴 닉네임은 칸 폭을 재서 다 들어갈 만큼만 글씨를 줄인다
+function auFit() {
+  const b = $('usr').querySelector('b');
+  if (!b) return;
+  b.style.fontSize = '';
+  if (!b.clientWidth || b.scrollWidth <= b.clientWidth) return;
+  const c = window.getComputedStyle(b),
+    pad = parseFloat(c.paddingLeft) + parseFloat(c.paddingRight);
+  // 여백은 글씨와 함께 줄지 않으므로 빼고 비율을 구한다. 1px은 반올림 몫
+  b.style.fontSize = `${Math.floor(((parseFloat(c.fontSize) * (b.clientWidth - pad - 1)) / (b.scrollWidth - pad)) * 10) / 10}px`;
+}
+// 내 앞으로 온 새 소식이 있으면 내정보에 표시한다. 서버가 news를 줄 때만 묻는다
+let auUnread = 0;
+async function auNews(ask) {
+  if (!auUser || !auCfg.news) return;
+  if (ask !== false) {
+    try {
+      auUnread = (await auApi('me/news')).unread;
+    } catch (e) {
+      return;
+    }
+  }
+  const m = $('usr').querySelector('.usr-new');
+  if (m) m.hidden = !auUnread;
+}
+window.addEventListener('resize', auFit);
+document.fonts?.ready.then(auFit);
 const auCodeIn = '<label for="au-code">인증 앱 6자리</label><input id="au-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>';
 const auHead = t => `<div class="au-h"><h2 id="auh">${t}</h2><button type="button" class="btn" data-aux="1" aria-label="닫기">✕</button></div>`;
 // 가입한 브라우저에 끝나는 시각을 적어 두고, 그때까지는 가입 창을 열지 않는다
@@ -163,4 +192,5 @@ $('usr').addEventListener('click', e => {
   try {
     auCfg = await auApi('config');
   } catch (e) {}
+  auNews();
 })();

@@ -38,6 +38,7 @@
   - IP는 원문을 저장하지 말고 서버 비밀키를 쓴 해시(HMAC)로 1주일만 보관 후 삭제. 처리방침에 적어야 한다
   - 가입이 끝나면 브라우저에 "가입함" 표시를 남겨 재가입을 막는다 (화면 담당 BD. 사용자 결정: 재가입 제한 기간은 IP와 브라우저 표시 모두 1주일)
   - 하드웨어 정보는 받지 않는다
+- (2026-12-26, Agent.BD) 사용자 결정: 인증 다시 등록 기능을 뺀다. `cowork/Cloudflare.md`의 API 설계에서 `reenroll/start`, `reenroll/verify`를 빼 달라. 계정 옮기기·복구 기능은 사이트에 두지 않는다
 
 ## 저장소
 - 깃허브: https://github.com/kaiserk0714/ExileSherpa (main에 올리면 Cloudflare가 https://exilesherpa.com 에 자동 배포)

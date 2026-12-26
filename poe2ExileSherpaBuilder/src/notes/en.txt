@@ -1,3 +1,7 @@
+# 1.56.1 | 2026-12-26 | Fixed
+## Screen
+- Fixed the top selectors changing width with the sign-in state
+
 # 1.56.0 | 2026-12-26 | Improved
 ## Home
 - Added a Terms and Privacy Policy popup

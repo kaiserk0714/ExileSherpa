@@ -16006,6 +16006,35 @@ div.sm {
 #usr[hidden] {
   display: none;
 }
+/* PC: 로그인 자리는 내용과 상관없이 폭이 같아야 왼쪽 선택 칸이 움직이지 않는다 */
+@media (min-width: 861px) {
+  #usr,
+  #usr[hidden] {
+    display: flex !important;
+    flex: none;
+    width: 220px;
+    justify-content: flex-end;
+  }
+  #usr[hidden] {
+    visibility: hidden;
+  }
+}
+@media (min-width: 861px) and (max-width: 1420px) {
+  #usr,
+  #usr[hidden] {
+    width: 170px;
+  }
+}
+#usr b {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#usr .btn {
+  flex: none;
+  white-space: nowrap;
+}
 .au {
   width: min(420px, calc(100vw - 32px));
 }

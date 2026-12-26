@@ -27,8 +27,13 @@ function mgUp() {
   const c = mgOf(curT());
   if (c !== mgL) {
     // 게시판에서 새로고침한 때는 접어 둔 묶음을 펼치지 않는다
-    if (mgL || !/^#b=/.test(location.hash)) MG[c] = 1;
+    const open = mgL || !/^#b=/.test(location.hash);
     mgL = c;
+    if (open) {
+      MG = { [c]: 1 };
+      bdOpen.cm = bdOpen.sp = 0;
+      bdMenu();
+    }
     mgS();
   }
   for (const k in TGP) {
@@ -48,7 +53,9 @@ $('tabs').addEventListener('click', e => {
   const b = e.target.closest('[data-mg]');
   if (!b) return;
   const k = b.dataset.mg;
-  MG[k] = MG[k] ? 0 : 1;
+  MG = MG[k] ? {} : { [k]: 1 };
+  bdOpen.cm = bdOpen.sp = 0;
+  bdMenu();
   mgS();
   mgUp();
 });

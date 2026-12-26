@@ -1,3 +1,8 @@
+# 1.62.10 | 2026-12-27 | Fixed
+## Screen
+- Only one left menu group stays open at a time
+- Bold column headers in board lists
+
 # 1.62.9 | 2026-12-27 | Fixed
 ## Screen
 - Opening or reloading a board keeps only that board's menu open

@@ -88,8 +88,8 @@ function bdBoot() {
 function bdGo(v) {
   // 게시판을 새로 열 때만 그 묶음을 펼친다. 그 뒤에는 누르는 대로 접고 편다
   if (!bdOn || v.board !== bdV.board) for (const [k, , items] of BD_MENU) bdOpen[k] = items.some(i => i[0] === v.board) ? 1 : 0;
-  // 게시판에 들어오면 전에 열었던 묶음은 접는다
-  if (!bdOn) {
+  // 게시판을 열면 빌드 쪽 묶음은 접는다
+  if (!bdOn || v.board !== bdV.board) {
     MG = {};
     mgL = mgOf(curT());
     mgS();
@@ -683,7 +683,12 @@ $('tabs').addEventListener('click', e => {
   const g = e.target.closest('[data-bdg]'),
     b = e.target.closest('[data-bd]');
   if (g) {
-    bdOpen[g.dataset.bdg] = g.getAttribute('aria-expanded') === 'true' ? 0 : 1;
+    const open = g.getAttribute('aria-expanded') === 'true' ? 0 : 1;
+    bdOpen.cm = bdOpen.sp = 0;
+    bdOpen[g.dataset.bdg] = open;
+    MG = {};
+    mgS();
+    mgUp();
     bdMenu();
   } else if (b) {
     if (bdLeave()) bdGo({ board: b.dataset.bd });

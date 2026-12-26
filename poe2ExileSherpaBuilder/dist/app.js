@@ -26126,7 +26126,8 @@ bdD.addEventListener('click', async e => {
 });
 
 bdEl.addEventListener('click', e => {
-  const b = e.target.closest('button');
+  // 빌드 카드는 빈 곳을 눌러도 글이 열린다
+  const b = e.target.closest('button') || e.target.closest('.bd-bcard')?.querySelector('[data-post]');
   if (!b || b.form?.dataset.bdf && b.type === 'submit') return;
   const v = bdV,
     board = v.board;

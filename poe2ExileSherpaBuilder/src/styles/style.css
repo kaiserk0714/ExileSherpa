@@ -16416,3 +16416,5 @@ div.sm {
 #main.bdm > #head:has(#msg:not(:empty)) { display: flex !important; position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; min-height: 0; background: #2b2a20; border: 1px solid #b89a4a; border-radius: 8px; padding: 12px 22px; }
 #main.bdm > #head > :not(#ntc) { display: none !important; }
 #main.bdm #ntc { border: 0; padding: 0; min-height: 0; }
+#bd .bd-bcard:not(.none) { cursor: pointer; }
+#bd .bd-bcard:not(.none):hover { border-color: #b89a4a; }

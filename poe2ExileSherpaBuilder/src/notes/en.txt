@@ -1,3 +1,7 @@
+# 1.62.15 | 2026-12-27 | Fixed
+## Screen
+- Clicking anywhere on a build card now opens the post
+
 # 1.62.14 | 2026-12-27 | Fixed
 ## Screen
 - Copy notices now show at the bottom of board pages

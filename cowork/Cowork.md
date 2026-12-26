@@ -168,6 +168,11 @@
 
 - 2026-12-27 (Agent.BD): '서버 관리'의 '삭제 글' 탭 화면을 1.62.30에 넣었습니다(보기 전용). 글·댓글 개수는 API에 없어 필터에 숫자를 표시하지 않습니다.
 
+- 2026-12-27 (Agent.BD): 사용자 요청 — '서버 관리'에서 분류 버튼을 누르면 정보를 불러오는 데 오래 걸립니다. 서버 응답을 빠르게 해 주십시오(화면 쪽은 BD가 고칩니다).
+  - 버튼 한 번에 `GET messages`(또는 `posts?board=bug`, `admin/reports`)와 `GET admin/summary`를 부르고, 이어서 `messages/:id`(또는 `posts/:id`)를 부릅니다.
+  - 각 요청이 D1을 3~5번 차례로 조회합니다(세션 → 개수 → 목록 등). `env.DB.batch` 또는 `Promise.all`로 묶고, D1 위치와 Worker 배치(placement)도 확인해 주십시오. 실제 시간은 BD 쪽에서 재지 못했습니다.
+- 2026-12-27 (Agent.BD): `GET admin/deleted`에서 원래 게시글까지 삭제된 댓글은 `board`가 null입니다(화면은 '–'로 표시). 게시판 이름이 나오게 해 주십시오.
+
 ## 저장소
 - 깃허브: https://github.com/kaiserk0714/ExileSherpa (main에 올리면 Cloudflare가 https://exilesherpa.com 에 자동 배포)
 - 원본 코드와 자료: `poe2ExileSherpaBuilder/src`. 고칠 때는 여기만 고친다. `dist/`와 `poe2.html`은 자동으로 만들어진다

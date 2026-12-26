@@ -1010,23 +1010,7 @@ function makeCalc(D, E) {
     r.U.main.forEach(z => push('보조 젬', z.s.n, supMods(z.s, P, r.U.main.length - 1)));
     const mana = (34 + 4 * r.o.lv + 2 * (D.C[r.o.cls].at[2] + 5 * r.cnt[2] + 40) + 220 * o.q) * 1.3;
     let cl = null;
-    const lvB = g => {
-      cl = cl || txt(r, o, nodes, r.E, o.uni);
-      let n = 0;
-      const tg = (g.g + ', ' + g.st.join(', ')).toLowerCase();
-      for (const l of cl) {
-        const m = l.match(/^\+\(?(\d+)(?:-(\d+)\))? to Level of all (.*?) ?Skill(?:s| Gems)$/i);
-        if (
-          m &&
-          m[3]
-            .toLowerCase()
-            .split(/[ ,]+/)
-            .every(w => !w || w === 'and' || tg.includes(w))
-        )
-          n += (+m[1] + +(m[2] || m[1])) / 2;
-      }
-      return Math.round(n);
-    };
+    const lvB = g => Math.round(lvSum((cl = cl || txt(r, o, nodes, r.E, o.uni)), g));
     const ci = (z, mk) => {
       cl = cl || txt(r, o, nodes, r.E, o.uni);
       let q = mk ? 0 : 10;
@@ -1923,29 +1907,25 @@ function makeCalc(D, E) {
     }
     return 460 * (P.offW * Math.log(b) + (sv ? P.svW * Math.log(sv.base) : 0)) + d;
   }
-  // 스킬별로 장비와 노드가 올려 주는 젬 레벨
-  const lvPlus = (r, o, nodes) => {
-    const T = txt(r, o, nodes, r.E, o.uni)
-      .map(l => l.match(/^\+\(?(\d+)(?:-(\d+)\))? to Level of all (.*?) ?Skill(?:s| Gems)$/i))
-      .filter(Boolean);
-    return g => {
-      const tg = (g.g + ', ' + g.st.join(', ')).toLowerCase();
-      return Math.round(
-        T.reduce(
-          (a, m) =>
-            a +
-            (m[3]
-              .toLowerCase()
-              .split(/[ ,]+/)
-              .every(w => !w || w === 'and' || tg.includes(w))
-              ? (+m[1] + +(m[2] || m[1])) / 2
-              : 0),
-          0
-        )
-      );
-    };
+  // 스킬별로 장비와 노드가 올려 주는 젬 레벨. 젬 태그(lt)를 낱말 단위로 맞춘다
+  const lvSum = (L, g) => {
+    const W = new Set(g.lt || (g.g + ', ' + g.st.join(', ')).toLowerCase().split(/[ ,]+/));
+    return L.reduce((a, l) => {
+      const m = l.match(/^\+\(?(\d+)(?:-(\d+)\))? to Level of all (.*?) ?Skill(?:s| Gems)$/i);
+      return m &&
+        m[3]
+          .toLowerCase()
+          .split(/[ ,]+/)
+          .every(w => !w || w === 'and' || W.has(w))
+        ? a + (+m[1] + +(m[2] || m[1])) / 2
+        : a;
+    }, 0);
   };
-  const api = { lvPlus, lower, ON, mix, cry, FOE, GL, parts, stages, granted, objective, nodeVal, calc, pickSup, parse, supMods };
+  const lvPlus = (r, o, nodes) => {
+    const L = txt(r, o, nodes, r.E, o.uni);
+    return g => Math.round(lvSum(L, g));
+  };
+  const api = { lvPlus, lvSum, lower, ON, mix, cry, FOE, GL, parts, stages, granted, objective, nodeVal, calc, pickSup, parse, supMods };
   return api;
 }
 if (typeof module !== 'undefined') module.exports = makeCalc;

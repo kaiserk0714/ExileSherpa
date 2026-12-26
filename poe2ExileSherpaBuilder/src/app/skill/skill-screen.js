@@ -261,12 +261,14 @@ function spGet() {
 // 젬 자료에 없는 전직·장비 스킬. PoB의 태그·설명을 옮겨 다른 스킬처럼 젬을 장착하게 한다. dot은 레벨별 분당 피해(PoB 값)
 const GXD = {
   'Sand of the Dunes': {
+    lt: ['area', 'attack', 'duration', 'sustained', 'trigger'],
     k: '사구의 모래',
     g: 'Trigger, AoE, Sustained, Duration',
     st: ['Attack', 'Hit', 'Area', 'Triggered', 'Triggerable', 'InbuiltTrigger', 'Duration', 'Sustained', 'CreatesSandDisk'],
     t: '대상을 강타 기절시키면 모래 원반이 발동합니다'
   },
   'Blood Pool': {
+    lt: ['area', 'duration', 'physical', 'trigger'],
     k: '피 웅덩이',
     g: 'AoE, Physical, Duration',
     st: ['Physical', 'Triggerable', 'Triggered', 'InbuiltTrigger', 'Area', 'Duration', 'CreatesGroundEffect', 'DamageOverTime'],
@@ -278,12 +280,14 @@ const GXD = {
     ]
   },
   'Enduring Legacy': {
+    lt: ['buff', 'meta', 'persistent'],
     k: '오래 남는 유산',
     g: 'Persistent, Meta',
     st: ['Buff', 'HasReservation', 'OngoingSkill', 'Persistent', 'Meta'],
     t: '장착한 깃발 스킬의 오라를 깃발을 꽂지 않고 계속 적용합니다'
   },
   'Cast on Block': {
+    lt: ['buff', 'meta', 'persistent', 'trigger'],
     k: '막기 시 시전',
     g: 'Persistent, Trigger, Meta',
     st: ['HasReservation', 'OngoingSkill', 'Meta', 'Persistent', 'Buff', 'GeneratesEnergy', 'TriggersOtherSkill'],
@@ -297,6 +301,7 @@ const GXG = new Map(),
         st = x.st || [];
       GXG.set(n, {
         n,
+        lt: x.lt,
         k: x.k || E.gsk(n) || n,
         g: x.g || '',
         st,
@@ -487,7 +492,7 @@ document.addEventListener('change', e => {
   $('gqn')?.focus({ preventScroll: true });
 });
 const gLv = g => {
-  if (g.xs) return g.lv;
+  if (g.xs) return g.lv + K.lvPlus(r, { boss: S.boss, q: S.q, uni: WU, part }, nodes)(g);
   const me = IM && IM.act.get(g.n),
     n = K.GL.filter(x => x <= (lsOn() ? lsAt() : S.lv)).length;
   if (g === r.P.g && X) return X.a.glv - (!me && lsOn() ? K.GL.filter(x => x > lsAt() && x <= S.lv).length : 0);
@@ -495,7 +500,14 @@ const gLv = g => {
   const z = [...r.F, ...r.S.use].find(z => z.g === g),
     s2 = !!WS && ZZ.setOf(g, r, WS, S.ws) === 2,
     plus = K.lvPlus(s2 ? WS.q : r, { boss: S.boss, q: S.q, uni: s2 ? WS.uni : WU, part }, s2 ? WS.L : nodes);
-  return ((me && me.lv) || (z && z.glv) || Math.max(1, n)) + plus(g);
+  // 세트 3 전용 스킬은 세트 1 무기 대신 세트 3 무기의 보너스를 받는다
+  const w = k =>
+      K.lvSum(
+        [1, 2].flatMap(i => IM.slots[`Weapon ${i}${k}`]?.lines || []),
+        g
+      ),
+    s3 = me && me.o3 && !S.v3 ? Math.round(w(' Set 3') - w('')) : 0;
+  return ((me && me.lv) || (z && z.glv) || Math.max(1, n)) + plus(g) + s3;
 };
 
 function gMid(c) {

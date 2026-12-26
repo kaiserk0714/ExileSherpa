@@ -1,3 +1,8 @@
+# 1.62.27 | 2026-12-27 | Fixed
+## Screen
+- Gem level bonuses now follow gem tags (spirit, ascendancy and item skills, warcries, set 3 skills)
+- Skills used in both sets in PoB stay shared on import
+
 # 1.62.26 | 2026-12-27 | Fixed
 ## Screen
 - Patch notes show the latest 9; older ones are folded by date

@@ -125,7 +125,6 @@ function ws2Best(M) {
     L = [],
     o = { boss: S.boss || 1, q: S.q };
   let sk2 = S.ws.sk2;
-  for (const [n, a] of M.act) if (set[n] === 3 && a.set === 3) delete set[n];
   if (M.slots['Weapon 1 Swap'])
     for (const a of M.act.values()) {
       const g = a.g;

@@ -48,6 +48,12 @@ for n in D["N"]:
     if q and any(re.match(r"(Overgrown Totems|Storm and Plant Spells): ", OS[i][0]) for i in q[6]):
         n[6] = [sid(*OS[i]) for i in q[6]]
 og = {x["n"]: x for x in O["G"]}
+# 레벨 보너스는 젬 태그(lt)로 맞춘다
+GL = open("/home/claude/src/pob/src/Data/Gems.lua").read()
+for x in D["G"]:
+    m = re.search(r'name = "' + re.escape(x["n"]) + r'",.*?tags = \{(.*?)\}', GL, re.S)
+    if m:
+        x["lt"] = sorted(set(re.findall(r"(\w+) = true", m[1])) - {"strength", "dexterity", "intelligence", "grants_active_skill"})
 new = []
 for x in D["G"]:
     y = og.get(x["n"])

@@ -19,6 +19,7 @@ ExileSherpa/
 │   ├─ src/                  원본 코드와 자료. 고칠 때는 여기만 고친다
 │   ├─ dist/                 src로 만든 결과. 사이트가 불러가는 파일 (자동으로 만들어짐)
 │   └─ index.html            예전 주소를 새 주소로 보냄
+├─ cowork/                   이어서 작업할 때 읽는 안내 (Cowork.md)
 ├─ license/                  쓰고 있는 자료와 글꼴의 라이선스
 └─ Old_Files/                지금은 쓰지 않는 자료 보관
 ```

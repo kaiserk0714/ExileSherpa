@@ -582,3 +582,25 @@ test('board numbers, views, likes, replies, tag column and search', async () => 
     assert.equal(env.DB.raw.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE post_id = ${first}`).get().n, 0);
   }
 });
+
+test('pinned notices come first and only an admin can pin', async () => {
+  env.DB = d1();
+  const admin = await signup('pinboss', '대장', '10.8.0.1');
+  env.DB.raw.exec(`UPDATE users SET is_admin = 1 WHERE id = ${admin.id}`);
+  const member = await signup('pinuser', '회원', '10.8.0.2');
+  const send = async (who, method, path, extra) => {
+    later();
+    return call(method, path, { ...extra, code: await codeFor(who.secret) }, { cookie: who.cookie });
+  };
+  const post = (board, more = {}) => ({ board, title: '제목', body: '본문', buildCode: '', ...more });
+  const old = (await send(admin, 'POST', '/api/posts', post('notice', { pinned: true }))).data.id;
+  const fresh = (await send(admin, 'POST', '/api/posts', post('notice'))).data.id;
+  const list = async () => (await call('GET', '/api/posts?board=notice')).data.items.map((p) => [p.id, p.pinned]);
+  assert.deepEqual(await list(), [[old, true], [fresh, false]]);
+  await send(admin, 'PATCH', `/api/posts/${old}`, post('notice'));
+  assert.equal((await call('GET', `/api/posts/${old}`)).data.post.pinned, true);
+  await send(admin, 'PATCH', `/api/posts/${old}`, post('notice', { pinned: false }));
+  assert.deepEqual(await list(), [[fresh, false], [old, false]]);
+  const free = (await send(member, 'POST', '/api/posts', post('free', { pinned: true }))).data.id;
+  assert.equal((await call('GET', `/api/posts/${free}`)).data.post.pinned, false);
+});

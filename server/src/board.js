@@ -173,6 +173,14 @@ function search(env, url) {
   return { sql: ` AND instr(lower(${SEARCH_COLUMNS[by]}), lower(?)) > 0${open}`, binds: [q] };
 }
 
+// 고정은 공지 게시판에서 운영자만 정하며, 안 보내면 지금 값을 둔다
+function pinOf(user, boardName, value, current = 0) {
+  if (value === undefined || !ADMIN_BOARDS.includes(boardName)) return current;
+  if (typeof value !== 'boolean') fail('invalid');
+  if (!user.is_admin) fail('forbidden');
+  return value ? 1 : 0;
+}
+
 export async function listPosts(env, request, body, params, url) {
   const board = url.searchParams.get('board');
   if (!BOARDS.includes(board)) fail('invalid');
@@ -186,11 +194,11 @@ export async function listPosts(env, request, body, params, url) {
   const build = board === BUILD_BOARD;
   const tagged = board === TAG_REQUIRED;
   const { results } = await env.DB.prepare(
-    `SELECT p.id, p.no, p.board, p.title, p.blind, p.author_id, p.status, p.views, p.created_at, u.nickname,${build ? ' p.build_code,' : ''}
+    `SELECT p.id, p.no, p.board, p.title, p.blind, p.author_id, p.status, p.views, p.pinned, p.created_at, u.nickname,${build ? ' p.build_code,' : ''}
        ${tagged ? 'p.tag_id, t.id AS t_id, t.title AS t_title, t.blind AS t_blind,' : ''}
        (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) AS comment_count, ${LIKES}
      ${from} ${tagged ? 'LEFT JOIN posts t ON t.id = p.tag_id' : ''} WHERE ${where}
-     ORDER BY p.id DESC LIMIT ? OFFSET ?`
+     ORDER BY p.pinned DESC, p.id DESC LIMIT ? OFFSET ?`
   ).bind(...binds, p.size, p.offset).all();
   // 빌드 소개는 카드를 그릴 빌드 코드를 함께 보낸다. 가려진 글은 작성자와 운영자에게만 준다
   const viewer = build && results.some(isHidden) ? await currentUser(env, request) : null;
@@ -203,7 +211,7 @@ export async function listPosts(env, request, body, params, url) {
     ...(build && { buildCode: isHidden(row) && !owns(viewer, row) ? '' : row.build_code }),
     ...(tagged && { tag: tagItem(row) }),
     id: row.id, no: row.no, board: row.board, title: shown(row, row.title), author: author(row), createdAt: row.created_at,
-    commentCount: row.comment_count, status: row.status, views: row.views, likes: row.like_count, blind: isHidden(row),
+    commentCount: row.comment_count, status: row.status, views: row.views, likes: row.like_count, blind: isHidden(row), pinned: !!row.pinned,
   }));
   return json({ items, page: p.page, pageCount: p.pageCount });
 }
@@ -250,7 +258,7 @@ export async function getPost(env, request, body, [id]) {
   const views = row.views + await countView(env, request, row.id);
   return json({
     post: {
-      id: row.id, no: row.no, views, ...await likesOf(env, row.id, user), board: row.board, title: shown(row, row.title, user), author: author(row), createdAt: row.created_at,
+      id: row.id, no: row.no, pinned: !!row.pinned, views, ...await likesOf(env, row.id, user), board: row.board, title: shown(row, row.title, user), author: author(row), createdAt: row.created_at,
       commentCount: comments.length, status: row.status, body: shown(row, row.body, user),
       buildCode: isHidden(row) && !owns(user, row) ? '' : row.build_code, blind: isHidden(row),
       updatedAt: row.updated_at, canEdit: owns(user, row), tag: await tagOf(env, row),
@@ -279,6 +287,7 @@ export async function createPost(env, request, body) {
   if (ADMIN_BOARDS.includes(body.board) && !user.is_admin) fail('forbidden');
   const f = postFields(env, body.board, body);
   const tag = await tagFor(env, body.board, body.tagId);
+  const pinned = pinOf(user, body.board, body.pinned);
   await confirmWrite(env, user, body.code);
   if (CAPTCHA_BOARDS.includes(body.board)) await checkCaptcha(env, request, body);
   const now = nowIso(env);
@@ -288,9 +297,9 @@ export async function createPost(env, request, body) {
       'INSERT INTO board_numbers (board, last_no) VALUES (?, 1) ON CONFLICT (board) DO UPDATE SET last_no = last_no + 1'
     ).bind(body.board),
     env.DB.prepare(
-      `INSERT INTO posts (board, author_id, title, body, build_code, status, tag_id, created_at, updated_at, no)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8, (SELECT last_no FROM board_numbers WHERE board = ?1))`
-    ).bind(body.board, user.id, f.title, f.body, f.buildCode, body.board === 'bug' ? 'received' : null, tag, now),
+      `INSERT INTO posts (board, author_id, title, body, build_code, status, tag_id, created_at, updated_at, no, pinned)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8, (SELECT last_no FROM board_numbers WHERE board = ?1), ?9)`
+    ).bind(body.board, user.id, f.title, f.body, f.buildCode, body.board === 'bug' ? 'received' : null, tag, now, pinned),
   ]);
   return json({ id: done.meta.last_row_id });
 }
@@ -301,9 +310,10 @@ export async function updatePost(env, request, body, [id]) {
   if (!owns(user, row)) fail('forbidden');
   const f = postFields(env, row.board, body);
   const tag = await tagFor(env, row.board, body.tagId, row.tag_id);
+  const pinned = pinOf(user, row.board, body.pinned, row.pinned);
   await confirmWrite(env, user, body.code);
-  await env.DB.prepare('UPDATE posts SET title = ?, body = ?, build_code = ?, tag_id = ?, updated_at = ? WHERE id = ?')
-    .bind(f.title, f.body, f.buildCode, tag, nowIso(env), row.id).run();
+  await env.DB.prepare('UPDATE posts SET title = ?, body = ?, build_code = ?, tag_id = ?, pinned = ?, updated_at = ? WHERE id = ?')
+    .bind(f.title, f.body, f.buildCode, tag, pinned, nowIso(env), row.id).run();
   return json({ id: row.id });
 }
 

@@ -22,7 +22,12 @@ const auMsg = {
   nickname_taken: '사용할 수 없는 닉네임입니다',
   pc_only: '가입은 PC에서만 할 수 있습니다',
   signup_limited: '이 네트워크에서는 당분간 다시 가입할 수 없습니다',
-  invalid: '입력한 내용을 확인해 주십시오'
+  invalid: '입력한 내용을 확인해 주십시오',
+  login_required: '로그인이 필요합니다',
+  forbidden: '권한이 없습니다',
+  banned: '작성이 차단된 계정입니다',
+  not_found: '삭제되었거나 없는 글입니다',
+  too_fast: '잠시 뒤에 다시 써 주십시오'
 };
 const auErr = e => {
   const p = auD.querySelector('.au-e');
@@ -32,7 +37,7 @@ const auErr = e => {
 function auTop() {
   $('usr').hidden = false;
   $('usr').innerHTML = auUser
-    ? `<b>${esc(auUser.nickname)}</b><button type="button" class="btn" id="auo">로그아웃</button>`
+    ? `<b>${esc(auUser.nickname)}</b><button type="button" class="btn" id="aum">내정보</button>`
     : '<button type="button" class="btn on" id="aui">로그인</button>';
 }
 const auCodeIn = '<label for="au-code">인증 앱 6자리</label><input id="au-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>';
@@ -103,6 +108,7 @@ auD.addEventListener('submit', async e => {
       auDone();
     }
     auTop();
+    if (bdOn && !bdTyped) bdDraw();
   } catch (err) {
     auErr(err);
     b.disabled = false;
@@ -133,15 +139,17 @@ auD.addEventListener('close', () => {
   auReg = null;
   for (const k of Object.keys(auForm)) delete auForm[k];
 });
-$('usr').addEventListener('click', async e => {
+async function auOut() {
+  try {
+    await auApi('logout', {});
+    auUser = null;
+    auTop();
+    if (bdOn) bdGo({ board: bdV.board });
+  } catch (err) {}
+}
+$('usr').addEventListener('click', e => {
   if (e.target.id === 'aui') auLogin();
-  else if (e.target.id === 'auo') {
-    try {
-      await auApi('logout', {});
-      auUser = null;
-      auTop();
-    } catch (err) {}
-  }
+  else if (e.target.id === 'aum') bdMe();
 });
 // 서버가 있을 때만 상단에 로그인 자리를 보여 준다. 규칙 값(/api/config)은 서버에 있으면 쓴다
 (async () => {

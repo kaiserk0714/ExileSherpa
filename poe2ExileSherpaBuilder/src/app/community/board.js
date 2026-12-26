@@ -1,0 +1,307 @@
+// ---- 게시판·운영자 메시지·내정보. 남이 쓴 글자는 모두 esc로 막고 넣는다
+const BD_MENU = [
+  ['cm', '커뮤니티', [['notice', '공지사항'], ['free', '자유게시판'], ['build', '빌드 업로드'], ['qna', '빌드 Q&A']]],
+  ['sp', '지원', [['bug', '버그 제보'], ['msg', '운영자에게 메시지']]]
+];
+const BD_NAME = Object.fromEntries(BD_MENU.flatMap(g => g[2])),
+  BD_ST = { received: '접수', checking: '확인 중', fixed: '수정 완료' };
+const bdEl = document.createElement('section'),
+  bdD = document.createElement('dialog'),
+  bdOpen = { cm: 0, sp: 0 };
+let bdOn = 0,
+  bdV = null,
+  bdTyped = 0,
+  bdSeq = 0;
+bdEl.id = 'bd';
+bdEl.hidden = true;
+$('main').append(bdEl);
+bdD.className = 'dl au';
+document.body.append(bdD);
+
+async function bdApi(path, method, body) {
+  const res = await fetch('/api/' + path, method ? { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) } : {});
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error?.code || 'server_error');
+  return data;
+}
+const bdWhy = e => auMsg[e.message] || '서버에 연결하지 못했습니다. 잠시 뒤에 다시 시도해 주십시오';
+// 오늘 글은 시각, 올해 글은 월-일, 그 전은 연-월-일
+function bdDate(iso, full) {
+  const d = new Date(iso),
+    p = n => String(n).padStart(2, '0'),
+    day = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`,
+    hm = `${p(d.getHours())}:${p(d.getMinutes())}`,
+    now = new Date();
+  if (full) return `${day} ${hm}`;
+  if (d.toDateString() === now.toDateString()) return hm;
+  return d.getFullYear() === now.getFullYear() ? day.slice(5) : day;
+}
+const bdWho = a => (a?.id ? esc(a.nickname) : '<span>탈퇴한 사용자</span>');
+
+function bdMenu() {
+  const box = $('tabs');
+  box.querySelectorAll('.bd-ng').forEach(n => n.remove());
+  const before = box.querySelector('.ver');
+  for (const [k, name, items] of BD_MENU) {
+    const cur = bdOn && items.some(i => i[0] === bdV.board),
+      open = bdOpen[k] || cur,
+      n = document.createElement('div');
+    n.className = 'ng bd-ng' + (open ? '' : ' cl');
+    n.setAttribute('role', 'presentation');
+    n.innerHTML =
+      `<button type="button" class="tgp${cur ? ' cur' : ''}" data-bdg="${k}" aria-expanded="${!!open}"><span>${name}</span><i class="mw"></i><i class="ch" aria-hidden="true"></i></button>` +
+      items.map(([i, t]) => `<button type="button" role="tab" data-bd="${i}" aria-selected="${!!bdOn && bdV.board === i}">${t}</button>`).join('');
+    box.insertBefore(n, before);
+  }
+  if (bdOn) box.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-selected', 'false'));
+}
+// 쓰던 내용이 있으면 화면을 옮기기 전에 묻는다
+function bdLeave() {
+  if (bdTyped && !window.confirm('화면을 옮기면 입력한 내용이 사라집니다. 옮길까요?')) return false;
+  bdTyped = 0;
+  return true;
+}
+function bdClose() {
+  bdOn = 0;
+  bdSeq++;
+  bdEl.hidden = true;
+  bdEl.innerHTML = '';
+  $('main').classList.remove('bdm');
+  bdMenu();
+}
+function bdGo(v) {
+  bdOn = 1;
+  bdV = v;
+  bdTyped = 0;
+  bdEl.hidden = false;
+  $('main').classList.add('bdm');
+  bdMenu();
+  return bdDraw();
+}
+const bdCode = '<label class="bd-cd"><span>인증 앱 6자리</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required></label>';
+const bdLoginBox = () => '<div class="bd-card bd-need"><b>로그인이 필요합니다</b><p class="dim">읽기는 로그인 없이, 쓰기는 로그인 후에 할 수 있습니다</p><button type="button" class="btn on" data-act="login">로그인</button></div>';
+const bdPager = (page, count) =>
+  count > 1
+    ? `<div class="bd-pg">${Array.from({ length: count }, (_, i) => i + 1)
+        .filter(n => n === 1 || n === count || Math.abs(n - page) < 5)
+        .map(n => `<button type="button" class="btn${n === page ? ' on' : ''}" data-page="${n}">${n}</button>`)
+        .join('')}</div>`
+    : '';
+const bdStatus = s => (BD_ST[s] ? `<i class="bd-st ${s}">${BD_ST[s]}</i>` : '');
+
+async function bdDraw() {
+  const seq = ++bdSeq,
+    v = bdV,
+    put = html => {
+      if (seq === bdSeq) bdEl.innerHTML = `<div class="bd-w">${html}</div>`;
+    };
+  put('<p class="dim">불러오는 중…</p>');
+  try {
+    if (v.board === 'msg') await bdMsg(v, put);
+    else if (v.form) await bdForm(v, put);
+    else if (v.id) await bdPost(v, put);
+    else await bdList(v, put);
+  } catch (e) {
+    put(e.message === 'login_required' ? bdLoginBox() : `<p class="au-e">${bdWhy(e)}</p><button type="button" class="btn" data-act="list">목록</button>`);
+  }
+}
+async function bdList(v, put) {
+  const r = await bdApi(`posts?board=${v.board}&page=${v.page || 1}`),
+    admin = v.board === 'notice',
+    write = admin && !auUser?.isAdmin ? '' : `<button type="button" class="btn on" data-act="new">${v.board === 'bug' ? '제보하기' : '글쓰기'}</button>`;
+  put(
+    `<div class="bd-h"><h2>${BD_NAME[v.board]}</h2>${v.board === 'bug' ? '<span class="dim">모두에게 공개됩니다</span>' : ''}<span class="r">${write}</span></div>` +
+      (r.items.length
+        ? `<table class="bd-t"><tr><th>제목</th><th class="s">글쓴이</th><th class="d">날짜</th></tr>${r.items
+            .map(p => `<tr><td>${bdStatus(p.status)}<button type="button" data-post="${p.id}">${esc(p.title)}</button>${p.commentCount ? `<b>[${p.commentCount}]</b>` : ''}</td><td class="s">${bdWho(p.author)}</td><td class="d">${bdDate(p.createdAt)}</td></tr>`)
+            .join('')}</table>${bdPager(r.page, r.pageCount)}`
+        : '<p class="bd-card dim">아직 글이 없습니다</p>')
+  );
+}
+async function bdPost(v, put) {
+  const { post: p, comments } = await bdApi('posts/' + v.id);
+  v.post = p;
+  put(
+    `<div class="bd-h"><button type="button" class="btn" data-act="list">목록</button><h2>${BD_NAME[v.board]}</h2></div>
+<article class="bd-card"><h3>${bdStatus(p.status)}${esc(p.title)}</h3><p class="dim">${bdWho(p.author)} · ${bdDate(p.createdAt, 1)}</p><div class="bd-b">${esc(p.body)}</div>` +
+      (p.buildCode ? `<div class="bd-code"><code>${esc(p.buildCode.slice(0, 90))}</code><button type="button" class="btn" data-act="copy">코드 복사</button><button type="button" class="btn on" data-act="open">이 빌드 열기</button></div>` : '') +
+      (v.board === 'bug' && auUser?.isAdmin
+        ? `<form data-bdf="status" class="bd-row"><select name="status">${Object.entries(BD_ST).map(([k, t]) => `<option value="${k}"${p.status === k ? ' selected' : ''}>${t}</option>`).join('')}</select>${bdCode}<button class="btn">상태 바꾸기</button><p class="au-e" role="alert"></p></form>`
+        : '') +
+      (p.canEdit ? '<div class="bd-row"><button type="button" class="btn" data-act="edit">수정</button><button type="button" class="btn" data-act="del">삭제</button></div>' : '') +
+      `</article><div class="bd-card"><b><span>댓글</span> ${comments.length}</b>${comments
+        .map(c => `<div class="bd-cm"><p class="dim">${bdWho(c.author)} · ${bdDate(c.createdAt, 1)}${c.canDelete ? ` · <button type="button" data-delc="${c.id}">삭제</button>` : ''}</p><div class="bd-b">${esc(c.body)}</div></div>`)
+        .join('')}` +
+      (auUser ? `<form data-bdf="comment"><textarea name="body" rows="2" maxlength="1000" placeholder="댓글 입력" required></textarea><div class="bd-row">${bdCode}<button class="btn on">댓글 등록</button></div><p class="au-e" role="alert"></p></form>` : '<p class="dim">댓글은 로그인 후에 쓸 수 있습니다</p>') +
+      '</div>'
+  );
+}
+async function bdForm(v, put) {
+  if (!auUser) return put(bdLoginBox());
+  const p = v.id ? v.post : null,
+    msg = v.board === 'msg';
+  put(
+    `<div class="bd-h"><h2><span>${BD_NAME[v.board]}</span> · <span>${p ? '수정' : '글쓰기'}</span></h2>${msg ? '<span class="dim">보낸 사람과 운영자만 볼 수 있습니다</span>' : ''}</div>
+<form data-bdf="write" class="bd-card"><label for="bd-ti">제목</label><input id="bd-ti" name="title" maxlength="100" required value="${p ? esc(p.title) : ''}"><label for="bd-bo">내용</label><textarea id="bd-bo" name="body" rows="12" maxlength="10000" required>${p ? esc(p.body) : ''}</textarea>` +
+      (msg ? '' : `<label for="bd-bc">빌드 코드</label><div class="bd-row top"><textarea id="bd-bc" name="buildCode" rows="3" maxlength="100000" placeholder="빌드 코드 붙여넣기">${p ? esc(p.buildCode) : ''}</textarea><button type="button" class="btn" data-act="mine">지금 빌드 넣기</button></div>`) +
+      `<div class="bd-row">${bdCode}<button type="button" class="btn" data-act="cancel">취소</button><button class="btn on">${p ? '저장' : '등록'}</button></div><p class="au-e" role="alert"></p></form>`
+  );
+}
+async function bdMsg(v, put) {
+  if (!auUser) return put(`<div class="bd-h"><h2>운영자에게 메시지</h2></div>${bdLoginBox()}`);
+  if (v.form) return bdForm(v, put);
+  if (!v.id) {
+    const r = await bdApi('messages?page=' + (v.page || 1));
+    return put(
+      `<div class="bd-h"><h2>운영자에게 메시지</h2><span class="dim">보낸 사람과 운영자만 볼 수 있습니다</span><span class="r"><button type="button" class="btn on" data-act="new">메시지 쓰기</button></span></div>` +
+        (r.items.length
+          ? `<table class="bd-t"><tr><th>제목</th><th class="s">보낸 사람</th><th class="d">날짜</th></tr>${r.items
+              .map(m => `<tr><td><button type="button" data-post="${m.id}">${esc(m.title)}</button>${m.replyCount ? `<b>[${m.replyCount}]</b>` : ''}</td><td class="s">${bdWho(m.author)}</td><td class="d">${bdDate(m.createdAt)}</td></tr>`)
+              .join('')}</table>${bdPager(r.page, r.pageCount)}`
+          : '<p class="bd-card dim">보낸 메시지가 없습니다</p>')
+    );
+  }
+  const { message: m, replies } = await bdApi('messages/' + v.id);
+  put(
+    `<div class="bd-h"><button type="button" class="btn" data-act="list">목록</button><h2>운영자에게 메시지</h2></div><article class="bd-card"><h3>${esc(m.title)}</h3><p class="dim">${bdWho(m.author)} · ${bdDate(m.createdAt, 1)}</p><div class="bd-b">${esc(m.body)}</div></article><div class="bd-card"><b><span>답장</span> ${replies.length}</b>${replies
+      .map(c => `<div class="bd-cm"><p class="dim">${bdWho(c.author)}${c.author.isAdmin ? ' (<span>운영자</span>)' : ''} · ${bdDate(c.createdAt, 1)}</p><div class="bd-b">${esc(c.body)}</div></div>`)
+      .join('')}<form data-bdf="reply"><textarea name="body" rows="3" maxlength="10000" placeholder="답장 입력" required></textarea><div class="bd-row">${bdCode}<button class="btn on">답장 보내기</button></div><p class="au-e" role="alert"></p></form></div>`
+  );
+}
+// 6자리 번호를 받고 실행하는 창 (삭제, 탈퇴)
+function bdAsk(title, text, label, run) {
+  bdD.innerHTML = `<div class="au-h"><h2>${title}</h2><button type="button" class="btn" data-x="1" aria-label="닫기">✕</button></div>${text}<form>${bdCode}<p class="au-e" role="alert"></p><button class="btn on au-go">${label}</button></form>`;
+  bdD.onsubmit = async e => {
+    e.preventDefault();
+    const b = e.target.querySelector('.au-go');
+    b.disabled = true;
+    try {
+      await run(e.target.code.value);
+      bdD.close();
+    } catch (err) {
+      bdD.querySelector('.au-e').textContent = bdWhy(err);
+      b.disabled = false;
+    }
+  };
+  bdD.showModal();
+  bdD.querySelector('input').focus();
+}
+function bdMe() {
+  bdD.onsubmit = null;
+  bdD.innerHTML = `<div class="au-h"><h2>내정보</h2><button type="button" class="btn" data-x="1" aria-label="닫기">✕</button></div><p><b>${esc(auUser.nickname)}</b></p><div class="bd-row"><button type="button" class="btn" data-me="msg">운영자 메시지</button><button type="button" class="btn" data-me="out">로그아웃</button><button type="button" class="btn" data-me="quit">탈퇴</button></div>`;
+  bdD.showModal();
+}
+bdD.addEventListener('click', async e => {
+  if (e.target.closest('[data-x]')) return bdD.close();
+  const k = e.target.closest('[data-me]')?.dataset.me;
+  if (!k) return;
+  bdD.close();
+  if (k === 'msg') {
+    if (bdLeave()) bdGo({ board: 'msg' });
+  } else if (k === 'out') auOut();
+  else
+    bdAsk(
+      '탈퇴',
+      '<p class="au-warn">탈퇴하면 되돌릴 수 없습니다.</p><p>글, 댓글, 운영자 메시지는 남고 "탈퇴한 사용자"로 표시됩니다. 지우려는 글은 먼저 삭제해 주십시오.</p><p>아이디와 닉네임은 다시 사용할 수 없습니다.</p>',
+      '탈퇴하기',
+      async code => {
+        await bdApi('me', 'DELETE', { code });
+        auUser = null;
+        auTop();
+        if (bdOn) bdGo({ board: bdV.board });
+      }
+    );
+});
+
+bdEl.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || b.form?.dataset.bdf && b.type === 'submit') return;
+  const v = bdV,
+    board = v.board;
+  if (b.dataset.post) return bdGo({ board, id: +b.dataset.post, page: v.page });
+  if (b.dataset.page) return bdGo({ board, page: +b.dataset.page });
+  if (b.dataset.delc)
+    return bdAsk('댓글 삭제', '<p>삭제하면 되돌릴 수 없습니다.</p>', '삭제', async code => {
+      await bdApi('comments/' + b.dataset.delc, 'DELETE', { code });
+      bdDraw();
+    });
+  const act = b.dataset.act;
+  if (act === 'login') auLogin();
+  else if (act === 'list') bdGo({ board, page: v.page });
+  else if (act === 'new') (auUser ? bdGo({ board, form: 1 }) : auLogin());
+  else if (act === 'cancel') {
+    if (bdLeave()) bdGo(v.id ? { board, id: v.id } : { board });
+  } else if (act === 'edit') bdGo({ board, id: v.id, post: v.post, form: 1 });
+  else if (act === 'del')
+    bdAsk('글 삭제', '<p>삭제하면 되돌릴 수 없습니다. 댓글도 함께 삭제됩니다.</p>', '삭제', async code => {
+      await bdApi('posts/' + v.id, 'DELETE', { code });
+      bdGo({ board });
+    });
+  else if (act === 'copy') copy(v.post.buildCode, '빌드 코드를 복사했어요.');
+  else if (act === 'open') {
+    bdClose();
+    tabGo('asc').then(() => {
+      $('imp').click();
+      $('dlgt').value = v.post.buildCode;
+      $('dlgo').click();
+    });
+  } else if (act === 'mine') {
+    b.disabled = true;
+    pobNow()
+      .then(code => {
+        bdEl.querySelector('#bd-bc').value = code;
+        bdTyped = 1;
+      })
+      .catch(() => (bdEl.querySelector('.au-e').textContent = '지금 빌드의 코드를 만들지 못했습니다'))
+      .finally(() => (b.disabled = false));
+  }
+});
+bdEl.addEventListener('input', e => {
+  if (e.target.name !== 'code' && e.target.name !== 'status') bdTyped = 1;
+});
+// 실패하면 쓴 내용을 그대로 두고 이유만 보여 준다
+bdEl.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target,
+    v = bdV,
+    board = v.board,
+    d = Object.fromEntries(new FormData(f)),
+    b = f.querySelector('button.on') || f.querySelector('button:not([type])');
+  b.disabled = true;
+  try {
+    let next = v;
+    if (f.dataset.bdf === 'comment') await bdApi(`posts/${v.id}/comments`, 'POST', d);
+    else if (f.dataset.bdf === 'reply') await bdApi(`messages/${v.id}/replies`, 'POST', d);
+    else if (f.dataset.bdf === 'status') await bdApi(`posts/${v.id}/status`, 'PATCH', d);
+    else if (board === 'msg') next = { board, id: (await bdApi('messages', 'POST', d)).id };
+    else if (v.id) {
+      await bdApi('posts/' + v.id, 'PATCH', d);
+      next = { board, id: v.id };
+    } else next = { board, id: (await bdApi('posts', 'POST', { board, ...d })).id };
+    if (bdV === v) bdGo(next);
+  } catch (err) {
+    f.querySelector('.au-e').textContent = bdWhy(err);
+    b.disabled = false;
+  }
+});
+$('tabs').addEventListener('click', e => {
+  const g = e.target.closest('[data-bdg]'),
+    b = e.target.closest('[data-bd]');
+  if (g) {
+    bdOpen[g.dataset.bdg] = g.getAttribute('aria-expanded') === 'true' ? 0 : 1;
+    bdMenu();
+  } else if (b) {
+    if (bdLeave()) bdGo({ board: b.dataset.bd });
+  }
+});
+// 다른 메뉴를 누르면 게시판을 닫는다. 메뉴가 바뀌기 전에 먼저 묻는다
+$('tabs').addEventListener(
+  'click',
+  e => {
+    if (!bdOn || !e.target.closest('[data-v]')) return;
+    if (bdLeave()) bdClose();
+    else e.stopImmediatePropagation();
+  },
+  true
+);
+window.addEventListener('beforeunload', e => bdTyped && e.preventDefault());

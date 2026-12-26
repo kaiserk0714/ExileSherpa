@@ -71,6 +71,7 @@ function tabs() {
           .join('')}</div>`;
       })
       .join('') + (D.V ? `<p class="ver" role="presentation">게임 패치 ${D.V.p}<br>자료 ${D.V.d}</p>` : '');
+  if (typeof bdMenu === 'function') bdMenu();
   for (const [i] of TABS) $('t-' + i).hidden = S.tab !== i;
   if (r) {
     lvl();

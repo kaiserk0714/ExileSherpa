@@ -1,3 +1,10 @@
+# 1.57.0 | 2026-12-26 | Improved
+## Boards
+- Added Community (announcements, free board, shared builds, build Q&A) and Support (bug reports, message the operator) to the left menu
+- Six-digit authenticator code required to write, edit or delete
+- Attach a build code and open it from a post
+- Added sign-out and account deletion under My account
+
 # 1.56.0 | 2026-12-26 | Improved
 ## Home
 - Added a Terms and Privacy Policy popup

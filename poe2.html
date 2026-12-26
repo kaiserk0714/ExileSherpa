@@ -2,7 +2,7 @@
 <html lang="ko"><head><link rel="canonical" href="https://exilesherpa.com/poe2"><meta charset="utf-8"><title>Exile Sherpa - POE2 빌드</title><link rel="icon" type="image/png" href="/poe2ExileSherpaBuilder/dist/favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="/poe2ExileSherpaBuilder/dist/boot.js?v=abf9cbd4"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/data.json?v=6f2564ad"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/rf.json?v=4001fd2d"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/jewel.json?v=b6a4aea2">
+<script src="/poe2ExileSherpaBuilder/dist/boot.js?v=aeac1f02"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/data.json?v=6f2564ad"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/rf.json?v=4001fd2d"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/jewel.json?v=b6a4aea2">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -16107,6 +16107,48 @@ div.sm {
     order: 2;
     flex-basis: 100%;
   }
+}
+
+/* 게시판 */
+#main.bdm > :not(#tabs):not(#bd) { display: none !important; }
+#bd { grid-column: 2; grid-row: 1 / -1; overflow: auto; padding: 24px 32px; min-width: 0; }
+.bd-w { max-width: 1100px; }
+.bd-h { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; }
+.bd-h h2 { margin: 0; font-size: 24px; }
+.bd-h .r { margin-left: auto; }
+.bd-t { width: 100%; border-collapse: collapse; table-layout: fixed; border: 1px solid var(--line); }
+.bd-t th, .bd-t td { padding: 10px 14px; border-bottom: 1px solid var(--soft); text-align: left; overflow-wrap: anywhere; }
+.bd-t th { color: var(--dim); font-weight: 400; font-size: 14px; }
+.bd-t .s { width: 150px; color: var(--dim); }
+.bd-t .d { width: 100px; color: var(--dim); }
+.bd-t td button, .bd-cm .dim button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.bd-cm .dim button { text-decoration: underline; }
+.bd-t td b { margin-left: 6px; color: #f2dc6b; font-weight: 400; }
+.bd-st { display: inline-block; font-style: normal; font-size: 13px; font-weight: 400; border: 1px solid var(--line); border-radius: 4px; padding: 0 8px; margin-right: 8px; }
+.bd-st.checking { color: #f2dc6b; border-color: #f2dc6b; }
+.bd-st.fixed { color: var(--df); border-color: var(--df); }
+.bd-card { border: 1px solid var(--line); border-radius: 6px; padding: 16px 20px; margin: 0 0 14px; }
+.bd-card h3 { margin: 0 0 6px; overflow-wrap: anywhere; }
+.bd-b { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; margin: 10px 0; }
+.bd-cm { border-top: 1px solid var(--soft); padding-top: 8px; margin-top: 10px; }
+.bd-cm p { margin: 0; }
+.bd-code { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.bd-code code { flex: 1 1 200px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--dim); }
+#bd input:not([type='checkbox']), #bd textarea { display: block; width: 100%; box-sizing: border-box; margin: 4px 0 12px; font: inherit; }
+#bd input, #bd textarea, #bd select { background: var(--in, #171b21); color: var(--ink); border: 1px solid var(--line); border-radius: 5px; padding: 8px 10px; }
+#bd select { font: inherit; }
+.bd-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 8px; }
+.bd-row.top { align-items: flex-start; flex-wrap: nowrap; }
+.bd-row.top textarea { flex: 1; }
+#bd .bd-cd { display: flex; align-items: center; gap: 8px; }
+#bd .bd-cd input { width: 120px; margin: 0; }
+.bd-pg { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 14px; }
+.bd-need { max-width: 420px; margin: 40px auto; text-align: center; }
+@media (max-width: 860px) {
+  #bd { grid-column: 1; grid-row: auto; padding: 12px; }
+  .bd-t .s { width: 90px; }
+  .bd-t .d { width: 64px; }
+  .bd-t th, .bd-t td { padding: 8px 6px; }
 }
 </style>
 </head><body>

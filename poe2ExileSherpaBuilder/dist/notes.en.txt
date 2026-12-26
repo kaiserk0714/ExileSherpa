@@ -1,3 +1,8 @@
+# 1.62.33 | 2026-12-27 | Fixed
+## Screen
+- Server management panels were collapsed and hid the list
+- Server management tab order: messages, reports, bugs, members, deleted posts
+
 # 1.62.32 | 2026-12-27 | Fixed
 ## Screen
 - Settings menu item renamed to 'Revert build'

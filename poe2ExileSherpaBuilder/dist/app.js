@@ -26458,7 +26458,7 @@ window.addEventListener('beforeunload', e => bdTyped && e.preventDefault());
 const adD = document.createElement('dialog');
 adD.className = 'dl ad';
 document.body.append(adD);
-const AD_TAB = [['msg', '문의'], ['rep', '신고'], ['user', '회원'], ['bug', '버그'], ['del', '삭제 게시글']],
+const AD_TAB = [['msg', '문의'], ['rep', '신고'], ['bug', '버그'], ['user', '회원'], ['del', '삭제 게시글']],
   AD_BOARD = { notice: '공지사항', build_notice: '빌드 공지', free: '자유게시판', build: '빌드 소개', qna: '빌드 Q&A', bug: '버그 제보' },
   AD_MSG = [['new', '미확인'], ['waiting', '답변 대기'], ['done', '답변 완료']],
   AD_REASON = { abuse: '욕설', ad: '광고', spam: '도배', etc: '기타' },

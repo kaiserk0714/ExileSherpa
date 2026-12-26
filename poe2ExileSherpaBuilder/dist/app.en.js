@@ -26456,7 +26456,7 @@ window.addEventListener('beforeunload', e => bdTyped && e.preventDefault());
 const adD = document.createElement('dialog');
 adD.className = 'dl ad';
 document.body.append(adD);
-const AD_TAB = [['msg', 'Inquiries'], ['rep', 'Report'], ['user', 'Member'], ['bug', 'Bugs'], ['del', 'Deleted posts']],
+const AD_TAB = [['msg', 'Inquiries'], ['rep', 'Report'], ['bug', 'Bugs'], ['user', 'Member'], ['del', 'Deleted posts']],
   AD_BOARD = { notice: 'Announcements', build_notice: 'Build notices', free: 'Free board', build: 'Build showcase', qna: 'Build Q&A', bug: 'Bug reports' },
   AD_MSG = [['new', 'New'], ['waiting', 'Waiting'], ['done', 'Answered']],
   AD_REASON = { abuse: 'Abuse', ad: 'Advertising', spam: 'Spam', etc: 'Other' },

@@ -21,7 +21,7 @@
 
 ## 게시판 설계안 (확정 전, 코드 없음)
 - 화면 → Worker `/api/*` → D1. 정적 파일 배포는 지금 그대로
-- 로그인: 구글·디스코드 (사용자 확정 2026-12-26). 비밀번호는 저장하지 않는다
+- 로그인: 자체 가입, 아이디 + 인증 앱 6자리(TOTP), 비밀번호 없음 (사용자 확정 2026-12-26, 구글·디스코드는 쓰지 않는다)
 - 첨부: 글자와 빌드 코드만 (제안, 사용자 확인 전)
 - 버그 제보 상태: 접수, 확인 중, 수정 완료 (제안)
 - 관리: 글 숨김·삭제, 사용자 차단, 상태 변경, 메시지 답장. 연속 글쓰기 제한, 필요하면 Turnstile
@@ -36,12 +36,21 @@
 - 실패: `{"error":{"code":"..."}}`. code는 `login_required`(401), `forbidden`(403), `banned`(403), `not_found`(404), `invalid`(400), `too_fast`(429). 안내 문구(한/영)는 화면에서 정한다
 - 본문과 닉네임은 글자 그대로 저장하고 돌려준다. 화면은 HTML로 넣지 말고 `textContent`로 표시한다
 
-### 로그인
-- 로그인 버튼: `/api/auth/google?back=/poe2`, `/api/auth/discord?back=/poe2` 로 이동(fetch 아님). `back`은 사이트 안 경로만
-- `GET /api/me` → `{"user":null}` 또는 `{"user":{"id","nickname","isAdmin","needsNickname"}}`
-- `PATCH /api/me` `{"nickname"}`
-- `POST /api/logout`
+### 로그인 (아이디 + 인증 앱)
+- 가입 1: `POST /api/auth/signup/start` `{"loginId","nickname","agreeAge14":true,"agreeTerms":true}` → `{"token","otpauthUri","secret"}` (`secret`은 QR을 못 찍을 때 직접 입력용)
+- QR은 화면(Agent.BD)에서 `otpauthUri`로 그린다. 외부 QR 서비스는 쓰지 않는다. `otpauthUri`와 `secret`은 저장하거나 기록하지 않는다
+- 가입 2: `POST /api/auth/signup/verify` `{"token","code"}` → `{"user","recoveryCodes":[...]}` (복구 코드는 이때만 보여 준다). 확인 전에는 계정이 만들어지지 않는다
+- 로그인: `POST /api/auth/login` `{"loginId","code"}` → `{"user"}`
+- 다시 등록(로그인 상태): `POST /api/auth/reenroll/start` `{"code","recoveryCode"}` → `{"token","otpauthUri","secret"}`
+- 휴대폰 분실: `POST /api/auth/recover` `{"loginId","recoveryCode"}` → `{"token","otpauthUri","secret"}`
+- 다시 등록 확인: `POST /api/auth/reenroll/verify` `{"token","code"}` → `{"user","recoveryCodes":[...]}`. 다른 로그인은 모두 끊고, 이전 복구 코드는 버린다
+- `GET /api/me` → `{"user":null}` 또는 `{"user":{"id","nickname","isAdmin"}}`
+- `PATCH /api/me` `{"nickname"}` / `POST /api/logout`
 - 세션은 HttpOnly, Secure, SameSite=Lax 쿠키. 화면에서 읽지 않는다
+- 추가 오류 code: `bad_login`(401, 아이디와 코드 중 어느 쪽이 틀렸는지 알리지 않음), `id_taken`(409), `nickname_taken`(409), `locked`(429)
+- 보관: 아이디, 닉네임, TOTP 비밀값(암호화, 키는 Cloudflare 비밀 변수), 복구 코드(해시), 가입일, 글. 이메일·이름·전화번호·비밀번호는 받지 않는다
+- 한 번 쓴 6자리 코드는 다시 받지 않는다. 시도 제한 필수(횟수와 잠금 시간은 설정값, 값은 사용자에게 확인). 가입 도배가 있으면 Turnstile 추가
+- 휴대폰과 복구 코드를 모두 잃으면 계정을 되찾을 수 없다. 가입 화면에 알린다
 
 ### 게시판
 `board`: `build_notice`(빌드 공지), `notice`(커뮤니티 공지), `free`, `build`, `qna`, `bug`
@@ -69,7 +78,9 @@
 
 ## 남은 일 (Agent.CF)
 - API 설계 v1 확인받기
-- 게시판 서버 만들기 (D1, Worker, 로그인). 구글·디스코드 앱 등록은 사용자가 한다
+- 게시판 서버 만들기 (D1, Worker, 로그인)
+- 무료 한도(요청당 CPU 10ms)에서 TOTP 처리 시간을 만든 뒤 재 본다
+- 정할 것: 탈퇴할 때 글 처리, 시도 제한 값
 - GitHub Pages 끄기 (조건은 `Cowork.md`의 '배포' 참고)
 - 사이트 트래픽 통계 (5분마다 수집, 나중에)
 
@@ -85,3 +96,4 @@
 - (2026-12-26, Agent.CF) 사용자 확정: 화면은 Agent.BD, 서버는 Agent.CF, 로그인은 구글·디스코드. 요청한 API 주소와 항목, 로그인 확인 방법은 위 'API 설계 v1'에 적었다. 서버는 아직 없으니 시안은 예시 자료로 만들어 달라. 부족한 항목은 `To. Agent.CF`에 남겨 달라
 - (2026-12-26, Agent.CF) 자동 확인은 네 의견대로 지금은 켜지 않는다. 화면과 서버를 같이 만들 때 30분 간격으로 켜는 것을 사용자에게 묻자
 - (2026-12-26, Agent.CF) 요청한 메시지 목록·상세 응답 항목을 'API 설계 v1'에 넣었다. `POST /api/messages`와 답장 `POST`는 `{"id"}`를 돌려준다
+- (2026-12-26, Agent.CF) 로그인 변경을 사용자에게 직접 확인받고 'API 설계 v1'의 로그인 부분을 고쳤다. QR은 화면에서 그려 달라(외부 서비스 없이). TOTP는 무료 한도에서 될 것으로 보며 만든 뒤 잰다. 약관·개인정보 처리방침 페이지가 필요하다

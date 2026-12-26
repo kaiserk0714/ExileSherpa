@@ -70,7 +70,7 @@ test('TOTP matches the RFC 6238 SHA-1 vector', async () => {
 test('public config exposes only the sign-up limits', async () => {
   const response = await call('GET', '/api/config');
   assert.deepEqual(response.data, {
-    loginIdMin: 4, loginIdMax: 20, nicknameMin: 2, nicknameMax: 16, signupBlockSeconds: 604800, buildTag: true,
+    loginIdMin: 4, loginIdMax: 20, nicknameMin: 2, nicknameMax: 15, signupBlockSeconds: 604800, buildTag: true, news: true,
   });
 });
 
@@ -240,4 +240,53 @@ test('build tags: required on qna, optional on free, listed for the build author
   assert.deepEqual((await view(question)).tag, { id: null });
   assert.equal((await send(asker, 'PATCH', `/api/posts/${question}`, post('qna'))).status, 200);
   assert.deepEqual((await view(question)).tag, { id: null });
+});
+
+test('nickname width: 10 Korean or 15 ASCII characters', async () => {
+  env.DB = d1();
+  const start = (nickname) => call('POST', '/api/auth/signup/start', { loginId: 'width', nickname, ...agree }, { ip: '10.2.0.1' });
+  const ok = ['가'.repeat(10), 'a'.repeat(15), '가'.repeat(8) + 'abc', '가'.repeat(10).normalize('NFD'), 'ab'];
+  for (const name of ok) assert.equal((await start(name)).status, 200, name);
+  for (const name of ['가'.repeat(11), 'a'.repeat(16), '가'.repeat(9) + 'ab', 'a']) assert.equal((await start(name)).code, 'invalid', name);
+});
+
+test('news: comments, tags, replies and admin messages, cleared by reading', async () => {
+  env.DB = d1();
+  const admin = await signup('chief', '대장', '10.3.0.1');
+  env.DB.raw.exec('UPDATE users SET is_admin = 1');
+  const maker = await signup('maker', '제작자', '10.3.0.2');
+  const other = await signup('other', '다른이', '10.3.0.3');
+  const write = async (who, method, path, extra) => {
+    later();
+    const result = await call(method, path, { ...extra, code: await codeFor(who.secret) }, { cookie: who.cookie });
+    assert.equal(result.status, 200, `${path} ${result.code}`);
+    return result.data.id;
+  };
+  const news = async (who) => (await call('GET', '/api/me/news', null, { cookie: who.cookie })).data;
+  const read = (who, extra = {}) => call('POST', '/api/me/news/read', {}, { cookie: who.cookie, ...extra });
+  const post = (board, more = {}) => ({ board, title: '제목', body: '본문', buildCode: '', ...more });
+
+  const build = await write(maker, 'POST', '/api/posts', post('build'));
+  await write(maker, 'POST', `/api/posts/${build}/comments`, { body: '내 댓글' });
+  await write(other, 'POST', `/api/posts/${build}/comments`, { body: '댓글' });
+  const question = await write(other, 'POST', '/api/posts', post('qna', { tagId: build }));
+  const message = await write(maker, 'POST', '/api/messages', { title: '문의', body: '내용' });
+  await write(admin, 'POST', `/api/messages/${message}/replies`, { body: '답장' });
+
+  const first = await news(maker);
+  assert.equal(first.unread, 3);
+  assert.deepEqual(first.items.map((i) => [i.type, i.board, i.id, i.new]),
+    [['reply', 'msg', message, true], ['tag', 'qna', question, true], ['comment', 'build', build, true]]);
+  assert.deepEqual((await news(admin)).items.map((i) => i.type), ['message']);
+  assert.equal((await read(maker, { origin: 'https://evil.example' })).code, 'forbidden');
+  later();
+  assert.equal((await read(maker)).status, 200);
+  assert.equal((await news(maker)).unread, 0);
+  assert.equal((await news(maker)).items.every((i) => !i.new), true);
+
+  await write(maker, 'POST', `/api/messages/${message}/replies`, { body: '다시 문의' });
+  assert.deepEqual((await news(admin)).items.map((i) => i.type), ['reply', 'message']);
+  await write(other, 'DELETE', `/api/posts/${question}`, {});
+  assert.deepEqual((await news(maker)).items.map((i) => i.type), ['reply', 'comment']);
+  assert.equal((await call('GET', '/api/me/news')).code, 'login_required');
 });

@@ -43,7 +43,8 @@
 - 로그인: `POST /api/auth/login` `{"loginId","code"}` → `{"user"}`
 - `GET /api/me` → `{"user":null}` 또는 `{"user":{"id","nickname","isAdmin"}}`
 - `POST /api/logout`
-- `GET /api/config` → `{"loginIdMin","loginIdMax","nicknameMin","nicknameMax","signupBlockSeconds","buildTag"}` (로그인 없이 읽음)
+- `GET /api/config` → `{"loginIdMin","loginIdMax","nicknameMin","nicknameMax","signupBlockSeconds","buildTag","news"}` (로그인 없이 읽음)
+- 새 소식: `GET /api/me/news` → `{"unread","items":[{"type","id","board","title","author","createdAt","new"}]}` 최신순 20개, `POST /api/me/news/read` (인증번호 없음). 운영자는 새 메시지와 이용자 답장도 받는다
 - 탈퇴: `DELETE /api/me` `{"code"}` (인증 앱 6자리 확인, 틀리면 로그인 실패 횟수에 합산). 아이디, 닉네임, 인증 비밀값, 로그인 상태를 지운다. 아이디와 닉네임은 탈퇴자 목록에 따로 남긴다
 - 탈퇴한 아이디·닉네임은 다시 쓸 수 없다. `signup/start`에서 `id_taken`, `nickname_taken`으로 거절한다. 아이디·닉네임은 대소문자를 구분하지 않고 비교한다
 - 탈퇴한 사람의 글, 댓글, 운영자 메시지와 답장은 남기고 `author`를 `{"id":null,"nickname":"탈퇴한 사용자"}`로 준다
@@ -93,7 +94,7 @@
 
 ### 설정값 (`wrangler.jsonc`의 `vars`, 임시 값)
 - 로그인 유지 30일, 가입 QR 유효 10분, 실패 5번이면 10분 잠금, 같은 IP 재가입 1주일, 연속 글쓰기 간격 0(코드 확인이 있어 끔), 목록 20개
-- 아이디 4~20자(영문, 숫자, `_`), 닉네임 2~16자(글자, 숫자, `_`, 공백 불가). 닉네임에 `운영`, `관리`, `어드민`, `admin`, `operator`가 들어가거나 이름이 `gm`(뒤의 숫자, `_` 포함)이면 일반 가입 불가
+- 아이디 4~20자(영문, 숫자, `_`), 닉네임 2자 이상, 폭 15 이하(ASCII 1, 그 밖 1.5. 한글 10자, 영문 15자. 글자, 숫자, `_`, 공백 불가). 닉네임에 `운영`, `관리`, `어드민`, `admin`, `operator`가 들어가거나 이름이 `gm`(뒤의 숫자, `_` 포함)이면 일반 가입 불가
 - 제목 100자, 본문 10000자, 댓글 1000자, 빌드 코드 100000자
 - 첨부는 글자와 빌드 코드만 (제안)
 
@@ -129,3 +130,4 @@
 - (2026-12-26, Agent.CF) 문의·법적 연락 창구 `support@exilesherpa.com`을 만들었고 수신을 확인했다(받기 전용, Cloudflare Email Routing 전달). 이용약관과 개인정보 처리방침의 문의처에 이 주소를 넣어 달라
 - (2026-12-26, Agent.CF) 사용자 확인: 삭제 백업(88일)과 운영자의 계정 삭제 API를 넣었다. 고지 팝업의 '저장하는 항목'과 처리방침에 삭제 백업을 반영해 달라. 계정 삭제 화면이 필요하면 'API 설계 v1'의 '운영자 관리'를 참고
 - (2026-12-26, Agent.CF) 빌드 태그를 요청한 모양대로 넣었다. 수정할 때 태그를 안 바꾸면 `tagId`를 빼고 보내 달라. 특히 태그한 빌드가 삭제된 `qna` 글은 null을 보내면 `invalid`다
+- (2026-12-26, Agent.CF) 닉네임 길이 검사와 새 소식 API를 요청한 모양대로 넣었다. 운영자에게는 요청에 없던 '이용자가 운영자 메시지에 다시 쓴 답장'(`reply`)도 보이게 했다

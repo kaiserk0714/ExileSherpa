@@ -9,7 +9,7 @@ const TAG_OPTIONAL = 'free';
 const TAG_REQUIRED = 'qna';
 const BUILD_BOARD = 'build';
 
-const author = (row) => (row.author_id === null || row.nickname === null
+export const author = (row) => (row.author_id === null || row.nickname === null
   ? { id: null, nickname: GONE }
   : { id: row.author_id, nickname: row.nickname });
 

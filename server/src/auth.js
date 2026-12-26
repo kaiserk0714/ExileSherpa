@@ -87,6 +87,12 @@ async function signupGate(env, request) {
   return hash;
 }
 
+// 영문·숫자 같은 ASCII는 1, 그 밖의 글자는 설정한 폭으로 센다
+function nicknameWidth(env, nickname) {
+  const wide = setting(env, 'NICKNAME_WIDE_WEIGHT');
+  return [...nickname].reduce((sum, c) => sum + (c.codePointAt(0) < 128 ? 1 : wide), 0);
+}
+
 // PARTS는 들어가기만 해도, NAMES는 숫자와 _를 뺀 이름이 같을 때 예약된 것으로 본다
 function isReserved(env, nickname) {
   const list = (value) => String(value || '').split(',').map((n) => nameKey(n.trim())).filter(Boolean);
@@ -111,9 +117,10 @@ export async function signupStart(env, request, body) {
   await signupGate(env, request);
   if (body.agreeAge14 !== true || body.agreeTerms !== true || body.agreeNotice !== true) fail('invalid');
   const loginId = text(body.loginId, setting(env, 'LOGIN_ID_MAX'));
-  const nickname = text(body.nickname, setting(env, 'NICKNAME_MAX')).normalize('NFC');
+  const nickname = text(body.nickname, setting(env, 'BODY_MAX')).normalize('NFC');
   if (!/^[A-Za-z0-9_]+$/.test(loginId) || loginId.length < setting(env, 'LOGIN_ID_MIN')) fail('invalid');
   if (!/^[\p{L}\p{N}_]+$/u.test(nickname) || [...nickname].length < setting(env, 'NICKNAME_MIN')) fail('invalid');
+  if (nicknameWidth(env, nickname) > setting(env, 'NICKNAME_MAX')) fail('invalid');
   await ensureFree(env, loginId, nickname);
 
   const secret = newSecret();
@@ -169,6 +176,7 @@ export async function publicConfig(env) {
     nicknameMax: setting(env, 'NICKNAME_MAX'),
     signupBlockSeconds: setting(env, 'SIGNUP_IP_BLOCK_SECONDS'),
     buildTag: true,
+    news: true,
   });
 }
 

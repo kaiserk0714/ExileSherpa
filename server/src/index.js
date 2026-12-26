@@ -1,6 +1,7 @@
 import { ApiError, fail, json, nowSeconds } from './http.js';
 import * as auth from './auth.js';
 import * as board from './board.js';
+import * as news from './news.js';
 
 const ROUTES = [
   ['POST', 'auth/signup/start', auth.signupStart],
@@ -10,6 +11,8 @@ const ROUTES = [
   ['GET', 'config', auth.publicConfig],
   ['GET', 'me', auth.me],
   ['GET', 'me/tags', board.listMyTags],
+  ['GET', 'me/news', news.listNews],
+  ['POST', 'me/news/read', news.readNews],
   ['DELETE', 'me', auth.withdraw],
   ['GET', 'posts', board.listPosts],
   ['POST', 'posts', board.createPost],

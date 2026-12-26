@@ -70,7 +70,7 @@ test('TOTP matches the RFC 6238 SHA-1 vector', async () => {
 test('public config exposes only the sign-up limits', async () => {
   const response = await call('GET', '/api/config');
   assert.deepEqual(response.data, {
-    loginIdMin: 4, loginIdMax: 20, nicknameMin: 2, nicknameMax: 15, signupBlockSeconds: 604800, buildTag: true, news: true,
+    loginIdMin: 4, loginIdMax: 20, nicknameMin: 2, nicknameMax: 15, signupBlockSeconds: 604800, buildTag: true, news: true, mine: true,
   });
 });
 
@@ -289,4 +289,32 @@ test('news: comments, tags, replies and admin messages, cleared by reading', asy
   await write(other, 'DELETE', `/api/posts/${question}`, {});
   assert.deepEqual((await news(maker)).items.map((i) => i.type), ['reply', 'comment']);
   assert.equal((await call('GET', '/api/me/news')).code, 'login_required');
+});
+
+test('my account: my posts, my comments, join date and tagged build title', async () => {
+  env.DB = d1();
+  const maker = await signup('maker', '제작자', '10.4.0.1');
+  const other = await signup('other', '다른이', '10.4.0.2');
+  const write = async (who, method, path, extra) => {
+    later();
+    const result = await call(method, path, { ...extra, code: await codeFor(who.secret) }, { cookie: who.cookie });
+    assert.equal(result.status, 200, `${path} ${result.code}`);
+    return result.data.id;
+  };
+  const mine = async (who, path) => (await call('GET', path, null, { cookie: who.cookie })).data;
+  const post = (board, more = {}) => ({ board, title: '빌드', body: '본문', buildCode: '', ...more });
+
+  const build = await write(maker, 'POST', '/api/posts', post('build'));
+  const talk = await write(other, 'POST', '/api/posts', post('free', { title: '잡담' }));
+  const comment = await write(maker, 'POST', `/api/posts/${talk}/comments`, { body: '내 댓글' });
+  await write(other, 'POST', '/api/posts', post('qna', { title: '질문', tagId: build }));
+
+  assert.deepEqual((await mine(maker, '/api/me/posts?page=1')).items.map((i) => [i.id, i.board, i.title]), [[build, 'build', '빌드']]);
+  assert.deepEqual((await mine(maker, '/api/me/comments?page=1')).items.map((i) => [i.id, i.board, i.title, i.body]), [[talk, 'free', '잡담', '내 댓글']]);
+  assert.equal((await mine(maker, '/api/me/news')).items[0].buildTitle, '빌드');
+  assert.match((await mine(maker, '/api/me')).user.createdAt, /^\d{4}-\d{2}-\d{2}T/);
+  await write(maker, 'DELETE', `/api/comments/${comment}`, {});
+  assert.equal((await mine(maker, '/api/me/comments')).items.length, 0);
+  assert.equal((await call('GET', '/api/me/posts')).code, 'login_required');
+  assert.equal((await call('GET', '/api/me/comments')).code, 'login_required');
 });

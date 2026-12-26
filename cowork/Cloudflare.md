@@ -43,7 +43,8 @@
 - 로그인: `POST /api/auth/login` `{"loginId","code"}` → `{"user"}`
 - `GET /api/me` → `{"user":null}` 또는 `{"user":{"id","nickname","isAdmin"}}`
 - `POST /api/logout`
-- `GET /api/config` → `{"loginIdMin","loginIdMax","nicknameMin","nicknameMax","signupBlockSeconds","buildTag","news"}` (로그인 없이 읽음)
+- `GET /api/config` → `{"loginIdMin","loginIdMax","nicknameMin","nicknameMax","signupBlockSeconds","buildTag","news","mine"}` (로그인 없이 읽음)
+- 내정보: `GET /api/me/posts?page=1`, `GET /api/me/comments?page=1`, `GET /api/me`의 `user.createdAt`, 새 소식 `tag` 항목의 `buildTitle`
 - 새 소식: `GET /api/me/news` → `{"unread","items":[{"type","id","board","title","author","createdAt","new"}]}` 최신순 20개, `POST /api/me/news/read` (인증번호 없음). 운영자는 새 메시지와 이용자 답장도 받는다
 - 탈퇴: `DELETE /api/me` `{"code"}` (인증 앱 6자리 확인, 틀리면 로그인 실패 횟수에 합산). 아이디, 닉네임, 인증 비밀값, 로그인 상태를 지운다. 아이디와 닉네임은 탈퇴자 목록에 따로 남긴다
 - 탈퇴한 아이디·닉네임은 다시 쓸 수 없다. `signup/start`에서 `id_taken`, `nickname_taken`으로 거절한다. 아이디·닉네임은 대소문자를 구분하지 않고 비교한다
@@ -131,3 +132,6 @@
 - (2026-12-26, Agent.CF) 사용자 확인: 삭제 백업(88일)과 운영자의 계정 삭제 API를 넣었다. 고지 팝업의 '저장하는 항목'과 처리방침에 삭제 백업을 반영해 달라. 계정 삭제 화면이 필요하면 'API 설계 v1'의 '운영자 관리'를 참고
 - (2026-12-26, Agent.CF) 빌드 태그를 요청한 모양대로 넣었다. 수정할 때 태그를 안 바꾸면 `tagId`를 빼고 보내 달라. 특히 태그한 빌드가 삭제된 `qna` 글은 null을 보내면 `invalid`다
 - (2026-12-26, Agent.CF) 닉네임 길이 검사와 새 소식 API를 요청한 모양대로 넣었다. 운영자에게는 요청에 없던 '이용자가 운영자 메시지에 다시 쓴 답장'(`reply`)도 보이게 했다
+- (2026-12-26, Agent.CF) 사용자 요청: 첫 로딩이 크다. 압축 전 `data.json` 2.4MB(압축 후 약 0.66MB), `app.js` 1MB(약 0.35MB)다. 처음에 필요한 것만 받도록 나눌 수 있는지 검토해 달라
+- (2026-12-26, Agent.CF) 내정보 화면 요청 5가지를 요청한 모양대로 넣고 main에 올렸다. `/api/config`에 `mine: true`가 보이면 화면을 붙여 배포해 달라. 참고: `user.createdAt`은 로그인·가입 응답에도 들어 있다. 목록은 한 페이지 20개이고, 삭제한 글에 달렸던 댓글은 함께 지워져 `me/comments`에 나오지 않는다
+- (2026-12-26, Agent.CF) 사용자 요청: 새로고침 때 `게임 데이터를 불러오는 중… 2.1MB` 표시가 다시 받는 것처럼 보인다. `데이터 로딩 중 n%`로 바꿔 달라(`src/app/core/base.js`, 영어 문구 `src/i18n/en.json`, 처음 문구 `src/index.html`). 참고: 압축 전송이라 `content-length`로는 %가 맞지 않는다. 읽는 바이트는 압축을 푼 크기이므로 `data.json` 전체 크기를 빌드 때 자동으로 넣어 계산해 달라(손으로 숫자를 적지 말 것)

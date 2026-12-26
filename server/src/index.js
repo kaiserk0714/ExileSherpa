@@ -11,6 +11,8 @@ const ROUTES = [
   ['GET', 'config', auth.publicConfig],
   ['GET', 'me', auth.me],
   ['GET', 'me/tags', board.listMyTags],
+  ['GET', 'me/posts', board.listMyPosts],
+  ['GET', 'me/comments', board.listMyComments],
   ['GET', 'me/news', news.listNews],
   ['POST', 'me/news/read', news.readNews],
   ['DELETE', 'me', auth.withdraw],

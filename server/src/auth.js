@@ -6,7 +6,7 @@ const COOKIE = '__Host-session';
 const nameKey = (value) => value.normalize('NFKC').toLowerCase();
 
 function publicUser(user) {
-  return { id: user.id, nickname: user.nickname, isAdmin: !!user.is_admin };
+  return { id: user.id, nickname: user.nickname, isAdmin: !!user.is_admin, createdAt: user.created_at };
 }
 
 const cookie = (value, maxAge) => `${COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
@@ -177,6 +177,7 @@ export async function publicConfig(env) {
     signupBlockSeconds: setting(env, 'SIGNUP_IP_BLOCK_SECONDS'),
     buildTag: true,
     news: true,
+    mine: true,
   });
 }
 

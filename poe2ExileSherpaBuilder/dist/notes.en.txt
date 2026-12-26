@@ -1,3 +1,7 @@
+# 1.62.11 | 2026-12-27 | Fixed
+## Screen
+- Made the class, ascendancy and skill line stand out on build cards
+
 # 1.62.10 | 2026-12-27 | Fixed
 ## Screen
 - Only one left menu group stays open at a time

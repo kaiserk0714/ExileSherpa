@@ -256,12 +256,15 @@ export async function listMessages(env, request, body, params, url) {
   const { results } = await env.DB.prepare(
     `SELECT m.id, m.title, m.author_id, m.created_at, u.nickname,
        (SELECT COUNT(*) FROM replies r WHERE r.message_id = m.id) AS reply_count,
-       (SELECT MAX(r.created_at) FROM replies r WHERE r.message_id = m.id) AS last_reply_at
-     FROM messages m LEFT JOIN users u ON u.id = m.author_id ${where} ORDER BY m.id DESC LIMIT ? OFFSET ?`
+       (SELECT MAX(r.created_at) FROM replies r WHERE r.message_id = m.id) AS last_reply_at,
+       COALESCE((SELECT ru.is_admin FROM replies r LEFT JOIN users ru ON ru.id = r.author_id
+         WHERE r.message_id = m.id ORDER BY r.id DESC LIMIT 1), 0) AS answered
+     FROM messages m LEFT JOIN users u ON u.id = m.author_id ${where}
+     ORDER BY ${user.is_admin ? 'answered, ' : ''}m.id DESC LIMIT ? OFFSET ?`
   ).bind(...binds, p.size, p.offset).all();
   const items = results.map((row) => ({
     id: row.id, title: row.title, author: author(row), createdAt: row.created_at,
-    replyCount: row.reply_count, lastReplyAt: row.last_reply_at,
+    replyCount: row.reply_count, lastReplyAt: row.last_reply_at, answered: !!row.answered,
   }));
   return json({ items, page: p.page, pageCount: p.pageCount });
 }
@@ -296,6 +299,23 @@ export async function createReply(env, request, body, [id]) {
   const done = await env.DB.prepare('INSERT INTO replies (message_id, author_id, body, created_at) VALUES (?, ?, ?, ?)')
     .bind(row.id, user.id, content, nowIso(env)).run();
   return json({ id: done.meta.last_row_id });
+}
+
+// 마지막 답장이 운영자 것이면 답한 문의로 보며, 회원 목록은 운영자만 본다
+export async function listUsers(env, request, body, params, url) {
+  await requireUser(env, request, { admin: true });
+  const p = await paging(env, url, 'SELECT COUNT(*) AS n FROM users', []);
+  const { results } = await env.DB.prepare(
+    `SELECT u.id, u.login_id, u.nickname, u.is_admin, u.banned, u.created_at,
+       (SELECT COUNT(*) FROM posts p WHERE p.author_id = u.id) AS post_count,
+       (SELECT COUNT(*) FROM comments c WHERE c.author_id = u.id) AS comment_count
+     FROM users u ORDER BY u.id DESC LIMIT ? OFFSET ?`
+  ).bind(p.size, p.offset).all();
+  const items = results.map((row) => ({
+    id: row.id, loginId: row.login_id, nickname: row.nickname, isAdmin: !!row.is_admin, banned: !!row.banned,
+    createdAt: row.created_at, postCount: row.post_count, commentCount: row.comment_count,
+  }));
+  return json({ items, page: p.page, pageCount: p.pageCount });
 }
 
 async function setBan(env, request, body, id, banned) {

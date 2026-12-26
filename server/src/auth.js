@@ -178,6 +178,7 @@ export async function publicConfig(env) {
     buildTag: true,
     news: true,
     mine: true,
+    adminPanel: true,
   });
 }
 

@@ -36,10 +36,12 @@ CREATE TABLE IF NOT EXISTS posts (
   body TEXT NOT NULL,
   build_code TEXT NOT NULL DEFAULT '',
   status TEXT,
+  tag_id INTEGER,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS posts_board ON posts (board, id DESC);
+CREATE INDEX IF NOT EXISTS posts_tag ON posts (tag_id);
 CREATE TABLE IF NOT EXISTS comments (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   post_id INTEGER NOT NULL,

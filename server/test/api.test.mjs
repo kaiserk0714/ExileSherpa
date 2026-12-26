@@ -70,7 +70,7 @@ test('TOTP matches the RFC 6238 SHA-1 vector', async () => {
 test('public config exposes only the sign-up limits', async () => {
   const response = await call('GET', '/api/config');
   assert.deepEqual(response.data, {
-    loginIdMin: 4, loginIdMax: 20, nicknameMin: 2, nicknameMax: 16, signupBlockSeconds: 604800,
+    loginIdMin: 4, loginIdMax: 20, nicknameMin: 2, nicknameMax: 16, signupBlockSeconds: 604800, buildTag: true,
   });
 });
 
@@ -206,4 +206,38 @@ test('deleted content is backed up, and an admin can remove an account', async (
   later(Number(config.DELETED_KEEP_SECONDS));
   await worker.scheduled({}, env);
   assert.equal(rows('SELECT * FROM deleted_content').length, 0);
+});
+
+test('build tags: required on qna, optional on free, listed for the build author', async () => {
+  env.DB = d1();
+  const maker = await signup('maker', '제작자', '10.1.0.1');
+  const asker = await signup('asker', '질문자', '10.1.0.2');
+  const send = async (who, method, path, extra) => {
+    later();
+    return call(method, path, { ...extra, code: await codeFor(who.secret) }, { cookie: who.cookie });
+  };
+  const post = (board, more = {}) => ({ board, title: '제목', body: '본문', buildCode: 'abc', ...more });
+  const build = (await send(maker, 'POST', '/api/posts', post('build'))).data.id;
+  const talk = (await send(asker, 'POST', '/api/posts', post('free'))).data.id;
+  const view = async (id) => (await call('GET', `/api/posts/${id}`)).data.post;
+
+  assert.equal((await view(build)).buildCode, 'abc');
+  assert.equal((await view(talk)).buildCode, '');
+  assert.equal((await view(talk)).tag, null);
+  assert.equal((await send(asker, 'POST', '/api/posts', post('qna'))).code, 'invalid');
+  assert.equal((await send(asker, 'POST', '/api/posts', post('qna', { tagId: talk }))).code, 'invalid');
+  assert.equal((await send(asker, 'POST', '/api/posts', post('build', { tagId: build }))).code, 'invalid');
+  const question = (await send(asker, 'POST', '/api/posts', post('qna', { tagId: build }))).data.id;
+  await send(maker, 'POST', '/api/posts', post('free', { tagId: build }));
+  assert.deepEqual((await view(question)).tag, { id: build, title: '제목', author: { id: maker.id, nickname: '제작자' } });
+
+  const tags = await call('GET', '/api/me/tags?page=1', null, { cookie: maker.cookie });
+  assert.deepEqual(tags.data.items.map((i) => [i.id, i.buildId]), [[question, build]]);
+  assert.equal((await call('GET', '/api/me/tags')).code, 'login_required');
+
+  assert.equal((await send(asker, 'PATCH', `/api/posts/${question}`, post('qna', { tagId: null }))).code, 'invalid');
+  await send(maker, 'DELETE', `/api/posts/${build}`);
+  assert.deepEqual((await view(question)).tag, { id: null });
+  assert.equal((await send(asker, 'PATCH', `/api/posts/${question}`, post('qna'))).status, 200);
+  assert.deepEqual((await view(question)).tag, { id: null });
 });

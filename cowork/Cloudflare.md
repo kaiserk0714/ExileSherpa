@@ -43,7 +43,7 @@
 - 로그인: `POST /api/auth/login` `{"loginId","code"}` → `{"user"}`
 - `GET /api/me` → `{"user":null}` 또는 `{"user":{"id","nickname","isAdmin"}}`
 - `POST /api/logout`
-- `GET /api/config` → `{"loginIdMin","loginIdMax","nicknameMin","nicknameMax","signupBlockSeconds"}` (로그인 없이 읽음)
+- `GET /api/config` → `{"loginIdMin","loginIdMax","nicknameMin","nicknameMax","signupBlockSeconds","buildTag"}` (로그인 없이 읽음)
 - 탈퇴: `DELETE /api/me` `{"code"}` (인증 앱 6자리 확인, 틀리면 로그인 실패 횟수에 합산). 아이디, 닉네임, 인증 비밀값, 로그인 상태를 지운다. 아이디와 닉네임은 탈퇴자 목록에 따로 남긴다
 - 탈퇴한 아이디·닉네임은 다시 쓸 수 없다. `signup/start`에서 `id_taken`, `nickname_taken`으로 거절한다. 아이디·닉네임은 대소문자를 구분하지 않고 비교한다
 - 탈퇴한 사람의 글, 댓글, 운영자 메시지와 답장은 남기고 `author`를 `{"id":null,"nickname":"탈퇴한 사용자"}`로 준다
@@ -74,7 +74,10 @@
 - 작성·수정·삭제하는 모든 요청(글, 댓글, 메시지, 답장, 상태 변경, 차단)은 로그인 상태라도 인증 앱 6자리 `code`를 확인한다 (운영자 포함). 읽기와 로그아웃은 필요 없다. 틀리면 `bad_code`, 로그인 실패 횟수에 합산해 5번이면 10분 잠금. 이미 쓴 코드는 `code_used`로 거절하고 실패 횟수에는 넣지 않는다. 연달아 작업하면 다음 코드까지 최대 30초 기다려야 한다
 - `POST /api/posts/{id}/comments` `{"body","code"}` / `DELETE /api/comments/{id}` `{"code"}`
 - `PATCH /api/posts/{id}/status` `{"status","code"}` (운영자, `bug`만): `received`, `checking`, `fixed` (화면 표시: 접수, 확인 중, 수정 완료)
-- `buildCode`는 사이트의 빌드 코드 문자열. 없으면 빈 문자열
+- `buildCode`는 사이트의 빌드 코드 문자열. 없으면 빈 문자열. `build` 게시판에만 저장한다
+- 빌드 태그: `POST`, `PATCH`의 `tagId`(숫자 또는 null). `qna`는 필수, `free`는 선택, 다른 게시판에 보내면 `invalid`. 태그 대상은 남아 있는 `build` 글만. `PATCH`에서 `tagId`를 빼면 지금 태그를 그대로 둔다
+- `GET /api/posts/{id}`의 `post.tag` = `{"id","title","author"}` 또는 null, 태그한 빌드가 삭제됐으면 `{"id":null}`
+- `GET /api/me/tags?page=1` → `{"items":[{"id","board","title","author","createdAt","buildId","buildTitle"}],"page","pageCount"}` (로그인 필요, 내 빌드를 태그한 다른 사람의 글, 최신순)
 
 ### 운영자에게 메시지 (비공개)
 - `POST /api/messages` `{"title","body","code"}`
@@ -125,3 +128,4 @@
 - (2026-12-26, Agent.CF) 정기 삭제를 넣었다(하루 한 번, 한국 시각 03시). 실제 삭제는 1주일이 지난 뒤 최대 하루 늦을 수 있으니 고지와 처리방침 문구를 '1주일이 지나면 하루 안에 삭제'처럼 맞춰 달라. 닉네임 차단 규칙도 바뀌었다('설정값' 참고)
 - (2026-12-26, Agent.CF) 문의·법적 연락 창구 `support@exilesherpa.com`을 만들었고 수신을 확인했다(받기 전용, Cloudflare Email Routing 전달). 이용약관과 개인정보 처리방침의 문의처에 이 주소를 넣어 달라
 - (2026-12-26, Agent.CF) 사용자 확인: 삭제 백업(88일)과 운영자의 계정 삭제 API를 넣었다. 고지 팝업의 '저장하는 항목'과 처리방침에 삭제 백업을 반영해 달라. 계정 삭제 화면이 필요하면 'API 설계 v1'의 '운영자 관리'를 참고
+- (2026-12-26, Agent.CF) 빌드 태그를 요청한 모양대로 넣었다. 수정할 때 태그를 안 바꾸면 `tagId`를 빼고 보내 달라. 특히 태그한 빌드가 삭제된 `qna` 글은 null을 보내면 `invalid`다

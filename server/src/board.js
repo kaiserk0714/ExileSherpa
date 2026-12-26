@@ -1,9 +1,10 @@
 import { fail, json, nowIso, nowSeconds, setting, text } from './http.js';
-import { accountRemoval, bannedUntil, codeFree, currentUser, isBanned, requireUser, useCode, warnBans } from './auth.js';
+import { accountRemoval, bannedUntil, codeFree, currentUser, ipHashOf, isBanned, requireUser, useCode, warnBans } from './auth.js';
 
 const BOARDS = ['build_notice', 'notice', 'free', 'build', 'qna', 'bug'];
 const ADMIN_BOARDS = ['build_notice', 'notice'];
 const BUG_STATUS = ['received', 'checking', 'working', 'fixed'];
+const SEARCH_COLUMNS = { title: 'p.title', body: 'p.body', who: 'u.nickname' };
 const MESSAGE_STATES = ['new', 'waiting', 'done'];
 const GONE = '탈퇴한 사용자';
 const TAG_OPTIONAL = 'free';
@@ -78,7 +79,12 @@ function removal(env, value, { posts, comments }) {
     ).bind(...keep));
     deletes.push(env.DB.prepare(`DELETE FROM comments WHERE ${comments('?1')}`).bind(value));
   }
-  if (posts) deletes.push(env.DB.prepare(`DELETE FROM posts WHERE ${posts('?1')}`).bind(value));
+  if (posts) {
+    for (const table of ['likes', 'post_views']) {
+      deletes.push(env.DB.prepare(`DELETE FROM ${table} WHERE post_id IN (SELECT id FROM posts WHERE ${posts('?1')})`).bind(value));
+    }
+    deletes.push(env.DB.prepare(`DELETE FROM posts WHERE ${posts('?1')}`).bind(value));
+  }
   return [...backups, ...deletes];
 }
 
@@ -154,29 +160,81 @@ function postFields(env, boardName, body) {
   };
 }
 
+const LIKES = '(SELECT COUNT(*) FROM likes l WHERE l.post_id = p.id) AS like_count';
+
+// 가려진 글은 검색으로 내용이 드러나지 않게 제목·본문 검색에서 뺀다
+function search(env, url) {
+  const raw = (url.searchParams.get('q') || '').trim();
+  if (!raw) return { sql: '', binds: [] };
+  const by = url.searchParams.get('by') || 'title';
+  if (!Object.hasOwn(SEARCH_COLUMNS, by)) fail('invalid');
+  const q = text(raw, setting(env, 'TITLE_MAX'));
+  const open = by === 'who' ? '' : ' AND p.blind NOT IN (1, 3)';
+  return { sql: ` AND instr(lower(${SEARCH_COLUMNS[by]}), lower(?)) > 0${open}`, binds: [q] };
+}
+
 export async function listPosts(env, request, body, params, url) {
   const board = url.searchParams.get('board');
   if (!BOARDS.includes(board)) fail('invalid');
   const status = url.searchParams.get('status');
   if (status !== null && (board !== 'bug' || !BUG_STATUS.includes(status))) fail('invalid');
-  const where = status === null ? 'p.board = ?' : 'p.board = ? AND p.status = ?';
-  const binds = status === null ? [board] : [board, status];
-  const p = await paging(env, url, `SELECT COUNT(*) AS n FROM posts p WHERE ${where}`, binds);
-  const build = board === 'build';
+  const found = search(env, url);
+  const where = (status === null ? 'p.board = ?' : 'p.board = ? AND p.status = ?') + found.sql;
+  const binds = [...(status === null ? [board] : [board, status]), ...found.binds];
+  const from = 'FROM posts p LEFT JOIN users u ON u.id = p.author_id';
+  const p = await paging(env, url, `SELECT COUNT(*) AS n ${from} WHERE ${where}`, binds);
+  const build = board === BUILD_BOARD;
+  const tagged = board === TAG_REQUIRED;
   const { results } = await env.DB.prepare(
-    `SELECT p.id, p.board, p.title, p.blind, p.author_id, p.status, p.created_at, u.nickname,${build ? ' p.build_code,' : ''}
-       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) AS comment_count
-     FROM posts p LEFT JOIN users u ON u.id = p.author_id WHERE ${where}
+    `SELECT p.id, p.no, p.board, p.title, p.blind, p.author_id, p.status, p.views, p.created_at, u.nickname,${build ? ' p.build_code,' : ''}
+       ${tagged ? 'p.tag_id, t.id AS t_id, t.title AS t_title, t.blind AS t_blind,' : ''}
+       (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) AS comment_count, ${LIKES}
+     ${from} ${tagged ? 'LEFT JOIN posts t ON t.id = p.tag_id' : ''} WHERE ${where}
      ORDER BY p.id DESC LIMIT ? OFFSET ?`
   ).bind(...binds, p.size, p.offset).all();
   // 빌드 소개는 카드를 그릴 빌드 코드를 함께 보낸다. 가려진 글은 작성자와 운영자에게만 준다
   const viewer = build && results.some(isHidden) ? await currentUser(env, request) : null;
+  const tagItem = (row) => {
+    if (row.tag_id === null) return null;
+    if (row.t_id === null) return { id: null };
+    return { id: row.t_id, title: shown({ blind: row.t_blind }, row.t_title) };
+  };
   const items = results.map((row) => ({
     ...(build && { buildCode: isHidden(row) && !owns(viewer, row) ? '' : row.build_code }),
-    id: row.id, board: row.board, title: shown(row, row.title), author: author(row), createdAt: row.created_at,
-    commentCount: row.comment_count, status: row.status, blind: isHidden(row),
+    ...(tagged && { tag: tagItem(row) }),
+    id: row.id, no: row.no, board: row.board, title: shown(row, row.title), author: author(row), createdAt: row.created_at,
+    commentCount: row.comment_count, status: row.status, views: row.views, likes: row.like_count, blind: isHidden(row),
   }));
   return json({ items, page: p.page, pageCount: p.pageCount });
+}
+
+// 같은 IP의 조회는 설정한 시간 안에 한 번만 센다. IP는 변환값만 남긴다
+async function countView(env, request, id) {
+  const now = nowSeconds(env);
+  const fresh = await env.DB.prepare(
+    `INSERT INTO post_views (post_id, ip_hash, expires_at) VALUES (?, ?, ?)
+     ON CONFLICT (post_id, ip_hash) DO UPDATE SET expires_at = excluded.expires_at WHERE post_views.expires_at <= ?`
+  ).bind(id, await ipHashOf(env, request), now + setting(env, 'VIEW_KEEP_SECONDS'), now).run();
+  if (!fresh.meta.changes) return 0;
+  await env.DB.prepare('UPDATE posts SET views = views + 1 WHERE id = ?').bind(id).run();
+  return 1;
+}
+
+async function likesOf(env, id, user) {
+  const row = await env.DB.prepare('SELECT COUNT(*) AS n, COALESCE(MAX(user_id = ?), 0) AS mine FROM likes WHERE post_id = ?')
+    .bind(user?.id ?? 0, id).first();
+  return { likes: row.n, liked: !!row.mine };
+}
+
+// 누를 때마다 켜고 끈다
+export async function likePost(env, request, body, [id]) {
+  const user = await requireUser(env, request, { write: true });
+  const row = await find(env, 'posts', id);
+  const off = await env.DB.prepare('DELETE FROM likes WHERE post_id = ? AND user_id = ?').bind(row.id, user.id).run();
+  if (!off.meta.changes) {
+    await env.DB.prepare('INSERT OR IGNORE INTO likes (post_id, user_id) VALUES (?, ?)').bind(row.id, user.id).run();
+  }
+  return json(await likesOf(env, row.id, user));
 }
 
 export async function getPost(env, request, body, [id]) {
@@ -187,11 +245,12 @@ export async function getPost(env, request, body, [id]) {
   ).bind(row.id).all();
   const comments = results.map((c) => ({
     id: c.id, author: author(c), body: shown(c, c.body, user), createdAt: c.created_at, canDelete: owns(user, c),
-    blind: isHidden(c),
+    blind: isHidden(c), parentId: c.parent_id,
   }));
+  const views = row.views + await countView(env, request, row.id);
   return json({
     post: {
-      id: row.id, board: row.board, title: shown(row, row.title, user), author: author(row), createdAt: row.created_at,
+      id: row.id, no: row.no, views, ...await likesOf(env, row.id, user), board: row.board, title: shown(row, row.title, user), author: author(row), createdAt: row.created_at,
       commentCount: comments.length, status: row.status, body: shown(row, row.body, user),
       buildCode: isHidden(row) && !owns(user, row) ? '' : row.build_code, blind: isHidden(row),
       updatedAt: row.updated_at, canEdit: owns(user, row), tag: await tagOf(env, row),
@@ -223,10 +282,16 @@ export async function createPost(env, request, body) {
   await confirmWrite(env, user, body.code);
   if (CAPTCHA_BOARDS.includes(body.board)) await checkCaptcha(env, request, body);
   const now = nowIso(env);
-  const done = await env.DB.prepare(
-    `INSERT INTO posts (board, author_id, title, body, build_code, status, tag_id, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-  ).bind(body.board, user.id, f.title, f.body, f.buildCode, body.board === 'bug' ? 'received' : null, tag, now, now).run();
+  // 번호는 게시판마다 따로 세며, 지운 글의 번호는 다시 쓰지 않는다
+  const [, done] = await env.DB.batch([
+    env.DB.prepare(
+      'INSERT INTO board_numbers (board, last_no) VALUES (?, 1) ON CONFLICT (board) DO UPDATE SET last_no = last_no + 1'
+    ).bind(body.board),
+    env.DB.prepare(
+      `INSERT INTO posts (board, author_id, title, body, build_code, status, tag_id, created_at, updated_at, no)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8, (SELECT last_no FROM board_numbers WHERE board = ?1))`
+    ).bind(body.board, user.id, f.title, f.body, f.buildCode, body.board === 'bug' ? 'received' : null, tag, now),
+  ]);
   return json({ id: done.meta.last_row_id });
 }
 
@@ -258,9 +323,17 @@ export async function createComment(env, request, body, [id]) {
   const user = await requireUser(env, request, { write: true });
   const post = await find(env, 'posts', id);
   const content = text(body.body, setting(env, 'COMMENT_MAX'), { multiline: true });
+  // 대댓글은 한 단계까지만 받는다
+  const parent = body.parentId ?? null;
+  if (parent !== null) {
+    const target = Number.isSafeInteger(parent) && await env.DB.prepare(
+      'SELECT 1 FROM comments WHERE id = ? AND post_id = ? AND parent_id IS NULL'
+    ).bind(parent, post.id).first();
+    if (!target) fail('invalid');
+  }
   await confirmWrite(env, user, body.code);
-  const done = await env.DB.prepare('INSERT INTO comments (post_id, author_id, body, created_at) VALUES (?, ?, ?, ?)')
-    .bind(post.id, user.id, content, nowIso(env)).run();
+  const done = await env.DB.prepare('INSERT INTO comments (post_id, author_id, body, created_at, parent_id) VALUES (?, ?, ?, ?, ?)')
+    .bind(post.id, user.id, content, nowIso(env), parent).run();
   return json({ id: done.meta.last_row_id });
 }
 

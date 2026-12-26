@@ -22,6 +22,7 @@ const ROUTES = [
   ['PATCH', 'posts/:id', board.updatePost],
   ['DELETE', 'posts/:id', board.deletePost],
   ['POST', 'posts/:id/comments', board.createComment],
+  ['POST', 'posts/:id/like', board.likePost],
   ['PATCH', 'posts/:id/status', board.setStatus],
   ['DELETE', 'comments/:id', board.deleteComment],
   ['GET', 'messages', board.listMessages],
@@ -63,7 +64,7 @@ async function readBody(env, request, url) {
 
 // 요청이 없어도 만료된 가입 IP 값, 로그인 기록, 삭제 백업을 지운다
 async function purgeExpired(env) {
-  await env.DB.batch(['signup_ips', 'sessions', 'deleted_content'].map(
+  await env.DB.batch(['signup_ips', 'sessions', 'deleted_content', 'post_views'].map(
     (table) => env.DB.prepare(`DELETE FROM ${table} WHERE expires_at <= ?`).bind(nowSeconds(env))
   ));
 }

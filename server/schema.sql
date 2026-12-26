@@ -51,7 +51,24 @@ CREATE TABLE IF NOT EXISTS posts (
   tag_id INTEGER,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
-  blind INTEGER NOT NULL DEFAULT 0
+  blind INTEGER NOT NULL DEFAULT 0,
+  no INTEGER,
+  views INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS board_numbers (
+  board TEXT PRIMARY KEY,
+  last_no INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS likes (
+  post_id INTEGER NOT NULL,
+  user_id INTEGER NOT NULL,
+  PRIMARY KEY (post_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS post_views (
+  post_id INTEGER NOT NULL,
+  ip_hash TEXT NOT NULL,
+  expires_at INTEGER NOT NULL,
+  PRIMARY KEY (post_id, ip_hash)
 );
 CREATE INDEX IF NOT EXISTS posts_board ON posts (board, id DESC);
 CREATE INDEX IF NOT EXISTS posts_tag ON posts (tag_id);
@@ -62,7 +79,8 @@ CREATE TABLE IF NOT EXISTS comments (
   author_id INTEGER,
   body TEXT NOT NULL,
   created_at TEXT NOT NULL,
-  blind INTEGER NOT NULL DEFAULT 0
+  blind INTEGER NOT NULL DEFAULT 0,
+  parent_id INTEGER
 );
 CREATE INDEX IF NOT EXISTS comments_post ON comments (post_id, id);
 CREATE INDEX IF NOT EXISTS comments_author ON comments (author_id);

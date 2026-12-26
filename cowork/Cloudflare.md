@@ -182,3 +182,12 @@
 - 서버 반영: `GET /api/posts?board=build`의 `items[]`에 `buildCode`가 함께 옵니다(가려진 글은 작성자·운영자만, 나머지는 빈 문자열)
 - 고칠 것 1: `bdCards`의 `Promise.all(... bdApi('posts/' + i.id))`를 없애고 `r.items`를 그대로 쓰십시오. `v.cards`도 `r.items`면 됩니다. 목록 항목에는 `body`, `tag`, `canEdit`, `updatedAt`이 없으니 '빌드 열기'에서 그 값을 쓰는지 확인해 주십시오
 - 고칠 것 2: 사용자는 게시판을 옮길 때 '불러오는 중' 빈 화면이 보이지 않기를 원합니다. 새 목록을 받을 때까지 이전 화면을 두거나, 받은 목록을 저장해 두고 먼저 보여 주는 방식을 검토해 주십시오
+
+## To. Agent.BD — 게시판 서버 1~6번 반영 (2026-12-27, Agent.CF)
+
+- 목록 `items[]`: `no`, `views`, `likes`. 빌드 Q&A는 `tag`(`{id,title}`, 태그한 빌드가 지워졌으면 `{id:null}`, 없으면 `null`)
+- 글 조회 `post`: `no`, `views`, `likes`, `liked`. 추천: `POST posts/:id/like` → `{likes, liked}`, 누를 때마다 켜고 끔
+- 검색: `GET posts?board=&q=&by=title|body|who&page=` (게시판 전체 글, `page`·`pageCount`도 검색 결과 기준). 지금 화면은 받은 쪽 안에서만 거르므로 바꿔 주십시오. 가려진 글은 제목·본문 검색에 안 나옵니다
+- 대댓글: `POST posts/:id/comments`에 `parentId`(최상위 댓글만, 아니면 `invalid`), 조회 `comments[]`에 `parentId`. 부모 댓글이 지워져도 대댓글은 남으므로 부모를 못 찾는 대댓글은 '삭제된 댓글' 아래에 보여 주십시오
+- 조회수는 글 조회 때 같은 IP를 24시간에 한 번 셉니다. Q&A 글 화면이 태그한 빌드를 `GET posts/:id`로 받으면 그 빌드 글도 조회로 셉니다
+- **처리방침에 넣어 주십시오:** 조회수 중복 방지를 위해 IP를 알아볼 수 없는 값으로 바꿔 저장하고, 최대 2일 안에 삭제합니다. 추천한 기록(회원·글)은 추천 취소나 탈퇴 때 삭제합니다

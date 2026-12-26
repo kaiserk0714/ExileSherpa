@@ -28,6 +28,8 @@ function sessionToken(request) {
   return match ? match[1] : null;
 }
 
+export const ipHashOf = (env, request) => ipHash(env, ipGroup(request.headers.get('cf-connecting-ip') || 'unknown'));
+
 export async function currentUser(env, request) {
   const token = sessionToken(request);
   if (!token) return null;
@@ -241,6 +243,7 @@ export function accountRemoval(env, user) {
     unlink('posts'), unlink('comments'), unlink('messages'), unlink('replies'),
     env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM reports WHERE user_id = ?').bind(user.id),
+    env.DB.prepare('DELETE FROM likes WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM notices WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM users WHERE id = ?').bind(user.id),
   ];

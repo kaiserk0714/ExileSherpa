@@ -25,8 +25,10 @@ function d1() {
     batch: async (list) => {
       db.exec('BEGIN');
       try {
-        for (const s of list) await s.run();
+        const results = [];
+        for (const s of list) results.push(await s.run());
         db.exec('COMMIT');
+        return results;
       } catch (error) {
         db.exec('ROLLBACK');
         throw error;
@@ -514,4 +516,69 @@ test('captcha is checked only when the secret is set, and only on member boards'
   delete env.TURNSTILE_SECRET;
   delete env.FETCH;
   env.TURNSTILE_SITE_KEY = '';
+});
+
+test('board numbers, views, likes, replies, tag column and search', async () => {
+  env.DB = d1();
+  const maker = await signup('writerone', '작성자', '10.9.0.1');
+  const other = await signup('writertwo', '다른이', '10.9.0.2');
+  const send = async (who, method, path, extra = {}) => {
+    later();
+    return call(method, path, { ...extra, code: await codeFor(who.secret) }, { cookie: who.cookie });
+  };
+  const add = async (board, title, more = {}) =>
+    (await send(maker, 'POST', '/api/posts', { board, title, body: '본문 ' + title, buildCode: '', ...more })).data.id;
+  const list = async (query) => (await call('GET', `/api/posts?${query}`)).data.items;
+
+  const first = await add('free', '첫 글');
+  const build = await add('build', 'Bow Build');
+  const second = await add('free', '둘째 글');
+  assert.deepEqual((await list('board=free')).map((p) => p.no), [2, 1]);
+  assert.equal((await list('board=build'))[0].no, 1);
+  await send(maker, 'DELETE', `/api/posts/${second}`);
+  await add('free', '셋째 글');
+  assert.deepEqual((await list('board=free')).map((p) => p.no), [3, 1]);
+
+  const view = async (ip, cookie) => (await call('GET', `/api/posts/${first}`, null, { ip, cookie })).data.post;
+  assert.equal((await view('2.2.2.2')).views, 1);
+  assert.equal((await view('2.2.2.2')).views, 1);
+  assert.equal((await view('3.3.3.3')).views, 2);
+  later(Number(config.VIEW_KEEP_SECONDS));
+  assert.equal((await view('2.2.2.2')).views, 3);
+
+  const like = () => call('POST', `/api/posts/${first}/like`, {}, { cookie: other.cookie });
+  assert.equal((await call('POST', `/api/posts/${first}/like`, {})).code, 'login_required');
+  assert.deepEqual((await like()).data, { likes: 1, liked: true });
+  assert.equal((await view('2.2.2.2', other.cookie)).liked, true);
+  assert.equal((await view('2.2.2.2', maker.cookie)).liked, false);
+  assert.equal((await list('board=free'))[1].likes, 1);
+  assert.deepEqual((await like()).data, { likes: 0, liked: false });
+  await like();
+
+  const comment = (parentId, post = first) => send(other, 'POST', `/api/posts/${post}/comments`, { body: '댓글', parentId });
+  const top = (await comment(undefined)).data.id;
+  const reply = (await comment(top)).data.id;
+  assert.equal((await comment(reply)).code, 'invalid');
+  assert.equal((await comment(top, build)).code, 'invalid');
+  const comments = (await call('GET', `/api/posts/${first}`)).data.comments;
+  assert.deepEqual(comments.map((c) => c.parentId), [null, top]);
+
+  const question = await add('qna', '질문', { tagId: build });
+  assert.deepEqual((await list('board=qna'))[0].tag, { id: build, title: 'Bow Build' });
+  await send(maker, 'DELETE', `/api/posts/${build}`);
+  assert.deepEqual((await list('board=qna'))[0].tag, { id: null });
+  assert.ok(question);
+
+  assert.equal((await list('board=free&q=첫')).length, 1);
+  assert.equal((await list(`board=free&q=${encodeURIComponent('본문 셋')}&by=body`)).length, 1);
+  assert.equal((await list(`board=free&q=${encodeURIComponent('작성')}&by=who`)).length, 2);
+  assert.equal((await list('board=free&q=%25')).length, 0);
+  assert.equal((await call('GET', '/api/posts?board=free&q=a&by=x')).code, 'invalid');
+  env.DB.raw.exec(`UPDATE posts SET blind = 3 WHERE id = ${first}`);
+  assert.equal((await list(`board=free&q=${encodeURIComponent('본문 첫')}&by=body`)).length, 0);
+
+  await send(maker, 'DELETE', `/api/posts/${first}`);
+  for (const table of ['likes', 'post_views']) {
+    assert.equal(env.DB.raw.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE post_id = ${first}`).get().n, 0);
+  }
 });

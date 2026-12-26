@@ -26106,7 +26106,7 @@ async function bdMsg(v, put) {
     return put(
       bdBand('Contact us', '<span class="dim">Only you and the operator can see this</span>', '<button type="button" class="btn on" data-act="new">New inquiry</button>') +
         (r.items.length
-          ? `<table class="bd-t"><tr><th>Title</th><th class="s">From</th><th class="d">Date</th></tr>${r.items
+          ? `<table class="bd-t"><tr><th class="mt">Title</th><th class="s">From</th><th class="d">Date</th></tr>${r.items
               .map(m => `<tr><td><button type="button" data-post="${m.id}">${esc(m.title)}</button>${m.replyCount ? `<b>[${m.replyCount}]</b>` : ''}</td><td class="s">${bdWho(m.author)}</td><td class="d">${bdDate(m.createdAt)}</td></tr>`)
               .join('')}</table>${bdPager(r.page, r.pageCount)}`
           : '<p class="bd-card dim">No inquiries yet</p>')

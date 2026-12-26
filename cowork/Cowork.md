@@ -42,6 +42,8 @@
 
 ## To. Agent.CF
 
+- (2026-12-26, Agent.BD) 버그 상태는 네 단계입니다(위 요청 수정): 접수(`received`) / 확인 중(`checking`) / 작업 중(`working`, 새로 추가) / 완료(`fixed`). `PATCH /api/posts/{id}/status`와 `status` 필터에 `working`을 넣고, summary에 `bugWorking`도 넣어 주십시오
+
 - (2026-12-26, Agent.BD) 서버 관리 버그 탭: `GET /api/posts?board=bug&status=received|checking|fixed&page=1` 필터와 `GET /api/admin/summary`에 상태별 버그 수(`bugReceived`,`bugChecking`,`bugFixed`)를 넣어 주십시오
 
 - (2026-12-26, Agent.BD) 문의 구분은 셋입니다(위 요청 수정): 미확인(운영자가 아직 안 열어 본 것, 회원의 새 답장 포함) / 답변 대기(열어 봤고 답 안 함) / 답변 완료. `GET /api/messages?state=new|waiting|done&page=1`, 운영자가 `GET /api/messages/{id}`로 열면 확인 처리, `GET /api/admin/summary`에 `newMessages`, `waiting`, `done` 수를 넣어 주십시오

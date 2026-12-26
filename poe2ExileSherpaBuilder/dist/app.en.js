@@ -25435,6 +25435,7 @@ const BD_MENU = [
   ['sp', 'Support', [['bug', 'Bug reports'], ['msg', 'Message the operator']]]
 ];
 const BD_NAME = Object.fromEntries(BD_MENU.flatMap(g => g[2])),
+  BD_CODE = ['build', 'qna'],
   BD_ST = { received: 'Received', checking: 'Checking', fixed: 'Fixed' };
 const bdEl = document.createElement('section'),
   bdD = document.createElement('dialog'),
@@ -25574,7 +25575,7 @@ async function bdForm(v, put) {
   put(
     `<div class="bd-h"><h2><span>${BD_NAME[v.board]}</span> · <span>${p ? 'Crystal' : 'Write'}</span></h2>${msg ? '<span class="dim">Only you and the operator can see this</span>' : ''}</div>
 <form data-bdf="write" class="bd-card"><label for="bd-ti">Title</label><input id="bd-ti" name="title" maxlength="100" required value="${p ? esc(p.title) : ''}"><label for="bd-bo">Content</label><textarea id="bd-bo" name="body" rows="12" maxlength="10000" required>${p ? esc(p.body) : ''}</textarea>` +
-      (msg ? '' : `<label for="bd-bc">Build code</label><div class="bd-row top"><textarea id="bd-bc" name="buildCode" rows="3" maxlength="100000" placeholder="Paste a build code">${p ? esc(p.buildCode) : ''}</textarea><button type="button" class="btn" data-act="mine">Insert current build</button></div>`) +
+      (!BD_CODE.includes(v.board) ? '' : `<label for="bd-bc">Build code</label><div class="bd-row top"><textarea id="bd-bc" name="buildCode" rows="3" maxlength="100000" placeholder="Paste a build code">${p ? esc(p.buildCode) : ''}</textarea><button type="button" class="btn" data-act="mine">Insert current build</button></div>`) +
       `<div class="bd-row">${bdCode}<button type="button" class="btn" data-act="cancel">Cancel</button><button class="btn on">${p ? 'Save' : 'Post'}</button></div><p class="au-e" role="alert"></p></form>`
   );
 }
@@ -25706,9 +25707,9 @@ bdEl.addEventListener('submit', async e => {
     else if (f.dataset.bdf === 'status') await bdApi(`posts/${v.id}/status`, 'PATCH', d);
     else if (board === 'msg') next = { board, id: (await bdApi('messages', 'POST', d)).id };
     else if (v.id) {
-      await bdApi('posts/' + v.id, 'PATCH', d);
+      await bdApi('posts/' + v.id, 'PATCH', { buildCode: '', ...d });
       next = { board, id: v.id };
-    } else next = { board, id: (await bdApi('posts', 'POST', { board, ...d })).id };
+    } else next = { board, id: (await bdApi('posts', 'POST', { board, buildCode: '', ...d })).id };
     if (bdV === v) bdGo(next);
   } catch (err) {
     f.querySelector('.au-e').textContent = bdWhy(err);

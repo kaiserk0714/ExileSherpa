@@ -25466,10 +25466,10 @@ $('usr').addEventListener('click', e => {
   } catch (e) {}
   auNews();
 })();
-// ---- 게시판·운영자 메시지·내정보. 남이 쓴 글자는 모두 esc로 막고 넣는다
+// ---- 게시판·문의·내정보. 남이 쓴 글자는 모두 esc로 막고 넣는다
 const BD_MENU = [
   ['cm', 'Community', [['notice', 'Announcements'], ['free', 'Free board'], ['build', 'Shared builds'], ['qna', 'Build Q&A']]],
-  ['sp', 'Support', [['bug', 'Bug reports'], ['msg', 'Message the operator']]]
+  ['sp', 'Support', [['bug', 'Bug reports'], ['msg', 'Contact us']]]
 ];
 const BD_NAME = Object.fromEntries(BD_MENU.flatMap(g => g[2])),
   // 빌드 태그를 쓰는 게시판: 1이면 꼭 골라야 한다. 서버가 /api/config에 buildTag를 줄 때만 켠다
@@ -25632,12 +25632,12 @@ async function bdForm(v, put) {
   );
 }
 async function bdMsg(v, put) {
-  if (!auUser) return put(`<div class="bd-h"><h2>Message the operator</h2></div>${bdLoginBox()}`);
+  if (!auUser) return put(`<div class="bd-h"><h2>Contact us</h2></div>${bdLoginBox()}`);
   if (v.form) return bdForm(v, put);
   if (!v.id) {
     const r = await bdApi('messages?page=' + (v.page || 1));
     return put(
-      `<div class="bd-h"><h2>Message the operator</h2><span class="dim">Only you and the operator can see this</span><span class="r"><button type="button" class="btn on" data-act="new">New message</button></span></div>` +
+      `<div class="bd-h"><h2>Contact us</h2><span class="dim">Only you and the operator can see this</span><span class="r"><button type="button" class="btn on" data-act="new">New message</button></span></div>` +
         (r.items.length
           ? `<table class="bd-t"><tr><th>Title</th><th class="s">From</th><th class="d">Date</th></tr>${r.items
               .map(m => `<tr><td><button type="button" data-post="${m.id}">${esc(m.title)}</button>${m.replyCount ? `<b>[${m.replyCount}]</b>` : ''}</td><td class="s">${bdWho(m.author)}</td><td class="d">${bdDate(m.createdAt)}</td></tr>`)
@@ -25647,7 +25647,7 @@ async function bdMsg(v, put) {
   }
   const { message: m, replies } = await bdApi('messages/' + v.id);
   put(
-    `<div class="bd-h"><button type="button" class="btn" data-act="list">List</button><h2>Message the operator</h2></div><article class="bd-card"><h3>${esc(m.title)}</h3><p class="dim">${bdWho(m.author)} · ${bdDate(m.createdAt, 1)}</p><div class="bd-b">${esc(m.body)}</div></article><div class="bd-card"><b><span>Replies</span> ${replies.length}</b>${replies
+    `<div class="bd-h"><button type="button" class="btn" data-act="list">List</button><h2>Contact us</h2></div><article class="bd-card"><h3>${esc(m.title)}</h3><p class="dim">${bdWho(m.author)} · ${bdDate(m.createdAt, 1)}</p><div class="bd-b">${esc(m.body)}</div></article><div class="bd-card"><b><span>Replies</span> ${replies.length}</b>${replies
       .map(c => `<div class="bd-cm"><p class="dim">${bdWho(c.author)}${c.author.isAdmin ? ' (<span>Operator</span>)' : ''} · ${bdDate(c.createdAt, 1)}</p><div class="bd-b">${esc(c.body)}</div></div>`)
       .join('')}<form data-bdf="reply"><textarea name="body" rows="3" maxlength="10000" placeholder="Write a reply" required></textarea><div class="bd-row">${bdCode}<button class="btn on">Send reply</button></div><p class="au-e" role="alert"></p></form></div>`
   );
@@ -25671,12 +25671,12 @@ function bdAsk(title, text, label, run) {
   bdD.showModal();
   bdD.querySelector('input').focus();
 }
-const BD_NEWS = { tag: 'Tagged build', comment: 'Comments', reply: 'Replies', message: 'New message' };
+const BD_NEWS = { tag: 'Tagged build', comment: 'Comments', reply: 'Replies', message: 'New inquiry' };
 function bdMe() {
   bdD.onsubmit = null;
   bdD.className = 'dl au au-me';
   const tabs = [['news', 'What’s new'], ...(auCfg.mine ? [['posts', 'My posts'], ['comments', 'My comments']] : [])];
-  bdD.innerHTML = `<div class="au-h"><h2>${esc(auUser.nickname)}</h2>${auUser.createdAt ? `<small class="dim"><span>Joined</span> ${bdDate(auUser.createdAt).slice(0, 10)}</small>` : ''}<button type="button" class="btn" data-x="1" aria-label="Close">✕</button></div><div class="bd-tabs" role="tablist">${tabs.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}"><span>${t}</span></button>`).join('')}</div><div class="bd-list"></div><div class="bd-foot"><button type="button" class="btn" data-me="msg">Message the operator</button><button type="button" class="btn q" data-me="quit">Delete account</button></div>`;
+  bdD.innerHTML = `<div class="au-h"><h2>${esc(auUser.nickname)}</h2>${auUser.createdAt ? `<small class="dim"><span>Joined</span> ${bdDate(auUser.createdAt).slice(0, 10)}</small>` : ''}<button type="button" class="btn" data-x="1" aria-label="Close">✕</button></div><div class="bd-tabs" role="tablist">${tabs.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}"><span>${t}</span></button>`).join('')}</div><div class="bd-list"></div><div class="bd-foot"><button type="button" class="btn" data-me="msg">Contact us</button><button type="button" class="btn q" data-me="quit">Delete account</button></div>`;
   bdD.showModal();
   bdTab('news');
 }

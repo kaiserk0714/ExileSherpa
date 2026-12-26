@@ -1,7 +1,7 @@
-// ---- 게시판·운영자 메시지·내정보. 남이 쓴 글자는 모두 esc로 막고 넣는다
+// ---- 게시판·문의·내정보. 남이 쓴 글자는 모두 esc로 막고 넣는다
 const BD_MENU = [
   ['cm', '커뮤니티', [['notice', '공지사항'], ['free', '자유게시판'], ['build', '빌드 업로드'], ['qna', '빌드 Q&A']]],
-  ['sp', '지원', [['bug', '버그 제보'], ['msg', '운영자에게 메시지']]]
+  ['sp', '지원', [['bug', '버그 제보'], ['msg', '문의하기']]]
 ];
 const BD_NAME = Object.fromEntries(BD_MENU.flatMap(g => g[2])),
   // 빌드 태그를 쓰는 게시판: 1이면 꼭 골라야 한다. 서버가 /api/config에 buildTag를 줄 때만 켠다
@@ -164,12 +164,12 @@ async function bdForm(v, put) {
   );
 }
 async function bdMsg(v, put) {
-  if (!auUser) return put(`<div class="bd-h"><h2>운영자에게 메시지</h2></div>${bdLoginBox()}`);
+  if (!auUser) return put(`<div class="bd-h"><h2>문의하기</h2></div>${bdLoginBox()}`);
   if (v.form) return bdForm(v, put);
   if (!v.id) {
     const r = await bdApi('messages?page=' + (v.page || 1));
     return put(
-      `<div class="bd-h"><h2>운영자에게 메시지</h2><span class="dim">보낸 사람과 운영자만 볼 수 있습니다</span><span class="r"><button type="button" class="btn on" data-act="new">메시지 쓰기</button></span></div>` +
+      `<div class="bd-h"><h2>문의하기</h2><span class="dim">보낸 사람과 운영자만 볼 수 있습니다</span><span class="r"><button type="button" class="btn on" data-act="new">메시지 쓰기</button></span></div>` +
         (r.items.length
           ? `<table class="bd-t"><tr><th>제목</th><th class="s">보낸 사람</th><th class="d">날짜</th></tr>${r.items
               .map(m => `<tr><td><button type="button" data-post="${m.id}">${esc(m.title)}</button>${m.replyCount ? `<b>[${m.replyCount}]</b>` : ''}</td><td class="s">${bdWho(m.author)}</td><td class="d">${bdDate(m.createdAt)}</td></tr>`)
@@ -179,7 +179,7 @@ async function bdMsg(v, put) {
   }
   const { message: m, replies } = await bdApi('messages/' + v.id);
   put(
-    `<div class="bd-h"><button type="button" class="btn" data-act="list">목록</button><h2>운영자에게 메시지</h2></div><article class="bd-card"><h3>${esc(m.title)}</h3><p class="dim">${bdWho(m.author)} · ${bdDate(m.createdAt, 1)}</p><div class="bd-b">${esc(m.body)}</div></article><div class="bd-card"><b><span>답장</span> ${replies.length}</b>${replies
+    `<div class="bd-h"><button type="button" class="btn" data-act="list">목록</button><h2>문의하기</h2></div><article class="bd-card"><h3>${esc(m.title)}</h3><p class="dim">${bdWho(m.author)} · ${bdDate(m.createdAt, 1)}</p><div class="bd-b">${esc(m.body)}</div></article><div class="bd-card"><b><span>답장</span> ${replies.length}</b>${replies
       .map(c => `<div class="bd-cm"><p class="dim">${bdWho(c.author)}${c.author.isAdmin ? ' (<span>운영자</span>)' : ''} · ${bdDate(c.createdAt, 1)}</p><div class="bd-b">${esc(c.body)}</div></div>`)
       .join('')}<form data-bdf="reply"><textarea name="body" rows="3" maxlength="10000" placeholder="답장 입력" required></textarea><div class="bd-row">${bdCode}<button class="btn on">답장 보내기</button></div><p class="au-e" role="alert"></p></form></div>`
   );
@@ -203,12 +203,12 @@ function bdAsk(title, text, label, run) {
   bdD.showModal();
   bdD.querySelector('input').focus();
 }
-const BD_NEWS = { tag: '빌드 태그', comment: '댓글', reply: '답장', message: '새 메시지' };
+const BD_NEWS = { tag: '빌드 태그', comment: '댓글', reply: '답장', message: '새 문의' };
 function bdMe() {
   bdD.onsubmit = null;
   bdD.className = 'dl au au-me';
   const tabs = [['news', '새 소식'], ...(auCfg.mine ? [['posts', '내 글'], ['comments', '내 댓글']] : [])];
-  bdD.innerHTML = `<div class="au-h"><h2>${esc(auUser.nickname)}</h2>${auUser.createdAt ? `<small class="dim"><span>가입</span> ${bdDate(auUser.createdAt).slice(0, 10)}</small>` : ''}<button type="button" class="btn" data-x="1" aria-label="닫기">✕</button></div><div class="bd-tabs" role="tablist">${tabs.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}"><span>${t}</span></button>`).join('')}</div><div class="bd-list"></div><div class="bd-foot"><button type="button" class="btn" data-me="msg">운영자에게 메시지</button><button type="button" class="btn q" data-me="quit">탈퇴</button></div>`;
+  bdD.innerHTML = `<div class="au-h"><h2>${esc(auUser.nickname)}</h2>${auUser.createdAt ? `<small class="dim"><span>가입</span> ${bdDate(auUser.createdAt).slice(0, 10)}</small>` : ''}<button type="button" class="btn" data-x="1" aria-label="닫기">✕</button></div><div class="bd-tabs" role="tablist">${tabs.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}"><span>${t}</span></button>`).join('')}</div><div class="bd-list"></div><div class="bd-foot"><button type="button" class="btn" data-me="msg">문의하기</button><button type="button" class="btn q" data-me="quit">탈퇴</button></div>`;
   bdD.showModal();
   bdTab('news');
 }
@@ -266,7 +266,7 @@ bdD.addEventListener('click', async e => {
   } else
     bdAsk(
       '탈퇴',
-      '<p class="au-warn">탈퇴하면 되돌릴 수 없습니다.</p><p>글, 댓글, 운영자 메시지는 남고 "탈퇴한 사용자"로 표시됩니다. 지우려는 글은 먼저 삭제해 주십시오.</p><p>아이디와 닉네임은 다시 사용할 수 없습니다.</p>',
+      '<p class="au-warn">탈퇴하면 되돌릴 수 없습니다.</p><p>글, 댓글, 문의는 남고 "탈퇴한 사용자"로 표시됩니다. 지우려는 글은 먼저 삭제해 주십시오.</p><p>아이디와 닉네임은 다시 사용할 수 없습니다.</p>',
       '탈퇴하기',
       async code => {
         await bdApi('me', 'DELETE', { code });

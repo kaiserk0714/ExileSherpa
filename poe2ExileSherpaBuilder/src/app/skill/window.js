@@ -150,7 +150,7 @@ function gwDraw(c) {
   }
 }
 $('t-gem').addEventListener('click', e => {
-  if (e.target.closest('[data-gwx]') || e.target.id === 'gW') gWin(0);
+  if (e.target.closest('[data-gwx]')) gWin(0);
   else if (e.target.closest('[data-wsq]')) wsWin(1);
 });
 // 무기 세트 창: 원래 화면을 그대로 가운데 창으로 띄운다
@@ -212,7 +212,6 @@ function wsWin(on) {
     return v;
   };
 }
-WSB.addEventListener('click', () => wsWin(0));
 $('t-ws').addEventListener('click', e => {
   if (e.target.closest('[data-wsx]')) wsWin(0);
   const b = e.target.closest('[data-wz]');

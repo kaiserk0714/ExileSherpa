@@ -38,9 +38,8 @@ function form0() {
     $('wep').innerHTML = wOpts(g, W, S.weapon, { dual: d, shield: h ? h.sh : !d }, !!IM);
   }
   $('skb').innerHTML = `<span class="gr">${esc(gn(g))}</span><small style="color:${EC[elOf(g)]}">${ek(elOf(g))}</small>`;
-  $('lv').value = S.lv;
-  $('lvv').textContent = S.lv;
-}
+  lvSet();
+  }
 const users = n => {
   const z = D.J?.a[S.asc]?.[n];
   return z && n ? z.n : 0;

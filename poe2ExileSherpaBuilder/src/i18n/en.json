@@ -490,6 +490,7 @@
 "자료에 없어서 뺀 것: §": "Left out because it's not in our data: §",
 "같은 전직과 스킬의 추천 빌드로 바꿨어요.": "Switched to the suggested build for the same ascendancy and skill.",
 "PoB 코드를 붙여 넣으세요.": "Paste a PoB code.",
+  "창을 닫으면 입력한 내용이 사라집니다. 닫을까요?": "Closing this window discards what you entered. Close it?",
 "불러오는 중…": "Loading…",
 "§ 빌드를 불러왔어요.": "Imported § build.",
 "이 코드는 처리하지 못했어요. 지금 보던 빌드는 그대로예요.": "This code could not be processed. Your current build is unchanged.",

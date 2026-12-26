@@ -90,10 +90,6 @@ function jcShow(g, keep, now, L) {
   const d = $('jcd');
   $('jcx').onclick = () => d.close();
   d.onclick = e => {
-    if (e.target === d) {
-      d.close();
-      return;
-    }
     const b = e.target.closest('[data-jc]');
     if (!b || !jcQ) return;
     const { g, keep, T } = jcQ;

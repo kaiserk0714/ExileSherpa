@@ -459,6 +459,3 @@ $('gyo').onclick = async () => {
   say('가이드를 불러왔어요. 내 가이드 리스트에 따로 들어가서 쓰던 가이드는 그대로 있어요.');
 };
 $('gydx').onclick = () => $('gyd').close();
-$('gyd').onclick = e => {
-  if (e.target === $('gyd')) $('gyd').close();
-};

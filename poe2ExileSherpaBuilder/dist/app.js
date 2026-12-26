@@ -503,9 +503,8 @@ function form0() {
     $('wep').innerHTML = wOpts(g, W, S.weapon, { dual: d, shield: h ? h.sh : !d }, !!IM);
   }
   $('skb').innerHTML = `<span class="gr">${esc(gn(g))}</span><small style="color:${EC[elOf(g)]}">${ek(elOf(g))}</small>`;
-  $('lv').value = S.lv;
-  $('lvv').textContent = S.lv;
-}
+  lvSet();
+  }
 const users = n => {
   const z = D.J?.a[S.asc]?.[n];
   return z && n ? z.n : 0;
@@ -3340,9 +3339,6 @@ $('imp').onclick = () => {
   $('dlgt').focus();
 };
 $('dlgx').onclick = () => dlg.close();
-dlg.onclick = e => {
-  if (e.target === dlg) dlg.close();
-};
 $('dlgo').onclick = async () => {
   const b = $('dlgo'),
     v = $('dlgt').value,
@@ -8875,9 +8871,6 @@ $('svf').onchange = async e => {
     dl2.showModal();
   };
   $('svx').onclick = () => dl2.close();
-  dl2.onclick = e => {
-    if (e.target === dl2) dl2.close();
-  };
   $('svs').onclick = () => {
     const L = svG();
     if (L.length >= SVM) {
@@ -12570,11 +12563,7 @@ async function gAct(a) {
 }
 $('t-gear').addEventListener('click', e => {
   const ov = e.target.classList?.contains('gv-ov');
-  if (ov) {
-    gShut();
-    gUp();
-    return;
-  }
+  if (ov) return;
   const b = e.target.closest('[data-gk],[data-gs2],[data-gv],[data-gj],[data-gjl],[data-flu]');
   if (!b) {
     if (gmn && !e.target.closest('.gv-menu')) {
@@ -15165,8 +15154,7 @@ function gyFit() {
   } finally {
     gyFx = 0;
   }
-  $('lv').value = S.lv;
-  $('lvv').textContent = S.lv;
+  lvSet();
   gyPut(1);
   gySum();
 }
@@ -16395,9 +16383,6 @@ function glDraw() {
   $('glm').innerHTML = glU ? '가이드를 지웠어요. <button class="btn" data-gd="lundo">되살리기</button>' : '';
 }
 $('glx').onclick = () => $('gld').close();
-$('gld').onclick = e => {
-  if (e.target === $('gld')) $('gld').close();
-};
 const gyAct = {
   seg: async d => {
     if (gyB || +d.v === gyQ) return;
@@ -17161,9 +17146,6 @@ $('gyo').onclick = async () => {
   say('가이드를 불러왔어요. 내 가이드 리스트에 따로 들어가서 쓰던 가이드는 그대로 있어요.');
 };
 $('gydx').onclick = () => $('gyd').close();
-$('gyd').onclick = e => {
-  if (e.target === $('gyd')) $('gyd').close();
-};
 // ---- 가이드 설명 자동 작성: 구간마다 입력한 전직, 패시브, 스킬, 장비, 무기 세트를 모아 글로 옮긴다
 let aiAsk = 0,
   aiOld = null;
@@ -20396,6 +20378,36 @@ $('more').onclick = () => {
   const o = $('form').classList.toggle('open');
   $('more').setAttribute('aria-expanded', o);
 };
+// 창 뒤를 눌러도 포커스는 열린 창에 남긴다
+document.addEventListener('mousedown', e => {
+  const t = e.target;
+  if (t.id === 'wsB' || t.id === 'gW' || t.classList?.contains('gv-ov') || (t.matches?.('dialog[open]') && t === document.activeElement?.closest('dialog'))) e.preventDefault();
+});
+// 창에 넣은 내용이 있으면 닫기 전에 묻는다
+const lvDirty = new Set(),
+  lvText = { dlg: 'dlgt', gyd: 'gyt', svd: 'svn' },
+  lvOpen = () => [...document.querySelectorAll('dialog[open]')].pop(),
+  lvHas = d => !!d && (lvText[d.id] ? !!$(lvText[d.id]).value.trim() : lvDirty.has(d) && (d.id !== 'amd' || !!d.querySelector('#am-t'))),
+  lvStay = e => {
+    if (!lvHas(lvOpen()) || window.confirm('창을 닫으면 입력한 내용이 사라집니다. 닫을까요?')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+for (const t of ['input', 'change', 'click'])
+  document.addEventListener(
+    t,
+    e => {
+      const d = e.target.closest?.('dialog');
+      if (!d) return;
+      if (d.id === 'tbd' ? e.target.closest('#tbb,#tbi,#tbm,#tbr') : d.querySelector('[data-am]') && e.target.closest(t === 'click' ? '[data-am]:not([data-am="x"],[data-am="pw"])' : 'select,input,textarea'))
+        lvDirty.add(d);
+    },
+    true
+  );
+document.addEventListener('close', e => lvDirty.delete(e.target), true);
+window.addEventListener('click', e => e.target.closest?.('#dlgx,#gydx,#svx,[data-am="x"],[data-tbx]') && lvStay(e), true);
+window.addEventListener('keydown', e => e.key === 'Escape' && lvStay(e), true);
+window.addEventListener('beforeunload', e => lvHas(lvOpen()) && e.preventDefault());
 const chg = (id, f) => {
   $(id).onchange = e => f(e.target.value);
 };
@@ -20521,9 +20533,13 @@ $('wep').onchange = e => {
     form();
   });
 };
-$('lv').oninput = e => {
-  $('lvv').textContent = e.target.value;
-};
+// 목표 레벨 목록: 20~100, 가이드 구간이 더 낮으면 그 레벨부터
+function lvSet() {
+  const e = $('lv'),
+    a = Math.min(20, S.lv);
+  if (+e.options[0]?.value !== a) e.innerHTML = Array.from({ length: 101 - a }, (_, i) => `<option>${a + i}</option>`).join('');
+  e.value = S.lv;
+}
 $('lv').onchange = e => {
   S.lv = +e.target.value;
   later(() => gen(IM ? 1 : 0));
@@ -22942,10 +22958,6 @@ function jcShow(g, keep, now, L) {
   const d = $('jcd');
   $('jcx').onclick = () => d.close();
   d.onclick = e => {
-    if (e.target === d) {
-      d.close();
-      return;
-    }
     const b = e.target.closest('[data-jc]');
     if (!b || !jcQ) return;
     const { g, keep, T } = jcQ;
@@ -24308,7 +24320,7 @@ function gwDraw(c) {
   }
 }
 $('t-gem').addEventListener('click', e => {
-  if (e.target.closest('[data-gwx]') || e.target.id === 'gW') gWin(0);
+  if (e.target.closest('[data-gwx]')) gWin(0);
   else if (e.target.closest('[data-wsq]')) wsWin(1);
 });
 // 무기 세트 창: 원래 화면을 그대로 가운데 창으로 띄운다
@@ -24370,7 +24382,6 @@ function wsWin(on) {
     return v;
   };
 }
-WSB.addEventListener('click', () => wsWin(0));
 $('t-ws').addEventListener('click', e => {
   if (e.target.closest('[data-wsx]')) wsWin(0);
   const b = e.target.closest('[data-wz]');
@@ -24616,9 +24627,6 @@ $('rst').onclick = () => {
   $('rzd').showModal();
 };
 $('rzx').onclick = () => $('rzd').close();
-$('rzd').onclick = e => {
-  if (e.target === $('rzd')) $('rzd').close();
-};
 $('rzg').onclick = () => {
   $('rzd').close();
   nwGo();

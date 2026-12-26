@@ -251,8 +251,7 @@ function gyFit() {
   } finally {
     gyFx = 0;
   }
-  $('lv').value = S.lv;
-  $('lvv').textContent = S.lv;
+  lvSet();
   gyPut(1);
   gySum();
 }

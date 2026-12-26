@@ -100,9 +100,6 @@ $('svf').onchange = async e => {
     dl2.showModal();
   };
   $('svx').onclick = () => dl2.close();
-  dl2.onclick = e => {
-    if (e.target === dl2) dl2.close();
-  };
   $('svs').onclick = () => {
     const L = svG();
     if (L.length >= SVM) {

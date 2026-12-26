@@ -258,11 +258,7 @@ async function gAct(a) {
 }
 $('t-gear').addEventListener('click', e => {
   const ov = e.target.classList?.contains('gv-ov');
-  if (ov) {
-    gShut();
-    gUp();
-    return;
-  }
+  if (ov) return;
   const b = e.target.closest('[data-gk],[data-gs2],[data-gv],[data-gj],[data-gjl],[data-flu]');
   if (!b) {
     if (gmn && !e.target.closest('.gv-menu')) {

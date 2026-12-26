@@ -27,9 +27,6 @@ $('rst').onclick = () => {
   $('rzd').showModal();
 };
 $('rzx').onclick = () => $('rzd').close();
-$('rzd').onclick = e => {
-  if (e.target === $('rzd')) $('rzd').close();
-};
 $('rzg').onclick = () => {
   $('rzd').close();
   nwGo();

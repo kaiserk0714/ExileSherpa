@@ -234,9 +234,6 @@ function glDraw() {
   $('glm').innerHTML = glU ? '가이드를 지웠어요. <button class="btn" data-gd="lundo">되살리기</button>' : '';
 }
 $('glx').onclick = () => $('gld').close();
-$('gld').onclick = e => {
-  if (e.target === $('gld')) $('gld').close();
-};
 const gyAct = {
   seg: async d => {
     if (gyB || +d.v === gyQ) return;

@@ -135,7 +135,7 @@ input[type='range'] {
 #form {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(110px, 1fr) minmax(130px, 1.2fr) minmax(200px, 2fr) minmax(110px, 1fr) 92px minmax(130px, 1.2fr) 100px;
+  grid-template-columns: minmax(110px, 1fr) minmax(130px, 1.2fr) minmax(200px, 2fr) minmax(110px, 1fr) 92px 90px 100px;
   gap: 10px;
   align-items: end;
 }
@@ -4366,8 +4366,7 @@ select optgroup {
   font-weight: 700;
 }
 select:disabled,
-#skb:disabled,
-#lv:disabled {
+#skb:disabled {
   opacity: 0.5;
   cursor: default;
 }
@@ -4419,7 +4418,7 @@ select:disabled,
   #form {
     min-width: 0;
     gap: 8px;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(150px, 1.7fr) minmax(0, 1.05fr) 78px minmax(92px, 1fr) 86px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(150px, 1.7fr) minmax(0, 1.05fr) 78px 80px 86px;
   }
   #form label,
   #form .lab {

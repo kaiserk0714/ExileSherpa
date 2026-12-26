@@ -54,6 +54,36 @@ $('more').onclick = () => {
   const o = $('form').classList.toggle('open');
   $('more').setAttribute('aria-expanded', o);
 };
+// 창 뒤를 눌러도 포커스는 열린 창에 남긴다
+document.addEventListener('mousedown', e => {
+  const t = e.target;
+  if (t.id === 'wsB' || t.id === 'gW' || t.classList?.contains('gv-ov') || (t.matches?.('dialog[open]') && t === document.activeElement?.closest('dialog'))) e.preventDefault();
+});
+// 창에 넣은 내용이 있으면 닫기 전에 묻는다
+const lvDirty = new Set(),
+  lvText = { dlg: 'dlgt', gyd: 'gyt', svd: 'svn' },
+  lvOpen = () => [...document.querySelectorAll('dialog[open]')].pop(),
+  lvHas = d => !!d && (lvText[d.id] ? !!$(lvText[d.id]).value.trim() : lvDirty.has(d) && (d.id !== 'amd' || !!d.querySelector('#am-t'))),
+  lvStay = e => {
+    if (!lvHas(lvOpen()) || window.confirm('창을 닫으면 입력한 내용이 사라집니다. 닫을까요?')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+for (const t of ['input', 'change', 'click'])
+  document.addEventListener(
+    t,
+    e => {
+      const d = e.target.closest?.('dialog');
+      if (!d) return;
+      if (d.id === 'tbd' ? e.target.closest('#tbb,#tbi,#tbm,#tbr') : d.querySelector('[data-am]') && e.target.closest(t === 'click' ? '[data-am]:not([data-am="x"],[data-am="pw"])' : 'select,input,textarea'))
+        lvDirty.add(d);
+    },
+    true
+  );
+document.addEventListener('close', e => lvDirty.delete(e.target), true);
+window.addEventListener('click', e => e.target.closest?.('#dlgx,#gydx,#svx,[data-am="x"],[data-tbx]') && lvStay(e), true);
+window.addEventListener('keydown', e => e.key === 'Escape' && lvStay(e), true);
+window.addEventListener('beforeunload', e => lvHas(lvOpen()) && e.preventDefault());
 const chg = (id, f) => {
   $(id).onchange = e => f(e.target.value);
 };
@@ -179,9 +209,13 @@ $('wep').onchange = e => {
     form();
   });
 };
-$('lv').oninput = e => {
-  $('lvv').textContent = e.target.value;
-};
+// 목표 레벨 목록: 20~100, 가이드 구간이 더 낮으면 그 레벨부터
+function lvSet() {
+  const e = $('lv'),
+    a = Math.min(20, S.lv);
+  if (+e.options[0]?.value !== a) e.innerHTML = Array.from({ length: 101 - a }, (_, i) => `<option>${a + i}</option>`).join('');
+  e.value = S.lv;
+}
 $('lv').onchange = e => {
   S.lv = +e.target.value;
   later(() => gen(IM ? 1 : 0));

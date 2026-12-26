@@ -1,3 +1,11 @@
+# 1.54.2 | 2026-12-26 | Fixed
+## Popups
+- Changed popups to stay open on outside click
+- Added a confirmation before closing a popup with typed content
+## Header
+- Changed target level to a dropdown
+- Changed the browser tab title to match the current page
+
 # 1.54.1 | 2026-12-26 | Fixed
 ## Squire
 - Changed Squire DPS to Being verified until the number is checked

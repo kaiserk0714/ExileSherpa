@@ -448,9 +448,6 @@ $('imp').onclick = () => {
   $('dlgt').focus();
 };
 $('dlgx').onclick = () => dlg.close();
-dlg.onclick = e => {
-  if (e.target === dlg) dlg.close();
-};
 $('dlgo').onclick = async () => {
   const b = $('dlgo'),
     v = $('dlgt').value,

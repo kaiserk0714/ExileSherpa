@@ -25294,6 +25294,7 @@ const auApi = async (path, body) => {
 const auMsg = {
   bad_login: 'Wrong ID or code',
   bad_code: 'Wrong code',
+  code_required: 'Verification code required',
   code_used: 'That code was already used. Please wait for the next one',
   locked: 'Locked after too many wrong codes. Please try again later',
   id_taken: 'This ID is already taken',
@@ -25323,7 +25324,7 @@ function auTop() {
   $('usr').hidden = false;
   $('usr').onclick = e => e.target.id === 'auad' && adOpen();
   $('usr').innerHTML = auUser
-    ? `<div class="usr-card"><b title="${esc(auUser.nickname)}">${esc(auUser.nickname)}</b><button type="button" class="btn" id="auo">Log out</button>${auUser.isAdmin && auCfg.adminPanel ? '<button type="button" class="btn ad-open" id="auad">Admin</button>' : ''}<button type="button" class="btn" id="aum">My account<i class="usr-new" title="You have something new" hidden>!</i></button></div>`
+    ? `<div class="usr-card"><b title="${esc(auUser.nickname)}">${esc(auUser.nickname)}</b><button type="button" class="btn" id="auo">Log out</button>${auUser.isAdmin && auCfg.adminPanel ? '<button type="button" class="btn" id="auad">Admin</button>' : '<button type="button" class="btn" id="aum">My account<i class="usr-new" title="You have something new" hidden>!</i></button>'}</div>`
     : '<button type="button" class="btn on" id="aui">Log in</button>';
   auFit();
   auNews();
@@ -26143,17 +26144,17 @@ bdEl.addEventListener('submit', async e => {
   if (cap) d.captcha = window.turnstile?.getResponse(cap.dataset.w) || '';
   try {
     let next = v;
-    if (f.dataset.bdf === 'comment') await bdApi(`posts/${v.id}/comments`, 'POST', d);
-    else if (f.dataset.bdf === 'reply') await bdApi(`messages/${v.id}/replies`, 'POST', d);
-    else if (f.dataset.bdf === 'status') await bdApi(`posts/${v.id}/status`, 'PATCH', d);
-    else if (board === 'msg') next = { board, id: (await bdApi('messages', 'POST', d)).id };
+    if (f.dataset.bdf === 'comment') await bdSend(`posts/${v.id}/comments`, 'POST', d);
+    else if (f.dataset.bdf === 'reply') await bdSend(`messages/${v.id}/replies`, 'POST', d);
+    else if (f.dataset.bdf === 'status') await bdSend(`posts/${v.id}/status`, 'PATCH', d);
+    else if (board === 'msg') next = { board, id: (await bdSend('messages', 'POST', d)).id };
     else if (v.id) {
-      await bdApi('posts/' + v.id, 'PATCH', { buildCode: '', ...d });
+      await bdSend('posts/' + v.id, 'PATCH', { buildCode: '', ...d });
       next = { board, id: v.id };
-    } else next = { board, id: (await bdApi('posts', 'POST', { board, buildCode: '', ...d })).id };
+    } else next = { board, id: (await bdSend('posts', 'POST', { board, buildCode: '', ...d })).id };
     if (bdV === v) bdGo(next);
   } catch (err) {
-    f.querySelector('.au-e').textContent = bdWhy(err);
+    f.querySelector('.au-e').textContent = err.message === 'cancel' ? '' : bdWhy(err);
     if (cap && window.turnstile) window.turnstile.reset(cap.dataset.w);
     b.disabled = false;
   }

@@ -544,17 +544,17 @@ bdEl.addEventListener('submit', async e => {
   if (cap) d.captcha = window.turnstile?.getResponse(cap.dataset.w) || '';
   try {
     let next = v;
-    if (f.dataset.bdf === 'comment') await bdApi(`posts/${v.id}/comments`, 'POST', d);
-    else if (f.dataset.bdf === 'reply') await bdApi(`messages/${v.id}/replies`, 'POST', d);
-    else if (f.dataset.bdf === 'status') await bdApi(`posts/${v.id}/status`, 'PATCH', d);
-    else if (board === 'msg') next = { board, id: (await bdApi('messages', 'POST', d)).id };
+    if (f.dataset.bdf === 'comment') await bdSend(`posts/${v.id}/comments`, 'POST', d);
+    else if (f.dataset.bdf === 'reply') await bdSend(`messages/${v.id}/replies`, 'POST', d);
+    else if (f.dataset.bdf === 'status') await bdSend(`posts/${v.id}/status`, 'PATCH', d);
+    else if (board === 'msg') next = { board, id: (await bdSend('messages', 'POST', d)).id };
     else if (v.id) {
-      await bdApi('posts/' + v.id, 'PATCH', { buildCode: '', ...d });
+      await bdSend('posts/' + v.id, 'PATCH', { buildCode: '', ...d });
       next = { board, id: v.id };
-    } else next = { board, id: (await bdApi('posts', 'POST', { board, buildCode: '', ...d })).id };
+    } else next = { board, id: (await bdSend('posts', 'POST', { board, buildCode: '', ...d })).id };
     if (bdV === v) bdGo(next);
   } catch (err) {
-    f.querySelector('.au-e').textContent = bdWhy(err);
+    f.querySelector('.au-e').textContent = err.message === 'cancel' ? '' : bdWhy(err);
     if (cap && window.turnstile) window.turnstile.reset(cap.dataset.w);
     b.disabled = false;
   }

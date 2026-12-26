@@ -1,3 +1,8 @@
+# 1.61.1 | 2026-12-27 | Fixed
+## Screen
+- Fixed posting and commenting failing 30 minutes after login
+- Operator sees the Admin button in place of My info
+
 # 1.61.0 | 2026-12-27 | Added
 ## Screen
 - Post numbers and older, list, newer buttons on boards

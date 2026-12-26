@@ -16,6 +16,7 @@ const auApi = async (path, body) => {
 const auMsg = {
   bad_login: '아이디 또는 인증번호가 맞지 않습니다',
   bad_code: '인증번호가 맞지 않습니다',
+  code_required: '인증번호가 필요합니다',
   code_used: '이미 사용한 번호입니다. 다음 번호를 기다려 주십시오',
   locked: '여러 번 틀려 잠겼습니다. 잠시 뒤에 다시 시도해 주십시오',
   id_taken: '이미 사용 중인 아이디입니다',
@@ -45,7 +46,7 @@ function auTop() {
   $('usr').hidden = false;
   $('usr').onclick = e => e.target.id === 'auad' && adOpen();
   $('usr').innerHTML = auUser
-    ? `<div class="usr-card"><b title="${esc(auUser.nickname)}">${esc(auUser.nickname)}</b><button type="button" class="btn" id="auo">로그아웃</button>${auUser.isAdmin && auCfg.adminPanel ? '<button type="button" class="btn ad-open" id="auad">서버 관리</button>' : ''}<button type="button" class="btn" id="aum">내정보<i class="usr-new" title="새 소식이 있습니다" hidden>!</i></button></div>`
+    ? `<div class="usr-card"><b title="${esc(auUser.nickname)}">${esc(auUser.nickname)}</b><button type="button" class="btn" id="auo">로그아웃</button>${auUser.isAdmin && auCfg.adminPanel ? '<button type="button" class="btn" id="auad">서버 관리</button>' : '<button type="button" class="btn" id="aum">내정보<i class="usr-new" title="새 소식이 있습니다" hidden>!</i></button>'}</div>`
     : '<button type="button" class="btn on" id="aui">로그인</button>';
   auFit();
   auNews();

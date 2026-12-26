@@ -22,7 +22,7 @@ async function pobNow() {
   const x = same0() && S.pob[0] !== '<' && !pbSp(S.pob)[1] ? S.pob : await pobCode(w3Nat((a, b) => pobXML(D, r, E, nodes, WU, a, b, ttPob())));
   return x;
 }
-$('pob').onclick = async () => copy(await pobNow(), 'PoB 코드를 복사했어요. PoB의 Import/Export Build 칸에 붙여 넣으세요.');
+$('pob').onclick = async () => copy(await pobNow(), 'PoB 코드가 복사되었습니다. PoB의 Import/Export Build 칸에 붙여 넣으십시오.');
 $('rst').onclick = () => {
   $('rze').textContent = '';
   $('rzd').showModal();

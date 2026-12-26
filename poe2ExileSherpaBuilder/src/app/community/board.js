@@ -561,7 +561,7 @@ bdEl.addEventListener('click', e => {
         if (r.page >= r.pageCount) b.remove();
       })
       .catch(e => (bdEl.querySelector('.au-e').textContent = bdWhy(e)));
-  } else if (act === 'copy') copy(v.build.buildCode, '빌드 코드를 복사했어요.');
+  } else if (act === 'copy') copy(v.build.buildCode, '빌드 코드를 복사했습니다.');
   else if (act === 'open') {
     bdClose();
     tabGo('asc').then(() => {
@@ -580,7 +580,7 @@ bdEl.addEventListener('click', e => {
     });
   } else if (act === 'gpob') {
     const [code, pob] = bdSplit(v.build.buildCode),
-      done = 'PoB 코드를 복사했어요. PoB의 Import/Export Build 칸에 붙여 넣으세요.';
+      done = 'PoB 코드가 복사되었습니다. PoB의 Import/Export Build 칸에 붙여 넣으십시오.';
     if (pob) copy(pob, done);
     else
       gyCopyPob(code, () => say(done)).catch(e => {

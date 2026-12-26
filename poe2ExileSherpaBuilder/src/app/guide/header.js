@@ -516,7 +516,7 @@ const gyAct = {
   copy: async () => {
     gyFlush();
     const c = await gyEnc(gyG());
-    copy(c, `가이드 코드를 복사했어요 (${c.length.toLocaleString()}자). 받은 사람은 가이드 불러오기에 붙여 넣으면 돼요.`);
+    copy(c, `가이드 코드가 복사되었습니다 (${c.length.toLocaleString()}자). 받은 사람은 가이드 불러오기에 붙여 넣으면 됩니다.`);
   },
   imp: () => gyDlg()
 };

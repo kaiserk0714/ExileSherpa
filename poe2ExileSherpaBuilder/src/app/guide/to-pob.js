@@ -111,6 +111,6 @@ async function gyCopyPob(code, say2) {
     await navigator.clipboard.write([new ClipboardItem({ 'text/plain': p.then(t => new Blob([t], { type: 'text/plain' })) })]);
     say2();
   } catch (e) {
-    await copy(await p, 'PoB 코드를 복사했어요. PoB의 Import/Export Build 칸에 붙여 넣으세요.');
+    await copy(await p, 'PoB 코드가 복사되었습니다. PoB의 Import/Export Build 칸에 붙여 넣으십시오.');
   }
 }

@@ -1159,7 +1159,6 @@
 "찍기 (§포인트§)": "Take (§ points§)",
 "§ 유저가 많이 쓰는 § 스킬로 맞췄어요. 주력 스킬에서 바꿀 수 있어요.": "Set to §2, popular with §1 players. You can change it under Main skill.",
 "자동 복사가 막혀 있어요. 아래 내용을 직접 복사하세요.": "Automatic copy is blocked. Copy the text below yourself.",
-"PoB 코드를 복사했어요. PoB의 Import/Export Build 칸에 붙여 넣으세요.": "PoB code copied. Paste it into Import/Export Build in PoB.",
 "여기서는 파일 저장이 안 돼서 내용을 복사했어요. 메모장에 붙여 넣고 확장자를 .build로 저장하세요.": "Files can't be saved here, so the content was copied. Paste it into Notepad and save it with the .build extension.",
 "압축을 풀어 BuildPlanner 폴더에 넣으면 게임 안 빌드 플래너에 떠요.": "Unzip it into the BuildPlanner folder and it shows up in the in-game build planner.",
 "저장을 취소했어요.": "Save cancelled.",
@@ -1935,7 +1934,6 @@
 "가이드 삭제": "Delete guide",
 "가이드 이름": "Guide name",
 "가이드 내보내기": "Export guide",
-"가이드 코드를 복사했어요 (§자). 받은 사람은 가이드 불러오기에 붙여 넣으면 돼요.": "Guide code copied (§ characters). Others can paste it into Import guide.",
 "가이드는 §개까지 둘 수 있어요. 안 쓰는 가이드를 지우세요.": "You can keep up to § guides. Delete one you don't use.",
 "가이드를 불러왔어요. 내 가이드 리스트에 따로 들어가서 쓰던 가이드는 그대로 있어요.": "Guide imported. It was added to your guide list, so your own guide is unchanged.",
 "가이드를 지웠어요. 되돌리기로 살릴 수 있어요.": "Guide deleted. Undo brings it back.",
@@ -3803,7 +3801,6 @@
 "빌드 업로드": "Shared builds",
 "빌드 코드": "Build code",
 "빌드 코드 붙여넣기": "Paste a build code",
-"빌드 코드를 복사했어요.": "Build code copied.",
 "삭제되었거나 없는 글입니다": "This post was deleted or does not exist",
 "삭제하면 되돌릴 수 없습니다.": "Deletion cannot be undone.",
 "삭제하면 되돌릴 수 없습니다. 댓글도 함께 삭제됩니다.": "Deletion cannot be undone. Comments are deleted too.",
@@ -3929,5 +3926,8 @@
 "답글": "Reply",
 "답글 입력": "Write a reply",
 "답글 등록": "Post reply",
-"삭제된 댓글": "Deleted comment"
+"삭제된 댓글": "Deleted comment",
+"빌드 코드를 복사했습니다.": "Build code copied.",
+"PoB 코드가 복사되었습니다. PoB의 Import/Export Build 칸에 붙여 넣으십시오.": "PoB code copied. Paste it into Import/Export Build in PoB.",
+"가이드 코드가 복사되었습니다 (§자). 받은 사람은 가이드 불러오기에 붙여 넣으면 됩니다.": "Guide code copied (§ characters). Others can paste it into Import guide."
 }

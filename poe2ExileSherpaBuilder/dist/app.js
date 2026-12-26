@@ -16700,7 +16700,7 @@ const gyAct = {
   copy: async () => {
     gyFlush();
     const c = await gyEnc(gyG());
-    copy(c, `가이드 코드를 복사했어요 (${c.length.toLocaleString()}자). 받은 사람은 가이드 불러오기에 붙여 넣으면 돼요.`);
+    copy(c, `가이드 코드가 복사되었습니다 (${c.length.toLocaleString()}자). 받은 사람은 가이드 불러오기에 붙여 넣으면 됩니다.`);
   },
   imp: () => gyDlg()
 };
@@ -24655,7 +24655,7 @@ async function pobNow() {
   const x = same0() && S.pob[0] !== '<' && !pbSp(S.pob)[1] ? S.pob : await pobCode(w3Nat((a, b) => pobXML(D, r, E, nodes, WU, a, b, ttPob())));
   return x;
 }
-$('pob').onclick = async () => copy(await pobNow(), 'PoB 코드를 복사했어요. PoB의 Import/Export Build 칸에 붙여 넣으세요.');
+$('pob').onclick = async () => copy(await pobNow(), 'PoB 코드가 복사되었습니다. PoB의 Import/Export Build 칸에 붙여 넣으십시오.');
 $('rst').onclick = () => {
   $('rze').textContent = '';
   $('rzd').showModal();
@@ -25617,7 +25617,7 @@ async function gyCopyPob(code, say2) {
     await navigator.clipboard.write([new ClipboardItem({ 'text/plain': p.then(t => new Blob([t], { type: 'text/plain' })) })]);
     say2();
   } catch (e) {
-    await copy(await p, 'PoB 코드를 복사했어요. PoB의 Import/Export Build 칸에 붙여 넣으세요.');
+    await copy(await p, 'PoB 코드가 복사되었습니다. PoB의 Import/Export Build 칸에 붙여 넣으십시오.');
   }
 }
 // ---- 게시판·문의·내정보. 남이 쓴 글자는 모두 esc로 막고 넣는다
@@ -26183,7 +26183,7 @@ bdEl.addEventListener('click', e => {
         if (r.page >= r.pageCount) b.remove();
       })
       .catch(e => (bdEl.querySelector('.au-e').textContent = bdWhy(e)));
-  } else if (act === 'copy') copy(v.build.buildCode, '빌드 코드를 복사했어요.');
+  } else if (act === 'copy') copy(v.build.buildCode, '빌드 코드를 복사했습니다.');
   else if (act === 'open') {
     bdClose();
     tabGo('asc').then(() => {
@@ -26202,7 +26202,7 @@ bdEl.addEventListener('click', e => {
     });
   } else if (act === 'gpob') {
     const [code, pob] = bdSplit(v.build.buildCode),
-      done = 'PoB 코드를 복사했어요. PoB의 Import/Export Build 칸에 붙여 넣으세요.';
+      done = 'PoB 코드가 복사되었습니다. PoB의 Import/Export Build 칸에 붙여 넣으십시오.';
     if (pob) copy(pob, done);
     else
       gyCopyPob(code, () => say(done)).catch(e => {

@@ -1,20 +1,20 @@
 import { json, nowIso, setting } from './http.js';
 import { requireUser } from './auth.js';
-import { author } from './board.js';
+import { BLIND_TEXT, author } from './board.js';
 
 // 내 앞으로 온 소식을 모으며, ?1은 내 번호이고 운영자에게는 새 메시지와 이용자 답장이 더해진다
 function newsSql(isAdmin) {
   const parts = [
-    `SELECT 'tag' AS type, p.id, p.board, p.title, p.author_id, p.created_at, b.title AS build_title
+    `SELECT 'tag' AS type, p.id, p.board, p.title, p.author_id, p.created_at, b.title AS build_title, p.blind
        FROM posts p JOIN posts b ON b.id = p.tag_id WHERE b.author_id = ?1 AND p.author_id IS NOT ?1`,
-    `SELECT 'comment', p.id, p.board, p.title, c.author_id, c.created_at, NULL
+    `SELECT 'comment', p.id, p.board, p.title, c.author_id, c.created_at, NULL, p.blind
        FROM comments c JOIN posts p ON p.id = c.post_id WHERE p.author_id = ?1 AND c.author_id IS NOT ?1`,
-    `SELECT 'reply', m.id, 'msg', m.title, r.author_id, r.created_at, NULL
+    `SELECT 'reply', m.id, 'msg', m.title, r.author_id, r.created_at, NULL, 0
        FROM replies r JOIN messages m ON m.id = r.message_id
        WHERE r.author_id IS NOT ?1${isAdmin ? '' : ' AND m.author_id = ?1'}`,
   ];
   if (isAdmin) {
-    parts.push(`SELECT 'message', id, 'msg', title, author_id, created_at, NULL FROM messages WHERE author_id IS NOT ?1`);
+    parts.push(`SELECT 'message', id, 'msg', title, author_id, created_at, NULL, 0 FROM messages WHERE author_id IS NOT ?1`);
   }
   return parts.join(' UNION ALL ');
 }
@@ -29,7 +29,7 @@ export async function listNews(env, request) {
     `${all} SELECT n.*, u.nickname FROM news n LEFT JOIN users u ON u.id = n.author_id ORDER BY n.created_at DESC LIMIT ?2`
   ).bind(user.id, setting(env, 'PAGE_SIZE')).all();
   const items = results.map((row) => ({
-    type: row.type, id: row.id, board: row.board, title: row.title, author: author(row),
+    type: row.type, id: row.id, board: row.board, title: row.blind === 1 && row.type === 'tag' ? BLIND_TEXT : row.title, author: author(row),
     createdAt: row.created_at, new: row.created_at > seen,
     ...(row.type === 'tag' ? { buildTitle: row.build_title } : {}),
   }));

@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS users (
   locked_until INTEGER NOT NULL DEFAULT 0,
   last_step INTEGER NOT NULL DEFAULT 0,
   last_write_at INTEGER NOT NULL DEFAULT 0,
-  news_read_at TEXT
+  news_read_at TEXT,
+  banned_until INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS sessions (
   token_hash TEXT PRIMARY KEY,
@@ -40,7 +41,8 @@ CREATE TABLE IF NOT EXISTS posts (
   status TEXT,
   tag_id INTEGER,
   created_at TEXT NOT NULL,
-  updated_at TEXT NOT NULL
+  updated_at TEXT NOT NULL,
+  blind INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS posts_board ON posts (board, id DESC);
 CREATE INDEX IF NOT EXISTS posts_tag ON posts (tag_id);
@@ -50,7 +52,8 @@ CREATE TABLE IF NOT EXISTS comments (
   post_id INTEGER NOT NULL,
   author_id INTEGER,
   body TEXT NOT NULL,
-  created_at TEXT NOT NULL
+  created_at TEXT NOT NULL,
+  blind INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS comments_post ON comments (post_id, id);
 CREATE INDEX IF NOT EXISTS comments_author ON comments (author_id);
@@ -85,4 +88,14 @@ CREATE TABLE IF NOT EXISTS deleted_content (
   created_at TEXT NOT NULL,
   deleted_at TEXT NOT NULL,
   expires_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL,
+  target_id INTEGER NOT NULL,
+  user_id INTEGER NOT NULL,
+  reason TEXT NOT NULL,
+  dismissed INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  UNIQUE (kind, target_id, user_id)
 );

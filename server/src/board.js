@@ -1,5 +1,5 @@
 import { fail, json, nowIso, nowSeconds, setting, text } from './http.js';
-import { accountRemoval, codeFree, currentUser, requireUser, useCode } from './auth.js';
+import { accountRemoval, bannedUntil, codeFree, currentUser, isBanned, requireUser, useCode } from './auth.js';
 
 const BOARDS = ['build_notice', 'notice', 'free', 'build', 'qna', 'bug'];
 const ADMIN_BOARDS = ['build_notice', 'notice'];
@@ -8,6 +8,11 @@ const GONE = '탈퇴한 사용자';
 const TAG_OPTIONAL = 'free';
 const TAG_REQUIRED = 'qna';
 const BUILD_BOARD = 'build';
+const REPORT_REASONS = ['abuse', 'ad', 'spam', 'etc'];
+export const BLIND_TEXT = '신고가 누적되어 임시로 가려졌습니다';
+
+// 가려진 내용은 작성자와 운영자에게만 그대로 보인다
+export const shown = (row, value, user) => (row.blind === 1 && !owns(user, row) ? BLIND_TEXT : value);
 
 export const author = (row) => (row.author_id === null || row.nickname === null
   ? { id: null, nickname: GONE }
@@ -86,9 +91,9 @@ async function tagFor(env, boardName, tagId, current) {
 async function tagOf(env, row) {
   if (row.tag_id === null) return null;
   const build = await env.DB.prepare(
-    'SELECT p.id, p.title, p.author_id, u.nickname FROM posts p LEFT JOIN users u ON u.id = p.author_id WHERE p.id = ?'
+    'SELECT p.id, p.title, p.blind, p.author_id, u.nickname FROM posts p LEFT JOIN users u ON u.id = p.author_id WHERE p.id = ?'
   ).bind(row.tag_id).first();
-  return build ? { id: build.id, title: build.title, author: author(build) } : { id: null };
+  return build ? { id: build.id, title: shown(build, build.title), author: author(build) } : { id: null };
 }
 
 export async function listMyPosts(env, request, body, params, url) {
@@ -121,11 +126,11 @@ export async function listMyTags(env, request, body, params, url) {
      LEFT JOIN users u ON u.id = p.author_id WHERE p.author_id IS NOT ?1`;
   const p = await paging(env, url, `SELECT COUNT(*) AS n ${from}`, [user.id]);
   const { results } = await env.DB.prepare(
-    `SELECT p.id, p.board, p.title, p.author_id, p.created_at, u.nickname, b.id AS build_id, b.title AS build_title
+    `SELECT p.id, p.board, p.title, p.blind, p.author_id, p.created_at, u.nickname, b.id AS build_id, b.title AS build_title
      ${from} ORDER BY p.id DESC LIMIT ?2 OFFSET ?3`
   ).bind(user.id, p.size, p.offset).all();
   const items = results.map((row) => ({
-    id: row.id, board: row.board, title: row.title, author: author(row), createdAt: row.created_at,
+    id: row.id, board: row.board, title: shown(row, row.title), author: author(row), createdAt: row.created_at,
     buildId: row.build_id, buildTitle: row.build_title,
   }));
   return json({ items, page: p.page, pageCount: p.pageCount });
@@ -146,13 +151,13 @@ export async function listPosts(env, request, body, params, url) {
   if (!BOARDS.includes(board)) fail('invalid');
   const p = await paging(env, url, 'SELECT COUNT(*) AS n FROM posts WHERE board = ?', [board]);
   const { results } = await env.DB.prepare(
-    `SELECT p.id, p.board, p.title, p.author_id, p.status, p.created_at, u.nickname,
+    `SELECT p.id, p.board, p.title, p.blind, p.author_id, p.status, p.created_at, u.nickname,
        (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id) AS comment_count
      FROM posts p LEFT JOIN users u ON u.id = p.author_id WHERE p.board = ? ORDER BY p.id DESC LIMIT ? OFFSET ?`
   ).bind(board, p.size, p.offset).all();
   const items = results.map((row) => ({
-    id: row.id, board: row.board, title: row.title, author: author(row), createdAt: row.created_at,
-    commentCount: row.comment_count, status: row.status,
+    id: row.id, board: row.board, title: shown(row, row.title), author: author(row), createdAt: row.created_at,
+    commentCount: row.comment_count, status: row.status, blind: row.blind === 1,
   }));
   return json({ items, page: p.page, pageCount: p.pageCount });
 }
@@ -164,12 +169,14 @@ export async function getPost(env, request, body, [id]) {
     'SELECT c.*, u.nickname FROM comments c LEFT JOIN users u ON u.id = c.author_id WHERE c.post_id = ? ORDER BY c.id'
   ).bind(row.id).all();
   const comments = results.map((c) => ({
-    id: c.id, author: author(c), body: c.body, createdAt: c.created_at, canDelete: owns(user, c),
+    id: c.id, author: author(c), body: shown(c, c.body, user), createdAt: c.created_at, canDelete: owns(user, c),
+    blind: c.blind === 1,
   }));
   return json({
     post: {
-      id: row.id, board: row.board, title: row.title, author: author(row), createdAt: row.created_at,
-      commentCount: comments.length, status: row.status, body: row.body, buildCode: row.build_code,
+      id: row.id, board: row.board, title: shown(row, row.title, user), author: author(row), createdAt: row.created_at,
+      commentCount: comments.length, status: row.status, body: shown(row, row.body, user),
+      buildCode: row.blind === 1 && !owns(user, row) ? '' : row.build_code, blind: row.blind === 1,
       updatedAt: row.updated_at, canEdit: owns(user, row), tag: await tagOf(env, row),
     },
     comments,
@@ -244,7 +251,7 @@ export async function setStatus(env, request, body, [id]) {
 }
 
 export async function createMessage(env, request, body) {
-  const user = await requireUser(env, request, { write: true });
+  const user = await requireUser(env, request);
   const title = text(body.title, setting(env, 'TITLE_MAX'));
   const content = text(body.body, setting(env, 'BODY_MAX'), { multiline: true });
   await confirmWrite(env, user, body.code);
@@ -297,7 +304,7 @@ export async function getMessage(env, request, body, [id]) {
 }
 
 export async function createReply(env, request, body, [id]) {
-  const user = await requireUser(env, request, { write: true });
+  const user = await requireUser(env, request);
   const row = await ownMessage(env, user, id);
   const content = text(body.body, setting(env, 'BODY_MAX'), { multiline: true });
   await confirmWrite(env, user, body.code);
@@ -311,13 +318,14 @@ export async function listUsers(env, request, body, params, url) {
   await requireUser(env, request, { admin: true });
   const p = await paging(env, url, 'SELECT COUNT(*) AS n FROM users', []);
   const { results } = await env.DB.prepare(
-    `SELECT u.id, u.login_id, u.nickname, u.is_admin, u.banned, u.created_at,
+    `SELECT u.id, u.login_id, u.nickname, u.is_admin, u.banned, u.banned_until, u.created_at,
        (SELECT COUNT(*) FROM posts p WHERE p.author_id = u.id) AS post_count,
        (SELECT COUNT(*) FROM comments c WHERE c.author_id = u.id) AS comment_count
      FROM users u ORDER BY u.id DESC LIMIT ? OFFSET ?`
   ).bind(p.size, p.offset).all();
   const items = results.map((row) => ({
-    id: row.id, loginId: row.login_id, nickname: row.nickname, isAdmin: !!row.is_admin, banned: !!row.banned,
+    id: row.id, loginId: row.login_id, nickname: row.nickname, isAdmin: !!row.is_admin, banned: isBanned(env, row),
+    bannedUntil: bannedUntil(env, row),
     createdAt: row.created_at, postCount: row.post_count, commentCount: row.comment_count,
   }));
   return json({ items, page: p.page, pageCount: p.pageCount });
@@ -328,8 +336,15 @@ async function setBan(env, request, body, id, banned) {
   const target = await env.DB.prepare('SELECT id, is_admin FROM users WHERE id = ?').bind(Number(id)).first();
   if (!target) fail('not_found');
   if (target.is_admin) fail('forbidden');
+  // 0일은 영구정지로, 아이디·닉네임을 탈퇴자 목록에 올리고 계정을 지운다
+  if (banned && body.days !== 0 && !String(env.BAN_DAYS).split(',').map(Number).includes(body.days)) fail('invalid');
   await confirmWrite(env, user, body.code, { always: true });
-  await env.DB.prepare('UPDATE users SET banned = ? WHERE id = ?').bind(banned, target.id).run();
+  if (banned && body.days === 0) {
+    await env.DB.batch(accountRemoval(env, await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(target.id).first()));
+  } else {
+    await env.DB.prepare('UPDATE users SET banned = ?, banned_until = ? WHERE id = ?')
+      .bind(banned, banned ? nowSeconds(env) + body.days * 86400 : 0, target.id).run();
+  }
   return json({});
 }
 
@@ -350,3 +365,66 @@ export async function removeUser(env, request, body, [id]) {
   await env.DB.batch([...content, ...accountRemoval(env, target)]);
   return json({});
 }
+
+// 서로 다른 회원의 신고가 설정한 수에 닿으면 가리며, 운영자가 복구한 것은 다시 가리지 않는다
+async function report(env, request, body, id, kind, table) {
+  const user = await requireUser(env, request, { write: true });
+  const row = await find(env, table, id);
+  if (row.is_admin || row.author_id === user.id) fail('forbidden');
+  if (!REPORT_REASONS.includes(body.reason)) fail('invalid');
+  const done = await env.DB.prepare('SELECT 1 FROM reports WHERE kind = ? AND target_id = ? AND user_id = ?')
+    .bind(kind, row.id, user.id).first();
+  if (done) fail('already_reported');
+  await confirmWrite(env, user, body.code);
+  await env.DB.batch([
+    env.DB.prepare('INSERT OR IGNORE INTO reports (kind, target_id, user_id, reason, created_at) VALUES (?, ?, ?, ?, ?)')
+      .bind(kind, row.id, user.id, body.reason, nowIso(env)),
+    env.DB.prepare(
+      `UPDATE ${table} SET blind = 1 WHERE id = ?1 AND blind = 0
+         AND (SELECT COUNT(*) FROM reports WHERE kind = ?2 AND target_id = ?1 AND dismissed = 0) >= ?3`
+    ).bind(row.id, kind, setting(env, 'REPORT_BLIND_COUNT')),
+  ]);
+  return json({});
+}
+
+export const reportPost = (env, request, body, [id]) => report(env, request, body, id, 'post', 'posts');
+export const reportComment = (env, request, body, [id]) => report(env, request, body, id, 'comment', 'comments');
+
+export async function listReports(env, request, body, params, url) {
+  await requireUser(env, request, { admin: true });
+  const from = `FROM reports r
+     LEFT JOIN posts p ON r.kind = 'post' AND p.id = r.target_id
+     LEFT JOIN comments c ON r.kind = 'comment' AND c.id = r.target_id
+     LEFT JOIN posts cp ON cp.id = c.post_id
+     LEFT JOIN users a ON a.id = COALESCE(p.author_id, c.author_id)
+     LEFT JOIN users u ON u.id = r.user_id
+     WHERE r.dismissed = 0 AND COALESCE(p.id, c.id) IS NOT NULL`;
+  const p = await paging(env, url, `SELECT COUNT(*) AS n FROM (SELECT 1 ${from} GROUP BY r.kind, r.target_id)`, []);
+  const { results } = await env.DB.prepare(
+    `SELECT r.kind, r.target_id, COALESCE(p.id, cp.id) AS post_id, COALESCE(p.board, cp.board) AS board,
+       COALESCE(p.title, cp.title) AS title, COALESCE(p.body, c.body) AS body, COALESCE(p.blind, c.blind) AS blind,
+       COALESCE(p.author_id, c.author_id) AS author_id, a.nickname, COUNT(*) AS n, MAX(r.created_at) AS last_at,
+       json_group_array(json_object('id', r.user_id, 'nickname', u.nickname, 'reason', r.reason, 'createdAt', r.created_at)) AS reporters
+     ${from} GROUP BY r.kind, r.target_id ORDER BY last_at DESC, MAX(r.id) DESC LIMIT ? OFFSET ?`
+  ).bind(p.size, p.offset).all();
+  const items = results.map((row) => ({
+    kind: row.kind, id: row.target_id, postId: row.post_id, board: row.board, title: row.title, body: row.body,
+    author: author(row), blind: row.blind === 1, count: row.n, lastAt: row.last_at,
+    reporters: JSON.parse(row.reporters),
+  }));
+  return json({ items, page: p.page, pageCount: p.pageCount });
+}
+
+async function restore(env, request, body, id, kind, table) {
+  const user = await requireUser(env, request, { write: true, admin: true });
+  const row = await find(env, table, id);
+  await confirmWrite(env, user, body.code);
+  await env.DB.batch([
+    env.DB.prepare(`UPDATE ${table} SET blind = 2 WHERE id = ?`).bind(row.id),
+    env.DB.prepare('UPDATE reports SET dismissed = 1 WHERE kind = ? AND target_id = ?').bind(kind, row.id),
+  ]);
+  return json({});
+}
+
+export const restorePost = (env, request, body, [id]) => restore(env, request, body, id, 'post', 'posts');
+export const restoreComment = (env, request, body, [id]) => restore(env, request, body, id, 'comment', 'comments');

@@ -70,7 +70,7 @@ test('TOTP matches the RFC 6238 SHA-1 vector', async () => {
 test('public config exposes only the sign-up limits', async () => {
   const response = await call('GET', '/api/config');
   assert.deepEqual(response.data, {
-    loginIdMin: 4, loginIdMax: 20, nicknameMin: 2, nicknameMax: 15, signupBlockSeconds: 604800, buildTag: true, news: true, mine: true, adminPanel: true, reauthSeconds: 1800,
+    loginIdMin: 4, loginIdMax: 20, nicknameMin: 2, nicknameMax: 15, signupBlockSeconds: 604800, buildTag: true, news: true, mine: true, adminPanel: true, report: true, banDays: [1, 3, 7, 30], reauthSeconds: 1800,
   });
 });
 
@@ -135,7 +135,7 @@ test('signup rules, login lock, boards, messages and account deletion', async ()
   assert.equal((await call('GET', '/api/messages?page=1', null, { cookie: stranger.cookie })).data.items.length, 0);
   assert.equal((await call('DELETE', `/api/posts/${id}`, { code: await codeFor(stranger.secret) }, { cookie: stranger.cookie })).code, 'forbidden');
 
-  assert.equal((await call('POST', `/api/admin/users/${stranger.id}/ban`, { code: await codeFor(admin.secret) }, { cookie: admin.cookie })).status, 200);
+  assert.equal((await call('POST', `/api/admin/users/${stranger.id}/ban`, { days: 1, code: await codeFor(admin.secret) }, { cookie: admin.cookie })).status, 200);
   assert.equal((await call('POST', '/api/posts', { ...post, code: await codeFor(stranger.secret) }, { cookie: stranger.cookie })).code, 'banned');
   later();
 
@@ -341,7 +341,7 @@ test('admin panel: member list is admin only, unanswered messages come first', a
   await write(user, 'POST', `/api/messages/${newer}/replies`, { body: '다시' });
   assert.deepEqual((await get(admin, '/api/messages')).data.items.map((i) => i.answered), [false, false]);
 
-  await write(admin, 'POST', `/api/admin/users/${user.id}/ban`, {});
+  await write(admin, 'POST', `/api/admin/users/${user.id}/ban`, { days: 7 });
   const users = (await get(admin, '/api/admin/users?page=1')).data.items;
   assert.deepEqual(users.map((u) => [u.loginId, u.banned, u.isAdmin, u.postCount, u.commentCount]),
     [['member', true, false, 1, 0], ['keeper', false, true, 0, 0]]);
@@ -371,7 +371,65 @@ test('re-authentication: no code within the window, required after it and for ac
 
   later();
   assert.equal((await as(admin, 'POST', '/api/messages', { title: '가', body: '나', code: await codeFor(admin.secret) })).status, 200);
-  assert.equal((await as(admin, 'POST', `/api/admin/users/${user.id}/ban`)).code, 'code_required');
+  assert.equal((await as(admin, 'POST', `/api/admin/users/${user.id}/ban`, { days: 1 })).code, 'code_required');
   assert.equal((await as(admin, 'DELETE', `/api/admin/users/${user.id}`, { deleteContent: true })).code, 'code_required');
   assert.notEqual((await as(user, 'DELETE', '/api/me')).status, 200);
+});
+
+test('reports: three reporters blind a post, admin restores, timed ban lets messages through', async () => {
+  env.DB = d1();
+  const admin = await signup('judge', '판정', '10.7.0.1');
+  env.DB.raw.exec('UPDATE users SET is_admin = 1');
+  const writer = await signup('poster', '글쓴', '10.7.0.2');
+  const reporters = [];
+  for (let i = 0; i < 4; i++) reporters.push(await signup(`rep${i}xx`, `신고${i}`, `10.7.1.${i}`));
+  const as = (who, method, path, body = {}) => call(method, path, body, { cookie: who.cookie });
+  const get = (who, path) => call('GET', path, null, { cookie: who?.cookie });
+
+  const id = (await as(writer, 'POST', '/api/posts', { board: 'free', title: '문제글', body: '본문', buildCode: '' })).data.id;
+  const notice = (await as(admin, 'POST', '/api/posts', { board: 'notice', title: '공지', body: '본문', buildCode: '' })).data.id;
+  const send = (who, path = `/api/posts/${id}/report`) => as(who, 'POST', path, { reason: 'spam' });
+  assert.equal((await send(writer)).code, 'forbidden');
+  assert.equal((await send(reporters[0], `/api/posts/${notice}/report`)).code, 'forbidden');
+  assert.equal((await send(reporters[0])).status, 200);
+  assert.equal((await send(reporters[0])).code, 'already_reported');
+  assert.equal((await send(reporters[1])).status, 200);
+  assert.equal((await get(null, `/api/posts/${id}`)).data.post.blind, false);
+  assert.equal((await send(reporters[2])).status, 200);
+  const hidden = (await get(null, `/api/posts/${id}`)).data.post;
+  assert.equal(hidden.blind, true);
+  assert.notEqual(hidden.body, '본문');
+  assert.equal((await get(writer, `/api/posts/${id}`)).data.post.body, '본문');
+  assert.equal((await get(admin, `/api/posts/${id}`)).data.post.title, '문제글');
+  assert.notEqual((await get(null, '/api/posts?board=free')).data.items[0].title, '문제글');
+
+  const list = (await get(admin, '/api/admin/reports')).data.items;
+  assert.deepEqual([list.length, list[0].count, list[0].title, list[0].reporters.length], [1, 3, '문제글', 3]);
+  assert.equal((await get(writer, '/api/admin/reports')).code, 'forbidden');
+  assert.equal((await as(admin, 'POST', `/api/admin/posts/${id}/restore`)).status, 200);
+  assert.equal((await send(reporters[3])).status, 200);
+  assert.equal((await get(null, `/api/posts/${id}`)).data.post.blind, false);
+
+  const bad = reporters[0];
+  later();
+  const ban = async (days) => {
+    later();
+    return as(admin, 'POST', `/api/admin/users/${bad.id}/ban`, { days, code: await codeFor(admin.secret) });
+  };
+  assert.equal((await ban(2)).code, 'invalid');
+  assert.equal((await ban(3)).status, 200);
+  assert.equal((await get(bad, '/api/me')).data.user.banned, true);
+  later(1);
+  const post = { board: 'free', title: '가', body: '나', buildCode: '', code: await codeFor(bad.secret) };
+  later();
+  post.code = await codeFor(bad.secret);
+  assert.equal((await as(bad, 'POST', '/api/posts', post)).code, 'banned');
+  assert.equal((await as(bad, 'POST', '/api/messages', { title: '이의', body: '내용', code: post.code })).status, 200);
+  later(3 * 86400);
+  assert.equal((await get(bad, '/api/me')).data.user.banned, false);
+  assert.equal((await ban(undefined)).code, 'invalid');
+  assert.equal((await ban(0)).status, 200);
+  assert.equal((await get(bad, '/api/me')).data.user, null);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM withdrawn WHERE value_key = 'rep0xx'").get().n, 1);
+  assert.equal(env.DB.raw.prepare(`SELECT COUNT(*) AS n FROM reports WHERE user_id = ${bad.id}`).get().n, 0);
 });

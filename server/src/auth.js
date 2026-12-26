@@ -14,6 +14,8 @@ export const codeFree = (env, user) => user.verified_at + setting(env, 'REAUTH_S
 
 const signedIn = (env, user) => ({
   ...publicUser(user),
+  banned: isBanned(env, user),
+  bannedUntil: bannedUntil(env, user),
   codeFreeUntil: codeFree(env, user)
     ? new Date((user.verified_at + setting(env, 'REAUTH_SECONDS')) * 1000).toISOString()
     : null,
@@ -34,10 +36,16 @@ export async function currentUser(env, request) {
   ).bind(await sha256(token), nowSeconds(env)).first();
 }
 
+// 끝나는 시각이 지나면 정지가 풀린 것으로 본다
+export const isBanned = (env, user) => !!user.banned && (!user.banned_until || user.banned_until > nowSeconds(env));
+export const bannedUntil = (env, user) => (isBanned(env, user) && user.banned_until
+  ? new Date(user.banned_until * 1000).toISOString()
+  : null);
+
 export async function requireUser(env, request, { write = false, admin = false } = {}) {
   const user = await currentUser(env, request);
   if (!user) fail('login_required');
-  if (write && user.banned) fail('banned');
+  if (write && isBanned(env, user)) fail('banned');
   if (admin && !user.is_admin) fail('forbidden');
   return user;
 }
@@ -189,6 +197,8 @@ export async function publicConfig(env) {
     news: true,
     mine: true,
     adminPanel: true,
+    report: true,
+    banDays: String(env.BAN_DAYS).split(',').map(Number),
     reauthSeconds: setting(env, 'REAUTH_SECONDS'),
   });
 }
@@ -220,6 +230,7 @@ export function accountRemoval(env, user) {
     keep('nickname', user.nickname_key),
     unlink('posts'), unlink('comments'), unlink('messages'), unlink('replies'),
     env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
+    env.DB.prepare('DELETE FROM reports WHERE user_id = ?').bind(user.id),
     env.DB.prepare('DELETE FROM users WHERE id = ?').bind(user.id),
   ];
 }

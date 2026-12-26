@@ -33,6 +33,8 @@
     "BUILD_CODE_MAX": "100000",
     "WRITE_INTERVAL_SECONDS": "0",
     "DELETED_KEEP_SECONDS": "7603200",
+    "REPORT_BLIND_COUNT": "3",
+    "BAN_DAYS": "1,3,7,30",
     "PAGE_SIZE": "20"
   }
 }

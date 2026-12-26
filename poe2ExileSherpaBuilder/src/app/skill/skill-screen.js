@@ -398,12 +398,9 @@ document.addEventListener('change', e => {
 });
 const gLv = g => {
   const me = IM && IM.act.get(g.n);
-  return (
-    (me && me.lv) ||
-    (g === r.P.g && X
-      ? X.a.glv - (lsOn() ? K.GL.filter(x => x > lsAt() && x <= S.lv).length : 0)
-      : Math.max(1, K.GL.filter(x => x <= (lsOn() ? lsAt() : S.lv)).length))
-  );
+  // 주력 스킬은 장비가 올려 준 레벨까지 더한 계산값을 보여 준다
+  if (g === r.P.g && X) return X.a.glv - (!me && lsOn() ? K.GL.filter(x => x > lsAt() && x <= S.lv).length : 0);
+  return (me && me.lv) || Math.max(1, K.GL.filter(x => x <= (lsOn() ? lsAt() : S.lv)).length);
 };
 
 function gMid(c) {

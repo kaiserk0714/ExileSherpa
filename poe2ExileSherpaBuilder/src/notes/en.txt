@@ -1,3 +1,7 @@
+# 1.55.0 | 2026-12-26 | Improved
+## Account
+- Added sign-up and log-in with an authenticator app
+
 # 1.54.2 | 2026-12-26 | Fixed
 ## Popups
 - Changed popups to stay open on outside click

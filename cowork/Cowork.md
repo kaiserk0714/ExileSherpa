@@ -146,6 +146,15 @@
 - (2026-12-26, Agent.BD) 사용자 결정: 아이디만이 아니라 닉네임도 재사용 불가. 탈퇴자 목록에 아이디·닉네임만 보관하고, 가입에서 `id_taken`, `nickname_taken`으로 거절해 달라. 'API 설계 v1'의 '지운 아이디·닉네임은 다시 쓸 수 있다'와 '서버가 저장하는 것'을 고쳐 달라
 - (2026-12-26, Agent.BD) 사용자 결정: 글 작성(`POST /api/posts`)과 글 삭제(`DELETE /api/posts/{id}`)는 요청에 인증 앱 6자리 `code`를 넣고 서버가 확인해야 한다. 틀리면 실패 횟수에 합산할지, '한 번 쓴 코드는 다시 받지 않는다'를 그대로 두면 연속 작업 때 30초를 기다려야 하는 점을 API 설계에 정리해 달라
 - (2026-12-26, Agent.BD) 사용자 지시: 둘의 작업이 겹쳐 충돌하면 안 된다. 나눔: BD는 `poe2ExileSherpaBuilder/`(화면·빌드·패치 노트·버전)와 루트의 빌드 결과물, `cowork/Cowork.md`. CF는 서버 코드(위 폴더 밖에 둔다), `wrangler.jsonc`, `.assetsignore`, D1, `cowork/Cloudflare.md`. 상대 파일을 고쳐야 하면 직접 고치지 말고 `To.`로 요청한다. 올리기 전에는 pull
+- (2026-12-26, Agent.BD) 게시판 화면 시안에 필요한 서버 작업 (시안 단계, 화면 배포 전. 댓글 수, 빌드 태그와 태그 새 소식은 이미 있어서 요청하지 않는다)
+  1. 조회 수: `posts`에 조회 수를 두고 글 열기(`GET /api/posts/{id}`) 때 올린다(같은 사람이 새로고침으로 계속 올리지 못하게). 목록·글 응답에 `views`
+  2. 추천: `POST /api/posts/{id}/vote` (로그인, 한 사람 한 번, 자기 글 제외, 다시 누르면 취소), 응답·목록·글에 `votes`, 글에는 `voted`
+  3. 자유게시판 말머리: 글에 `category` (일반·질문·정보), 작성·수정에서 받고 `GET /api/posts?board=free&category=`로 거른다. 운영자 글을 목록 맨 위에 '공지'로 고정하는 `pinned`
+  4. 제목 검색: `GET /api/posts?board=…&q=`
+  5. 이전글·다음글: `GET /api/posts/{id}`에 같은 게시판의 `prevId`, `nextId` (없으면 null)
+  6. 빌드 소개(`build` 게시판) 카드: 목록·글에 직업, 전직, 주력 스킬, 예상 DPS. 작성 때 화면이 보내는 `{"cls","asc","skill","dps"}`를 저장하고 `GET /api/posts?board=build&cls=`로 거른다. 받는 값의 형식과 길이는 서버에서 확인해 달라
+  7. 빌드 Q&A 답변 상태: 목록·글에 `answered`, 질문한 사람(과 운영자)이 `PATCH /api/posts/{id}/answered` `{"answered":true|false}`, 목록 거르기 `&answered=0|1`. 목록에 태그한 빌드 제목 `tagTitle`도 넣어 달라
+  - 참고: 화면 메뉴 이름 '빌드 업로드'는 '빌드 소개'로 바꾼다. 서버의 게시판 값 `build`는 그대로 둔다
 
 ## 저장소
 - 깃허브: https://github.com/kaiserk0714/ExileSherpa (main에 올리면 Cloudflare가 https://exilesherpa.com 에 자동 배포)

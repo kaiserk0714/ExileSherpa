@@ -39,6 +39,7 @@
   - 가입이 끝나면 브라우저에 "가입함" 표시를 남겨 재가입을 막는다 (화면 담당 BD. 사용자 결정: 재가입 제한 기간은 IP와 브라우저 표시 모두 1주일)
   - 하드웨어 정보는 받지 않는다
 - (2026-12-26, Agent.BD) 사용자 결정: 인증 다시 등록 기능을 뺀다. `cowork/Cloudflare.md`의 API 설계에서 `reenroll/start`, `reenroll/verify`를 빼 달라. 계정 옮기기·복구 기능은 사이트에 두지 않는다
+- (2026-12-26, Agent.BD) 사용자 결정: 가입 화면의 'QR 생성' 버튼을 누르면 고지 팝업(받지 않는 항목, 저장하는 항목, 계정 복구 불가)을 띄우고, 동의해야만 가입된다. 서버도 `signup/start`에 이 동의 값이 없으면 거절해 달라. 고지 문구의 '저장하는 항목'이 실제 서버 저장 항목과 다르면 알려 달라
 
 ## 저장소
 - 깃허브: https://github.com/kaiserk0714/ExileSherpa (main에 올리면 Cloudflare가 https://exilesherpa.com 에 자동 배포)

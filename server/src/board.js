@@ -109,12 +109,16 @@ async function tagFor(env, boardName, tagId, current) {
   return tagId;
 }
 
-async function tagOf(env, row) {
+// 태그한 빌드의 코드도 함께 보내 화면이 빌드 글을 따로 부르지 않게 한다
+async function tagOf(env, row, user) {
   if (row.tag_id === null) return null;
   const build = await env.DB.prepare(
-    'SELECT p.id, p.title, p.blind, p.author_id, u.nickname FROM posts p LEFT JOIN users u ON u.id = p.author_id WHERE p.id = ?'
+    'SELECT p.id, p.title, p.blind, p.author_id, p.build_code, u.nickname FROM posts p LEFT JOIN users u ON u.id = p.author_id WHERE p.id = ?'
   ).bind(row.tag_id).first();
-  return build ? { id: build.id, title: shown(build, build.title), author: author(build) } : { id: null };
+  return build ? {
+    id: build.id, title: shown(build, build.title), author: author(build),
+    buildCode: isHidden(build) && !owns(user, build) ? '' : build.build_code,
+  } : { id: null };
 }
 
 export async function listMyPosts(env, request, body, params, url) {
@@ -227,6 +231,22 @@ export async function listPosts(env, request, body, params, url) {
   return json({ items, page: at.page, pageCount: pagesOf(total, at.size) });
 }
 
+// 목록 순서(고정 글 먼저, 최신 순)에서 앞뒤 글의 번호를 찾는다. 검색·상태 조건은 목록과 같다
+async function nearOf(env, url, row) {
+  const status = url.searchParams.get('status');
+  if (status !== null && (row.board !== 'bug' || !BUG_STATUS.includes(status))) fail('invalid');
+  const found = search(env, url);
+  const filter = (status === null ? '' : ' AND p.status = ?') + found.sql;
+  const binds = [row.board, ...(status === null ? [] : [status]), ...found.binds, row.pinned, row.pinned, row.id];
+  const one = (than, order) => env.DB.prepare(
+    `SELECT p.id FROM posts p LEFT JOIN users u ON u.id = p.author_id
+     WHERE p.board = ?${filter} AND (p.pinned ${than} ? OR (p.pinned = ? AND p.id ${than} ?))
+     ORDER BY p.pinned ${order}, p.id ${order} LIMIT 1`
+  ).bind(...binds).first();
+  const [prev, next] = await Promise.all([one('<', 'DESC'), one('>', 'ASC')]);
+  return { prev: prev?.id ?? null, next: next?.id ?? null };
+}
+
 // 같은 IP의 조회는 설정한 시간 안에 한 번만 센다. IP는 변환값만 남긴다
 async function countView(env, request, id) {
   const now = nowSeconds(env);
@@ -256,16 +276,17 @@ export async function likePost(env, request, body, [id]) {
   return json(await likesOf(env, row.id, user));
 }
 
-export async function getPost(env, request, body, [id]) {
+export async function getPost(env, request, body, [id], url) {
   // 서로 기다릴 필요가 없는 조회는 동시에 보내 왕복을 줄인다
   const [row, user] = await Promise.all([find(env, 'posts', id), currentUser(env, request)]);
-  const [{ results }, counted, likes, tag] = await Promise.all([
+  const [{ results }, counted, likes, tag, near] = await Promise.all([
     env.DB.prepare(
       'SELECT c.*, u.nickname FROM comments c LEFT JOIN users u ON u.id = c.author_id WHERE c.post_id = ? ORDER BY c.id'
     ).bind(row.id).all(),
     countView(env, request, row.id),
     likesOf(env, row.id, user),
-    tagOf(env, row),
+    tagOf(env, row, user),
+    nearOf(env, url, row),
   ]);
   const comments = results.map((c) => ({
     id: c.id, author: author(c), body: shown(c, c.body, user), createdAt: c.created_at, canDelete: owns(user, c),
@@ -279,6 +300,7 @@ export async function getPost(env, request, body, [id]) {
       updatedAt: row.updated_at, canEdit: owns(user, row), tag,
     },
     comments,
+    near,
   });
 }
 

@@ -234,7 +234,7 @@ test('build tags: required on qna, optional on free, listed for the build author
   assert.equal((await send(asker, 'POST', '/api/posts', post('build', { tagId: build }))).code, 'invalid');
   const question = (await send(asker, 'POST', '/api/posts', post('qna', { tagId: build }))).data.id;
   await send(maker, 'POST', '/api/posts', post('free', { tagId: build }));
-  assert.deepEqual((await view(question)).tag, { id: build, title: '제목', author: { id: maker.id, nickname: '제작자' } });
+  assert.deepEqual((await view(question)).tag, { id: build, title: '제목', author: { id: maker.id, nickname: '제작자' }, buildCode: 'abc' });
 
   const tags = await call('GET', '/api/me/tags?page=1', null, { cookie: maker.cookie });
   assert.deepEqual(tags.data.items.map((i) => [i.id, i.buildId]), [[question, build]]);
@@ -603,4 +603,27 @@ test('pinned notices come first and only an admin can pin', async () => {
   assert.deepEqual(await list(), [[fresh, false], [old, false]]);
   const free = (await send(member, 'POST', '/api/posts', post('free', { pinned: true }))).data.id;
   assert.equal((await call('GET', `/api/posts/${free}`)).data.post.pinned, false);
+});
+
+test('a post carries its neighbours in list order and the tagged build code', async () => {
+  env.DB = d1();
+  const admin = await signup('nearboss', '대장', '10.7.0.1');
+  env.DB.raw.exec(`UPDATE users SET is_admin = 1 WHERE id = ${admin.id}`);
+  const send = async (path, extra) => {
+    later();
+    return (await call('POST', path, { ...extra, code: await codeFor(admin.secret) }, { cookie: admin.cookie })).data.id;
+  };
+  const add = (title, more = {}) => send('/api/posts', { board: 'notice', title, body: '본문', buildCode: '', ...more });
+  const pinned = await add('고정 사과', { pinned: true });
+  const a = await add('사과');
+  const b = await add('배');
+  const c = await add('사과 둘');
+  const near = async (id, query = '') => (await call('GET', `/api/posts/${id}${query}`)).data.near;
+  assert.deepEqual(await near(pinned), { prev: c, next: null });
+  assert.deepEqual(await near(c), { prev: b, next: pinned });
+  assert.deepEqual(await near(a), { prev: null, next: b });
+  assert.deepEqual(await near(a, `?q=${encodeURIComponent('사과')}`), { prev: null, next: c });
+  const build = await send('/api/posts', { board: 'build', title: '빌드', body: '본문', buildCode: 'xyz' });
+  const question = await send('/api/posts', { board: 'qna', title: '질문', body: '본문', buildCode: '', tagId: build });
+  assert.equal((await call('GET', `/api/posts/${question}`)).data.post.tag.buildCode, 'xyz');
 });

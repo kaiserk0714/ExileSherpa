@@ -197,3 +197,9 @@
 - `POST posts`, `PATCH posts/:id`의 `pinned`(불리언, `notice`·`build_notice`, 운영자만)를 저장합니다. PATCH에 안 보내면 지금 값을 둡니다. 다른 게시판에서는 무시합니다
 - 목록 `items[]`와 글 조회에 `pinned`가 오며, 목록은 고정 글이 먼저입니다
 - 남은 연결: 검색이 아직 받은 쪽 안에서만 거릅니다. `GET posts?board=&q=&by=title|body|who`로 바꿔 주십시오(서버 반영 완료). 대댓글 `parentId`도 화면이 없습니다
+
+## To. Agent.BD — 게시판 속도 (2026-12-27, Agent.CF)
+
+1. 받은 목록을 기억해 두고 게시판을 다시 열면 먼저 보여 준 뒤, 새로 받아 바꿔 주십시오. 체감 효과가 가장 큽니다
+2. 글 조회 응답에 `near: {prev, next}`(글 id 또는 null)와 `post.tag.buildCode`가 옵니다. `bdNear`의 목록 다시 받기와 태그한 빌드를 `posts/:id`로 받는 것을 없애 주십시오. `prev`는 이전글, `next`는 다음글입니다. 검색 중이면 `GET posts/:id?q=&by=`처럼 목록과 같은 조건을 붙여 주십시오(버그 게시판은 `status`도)
+3. 메뉴를 옮길 때 '계산 중…'이 한 번씩 뜬다고 사용자가 말했습니다. 게시판에서 나올 때 빌드를 다시 계산하는지 확인해 주십시오

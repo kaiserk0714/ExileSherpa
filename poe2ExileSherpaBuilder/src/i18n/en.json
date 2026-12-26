@@ -1483,7 +1483,7 @@
 "이 스킬의 효과와 §§의 시너지§로 고른 순서예요.": "Ordered by this skill’s effect and synergy with §§§.",
 "이동 스킬": "Movement skill",
 "자리에 넣을 젬을 고르세요.": "will be replaced. Pick a gem.",
-"장착 스킬": "Equipped skills",
+"장착 스킬": "Socketed skills",
 "장착 중": "Equipped",
 "전체 보조 젬": "All supports",
 "전체 보조 젬에서 찾기": "Look in all supports",
@@ -3929,5 +3929,10 @@
 "삭제된 댓글": "Deleted comment",
 "빌드 코드를 복사했습니다.": "Build code copied.",
 "PoB 코드가 복사되었습니다. PoB의 Import/Export Build 칸에 붙여 넣으십시오.": "PoB code copied. Paste it into Import/Export Build in PoB.",
-"가이드 코드가 복사되었습니다 (§자). 받은 사람은 가이드 불러오기에 붙여 넣으면 됩니다.": "Guide code copied (§ characters). Others can paste it into Import guide."
+"가이드 코드가 복사되었습니다 (§자). 받은 사람은 가이드 불러오기에 붙여 넣으면 됩니다.": "Guide code copied (§ characters). Others can paste it into Import guide.",
+"장착 스킬 §": "Socketed skills §",
+"대상을 강타 기절시키면 모래 원반이 발동합니다": "Heavy Stunning a target triggers a Sand Disk",
+"모래 원반이 사라지면 그 크기만큼 피 지대가 생깁니다": "Creates Blood Ground the size of a Sand Disk when it expires",
+"장착한 깃발 스킬의 오라를 깃발을 꽂지 않고 계속 적용합니다": "Applies socketed Banner auras constantly without placing the banners",
+"막기에 성공하면 에너지를 얻고, 가득 차면 장착한 주문이 발동합니다": "Gains Energy on Block and triggers socketed spells when full"
 }

@@ -4029,7 +4029,7 @@ document.addEventListener('click', e => {
 });
 // ---- 스킬 탭: 왼쪽 장착 스킬, 가운데 선택한 스킬, 오른쪽 젬 찾기
 // 화면 상태만 여기 둔다. 빌드 자료(S.gm, S.gs, S.ak, S.dk, S.ed)와 계산은 원래 함수를 그대로 쓴다
-const GU = { sel: '', slot: -1, pend: '', tab: 'rec', q: '', f: '', n: 30, shut: {} },
+const GU = { x: '', sel: '', slot: -1, pend: '', tab: 'rec', q: '', f: '', n: 30, shut: {} },
   GC = { x: null, s: null, m: new Map() };
 const memo = (k, f) => {
   if (GC.x !== X || GC.s !== SYN) {
@@ -4280,6 +4280,22 @@ function spGet() {
   if (nt.includes("Beidat's Will")) sr.push(['전직 노드', '최대 생명력 25당 +1']);
   return `<div class="gspg"><b>정신력 출처</b>${sr.map(z => `<p>${esc(z[0])}: <span class="dim">${esc(z[1])}</span></p>`).join('')}</div>`;
 }
+// 젬 자료가 없는 전직·장비 스킬: 설명과 장착한 젬을 보여 준다
+const GXD = {
+  'Sand of the Dunes': '대상을 강타 기절시키면 모래 원반이 발동합니다',
+  'Blood Pool': '모래 원반이 사라지면 그 크기만큼 피 지대가 생깁니다',
+  'Enduring Legacy': '장착한 깃발 스킬의 오라를 깃발을 꽂지 않고 계속 적용합니다',
+  'Cast on Block': '막기에 성공하면 에너지를 얻고, 가득 차면 장착한 주문이 발동합니다'
+};
+const gXsrc = z => (z.src === 'i' ? '장비가 주는 스킬' : z.src ? '전직이 주는 스킬' : 'DPS 계산 제외'),
+  gXsup = z => z.sup.map(n => gn(D.P.find(s => s.n === n))),
+  gXin = z => (z.in || []).map(n => gn(D.G.find(g => g.n === n))),
+  gXmid = z =>
+    `<section class="gbx ghd"><h2>${esc(T(E.gsk(z.n) || z.n, z.n))}</h2><p class="dim">${gXsrc(z)}</p>${GXD[z.n] ? `<p>${GXD[z.n]}</p>` : ''}</section>` +
+    [['장착 스킬', gXin(z)], ['보조 젬', gXsup(z)]]
+      .filter(([, L]) => L.length)
+      .map(([t, L]) => `<section class="gbx"><h3>${t} ${L.length}</h3>${L.map(n => `<p>${esc(n)}</p>`).join('')}</section>`)
+      .join('');
 const GXN = { 'Demon Magus': '악마 신관' };
 function gLeft(c) {
   const st = (g, z) => {
@@ -4377,7 +4393,7 @@ function gLeft(c) {
           IM.xs
             .map(
               z =>
-                `<div class="gcd gcx"><span class="gr"><b>${esc(T(E.gsk(z.n) || z.n, z.n))}</b><small>${z.src === 'i' ? '장비가 주는 스킬' : z.src ? '전직이 주는 스킬' : 'DPS 계산 제외'}</small>${z.sup.length ? `<small>보조 젬: ${z.sup.map(n => esc(gn(D.P.find(s => s.n === n)))).join(', ')}</small>` : ''}</span></div>`
+                `<button class="gcd gcx${GU.x === z.n ? ' on' : ''}" data-gxs="${esc(z.n)}" aria-pressed="${GU.x === z.n}"><span class="gr"><b>${esc(T(E.gsk(z.n) || z.n, z.n))}</b><small>${gXsrc(z)}</small>${gXin(z).length ? `<small>장착 스킬: ${gXin(z).map(esc).join(', ')}</small>` : ''}${z.sup.length ? `<small>보조 젬: ${gXsup(z).map(esc).join(', ')}</small>` : ''}</span></button>`
             )
             .join('')
         )
@@ -4701,8 +4717,10 @@ function gems() {
     GU.pend = '';
   }
   $('gL').innerHTML = gLeft(c);
-  $('gC').innerHTML =
-    GM && S.nm && !c.z
+  const xz = IM?.xs?.find(z => z.n === GU.x);
+  $('gC').innerHTML = xz
+    ? gXmid(xz)
+    : GM && S.nm && !c.z
       ? `<section class="gbx ghd"><h2>${gyV ? '이 구간에는 주력 스킬이 없어요' : '주력 스킬을 아직 안 정했어요'}</h2>${gyV ? '' : `<p class="dim">${S.lv}레벨에 쓸 수 있는 스킬을 고르세요. 원하는 주력 스킬을 아직 못 쓰면 비워 두고, 쓸 수 있는 구간에서 고르면 돼요.</p><button class="btn on" data-gmp="1">주력 스킬 고르기</button>`}</section>`
       : gMid(c);
   gwDraw(c);
@@ -4742,6 +4760,17 @@ $('t-gem').addEventListener(
       if (t.dataset.gsl !== undefined) t.querySelector('[data-gpk],[data-gsw]')?.click();
       else t.querySelector('[data-gin],[data-ka]')?.click();
       return;
+    }
+    if (t.dataset.gxs !== undefined) {
+      GU.x = t.dataset.gxs;
+      gems();
+      return;
+    }
+    if (GU.x) {
+      GU.x = '';
+      gems();
+      if (t.dataset.gs !== undefined) $('t-gem').querySelector(`[data-gs="${CSS.escape(t.dataset.gs)}"]`)?.click();
+      if (t.dataset.gs !== undefined) return;
     }
     const d = t.dataset,
       c = gCur(),

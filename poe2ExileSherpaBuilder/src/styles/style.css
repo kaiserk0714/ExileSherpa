@@ -16420,3 +16420,4 @@ div.sm {
 #bd .bd-bcard:not(.none):hover { border-color: #b89a4a; }
 #bd .bd-t tr:has([data-post]) { cursor: pointer; }
 #bd .bd-t tr:has([data-post]):hover td { background: #222833; }
+#t-gem button.gcx { width: 100%; text-align: left; cursor: pointer; }

@@ -459,7 +459,7 @@ function makeImport(D, E, KO) {
     // 전직·장비가 주는 스킬. 젬 자료에 없어서 이름과 보조 젬만 보여 준다
     M.xs = gr
       .filter(G => G.on && G.nm && G.src !== 'Default Attack' && !W.gems.has(G.nm))
-      .map(G => ({ n: G.nm, sup: G.sup.map(s => s.n), src: /^Item/.test(G.src) ? 'i' : /^Tree/.test(G.src) ? 'a' : '' }));
+      .map(G => ({ n: G.nm, sup: G.sup.map(s => s.n), in: G.act.map(a => a.g.n), src: /^Item/.test(G.src) ? 'i' : /^Tree/.test(G.src) ? 'a' : '' }));
     for (const G of gr) if (G.on && G.gr) M.gs[G.gr.n] = { lv: G.gr.lv, sup: G.sup };
     const live = gr.filter(g => g.on && g.act.length);
     M.act = new Map();

@@ -1,3 +1,8 @@
+# 1.62.18 | 2026-12-27 | Fixed
+## Screen
+- Ascendancy and item skills open their description and gems
+- Skills socketed in item skills are listed
+
 # 1.62.17 | 2026-12-27 | Fixed
 ## Screen
 - Clicking anywhere on a list row now opens the post

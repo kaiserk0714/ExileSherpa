@@ -5,6 +5,9 @@ const BOARDS = ['build_notice', 'notice', 'free', 'build', 'qna', 'bug'];
 const ADMIN_BOARDS = ['build_notice', 'notice'];
 const BUG_STATUS = ['received', 'checking', 'fixed'];
 const GONE = '탈퇴한 사용자';
+const TAG_OPTIONAL = 'free';
+const TAG_REQUIRED = 'qna';
+const BUILD_BOARD = 'build';
 
 const author = (row) => (row.author_id === null || row.nickname === null
   ? { id: null, nickname: GONE }
@@ -61,11 +64,51 @@ function removal(env, value, { posts, comments }) {
   return [...backups, ...deletes];
 }
 
-function postFields(env, body) {
+// 태그를 안 보내면 지금 값을 두고, 새 태그는 남아 있는 빌드 글만 받는다
+async function tagFor(env, boardName, tagId, current) {
+  if (tagId === undefined && current !== undefined) return current;
+  if (tagId === undefined || tagId === null) {
+    if (boardName === TAG_REQUIRED) fail('invalid');
+    return null;
+  }
+  if (![TAG_OPTIONAL, TAG_REQUIRED].includes(boardName) || !Number.isSafeInteger(tagId)) fail('invalid');
+  if (tagId === current) return current;
+  const target = await env.DB.prepare('SELECT 1 FROM posts WHERE id = ? AND board = ?').bind(tagId, BUILD_BOARD).first();
+  if (!target) fail('invalid');
+  return tagId;
+}
+
+async function tagOf(env, row) {
+  if (row.tag_id === null) return null;
+  const build = await env.DB.prepare(
+    'SELECT p.id, p.title, p.author_id, u.nickname FROM posts p LEFT JOIN users u ON u.id = p.author_id WHERE p.id = ?'
+  ).bind(row.tag_id).first();
+  return build ? { id: build.id, title: build.title, author: author(build) } : { id: null };
+}
+
+export async function listMyTags(env, request, body, params, url) {
+  const user = await requireUser(env, request);
+  const from = `FROM posts p JOIN posts b ON b.id = p.tag_id AND b.author_id = ?1
+     LEFT JOIN users u ON u.id = p.author_id WHERE p.author_id IS NOT ?1`;
+  const p = await paging(env, url, `SELECT COUNT(*) AS n ${from}`, [user.id]);
+  const { results } = await env.DB.prepare(
+    `SELECT p.id, p.board, p.title, p.author_id, p.created_at, u.nickname, b.id AS build_id, b.title AS build_title
+     ${from} ORDER BY p.id DESC LIMIT ?2 OFFSET ?3`
+  ).bind(user.id, p.size, p.offset).all();
+  const items = results.map((row) => ({
+    id: row.id, board: row.board, title: row.title, author: author(row), createdAt: row.created_at,
+    buildId: row.build_id, buildTitle: row.build_title,
+  }));
+  return json({ items, page: p.page, pageCount: p.pageCount });
+}
+
+function postFields(env, boardName, body) {
   return {
     title: text(body.title, setting(env, 'TITLE_MAX')),
     body: text(body.body, setting(env, 'BODY_MAX'), { multiline: true }),
-    buildCode: text(body.buildCode ?? '', setting(env, 'BUILD_CODE_MAX'), { allowEmpty: true, multiline: true }),
+    buildCode: boardName === BUILD_BOARD
+      ? text(body.buildCode ?? '', setting(env, 'BUILD_CODE_MAX'), { allowEmpty: true, multiline: true })
+      : '',
   };
 }
 
@@ -98,7 +141,7 @@ export async function getPost(env, request, body, [id]) {
     post: {
       id: row.id, board: row.board, title: row.title, author: author(row), createdAt: row.created_at,
       commentCount: comments.length, status: row.status, body: row.body, buildCode: row.build_code,
-      updatedAt: row.updated_at, canEdit: owns(user, row),
+      updatedAt: row.updated_at, canEdit: owns(user, row), tag: await tagOf(env, row),
     },
     comments,
   });
@@ -108,13 +151,14 @@ export async function createPost(env, request, body) {
   const user = await requireUser(env, request, { write: true });
   if (!BOARDS.includes(body.board)) fail('invalid');
   if (ADMIN_BOARDS.includes(body.board) && !user.is_admin) fail('forbidden');
-  const f = postFields(env, body);
+  const f = postFields(env, body.board, body);
+  const tag = await tagFor(env, body.board, body.tagId);
   await confirmWrite(env, user, body.code);
   const now = nowIso(env);
   const done = await env.DB.prepare(
-    `INSERT INTO posts (board, author_id, title, body, build_code, status, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-  ).bind(body.board, user.id, f.title, f.body, f.buildCode, body.board === 'bug' ? 'received' : null, now, now).run();
+    `INSERT INTO posts (board, author_id, title, body, build_code, status, tag_id, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).bind(body.board, user.id, f.title, f.body, f.buildCode, body.board === 'bug' ? 'received' : null, tag, now, now).run();
   return json({ id: done.meta.last_row_id });
 }
 
@@ -122,10 +166,11 @@ export async function updatePost(env, request, body, [id]) {
   const user = await requireUser(env, request, { write: true });
   const row = await find(env, 'posts', id);
   if (!owns(user, row)) fail('forbidden');
-  const f = postFields(env, body);
+  const f = postFields(env, row.board, body);
+  const tag = await tagFor(env, row.board, body.tagId, row.tag_id);
   await confirmWrite(env, user, body.code);
-  await env.DB.prepare('UPDATE posts SET title = ?, body = ?, build_code = ?, updated_at = ? WHERE id = ?')
-    .bind(f.title, f.body, f.buildCode, nowIso(env), row.id).run();
+  await env.DB.prepare('UPDATE posts SET title = ?, body = ?, build_code = ?, tag_id = ?, updated_at = ? WHERE id = ?')
+    .bind(f.title, f.body, f.buildCode, tag, nowIso(env), row.id).run();
   return json({ id: row.id });
 }
 

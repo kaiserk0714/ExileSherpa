@@ -168,6 +168,7 @@ export async function publicConfig(env) {
     nicknameMin: setting(env, 'NICKNAME_MIN'),
     nicknameMax: setting(env, 'NICKNAME_MAX'),
     signupBlockSeconds: setting(env, 'SIGNUP_IP_BLOCK_SECONDS'),
+    buildTag: true,
   });
 }
 

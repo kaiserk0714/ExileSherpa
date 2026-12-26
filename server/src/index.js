@@ -9,6 +9,7 @@ const ROUTES = [
   ['POST', 'logout', auth.logout],
   ['GET', 'config', auth.publicConfig],
   ['GET', 'me', auth.me],
+  ['GET', 'me/tags', board.listMyTags],
   ['DELETE', 'me', auth.withdraw],
   ['GET', 'posts', board.listPosts],
   ['POST', 'posts', board.createPost],

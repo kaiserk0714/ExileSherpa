@@ -1,3 +1,7 @@
+# 1.56.0 | 2026-12-26 | Improved
+## Home
+- Added a Terms and Privacy Policy popup
+
 # 1.55.0 | 2026-12-26 | Improved
 ## Account
 - Added sign-up and log-in with an authenticator app

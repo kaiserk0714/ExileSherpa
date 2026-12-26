@@ -1,0 +1,11 @@
+.git
+.gitignore
+.nojekyll
+.assetsignore
+wrangler.jsonc
+CNAME
+README.md
+Old_Files
+cowork
+poe2ExileSherpaBuilder/src
+poe2ExileSherpaBuilder/README.md

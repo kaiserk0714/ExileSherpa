@@ -53,7 +53,8 @@ function makeCalc(D, E) {
     'dot',
     'darkness',
     'warcry',
-    'detonator'
+    'detonator',
+    'fragment'
   ]);
   // 통과 의례가 주는 아즈메리 혼백 효과 가운데 피해에 관련된 것 (1.0 기준)
   const AZM = {
@@ -209,6 +210,12 @@ function makeCalc(D, E) {
         return out;
       }
     }
+    if (/^(skills used|spells cast|attacks used) by totems have/.test(t)) {
+      const q = t.match(/^(skills|spells|attacks) \w+ by totems have ([\d.]+)% (increased|more) (?:skill|cast|attack) speed$/);
+      if (!q || !P.k.totem || (q[1] === 'spells' && !P.k.spell) || (q[1] === 'attacks' && !P.k.attack)) return [];
+      return [{ k: q[3] === 'more' ? 'spdm' : 'spd', v: +q[2], c: 0 }];
+    }
+    if (P.k.totem) t = t.replace(/ while you have a totem$/, '');
     if (/^inevitable (attack )?critical hits$/.test(t)) return /attack/.test(t) && !P.k.attack ? [] : [{ k: 'inev', v: 1, c: 0 }];
     if (/^invocated spells/.test(t)) return [];
     if (/spells that cost life/.test(t) && P.g && P.g.gr) return []; // 장비가 주는 스킬은 마나를 안 써서 생명력으로 바뀔 소모도 없다
@@ -343,7 +350,7 @@ function makeCalc(D, E) {
         rq
           ? P.g.r[['strength', 'dexterity', 'intelligence'].indexOf(rq[1])] > 0
           : need.every(z =>
-              z === 'spell' ? P.k.spell : z === 'minion' ? P.minion : z === 'attack' ? P.k.attack : g.includes(z) || P.k[z]
+              z === 'spell' ? P.k.spell : z === 'minion' ? P.minion : z === 'attack' ? P.k.attack : g.includes(z) || (!TY.includes(z) && P.k[z])
             ) || q.trim() === P.g.n.toLowerCase()
       )
         add('lvl', +m[1], { nf: undefined });
@@ -356,14 +363,13 @@ function makeCalc(D, E) {
     ) {
       if (/ on \w+ targets/.test(t)) c = 1;
       add('fast', +m[2], { a: /^ign/.test(m[1]) ? 'ignite' : /^poi/.test(m[1]) ? 'poison' : m[1] === 'bleeding' ? 'bleed' : 'all' });
-    } else if (/^flammability magnitude is doubled$/.test(t)) add('flamm', 100);
+    } else if ((m = t.match(/^([\d.]+)% increased decay inflicted$/))) add('dcy', +m[1]);
+    else if (/^flammability magnitude is doubled$/.test(t)) add('flamm', 100);
     else if (
-      (m =
-        t.match(
-          /^([\d.]+)% (increased|reduced|more|less) (?:duration of )?(ignite, shock and chill|damaging ailments?|ailments|ignite|bleeding|poisons?)(?: duration)?(?: you inflict)?(?: on enemies)?(?: against .*)?$/
-        ) &&
-        /duration/.test(t) &&
-        m)
+      /duration/.test(t) &&
+      (m = t.match(
+        /^([\d.]+)% (increased|reduced|more|less) (?:duration of )?(ignite, shock and chill|damaging ailments?|ailments|ignite|bleeding|poisons?)(?: duration)?(?: you inflict)?(?: on enemies)?(?: against .*)?$/
+      ))
     ) {
       const v = /reduced|less/.test(m[2]) ? -m[1] : +m[1];
       add(/more|less/.test(m[2]) ? 'adum' : 'adur', v, {
@@ -515,6 +521,8 @@ function makeCalc(D, E) {
           o.push({ k: 'more', v: v * 0.6, t: null, c: 0 }, { k: 'more', v: ((1 + v / 100) / (1 + v * 0.006) - 1) * 100, t: null, c: 1 });
         continue;
       }
+      // 지시 스킬에만 붙는 피해: 소환수의 평소 공격에는 안 들어간다
+      if (x === 'support_command_skill_damage_+%_final') continue;
       if (
         /_final/.test(x) &&
         /damage/.test(x) &&
@@ -1130,7 +1138,7 @@ function makeCalc(D, E) {
       CF0 = ON.cf || null,
       P = r.P,
       g = P.g,
-      c = part.min ? g.c.m.g : g.c,
+      c = part.min ? g.c.m.g : g.das && P.k.dual ? { ...g.c, as: g.das } : g.c,
       p = pq(part.p, qOf(r, g)),
       PF = p.fl === undefined ? null : p.fl,
       PX = (p.px || []).map(z => ({ k: z[0], v: z[1], t: z[2] || (z[0] === 'gain' ? ELS : null), f: null, c: 0 })),
@@ -1264,9 +1272,13 @@ function makeCalc(D, E) {
     const CR = M.filter(m => m.k === 'cry'),
       GC = [];
     if (CR.length && !part.min) {
-      const s0 = (c.aa ? 1 / (1 / rate + c.aa / (1 + c.as / 100)) : rate) * (1 + sum('spd') / 100) * mul('spdm');
+      // 재사용 대기시간이 긴 공격은 그만큼 드물게 쓰므로 강화 횟수가 오래간다
+      const s0 = Math.min(
+        (c.aa ? 1 / (1 / rate + c.aa / (1 + c.as / 100)) : rate) * (1 + sum('spd') / 100) * mul('spdm'),
+        c.cd && !p.nc ? ((1 + sum('cdr') / 100) * mul('cdrm')) / c.cd : 1e9
+      );
       for (const m of CR) {
-        const up = cond && m.by ? 1 : Math.min(1, m.cnt / Math.max(0.1, s0) / m.cyc);
+        const up = cond && m.by ? 1 : Math.min(1, m.cnt / Math.max(0.01, s0) / m.cyc);
         if (!cond) m.up1 = up;
         if (m.gain) GC.push(['fire', m.gain * up]);
         if (m.gain2) GC.push(['cold', m.gain2 * up]);
@@ -1297,6 +1309,7 @@ function makeCalc(D, E) {
       pre[t] = dmg[t] * (p.cf || 1) * Math.max(0, 1 + (sum('inc', t) + incC + (sum('ps2d') ? sum('psp') : 0)) / 100) * mul('more', t) * fin;
     if (wpn && !!BK.mm) pre.physical *= W.lo * (1 + sum('mm', 'minimum') / 100) + (1 - W.lo) * (1 + sum('mm', 'maximum') / 100);
     for (const m of M) if (m.k === 'zero') for (const t of m.t) pre[t] = 0;
+    if (r.nomin && part.min) for (const t of TY) pre[t] = 0;
     for (const t of TY) {
       const v = sum('mx', t),
         lk = Math.min(100, sum('lky', t));
@@ -1403,7 +1416,8 @@ function makeCalc(D, E) {
     }
     // 정해진 간격으로 때리는 스킬은 속도와 재사용 대기시간이 초당 명중 횟수를 바꾸지 않는다
     if (p.hf) {
-      rate = p.hf;
+      // 최소 집중 시간이 있는 스킬은 그보다 빨라지지 않을 뿐, 느린 무기로는 느려진다
+      rate = p.hm ? Math.min(rate, p.hf) : p.hf;
       lim = '';
     }
     let hc = 1;
@@ -1434,7 +1448,7 @@ function makeCalc(D, E) {
       }
     }
     sl *= dw2;
-    const nh = p.nh || p.nh1 || K('display_statset_no_hit_damage') > 0,
+    const nh = p.nh || p.nh1 || p.fk || K('display_statset_no_hit_damage') > 0,
       cloud = nh && /Gas Cloud/.test(p.l),
       burst = nh && /Poison Burst/.test(p.l),
       grd = /Ignited Ground/.test(p.l),
@@ -1473,7 +1487,7 @@ function makeCalc(D, E) {
         Math.min(st, n) *
         (a === 'ignite' ? 1 - rs.fire / 100 : a === 'poison' ? 1 - rs.chaos / 100 : 1);
     };
-    if (grd) ail('ignite', pre.fire, 0.2, 5, 1, 1, 1);
+    if (grd || (p.fk && !cloud && !burst)) ail('ignite', pre.fire, 0.2, 5, 1, 1, grd);
     else if (cloud || burst) {
       let n = 1 + sum('pst');
       if (!!BK.pst2) n *= 2;
@@ -1483,6 +1497,7 @@ function makeCalc(D, E) {
       const pc = K('global_poison_on_hit') ? 1 : Math.min(1, (sum('chp') + K('base_chance_to_poison_on_hit_%')) / 100);
       let n = 1 + sum('pst') + (P.k.dual ? K('number_of_additional_poison_stacks_while_dual_wielding') : 0);
       if (!!BK.pst2) n *= 2;
+      if (K('poisons_you_inflict_can_stack_infintely') || K('display_fake_attack_hit_stacking_poison')) n = Infinity;
       const pe = 1 + K('active_skill_poison_effect_+%_final') / 100;
       ail('poison', (pre.physical + pre.chaos) * pe, 0.2, !!BK.pst2 ? 2 : 4, pc, n);
       ail(
@@ -1512,9 +1527,19 @@ function makeCalc(D, E) {
         );
       }
     }
+    // 부패를 먹는 스킬: 같이 쓰는 스킬이 거는 부패가 먹는 양을 채우는 만큼만 추가 피해가 붙는다
+    let dcy = 0;
+    if (p.yd) {
+      const U = [...r.S.use, ...r.F].filter(z => !z.off && z.g.c && !z.g.c.m),
+        lv = (L, z) => L[Math.min(L.length, BL(r, z)) - 1] || 0,
+        inf =
+          U.reduce((s, z) => s + Math.max(0, ...z.g.c.p.map(q => (q.yi ? lv(q.yi, z) : 0))), 0) +
+          Math.max(0, ...U.map(z => ([...(z.sup || []), ...(z.lin || [])].some(q => q.s.n === 'Decaying Hex') ? lv(D.PD, z) : 0)));
+      dcy = Math.min(1, (inf * (1 + sum('dcy') / 100)) / at(p.yc)) * at(p.yd);
+    }
     for (const t in p.dot)
       if (p.dot[t].length) {
-        const v = at(p.dot[t]) / 60;
+        const v = (at(p.dot[t]) + (t === 'chaos' ? dcy : 0)) / 60;
         x.dot =
           (x.dot || 0) +
           ((v *
@@ -1557,6 +1582,7 @@ function makeCalc(D, E) {
   }
   function calc(r, o, nodes) {
     r.nocrit = nodes.some(i => E.N.get(i).n === 'Resolute Technique');
+    r.nomin = /^Skeletal/.test(r.P.g.n) && nodes.some(i => E.N.get(i).n === 'Umbral Well');
     const { S, W } = sources(r, o, nodes),
       L = S.flatMap(s => s.L),
       ps = parts(r.P.g);

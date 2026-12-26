@@ -66,6 +66,7 @@ for c in b["A"]:
     a["A"][c] = L
 a["GC"] = b["GC"]
 a["ML"] = b["ML"]
+a["PD"] = b["PD"]
 a["OR"] = b["OR"]
 for k in ("K", "WB"):
     for q in b[k]:
@@ -89,7 +90,7 @@ def gem(o, n):
         q = P.get(p["l"])
         if not q:
             continue
-        for k in ("bm", "cc", "d", "dot", "at", "cl"):
+        for k in ("bm", "cc", "d", "dot", "at", "cl", "fk", "yi", "yc", "yd"):
             if k in q and p.get(k) != q[k]:
                 p[k] = q[k]
                 c.append(k)

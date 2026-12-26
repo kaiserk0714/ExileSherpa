@@ -19,4 +19,4 @@ print('  한글 없는 옵션', sum(1 for s in b['S'] if not s[1]))
 PY
 bash "$T/build.sh"; python3 "$P/mkpic.py"
 echo "4) PoB와 DPS 대조"; for v in A B; do V=$v python3 "$C/dump.py" | tail -1; V=$v python3 "$C/ref.py" 2>&1 | tail -1; done
-python3 "$C/mkpx.py" > /dev/null; bash "$T/build.sh" > /dev/null; V=A python3 "$C/dump.py" | tail -1; python3 "$C/cmp4.py" A B
+python3 "$C/mkpx.py" > /dev/null; bash "$T/build.sh" > /dev/null; V=A python3 "$C/dump.py" | tail -1; python3 "$C/cmp4.py" A B; (cd "$C"; python3 gap.py A B) # 차이 목록 gap.md. 새로 생긴 차이는 까닭을 찾아 gap.json에 적는다

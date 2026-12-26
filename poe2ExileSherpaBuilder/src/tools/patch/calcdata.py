@@ -70,6 +70,7 @@ for v in b.values():
             + [w.get("AttackRateBase", 1), w.get("CritChanceBase", 5), w.get("ReloadTimeBase", 0)],
         )
 D["WB"] = wb
+D["PD"] = [v.get(1, v.get("1", 0)) if isinstance(v, dict) else v[0] for v in lst(lst(sk["TriggeredDecayingHexPlayer"]["statSets"])[0]["levels"])]
 D["ML"] = [round(x) for x in tab("monsterLifeTable")]
 D["MA"] = [round(x) for x in tab("monsterArmourTable")]
 D["ME"] = [round(x) for x in tab("monsterEvasionTable")]

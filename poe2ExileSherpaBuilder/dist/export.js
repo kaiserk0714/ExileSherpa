@@ -24,8 +24,14 @@ function pobXML(D, r, E, nodes, uni, ws, ws3, tt) {
     qv = g => (r.gqb ? r.gqb(g) : im(g)?.q),
     full = z => (z.im ? [...z.sup, ...(z.lin || [])] : z.sup),
     cnt = g => (g === r.P.g && r.S.main ? r.S.main.n : im(g)?.cn || 1),
+    // 기본 공격은 든 무기에 따라 PoB의 스킬이 다르다(한손, 양손, 쌍수, 방패)
+    da = g => {
+      const k = r.P.k.dual ? /(Mace|Sword|Dagger)\1/ : /2$/.test(r.P.weapon) ? /2H/ : r.P.k.shield ? /Shield/ : null,
+        i = k && g.eid ? g.eid.findIndex(e => k.test(e)) : -1;
+      return i < 0 ? [g.id, g.e] : [g.ids[i], g.eid[i]];
+    },
     gem = (g, l, q) =>
-      `<Gem nameSpec="${xe(g.n)}" gemId="${xe(g.id)}" variantId="${xe(g.v)}" skillId="${xe(g.e)}" level="${l}" quality="${q !== undefined ? q : l > 1 ? 20 : 0}" enabled="true" enableGlobal1="true" enableGlobal2="true" count="${g.sp > 0 ? cnt(g) : 1}"/>`,
+      `<Gem nameSpec="${xe(g.n)}" gemId="${xe(da(g)[0])}" variantId="${xe(g.v)}" skillId="${xe(da(g)[1])}" level="${l}" quality="${q !== undefined ? q : l > 1 ? 20 : 0}" enabled="true" enableGlobal1="true" enableGlobal2="true" count="${g.sp > 0 ? cnt(g) : 1}"/>`,
     tbg = z =>
       `<Skill enabled="true"${sets(z.g)} includeInFullDPS="false" groupCount="1" label="" mainActiveSkill="1" mainActiveSkillCalcs="1"><Gem nameSpec="Companion: ${xe(z.tb.n)}" gemId="Metadata/Items/Gems/SkillGemSummonBeast" variantId="SummonBeast" skillId="SummonBeastPlayer" skillMinion="${xe(z.tb.id)}" skillMinionCalcs="${xe(z.tb.id)}" level="${im(z.g)?.lv || glv}" quality="0" enabled="true" enableGlobal1="true" enableGlobal2="true" count="1" beastMods="${xe(z.tb.x.map(m => m[0]).join('|'))}"/>${full(
         z

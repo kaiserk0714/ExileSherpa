@@ -1253,6 +1253,7 @@ function makeEngine(D, ASC, SPI) {
 
   const isMain = g => {
     const s = new Set(g.st);
+    if (g.c && !g.c.m && g.c.p.length && g.c.p.every(p => p.k.some(k => k[0] === 'base_deal_no_damage'))) return false;
     if (/^(Skeletal|Raise Zombie|Wolf Pack)/.test(g.n) && g.n !== 'Skeletal Cleric') return true;
     if (g.sp || s.has('Meta') || s.has('Mark') || s.has('AppliesCurse') || s.has('Warcry') || s.has('Banner') || s.has('Offering'))
       return false;
@@ -1409,6 +1410,7 @@ function makeEngine(D, ASC, SPI) {
       Triggers: 'trigger'
     };
     for (const t in map) if (s.has(t)) on(map[t]);
+    if (tags.includes('Fragment') || s.has('Fragment')) on('fragment');
     if (s.has('UsableWhileShapeshifted') && !['Wolf', 'Bear', 'Wyvern', 'Shapeshift'].some(z => s.has(z))) delete k.shape;
     const minion = !!k.minion && g.ty === 'Minion';
     if (!minion) delete k.minion;
@@ -1416,6 +1418,12 @@ function makeEngine(D, ASC, SPI) {
       for (const z of ['attack', 'spell', 'melee', 'projectile', 'area']) delete k[z];
     }
     if (g.ty === 'Totem') on('totem');
+    // 토템이 주문을 쓰면 주문 옵션을 받는다(어둠의 제웅)
+    if (k.totem && g.mt.includes('Spell')) {
+      on('spell');
+      on('area');
+      if (g.mt.includes('Projectile')) on('projectile');
+    }
     if (k.totem && g.mt.includes('Attack')) {
       on('attack');
       if (g.mt.includes('Projectile')) on('projectile');
@@ -1456,7 +1464,8 @@ function makeEngine(D, ASC, SPI) {
     const opts = weaponsFor(g0 ? D.G[o.main] : g, cls, o.asc),
       weapon = (o.im && o.weapon) || (opts.includes(o.weapon) || (o.weapon && !needW(g0 ? D.G[o.main] : g)) ? o.weapon : opts[0]);
     const cf = U.s && U.s.w.map(z => ({ ...cfg(z[0]), n: z[0], p: z[1] })).find(z => z.w === weapon && z.p >= 3);
-    on(weapon.replace(/[12]$/, ''));
+    // 무기 피해를 안 쓰는 공격(전도성 룬, 혼합물 투척)은 활 스킬, 맨손 공격 같은 옵션을 못 받는다
+    if (!s.has('NonWeaponAttack') && !(g.c && g.c.p && g.c.p.some(p => p.wt))) on(weapon.replace(/[12]$/, ''));
     if (/mace2|sword2|staff|quarterstaff|bow|crossbow|talisman/.test(weapon)) on('twohand');
     else if (weapon !== 'unarmed') on('onehand');
     const du = !o.im && o.du && hands(g, weapon).includes('d'),
@@ -1570,7 +1579,8 @@ function makeEngine(D, ASC, SPI) {
     G(/combo/, 'combo'),
     G(/\brage\b/, 'rage', 0.1),
     G(/break.*armour|armour break|broken armour/, 'abreak', 0.15),
-    G(/detonat|fragment/, 'detonator', 0.05),
+    G(/detonat/, 'detonator', 0.05),
+    G(/fragment/, 'fragment'),
     G(/charges?\b(?!.*flask)/, 'charge', 0.3),
     G(/warband|runic ward|jagged|puppet|sand disk|wind blade|undead|demons|constructs|beasts|humanoid|shade/, 'none'),
     G(/low life/, 'lowlife', 0.15),
@@ -1602,6 +1612,8 @@ function makeEngine(D, ASC, SPI) {
     return v;
   }
   function lineScore0(txt, P) {
+    // 그늘진 우물: 해골 소환수가 안 나온다
+    if (/^Skeletal Minions you would create instead/.test(txt)) return P.minion && /^Skeletal/.test(P.g.n) ? -200 : 0;
     const ck = txt;
     if (P._c.has(ck)) return P._c.get(ck);
     const t = txt.toLowerCase();
@@ -1957,6 +1969,8 @@ function makeEngine(D, ASC, SPI) {
         const w = wt[n.id],
           ju = P.U.e || P.U.a;
         let s = ju ? pctOf(ju.A, n.n) * 0.5 : w ? evalW(w.w, P) : stats(n.s, P) * 0.5;
+        // 그늘진 우물은 해골 소환수를 없앤다
+        if (n.n === 'Umbral Well' && P.minion && /^Skeletal/.test(P.g.n)) s = -1;
         if (ju) return { n, p, s };
         return { n, p, s: s * (/생명력|저항|방어|피해 30% 감폭|회피|흡수|불운/.test(w?.k || '') ? P.defW ** 0.5 : 1) };
       });
@@ -2442,7 +2456,10 @@ function makeEngine(D, ASC, SPI) {
         ...(P.minion
           ? [[`+${sl ? 4 : 3} to Level of all Spell Skills`, `모든 주문 스킬 레벨 +${sl ? 4 : 3}`]]
           : [
-              [`+${sl ? 5 : 4} to Level of all ${cap} Spell Skills`, `${eK} 주문 스킬 레벨 +${sl ? 5 : 4}`],
+              // 젬에 속성 태그가 없으면 속성 주문 레벨이 안 붙는다
+              P.g.g.includes(cap)
+                ? [`+${sl ? 5 : 4} to Level of all ${cap} Spell Skills`, `${eK} 주문 스킬 레벨 +${sl ? 5 : 4}`]
+                : [`+${sl ? 4 : 3} to Level of all Spell Skills`, `모든 주문 스킬 레벨 +${sl ? 4 : 3}`],
               [`${sl ? 94 : 55}% more Spell Damage`, `주문 피해 ${sl ? 94 : 55}% 증폭`],
               [
                 `Gain ${sl ? 57 : 29}% of Damage as Extra ${E === 'cold' ? 'Fire' : 'Cold'} Damage`,

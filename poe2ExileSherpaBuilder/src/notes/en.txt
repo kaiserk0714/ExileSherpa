@@ -1,3 +1,23 @@
+# 1.52.0 | 2026-12-26 | Improved
+## DPS
+- Compared 237 skills with PoB (up from 217) and fixed more differences. Skills within 10% of PoB went from 190 to 217
+- Fixed parts that only ignite, such as Solar Orb, Volatile Dead and Tear Through Reality, being counted as hits
+- Fixed Poison, Ignite and Bleeding duration modifiers being left out
+- Viper's Bite poisons now stack without a limit
+- Attacks with long cooldowns now keep warcry empowerment for longer
+- Added the extra damage Soul Extraction deals to targets with Decay
+- Conductive Runes now uses its own damage instead of the weapon's
+- Matched the attack speed of dual wielding basic attacks with PoB
+## Totems
+- Fixed Dark Effigy not receiving spell damage, cast speed and spell level modifiers
+- Added speed modifiers for skills used by totems and damage modifiers that apply while you have a totem
+## Minions
+- Fixed Bidding support damage applying to ordinary minion attacks. DPS and recommended supports for skeletal minions change
+- Matched the spell damage of Skeletal Frost Mages and Skeletal Storm Mages with PoB
+- Fixed Umbral Well, which removes skeletal minions, being recommended to Abyssal Liches who use them
+## PoB
+- Fixed basic attacks with two-handed or dual wielded weapons being exported as unusable in PoB
+
 # 1.51.0 | 2026-12-26 | Improved
 ## DPS
 - Checked 240 recommended builds against PoB's formulas and fixed the differences. Skills within 10% of PoB went from 65% to 88%

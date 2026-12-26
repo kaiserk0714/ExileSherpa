@@ -9,7 +9,7 @@ for f in glob.glob('/home/claude/src/pob/src/Data/Skills/*.lua'):
         for q in re.split(r'\n\t\t\[\d+\] = \{\n\t\t\tlabel',b)[1:]:
             l=re.match(r' = "([^"]*)"',q); m=re.search(r'baseFlags = \{(.*?)\n\t\t\t\}',q,re.S); L.append((l.group(1) if l else '',''.join(c for w,c in (('area','a'),('projectile','p'),('melee','m')) if m and re.search(r'\b%s = true'%w,m.group(1)))+('d' if 'spell_damage_modifiers_apply_to_skill_dot' in q else '')))
         FL[k]=L
-MG=json.load(open('/tmp/poe2patch/mg.json')); n=0
+n=0
 SK=json.load(open('/tmp/poe2patch/sk.json')); OUR={o['n']:o for o in json.load(open('/tmp/poe2patch/our.json'))}
 def fixbm(p):
     b=p.get('bm')
@@ -47,16 +47,16 @@ for g in D['G']+D.get('GR',[]):
         q=next((z for z in R.get(g['n'],[]) if z['set']==p['l']),None)
         if not q: continue
         old=p.get('hf')
-        for k in('hr','hf','nc','nh1'): p.pop(k,None)
+        for k in('hr','hf','hm','nc','nh1'): p.pop(k,None)
         if q.get('hs') and q.get('Speed'):
             h=q['hs']/q['Speed']; V=[z for X in OT for z in X.get(g['n'],[]) if z['set']==p['l'] and z.get('hs') and z.get('Speed')]
             if abs(h-1)>.03 and q.get('TotalDPS'):
                 # 속도가 달라도 초당 명중 횟수가 같으면 정해진 간격으로 때리는 스킬이다
-                if any(abs(z['Speed']/q['Speed']-1)>.03 and abs(z['hs']/q['hs']-1)<.005 for z in V) or (old and abs(old/q['hs']-1)<.005): p['hf']=round(q['hs'],4)
+                if any(abs(z['Speed']/q['Speed']-1)>.03 and abs(z['hs']/q['hs']-1)<.005 for z in V) or (old and abs(old/q['hs']-1)<.005): p['hf']=round(q['hs'],4); SL=[z for z in V if z['Speed']<q['hs']*.99 and abs(z['hs']/z['Speed']-1)<.01]; p.update({'hm':1} if SL else {})
                 else: p['hr']=round(h,4)
         if not q.get('AverageDamage') and q.get('TotalDot') and not p['k'].count(['display_statset_no_hit_damage',1]): p['nh1']=1
         o=OUR.get(g['n'])
-        if o and g['c'].get('cd') and q.get('Speed') and 'Trap' not in g['n'] and 'Channel' in g['st'] and q['Speed']>1.5/g['c']['cd'] : p['nc']=1
+        if o and g['c'].get('cd') and q.get('Speed') and 'Trap' not in g['n'] and 'Channel' in g['st'] and q['Speed']>3/g['c']['cd'] : p['nc']=1
         px=[]
         for m in q['mods']:
             k,nm,v,s=m.split('|',3)
@@ -66,11 +66,13 @@ for g in D['G']+D.get('GR',[]):
             if k=='gain' and re.match(r'(Physical|Fire|Cold|Lightning|Chaos)',nm): continue
             px.append([k,round(float(v),3)]+([t] if t else []))
         p['px']=px; n+=len(px)
-# 소환수 주문: 레벨별 값이 없어 PoB의 소환수 피해표를 따라가게 한다
-AD=D['AD']
-for n,t,h in(('Skeletal Frost Mage','cold',MG[0]),('Skeletal Storm Mage','lightning',MG[1])):
-    for p in next(g for g in D['G'] if g['n']==n)['c']['m']['g']['p']:
-        p['d']={t:[[round(h*AD[min(99,2*i+1)]*z,1) for i in range(40)] for z in(.7,1.3)]}
+# 소환수 주문: PoB가 소환수 레벨(젬 레벨의 두 배)로 계산하는 식 그대로 젬 레벨마다 값을 만든다
+LUA=''.join(open(f).read() for f in glob.glob('/home/claude/src/pob/src/Data/Skills/*.lua'))
+for n,t,k in(('Skeletal Frost Mage','cold','FrostBoltSkeletonMageMinion'),('Skeletal Storm Mage','lightning','ArcSkeletonMageMinion')):
+    b=re.search(r'\nskills\["%s"\] = \{.*?\n\}'%k,LUA,re.S).group(0); d0=None
+    for p,q in zip(next(g for g in D['G'] if g['n']==n)['c']['m']['g']['p'],re.split(r'\n\t\t\[\d+\] = \{\n\t\t\tlabel',b)[1:]):
+        F=lambda x:float((re.search(r'\t%s = ([\d.]+)'%x,q) or [0,0])[1]); v=re.search(r'\[1\] = \{ ([\d.]+), ([\d.]+), .*?statInterpolation = \{ 3, 3',q); B=F('baseEffectiveness') or 1
+        d0=p['d']={t:[[round(3.885209*B*(1+F('incrementalEffectiveness')*(l-1))*(1+F('damageIncrementalEffectiveness'))**(l-1)*float(z),1) for l in (min(100,2*i+2) for i in range(40))] for z in v.groups()]} if v else d0
 CF=json.load(open('/tmp/poe2patch/cf.json'))
 for g in D['G']:
     P=g['c']['p']+((g['c'].get('m') or {}).get('g',{}).get('p',[]))

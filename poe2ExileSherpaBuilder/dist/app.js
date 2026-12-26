@@ -242,7 +242,7 @@ const loadUR = () =>
 async function boot() {
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]);
   try {
-    const res = await fetch(AT + 'data.json?v=d1649645');
+    const res = await fetch(AT + 'data.json?v=1050d0b7');
     if (!res.ok) throw 0;
     const rd = res.body.getReader(),
       ch = [];

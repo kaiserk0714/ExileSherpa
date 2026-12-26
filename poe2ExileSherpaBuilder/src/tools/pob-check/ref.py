@@ -2,6 +2,7 @@ import os; VS=os.environ.get('V','A').replace('A','')
 import json,time
 from pob import *
 O=json.load(open('/tmp/poe2patch/our%s.json'%VS)); L=start()
+# 토템처럼 피해가 딸린 스킬에 있는 젬은 딸린 스킬의 부분도 읽는다(displaySkillList)
 L.execute("""
 TY={'Physical','Fire','Cold','Lightning','Chaos'}
 function MODS()
@@ -25,6 +26,9 @@ function RUN(lv)
   r[1]=go()
   local ae=build.calcsTab.mainEnv.player.mainSkill.activeEffect
   local ss=ae.grantedEffect.statSets or {}
+  if #ss<2 and (r[1].o.TotalDPS or 0)==0 then for si=2,#(g.displaySkillList or {}) do g.mainActiveSkill=si; local x=go(); local a2=build.calcsTab.mainEnv.player.mainSkill.activeEffect; local s2=a2.grantedEffect.statSets or {}; x.l=(s2[1] or {}).label; r[#r+1]=x
+    for i=2,#s2 do if a2.srcInstance then a2.srcInstance.statSet=a2.srcInstance.statSet or {}; a2.srcInstance.statSet[a2.grantedEffect.id]=i; local y=go(); y.l=s2[i].label; r[#r+1]=y end end end
+    g.mainActiveSkill=1 end
   r.sets={}
   for i,s in ipairs(ss) do r.sets[i]=s.label or '?' end
   for i=2,#ss do if ae.srcInstance then ae.srcInstance.statSet=ae.srcInstance.statSet or {}; ae.srcInstance.statSet[ae.grantedEffect.id]=i; r[i]=go() end end
@@ -39,7 +43,7 @@ for o in O:
         for i in range(1,20):
             z=q[i]
             if not z: break
-            d={k:z['e'][k] for k in F if isinstance(z['e'][k],(int,float))}; d['pC']=z['o']['CombinedDPS']; d['full']=z['o']['FullDPS']; d['dm']=z['e']['DpsMultiplier']; d['bh']=z['o']['BoostedAttackHitEffect']; d['bu']=z['o']['BoostedAttackUptimeRatio']; d['ae']=z['e']['AftershockEffect']; d['hs']=z['o']['HitSpeed']; d['TotalDot']=z['e']['TotalDot']; d['name']=z['n']; d['min']=z['min']; d['set']=q['sets'][i]; d['mods']=[z['mods'][j] for j in range(1,len(z['mods'])+1)] if z['mods'] else []
+            d={k:z['e'][k] for k in F if isinstance(z['e'][k],(int,float))}; d['pC']=z['o']['CombinedDPS']; d['full']=z['o']['FullDPS']; d['dm']=z['e']['DpsMultiplier']; d['bh']=z['o']['BoostedAttackHitEffect']; d['bu']=z['o']['BoostedAttackUptimeRatio']; d['ae']=z['e']['AftershockEffect']; d['hs']=z['o']['HitSpeed']; d['TotalDot']=z['e']['TotalDot']; d['name']=z['n']; d['min']=z['min']; d['set']=z['l'] or q['sets'][i]; d['mods']=[z['mods'][j] for j in range(1,len(z['mods'])+1)] if z['mods'] else []
             mh=z['mh']; d['mh']={k:mh[k] for k in F+['PhysicalMin','PhysicalMax'] if isinstance(mh[k],(int,float))} if mh else None
             P.append(d)
         R[o['n']]=P

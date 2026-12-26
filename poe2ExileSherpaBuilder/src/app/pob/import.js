@@ -38,6 +38,7 @@ const pk2 = () => !!(IM && IM.pw === 2 && WS && WS.x && WS.c.g.n === IM.main && 
     'gs',
     'mg',
     'tb',
+    'sq',
     'gq',
     'sg',
     'ri',

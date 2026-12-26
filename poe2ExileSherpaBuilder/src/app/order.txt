@@ -92,3 +92,4 @@ guide/ai-make.js
 skill/window.js
 gear/screen-parts.js
 pob/output.js
+skill/squire.js

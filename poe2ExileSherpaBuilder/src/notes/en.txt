@@ -1,3 +1,8 @@
+# 1.54.0 | 2026-12-26 | Improved
+## Squire
+- Added six Squire gear slots and five gem sockets for Knight
+- Added Squire attributes and estimated Squire DPS
+
 # 1.53.0 | 2026-12-26 | Improved
 ## DPS analysis
 - Show hit damage, Poison, Ignite, Bleeding and damage over time separately, with share, duration and stacks

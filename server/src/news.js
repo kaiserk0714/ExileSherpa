@@ -24,11 +24,12 @@ export async function listNews(env, request) {
   const user = await requireUser(env, request);
   const all = `WITH news AS (${newsSql(!!user.is_admin)})`;
   const seen = user.news_read_at || '';
-  const count = await env.DB.prepare(`${all} SELECT COUNT(*) AS n FROM news WHERE created_at > ?2`)
-    .bind(user.id, seen).first();
-  const { results } = await env.DB.prepare(
-    `${all} SELECT n.*, u.nickname FROM news n LEFT JOIN users u ON u.id = n.author_id ORDER BY n.created_at DESC LIMIT ?2`
-  ).bind(user.id, setting(env, 'PAGE_SIZE')).all();
+  const [count, { results }] = await Promise.all([
+    env.DB.prepare(`${all} SELECT COUNT(*) AS n FROM news WHERE created_at > ?2`).bind(user.id, seen).first(),
+    env.DB.prepare(
+      `${all} SELECT n.*, u.nickname FROM news n LEFT JOIN users u ON u.id = n.author_id ORDER BY n.created_at DESC LIMIT ?2`
+    ).bind(user.id, setting(env, 'PAGE_SIZE')).all(),
+  ]);
   // 쪽지는 보낸 운영자를 알리지 않으며, title 칸에 내용이, build_title 칸에 정지 끝 시각이 온다
   const items = results.map((row) => (row.type === 'notice'
     ? { type: row.type, id: row.id, note: row.title, bannedUntil: row.build_title, createdAt: row.created_at, new: row.created_at > seen }

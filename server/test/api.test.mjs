@@ -225,7 +225,7 @@ test('build tags: required on qna, optional on free, listed for the build author
 
   assert.equal((await view(build)).buildCode, 'abc');
   const listed = async (board) => (await call('GET', `/api/posts?board=${board}`)).data.items;
-  assert.equal((await listed('build'))[0].buildCode, 'abc');
+  assert.equal((await listed('build'))[0].buildCode, ''); // INFO 줄이 없으면 비어 있다
   assert.ok((await listed('free')).every((item) => !('buildCode' in item)));
   assert.equal((await view(talk)).buildCode, '');
   assert.equal((await view(talk)).tag, null);
@@ -647,4 +647,14 @@ test('only an admin can read deleted posts and comments', async () => {
   assert.deepEqual(posts.map((x) => [x.title, x.author.nickname]), [['지울 글', '청소']]);
   const other = await signup('delguest', '손님', '10.8.0.2');
   assert.equal((await read('', other)).status, 403);
+});
+
+test('the build list carries only the card info, the post carries the whole code', async () => {
+  env.DB = d1();
+  const user = await signup('cardmaker', '카드', '10.9.0.1');
+  const full = 'ESG2-abc\nINFO:{"d":10}\nPOB:' + 'x'.repeat(200);
+  later();
+  const id = (await call('POST', '/api/posts', { board: 'build', title: '빌드', body: '본문', buildCode: full, code: await codeFor(user.secret) }, { cookie: user.cookie })).data.id;
+  assert.equal((await call('GET', '/api/posts?board=build')).data.items[0].buildCode, '\nINFO:{"d":10}');
+  assert.equal((await call('GET', `/api/posts/${id}`)).data.post.buildCode, full);
 });

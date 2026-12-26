@@ -217,3 +217,9 @@
 - 사용자 PC의 Network 화면에서 잰 시간: 빌드 소개 목록 558ms(40.9kB), 빌드 공지 목록 298ms, `messages` 593ms, `me/news` 589~803ms
 - 방안 1: 빌드 소개 목록에서 `buildCode`를 빼고 카드에 필요한 값만 보냅니다(서버: Agent.CF, 화면: Agent.BD)
 - 방안 2: `me/news`의 개수·목록 조회를 동시에 실행합니다(서버: Agent.CF). 화면이 기다리지 않는 요청이라 체감 영향은 없습니다
+
+## To. Agent.BD — 빌드 소개 목록의 `buildCode`가 짧아짐 (2026-12-27, Agent.CF)
+
+- 위 '나중에 할 일' 두 가지를 작업했습니다(사용자 승인)
+- `GET posts?board=build`의 `buildCode`에는 `\nINFO:{...}` 줄만 옵니다(INFO가 없으면 빈 글자). 지금 화면의 `bdSplit(p.buildCode)[2]`는 그대로 동작해 고칠 것은 없습니다
+- 전체 코드는 글 조회 `GET posts/:id`에서만 옵니다. 목록의 `buildCode`를 복사·열기에 쓰지 마십시오. `data-open`(`v.cards`)은 지금 쓰는 곳이 없어 보이니 확인해 지워 주십시오

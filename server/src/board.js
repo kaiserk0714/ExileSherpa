@@ -215,7 +215,12 @@ export async function listPosts(env, request, body, params, url) {
      ORDER BY p.pinned DESC, p.id DESC LIMIT ? OFFSET ?`
     ).bind(...binds, at.size, at.offset).all(),
   ]);
-  // 빌드 소개는 카드를 그릴 빌드 코드를 함께 보낸다. 가려진 글은 작성자와 운영자에게만 준다
+  // 빌드 소개 목록은 카드를 그릴 INFO 줄만 보낸다. 가려진 글은 작성자와 운영자에게만 준다
+  const cardInfo = (code) => {
+    const head = code.split('\nPOB:', 1)[0];
+    const from = head.indexOf('\nINFO:');
+    return from < 0 ? '' : head.slice(from);
+  };
   const viewer = build && results.some(isHidden) ? await currentUser(env, request) : null;
   const tagItem = (row) => {
     if (row.tag_id === null) return null;
@@ -223,7 +228,7 @@ export async function listPosts(env, request, body, params, url) {
     return { id: row.t_id, title: shown({ blind: row.t_blind }, row.t_title) };
   };
   const items = results.map((row) => ({
-    ...(build && { buildCode: isHidden(row) && !owns(viewer, row) ? '' : row.build_code }),
+    ...(build && { buildCode: isHidden(row) && !owns(viewer, row) ? '' : cardInfo(row.build_code) }),
     ...(tagged && { tag: tagItem(row) }),
     id: row.id, no: row.no, board: row.board, title: shown(row, row.title), author: author(row), createdAt: row.created_at,
     commentCount: row.comment_count, status: row.status, views: row.views, likes: row.like_count, blind: isHidden(row), pinned: !!row.pinned,

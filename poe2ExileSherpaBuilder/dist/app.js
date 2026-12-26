@@ -25305,7 +25305,7 @@ const auErr = e => {
 function auTop() {
   $('usr').hidden = false;
   $('usr').innerHTML = auUser
-    ? `<b title="${esc(auUser.nickname)}">${esc(auUser.nickname)}</b><span><button type="button" class="btn" id="auo">로그아웃</button><button type="button" class="btn" id="aum">내정보</button></span>`
+    ? `<div class="usr-card"><b title="${esc(auUser.nickname)}">${esc(auUser.nickname)}</b><button type="button" class="btn" id="auo">로그아웃</button><button type="button" class="btn" id="aum">내정보</button></div>`
     : '<button type="button" class="btn on" id="aui">로그인</button>';
 }
 const auCodeIn = '<label for="au-code">인증 앱 6자리</label><input id="au-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>';

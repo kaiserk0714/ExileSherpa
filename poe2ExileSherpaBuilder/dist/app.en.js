@@ -25303,7 +25303,7 @@ const auErr = e => {
 function auTop() {
   $('usr').hidden = false;
   $('usr').innerHTML = auUser
-    ? `<b title="${esc(auUser.nickname)}">${esc(auUser.nickname)}</b><span><button type="button" class="btn" id="auo">Log out</button><button type="button" class="btn" id="aum">My account</button></span>`
+    ? `<div class="usr-card"><b title="${esc(auUser.nickname)}">${esc(auUser.nickname)}</b><button type="button" class="btn" id="auo">Log out</button><button type="button" class="btn" id="aum">My account</button></div>`
     : '<button type="button" class="btn on" id="aui">Log in</button>';
 }
 const auCodeIn = '<label for="au-code">6-digit code from your app</label><input id="au-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>';

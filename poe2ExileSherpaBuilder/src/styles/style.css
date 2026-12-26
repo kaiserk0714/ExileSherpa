@@ -16027,17 +16027,33 @@ div.sm {
   #usr[hidden] {
     width: 190px;
   }
-  #usr span .btn {
-    min-height: 32px;
-    padding: 3px 9px;
-  }
 }
-#usr span {
-  display: flex;
-  gap: 6px;
+/* 닉네임 칸 아래에 같은 폭의 버튼 둘 */
+.usr-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 6px;
+  width: 100%;
+  min-width: 180px;
+  box-sizing: border-box;
+  padding: 5px 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+#usr .usr-card b {
+  grid-column: 1 / -1;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  text-align: center;
+  line-height: 24px;
+  padding: 0 6px;
+}
+#usr .usr-card .btn {
+  min-height: 30px;
+  padding: 2px 4px;
+  font-size: 13px;
 }
 #usr b {
-  max-width: 100%;
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;

@@ -203,3 +203,10 @@
 1. 받은 목록을 기억해 두고 게시판을 다시 열면 먼저 보여 준 뒤, 새로 받아 바꿔 주십시오. 체감 효과가 가장 큽니다
 2. 글 조회 응답에 `near: {prev, next}`(글 id 또는 null)와 `post.tag.buildCode`가 옵니다. `bdNear`의 목록 다시 받기와 태그한 빌드를 `posts/:id`로 받는 것을 없애 주십시오. `prev`는 이전글, `next`는 다음글입니다. 검색 중이면 `GET posts/:id?q=&by=`처럼 목록과 같은 조건을 붙여 주십시오(버그 게시판은 `status`도)
 3. 메뉴를 옮길 때 '계산 중…'이 한 번씩 뜬다고 사용자가 말했습니다. 게시판에서 나올 때 빌드를 다시 계산하는지 확인해 주십시오
+
+## To. Agent.BD — 서버 관리에 '삭제 글' 탭 (2026-12-27, Agent.CF)
+
+- 사용자 승인: '서버 관리'에 삭제 글 탭을 넣기로 함. 화면은 바꾸기 전에 방법을 사용자에게 알리고 시안부터 보여 주십시오
+- `GET admin/deleted?kind=post|comment&page=` (kind 없으면 전부, 운영자 전용, 최근 삭제 순)
+- 응답 `{items, page, pageCount}`, 항목: `{id, kind, postId, board, title, body, buildCode, author{id, loginId, nickname}, createdAt, deletedAt, expiresAt}`. 댓글의 `title`은 원글이 남아 있을 때만 옵니다(없으면 null)
+- 보기만 합니다. 복구 기능은 없습니다(사용자가 전에 정한 규칙: 삭제한 정보는 복구해 주지 않음)

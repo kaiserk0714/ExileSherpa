@@ -586,6 +586,27 @@ async function report(env, request, body, id, kind, table) {
 export const reportPost = (env, request, body, [id]) => report(env, request, body, id, 'post', 'posts');
 export const reportComment = (env, request, body, [id]) => report(env, request, body, id, 'comment', 'comments');
 
+// 삭제한 글·댓글 백업. 운영자만 보며 보관 기한이 지난 것은 보이지 않는다
+export async function listDeleted(env, request, body, params, url) {
+  await requireUser(env, request, { admin: true });
+  const kind = url.searchParams.get('kind');
+  if (kind !== null && !['post', 'comment'].includes(kind)) fail('invalid');
+  const where = `WHERE d.expires_at > ?${kind === null ? '' : ' AND d.kind = ?'}`;
+  const binds = [nowSeconds(env), ...(kind === null ? [] : [kind])];
+  const p = await paging(env, url, `SELECT COUNT(*) AS n FROM deleted_content d ${where}`, binds);
+  const { results } = await env.DB.prepare(
+    `SELECT d.*, p.title AS post_title, COALESCE(d.board, p.board) AS on_board
+     FROM deleted_content d LEFT JOIN posts p ON d.kind = 'comment' AND p.id = d.post_id
+     ${where} ORDER BY d.id DESC LIMIT ? OFFSET ?`
+  ).bind(...binds, p.size, p.offset).all();
+  const items = results.map((row) => ({
+    id: row.id, kind: row.kind, postId: row.post_id, board: row.on_board, title: row.title ?? row.post_title,
+    body: row.body, buildCode: row.build_code, author: { id: row.author_id, loginId: row.login_id, nickname: row.nickname },
+    createdAt: row.created_at, deletedAt: row.deleted_at, expiresAt: new Date(row.expires_at * 1000).toISOString(),
+  }));
+  return json({ items, page: p.page, pageCount: p.pageCount });
+}
+
 export async function listReports(env, request, body, params, url) {
   await requireUser(env, request, { admin: true });
   const from = `FROM reports r

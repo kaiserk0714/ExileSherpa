@@ -627,3 +627,24 @@ test('a post carries its neighbours in list order and the tagged build code', as
   const question = await send('/api/posts', { board: 'qna', title: '질문', body: '본문', buildCode: '', tagId: build });
   assert.equal((await call('GET', `/api/posts/${question}`)).data.post.tag.buildCode, 'xyz');
 });
+
+test('only an admin can read deleted posts and comments', async () => {
+  env.DB = d1();
+  const admin = await signup('delboss', '청소', '10.8.0.1');
+  env.DB.raw.exec(`UPDATE users SET is_admin = 1 WHERE id = ${admin.id}`);
+  const send = async (method, path, extra = {}) => {
+    later();
+    return (await call(method, path, { ...extra, code: await codeFor(admin.secret) }, { cookie: admin.cookie })).data;
+  };
+  const read = (query = '', who = admin) => call('GET', `/api/admin/deleted${query}`, undefined, { cookie: who.cookie });
+  const post = (await send('POST', '/api/posts', { board: 'notice', title: '지울 글', body: '본문', buildCode: '' })).id;
+  const comment = (await send('POST', `/api/posts/${post}/comments`, { body: '지울 댓글' })).id;
+  await send('DELETE', `/api/comments/${comment}`);
+  const first = (await read()).data.items;
+  assert.deepEqual([first[0].kind, first[0].title, first[0].board, first[0].body], ['comment', '지울 글', 'notice', '지울 댓글']);
+  await send('DELETE', `/api/posts/${post}`);
+  const posts = (await read('?kind=post')).data.items;
+  assert.deepEqual(posts.map((x) => [x.title, x.author.nickname]), [['지울 글', '청소']]);
+  const other = await signup('delguest', '손님', '10.8.0.2');
+  assert.equal((await read('', other)).status, 403);
+});

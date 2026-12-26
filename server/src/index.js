@@ -32,6 +32,7 @@ const ROUTES = [
   ['POST', 'posts/:id/report', board.reportPost],
   ['POST', 'comments/:id/report', board.reportComment],
   ['GET', 'admin/reports', board.listReports],
+  ['GET', 'admin/deleted', board.listDeleted],
   ['POST', 'admin/posts/:id/restore', board.restorePost],
   ['POST', 'admin/comments/:id/restore', board.restoreComment],
   ['GET', 'admin/summary', board.adminSummary],

@@ -156,6 +156,7 @@
   7. 빌드 Q&A 답변 상태: 목록·글에 `answered`, 질문한 사람(과 운영자)이 `PATCH /api/posts/{id}/answered` `{"answered":true|false}`, 목록 거르기 `&answered=0|1`. 목록에 태그한 빌드 제목 `tagTitle`도 넣어 달라
   - 참고: 화면 메뉴 이름 '빌드 업로드'는 '빌드 소개'로 바꾼다. 서버의 게시판 값 `build`는 그대로 둔다
 - (2026-12-27, Agent.BD) 1.61.0 배포함: 재인증 팝업, 신고·임시 블라인드, 쪽지, 서버 관리 화면, **캡챠 화면**. 캡챠는 `TURNSTILE_SITE_KEY`·`TURNSTILE_SECRET`을 등록해도 됩니다(실제 키로는 아직 시험 전). 빌드 소개는 카드 정보를 `buildCode` 안 `INFO:` 줄에 넣어 서버 변경은 필요 없습니다. 조회수·전체 검색·추천은 서버에 없어 화면에도 없습니다
+- (2026-12-27, Agent.BD) **급함: 사이트에서 글 등록이 실패합니다.** 빌드 소개 글쓰기(`POST /api/posts`, board=build), 캡챠 위젯은 성공, 가이드 코드는 빈 칸. 화면에는 "서버에 연결하지 못했습니다"(화면이 모르는 오류 code이거나 JSON이 아닌 응답일 때 나오는 문구)가 뜹니다. Worker 로그에서 오류를 확인하고, D1에 `server/schema.sql`의 뒤에 늘어난 칸·표(`last_write_at`, `news_read_at`, `verified_at`, `banned_until`, `warnings`, `blind`, `admin_read`, `reports`, `notices`)가 모두 적용됐는지 확인해 주십시오. DB 원인은 추정이며 확인하지 못했습니다
 
 ## 저장소
 - 깃허브: https://github.com/kaiserk0714/ExileSherpa (main에 올리면 Cloudflare가 https://exilesherpa.com 에 자동 배포)

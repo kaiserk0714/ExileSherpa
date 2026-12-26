@@ -15752,3 +15752,79 @@ div.sm {
   padding-left: 8px;
   padding-right: 0;
 }
+
+/* DPS 분석: PoB와 다를 수 있음, 피해 종류 */
+.dp-l .pgb {
+  display: grid;
+  gap: 2px;
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border-left: 3px solid #d5a94a;
+  background: rgba(213, 169, 74, 0.1);
+}
+.dp-l .pgb b {
+  color: #f0c95c;
+}
+.dp-l .pgb span {
+  color: #c6ced7;
+}
+.alr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 64px;
+  gap: 0 10px;
+  align-items: baseline;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--ln, #39434d);
+}
+.alr:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.alr:first-child {
+  padding-top: 2px;
+}
+.alr b:nth-child(2),
+.alr small {
+  text-align: right;
+}
+.alr small,
+.alr span {
+  color: #b4bec9;
+  font-size: 14px;
+}
+.alr span {
+  grid-column: 1 / -1;
+}
+
+.dp-u {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: none;
+  margin: -2px 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ln, #39434d);
+}
+.dp-u p {
+  flex: 1;
+  margin: 0;
+  color: #b4bec9;
+}
+.dp-u p b {
+  color: #e6e9ed;
+}
+.dp-u .seg {
+  flex: none;
+}
+.dp-u .seg button {
+  min-height: 32px;
+  padding: 2px 12px;
+}
+.dp-u .seg .on {
+  background: #f3f5f7;
+}
+
+.dp-g .zrv,
+.dp-g .pfr b {
+  white-space: nowrap;
+}

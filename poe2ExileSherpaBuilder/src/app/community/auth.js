@@ -28,7 +28,9 @@ const auMsg = {
   banned: '작성이 차단된 계정입니다',
   not_found: '삭제되었거나 없는 글입니다',
   too_fast: '잠시 뒤에 다시 써 주십시오',
-  nick_long: '닉네임은 한글 10자, 영문 15자까지입니다'
+  nick_long: '닉네임은 한글 10자, 영문 15자까지입니다',
+  captcha: '자동 입력 확인에 실패했습니다. 다시 확인해 주십시오',
+  already_reported: '이미 신고했습니다'
 };
 // 닉네임 길이는 영문·숫자·_를 1, 그 밖의 글자를 1.5로 센다
 const AU_NICK_MAX = 15,
@@ -41,8 +43,9 @@ const auErr = e => {
 // 상단 오른쪽: 로그인 전에는 로그인 버튼, 로그인 뒤에는 닉네임과 로그아웃
 function auTop() {
   $('usr').hidden = false;
+  $('usr').onclick = e => e.target.id === 'auad' && adOpen();
   $('usr').innerHTML = auUser
-    ? `<div class="usr-card"><b title="${esc(auUser.nickname)}">${esc(auUser.nickname)}</b><button type="button" class="btn" id="auo">로그아웃</button><button type="button" class="btn" id="aum">내정보<i class="usr-new" title="새 소식이 있습니다" hidden>!</i></button></div>`
+    ? `<div class="usr-card"><b title="${esc(auUser.nickname)}">${esc(auUser.nickname)}</b><button type="button" class="btn" id="auo">로그아웃</button>${auUser.isAdmin && auCfg.adminPanel ? '<button type="button" class="btn ad-open" id="auad">서버 관리</button>' : ''}<button type="button" class="btn" id="aum">내정보<i class="usr-new" title="새 소식이 있습니다" hidden>!</i></button></div>`
     : '<button type="button" class="btn on" id="aui">로그인</button>';
   auFit();
   auNews();
@@ -107,7 +110,7 @@ function auJoin() {
 }
 function auAgree() {
   auShow(
-    `<h2 id="auh">가입 전에 확인해 주십시오</h2><h3>받지 않는 항목</h3><p>이메일 · 이름 · 생년월일 · 주소 · 전화번호 · 비밀번호 · 하드웨어 정보</p><h3>저장하는 항목</h3><p>계정: 아이디 · 닉네임 · 인증 비밀값(암호화) · 가입일 · 차단 여부</p><p>작성한 것: 글 · 빌드 코드 · 댓글 · 문의와 답장 · 작성·수정 시각</p><p>삭제한 글·댓글: 분쟁 대응과 법령에 따른 수사 협조를 위해 최대 3개월 보관</p><p>보안: 로그인 상태 · 로그인 실패 횟수와 잠금 시각 · 마지막으로 쓴 인증번호의 시간 구간</p><p>가입 IP를 변환한 값 (중복 가입 방지용, 1주일 뒤 삭제)</p><p>탈퇴하면 아이디와 닉네임만 재사용할 수 없게 저장됩니다.</p><h3>꼭 알아 두십시오</h3><p class="au-warn">아이디를 잊거나 휴대폰 분실·파손으로 인하여 인증할 수 없으면 계정을 영구히 되찾을 수 없습니다.</p><p class="au-warn">이 경우 작성한 글은 남고 본인이 지울 수 없습니다.</p><p>가입하면 1주일 동안 다시 가입할 수 없습니다.</p><p class="au-e" role="alert"></p><div class="au-b"><button type="button" class="btn" data-au="back">동의 안 함</button><button type="button" class="btn on" data-au="start">동의하고 QR 생성</button></div>`,
+    `<h2 id="auh">가입 전에 확인해 주십시오</h2><h3>받지 않는 항목</h3><p>이메일 · 이름 · 생년월일 · 주소 · 전화번호 · 비밀번호 · 하드웨어 정보</p><h3>저장하는 항목</h3><p>계정: 아이디 · 닉네임 · 인증 비밀값(암호화) · 가입일 · 차단 여부</p><p>작성한 것: 글 · 빌드 코드 · 댓글 · 문의와 답장 · 작성·수정 시각</p><p>운영: 신고 기록 · 경고 횟수 · 운영자 쪽지 (탈퇴하면 삭제)</p><p>삭제한 글·댓글: 분쟁 대응과 법령에 따른 수사 협조를 위해 최대 3개월 보관</p><p>보안: 로그인 상태 · 로그인 실패 횟수와 잠금 시각 · 마지막으로 쓴 인증번호의 시간 구간</p><p>가입 IP를 변환한 값 (중복 가입 방지용, 1주일 뒤 삭제)</p><p>탈퇴하면 아이디와 닉네임만 재사용할 수 없게 저장됩니다.</p><h3>꼭 알아 두십시오</h3><p class="au-warn">아이디를 잊거나 휴대폰 분실·파손으로 인하여 인증할 수 없으면 계정을 영구히 되찾을 수 없습니다.</p><p class="au-warn">이 경우 작성한 글은 남고 본인이 지울 수 없습니다.</p><p>가입하면 1주일 동안 다시 가입할 수 없습니다.</p><p class="au-e" role="alert"></p><div class="au-b"><button type="button" class="btn" data-au="back">동의 안 함</button><button type="button" class="btn on" data-au="start">동의하고 QR 생성</button></div>`,
     true
   );
 }
@@ -198,5 +201,5 @@ $('usr').addEventListener('click', e => {
   try {
     auCfg = await auApi('config');
   } catch (e) {}
-  auNews();
+  auTop();
 })();

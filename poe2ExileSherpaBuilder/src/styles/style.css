@@ -16269,6 +16269,7 @@ div.sm {
   margin-bottom: 14px;
 }
 .bd-flt input {
+  width: 220px;
   margin-left: auto;
 }
 .bd-grid {
@@ -16308,3 +16309,21 @@ div.sm {
 .bd-bcard > .btn {
   align-self: flex-end;
 }
+.bd-t .n { width: 70px; }
+.bd-nav { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 8px; }
+#usr .ad-open { grid-column: 1 / -1; }
+.dl.ad { width: min(1100px, 96vw); height: min(760px, 92vh); }
+.ad-main { overflow: auto; }
+.ad-main.two { display: grid; grid-template-columns: 300px 1fr; gap: 14px; align-items: start; }
+.ad-side, .ad-body { display: flex; flex-direction: column; gap: 8px; }
+.ad-sub, .ad-foot, .ad-days { display: flex; flex-wrap: wrap; gap: 6px; }
+.ad-it, .ad-cm, .ad-row { display: flex; flex-direction: column; gap: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: none; color: inherit; text-align: left; }
+.ad-row { flex-direction: row; justify-content: space-between; align-items: center; }
+.ad-it.on { border-color: #f2dc6b; }
+.ad-cm.me { margin-left: 40px; }
+.ad-w { font-style: normal; color: var(--dim); }
+.ad-w.hot { color: #ff7b7b; }
+.ad-u .a { width: 280px; text-align: right; }
+.btn.bad { border-color: #a04444; }
+.ad-pg { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 10px; }
+.bd-t .e { height: 120px; text-align: center; }

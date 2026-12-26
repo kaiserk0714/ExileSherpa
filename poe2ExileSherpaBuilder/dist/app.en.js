@@ -25306,7 +25306,9 @@ const auMsg = {
   banned: 'This account is blocked from posting',
   not_found: 'This post was deleted or does not exist',
   too_fast: 'Please try again in a moment',
-  nick_long: 'Nicknames can be up to 15 English or 10 Korean characters'
+  nick_long: 'Nicknames can be up to 15 English or 10 Korean characters',
+  captcha: 'Captcha failed. Please try again',
+  already_reported: 'Already reported'
 };
 // 닉네임 길이는 영문·숫자·_를 1, 그 밖의 글자를 1.5로 센다
 const AU_NICK_MAX = 15,
@@ -25319,8 +25321,9 @@ const auErr = e => {
 // 상단 오른쪽: 로그인 전에는 로그인 버튼, 로그인 뒤에는 닉네임과 로그아웃
 function auTop() {
   $('usr').hidden = false;
+  $('usr').onclick = e => e.target.id === 'auad' && adOpen();
   $('usr').innerHTML = auUser
-    ? `<div class="usr-card"><b title="${esc(auUser.nickname)}">${esc(auUser.nickname)}</b><button type="button" class="btn" id="auo">Log out</button><button type="button" class="btn" id="aum">My account<i class="usr-new" title="You have something new" hidden>!</i></button></div>`
+    ? `<div class="usr-card"><b title="${esc(auUser.nickname)}">${esc(auUser.nickname)}</b><button type="button" class="btn" id="auo">Log out</button>${auUser.isAdmin && auCfg.adminPanel ? '<button type="button" class="btn ad-open" id="auad">Admin</button>' : ''}<button type="button" class="btn" id="aum">My account<i class="usr-new" title="You have something new" hidden>!</i></button></div>`
     : '<button type="button" class="btn on" id="aui">Log in</button>';
   auFit();
   auNews();
@@ -25385,7 +25388,7 @@ function auJoin() {
 }
 function auAgree() {
   auShow(
-    `<h2 id="auh">Please read before signing up</h2><h3>What we do not collect</h3><p>Email · name · date of birth · address · phone number · password · hardware information</p><h3>What we store</h3><p>Account: ID · nickname · authenticator secret (encrypted) · sign-up date · ban status</p><p>Content: posts · build codes · comments · messages to the operator and replies · created and edited times</p><p>Deleted posts and comments: kept up to 3 months to handle disputes and cooperate with lawful investigations</p><p>Security: login sessions · failed attempts and lock time · time window of the last used code</p><p>A converted form of your sign-up IP (to prevent duplicate accounts, deleted after 1 week)</p><p>If you delete your account, only the ID and nickname are kept so they cannot be reused.</p><h3>Important</h3><p class="au-warn">If you forget your ID, or cannot verify because your phone is lost or damaged, the account can never be recovered.</p><p class="au-warn">In that case your posts remain and you cannot delete them.</p><p>After signing up you cannot sign up again for 1 week.</p><p class="au-e" role="alert"></p><div class="au-b"><button type="button" class="btn" data-au="back">Decline</button><button type="button" class="btn on" data-au="start">Agree and create QR</button></div>`,
+    `<h2 id="auh">Please read before signing up</h2><h3>What we do not collect</h3><p>Email · name · date of birth · address · phone number · password · hardware information</p><h3>What we store</h3><p>Account: ID · nickname · authenticator secret (encrypted) · sign-up date · ban status</p><p>Content: posts · build codes · comments · messages to the operator and replies · created and edited times</p><p>Moderation: report records · warning count · operator notes (deleted on withdrawal)</p><p>Deleted posts and comments: kept up to 3 months to handle disputes and cooperate with lawful investigations</p><p>Security: login sessions · failed attempts and lock time · time window of the last used code</p><p>A converted form of your sign-up IP (to prevent duplicate accounts, deleted after 1 week)</p><p>If you delete your account, only the ID and nickname are kept so they cannot be reused.</p><h3>Important</h3><p class="au-warn">If you forget your ID, or cannot verify because your phone is lost or damaged, the account can never be recovered.</p><p class="au-warn">In that case your posts remain and you cannot delete them.</p><p>After signing up you cannot sign up again for 1 week.</p><p class="au-e" role="alert"></p><div class="au-b"><button type="button" class="btn" data-au="back">Decline</button><button type="button" class="btn on" data-au="start">Agree and create QR</button></div>`,
     true
   );
 }
@@ -25476,7 +25479,7 @@ $('usr').addEventListener('click', e => {
   try {
     auCfg = await auApi('config');
   } catch (e) {}
-  auNews();
+  auTop();
 })();
 // ---- 가이드 코드 → 구간을 모두 담은 PoB 코드 하나 (PoB의 Loadouts)
 function gyMergePob(xml, names) {
@@ -25603,7 +25606,7 @@ const BD_MENU = [
 const BD_NAME = Object.fromEntries([['build_notice', 'Announcements'], ...BD_MENU.flatMap(g => g[2])]),
   // 빌드 태그를 쓰는 게시판: 1이면 꼭 골라야 한다. 서버가 /api/config에 buildTag를 줄 때만 켠다
   BD_TAG = { free: 0, qna: 1 },
-  BD_ST = { received: 'Received', checking: 'Checking', fixed: 'Fixed' };
+  BD_ST = { received: 'Received', checking: 'Checking', working: 'Working', fixed: 'Done' };
 const bdEl = document.createElement('section'),
   bdD = document.createElement('dialog'),
   bdOpen = { cm: 0, sp: 0 };
@@ -25623,7 +25626,8 @@ async function bdApi(path, method, body) {
   if (!res.ok) throw new Error(data.error?.code || 'server_error');
   return data;
 }
-const bdWhy = e => auMsg[e.message] || 'Could not reach the server. Please try again shortly';
+const bdWhy = e =>
+  e.message === 'banned' && auUser?.bannedUntil ? `Restricted until ${bdDate(auUser.bannedUntil, 1)}` : auMsg[e.message] || 'Could not reach the server. Please try again shortly';
 // 오늘 글은 시각, 올해 글은 월-일, 그 전은 연-월-일
 function bdDate(iso, full) {
   const d = new Date(iso),
@@ -25714,19 +25718,20 @@ async function bdList(v, put) {
     write = admin && !auUser?.isAdmin ? '' : `<button type="button" class="btn on" data-act="new">${v.board === 'bug' ? 'Report' : 'Write'}</button>`;
   if (v.board === 'build') return bdCards(v, r, write, put);
   put(
-    `<div class="bd-h"><h2>${BD_NAME[v.board]}</h2>${v.board === 'bug' ? '<span class="dim">Visible to everyone</span>' : ''}<span class="r">${write}</span></div>` +
-      (r.items.length
-        ? `<table class="bd-t"><tr><th>Title</th><th class="s">Author</th><th class="d">Date</th></tr>${r.items
-            .map(p => `<tr><td>${bdStatus(p.status)}<button type="button" data-post="${p.id}">${esc(p.title)}</button>${p.commentCount ? `<b>[${p.commentCount}]</b>` : ''}</td><td class="s">${bdWho(p.author)}</td><td class="d">${bdDate(p.createdAt)}</td></tr>`)
-            .join('')}</table>${bdPager(r.page, r.pageCount)}`
-        : '<p class="bd-card dim">No posts yet</p>')
+    `<div class="bd-h bd-bar"><h2>${BD_NAME[v.board]}</h2>${v.board === 'bug' ? '<span class="dim">Visible to everyone</span>' : ''}<span class="r">${write}</span></div>` +
+      `<table class="bd-t"><tr><th class="n">No.</th><th>Title</th><th class="s">Author</th><th class="d">Date</th></tr>${
+        r.items
+          .map(p => `<tr><td class="n">${p.id}</td><td>${bdStatus(p.status)}<button type="button" data-post="${p.id}">${esc(p.title)}</button>${p.commentCount ? `<b>[${p.commentCount}]</b>` : ''}</td><td class="s">${bdWho(p.author)}</td><td class="d">${bdDate(p.createdAt)}</td></tr>`)
+            .join('') || '<tr><td colspan="4" class="e dim">No posts yet</td></tr>'
+      }</table>` +
+      (bdPager(r.page, r.pageCount) || '<div class="bd-pg"><button type="button" class="btn on" data-page="1">1</button></div>')
   );
 }
 async function bdPost(v, put) {
   const { post: p, comments } = await bdApi('posts/' + v.id);
   v.post = p;
   put(
-    `<div class="bd-h"><button type="button" class="btn" data-act="list">List</button><h2>${BD_NAME[v.board]}</h2></div>
+    `<div class="bd-h bd-bar"><h2>${BD_NAME[v.board]}</h2></div><div class="bd-nav"><button type="button" class="btn" data-near="prev" disabled>‹ <span>Older</span></button><button type="button" class="btn" data-act="list">List</button><button type="button" class="btn" data-near="next" disabled><span>Newer</span> ›</button></div>
 <article class="bd-card"><h3>${bdStatus(p.status)}${esc(p.title)}</h3><p class="dim">${bdWho(p.author)} · ${bdDate(p.createdAt, 1)}</p><div class="bd-b">${esc(p.body)}</div>` +
       (p.tag ? `<p class="bd-tag"><span>Tagged build</span>: ${p.tag.id ? `<button type="button" data-tag="${p.tag.id}">${esc(p.tag.title)}</button> · ${bdWho(p.tag.author)}` : '<span>Deleted build</span>'}</p>` : '') +
       (!p.buildCode
@@ -25737,13 +25742,67 @@ async function bdPost(v, put) {
       (v.board === 'bug' && auUser?.isAdmin
         ? `<form data-bdf="status" class="bd-row"><select name="status">${Object.entries(BD_ST).map(([k, t]) => `<option value="${k}"${p.status === k ? ' selected' : ''}>${t}</option>`).join('')}</select><button class="btn">Change status</button><p class="au-e" role="alert"></p></form>`
         : '') +
+      (p.blind ? '<p class="au-warn">This post is temporarily hidden.</p>' : '') +
+      (auUser && p.author?.id !== auUser.id ? `<div class="bd-row"><button type="button" class="btn" data-report="posts/${p.id}">Report</button></div>` : '') +
       (p.canEdit ? '<div class="bd-row"><button type="button" class="btn" data-act="edit">Crystal</button><button type="button" class="btn" data-act="del">Delete</button></div>' : '') +
       `</article><div class="bd-card"><b><span>Comments</span> ${comments.length}</b>${comments
-        .map(c => `<div class="bd-cm"><p class="dim">${bdWho(c.author)} · ${bdDate(c.createdAt, 1)}${c.canDelete ? ` · <button type="button" data-delc="${c.id}">Delete</button>` : ''}</p><div class="bd-b">${esc(c.body)}</div></div>`)
+        .map(c => `<div class="bd-cm"><p class="dim">${bdWho(c.author)} · ${bdDate(c.createdAt, 1)}${c.canDelete ? ` · <button type="button" data-delc="${c.id}">Delete</button>` : ''}${c.blind ? ' · <span>Temporarily hidden</span>' : ''}${auUser && c.author?.id !== auUser.id ? ` · <button type="button" data-report="comments/${c.id}">Report</button>` : ''}</p><div class="bd-b">${esc(c.body)}</div></div>`)
         .join('')}` +
       (auUser ? `<form data-bdf="comment"><textarea name="body" rows="2" maxlength="1000" placeholder="Write a comment" required></textarea><div class="bd-row"><button class="btn on">Post comment</button></div><p class="au-e" role="alert"></p></form>` : '<p class="dim">Sign in to write a comment</p>') +
       '</div>'
   );
+  bdNear(v, bdSeq).catch(e => console.warn(e));
+}
+// 목록에서 바로 앞뒤 글을 찾는다. 쪽 끝이면 옆 쪽까지 본다
+async function bdNear(v, seq) {
+  const list = n => bdApi(`posts?board=${v.board}&page=${n}`);
+  let n = v.page || 1,
+    r = await list(n),
+    i = r.items.findIndex(x => x.id === v.id);
+  for (let k = 1; i < 0 && k <= r.pageCount; k++) {
+    r = await list((n = k));
+    i = r.items.findIndex(x => x.id === v.id);
+  }
+  if (i < 0 || seq !== bdSeq) return;
+  const near = {
+    next: r.items[i - 1] || (n > 1 ? (await list(n - 1)).items.at(-1) : null),
+    prev: r.items[i + 1] || (n < r.pageCount ? (await list(n + 1)).items[0] : null)
+  };
+  for (const [k, x] of Object.entries(near)) {
+    const b = bdEl.querySelector(`[data-near="${k}"]`);
+    if (b && x) {
+      b.disabled = false;
+      b.dataset.post = x.id;
+    }
+  }
+}
+// 신고 사유를 고르는 창
+function bdReport(path) {
+  bdAsk('Report', '', 'Report', () => bdSend(path + '/report', 'POST', { reason: bdD.querySelector('[name=reason]:checked').value }));
+  bdD.querySelector('form').insertAdjacentHTML(
+    'afterbegin',
+    Object.entries(AD_REASON)
+      .map(([k, t], i) => `<label><input type="radio" name="reason" value="${k}"${i ? '' : ' checked'}> <span>${t}</span></label>`)
+      .join('') + '<p class="dim">Repeated groundless reports may get you restricted.</p>'
+  );
+}
+// 글쓰기 자동 입력 확인 (Turnstile)
+let bdTs = null;
+function bdCaptcha() {
+  const box = bdEl.querySelector('#bd-cap');
+  if (!box) return;
+  bdTs ||= new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    s.onload = ok;
+    s.onerror = () => {
+      bdTs = null;
+      s.remove();
+      no(new Error('captcha'));
+    };
+    document.head.append(s);
+  });
+  bdTs.then(() => box.isConnected && (box.dataset.w = window.turnstile.render(box, { sitekey: auCfg.captchaSiteKey, theme: 'dark' }))).catch(e => console.warn(e));
 }
 const bdGuide = c => /^\s*ESG\d+-/.test(c),
   // 저장 모양: 가이드 코드, INFO(카드 정보), POB(PoB 코드)
@@ -25807,8 +25866,10 @@ async function bdForm(v, put) {
     `<div class="bd-h"><h2><span>${BD_NAME[v.board]}</span> · <span>${p ? 'Crystal' : 'Write'}</span></h2>${msg ? '<span class="dim">Only you and the operator can see this</span>' : ''}</div>
 <form data-bdf="write" class="bd-card"><label for="bd-ti">Title</label><input id="bd-ti" name="title" maxlength="100" required value="${p ? esc(p.title) : ''}">${tag}<label for="bd-bo">Content</label><textarea id="bd-bo" name="body" rows="12" maxlength="10000" required>${p ? esc(p.body) : ''}</textarea>` +
       (v.board !== 'build' ? '' : `<label for="bd-bc">Guide code</label><div class="bd-row top"><textarea id="bd-bc" name="buildCode" rows="3" maxlength="100000" placeholder="Paste a guide code starting with ESG2-">${p ? esc(bdSplit(p.buildCode)[0]) : ''}</textarea></div>`) +
+      (!p && auCfg.captchaSiteKey && ['free', 'build', 'qna'].includes(v.board) ? '<div id="bd-cap"></div>' : '') +
       `<div class="bd-row"><button type="button" class="btn" data-act="cancel">Cancel</button><button class="btn on">${p ? 'Save' : 'Post'}</button></div><p class="au-e" role="alert"></p></form>`
   );
+  bdCaptcha();
 }
 async function bdMsg(v, put) {
   if (!auUser) return put(`<div class="bd-h"><h2>Contact us</h2></div>${bdLoginBox()}`);
@@ -25883,7 +25944,7 @@ function bdAsk(title, text, label, run, code) {
   bdD.showModal();
   bdD.querySelector('input')?.focus();
 }
-const BD_NEWS = { tag: 'Tagged build', comment: 'Comments', reply: 'Replies', message: 'New inquiry' };
+const BD_NEWS = { tag: 'Tagged build', comment: 'Comments', reply: 'Replies', message: 'New inquiry', notice: 'Note' };
 function bdMe() {
   bdD.onsubmit = null;
   bdD.className = 'dl au au-me';
@@ -25906,7 +25967,7 @@ async function bdTab(tab, page = 1) {
       if (!auCfg.news) return void (box.innerHTML = none);
       const r = await auApi('me/news');
       if (box.dataset.on !== tab) return;
-      box.innerHTML = r.items.map(i => bdItem(i, BD_NEWS[i.type], `${bdWho(i.author)} · ${bdDate(i.createdAt)}${i.buildTitle ? ` · <span>Tagged build</span>: ${esc(i.buildTitle)}` : ''}`, i.new)).join('') || none;
+      box.innerHTML = r.items.map(i => (i.type === 'notice' ? `<div class="bd-it${i.new ? ' new' : ''}"><span class="k">Note</span><div><b>${esc(i.note || 'Your account is restricted')}</b><small class="dim"><span>Operator</span> · ${bdDate(i.createdAt)}${i.bannedUntil ? ` · <span>Suspended until</span> ${bdDate(i.bannedUntil, 1)}` : ''}</small></div></div>` : bdItem(i, BD_NEWS[i.type], `${bdWho(i.author)} · ${bdDate(i.createdAt)}${i.buildTitle ? ` · <span>Tagged build</span>: ${esc(i.buildTitle)}` : ''}`, i.new))).join('') || none;
       const n = bdD.querySelector('[data-tab="news"]');
       n.querySelector('em')?.remove();
       if (r.unread) n.insertAdjacentHTML('beforeend', `<em>${r.unread}</em>`);
@@ -25966,6 +26027,7 @@ bdEl.addEventListener('click', e => {
   if (b.dataset.post) return bdGo({ board, id: +b.dataset.post, page: v.page });
   if (b.dataset.tag) return bdGo({ board: 'build', id: +b.dataset.tag });
   if (b.dataset.page) return bdGo({ board, page: +b.dataset.page });
+  if (b.dataset.report) return bdReport(b.dataset.report);
   if (b.dataset.delc)
     return bdAsk('Delete comment', '<p>Deletion cannot be undone.</p>', 'Delete', async () => {
       await bdSend('comments/' + b.dataset.delc, 'DELETE');
@@ -26076,6 +26138,9 @@ bdEl.addEventListener('submit', async e => {
     bar.remove();
   }
   if ('tagId' in d) d.tagId = d.tagId ? +d.tagId : null;
+  const cap = f.querySelector('#bd-cap');
+  delete d['cf-turnstile-response'];
+  if (cap) d.captcha = window.turnstile?.getResponse(cap.dataset.w) || '';
   try {
     let next = v;
     if (f.dataset.bdf === 'comment') await bdApi(`posts/${v.id}/comments`, 'POST', d);
@@ -26089,6 +26154,7 @@ bdEl.addEventListener('submit', async e => {
     if (bdV === v) bdGo(next);
   } catch (err) {
     f.querySelector('.au-e').textContent = bdWhy(err);
+    if (cap && window.turnstile) window.turnstile.reset(cap.dataset.w);
     b.disabled = false;
   }
 });
@@ -26113,4 +26179,140 @@ $('tabs').addEventListener(
   true
 );
 window.addEventListener('beforeunload', e => bdTyped && e.preventDefault());
+// ---- 서버 관리 패널 (운영자): 문의 · 신고 · 회원 · 버그
+const adD = document.createElement('dialog');
+adD.className = 'dl ad';
+document.body.append(adD);
+const AD_TAB = [['msg', 'Inquiries'], ['rep', 'Report'], ['user', 'Member'], ['bug', 'Bugs']],
+  AD_MSG = [['new', 'New'], ['waiting', 'Waiting'], ['done', 'Answered']],
+  AD_REASON = { abuse: 'Abuse', ad: 'Advertising', spam: 'Spam', etc: 'Other' },
+  AD_BUG = [['received', 'Received'], ['checking', 'Checking'], ['working', 'Working'], ['fixed', 'Done']];
+let adV = {},
+  adList = [],
+  adSeq = 0;
+const adSum = { msg: 'newMessages', new: 'newMessages', waiting: 'waiting', done: 'done', post: 'reportPosts', comment: 'reportComments', received: 'bugReceived', checking: 'bugChecking', working: 'bugWorking', fixed: 'bugFixed' };
+function adOpen() {
+  adV = { tab: 'msg', sub: 'new', page: 1 };
+  adD.showModal();
+  adDraw();
+}
+const adBtn = (on, attr, label, cls = '') => `<button type="button" class="btn${on ? ' on' : ''}${cls}" ${attr}>${label}</button>`;
+const adWarns = n => `<em class="ad-w${n ? ' hot' : ''}"><span>Warnings</span> ${n}</em>`;
+const adActs = u => `${adBtn(0, `data-warn="${u.id}"`, 'Warn')}${u.banned ? adBtn(0, `data-unban="${u.id}"`, 'Lift') : adBtn(0, `data-ban="${u.id}"`, 'Suspend')}`;
+const adCm = (who, when, body, me) => `<div class="ad-cm${me ? ' me' : ''}"><small class="dim">${who} · ${bdDate(when, 1)}</small><div class="bd-b">${esc(body)}</div></div>`;
+// 지금 탭의 목록과 고른 항목을 다시 그린다
+async function adDraw() {
+  const seq = ++adSeq,
+    { tab, sub, page } = adV;
+  try {
+    const url = { msg: `messages?state=${sub}&page=${page}`, rep: `admin/reports?kind=${sub}&page=${page}`, user: `admin/users?page=${page}`, bug: `posts?board=bug&status=${sub}&page=${page}` }[tab],
+      [r, n] = await Promise.all([bdApi(url), bdApi('admin/summary')]);
+    if (seq !== adSeq) return;
+    adList = r.items;
+    const key = i => (tab === 'rep' ? i.kind + i.id : i.id),
+      cur = adList.find(i => key(i) === adV.id) || adList[0];
+    adV.id = cur && key(cur);
+    const head = `<div class="au-h"><h2>Admin</h2><button type="button" class="btn" data-x="1" aria-label="Close">✕</button></div><div class="bd-tabs" role="tablist">${AD_TAB.map(([k, t]) => {
+      const c = k === 'msg' ? n.newMessages : k === 'rep' ? n.reportPosts + n.reportComments : 0;
+      return `<button type="button" role="tab" data-t="${k}" aria-selected="${k === tab}"><span>${t}</span>${c ? `<em>${c}</em>` : ''}</button>`;
+    }).join('')}</div>`;
+    const pager = `<div class="ad-pg">${adBtn(0, `data-pg="${page - 1}"${page > 1 ? '' : ' disabled'}`, '‹')}<span>${page} / ${Math.max(1, r.pageCount)}</span>${adBtn(0, `data-pg="${page + 1}"${page < r.pageCount ? '' : ' disabled'}`, '›')}</div>`;
+    if (tab === 'user') {
+      adD.innerHTML = `${head}<div class="ad-main"><table class="bd-t ad-u"><tr><th>Nickname</th><th>ID</th><th>Joined</th><th>Posts</th><th>Comments</th><th>Warnings</th><th>Status</th><th class="a"></th></tr>${adList
+        .map(u => `<tr><td>${esc(u.nickname)}</td><td>${esc(u.loginId)}</td><td>${bdDate(u.createdAt, 1).slice(0, 10)}</td><td>${u.postCount}</td><td>${u.commentCount}</td><td>${adWarns(u.warnings || 0)}</td><td>${u.isAdmin ? 'Operator' : u.banned ? 'Suspend' : 'Member'}</td><td class="a">${u.isAdmin ? '' : adActs(u) + adBtn(0, `data-del="${u.id}"`, 'Delete account', ' bad')}</td></tr>`)
+        .join('')}</table></div>${pager}`;
+      return;
+    }
+    const subs = tab === 'msg' ? AD_MSG : tab === 'bug' ? AD_BUG : [['post', 'Posts'], ['comment', 'Comments']];
+    const side = `<div class="ad-side"><div class="ad-sub">${subs.map(([k, t]) => adBtn(k === sub, `data-sub="${k}"`, `<span>${t}</span> ${n[adSum[k]] ?? 0}`)).join('')}</div>${
+      adList
+        .map(i => `<button type="button" class="ad-it${key(i) === adV.id ? ' on' : ''}" data-it="${key(i)}"><b>${esc(tab === 'rep' && i.kind === 'comment' ? i.body : i.title)}</b><small class="dim">${bdWho(i.author)} · ${tab === 'rep' ? `<span>Report</span> ${i.count} · ${bdDate(i.lastAt)}` : bdDate(i.createdAt)}</small></button>`)
+        .join('') || '<p class="dim">Nothing yet</p>'
+    }</div>`;
+    let body = '';
+    if (cur && tab === 'msg') {
+      const { message: m, replies } = await bdApi('messages/' + cur.id);
+      body = `<h3>${esc(m.title)}</h3>${adCm(bdWho(m.author), m.createdAt, m.body)}${replies.map(c => adCm(bdWho(c.author), c.createdAt, c.body, c.author.isAdmin)).join('')}<form data-f="reply"><textarea name="body" rows="3" maxlength="10000" placeholder="Write a reply" required></textarea><button class="btn on">Send reply</button></form>`;
+    } else if (cur && tab === 'bug') {
+      const { post: p, comments } = await bdApi('posts/' + cur.id);
+      body = `<h3>${esc(p.title)}</h3>${adCm(bdWho(p.author), p.createdAt, p.body)}${comments.map(c => adCm(bdWho(c.author), c.createdAt, c.body)).join('')}<form data-f="comment"><textarea name="body" rows="3" maxlength="1000" placeholder="Write a comment" required></textarea><button class="btn on">Post comment</button></form><div class="ad-foot">${AD_BUG.map(([k, t]) => adBtn(p.status === k, `data-st="${k}"`, t)).join('')}${adBtn(0, 'data-rm="1"', 'Delete post', ' bad')}</div>`;
+    } else if (cur) {
+      const a = cur.author || {},
+        row = (u, mid) => `<div class="ad-row"><span>${esc(u.nickname || 'Deleted user')} ${adWarns(u.warnings || 0)}</span>${mid}${u.id ? `<span>${adActs(u)}</span>` : ''}</div>`;
+      body = `<small class="dim">${cur.kind === 'post' ? 'Reported post' : 'Reported comment'}</small><div class="ad-cm"><button type="button" class="lk" data-go="${cur.postId}" data-board="${cur.board}">${esc(cur.title)}</button><div class="bd-b">${esc(cur.body)}</div></div><small class="dim">${cur.kind === 'post' ? 'Post author' : 'Comment author'}</small>${row(a, '')}<small class="dim">Reporters</small>${cur.reporters.map(u => row(u, `<span>${AD_REASON[u.reason] || u.reason}</span><span class="dim">${bdDate(u.createdAt)}</span>`)).join('')}<div class="ad-foot">${adBtn(0, 'data-ok="1"', 'No problem')}${adBtn(1, 'data-blind="1"', 'Hide')}${adBtn(0, 'data-rm="1"', 'Delete', ' bad')}</div>`;
+    }
+    if (seq !== adSeq) return;
+    adD.innerHTML = `${head}<div class="ad-main two">${side}<div class="ad-body">${body}</div></div>${pager}`;
+  } catch (err) {
+    adD.innerHTML = `<div class="au-h"><h2>Admin</h2><button type="button" class="btn" data-x="1" aria-label="Close">✕</button></div><p class="au-e">${bdWhy(err)}</p>`;
+  }
+}
+// 경고·정지·삭제를 확인받는 창
+function adAsk(title, html, label, run) {
+  bdAsk(title, '', label, async () => {
+    await run(bdD.querySelector('form'));
+    adDraw();
+  });
+  bdD.querySelector('form').insertAdjacentHTML('afterbegin', html);
+}
+const adNote = '<label>Note to send</label><textarea name="note" rows="3" maxlength="1000"></textarea>';
+adD.addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (!b || (b.form && b.type === 'submit')) return;
+  const d = b.dataset;
+  if (d.x) return adD.close();
+  if (d.t) {
+    adV = { tab: d.t, sub: { msg: 'new', rep: 'post', bug: 'received' }[d.t], page: 1 };
+    return adDraw();
+  }
+  if (d.sub) return (Object.assign(adV, { sub: d.sub, page: 1, id: 0 }), adDraw());
+  if (d.pg) return ((adV.page = +d.pg), adDraw());
+  if (d.it) return ((adV.id = adV.tab === 'rep' ? d.it : +d.it), adDraw());
+  if (d.go) {
+    adD.close();
+    return bdGo({ board: d.board, id: +d.go });
+  }
+  const cur = adList.find(i => (adV.tab === 'rep' ? i.kind + i.id : i.id) === adV.id),
+    kind = cur && (cur.kind === 'comment' ? 'comments' : 'posts'),
+    name = id => [...adList.flatMap(i => [i, i.author, ...(i.reporters || [])])].find(u => u?.id === +id && u.nickname)?.nickname || '';
+  if (d.warn)
+    return adAsk(`${esc(name(d.warn))} <span>Warnings</span>`, adNote.replace('name="note"', 'name="note" required'), 'Warn and send note', f => bdSend(`admin/users/${d.warn}/warn`, 'POST', { note: f.note.value }));
+  if (d.ban) {
+    const days = [...(auCfg.banDays || []), 0];
+    return adAsk(
+      `${esc(name(d.ban))} <span>Suspend</span>`,
+      `<div class="ad-days">${days.map((n, i) => `<label><input type="radio" name="days" value="${n}"${i ? '' : ' checked'}> <span>${n ? `${n} days` : 'Permanent'}</span></label>`).join('')}</div>${adNote}<p class="au-warn">Permanent removes the account and cannot be undone.</p>`,
+      'Suspend',
+      f => bdSend(`admin/users/${d.ban}/ban`, 'POST', { days: +f.days.value, note: f.note.value })
+    );
+  }
+  if (d.unban) return adAsk('Lift suspension', '', 'Lift', () => bdSend(`admin/users/${d.unban}/ban`, 'DELETE'));
+  if (d.del)
+    return adAsk('Delete account', '<label><input type="checkbox" name="all"> <span>Also delete posts and comments</span></label>', 'Delete', f => bdSend('admin/users/' + d.del, 'DELETE', { deleteContent: f.all.checked }));
+  if (d.ok) return adAsk('No problem', '', 'OK', () => bdSend(`admin/${kind}/${cur.id}/restore`, 'POST'));
+  if (d.blind) return adAsk('Hide', '', 'Hide', () => bdSend(`admin/${kind}/${cur.id}/blind`, 'POST'));
+  if (d.rm) return adAsk('Delete', '<p>Deletion cannot be undone.</p>', 'Delete', () => bdSend(`${kind || 'posts'}/${cur.id}`, 'DELETE'));
+  if (d.st) {
+    try {
+      await bdSend(`posts/${cur.id}/status`, 'PATCH', { status: d.st });
+      adDraw();
+    } catch (err) {
+      console.warn(err);
+    }
+  }
+});
+adD.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target,
+    b = f.querySelector('button'),
+    text = f.body.value;
+  b.disabled = true;
+  try {
+    await bdSend(f.dataset.f === 'reply' ? `messages/${adV.id}/replies` : `posts/${adV.id}/comments`, 'POST', { body: text });
+    adDraw();
+  } catch (err) {
+    b.disabled = false;
+    if (err.message !== 'cancel') f.insertAdjacentHTML('beforeend', `<p class="au-e">${bdWhy(err)}</p>`);
+  }
+});
 }

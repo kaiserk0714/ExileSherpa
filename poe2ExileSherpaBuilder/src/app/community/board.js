@@ -7,7 +7,7 @@ const BD_MENU = [
 const BD_NAME = Object.fromEntries([['build_notice', '공지사항'], ...BD_MENU.flatMap(g => g[2])]),
   // 빌드 태그를 쓰는 게시판: 1이면 꼭 골라야 한다. 서버가 /api/config에 buildTag를 줄 때만 켠다
   BD_TAG = { free: 0, qna: 1 },
-  BD_ST = { received: '접수', checking: '확인 중', fixed: '수정 완료' };
+  BD_ST = { received: '접수', checking: '확인 중', working: '작업 중', fixed: '완료' };
 const bdEl = document.createElement('section'),
   bdD = document.createElement('dialog'),
   bdOpen = { cm: 0, sp: 0 };
@@ -27,7 +27,8 @@ async function bdApi(path, method, body) {
   if (!res.ok) throw new Error(data.error?.code || 'server_error');
   return data;
 }
-const bdWhy = e => auMsg[e.message] || '서버에 연결하지 못했습니다. 잠시 뒤에 다시 시도해 주십시오';
+const bdWhy = e =>
+  e.message === 'banned' && auUser?.bannedUntil ? `${bdDate(auUser.bannedUntil, 1)}까지 이용이 제한되었습니다` : auMsg[e.message] || '서버에 연결하지 못했습니다. 잠시 뒤에 다시 시도해 주십시오';
 // 오늘 글은 시각, 올해 글은 월-일, 그 전은 연-월-일
 function bdDate(iso, full) {
   const d = new Date(iso),
@@ -118,19 +119,20 @@ async function bdList(v, put) {
     write = admin && !auUser?.isAdmin ? '' : `<button type="button" class="btn on" data-act="new">${v.board === 'bug' ? '제보하기' : '글쓰기'}</button>`;
   if (v.board === 'build') return bdCards(v, r, write, put);
   put(
-    `<div class="bd-h"><h2>${BD_NAME[v.board]}</h2>${v.board === 'bug' ? '<span class="dim">모두에게 공개됩니다</span>' : ''}<span class="r">${write}</span></div>` +
-      (r.items.length
-        ? `<table class="bd-t"><tr><th>제목</th><th class="s">글쓴이</th><th class="d">날짜</th></tr>${r.items
-            .map(p => `<tr><td>${bdStatus(p.status)}<button type="button" data-post="${p.id}">${esc(p.title)}</button>${p.commentCount ? `<b>[${p.commentCount}]</b>` : ''}</td><td class="s">${bdWho(p.author)}</td><td class="d">${bdDate(p.createdAt)}</td></tr>`)
-            .join('')}</table>${bdPager(r.page, r.pageCount)}`
-        : '<p class="bd-card dim">아직 글이 없습니다</p>')
+    `<div class="bd-h bd-bar"><h2>${BD_NAME[v.board]}</h2>${v.board === 'bug' ? '<span class="dim">모두에게 공개됩니다</span>' : ''}<span class="r">${write}</span></div>` +
+      `<table class="bd-t"><tr><th class="n">번호</th><th>제목</th><th class="s">글쓴이</th><th class="d">날짜</th></tr>${
+        r.items
+          .map(p => `<tr><td class="n">${p.id}</td><td>${bdStatus(p.status)}<button type="button" data-post="${p.id}">${esc(p.title)}</button>${p.commentCount ? `<b>[${p.commentCount}]</b>` : ''}</td><td class="s">${bdWho(p.author)}</td><td class="d">${bdDate(p.createdAt)}</td></tr>`)
+            .join('') || '<tr><td colspan="4" class="e dim">아직 글이 없습니다</td></tr>'
+      }</table>` +
+      (bdPager(r.page, r.pageCount) || '<div class="bd-pg"><button type="button" class="btn on" data-page="1">1</button></div>')
   );
 }
 async function bdPost(v, put) {
   const { post: p, comments } = await bdApi('posts/' + v.id);
   v.post = p;
   put(
-    `<div class="bd-h"><button type="button" class="btn" data-act="list">목록</button><h2>${BD_NAME[v.board]}</h2></div>
+    `<div class="bd-h bd-bar"><h2>${BD_NAME[v.board]}</h2></div><div class="bd-nav"><button type="button" class="btn" data-near="prev" disabled>‹ <span>이전글</span></button><button type="button" class="btn" data-act="list">목록</button><button type="button" class="btn" data-near="next" disabled><span>다음글</span> ›</button></div>
 <article class="bd-card"><h3>${bdStatus(p.status)}${esc(p.title)}</h3><p class="dim">${bdWho(p.author)} · ${bdDate(p.createdAt, 1)}</p><div class="bd-b">${esc(p.body)}</div>` +
       (p.tag ? `<p class="bd-tag"><span>태그한 빌드</span>: ${p.tag.id ? `<button type="button" data-tag="${p.tag.id}">${esc(p.tag.title)}</button> · ${bdWho(p.tag.author)}` : '<span>삭제된 빌드</span>'}</p>` : '') +
       (!p.buildCode
@@ -141,13 +143,67 @@ async function bdPost(v, put) {
       (v.board === 'bug' && auUser?.isAdmin
         ? `<form data-bdf="status" class="bd-row"><select name="status">${Object.entries(BD_ST).map(([k, t]) => `<option value="${k}"${p.status === k ? ' selected' : ''}>${t}</option>`).join('')}</select><button class="btn">상태 바꾸기</button><p class="au-e" role="alert"></p></form>`
         : '') +
+      (p.blind ? '<p class="au-warn">임시 블라인드된 글입니다.</p>' : '') +
+      (auUser && p.author?.id !== auUser.id ? `<div class="bd-row"><button type="button" class="btn" data-report="posts/${p.id}">신고</button></div>` : '') +
       (p.canEdit ? '<div class="bd-row"><button type="button" class="btn" data-act="edit">수정</button><button type="button" class="btn" data-act="del">삭제</button></div>' : '') +
       `</article><div class="bd-card"><b><span>댓글</span> ${comments.length}</b>${comments
-        .map(c => `<div class="bd-cm"><p class="dim">${bdWho(c.author)} · ${bdDate(c.createdAt, 1)}${c.canDelete ? ` · <button type="button" data-delc="${c.id}">삭제</button>` : ''}</p><div class="bd-b">${esc(c.body)}</div></div>`)
+        .map(c => `<div class="bd-cm"><p class="dim">${bdWho(c.author)} · ${bdDate(c.createdAt, 1)}${c.canDelete ? ` · <button type="button" data-delc="${c.id}">삭제</button>` : ''}${c.blind ? ' · <span>임시 블라인드</span>' : ''}${auUser && c.author?.id !== auUser.id ? ` · <button type="button" data-report="comments/${c.id}">신고</button>` : ''}</p><div class="bd-b">${esc(c.body)}</div></div>`)
         .join('')}` +
       (auUser ? `<form data-bdf="comment"><textarea name="body" rows="2" maxlength="1000" placeholder="댓글 입력" required></textarea><div class="bd-row"><button class="btn on">댓글 등록</button></div><p class="au-e" role="alert"></p></form>` : '<p class="dim">댓글은 로그인 후에 쓸 수 있습니다</p>') +
       '</div>'
   );
+  bdNear(v, bdSeq).catch(e => console.warn(e));
+}
+// 목록에서 바로 앞뒤 글을 찾는다. 쪽 끝이면 옆 쪽까지 본다
+async function bdNear(v, seq) {
+  const list = n => bdApi(`posts?board=${v.board}&page=${n}`);
+  let n = v.page || 1,
+    r = await list(n),
+    i = r.items.findIndex(x => x.id === v.id);
+  for (let k = 1; i < 0 && k <= r.pageCount; k++) {
+    r = await list((n = k));
+    i = r.items.findIndex(x => x.id === v.id);
+  }
+  if (i < 0 || seq !== bdSeq) return;
+  const near = {
+    next: r.items[i - 1] || (n > 1 ? (await list(n - 1)).items.at(-1) : null),
+    prev: r.items[i + 1] || (n < r.pageCount ? (await list(n + 1)).items[0] : null)
+  };
+  for (const [k, x] of Object.entries(near)) {
+    const b = bdEl.querySelector(`[data-near="${k}"]`);
+    if (b && x) {
+      b.disabled = false;
+      b.dataset.post = x.id;
+    }
+  }
+}
+// 신고 사유를 고르는 창
+function bdReport(path) {
+  bdAsk('신고', '', '신고', () => bdSend(path + '/report', 'POST', { reason: bdD.querySelector('[name=reason]:checked').value }));
+  bdD.querySelector('form').insertAdjacentHTML(
+    'afterbegin',
+    Object.entries(AD_REASON)
+      .map(([k, t], i) => `<label><input type="radio" name="reason" value="${k}"${i ? '' : ' checked'}> <span>${t}</span></label>`)
+      .join('') + '<p class="dim">이유 없이 반복 신고하면 이용이 제한될 수 있습니다.</p>'
+  );
+}
+// 글쓰기 자동 입력 확인 (Turnstile)
+let bdTs = null;
+function bdCaptcha() {
+  const box = bdEl.querySelector('#bd-cap');
+  if (!box) return;
+  bdTs ||= new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    s.onload = ok;
+    s.onerror = () => {
+      bdTs = null;
+      s.remove();
+      no(new Error('captcha'));
+    };
+    document.head.append(s);
+  });
+  bdTs.then(() => box.isConnected && (box.dataset.w = window.turnstile.render(box, { sitekey: auCfg.captchaSiteKey, theme: 'dark' }))).catch(e => console.warn(e));
 }
 const bdGuide = c => /^\s*ESG\d+-/.test(c),
   // 저장 모양: 가이드 코드, INFO(카드 정보), POB(PoB 코드)
@@ -211,8 +267,10 @@ async function bdForm(v, put) {
     `<div class="bd-h"><h2><span>${BD_NAME[v.board]}</span> · <span>${p ? '수정' : '글쓰기'}</span></h2>${msg ? '<span class="dim">보낸 사람과 운영자만 볼 수 있습니다</span>' : ''}</div>
 <form data-bdf="write" class="bd-card"><label for="bd-ti">제목</label><input id="bd-ti" name="title" maxlength="100" required value="${p ? esc(p.title) : ''}">${tag}<label for="bd-bo">내용</label><textarea id="bd-bo" name="body" rows="12" maxlength="10000" required>${p ? esc(p.body) : ''}</textarea>` +
       (v.board !== 'build' ? '' : `<label for="bd-bc">가이드 코드</label><div class="bd-row top"><textarea id="bd-bc" name="buildCode" rows="3" maxlength="100000" placeholder="ESG2-로 시작하는 가이드 코드 붙여넣기">${p ? esc(bdSplit(p.buildCode)[0]) : ''}</textarea></div>`) +
+      (!p && auCfg.captchaSiteKey && ['free', 'build', 'qna'].includes(v.board) ? '<div id="bd-cap"></div>' : '') +
       `<div class="bd-row"><button type="button" class="btn" data-act="cancel">취소</button><button class="btn on">${p ? '저장' : '등록'}</button></div><p class="au-e" role="alert"></p></form>`
   );
+  bdCaptcha();
 }
 async function bdMsg(v, put) {
   if (!auUser) return put(`<div class="bd-h"><h2>문의하기</h2></div>${bdLoginBox()}`);
@@ -287,7 +345,7 @@ function bdAsk(title, text, label, run, code) {
   bdD.showModal();
   bdD.querySelector('input')?.focus();
 }
-const BD_NEWS = { tag: '빌드 태그', comment: '댓글', reply: '답장', message: '새 문의' };
+const BD_NEWS = { tag: '빌드 태그', comment: '댓글', reply: '답장', message: '새 문의', notice: '쪽지' };
 function bdMe() {
   bdD.onsubmit = null;
   bdD.className = 'dl au au-me';
@@ -310,7 +368,7 @@ async function bdTab(tab, page = 1) {
       if (!auCfg.news) return void (box.innerHTML = none);
       const r = await auApi('me/news');
       if (box.dataset.on !== tab) return;
-      box.innerHTML = r.items.map(i => bdItem(i, BD_NEWS[i.type], `${bdWho(i.author)} · ${bdDate(i.createdAt)}${i.buildTitle ? ` · <span>태그한 빌드</span>: ${esc(i.buildTitle)}` : ''}`, i.new)).join('') || none;
+      box.innerHTML = r.items.map(i => (i.type === 'notice' ? `<div class="bd-it${i.new ? ' new' : ''}"><span class="k">쪽지</span><div><b>${esc(i.note || '이용이 제한되었습니다')}</b><small class="dim"><span>운영자</span> · ${bdDate(i.createdAt)}${i.bannedUntil ? ` · <span>정지 끝</span> ${bdDate(i.bannedUntil, 1)}` : ''}</small></div></div>` : bdItem(i, BD_NEWS[i.type], `${bdWho(i.author)} · ${bdDate(i.createdAt)}${i.buildTitle ? ` · <span>태그한 빌드</span>: ${esc(i.buildTitle)}` : ''}`, i.new))).join('') || none;
       const n = bdD.querySelector('[data-tab="news"]');
       n.querySelector('em')?.remove();
       if (r.unread) n.insertAdjacentHTML('beforeend', `<em>${r.unread}</em>`);
@@ -370,6 +428,7 @@ bdEl.addEventListener('click', e => {
   if (b.dataset.post) return bdGo({ board, id: +b.dataset.post, page: v.page });
   if (b.dataset.tag) return bdGo({ board: 'build', id: +b.dataset.tag });
   if (b.dataset.page) return bdGo({ board, page: +b.dataset.page });
+  if (b.dataset.report) return bdReport(b.dataset.report);
   if (b.dataset.delc)
     return bdAsk('댓글 삭제', '<p>삭제하면 되돌릴 수 없습니다.</p>', '삭제', async () => {
       await bdSend('comments/' + b.dataset.delc, 'DELETE');
@@ -480,6 +539,9 @@ bdEl.addEventListener('submit', async e => {
     bar.remove();
   }
   if ('tagId' in d) d.tagId = d.tagId ? +d.tagId : null;
+  const cap = f.querySelector('#bd-cap');
+  delete d['cf-turnstile-response'];
+  if (cap) d.captcha = window.turnstile?.getResponse(cap.dataset.w) || '';
   try {
     let next = v;
     if (f.dataset.bdf === 'comment') await bdApi(`posts/${v.id}/comments`, 'POST', d);
@@ -493,6 +555,7 @@ bdEl.addEventListener('submit', async e => {
     if (bdV === v) bdGo(next);
   } catch (err) {
     f.querySelector('.au-e').textContent = bdWhy(err);
+    if (cap && window.turnstile) window.turnstile.reset(cap.dataset.w);
     b.disabled = false;
   }
 });

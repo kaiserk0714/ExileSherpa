@@ -1,3 +1,10 @@
+# 1.61.0 | 2026-12-27 | Added
+## Screen
+- Post numbers and older, list, newer buttons on boards
+- Report, temporary hiding and operator notes
+- Admin window for the operator
+- Captcha on the write form
+
 # 1.60.0 | 2026-12-26 | Added
 ## Screen
 - Build showcase shown as cards with class buttons and title search

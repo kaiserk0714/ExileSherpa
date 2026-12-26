@@ -1,3 +1,7 @@
+# 1.62.5 | 2026-12-27 | Fixed
+## Screen
+- Added column lines to board lists
+
 # 1.62.4 | 2026-12-27 | Fixed
 ## Screen
 - Entering from the home page now collapses the left menu

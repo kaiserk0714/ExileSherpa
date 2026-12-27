@@ -1,4 +1,4 @@
-/* 첫 화면 링크 배너 시안 6판 (DS, 사용자 확인 전). #cp 아래. 크기 변수: 1안 --bh:32px;--bp:12px;--bf:14px / 2안 --bh:26px;--bp:9px;--bf:12px. DB 칸 가로세로 1.25:1(원본 33.66x27): 가안 `.pd b{--dh:1.33em;--dx:.14em;--dt:.06em}` 칸 23.2x18.6 / 나안(권장) `.pd b{--dh:1.557em;--dx:.28em;--dt:.15em}` 칸 27.2x21.8 */
+/* 첫 화면 링크 배너 시안 7판 (DS, 사용자 확인 전). #cp 아래. 크기 변수: 1안 --bh:32px;--bp:12px;--bf:14px / 2안 --bh:26px;--bp:9px;--bf:12px. DB 칸 1.25:1(원본 33.66x27, 사용자 확인): 나안(권장) `.pd b{--dh:1.557em;--dx:.28em;--dt:.36em}` 칸 27.2x22 / 가안 `.pd b{--dh:1.33em;--dx:.14em;--dt:.06em}`. PoE2와 DB 글자는 같은 기준선, 칸만 위로 더 나옴 */
 :root{--bh:32px;--bp:12px;--bf:14px}
 #lk{margin:12px 0 0;display:flex;flex-direction:column;align-items:center;gap:8px}
 #lk small{font-size:13px;color:#948a7b}

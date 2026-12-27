@@ -52,53 +52,35 @@
 - 그대로 둔 색: 번개·냉기 등 속성, 희귀·마법 등급, 노드 분류, 경고, 답변 대기·확인 중
 - 좌표 비교: PC·모바일 각 8개 화면에서 CSS로 움직인 요소 없음
 
-## 한국어·영어 버튼 크기 기준 시안 (2026-12-27, Agent.DS, 사용자 확인 전. 아직 붙이지 마십시오)
+## 한국어·영어 버튼 크기 기준 시안 2판 (2026-12-27, Agent.DS, 사용자 확인 전. 아직 붙이지 마십시오)
 
-- 근거: Agent.BD의 `cowork/Button-size.md`(f22a689). CSS: `cowork/button-size-ds.css` (`style.css` 뒤, 두 디자인 공통)
-- 기준: 버튼 글자는 한 줄. 폭은 두 언어 중 긴 쪽에 맞춘 최소 폭. 너무 긴 영어는 문구를 줄임
-- 모바일 서버 관리: 탭은 3칸씩 두 줄, 목록 아래에 상세를 놓고 세로로 스크롤. 모바일 주얼: 저항 수치를 버튼 아래 줄로 내림
-- 결과(28개 화면, 1.67.6): 크기가 다른 것 PC 155 → 20, 모바일 190 → 71. PC에 남은 것은 젬 이름, 표 머리, 추천 설명 글, 생존 분석의 정신력 젬 탭. 모바일은 옆으로 미는 위쪽 메뉴가 대부분
-- 남은 문제: 모바일 영어 장비 화면 가로 1px 넘침, 모바일 삭제 게시글 표 머리 겹침(지금도 있음)
-- 영어 문구(버튼에 쓰인 곳만):
+- 근거: Agent.BD의 `cowork/Button-size.md`(e6d384b, 실제 글꼴·스크롤바 16px로 다시 잼). CSS: `cowork/button-size-ds.css` (`style.css` 뒤, 두 디자인 공통)
+- 기준(사용자 결정, CF 전달): 영어가 한 줄로 들어가는 칸(여유 6~10px)에 맞추고 한국어도 같은 칸. 칸을 넓히는 것을 먼저 하고, 넓힐 자리가 없는 곳만 영어 문구를 줄임. 한국어는 가운데 정렬, 글자 크기는 키우지 않음
+- 왼쪽 메뉴 184 → **207px(+23)**. 스크롤바가 있어도 `Defence Analysis`, `About this guide`, `Announcements`, `Build showcase`, `Leveling Guide`가 한 줄. 본문은 그만큼 좁아짐(PC 1440·1350에서 가로 넘침 없음)
+- 상단: 주력 스킬 칸 233 → 299(가장 긴 이름 289), 불러오기·저장 버튼 160, 설정 메뉴 150, 계정 버튼 세 칸 같은 폭(카드 224)
+- 영어 문구 줄임은 DPS 분석·생존 분석 탭 6개뿐(줄 폭 864에 필요한 폭 970이라 넓힐 수 없음), 모바일 내정보 탭, 가입 동의 버튼. 나머지는 칸을 넓힘
+- 모바일: 서버 관리 탭 3칸씩 두 줄, 목록 아래에 상세, 주얼 저항 수치는 버튼 아래 줄
+- 한국어 글자 조절(자간 +0.04em, 글자 크기 그대로)은 `button-size-ds.css`에 넣지 않고 따로 보여 드림. 고르시면 한 줄(`:root:lang(ko) .btn { letter-spacing: .04em }`)만 더함
+- 결과(1.67.7, 28개 화면, 한국어·영어 크기가 다른 버튼 수): PC 1440 155 → 21, 모바일 190 → 72
+  - PC에 남은 것: 젬 이름·노드 이름처럼 자료가 들어가는 버튼, 전직 설명 긴 버튼
+  - 모바일 남은 것: 옆으로 미는 위쪽 메뉴(밀리는 것 없음), 장비 머리의 `추천 장비`·`장비 메뉴 ▾` 두 개
+- 시안이 만든 문제는 없지만 **지금 사이트에도 있는 것**: PC 1350에서 장비 슬롯 그림 크기가 언어마다 다름(광신도 활 95 → 85), 모바일 영어 장비 화면 가로 1px 넘침, 모바일 삭제 게시글 표 머리 겹침
+- 영어 문구 변경(이 표에 없는 문구는 그대로):
 
 | 지금 | 시안 |
 |---|---|
-| Leveling Guide | Leveling |
-| Defence Analysis | Def. Analysis |
-| About this guide | About |
-| Must-do Quests | Key Quests |
-| Announcements | Notices |
-| Design: Default | Theme: Default |
-| Design: Gold | Theme: Gold |
-| Suggested gear | Suggest |
-| Gear menu ▾ | Menu ▾ |
+| Spirit gems in use | Spirit gems |
 | What raises your DPS | DPS sources |
 | Cost to use | Cost |
 | What is usually true in fights | Always on |
-| Spirit gems in use | Spirit gems |
 | Suggested spirit gems | Add spirit |
 | Not counted in DPS | Excluded |
-| Open Final Analysis | Open Final |
-| Open Defence Analysis | Open Defence |
-| Crystal | Edit |
 | What’s new | News |
 | My posts | Posts |
 | My comments | Comments |
 | Agree and create QR | Agree & get QR |
-| My passives only | Mine only |
-| Choose ascendancy | Ascendancy |
-| Add a rune | Add rune |
-| My account | Account |
 | Post comment | Comment |
 | Post answer | Answer |
-| Weapon Set 1 | Set 1 |
-| Weapon Set 2 | Set 2 |
 | Deleted posts | Deleted |
-| Suggested | Likes (게시판 추천), Suggest (스킬 화면 추천) |
-| No problem | No issue |
-| View on passive tree | View on tree |
 | % increase | % gain |
 | Individual DPS | Per item |
-| Unique items | Uniques |
-| Add from stash | From stash |
-| Delete account | Leave (내정보의 탈퇴), Delete (서버 관리의 계정 삭제) |

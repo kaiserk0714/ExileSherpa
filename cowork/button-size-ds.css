@@ -1,12 +1,35 @@
-/* 한국어·영어 버튼 크기 기준 (Agent.DS 시안, 사용자 확인 전). style.css 뒤에 붙인다. 두 디자인 공통 */
-/* 원칙: 버튼 글자는 한 줄, 폭은 두 언어 중 긴 쪽에 맞춘 최소 폭 */
+/* 한국어·영어 버튼 크기 기준 (Agent.DS 시안 2판, 사용자 확인 전). style.css 뒤에 붙인다. 두 디자인 공통 */
+/* 원칙: 영어가 한 줄로 들어가는 칸(여유 6~10px)에 맞추고 한국어도 같은 칸을 쓴다. 한국어는 글자 크기를 키우지 않고 가운데 정렬 */
 .btn, .itab button, .dp-b button, .bd-tabs button, #tabs button, #tsw button, #gsub button, #nf button, .aop button, .bd-badge, .bd-st, #bd .bd-t th { white-space: nowrap; }
+/* 0. 왼쪽 메뉴 +23px (스크롤바 16px가 있어도 Defence Analysis·About this guide·Announcements·Build showcase가 한 줄) */
+@media (min-width: 861px) {
+  :root, :root[data-theme=gold] { --side: 207px; }
+  #main { grid-template-columns: 207px minmax(0, 1fr); }
+}
+#tabs .ng > button, #tabs > button { white-space: nowrap; }
+/* 0-1. 상단: 주력 스킬 칸 289+10, 불러오기·저장 ▾ 147+10, 설정 메뉴 137+10, 계정 버튼 세 칸 같은 폭 */
+@media (min-width: 1181px) {
+  #form { grid-template-columns: minmax(110px, 1fr) minmax(130px, 1.2fr) minmax(299px, 2fr) minmax(110px, 1fr) 92px 90px 100px; }
+}
+#head .hmw > .btn { min-width: 160px; white-space: nowrap; }
+.hmw .hmu { min-width: 150px; width: max-content; }
+#usr .usr-card { width: 224px; min-width: 224px; }
+#usr .usr-card .btn, #usr .usr-card.ad3 .btn { min-width: 0; width: 100%; padding-left: 2px; padding-right: 2px; text-align: center; justify-content: center; font-size: 12.5px; letter-spacing: 0; }
+#usr .usr-card.ad3 { grid-template-columns: repeat(3, 1fr); }
+/* 0-2. 도움말 버튼 218 (Open Defence Analysis 209+9) */
+#t-help .btn { min-width: 218px; justify-content: center; text-align: center; }
+/* 0-3. 장비 머리: Suggested gear 119+6, Gear menu ▾ 102+6 */
+.gv-dh > .btn:not(.gn-x) { min-width: 126px; justify-content: center; }
+.gv-dh .gv-mw > .btn { min-width: 108px; justify-content: center; }
+.gv-dh > .btn, .gv-dh .gv-mw > .btn { flex: none; }
+#t-gear .gv-dh .trs > .btn, #t-gear .gv-dh .gn-x, #t-gear .trs > a.btn { min-width: 66px !important; width: auto !important; }
 /* 1. 상단 */
 #skb { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
 #skb > :first-child { overflow: hidden; text-overflow: ellipsis; }
 #njb { min-width: 114px; text-align: center; justify-content: center; }
 /* 2. 창·글쓰기·글 보기의 단추: 짧은 것 88, 중간 120, 긴 것 168 */
 dialog .row > .btn, .bd-row > .btn, .bd-nav > .btn, .bd-act .r > .btn, .bd-h .btn, .ad-foot .btn { min-width: 88px; }
+.bd-like { min-width: 154px !important; }
 #svi { min-width: 160px !important; }
 #dlg a.btn { min-width: 154px; text-align: center; }
 .bd-nav > .btn { min-width: 92px; }
@@ -21,15 +44,15 @@ dialog .row > .btn, .bd-row > .btn, .bd-nav > .btn, .bd-act .r > .btn, .bd-h .bt
 .bd-act .r button:not(.btn), .bd-cm .r button { min-width: 44px; }
 /* 3. 게시판 */
 #bd .bd-flt .btn { min-width: 108px; }
-#bd .bd-flt [data-ascbtn] { min-width: 128px; }
+#bd .bd-flt [data-ascbtn] { min-width: 185px; }
 #bd .bd-sr select { width: 104px; }
-.bd-t .v { width: 76px; }
+.bd-t .v { width: 78px; }
 #bd .bd-badge { display: inline-block; min-width: 52px; text-align: center; box-sizing: border-box; }
 .bd-st { display: inline-block; min-width: 78px; text-align: center; box-sizing: border-box; }
 /* 4. 서버 관리 */
 .ad-sub .btn { min-width: 128px; }
 .dl.ad .bd-tabs button { min-width: 104px; }
-.dl.ad .ad-foot .btn, .dl.ad .ad-f form .btn { min-width: 104px; }
+.dl.ad .ad-foot .btn, .dl.ad .ad-f form .btn { min-width: 124px; }
 .dl.ad .ad-foot .btn.bad { min-width: 116px; }
 .dl.ad .ad-m .btn { min-width: 94px; }
 .dl.ad .a .btn { min-width: 66px; }
@@ -37,16 +60,15 @@ dialog .row > .btn, .bd-row > .btn, .bd-nav > .btn, .bd-act .r > .btn, .bd-h .bt
 .au-me .bd-tabs button { min-width: 108px; }
 /* 5. 빌드 화면 */
 #nf button { min-width: 94px; }
-#tsw button { min-width: 112px; }
-#mine { min-width: 108px; }
+#tsw button { min-width: 136px; }
+#mine { min-width: 156px; }
 #gsub button { min-width: 76px; }
 .itab button { min-width: 88px; }
 .gn-r > .lk { min-width: 100px; }
 .gv-ln .stb { min-width: 90px; }
 .dp-w .seg button, .dp-u .seg button { min-width: 92px; }
 #t-def .dp-b button, #t-gdef .dp-b button { min-width: 118px; }
-#t-def .dp-b button:nth-child(n+3), #t-gdef .dp-b button:nth-child(n+3) { min-width: 146px; }
-#t-def .dp-b button:has(small, em, b, i, span), #t-gdef .dp-b button:has(small, em, b, i, span) { min-width: 216px; }
+#t-def .dp-b button:nth-child(n+3), #t-gdef .dp-b button:nth-child(n+3) { min-width: 216px; }
 .gy-h > .btn { min-width: 152px; }
 #t-asc .row > .btn { min-width: 156px; }
 .aop button { min-width: 106px; }
@@ -54,11 +76,10 @@ dialog .row > .btn, .bd-row > .btn, .bd-nav > .btn, .bd-act .r > .btn, .bd-h .bt
 .gqr .btn { min-width: 152px; }
 .grb .btn { min-width: 80px; }
 #t-gear .gn-t .btn:not(.gn-j *) { min-width: 112px; }
-.gv-dh > .btn, .gv-dh .gv-mw > .btn { min-width: 84px; justify-content: center; }
-.gn-j .btn { min-width: 136px; }
-.jq .gv-det [data-gv].btn:not(.gv-dh *) { min-width: 108px; }
-.jq .gv-det [data-gv=lib].btn:not(.gv-dh *) { min-width: 136px; }
-#d-boss { width: 226px; }
+.gn-j .btn { min-width: 186px; }
+.jq .gv-det [data-gv].btn:not(.gv-dh *) { min-width: 136px; }
+.jq .gv-det [data-gv=lib].btn:not(.gv-dh *) { min-width: 150px; }
+#d-boss { width: 232px; }
 #d-part { width: 166px; }
 #d-uni { width: 180px; }
 #t-dps .dp-b button, #t-gdps .dp-b button { min-width: 102px; }
@@ -72,6 +93,8 @@ dialog .row > .btn, .bd-row > .btn, .bd-nav > .btn, .bd-act .r > .btn, .bd-h .bt
   .dl.ad .bd-tabs button { min-width: 0; padding-left: 4px; padding-right: 4px; }
   .au-me .bd-tabs, .dp-b { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
   .dp-b button { flex: none; }
+  #t-gear[data-m='1'] .gv-dh, .gv-dh { flex-wrap: wrap; }
+  #t-gear[data-m='1'] .gv-dh h2 { flex: 1 1 100%; }
   .au-me .bd-tabs button { flex: 1; min-width: 0; padding-left: 6px; padding-right: 6px; }
   .dl.ad .ad-main.two { display: flex; flex-direction: column; overflow-y: auto; }
   .dl.ad .ad-main.two > .ad-box { flex: none; width: 100%; box-sizing: border-box; }
@@ -80,8 +103,6 @@ dialog .row > .btn, .bd-row > .btn, .bd-nav > .btn, .bd-act .r > .btn, .bd-h .bt
   .dl.ad .ad-main.two > .ad-box:first-child > .ad-m { max-height: 190px; overflow-y: auto; }
   .dl.ad .ad-foot, .dl.ad .ad-per { flex-wrap: wrap; }
   .dl.ad .ad-per .btn { min-width: 100px; flex: 0 0 100px; }
-  .gv-dh .trs > .btn { min-width: 66px; }
-  .gv-dh .gv-mw > .btn { min-width: 104px; }
   .gn-t { flex-wrap: wrap; }
   .gn-t .gn-r, .gn-j { flex: 1 1 100%; flex-wrap: wrap; padding-left: 0; border-left: 0; }
 }

@@ -2,7 +2,7 @@
 <html lang="ko"><head><link rel="canonical" href="https://exilesherpa.com/poe2"><meta charset="utf-8"><title>Exile Sherpa - POE2 빌드</title><link rel="icon" type="image/png" href="/poe2ExileSherpaBuilder/dist/favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="/poe2ExileSherpaBuilder/dist/boot.js?v=c3d6c106"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/data.json?v=72b30d39"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/rf.json?v=4001fd2d"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/jewel.json?v=b6a4aea2">
+<script src="/poe2ExileSherpaBuilder/dist/boot.js?v=66d73a36"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/data.json?v=72b30d39"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/rf.json?v=4001fd2d"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/jewel.json?v=b6a4aea2">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -1823,7 +1823,7 @@ canvas {
 }
 @media (max-width: 1080px) {
   .doll {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, auto);
   }
 }
 @media (max-width: 700px) {
@@ -5969,7 +5969,7 @@ button.gsl:hover {
 }
 .zrk {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, auto);
   gap: 8px;
 }
 .zrk.k2 {
@@ -6193,7 +6193,7 @@ button.gsl:hover {
   gap: 14px;
 }
 .zrsets:has(.s3) {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, auto);
 }
 .zrsets .s3.on {
   border-color: #6fb0ff;
@@ -6264,7 +6264,7 @@ button.gsl:hover {
 }
 .zg2r {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, auto);
   gap: 12px;
   align-items: start;
 }
@@ -6436,7 +6436,7 @@ button.gsl:hover {
 }
 .axm {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, auto);
   gap: 8px;
 }
 .axm > div {
@@ -6466,7 +6466,7 @@ button.gsl:hover {
 }
 .wcols {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, auto);
   gap: 14px;
   margin-top: 12px;
   align-items: start;
@@ -7266,7 +7266,7 @@ button.gsl:hover {
 }
 .gy-qg {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, auto);
   gap: 12px;
   overflow: auto;
   align-content: start;
@@ -8723,7 +8723,7 @@ button.g5b:hover {
 }
 @media (max-width: 700px) {
   .g5r {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, auto);
   }
 }
 .g5s button.on {
@@ -9631,7 +9631,7 @@ gy-ed .mc.mu:hover {
 }
 @media (max-width: 1700px) {
   .gym #gL .gadr {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, auto);
   }
   .gym #gL .gadr .btn {
     white-space: normal;
@@ -10804,7 +10804,7 @@ body.v3 .gv-c.k2 {
 }
 .psg {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, auto);
   gap: 14px;
   margin: 10px 0;
 }
@@ -12187,7 +12187,7 @@ body.v3 .gv-c.k2 {
 }
 .amg {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, auto);
   gap: 10px;
 }
 .amg label {
@@ -12258,7 +12258,7 @@ body.v3 .gv-c.k2 {
 }
 .amr {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, auto);
   gap: 10px;
 }
 .amr button {
@@ -14024,7 +14024,7 @@ body.v3 .gv-c.k2 {
 }
 .dp-g {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, auto);
   gap: 0 34px;
 }
 .dp-g h4 {
@@ -16081,6 +16081,23 @@ div.sm {
   min-height: 30px;
   padding: 2px 4px;
   font-size: 13px;
+}
+#usr .usr-card.ad3 {
+  grid-template-columns: repeat(3, auto);
+  gap: 4px;
+}
+#usr .usr-card.ad3 .btn {
+  position: relative;
+  min-width: 0;
+  padding: 2px 0;
+  font-size: 12px;
+  letter-spacing: -0.3px;
+}
+#usr .usr-card.ad3 .usr-new {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  margin: 0;
 }
 #usr b {
   min-width: 0;

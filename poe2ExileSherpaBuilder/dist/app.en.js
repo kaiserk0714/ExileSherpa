@@ -25480,7 +25480,7 @@ function auTop() {
   $('usr').hidden = false;
   $('usr').onclick = e => e.target.id === 'auad' && adOpen();
   $('usr').innerHTML = auUser
-    ? `<div class="usr-card"><b title="${esc(auUser.nickname)}">${esc(auUser.nickname)}</b><button type="button" class="btn" id="auo">Log out</button>${auUser.isAdmin && auCfg.adminPanel ? '<button type="button" class="btn" id="auad">Admin</button>' : '<button type="button" class="btn" id="aum">My account<i class="usr-new" title="You have something new" hidden>!</i></button>'}</div>`
+    ? `<div class="usr-card${auUser.isAdmin && auCfg.adminPanel ? ' ad3' : ''}"><b title="${esc(auUser.nickname)}">${esc(auUser.nickname)}</b><button type="button" class="btn" id="aum">My account<i class="usr-new" title="You have something new" hidden>!</i></button>${auUser.isAdmin && auCfg.adminPanel ? '<button type="button" class="btn" id="auad">Admin</button>' : ''}<button type="button" class="btn" id="auo">Log out</button></div>`
     : '<button type="button" class="btn on" id="aui">Log in</button>';
   auFit();
   auNews();

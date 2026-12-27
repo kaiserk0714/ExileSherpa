@@ -25482,7 +25482,7 @@ function auTop() {
   $('usr').hidden = false;
   $('usr').onclick = e => e.target.id === 'auad' && adOpen();
   $('usr').innerHTML = auUser
-    ? `<div class="usr-card"><b title="${esc(auUser.nickname)}">${esc(auUser.nickname)}</b><button type="button" class="btn" id="auo">로그아웃</button>${auUser.isAdmin && auCfg.adminPanel ? '<button type="button" class="btn" id="auad">서버 관리</button>' : '<button type="button" class="btn" id="aum">내정보<i class="usr-new" title="새 소식이 있습니다" hidden>!</i></button>'}</div>`
+    ? `<div class="usr-card${auUser.isAdmin && auCfg.adminPanel ? ' ad3' : ''}"><b title="${esc(auUser.nickname)}">${esc(auUser.nickname)}</b><button type="button" class="btn" id="aum">내정보<i class="usr-new" title="새 소식이 있습니다" hidden>!</i></button>${auUser.isAdmin && auCfg.adminPanel ? '<button type="button" class="btn" id="auad">서버 관리</button>' : ''}<button type="button" class="btn" id="auo">로그아웃</button></div>`
     : '<button type="button" class="btn on" id="aui">로그인</button>';
   auFit();
   auNews();

@@ -736,13 +736,10 @@ function makeCalc(D, E) {
     }
     return L;
   }
+  // 함성: PoB CalcPerform 2471~2485(강화 횟수), CalcOffence 3746~3775(지옥불 함성 유지율·화염 획득)
+  // PoB 0.28.1은 지진·선조의 함성 강화 횟수를 NumSeismicExerts·NumAncestralExerts로 읽는데 저장은 Num...Empowers라 0회가 된다. 그대로 따른다
   function cry(r, o, nodes, z) {
-    if (
-      !r.P.k.attack ||
-      r.P.minion ||
-      (z.g.n === 'Infernal Cry' ? !r.P.g.st.includes('Melee') && !r.P.g.mt.includes('Melee') : !r.P.k.slam)
-    )
-      return null;
+    if (z.g.n !== 'Infernal Cry' || !r.P.k.attack || r.P.minion || (!r.P.g.st.includes('Melee') && !r.P.g.mt.includes('Melee'))) return null;
     const c = r.cry && r.cry.g === z.g.n ? r.cry : null,
       A = txt(r, o, c ? c.nodes : nodes, c ? c.E : r.E, c ? c.uni : o.uni),
       B = c ? txt(r, o, nodes, r.E, o.uni) : A,
@@ -755,29 +752,37 @@ function makeCalc(D, E) {
     for (const l of A) {
       let m;
       if ((m = l.match(new RegExp('^' + N0 + ' increased (?:Warcry )?Cooldown Recovery Rate$', 'i')))) cdr += v(m);
-      else if ((m = l.match(new RegExp('^' + N0 + ' increased Warcry Speed$', 'i')))) spd += v(m);
+      else if ((m = l.match(new RegExp('^' + N0 + ' increased (?:Warcry|Skill) Speed$', 'i')))) spd += v(m); // PoB: 스킬 속도는 함성 속도에도 붙음
       else if ((m = l.match(new RegExp('^' + N0 + ' increased total Power counted', 'i')))) pow += v(m);
+      else if ((m = l.match(/^Warcries Empower (\d+) additional Attacks?$/i))) ex += +m[1];
       else if (/^Warcries Empower an additional Attack/i.test(l)) ex += 1;
       else if ((m = l.match(/^Warcries have (\d+)% chance to Empower (\d+) additional/i))) ex += (m[1] * m[2]) / 100;
     }
-    let inc = 0,
-      gf = 0;
+    let inc = 0;
     for (const l of B) {
-      let m;
-      if ((m = l.match(/^Empowered Attacks deal \(?([\d.]+)(?:-([\d.]+))?\)?% increased Damage/i))) inc += v(m);
-      else if ((m = l.match(/^Empowered Attacks Gain ([\d.]+)% of Damage as Extra/i))) gf += +m[1];
+      const m = l.match(/^Empowered Attacks deal \(?([\d.]+)(?:-([\d.]+))?\)?% increased Damage/i);
+      if (m) inc += v(m);
     }
     const sup = [...(z.sup || []), ...(z.lin || [])].map(q => q.s),
-      st = k => sup.reduce((a, s) => a + s.s.filter(q => q[0] === k).reduce((b, q) => b + q[1], 0), 0),
-      echo = st('base_warcry_echo_X_times'),
-      keep = st('chance_for_exerted_attacks_to_not_reduce_count_%');
+      st = k => sup.reduce((a, s) => a + s.s.filter(q => q[0] === k).reduce((b, q) => b + q[1], 0), 0);
     cdr += st('support_cooldown_reduction_cooldown_recovery_+%');
-    const p = (o.boss > 0 ? 20 : 10) * (1 + pow / 100) * (echo ? 0.5 : 1),
-      base = Math.floor(Math.min(50, p) / 10) || (o.boss > 0 ? 1 : 0),
-      cnt = ((base + ex) * (1 + echo)) / (1 - Math.min(75, keep) / 100),
-      cd = 8 / (1 + cdr / 100),
-      cast = 0.8 / (1 + spd / 100),
-      gl = z.glv || Math.max(1, GL.filter(x => x <= r.o.lv).length);
+    const cdM = sup.reduce((a, s) => a * s.s.filter(q => q[0] === 'base_cooldown_speed_+%_final').reduce((b, q) => b * (1 + q[1] / 100), 1), 1),
+      addU = st('added_cooldown_count_if_not_instant'),
+      W = D.CL?.[z.g.n] || {},
+      per = W.warcry_empowers_per_X_monster_power?.[0],
+      cap = W.warcry_empowers_per_X_monster_power_mp_cap?.[0],
+      CF = ON.cf || {},
+      // 위력: PoB 설정값, 없으면 보스 상대 20(ConfigOptions 2040), 그 밖은 0
+      p0 = CF.multiplierWarcryPower > 0 ? CF.multiplierWarcryPower : o.boss > 0 ? 20 : 0,
+      p = CF.multiplierWarcryPower > 0 ? p0 : p0 * (1 + pow / 100),
+      base = per ? Math.floor(Math.min(p, cap ?? Infinity) / per) : 0,
+      cnt = base > 0 ? base + ex : 0,
+      TK = 1 / 0.033, // PoB data.misc.ServerTickRate
+      cd0 = (z.g.c.cd || 0) / Math.max(0, (1 + cdr / 100) * cdM),
+      cd = addU > 0 ? cd0 : Math.ceil(cd0 * TK) / TK, // PoB calcSkillCooldown: 추가 사용 횟수가 있으면 틱 올림 안 함
+      cast = 1 / Math.min((1 / (z.g.cs || z.g.c.ct || 1)) * (1 + spd / 100), TK),
+      gl = BL(r, z);
+    if (!cnt) return null;
     return {
       k: 'cry',
       cnt,
@@ -785,14 +790,10 @@ function makeCalc(D, E) {
       cd,
       cast,
       inc,
-      gain: z.g.n === 'Infernal Cry' ? 29 + gl + qAt(z.g, 'infernal_cry_exerted_attack_all_damage_%_to_gain_as_fire_%', qOf(r, z.g)) : 0,
-      gain2: gf,
-      aft: z.g.n === 'Seismic Cry' ? 1 : 0,
-      by: sup.some(s => s.s.some(q => /warcry_bypass_cooldown/.test(q[0]))),
+      gain: 29 + gl + qAt(z.g, 'infernal_cry_exerted_attack_all_damage_%_to_gain_as_fire_%', qOf(r, z.g)),
       v: 0
     };
-  }
-  // "민첩 20당 1%"처럼 능력치에 비례하는 옵션은 실제 능력치로 바꿔서 센다
+  }  // "민첩 20당 1%"처럼 능력치에 비례하는 옵션은 실제 능력치로 바꿔서 센다
   function perStat(t, r) {
     const m = t.match(
       /^(.*?) per (?:(\d+) )?(strength|dexterity|intelligence|maximum life|maximum mana|spirit)(?:, up to a maximum of (\d+)%)?$/i
@@ -1073,6 +1074,7 @@ function makeCalc(D, E) {
       if (!P.minion && [...(z.sup || []), ...(z.lin || [])].some(q => q.s.s.some(w => /^(warcry_grant_X_rage|gain_x_rage)/.test(w[0]))))
         push('버프', z.g.n, [{ k: 'rsrc', v: 1, c: 1, g: 'rage' }]);
       if (CRYS[z.g.n] && r.F.includes(z)) {
+        z._lb = lvB(z.g);
         const q = cry(r, o, nodes, z);
         if (q) push('버프', z.g.n, [q]);
       }
@@ -1310,11 +1312,10 @@ function makeCalc(D, E) {
         c.cd && !p.nc ? ((1 + sum('cdr') / 100) * mul('cdrm')) / c.cd : 1e9
       );
       for (const m of CR) {
-        const up = cond && m.by ? 1 : Math.min(1, m.cnt / Math.max(0.01, s0) / m.cyc);
+        // PoB: 설정에서 함성 최대 효과(Condition:WarcryMaxHit)를 켰을 때만 유지율 100%
+        const up = CF0 && CF0.warcryMode === 'MAX' ? 1 : Math.min(1, m.cnt / Math.max(0.01, s0) / m.cyc);
         if (!cond) m.up1 = up;
         if (m.gain) GC.push(['fire', m.gain * up]);
-        if (m.gain2) GC.push(['cold', m.gain2 * up]);
-        if (m.aft && cond) aftC += 100 * up;
         incC = Math.max(incC, m.inc * up);
       }
     }

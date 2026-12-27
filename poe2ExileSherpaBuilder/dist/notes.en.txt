@@ -1,3 +1,11 @@
+# 1.72.5 | 2026-12-28 | Fixed
+## Calculation (matching PoB)
+- Warcry empowers follow PoB: power 20 against bosses (0 otherwise, or the PoB setting), 1 per 10 power up to 50 from PoB skill data
+- Infernal Cry cooldown includes support multipliers (such as Uhtred's Constellation) and extra uses, with PoB server tick rounding
+- Skill speed also applies to warcry speed
+- Infernal Cry fire gain includes extra gem levels
+- Seismic Cry, Ancestral Cry, Echoing Cry and empowered attack damage gain are not counted, like PoB
+
 # 1.72.4 | 2026-12-28 | Fixed
 ## Calculation (matching PoB)
 - Item mod ranges use the PoB midpoint rounding

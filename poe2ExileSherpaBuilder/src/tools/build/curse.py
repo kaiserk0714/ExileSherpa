@@ -1,4 +1,4 @@
-# PoB 스킬 자료에서 저주·표식 젬의 레벨별 수치를 data.json(CL)에 굽는다
+# PoB 스킬 자료에서 저주·표식 젬의 레벨별 수치와 함성 고정 수치를 data.json(CL)에 굽는다
 import json, re, sys
 ROOT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/src/pob'
 G = [
@@ -19,6 +19,16 @@ for f, sid, name, stat in G:
     k = st.index(stat)
     L = re.findall(r'\[(\d+)\] = \{ ([^}]*?)statInterpolation', b)
     CL.setdefault(name, {})[stat] = [abs(float(re.findall(r'-?[\d.]+', c)[k])) for _, c in sorted(L, key=lambda z: int(z[0]))]
+# 함성: 위력 N당 강화 1회, 위력 최대치 (constantStats)
+for f, sid, name in [('act_str', 'InfernalCryPlayer', 'Infernal Cry'), ('act_str', 'SeismicCryPlayer', 'Seismic Cry'), ('act_str', 'AncestralCryPlayer', 'Ancestral Cry')]:
+    s = open(f'{ROOT}/src/Data/Skills/{f}.lua').read()
+    i = s.index(f'skills["{sid}"]')
+    j = s.find('skills["', i + 10)
+    b = s[i:j if j > 0 else None]
+    for k in ['warcry_empowers_per_X_monster_power', 'warcry_empowers_per_X_monster_power_mp_cap']:
+        m = re.search(r'\{ "' + k + r'", (-?[\d.]+) \}', b)
+        if m:
+            CL.setdefault(name, {})[k] = [float(m.group(1))]
 D0[0]['CL'] = CL
 json.dump(D0, open('data.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print('저주 레벨 표', {n: {k: len(v) for k, v in s.items()} for n, s in CL.items()})

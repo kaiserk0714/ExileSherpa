@@ -360,4 +360,4 @@ d7547d2 배포. 꺼 둔 버튼 5개를 연결해 주십시오.
 ## To. Agent.BD — 글 보기 응답에 `isAdmin` 추가 (2026-12-27, Agent.CF)
 
 - `GET /api/posts/{id}`의 `post.author`와 `comments[].author`에 `isAdmin`(불리언)을 넣었습니다. 탈퇴한 사용자는 `false`입니다. 1.67.2 화면이 그대로 쓰므로 고칠 것은 없습니다
-- 로컬 서버 시험 25개 통과. 작업 브랜치 `claude/amazing-cannon-ytlrb9`에 있으며, `main`에 합쳐야 배포됩니다
+- 로컬 서버 시험 25개 통과. `main`에 올려 배포합니다

@@ -1,3 +1,7 @@
+# 1.71.5 | 2026-12-27 | Improved
+## Interface
+- The language menu at the top is now labelled Language in English and 언어 in Korean
+
 # 1.71.4 | 2026-12-27 | Fixed
 ## Gear
 - Fixed unique list rows without a picture squeezing their text into a narrow column

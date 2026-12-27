@@ -1,4 +1,8 @@
-# 1.71.16 | 2026-12-28 | Fixed
-## Defence
-- Active charm effects (such as Amethyst Charm chaos resistance) now count toward resistances and defences, like PoB
+# 1.71.17 | 2026-12-28 | Fixed
+## Calculation (matching PoB)
+- Attack speed reduction on a weapon now applies to that weapon only
+- Small passives boosted by Hulking Form are rounded down like PoB
+- Added the attack speed bonus from Rage supports
+- Removed charm Onslaught, which PoB does not count
+- While Surrounded modifiers now apply when 1 or fewer enemies are needed to be Surrounded
 

@@ -435,11 +435,21 @@ function makeCalc(D, E) {
     else if (/accuracy rating is doubled/.test(t)) out.push({ k: 'hit', v: 1 });
     return out;
   }
+  // 포위: PoB처럼 포위로 보는 적 수가 1명 이하로 줄었거나 설정에서 켰으면 '포위당한 동안' 옵션을 늘 넣는다
   const P1 = (txt, P) => {
-    const m = P._m || (P._m = new Map());
-    let r = m.get(txt);
-    if (!r) m.set(txt, (r = parse(txt, P)));
+    const m = P._m || (P._m = new Map()),
+      t = P.sur ? txt.replace(/ while surrounded$/i, '') : txt;
+    let r = m.get(t);
+    if (!r) m.set(t, (r = parse(t, P)));
     return r;
+  };
+  const surOf = (r, o, nodes) => {
+    let n = 5;
+    for (const l of txt(r, o, nodes, r.E, o.uni)) {
+      const q = l.match(/^Require (?:(\d+)|\((\d+)-(\d+)\)) fewer enemies to be Surrounded$/i);
+      if (q) n -= q[1] ? +q[1] : (+q[2] + +q[3]) / 2;
+    }
+    return n <= 1 || !!r.IM?.cfg?.conditionSurrounded;
   };
   function supMods(s, P, nO = -1) {
     // nO: 같은 스킬에 꽂은 다른 보조 젬 수
@@ -468,6 +478,7 @@ function makeCalc(D, E) {
         o.push({ k: 'more', v, t: null, c: 1 });
       else if (/culmination_damage_\+%_final_per_combo/.test(x)) o.push({ k: 'more', v: v * 10, t: null, c: 1 });
       else if (x === 'gain_x_rage_on_melee_hit' && P.k.attack) o.push({ k: 'rsrc', v: 1, c: 1, g: 'rage' });
+      else if (x === 'support_rage_attack_speed_+%_while_not_at_maximum_rage' && P.k.attack) o.push({ k: 'spd', v, c: 0 });
       // 조건부 효과: 켜진 상태를 "조건 충족 시"에 넣는다. PoB도 같은 stat을 DPS로 읽는다
       else if (
         (/^support_minion_pact_damage_|^support_executioner_damage_vs_enemies_on_low_life/.test(x) && !P.minion) ||
@@ -693,7 +704,8 @@ function makeCalc(D, E) {
     scm = m => {
       if (m.v === undefined) return m;
       let z = SCM.get(m);
-      if (!z) SCM.set(m, (z = { ...m, v: m.v * 1.5 }));
+      // PoB처럼 정수는 소수점을 버리고, 소수는 첫째 자리까지 남긴다
+      if (!z) SCM.set(m, (z = { ...m, v: Number.isInteger(m.v) ? Math.trunc(Math.round(m.v * 150) / 100) : Math.floor(m.v * 15) / 10 }));
       return z;
     };
   function txt(r, o, nodes, E0, uni) {
@@ -833,8 +845,8 @@ function makeCalc(D, E) {
         w.ip += m[1] * q;
         return false;
       }
-      if ((m = t.match(/^([\d.]+)% increased attack speed$/))) {
-        w.is += m[1] * q;
+      if ((m = t.match(/^([\d.]+)% (increased|reduced) attack speed$/))) {
+        w.is += (m[2] === 'reduced' ? -m[1] : +m[1]) * q;
         return false;
       }
       if ((m = t.match(/^\+([\d.]+)% to critical hit chance$/))) {
@@ -877,6 +889,7 @@ function makeCalc(D, E) {
     o = { ...o, uni: Z.uni };
     const P = r.P,
       MN = r.at3 && r.at3.mc && P.k.spell && !P.minion,
+      _s = (P.sur = surOf(r, o, nodes)),
       PS = t => {
         const L = PS0(t);
         return L.some(m => m.c) ? L.map(m => (m.c ? { ...m, tx: t, xk: xkOf(t) } : m)) : L;
@@ -938,9 +951,7 @@ function makeCalc(D, E) {
               ? P.k.attack && !P.minion
                 ? [{ k: 'rsrc', v: 1 }]
                 : []
-              : /^Grants Onslaught/i.test(l)
-                ? P1(l, P)
-                : [];
+              : []; // 맹공 부여 문구는 PoB가 계산하지 않아 같이 뺀다
         M.push(...q.map(m => ({ ...m, c: 1, g: m.k === 'rsrc' ? 'rage' : z.n === 'Charm' ? 'chm' : 'flk', tx: l })));
       }
       push(z.n, z.id, M);

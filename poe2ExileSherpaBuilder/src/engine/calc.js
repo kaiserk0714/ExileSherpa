@@ -1197,7 +1197,8 @@ function makeCalc(D, E) {
               (m.xk && ON[m.xk]) ||
               (CF0 && ((m.q && CF0[m.q]) || (m.g === 'ban' && CF0.bannerPlanted) || (m.g === 'rage' && CF0.multiplierRage > 0))) ||
               (m.g === 'curse' && ON.curse === undefined) ||
-              (m.g === 'boss' && o.boss > 0)) &&
+              (m.g === 'boss' && o.boss > 0) ||
+              (m.q === 'conditionFullLife' && P.ci)) && // PoB CalcDefence 135: 혼돈 접종이면 늘 생명력 가득
             !(m.nf && PF !== null && (m.nf.length === 1 ? !PF.includes(m.nf) : [...m.nf].some(z => !PF.includes(z))))
         ),
         ...PX

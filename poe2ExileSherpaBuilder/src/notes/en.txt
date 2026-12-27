@@ -1,3 +1,11 @@
+# 1.72.3 | 2026-12-28 | Fixed
+## Calculation (matching PoB)
+- Life, mana and spirit are rounded like PoB (previously rounded down)
+- Elemental Weakness, Despair, Sniper's Mark and Pain Offering use PoB gem level tables
+- Sniper's Mark and Pain Offering effect scaling rounds like PoB
+- Maximum rage multipliers apply in PoB order
+- Stun and ailment thresholds are no longer rounded
+
 # 1.72.2 | 2026-12-28 | Fixed
 ## Calculation (matching PoB)
 - Atalui's Bloodletting: gain 2% of damage as extra physical per 20 life cost (up to 40%)

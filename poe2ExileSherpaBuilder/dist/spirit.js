@@ -142,7 +142,7 @@ function makeSpirit(D, E) {
       else if ((m = l.match(/^\+\(?(\d+)(?:-(\d+))?\)? to Spirit$/i))) flat += Math.floor(num(m[1], m[2]));
       else if ((m = l.match(/^\(?(\d+)(?:-(\d+))?\)?% increased Spirit$/i))) inc += num(m[1], m[2]);
     }
-    S.gear = Math.floor((S.budget + flat + G.reduce((a, b) => a + b, 0)) * Math.max(0, 1 + inc / 100) * less) - S.budget;
+    S.gear = Math.floor((S.budget + flat + G.reduce((a, b) => a + b, 0)) * Math.max(0, 1 + inc / 100) * less + 0.5) - S.budget; // PoB: 반올림
     // 무기 세트마다 전직 효과가 다르면 적은 쪽에 맞춘다
     if (im && !half && (E.ascHide(r, 1).length || E.ascHide(r, 2).length)) {
       const q = { ...r, A: { ...r.A, ws: 2 }, S: { ...S, use: [], add: [], main: null } };

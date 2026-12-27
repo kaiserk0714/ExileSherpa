@@ -624,6 +624,9 @@ function makeCalc(D, E) {
     }
     return o;
   }
+  // 저주·표식·봉헌 젬의 레벨별 수치(PoB 스킬 자료). 버프 배율은 PoB ScaleAddList처럼 소수 둘째 자리 반올림 후 버림
+  const CLv = (n, k, l) => D.CL?.[n]?.[k]?.[Math.min(D.CL[n][k].length, Math.max(1, l)) - 1],
+    bScl = (v, e) => Math.trunc(Math.round(v * e * 100) / 100);
   const BL = (r, z) => (z.glv || Math.max(1, GL.filter(x => x <= r.o.lv).length)) + (z._lb || 0),
     bt = (k, l) => D.BT[k][Math.min(l, D.BT[k].length) - 1];
   const BUFF = {
@@ -661,22 +664,24 @@ function makeCalc(D, E) {
       const l = BL(r, z),
         e = ci(z, 2);
       return [
-        { k: 'spd', v: Math.floor(Math.min(40, 19 + Math.ceil(l / 2)) * e), c: 0 },
-        { k: 'inc', v: Math.floor((18 + 2 * l) * e), c: 0 }
+        { k: 'spd', v: bScl(CLv('Pain Offering', 'pain_offering_attack_and_cast_speed_+%', l) ?? Math.min(40, 19 + Math.ceil(l / 2)), e), c: 0 },
+        { k: 'inc', v: bScl(CLv('Pain Offering', 'pain_offering_damage_+%', l) ?? 18 + 2 * l, e), c: 0 }
       ];
     },
     Barrage: (P, r, M, b, z) =>
       P.k.attack && P.k.projectile && !P.minion && /^(bow|spear)$/.test(P.weapon) && P.g.st.includes('Barrageable') ? [{ k: 'brg', v: BL(r, z), c: 0 }] : [],
     'Voltaic Mark': () => [{ k: 'gain', v: 30, t: ['lightning'], c: 1, g: 'curse' }],
     'Elemental Weakness': (P, r, M, b, z, ci) => [
-      { k: 'crs', v: Math.round((39 + BL(r, z)) * (b ? 0.5 : 1) * ci(z)), t: ELS, c: 1, g: 'curse' }
+      { k: 'crs', v: Math.round((CLv('Elemental Weakness', 'base_skill_buff_all_elements_resistance_%_to_apply', BL(r, z)) ?? 39 + BL(r, z)) * (b ? 0.5 : 1) * ci(z)), t: ELS, c: 1, g: 'curse' }
     ],
-    Despair: (P, r, M, b, z, ci) => [{ k: 'crs', v: Math.round((29 + BL(r, z)) * (b ? 0.5 : 1) * ci(z)), t: ['chaos'], c: 1, g: 'curse' }],
+    Despair: (P, r, M, b, z, ci) => [
+      { k: 'crs', v: Math.round((CLv('Despair', 'base_skill_buff_chaos_damage_resistance_%_to_apply', BL(r, z)) ?? 29 + BL(r, z)) * (b ? 0.5 : 1) * ci(z)), t: ['chaos'], c: 1, g: 'curse' }
+    ],
     'Frost Bomb': (P, r, M, b) => [{ k: 'crs', v: b ? 15 : 30, t: ELS, c: 1, g: 'curse' }],
     "Sniper's Mark": (P, r, M, b, z, ci) => [
       {
         k: 'cdx',
-        v: Math.floor((17 + 3 * BL(r, z) + qAt(z.g, 'enemy_additional_critical_strike_multiplier_against_self', qOf(r, z.g))) * ci(z, 1)),
+        v: Math.round(((CLv("Sniper's Mark", 'enemy_additional_critical_strike_multiplier_against_self', BL(r, z)) ?? 17 + 3 * BL(r, z)) + qAt(z.g, 'enemy_additional_critical_strike_multiplier_against_self', qOf(r, z.g))) * ci(z, 1)),
         c: 1,
         g: 'curse'
       }
@@ -1186,10 +1191,10 @@ function makeCalc(D, E) {
       M0 = manaMods(r, M00),
       S1 = k => M0.reduce((s, m) => s + (m.k === k ? m.v : 0), 0),
       P1m = k => M0.reduce((s, m) => s * (m.k === k ? 1 + m.v / 100 : 1), 1),
+      // 격노: PoB CalcPerform처럼 최대치(기본 × 증폭)와 설정값 중 작은 것에 격노 효과를 곱해 내림
       RG = M0.some(m => m.k === 'rsrc')
         ? Math.floor(
-            Math.min(CF0 && CF0.multiplierRage > 0 && !ON.rage ? CF0.multiplierRage : 1e9, Math.max(0, 30 + S1('rmax'))) *
-              P1m('rmaxm') *
+            Math.min(CF0 && CF0.multiplierRage > 0 && !ON.rage ? CF0.multiplierRage : 1e9, Math.max(0, 30 + S1('rmax')) * P1m('rmaxm')) *
               (1 + S1('reff') / 100) *
               P1m('reffm')
           )

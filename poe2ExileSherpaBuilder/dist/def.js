@@ -585,8 +585,9 @@ function makeDef(D, E) {
     const bL = 16 + 12 * lv + A.str * IB * (NI.str ? 0 : GB ? 1 : 2) + F.life,
       bM = 30 + 4 * lv + A.int * IB * (NI.int ? 0 : 2) + F.mana,
       lk = 1 - Math.min(100, CO.les) / 100;
-    let life = Math.max(1, Math.floor(bL * lk * (1 + I.life / 100) * M.life)),
-      mana = Math.floor(bM * (1 + I.mana / 100) * M.mana);
+    // PoB CalcDefence: 생명력·마나는 반올림
+    let life = Math.max(1, Math.floor(bL * lk * (1 + I.life / 100) * M.life + 0.5)),
+      mana = Math.floor(bM * (1 + I.mana / 100) * M.mana + 0.5);
     if (P.ci || K.has('Chaos Inoculation')) life = 1;
     if (K.has('Blood Magic')) mana = 0;
     if (CO.evar) ar += ((['h', 'b', 'g', 't', 's'].reduce((a, p) => a + part[p][1] * PX[p], 0) + 7 + F.ev) * CO.evar * (1 + I.ar / 100) * M.ar) / 100;
@@ -665,8 +666,8 @@ function makeDef(D, E) {
       const rb = Y.rg + (life * Y.rgP) / 100 + (YF.rgE ? esR * YF.rgE : 0) + (YF.rgN ? Math.floor(A.int / YF.rgN[1]) * YF.rgN[0] : 0),
         rg = YF.nor ? 0 : rd(rb * (1 + Y.rgI / 100), 1) - (life * (YF.dg || 0)) / 100;
       return {
-        stn: Math.round(st * (1 + Y.stI / 100)),
-        ail: Math.round(ai * (1 + Y.aiI / 100)),
+        stn: st * (1 + Y.stI / 100),
+        ail: ai * (1 + Y.aiI / 100),
         blk: YF.nob ? 0 : Math.min(bt, bmx),
         blx: bmx,
         blo: Math.max(0, bt - bmx),

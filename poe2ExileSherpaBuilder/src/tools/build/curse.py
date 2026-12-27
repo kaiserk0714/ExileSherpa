@@ -1,0 +1,24 @@
+# PoB 스킬 자료에서 저주·표식 젬의 레벨별 수치를 data.json(CL)에 굽는다
+import json, re, sys
+ROOT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/src/pob'
+G = [
+    ('act_int', 'ElementalWeaknessPlayer', 'Elemental Weakness', 'base_skill_buff_all_elements_resistance_%_to_apply'),
+    ('act_int', 'DespairPlayer', 'Despair', 'base_skill_buff_chaos_damage_resistance_%_to_apply'),
+    ('act_dex', 'SnipersMarkPlayer', "Sniper's Mark", 'enemy_additional_critical_strike_multiplier_against_self'),
+    ('act_int', 'PainOfferingPlayer', 'Pain Offering', 'pain_offering_attack_and_cast_speed_+%'),
+    ('act_int', 'PainOfferingPlayer', 'Pain Offering', 'pain_offering_damage_+%'),
+]
+D0 = json.load(open('data.json'))
+CL = {}
+for f, sid, name, stat in G:
+    s = open(f'{ROOT}/src/Data/Skills/{f}.lua').read()
+    i = s.index(f'skills["{sid}"]')
+    j = s.find('skills["', i + 10)
+    b = s[i:j if j > 0 else None]
+    st = [x.strip().strip('",') for x in re.search(r'stats = \{([^}]*)\}', b).group(1).split() if x.strip()]
+    k = st.index(stat)
+    L = re.findall(r'\[(\d+)\] = \{ ([^}]*?)statInterpolation', b)
+    CL.setdefault(name, {})[stat] = [abs(float(re.findall(r'-?[\d.]+', c)[k])) for _, c in sorted(L, key=lambda z: int(z[0]))]
+D0[0]['CL'] = CL
+json.dump(D0, open('data.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+print('저주 레벨 표', {n: {k: len(v) for k, v in s.items()} for n, s in CL.items()})

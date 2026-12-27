@@ -1,0 +1,23 @@
+name: poe2db-images
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/poe2db-images.yml, poe2ExileSherpaBuilder/src/tools/imgs.py]
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 poe2ExileSherpaBuilder/src/tools/imgs.py
+      - run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add poe2ExileSherpaBuilder/dist/img
+          git diff --cached --quiet && exit 0
+          git commit -m "PoE2DB 그림 내려받기 Download PoE2DB images"
+          git pull --rebase
+          git push

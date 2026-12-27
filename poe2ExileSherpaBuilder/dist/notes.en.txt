@@ -1,3 +1,7 @@
+# 1.67.5 | 2026-12-27 | Fixed
+## Screen
+- Remaining white and lemon highlights now match the gold design
+
 # 1.67.4 | 2026-12-27 | Fixed
 ## Calculation
 - Removed quality bonuses that Shred, Fungal Terrain, Perfect Draw and Infernal Step cannot have from their DPS

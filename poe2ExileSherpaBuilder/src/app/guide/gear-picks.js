@@ -49,9 +49,9 @@ function altGo(id, o) {
     }
   });
 }
-// 담아 둔 장비를 끼지 않고 카드로 그린다: 그 부위 하나만 잠깐 바꿔 만들고 되돌린다
+// 담아 둔 장비를 끼지 않고 f로 그린다: 그 부위 하나만 잠깐 바꿔 만들고 되돌린다
 let gRs = -1;
-function altCard(id, o, c = { noPin: 1 }) {
+function altIn(id, o, f) {
   const s0 = r.E.find(s => s.id === id),
     k = o.ri && gW(id) ? KOI.B[o.ri.b]?.[1] : '',
     b0 = s0.og || s0,
@@ -74,13 +74,16 @@ function altCard(id, o, c = { noPin: 1 }) {
     applyVal();
     applyForge();
     applyRune();
-    return gCard(id, gIt(id, r.E.find(s => s.id === id)), c);
+    return f(r.E.find(s => s.id === id));
   } finally {
     for (const [q, v] of S9) S[q] = v;
     r.E = E0;
     WU = W0;
   }
 }
+const altCard = (id, o, c = { noPin: 1 }) => altIn(id, o, s => gCard(id, gIt(id, s), c)),
+  // 거래소 버튼: 낀 장비가 아니라 담아 둔 장비를 찾으므로 누를 때 주소를 다시 만들지 않는다(data-tg 없음)
+  altT = (id, z) => (z.k[0] || z.k[1] ? altIn(id, z.o, s => (trOk(s) ? trBtn(s, 'h').replace(/ data-tg="[^"]*"/, '') : '')) : '');
 const altN = z => T(z.k[0], z.k[1]) || '비어 있음',
   altC = (id, z) => altCard(id, z.o, z.o.uw ? {} : { trx: trxK(id) });
 // 추천 장비함 창: 담은 순서대로 번호를 붙이고, 줄을 누르면 오른쪽에 그 아이템이 나온다
@@ -104,7 +107,7 @@ function altBox(s) {
                 ? gyTx(z.d)
                 : ''
               : gyEdH(`data-one="1" data-ald="${id}" data-i="${i}" aria-label="추천 장비 설명"`, z.d, '언제 쓰는지, 무엇을 챙길지 쓰세요 (@를 치면 스킬 목록)'),
-            b: `${i === i0 ? '' : `<button class="btn on" data-gal="on" data-s="${id}" data-i="${i}">착용</button>`}${gyV ? '' : `<button class="btn" data-gal="rm" data-s="${id}" data-i="${i}">삭제</button>`}`,
+            b: `${i === i0 ? '' : `<button class="btn on" data-gal="on" data-s="${id}" data-i="${i}">착용</button>`}${altT(s.id, z)}${gyV ? '' : `<button class="btn" data-gal="rm" data-s="${id}" data-i="${i}">삭제</button>`}`,
             at: ` data-gal="see" data-s="${id}" data-i="${i}"`,
             c: i === gRs ? 'on' : ''
           })

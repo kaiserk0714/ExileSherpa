@@ -1,3 +1,7 @@
+# 1.71.8 | 2026-12-27 | Fixed
+## Gear
+- Fixed the label and value overlapping for long stats like physical damage on the item card (shortened to Phy.Dmg, Att.Per.Sec in English)
+
 # 1.71.7 | 2026-12-27 | Improved
 ## Gear
 - Selecting a unique in the list now previews its DPS on the left immediately, before you wear it

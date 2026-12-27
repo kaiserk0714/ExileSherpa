@@ -11994,6 +11994,8 @@ const GFT = {
     f: ['Recovery', 'Recovery Time', 'Charges'],
     n: []
   },
+// 좁은 칸에서 라벨+수치가 겹치지 않도록 영어판에서만 짧게 쓰는 이름(한국어는 그대로)
+  GFTD = { 'Physical damage': 'Phy.Dmg', 'Attacks per Second': 'Att.Per.Sec' },
   gFK = (k, b) =>
     k === 'Weapon 2'
       ? D.WB[b]
@@ -25223,7 +25225,7 @@ function gCardN(z, o, { L, rq, R, rw, xs, fx, rn, AF9 }) {
           ]
         : []),
       ...(z.K9 === 'w' && L1.length === 4 ? [L1[0], L1[2], L1[1], L1[3]] : L1).map(([n, v]) =>
-        cl(n, esc(String(v[0])), v[1] ? esc(String(v[1])) : '')
+        cl(S.lang === 'en' && GFTD[n] ? GFTD[n] : n, esc(String(v[0])), v[1] ? esc(String(v[1])) : '')
       )
     ].join('');
   const sec = (c, t, h) => (h ? `<section class="gn-s ${c}" aria-label="${t}" title="${t}">${h}</section>` : ''),

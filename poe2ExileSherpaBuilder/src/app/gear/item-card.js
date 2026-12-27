@@ -31,6 +31,8 @@ const GFT = {
     f: ['회복량', '회복 시간', '충전 소모'],
     n: []
   },
+// 좁은 칸에서 라벨+수치가 겹치지 않도록 영어판에서만 짧게 쓰는 이름(한국어는 그대로)
+  GFTD = { 'Physical damage': 'Phy.Dmg', 'Attacks per Second': 'Att.Per.Sec' },
   gFK = (k, b) =>
     k === 'Weapon 2'
       ? D.WB[b]

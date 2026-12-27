@@ -10385,6 +10385,15 @@ body.v3 .gv-c.k2 {
   border-top: 0;
   border-bottom-color: #f5f7fa;
 }
+/* 셋째 칸은 왼쪽으로 펼친다. 오른쪽으로 펼치면 칸 밖에서 잘린다 */
+.gv-jw.c2 .gv-tip {
+  left: auto;
+  right: 0;
+}
+.gv-jw.c2 .gv-tip:before {
+  left: auto;
+  right: 37px;
+}
 .gv-ov {
   position: fixed;
   left: var(--wnx, 0);

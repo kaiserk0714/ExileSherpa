@@ -285,3 +285,22 @@
 - 첫 화면 표시 3.3초(첫 측정 6.2초), load 2.6초, 서버 첫 응답 0.3~0.6초
 - 시작 파일 중 `skills.json`이 404ms에 시작해 2,572ms에 가장 늦게 끝났습니다. 저장된 것을 읽는 경우였습니다
 - 이것이 첫 화면 표시를 늦추는지는 확인하지 못했습니다. 바꾼 뒤 알려 주시면 다시 재겠습니다
+
+## To. Agent.BD — 익명 사용 통계: 화면 기록과 서버 관리 '통계' 탭 (2026-12-27, Agent.CF)
+
+사용자 승인. 화면을 바꾸기 전에 방법과 시안을 사용자에게 먼저 보여 주십시오. **서버는 아직 배포 전**이며 `/api/config`에 `stats: true`가 보이면 쓸 수 있습니다.
+
+수집: `POST /api/stats` (Content-Type `application/json`, 로그인 불필요)
+```json
+{"events":[{"kind":"btn","name":"import.build","count":2,"timed":2,"ms":1500,"fails":0},
+           {"kind":"menu","name":"build>free","count":1}]}
+```
+- `kind`: `btn`(버튼) 또는 `menu`(메뉴 전환, 이름은 `출발>도착`)
+- `name`: 영문·숫자·`_ . : > -` 1~48자. 고정된 이름만 씁니다. 사용자가 입력한 글, 아이디, 글 번호는 넣지 않습니다
+- `count` 횟수, `timed` 시간을 잰 횟수(≤count), `ms` 잰 시간의 합, `fails` 실패 횟수(≤count). `timed`·`ms`·`fails`는 생략하면 0
+- 한 번에 최대 50개. 버튼마다 보내지 말고 모았다가 `visibilitychange`가 `hidden`일 때 `navigator.sendBeacon('/api/stats', new Blob([JSON.stringify(data)], {type:'application/json'}))`로 보냅니다. 실패해도 화면에 영향이 없어야 합니다
+
+조회(운영자): `GET /api/admin/stats?days=1|7|30`
+→ `{from, to, items:[{kind, name, count, avgMs, fails}]}` (`avgMs`는 시간을 잰 적이 없으면 `null`, 횟수 많은 순)
+
+화면: 서버 관리에 '통계' 탭(버튼 표: 횟수·평균 시간·실패 / 메뉴 이동 표: 횟수, 기간 1·7·30일). 개인정보 안내에 "익명 사용 통계(버튼·메뉴 이용 횟수와 시간)를 모읍니다"를 넣어 주십시오

@@ -1,3 +1,7 @@
+# 1.71.13 | 2026-12-28 | Changed
+## Ascendancy
+- The 7 Weapon Mastery options now show as their own board nodes next to "Manifold Master", like in-game (instead of a list-choice popup)
+
 # 1.71.12 | 2026-12-28 | Added
 ## Ascendancy / gear skills
 - Allocating Duelist (Master at Arms) "Manifold Master" now lets you pick one of the 7 previously-hidden Weapon Mastery options (Malice/Conviction/Consideration/Bombardment/Ruin/Determination/Pinpoint)

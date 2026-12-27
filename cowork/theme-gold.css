@@ -1720,6 +1720,7 @@
 :root[data-theme=gold] .skq{border:1px solid #473d2b;border-radius:4px}
 :root[data-theme=gold] .skq span{color:#a49170}
 :root[data-theme=gold] .dblink{border:2px solid #ffe066;border-radius:6px;color:#fff}
+:root[data-theme=gold] .gv-ln input.trx{accent-color:var(--hl)}
 /* ---- 장식: 색·배경·테두리 그림만 사용해 배치가 움직이지 않음 ---- */
 :root[data-theme=gold] body{background-image:radial-gradient(ellipse at 50% 0%,rgba(227,196,138,.10),transparent 60%),repeating-linear-gradient(45deg,rgba(255,255,255,.012) 0 2px,transparent 2px 6px);background-attachment:fixed}
 :root[data-theme=gold] .btn:not(.on),

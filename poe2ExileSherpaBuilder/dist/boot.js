@@ -16,8 +16,12 @@ window.AT = document.currentScript.src.replace(/[^/]*$/, '');
     history.replaceState(null, '', location.pathname + location.search);
   }
   window.LG = l;
+  // 고른 디자인은 그리기 전에 붙여 깜빡임을 막는다
+  try {
+    if (localStorage.getItem('poe2theme') === 'gold') document.documentElement.dataset.theme = 'gold';
+  } catch (e) {}
   document.documentElement.lang = l;
-  const u = AT + (l === 'en' ? 'app.en.js?v=5caed696' : 'app.js?v=44cd1eb0'),
+  const u = AT + (l === 'en' ? 'app.en.js?v=9972ccfe' : 'app.js?v=b21a568f'),
     k = document.createElement('link');
   k.rel = 'preload';
   k.as = 'script';

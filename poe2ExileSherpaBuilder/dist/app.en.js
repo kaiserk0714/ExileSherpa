@@ -24795,6 +24795,21 @@ async function pobNow() {
   return x;
 }
 $('pob').onclick = async () => copy(await pobNow(), 'PoB code copied. Paste it into Import/Export Build in PoB.');
+// 디자인(색) 고르기: 기본 ↔ 골드
+const thmName = () => {
+  $('thm').textContent = document.documentElement.dataset.theme === 'gold' ? 'Design: Gold' : 'Design: Default';
+};
+$('thm').onclick = () => {
+  const d = document.documentElement.dataset,
+    g = d.theme !== 'gold';
+  if (g) d.theme = 'gold';
+  else delete d.theme;
+  try {
+    localStorage.setItem('poe2theme', g ? 'gold' : '');
+  } catch (e) {}
+  thmName();
+};
+thmName();
 $('rst').onclick = () => {
   $('rze').textContent = '';
   $('rzd').showModal();

@@ -24797,6 +24797,21 @@ async function pobNow() {
   return x;
 }
 $('pob').onclick = async () => copy(await pobNow(), 'PoB 코드가 복사되었습니다. PoB의 Import/Export Build 칸에 붙여 넣으십시오.');
+// 디자인(색) 고르기: 기본 ↔ 골드
+const thmName = () => {
+  $('thm').textContent = document.documentElement.dataset.theme === 'gold' ? '디자인: 골드' : '디자인: 기본';
+};
+$('thm').onclick = () => {
+  const d = document.documentElement.dataset,
+    g = d.theme !== 'gold';
+  if (g) d.theme = 'gold';
+  else delete d.theme;
+  try {
+    localStorage.setItem('poe2theme', g ? 'gold' : '');
+  } catch (e) {}
+  thmName();
+};
+thmName();
 $('rst').onclick = () => {
   $('rze').textContent = '';
   $('rzd').showModal();

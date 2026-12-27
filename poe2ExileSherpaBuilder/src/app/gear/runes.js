@@ -1,6 +1,5 @@
 // ---- 룬 바꾸기
 let RNS = null,
-  RO = null,
   RI = -1,
   roQ = '';
 let RNP = null;
@@ -104,7 +103,7 @@ document.addEventListener('click', e => {
   const s = r.E.find(s => s.id === id),
     z = skTo(skInfo(s), +sd),
     k = itK(s);
-  RO = null;
+  RI = -1;
   rbGo(() => {
     S.sn = { ...S.sn, [id]: { k, ...z } };
     const L = rnCur(s);
@@ -216,31 +215,31 @@ function rnList(s) {
     }
     return { z, ls, lv, ...best, v: best.v - (lv > S.lv ? 100 : 0) - (RAR(z[0]) ? 12 : 0) };
   }).sort((x, y) => y.v - x.v);
-  return `<p class="dim">${M.length ? `이 부위에 들어가는 룬 ${M.length}개${M.length > 20 ? ', DPS와 모자란 저항에 좋은 20개부터 보여요' : ''}${!pin && full ? '. 소켓이 다 차서 지금 룬 하나와 바꿔요' : ''}` : '검색 결과가 없어요'}</p>${M.slice(
-    0,
-    20
-  )
-    .map(
-      ({ z, ls, lv, d, g, i: at }) =>
-        `<div class="opt"><div class="gr"><b>${esc(T(z[1], z[0]))}</b>${RAR(z[0]) ? ' <span class="tg">구하기 어려움</span>' : ''}${lv > S.lv ? ` <small class="dn">레벨 ${lv} 필요</small>` : ''}${addD(d)}${g.map((v, i) => (v > 0 ? ` <small class="up">모자란 ${RE[i]} 저항 ${v}% 채움</small>` : v < 0 ? ` <small class="dn">${RE[i]} 저항 ${-v}% 더 모자라요</small>` : '')).join('')}<small class="ef">${ls.map(l => esc(koL(l))).join('<br>')}${at >= 0 && cur.length > 1 ? `<br>${esc(T(KOI.R?.[cur[at]], cur[at]))} 자리` : ''}</small></div><button class="btn" data-nn="${esc(z[0])}" data-ni="${at}" data-ns="${esc(s.id)}">${at < 0 ? '넣기' : '바꾸기'}</button></div>`
-    )
-    .join('')}`;
+  return {
+    n: `룬 ${wnC(M.length, Math.min(20, M.length))}`,
+    x: !X ? '' : m0 ? 'DPS와 모자란 저항에 좋은 순' : wnO(),
+    h:
+      M.slice(0, 20)
+        .map(({ z, ls, lv, d, g, i: at }) =>
+          wnR({
+            t: `${esc(T(z[1], z[0]))}${RAR(z[0]) ? ' <span class="tg">구하기 어려움</span>' : ''}${lv > S.lv ? ` <em class="dn">레벨 ${lv} 필요</em>` : ''}`,
+            s: `${ls.map(l => esc(koL(l))).join('<br>')}${g.map((v, i) => (v > 0 ? `<br><span class="up">모자란 ${RE[i]} 저항 ${v}% 채움</span>` : v < 0 ? `<br><span class="dn">${RE[i]} 저항 ${-v}% 더 모자라요</span>` : '')).join('')}${at >= 0 && cur.length > 1 ? `<br>${esc(T(KOI.R?.[cur[at]], cur[at]))} 자리` : ''}`,
+            d,
+            b: `<button class="btn" data-nn="${esc(z[0])}" data-ni="${at}" data-ns="${esc(s.id)}">${at < 0 ? '넣기' : '바꾸기'}</button>`
+          })
+        )
+        .join('') || '<p class="dim">검색 결과가 없어요</p>'
+  };
 }
 document.addEventListener('input', e => {
   if (e.target.id !== 'roq') return;
   roQ = e.target.value.trim();
-  $('rol').innerHTML = rnList(r.E.find(s => s.id === RO));
+  gUpL('rol', rnList(gSel()));
 });
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-nb],[data-nc],[data-nr],[data-nd],[data-nn]');
+  const b = e.target.closest('[data-nb],[data-nr],[data-nd],[data-nn]');
   if (!b) return;
   const d = b.dataset;
-  if (d.nc) {
-    RO = null;
-    RI = -1;
-    rbUp();
-    return;
-  }
   if (d.nb) {
     b.disabled = true;
     try {
@@ -250,12 +249,10 @@ document.addEventListener('click', async e => {
       say('룬 자료를 받지 못했어요. 다시 눌러 주세요.');
       return;
     }
-    RO = d.nb;
     RI = d.ni !== undefined ? +d.ni : -1;
     roQ = '';
     rbUp();
     $('roq')?.focus({ preventScroll: true });
-    $('roq')?.scrollIntoView({ block: 'nearest' });
     return;
   }
   if (d.nr) {
@@ -267,10 +264,7 @@ document.addEventListener('click', async e => {
   }
   const s = r.E.find(s => s.id === d.ns),
     cur = rnCur(s);
-  if (d.nn) {
-    RO = null;
-    RI = -1;
-  }
+  RI = -1;
   rbGo(() => {
     S.rn = {
       ...S.rn,

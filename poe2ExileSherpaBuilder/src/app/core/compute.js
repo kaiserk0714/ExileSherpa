@@ -50,7 +50,6 @@ function gen(keep) {
     S.fg = {};
     S.jw = {};
     S.ph = 0;
-    RO = null;
     RI = -1;
     riOff();
     RB = null;
@@ -240,6 +239,7 @@ let NG = {},
   RR0 = null;
 function calcAll() {
   cnSync();
+  gbSync();
   r.at3 = DFN(r, nodes, {}, null);
   fxUp();
   recs();

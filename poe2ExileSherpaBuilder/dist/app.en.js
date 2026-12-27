@@ -608,7 +608,6 @@ function nwGo() {
   Object.assign(S, JSON.parse(S0), keep, { cls: D.C.findIndex(c => c.n === 'Warrior'), nw: 1 });
   S.asc = D.C[S.cls].as_[0][0];
   S.main = D.G.findIndex(g => g.n === 'Lightning Arrow');
-  RO = null;
   RI = -1;
   riOff();
   RB = null;
@@ -684,7 +683,6 @@ function gen(keep) {
     S.fg = {};
     S.jw = {};
     S.ph = 0;
-    RO = null;
     RI = -1;
     riOff();
     RB = null;
@@ -873,6 +871,7 @@ let NG = {},
   RR0 = null;
 function calcAll() {
   cnSync();
+  gbSync();
   r.at3 = DFN(r, nodes, {}, null);
   fxUp();
   recs();
@@ -1953,17 +1952,7 @@ const uv = (s, u, i) => {
       b = st(i);
     return a === b ? line(i) : esc(a);
   };
-const mineS = s => !!(s.im && !s.im.u),
-  rarn = s =>
-    s.cu
-      ? GM
-        ? magS(s)
-          ? 'Magic'
-          : 'Rare'
-        : 'My rare'
-      : mineS(s)
-        ? { MAGIC: 'Magic', NORMAL: 'Normal', NONE: 'Empty' }[s.im.rar] || 'Rare'
-        : 'Rare';
+const mineS = s => !!(s.im && !s.im.u);
 // 부위에 낄 수 있는 모든 고유를 이름·기본 아이템·효과로 찾는다
 let uq = '';
 const uWk = u => (/Weapon|무기|보조/.test(u.sl) || WOF.test(u.ty) ? wpKey(u.ty + '|' + (u.su || '')) : '');
@@ -2009,17 +1998,24 @@ function uFind(s) {
       .map(z => ({ ...z, d: dU(z.u) }))
       .sort((a, b) => b.h - a.h || Math.round((b.d - a.d) * 200) || b.p - a.p)
       .slice(0, 20);
-  return `<p class="dim">${q ? `${L.length} found` : `${L.length} uniques fit the ${sn(s)} slot`}${L.length > 20 ? ', showing 20. Type more to narrow it down' : ''}</p>${M.map(
-    ({ u, p, d: d9 }) => {
-      const on = WU[s.id] === u,
-        ow = !canU(u, s),
-        x = !on && X && !ow,
-        d = ow ? 0 : d9,
-        m = q ? u.m.filter(i => nz(`${D.S[i][1] || ''} ${D.S[i][0]}`).includes(q)) : [],
-        ef = [...new Set([...m, ...E.effects(u).map(f => f.i), ...u.m])].slice(0, 3);
-      return `<div class="opt${on ? ' on' : ''}">${gTh(u.n, 'u', u.b)}<div class="gr"><b class="u">${esc(gn(u))}</b> <small class="dim">${ow ? `${wpNm(uWk(u))}, ` : ''}${esc(T(u.bk, u.b))}${u.l > S.lv ? `, <span class="dn">level ${u.l} needed</span>` : ''}${p ? `, ${p}% of players` : ''}</small>${x && Math.abs(d) >= 0.005 ? ` <small class="${d < 0 ? 'dn' : 'up'}">DPS ${spc(d)} vs now</small>` : ''}<small class="ef">${ef.map(i => esc(st(i))).join('<br>')}</small></div>${tuA(u)}<button class="btn${on ? ' on' : ''}" data-w="${esc(u.n)}" data-sl="${esc(s.id)}" data-ua="1" aria-pressed="${on}">${on ? 'Wearing' : 'Wear'}</button></div>`;
-    }
-  ).join('')}`;
+  guL = M.map(z => z.u.n);
+  return {
+    n: wnC(L.length, M.length),
+    x: wnO(),
+    h:
+      M.map(({ u, p, d: d9 }) => {
+        const on = WU[s.id] === u,
+          ow = !canU(u, s),
+          m = q ? u.m.filter(i => nz(`${D.S[i][1] || ''} ${D.S[i][0]}`).includes(q)) : [],
+          ef = [...new Set([...m, ...E.effects(u).map(f => f.i), ...u.m])].slice(0, 3);
+        return guRow(u, {
+          d: on || ow || !X ? undefined : d9,
+          on,
+          s: `${ow ? `${wpNm(uWk(u))}, ` : ''}${esc(T(u.bk, u.b))}${u.l > S.lv ? `, <span class="dn">level ${u.l} needed</span>` : ''}${p ? `, ${p}% of players` : ''}<br>${ef.map(i => esc(st(i))).join('<br>')}`,
+          b: guBt(u, on, `data-w="${esc(u.n)}" data-sl="${esc(s.id)}" data-ua="1"`)
+        });
+      }).join('') || '<p class="dim">No results</p>'
+  };
 }
 let uop = null,
   rop = false;
@@ -2929,7 +2925,7 @@ function dropIM() {
 let KOP = null;
 const loadKO = () =>
   (KOP ||= (async () => {
-    const q = await fetch(AT + 'ko.json?v=cf7e5b07');
+    const q = await fetch(AT + 'ko.json?v=4ee5f9a8');
     if (!q.ok) throw IMPE('Could not download the stat data. Check your connection and press again.');
     KOI = await q.json();
     IP = makeImport(D, E, KOI);
@@ -5550,7 +5546,7 @@ async function loadAF() {
   await loadKO();
   loadRN().catch(() => {});
   if (!AF) {
-    const q = await fetch(AT + 'affix.json?v=482c7c5e');
+    const q = await fetch(AT + 'affix.json?v=84e08cde');
     if (!q.ok) throw 0;
     AF = await q.json();
   }
@@ -5594,7 +5590,11 @@ const wpKey = k =>
           ? k
           : '',
   wpNm = k => (k === 'Staff|Warstaff' ? UN.Quarterstaff : UN[k.split('|')[0].replace(' Hand ', ' Handed ')] || k.split('|')[0]);
-const wpFit = (k, w) => (k === 'Quiver' ? w === 'bow' : W1H.test(w) && (/^(Shield|Buckler|Focus)$/.test(k) || W1H.test(WKC[k] || '')));
+const wpFit = (k, w) =>
+  k === 'Quiver'
+    ? w === 'bow'
+    : (W1H.test(w) && (/^(Shield|Buckler|Focus)$/.test(k) || W1H.test(WKC[k] || ''))) ||
+      (!!r?.gb && GB2.test(w) && (/^(Shield|Buckler|Focus)$/.test(k) || W1H.test(WKC[k] || '') || GB2.test(WKC[k] || '')));
 // 도끼, 도리깨, 클로는 자료에만 있고 게임에 아직 안 나와서 뺀다
 const wpKinds = () => {
   const S9 = new Set();
@@ -6259,7 +6259,7 @@ const rbBG = s => {
 // ---- 창: 위 한 줄(종류, 베이스, 퀄리티, 단추), 왼쪽 넣은 옵션, 가운데 고를 목록, 오른쪽 완성된 아이템
 const smShut = new Set(),
   smL = { lv: 0 },
-  SMN = ['Suffix', 'Prefix', 'Corruption', 'Rune sockets', 'Anoint'],
+  SMN = ['Suffix', 'Prefix', 'Corruption', 'Rune sockets', 'Instil Liquid Emotions'],
   SMC = ['ss', 'pp', 'cc', 'rr', 'nn'],
   SMX = () => [
     ['Normal', ''],
@@ -6420,10 +6420,10 @@ function smLeft() {
       ? ''
       : sec(
           4,
-          smHead(4, `${RB.an ? 1 : 0} / 1`, lk) +
+          smHead(4, '1 notable', lk) +
             (RB.an
-              ? `<div class="rn"><span>${esc(smAn(RB.an))}</span><button class="x" data-sm="ra"${lk ? ' disabled' : ''} aria-label="Remove anoint">✕</button></div>`
-              : `<button class="rn no" data-sm="cat:4"${lk ? ' disabled' : ''}><span>+ Pick a notable</span></button>`)
+              ? `<div class="rn an"><span>${esc(smAn(RB.an))}${emH(anNd(RB.an) || {})}</span><button class="x" data-sm="ra"${lk ? ' disabled' : ''} aria-label="Remove anoint">✕</button></div>`
+              : smAdd(4, 'Pick a notable', lk))
         );
   const up = !SW2 && skUp(RB.b),
     cor = rbC().length
@@ -6438,7 +6438,7 @@ const smAn = n => {
   const q = [...E.N.values()].find(z => z.t === 1 && z.n === n);
   return q ? nm(q) : n;
 };
-// 목걸이에 부여할 수 있는 핵심 노드. DPS는 이 아이템에 붙였을 때 오르는 만큼
+// 목걸이에 주입할 수 있는 핵심 노드. DPS는 이 아이템에 붙였을 때 오르는 만큼
 let anM = null,
   anQ = '';
 function smNod() {
@@ -6502,7 +6502,7 @@ function smMid() {
     n = L.length;
     if (off) hint = cor ? 'Press Corrupt on the left to add one.' : LK;
     else if (cor && RB.cl) hint = 'Picking another one replaces it.';
-    else if (full) hint = 'All 3 are full. Remove one to add another.';
+    else if (full) hint = 'All 3 are full. Remove one first.';
     const X9 = SMX(),
       row = ({ a, k, h, d }) =>
         smRow(
@@ -6555,31 +6555,11 @@ function smMid() {
         )
       )
     }));
-  } else {
-    const q = nzt(anQ),
-      L = smNod().filter(z => !q || nzt(`${nm(z.n)}${z.n.n}${(z.n._s || z.n.s).map(i => D9(i)).join(' ')}`).includes(q));
-    n = L.length;
-    nmL = 'Notables you can anoint';
-    if (lk) hint = LK;
-    else hint = `<input id="smq" value="${esc(anQ)}" placeholder="Search name or effect" aria-label="Search notables" autocomplete="off">`;
-    G = [
-      {
-        k: 'n',
-        c: 'g0',
-        n: 'Notables',
-        h: n > 80 ? 'Showing the 80 with the biggest DPS gain. Search for the rest.' : '',
-        L: L.slice(0, 80).map(({ n, d }) =>
-          smRow(
-            `<div>${esc(nm(n))}</div>${(n._s || n.s).map(i => `<small>${line(i)}</small>`).join('')}`,
-            '',
-            d,
-            RB.an === n.n ? smBt('ra', 'Remove', lk, 1) : smBt(`an:${n.id}`, RB.an ? 'Swap' : 'Anoint', lk),
-            RB.an === n.n
-          )
-        )
-      }
-    ];
-  }
+  } else
+    return anMid(smNod(), 'smq', anQ, lk ? LK : '', n => [
+      RB.an === n.n,
+      RB.an === n.n ? smBt('ra', 'Remove', lk, 1) : smBt(`an:${n.id}`, RB.an ? 'Swap' : 'Add', lk)
+    ]);
   G = G.filter(g => g.L.length);
   const op = G.some(g => !smShut.has(g.k));
   smL.G = G.map(g => g.k);
@@ -6590,6 +6570,22 @@ function smMid() {
     }).join('') || '<p class="dim">Nothing to pick.</p>'
   }</div>`;
 }
+// 액체 감정 주입 목록: 노드, 필요한 액체 감정 셋, DPS 변화. bt(노드) = [고른 노드인지, 버튼]
+const anMid = (A, id, q0, lk, bt) => {
+  const q = nzt(q0),
+    L = A.filter(z => anHit(z.n, q)),
+    M = L.slice(0, 80);
+  return (
+    `<div class="mh"><b class="ppx">Instil</b><b>Notables: ${wnC(L.length, M.length)}</b><i>${lk || wnO()}</i></div>` +
+    wnQi(id, q0, 'Search name or effect') +
+    `<div class="ls" data-rbl="m4" tabindex="0" aria-label="List">${
+      M.map(({ n, d }) => {
+        const [on, b] = bt(n);
+        return `<div class="tr an4${on ? ' on' : ''}"><b><div>${esc(nm(n))}</div><small>${(n._s || n.s).map(i => line(i)).join('<br>')}</small></b>${emH(n) || '<span></span>'}${smPc(d)}<span class="lb">${b}</span></div>`;
+      }).join('') || '<p class="dim">No results</p>'
+    }</div>`
+  );
+};
 const D9 = i => T(D.S[i][1], D.S[i][0]) || D.S[i][0],
   rbMinus = g => {
     const L0 = RB.L;
@@ -6601,8 +6597,15 @@ const D9 = i => T(D.S[i][1], D.S[i][0]) || D.S[i][0],
     }
   };
 // 창 제목: 고치는 창인지 새로 만드는 창인지 먼저 보이게
-const smTk = () => (gNw ? 'Craft new' : 'Edit item'),
-  smTi = (n, h = '') => `${h}<span class="sm-k${gNw ? ' n' : ''}">${smTk()}</span><span class="sm-n">${esc(n)}</span>`;
+const SMT = {
+    g: ['Edit item', 'Craft new'],
+    c: ['Edit charm', 'New charm'],
+    f: ['Edit flask', 'New flask'],
+    j: ['Edit jewel', 'New jewel']
+  },
+  smT = (k, n) => SMT[k][n ? 1 : 0],
+  smTk = () => (SZ?.u ? 'Choose unique jewel mods' : smT(!SZ ? 'g' : szJw() ? 'j' : szF() ? 'f' : 'c', gNw)),
+  smTi = () => `<span class="sm-k${gNw ? ' n' : ''}">${smTk()}</span>`;
 function rbBox(s) {
   if (!RB || (RB.set || 1) !== (SW2 ? 2 : 1) || RB.slot !== s.id) return '';
   const G = rbBG(s),
@@ -6614,7 +6617,7 @@ function rbBox(s) {
     mx = qMax();
   RB.q = Math.max(0, Math.min(Math.max(mx, lk ? RB.q : 0), RB.q));
   if ((RB.cat > 2 && (RB.cat === 3 ? SW2 || !rbSk().n : bTy(RB.b) !== 'Amulet')) || (RB.cat === 2 && !rbC().length)) RB.cat = 1;
-  return `<div id="rbk" class="sm"><div class="sm-t"><h2>${smTi(gNw ? (RB.kt ? wpNm(RB.kt) : gKn(RB.slot)) : T(KOI.B[RB.b]?.[0], RB.b), SW2 ? RM(2) + ' ' : '')}</h2><label>Type${kindSel(RB.slot, lk)}</label><label>Base<select id="rb-b"${ds}>${K0.map(
+  return `<div id="rbk" class="sm"><div class="sm-t"><h2>${smTi()}</h2><label>Type${kindSel(RB.slot, lk)}</label><label>Base<select id="rb-b"${ds}>${K0.map(
     k => {
       const h = G[k]
         .map(n => `<option value="${esc(n)}"${n === RB.b ? ' selected' : ''}>${esc(T(KOI.B[n][0], n))} (level ${KOI.B[n][2]})</option>`)
@@ -6627,7 +6630,7 @@ function rbBox(s) {
           .map(k => `<option value="${esc(k)}"${k === RB.ct ? ' selected' : ''}>${CTN[k]}</option>`)
           .join('')}</select></label>`
       : ''
-  }<label>Quality<input type="number" id="rb-q" min="0" max="${mx}" value="${ql || RB.ct ? RB.q : 0}"${lk || (!ql && !RB.ct) ? ' disabled' : ''}><span>% (max ${mx})</span></label><span class="sp"></span><button class="btn" data-sm="sv" title="${GM ? 'Add it to this slot\'s recommended items without equipping' : 'Keep it in your saved items without equipping'}">Save</button><button class="btn on" data-rs="1"${RB.fk && wpNo(RB.slot, RB.kt) ? ' disabled' : ''}>Wear</button>${trBtn(s, 1)}<button class="btn" data-rc="1">Cancel</button></div><div class="sm-g"><div class="c L" data-rbl="l">${smLeft()}</div><section class="p M">${smMid()}</section><div class="c R" id="gvpv">${gPrev()}</div></div></div>`;
+  }<label>Quality<input type="number" id="rb-q" min="0" max="${mx}" value="${ql || RB.ct ? RB.q : 0}"${lk || (!ql && !RB.ct) ? ' disabled' : ''}><span>% (max ${mx})</span></label><span class="sp"></span><button class="btn" data-sm="sv" title="${GM ? 'Add it to this slot\'s recommended items without equipping' : 'Keep it in your saved items without equipping'}">Save</button><button class="btn on" data-rs="1"${RB.fk && wpNo(RB.slot, RB.kt) ? ' disabled' : ''}>Wear</button>${trBtn(s, 1)}<button class="btn" data-rc="1">Cancel</button></div><div class="sm-g"><div class="c L" data-rbl="l">${smLeft()}${wnN((SW2 ? RM(2) + ' ' : '') + (gNw ? (RB.kt ? wpNm(RB.kt) : gKn(RB.slot)) : T(KOI.B[RB.b]?.[0], RB.b)))}</div><section class="p M">${smMid()}</section><div class="c R" id="gvpv">${gPrev()}</div></div></div>`;
 }
 const rbUp = f => {
   const s2 = SW2;
@@ -7349,6 +7352,229 @@ function applyWpU() {
       { swap: sw }
     );
 }
+// ---- 장비가 주는 패시브: 고유의 키스톤, 목걸이에 부여한 핵심 노드. 포인트는 안 쓰고 트리에 표시한다
+const gvNodes = (L, W, J = r.J) =>
+  new Map(
+    [...E.granted(L, W, J)].map(([i, k]) => {
+      const s = L.find(z => z.id === k);
+      return [i, k === 'Jewel' ? 'Jewels' : W[k] ? gn(W[k]) : s ? sn(s) : k];
+    })
+  );
+const gvNow = () => (tset === 2 && WS && WS.q ? gvNodes(WS.q.E, WS.uni) : gvNodes(r.E, WU));
+
+// ---- 거인의 피: 양손 도끼, 철퇴, 검을 한 손에 들어서 보조 무기 칸을 쓸 수 있다
+const GB2 = /^(mace2|sword2)$/,
+  gBl = () => {
+    const h = i => E.N.get(i)?.n === "Giant's Blood";
+    return nodes.some(h) || [...E.granted(r.E, worn0(), r.J).keys()].some(h);
+  };
+function gbSync() {
+  r.gb = gBl();
+  const s0 = r.E.find(s => s.id === 'Weapon 2');
+  if (!r.gb || !GB2.test(r.P.weapon)) {
+    if (s0?.gb) {
+      r.E = Object.assign(
+        r.E.filter(s => s !== s0),
+        { swap: r.E.swap }
+      );
+      if (r.gbP) r.P = r.gbP;
+    }
+    return;
+  }
+  if (s0) return;
+  const id = 'Weapon 2',
+    z = S.ri?.[id],
+    on = z?.on && IP && KOI?.B[z.b] && wpFit(wpKey(KOI.B[z.b][1]), r.P.weapon),
+    u = !on && S.uni === 2 && S.uw?.[id] ? D.U.find(q => q.n === S.uw[id] && !q.alt) : null,
+    k = on ? wpKey(KOI.B[z.b][1]) : u ? uWk(u) : 'Shield',
+    f = wpFk(id, k),
+    E0 = r.E;
+  let s = { ...f, gb: 1, base: ['', '', 0], im: { rar: 'NONE', lines: [], tr: [], u: null, ty: '', qual: 0 } };
+  if (on)
+    s = { ...IP.slot(rbItem({ ...z, mg: magZ(z) }), id, f, r.P), name: f.name, key: KOI.B[z.b][1], cu: 1, og: f, uni: [], use: [], rec: null, gb: 1 };
+  else if (u)
+    s = {
+      ...f,
+      sl: u.sl,
+      uni: [{ u, tier: 3, x: 1, pct: 0, n: 0, sc: 0, F: E.effects(u), hit: [], bad: 0 }],
+      base: [u.b, u.bk || u.b, u.l],
+      og: f,
+      wx: 1,
+      gb: 1
+    };
+  if (on || u) {
+    r.E = Object.assign([s], { swap: E0.swap });
+    applyVal();
+    applyForge();
+    applyRune();
+    s = r.E[0];
+    r.gbP = r.P;
+    const sh = /^(Shield|Buckler)$/.test(k),
+      du = !WOF.test(k),
+      { shield, dual, ...K0 } = r.P.k;
+    r.P = { ...r.P, shield: sh, dual: du, k: { ...K0, ...(sh ? { shield: 1 } : {}), ...(du ? { dual: 1 } : {}) } };
+  }
+  r.E = Object.assign([...E0.slice(0, 1), s, ...E0.slice(1)], { swap: E0.swap });
+}
+// ---- 액체 감정 주입: 목걸이에 핵심 노드 하나를 넣는다. 만든 희귀는 S.ri의 an, 고유와 불러온 장비는 S.iv의 an에 저장한다
+const isAn = l => /^Allocates /.test(l);
+// 노드에 필요한 액체 감정 셋
+const emOf = n => {
+  const i = AF?.AE ? AF.AN.indexOf(n.id) : -1;
+  return i < 0 ? [] : [...AF.AE[i]].map(c => AF.EM[parseInt(c, 16)]);
+};
+const emTx = n =>
+  emOf(n)
+    .map(e => T(e[1], e[0]))
+    .join(' + ');
+const emH = n => {
+  const L = emOf(n);
+  return L.length
+    ? `<span class="emo">${L.map(e => `<span><img src="${GIMG}Currency/DistilledEmotions/${e[2]}.webp" alt="" loading="lazy" onerror="this.remove()">${esc(T(e[1], e[0]))}</span>`).join('')}</span>`
+    : '';
+};
+const anNd = n => [...E.N.values()].find(z => z.t === 1 && z.n === n),
+  anHit = (n, q) => !q || nzt(`${nm(n)}${n.n}${(n._s || n.s).map(i => D9(i)).join(' ')}${emTx(n)}`).includes(q);
+// 장비에 넣은 노드 줄을 바꾼다. an이 비었으면 뺀다
+function insIm(im, an) {
+  const ok = im.lines.map(l => !isAn(l)),
+    f = a => a && a.filter((_, i) => ok[i]),
+    R = im.raw.split('\n').filter(l => !isAn(IVA(l.trim()))),
+    d = im.lines.length - ok.filter(Boolean).length,
+    m = { ...im, lines: f(im.lines), tr: f(im.tr), ...(im.inf ? { inf: f(im.inf) } : {}) };
+  let k = R.findIndex(l => /^Implicits: \d+/.test(l));
+  if (an) {
+    const l = `Allocates ${an}`;
+    if (im.inf) m.inf.push({ i: Math.max(-1, ...im.inf.map(q => q.i)) + 1, src: l, raw: ['{enchant}' + l], g: 'C', tg: '', cs: 0 });
+    m.lines.push(l);
+    m.tr.push([l, IP.ko(l) || l]);
+    if (k < 0) {
+      k = Math.min(3, R.length);
+      R.splice(k, 0, 'Implicits: 0');
+    }
+    R.splice(k + 1, 0, '{enchant}' + l);
+  }
+  if (k >= 0) R[k] = `Implicits: ${Math.max(0, +R[k].slice(11) - d + (an ? 1 : 0))}`;
+  m.raw = R.join('\n');
+  return m;
+}
+const anCur = s => (imOf(s, uOf(s))?.lines || []).find(isAn)?.slice(10) || '',
+  anCan = s => !!s && s.id === 'Amulet' && !(s.im?.rar === 'NONE' && !uOf(s) && !s.cu) && (s.cu || !!uOf(s) || !!ownW(s));
+let insQ = '',
+  insM = null;
+// 넣을 수 있는 노드와 DPS 변화. 이미 찍은 노드는 뺀다
+function anList(s) {
+  const k = JSON.stringify([itK(s), S.iv?.[s.id], S.ri?.[s.id], S.lv, nodes.length, X?.a.dps]);
+  if (insM?.k === k) return insM.L;
+  const h = new Set([...nodes, ...VN()]),
+    cl = z => (z?.lines.some(isAn) ? { ...z, lines: z.lines.filter(l => !isAn(l)), inf: z.inf?.filter((_, i) => !isAn(z.lines[i])) } : z),
+    q = { ...r, E: Object.assign(r.E.map(z => (z === s ? { ...z, im: cl(z.im), imu: cl(z.imu) } : z)), { swap: r.E.swap }) },
+    f = N => {
+      q.at3 = DFN(q, N, WU, null);
+      return K.calc(q, { boss: S.boss, q: S.q, uni: WU, part }, N).a.dps;
+    },
+    b = X ? f(nodes) : 0,
+    L = AF.AN.filter(i => E.N.has(i) && !h.has(i))
+      .map(i => ({ n: E.N.get(i), d: b ? f([...nodes, i]) / b - 1 : 0 }))
+      .sort((a, b) => Math.round((b.d - a.d) * 1e4) || nm(a.n).localeCompare(nm(b.n)));
+  insM = { k, L };
+  return L;
+}
+document.addEventListener('input', e => {
+  if (e.target.id !== 'uaq') return;
+  insQ = e.target.value.trim();
+  const s = gSel();
+  if (!s) return;
+  const p = e.target.selectionStart;
+  document.querySelector('.ue .M').innerHTML = ueMid(s);
+  $('uaq').focus();
+  $('uaq').setSelectionRange(p, p);
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-ua]'),
+    s = b && gSel();
+  if (!s || !anCan(s) || corOf(s)) return;
+  const n = b.dataset.ua ? E.N.get(+b.dataset.ua) : null,
+    an = n ? n.n : '',
+    k = itK(s);
+  await loadUR();
+  rbGo(() => {
+    if (s.cu) {
+      S.ri = { ...S.ri, [s.id]: { ...S.ri[s.id], an } };
+      return;
+    }
+    if (S.uni !== 2) {
+      S.uw = Object.fromEntries(Object.entries(WU).map(([q, u]) => [q, u.n]));
+      S.uni = 2;
+    }
+    S.iv = { ...S.iv, [s.id]: { k, v: ivOf(s)?.v || {}, an } };
+  });
+  gUp();
+  say(n ? `${nm(n)} instilled into your amulet.` : 'Instilled notable removed.');
+});
+// ---- 고유 아이템의 장비 수정하기 창. 희귀 장비 창과 같은 배치: 왼쪽 수치, 가운데 액체 감정 주입(목걸이만), 오른쪽 아이템. 고치면 바로 반영된다
+const ueVal = o =>
+  o.L.map(z => {
+    const V = numsOf(z.l),
+      R = toks(z.src || ''),
+      t = T(z.ko, z.l),
+      n = lbl(t, V.length);
+    return `<div class="ue-r"><span>${esc(n)}</span>${V.map((v, j) => {
+      const q = R[j];
+      if (!q?.r) return '';
+      const a = Math.min(q.lo, q.hi),
+        b = Math.max(q.lo, q.hi);
+      return `<span class="ue-v"><input type="number" step="any" value="${v}" data-iv="${z.i}-${j}" aria-label="${esc(n)} value"><small${v < a || v > b ? ' class="dn"' : ''}>${rgT(a, b)}</small></span>`;
+    }).join('')}</div>`;
+  }).join('');
+const ueMid = s => {
+  const c = anCur(s),
+    lk = corOf(s);
+  return anMid(anList(s), 'uaq', insQ, lk ? 'Corrupted amulets can\'t be instilled.' : '', n => [
+    n.n === c,
+    `<button class="btn${n.n === c ? ' rmv' : ''}" data-ua="${n.n === c ? '' : n.id}"${lk ? ' disabled' : ''}>${n.n === c ? 'Remove' : c ? 'Swap' : 'Add'}</button>`
+  ]);
+};
+// 목걸이는 가운데가 노드 목록이라 수치를 왼쪽에, 나머지는 수치를 가운데에 둔다
+function ueBox(s) {
+  const u = uOf(s),
+    mv = rowsOf(s).filter(o => o.g === 'U' && !/^Grants Skill/i.test(o.L[0].l) && toks(o.L[0].src || '').some(q => q.r)),
+    am = anCan(s),
+    n = am && anCur(s) && anNd(anCur(s)),
+    q = skInfo(s),
+    k = corOf(s),
+    iv = ivOf(s) && Object.keys(ivOf(s).v).length ? `<button class="lk" data-ivr="${esc(s.id)}">Original values</button>` : '',
+    h = trOk(s) ? trBtn(s, 'h') : '',
+    V = mv.map(ueVal).join('');
+  return wnF(smTk(), gn(u), {
+    c: '',
+    b: h,
+    l:
+      wnQ(s) +
+      (am
+        ? (V ? wnS('Values you can change', V, iv) : '') +
+          wnS(
+            SMN[4],
+            n
+              ? `<div class="rn an"><span>${esc(nm(n))}${emH(n)}</span><button class="x" data-ua=""${k ? ' disabled' : ''} aria-label="Remove anoint">✕</button></div>`
+              : `<div class="sl em0"><button class="em" data-uaf="1"${k ? ' disabled' : ''}>+ Pick a notable</button></div>`,
+            '<span>1 notable</span>'
+          )
+        : '') +
+      (q
+        ? wnS('Rune sockets', `<div class="ue-n">${skBar(s.id, q)}</div>`)
+        : ownW(s)
+          ? ''
+          : `<section class="p cc"><div class="hd"><div class="h"><b class="ccx">Corrupted</b>${k ? COR : ''}</div><button class="btn sw" data-cor="${esc(s.id)}" aria-pressed="${!!k}">${k ? 'Uncorrupt' : 'Corrupt'}</button></div></section>`),
+    m: am
+      ? ueMid(s)
+      : wnHd('Value', V ? `Mods with a roll: ${mv.length}` : '', iv) + wnL((V || '<p class="dim">No mods with a roll.</p>') + (x => (x ? `<div class="ue-n">${x}</div>` : ''))(mirBox(s, u))),
+    r: gCard(s.id, gIt(s.id, s), { trx: h ? trxK(s.id) : '' })
+  });
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-uaf]')) $('uaq')?.focus();
+});
 // ---- 전직 노드 직접 찍고 빼기 (S.aa 찍은 노드, S.ap 선택지)
 const aM = () => E.AN[S.asc],
   aSt = () => [...aM().values()].find(n => n.t === 5).id,
@@ -9183,7 +9409,6 @@ document.addEventListener('click', e => {
 });
 // ---- 룬 바꾸기
 let RNS = null,
-  RO = null,
   RI = -1,
   roQ = '';
 let RNP = null;
@@ -9287,7 +9512,7 @@ document.addEventListener('click', e => {
   const s = r.E.find(s => s.id === id),
     z = skTo(skInfo(s), +sd),
     k = itK(s);
-  RO = null;
+  RI = -1;
   rbGo(() => {
     S.sn = { ...S.sn, [id]: { k, ...z } };
     const L = rnCur(s);
@@ -9399,31 +9624,31 @@ function rnList(s) {
     }
     return { z, ls, lv, ...best, v: best.v - (lv > S.lv ? 100 : 0) - (RAR(z[0]) ? 12 : 0) };
   }).sort((x, y) => y.v - x.v);
-  return `<p class="dim">${M.length ? `${M.length} runes fit this slot${M.length > 20 ? ', showing the best 20 for DPS and missing resistances' : ''}${!pin && full ? '. All sockets are full, so it replaces a rune' : ''}` : 'No results'}</p>${M.slice(
-    0,
-    20
-  )
-    .map(
-      ({ z, ls, lv, d, g, i: at }) =>
-        `<div class="opt"><div class="gr"><b>${esc(T(z[1], z[0]))}</b>${RAR(z[0]) ? ' <span class="tg">Hard to get</span>' : ''}${lv > S.lv ? ` <small class="dn">level ${lv} needed</small>` : ''}${addD(d)}${g.map((v, i) => (v > 0 ? ` <small class="up">covers ${v}% of missing ${RE[i]} resistance</small>` : v < 0 ? ` <small class="dn">${RE[i]} resistance ${-v}% lower</small>` : '')).join('')}<small class="ef">${ls.map(l => esc(koL(l))).join('<br>')}${at >= 0 && cur.length > 1 ? `<br>replaces ${esc(T(KOI.R?.[cur[at]], cur[at]))}` : ''}</small></div><button class="btn" data-nn="${esc(z[0])}" data-ni="${at}" data-ns="${esc(s.id)}">${at < 0 ? 'Add' : 'Swap'}</button></div>`
-    )
-    .join('')}`;
+  return {
+    n: `Runes: ${wnC(M.length, Math.min(20, M.length))}`,
+    x: !X ? '' : m0 ? 'By DPS and missing resistances' : wnO(),
+    h:
+      M.slice(0, 20)
+        .map(({ z, ls, lv, d, g, i: at }) =>
+          wnR({
+            t: `${esc(T(z[1], z[0]))}${RAR(z[0]) ? ' <span class="tg">Hard to get</span>' : ''}${lv > S.lv ? ` <em class="dn">level ${lv} needed</em>` : ''}`,
+            s: `${ls.map(l => esc(koL(l))).join('<br>')}${g.map((v, i) => (v > 0 ? `<br><span class="up">covers ${v}% of missing ${RE[i]} resistance</span>` : v < 0 ? `<br><span class="dn">${RE[i]} resistance ${-v}% lower</span>` : '')).join('')}${at >= 0 && cur.length > 1 ? `<br>replaces ${esc(T(KOI.R?.[cur[at]], cur[at]))}` : ''}`,
+            d,
+            b: `<button class="btn" data-nn="${esc(z[0])}" data-ni="${at}" data-ns="${esc(s.id)}">${at < 0 ? 'Add' : 'Swap'}</button>`
+          })
+        )
+        .join('') || '<p class="dim">No results</p>'
+  };
 }
 document.addEventListener('input', e => {
   if (e.target.id !== 'roq') return;
   roQ = e.target.value.trim();
-  $('rol').innerHTML = rnList(r.E.find(s => s.id === RO));
+  gUpL('rol', rnList(gSel()));
 });
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-nb],[data-nc],[data-nr],[data-nd],[data-nn]');
+  const b = e.target.closest('[data-nb],[data-nr],[data-nd],[data-nn]');
   if (!b) return;
   const d = b.dataset;
-  if (d.nc) {
-    RO = null;
-    RI = -1;
-    rbUp();
-    return;
-  }
   if (d.nb) {
     b.disabled = true;
     try {
@@ -9433,12 +9658,10 @@ document.addEventListener('click', async e => {
       say('Could not download the rune data. Press again.');
       return;
     }
-    RO = d.nb;
     RI = d.ni !== undefined ? +d.ni : -1;
     roQ = '';
     rbUp();
     $('roq')?.focus({ preventScroll: true });
-    $('roq')?.scrollIntoView({ block: 'nearest' });
     return;
   }
   if (d.nr) {
@@ -9450,10 +9673,7 @@ document.addEventListener('click', async e => {
   }
   const s = r.E.find(s => s.id === d.ns),
     cur = rnCur(s);
-  if (d.nn) {
-    RO = null;
-    RI = -1;
-  }
+  RI = -1;
   rbGo(() => {
     S.rn = {
       ...S.rn,
@@ -10299,10 +10519,11 @@ function applyVal() {
   const sw = r.E.swap;
   r.E = r.E.map(s => {
     const z = S.iv?.[s.id];
-    if (!z || !Object.keys(z.v).length) return s;
+    if (!z || (!Object.keys(z.v).length && z.an === undefined)) return s;
     if (z.k.startsWith('u:')) {
       const u = D.U.find(q => 'u:' + q.n === z.k && !q.alt) || D.U.find(q => 'u:' + q.n === z.k);
-      if (!u || (s.im && s.im.u === u)) return s;
+      if (!u) return s;
+      if (s.im && s.im.u === u) return z.an === undefined ? s : { ...s, im: insIm(s.im, z.an) };
       const lines = u.m.map((i, j) => z.v[j] || D.S[i][0]),
         L = u.raw.split('\n');
       for (const j in z.v) {
@@ -10313,7 +10534,7 @@ function applyVal() {
         });
         if (k >= 0) L[k] = L[k].slice(0, L[k].length - IVA(L[k]).length).replace(/\{range:[^}]*\}/, '') + z.v[j];
       }
-      return {
+      const o = {
         ...s,
         imu: {
           u,
@@ -10333,6 +10554,8 @@ function applyVal() {
             (/^Weapon /.test(s.id) && u.ty !== 'Quiver' ? L.join('\n').replace(/^(.*\n.*\n)/, '$1Quality: 20\n') : L.join('\n'))
         }
       };
+      if (z.an) o.imu = insIm(o.imu, z.an);
+      return o;
     }
     const im = s.im;
     if (!im || s.cu || z.k !== im.name + '|' + im.base) return s;
@@ -10349,7 +10572,8 @@ function applyVal() {
         R[k] = q.slice(0, q.length - b.length).replace(/\{range:[^}]*\}/g, '') + fillT(b, v.splice(0, n));
       }
     }
-    const m = { ...im, lines, tr, raw: R.join('\n') };
+    let m = { ...im, lines, tr, raw: R.join('\n') };
+    if (z.an !== undefined) m = insIm(m, z.an);
     return { ...s, im: m, mods: im.u ? s.mods : tr };
   });
   r.E.swap = sw;
@@ -10479,6 +10703,8 @@ function rowsOf(s) {
         ko = D.S[q][1];
       O.push({ g: 'U', L: [{ l, src, i, ko: ko ? fillT(ko, numsOf(l)) : l }] });
     });
+    const an = im?.lines.find(isAn);
+    if (an) O.push({ g: 'C', L: [{ l: an, src: '', i: u.m.length, ko: koL(an) }] });
     return O;
   }
   if (u) {
@@ -10542,8 +10768,7 @@ const lvOf = s => {
     const z = lvOf(s);
     return z ? `<small class="lvl${GM && !lvOk(z.w) ? ' dn' : ''}">Required level ${z.w}${z.i ? `, item level ${lvIt(z)}` : ''}</small>` : '';
   };
-const TBT = 'tier',
-  rgT = (a, b) => (a === b ? fmN(a) : `${fmN(a)}~${fmN(b)}`),
+const rgT = (a, b) => (a === b ? fmN(a) : `${fmN(a)}~${fmN(b)}`),
   fmN = v => String(+(+v).toFixed(2)),
   lbl = (ko, k) => {
     const n = (ko.match(NUMR) || []).length;
@@ -10567,38 +10792,6 @@ const xTg = (o, im) => {
       ? `<em class="gv-tg ${v}">${{ f: 'Fractured', d: 'Desecrated', e: 'Essence', b: 'Bloodforged', r: 'Rune', y: 'Alloy', m: 'Liquid Emotion', g: T('Fissure', 'Breach') }[v] || ''}</em> `
       : '';
 // 한 줄: 티어, 이름, 범위, 숫자 칸
-function rowH(o, ed, s) {
-  return o.L.map((z, x) => {
-    const V = numsOf(z.l),
-      T0 = z.src ? toks(z.src) : [],
-      T1 = o.t ? toks(o.t.t[1][x]) : [],
-      A1 = o.t ? o.t.a.t.map(t => toks(t[1][x])) : [];
-    const F = V.map((v, j) => {
-      const a = T1[j],
-        b = T0[j],
-        q = a || b,
-        mv = o.g === 'U' ? b && b.r : (a && (a.r || A1.some(t => t[j] && t[j].lo !== a.lo))) || (b && b.r);
-      return mv && (ed || o.g !== 'U') ? { j, v, lo: Math.min(q.lo, q.hi), hi: Math.max(q.lo, q.hi) } : null;
-    }).filter(Boolean);
-    const tx = T(z.ko, z.l),
-      nm = F.length && ed ? lbl(tx, V.length) : tx,
-      pc = nm !== tx && /\d%/.test(z.ko),
-      tg =
-        o.t && !x
-          ? `<b class="tr0" title="T1 is the highest ${TBT}">T${o.t.n} <small>[T1~T${o.t.of}]</small></b>`
-          : o.g === 'P' || o.g === 'S'
-            ? `<b class="tr0 no">${x ? '' : 'Special'}</b>`
-            : '';
-    return `<div class="vr${GM && s && S.os?.[s.id]?.includes(osK(o)) ? ' vrm' : ''}${x ? ' vr2' : ''}${x < o.L.length - 1 ? ' vr1' : ''}">${GM ? (s && !x && osB(s, osK(o))) || '<span class="stb"></span>' : ''}${tg}<span class="gr">${x || !s ? '' : xBd(xTg(o, imOf(s, uOf(s))))}${esc(nm)}</span>${
-      F.length
-        ? F.map(f => {
-            const bad = f.v < f.lo || f.v > f.hi;
-            return `<span class="vi"><small class="${bad && o.g === 'U' ? 'dn' : 'dim'}">${rgT(f.lo, f.hi)}</small>${ed ? `<input type="number" step="any" value="${f.v}" data-iv="${z.i}-${f.j}" aria-label="${esc(nm)} value">` : ''}${ed ? `<span class="vp">${pc ? '%' : ''}</span>` : ''}</span>`;
-          }).join('')
-        : ''
-    }</div>`;
-  }).join('');
-}
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset?.iv === undefined) return;
@@ -10644,7 +10837,7 @@ document.addEventListener('change', e => {
     const o0 = k.startsWith('u:') ? midl(D.S[uOf(s).m[i]][0]) : IM?.slots[s.id]?.lines[i];
     if (l === o0) delete w[i];
     else w[i] = l;
-    S.iv = { ...S.iv, [s.id]: { k, v: w } };
+    S.iv = { ...S.iv, [s.id]: { k, v: w, ...(z && z.k === k && z.an !== undefined ? { an: z.an } : {}) } };
   });
   const d = X && old ? X.a.dps / old - 1 : 0;
   if (Math.abs(d) >= 0.0005) say(`DPS ${fm(old)} → ${fm(X.a.dps)} (${d > 0 ? '+' : '−'}${(Math.abs(d) * 100).toFixed(1)}%)`);
@@ -10658,8 +10851,10 @@ document.addEventListener('click', e => {
     s = r.E.find(s => s.id === id);
   if (d.ivr)
     rbGo(() => {
+      const z = S.iv?.[id];
       S.iv = { ...S.iv };
-      delete S.iv[id];
+      if (z?.an !== undefined) S.iv[id] = { k: z.k, v: {}, an: z.an };
+      else delete S.iv[id];
     });
   else {
     const q = skInfo(s),
@@ -10733,17 +10928,18 @@ function applyForge() {
   });
   r.E.swap = sw;
 }
-function forgeBox(s) {
+// 창에 보여 줄 결과 { st 상태, n 결과 수, h 줄 }. 룬벼림과 상관없는 장비면 null
+function foRows(s) {
   const u = uOf(s),
     im = imOf(s, u),
     own = ownW(s, u);
-  if (!RFD || (im && im.rar === 'NONE')) return '';
+  if (!RFD || (im && im.rar === 'NONE')) return null;
   const b = foB(s, u),
     L = foL(b, u),
     f = rfOf(s, u),
     wpn = !!D.WB[b],
     id = esc(s.id),
-    H = (h, x = '') => `<section class="gb" id="fgb"><div class="gh"><h3>Runeforging</h3>${x}</div><div class="gi">${h}</div></section>`;
+    no9 = w => ({ st: 'Not possible', n: 0, h: `<p class="dim" title="${w}">Cannot be Runeforged</p>` });
   const q = 1 + (own ? own.qual : s.cu ? im.qual : 20) / 100,
     DN = ['Armour', 'Evasion', 'Energy shield'],
     d0 = D.DF[b] || [0, 0, 0],
@@ -10771,28 +10967,33 @@ function forgeBox(s) {
       }
       for (const l of z.x) O.push(`<b class="up">New implicit: ${esc(koL(l))}</b>`);
       for (const l of z.g) O.push(`<span class="dn">${esc(koL(midl(l)))} removed</span>`);
-      return O.map(l => `<span>${l}</span>`).join('');
+      return { t: O[0] || '', s: O.slice(1).join(' · ') };
     };
-  if (f && f.own)
-    return H(`<div class="opt on"><div class="gr"><b>This item is already Runeforged</b><small class="ef fgl">${ln(f)}</small></div></div>`);
+  if (f && f.own) return { st: 'Runeforged', n: 1, h: wnR({ ...ln(f), c: 'on' }) };
   if (!L.length)
     return u || wpn
-      ? H(
-          `<p class="dim">${u ? 'No runeforging result is listed for this unique.' : 'Rare weapons cannot be Runeforged. Only armour can for rares; uniques can include weapons.'}</p>`
-        )
-      : '';
-  if (own && own.cor) return H('<p class="dim">This item is already corrupted, so it cannot be Runeforged. Runeforge before corrupting.</p>');
+      ? no9(u ? 'No runeforging result is listed for this unique.' : 'Rare weapons cannot be Runeforged. Only armour can for rares; uniques can include weapons.')
+      : null;
+  if (own && own.cor) return no9('This item is already corrupted, so it cannot be Runeforged. Runeforge before corrupting.');
   const no = { ...s, rf: null },
     base = X ? dTry(s, no, u) : 0,
     R = L.map((z, i) => {
       const m = rfMk(itK(s, u), b, u, i),
         on = f && f.i === i,
-        d = X ? dTry(s, { ...s, rf: m }, u) / Math.max(1, base) - 1 : 0;
-      return `<div class="opt${on ? ' on' : ''}"><div class="gr"><b>${on ? 'Runeforged' : L.length > 1 ? `Runeforging result ${i + 1}` : 'If Runeforged'}</b> <small>${/^Runem/.test(m.n) ? 'Runemastered' : 'Runeforging'} ${esc(T(u ? u.bk : IP.ko?.(b), b))}</small> ${dpT(d)}${m.lv > S.lv ? ` <small class="dn">level ${m.lv} needed</small>` : ''}<small class="ef fgl">${ln(m)}</small></div><button class="btn${on ? ' on' : ''}" data-fg="${on ? -1 : i}" data-fs="${id}"${on || lvOk(m.lv) ? '' : ' disabled'}>${on ? 'Undo Runeforge' : 'Runeforge'}</button></div>`;
+        q9 = ln(m);
+      return wnR({
+        t: q9.t,
+        s: [q9.s, m.lv > S.lv ? `<span class="dn">level ${m.lv} needed</span>` : ''].filter(Boolean).join(' · '),
+        d: X ? dTry(s, { ...s, rf: m }, u) / Math.max(1, base) - 1 : undefined,
+        b: `<button class="btn${on ? '' : ' on'}" data-fg="${on ? -1 : i}" data-fs="${id}"${on || lvOk(m.lv) ? '' : ' disabled'}>${on ? 'Undo Runeforge' : 'Runeforge'}</button>`,
+        c: on ? 'on' : ''
+      });
     }).join('');
-  return H(
-    `${R}${L.length > 1 ? `<p class="dim">This unique has ${L.length} runeforging results. Pick the one you want.</p>` : ''}<p class="dim">Do this last, after mods, quality and runes are settled. It works only once and not on corrupted items.</p>`
-  );
+  return {
+    st: f ? 'Runeforged' : 'Available',
+    n: L.length,
+    h: `${R}<p class="dim">Do this last, after mods, quality and runes are settled. It works only once and not on corrupted items.</p>`
+  };
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-fg],[data-rfg]');
@@ -10873,58 +11074,6 @@ const corOf = s => {
     im = ownW(s, u);
   return im && im.cor ? im.cor : skInfo(s)?.c || snOf(s)?.c || 0;
 };
-function wornBox(s) {
-  const u = uOf(s),
-    im = imOf(s, u),
-    own = ownW(s, u),
-    none = im && im.rar === 'NONE',
-    c = corOf(s),
-    ed = !!u || !!own || !!s.cu,
-    R = none ? [] : rowsOf(s),
-    n = t => R.filter(o => o.g === t),
-    P = n('P'),
-    Q = n('S'),
-    iv = ivOf(s) && Object.keys(ivOf(s).v).length;
-  const mc = s.cu && !u && magS(s) ? 1 : 3,
-    chip = (h, k = '') => `<span class="chp ${k}">${h}</span>`,
-    name = none ? 'Empty' : u ? fulN(u) : s.base ? bn(s.base) : sn(s),
-    ql = own ? own.qual : s.cu ? im.qual : null;
-  const sec = (h, L, k, cap) =>
-    L.length
-      ? `<h4 class="${k}">${h}${cap ? ` ${L.length} / ${cap}` : ''}</h4>${L.map(o => rowH(o, ed, o.g === 'I' && R.some(q => q.g !== 'I' && tkey(q.L[0].l) === tkey(o.L[0].l)) ? 0 : s)).join('')}`
-      : '';
-  const U = n('U'),
-    mv = U.filter(o => !/^Grants Skill/i.test(o.L[0].l) && toks(o.L[0].src || '').some(q => q.r)),
-    fx = U.filter(o => !mv.includes(o));
-  return `<section class="gb"><h3>Equipped item</h3><div class="gi"><div class="chps">${chip(none ? esc(name) : dlk(u ? u.n : s.base?.[0] || '', name, rqS(s, u)), 'nm')}${none || skInfo(s) ? '' : own ? chip(c === 2 ? 'Twice corrupted' : c ? 'Corrupted' : 'Not corrupted', c ? 'cor' : '') : `<button class="chp ${c ? 'cor' : ''}" data-cor="${esc(s.id)}" aria-pressed="${!!c}" title="Click to change">${c ? 'Corrupted' : 'Not corrupted'}</button>`}${ql !== null && !none ? chip(`Quality ${ql}%`) : ''}${im && im.cat && !none ? chip(`Catalyst ${im.cat[1]}%`) : ''}${(z => (z ? chip(`Required level ${z.w}`) + (z.i ? chip(`Item level ${lvIt(z)}`) : '') : ''))(lvOf(s))}${rfOf(s, u) ? chip('Runeforging', 'fg') : ''}${!own && !none && !u ? chip(s.cu ? (GM ? rarn(s) : 'Simulated rare') : 'Target') : ''}</div>${none || !skInfo(s) ? '' : skBar(s.id, skInfo(s))}
-  ${sec('Implicit', n('I'), '')}${sec('Corruption', n('C'), 'cr')}${sec('Prefix', P, 'px', mc)}${sec('Suffix', Q, 'sx', mc)}${sec(u ? '' : 'Other modifiers', n(''), '')}${mv.length ? `<h4>Values you can change</h4>${mv.map(o => rowH(o, 1, s)).join('')}` : ''}${fx.length ? `<h4>Fixed effects</h4>${fx.map(o => rowH(o, 0, s)).join('')}` : ''}
-  ${mirBox(s, u)}${none ? `<p class="dim">${GM ? 'This slot is empty. Find a unique below, or make a magic or rare item yourself.' : 'This slot is empty. Pick something from the suggestions below.'}</p>` : `<p class="dim">${GM && !gyV ? 'Press Must have on the left to mark mods the build must have. ' : ''}${u ? '' : AF ? 'T1 is the highest tier.  ' : 'Loading tiers.  '}${ed ? 'Change a number and DPS and resistances update right away.' : `This is the target (values at 100%, DPS uses ${Math.round(S.q * 100)}%). To change numbers, use Gear menu, Craft new.`}</p>`}${iv ? `<button class="lk" data-ivr="${esc(s.id)}">Original values</button>` : ''}</div></section>`;
-}
-function runeBox(s) {
-  const q = skInfo(s);
-  if (!q || (s.im && s.im.rar === 'NONE' && !uOf(s) && !s.cu)) return '';
-  const cur = rnCur(s),
-    nmR = n => T(KOI?.R?.[n] || RNS?.get(n)?.[1], n),
-    own = ownW(s) && !S.rn?.[s.id],
-    sum = own ? (s.im.rl || []).filter(l => !/^Bonded: /i.test(l)) : s.rn || s.rnx || [],
-    bond = own ? s.im.bond || [] : [],
-    id = esc(s.id);
-  const slotR = i => {
-    const n = cur[i];
-    return n
-      ? `<li><span class="gr"><b class="rn">${esc(nmR(n))}</b><small>${
-          RNS
-            ? rnL(n, rkOf(s))
-                .map(l => esc(koL(l)))
-                .join('<br>')
-            : ''
-        }</small></span><button class="lk" data-nd="${i}" data-ns="${id}">Remove</button><button class="btn" data-nb="${id}" data-ni="${i}">Swap</button></li>`
-      : `<li class="em"><span class="gr">Empty socket</span><button class="btn" data-nb="${id}">Add a rune</button></li>`;
-  };
-  return `<section class="gb" id="rnb"><div class="gh"><h3>Rune sockets</h3><span>${q.n}</span><span class="gr"></span><span>Add sockets in Edit item or Craft new.</span></div><div class="gi">${q.n ? `<ul class="rns">${Array.from({ length: Math.max(q.n, cur.length) }, (_, i) => slotR(i)).join('')}</ul>` : '<p class="dim">No sockets.</p>'}
-  ${RO === s.id ? `<div class="rnf"><div class="row"><b class="gr">${RI >= 0 && cur[RI] ? `Rune to replace ${esc(nmR(cur[RI]))}` : 'Rune to add'}</b><button class="lk" data-nc="1">Close</button></div><input id="roq" value="${esc(roQ)}" placeholder="Search by rune name or effect" aria-label="Search runes" autocomplete="off"><div class="axl" id="rol">${rnList(s)}</div></div>` : ''}
-  ${sum.length ? `<p class="rsm">Rune total:  <b>${sum.map(l => esc(koL(l))).join(', ')}</b></p>` : ''}${bond.length ? `<p class="dim">Bonded (only with something that enables it): ${bond.map(l => esc(koL(l))).join(', ')}</p>` : ''}${!ownW(s) && cur.length && !S.rn?.[s.id] ? '<p class="dim">The runes from your own item were moved over.</p>' : ''}${S.rn?.[s.id] ? `<button class="lk" data-nr="${id}">Original runes</button>` : ''}</div></section>`;
-}
 // 옵션 줄 하나가 내 스킬 어디에 도움이 되는지
 const LVT = {
     fire: 'Fire',
@@ -11469,37 +11618,6 @@ function subRecL(z) {
       .slice(0, 6);
   return { L };
 }
-// 검색 목록은 검색 칸 밖을 누르거나 Tab, Esc로 벗어나면 닫는다
-const AXQ = {
-  roq: [
-    'rol',
-    () => {
-      roQ = '';
-    },
-    () => rnList(r.E.find(s => s.id === RO))
-  ]
-};
-const axAll = () => [...Object.entries(AXQ).map(([id, z]) => [$(id), $(z[0]), z[1]])].filter(z => z[0] && z[1]);
-function axShut(...keep) {
-  for (const [f, l, z] of axAll()) {
-    if (keep.some(k => k && (k === f || k.closest?.('.axl,#uxl')?.id === l.id || l.contains(k)))) continue;
-    if (l.innerHTML) l.innerHTML = '';
-    f.value = '';
-    z();
-  }
-}
-document.addEventListener('focusin', e => {
-  const z = AXQ[e.target.id];
-  if (z && z[0] !== 'uxl' && !$(z[0]).innerHTML) $(z[0]).innerHTML = z[2]();
-});
-document.addEventListener('click', e => axShut(document.activeElement, e.target));
-document.addEventListener('keydown', e => {
-  if (e.key === 'Tab') setTimeout(() => axShut(document.activeElement));
-  else if (e.key === 'Escape' && axAll().some(z => z[0] === document.activeElement || z[1].contains(document.activeElement))) {
-    axShut();
-    document.activeElement.blur();
-  }
-});
 // 장착 보조 젬 소켓 수
 const skMax = () => (IM ? Math.min(5, r.skN || r.U.main.length) : gsN(r.P.g)),
   skFull = () => r.U.main.length >= skMax();
@@ -11970,6 +12088,7 @@ function gIt(k, s) {
     fx = R0.filter(o => fxS.has(o) && !o.L.every(z => gn9.has(tkey(z.src || z.l)))).map(o => ({
       ...gRw(o, im),
       x: '',
+      em: isAn(o.L[0].l) ? emH(anNd(o.L[0].l.slice(10)) || {}) : '',
       c: o.g === 'C' && !/^Allocates /.test(o.L[0].l) ? 1 : 0,
       i9: o.L[0].i
     })),
@@ -12229,7 +12348,9 @@ const gM = (a, t, d, c = '') => `<button role="menuitem" class="${c}" data-gv="$
       ? ''
       : `<div class="gv-mw"><button class="btn on" data-gv="menu" aria-haspopup="menu" aria-expanded="${!!gmn}">Gear menu ▾</button>${gmn ? `<div class="gv-menu" role="menu">${L.join('')}</div>` : ''}</div>`;
 const gHd = (t, b, m) => gHdN(t, b, m),
-  gNew = '<button class="btn on" data-gv="new">Craft new</button><button class="btn" data-gv="uni">Unique items</button>';
+  gNew = '<button class="btn on" data-gv="new">Craft new</button><button class="btn" data-gv="uni">Unique items</button>',
+  gNwB = k =>
+    `<button class="btn on" data-gv="new">${smT(k, 1)}</button><button class="btn" data-gv="uni">${k === 'f' ? 'Unique flasks' : 'Unique charms'}</button>`;
 function gDet() {
   const un = GM && IM && !gyV ? `<button class="btn" data-un="1"${HS.length ? '' : ' disabled'}>Undo</button>` : '',
     side = h => `<div class="gv-sd" id="gsd" data-key="${esc(gk)}">${h}</div>`;
@@ -12242,15 +12363,15 @@ function gDet() {
     return (
       gHd(
         gKn(gk),
-        (c && !(f && c.rec) ? (f ? flTr(c) : chTr(c)) : '') + un + (z ? '' : gNew),
+        (c && !(f && c.rec) ? (f ? flTr(c, gk) : chTr(c, gk)) : '') + un + (z ? '' : gNwB(f ? 'f' : 'c')),
         gMenu([
-          gM('edit', `Edit item${z?.u ? '<small>Unique mods can\'t be changed</small>' : ''}`, !z || !!z.u),
-          gM('new', 'Craft new'),
-          gM('uni', 'Swap to a unique'),
+          gM('new', smT(f ? 'f' : 'c', 1)),
+          gM('edit', `${smT(f ? 'f' : 'c', 0)}${z?.u ? '<small>Unique mods can\'t be changed</small>' : ''}`, !z || !!z.u),
+          gM('uni', f ? 'Swap to a unique flask' : 'Swap to a unique charm'),
           gM('clr', 'Clear', !z, 'x')
         ])
       ) +
-      `<div class="gv-d2">${gCard(gk, z)}${side((lk ? `<p class="${z ? 'dn' : 'dim'}">This charm slot is not open yet. You can equip ${chN()} charms now. The belt charm slot mod adds more.</p>` : f ? '' : '<p class="dim">Charm effects are not counted in DPS or resistances.</p>') + (gyV ? '' : fcH(gk)))}</div>`
+      `<div class="gv-d2">${gCard(gk, z, { trx: z && !c.u && !c.rec ? gk : '' })}${side((lk ? `<p class="${z ? 'dn' : 'dim'}">This charm slot is not open yet. You can equip ${chN()} charms now. The belt charm slot mod adds more.</p>` : f ? '' : '<p class="dim">Charm effects are not counted in DPS or resistances.</p>') + (gyV ? '' : fcH(gk)))}</div>`
     );
   }
   if (gk.startsWith('Tat')) return ttDet();
@@ -12259,8 +12380,8 @@ function gDet() {
     return (
       gHd(
         'Phylactery Jewel',
-        z ? '' : '<button class="btn on" data-gv="new">Craft new</button><button class="btn" data-gv="lib">Add from stash</button>',
-        gMenu([gM('edit', 'Edit item', !z), gM('new', 'Craft new'), gM('lib', 'Add from stash'), gM('clr', 'Clear', !z, 'x')])
+        z ? '' : '<button class="btn on" data-gv="new">New jewel</button><button class="btn" data-gv="lib">Add from stash</button>',
+        gMenu([gM('new', 'New jewel'), gM('edit', 'Edit jewel', !z), gM('lib', 'Add from jewel stash'), gM('clr', 'Clear', !z, 'x')])
       ) +
       `<div class="gv-d2">${gCard('Phyl', z)}${side('<p class="dim">This jewel goes into the Crystalline Phylactery. It must be non-unique, and its mods count twice.</p>')}</div>`
     );
@@ -12302,20 +12423,20 @@ function gDet() {
     co = /^Coin/.test(gk), // 동전은 고유와 룬벼림이 없다
     had = !s2 && B && !s.cu && KOI && bfit(B.b, rkey(s.og || s));
   const M = [
+    gM('new', 'Craft new'),
     gM(
       'edit',
       `Edit item${z && !ed ? (u ? '<small>Set 2 unique values can\'t be changed</small>' : `<small>${s2 ? 'Set 2' : 'Suggested gear'}: use Craft new to change</small>`) : ''}`,
       !ed
     ),
-    ...(s2 || co ? [] : [gM('forge', 'Runeforging', !z || !gmn || !forgeBox(s))]),
-    gM('new', 'Craft new'),
+    ...(s2 || co ? [] : [gM('forge', 'Runeforging', !z || !gmn || !foRows(s))]),
     ...(co ? [] : [gM('uni', 'Swap to a unique')]),
     ...(GM && !s2 ? [`<button role="menuitem" data-gal="add" data-s="${esc(gk)}"${z ? '' : ' disabled'}>Add to suggested gear</button>`] : []),
     gM('clr', 'Clear', !z || (s2 && !GM && gk === 'Weapon 1'), 'x')
   ];
   return (
     gHd(`${tl}${esc(o.nm)}`, (z ? o.h : co ? gNew.replace(/<button class="btn" data-gv="uni">.*/, '') : gNew) + un, gMenu(M)) +
-    `<div class="gv-d2">${s2 ? on2(() => gCard(gk, z, { noPin: 1, trx: o.h ? trxK(s.id, 1) : '' })) : gCard(gk, z, { rune: !gyV, trx: o.h ? trxK(s.id) : '' })}${side(`${eq ? '<p class="dim">Uses the same weapon as Set 1.</p>' : ''}${s2 ? ws2Gap(WS) : ''}${A.length ? `<ul class="avl">${A.map(q => advLi(q)).join('')}</ul>` : ''}${rc ? `<div class="gv-rc"><small class="dim">Suggested unique (${TN[rc.tier]})</small><b class="u">${esc(fulN(rc.u))}</b></div>` : ''}${had ? `<div class="gv-rc"><small class="dim">Crafted item</small><b class="${magZ(B) ? 'mg' : 'ra'}">${esc(T(KOI.B[B.b][0], B.b))}</b><span><button class="btn" data-rw="${esc(gk)}">Wear</button> <button class="btn" data-rx="${esc(gk)}">Delete</button></span></div>` : ''}${GM ? '' : svH(gk)}${!GM && s2 && z ? `<p class="dim">${esc(gn(WS.c.g))}${WS.x ? ` DPS ${fm(WS.x.a.dps)}` : ''}</p>` : ''}`)}</div>`
+    `<div class="gv-d2">${s2 ? on2(() => gCard(gk, z, { id: trxK(gk, 1), trx: o.h ? trxK(s.id, 1) : '' })) : gCard(gk, z, { rune: !gyV, trx: o.h ? trxK(s.id) : '' })}${side(`${eq ? '<p class="dim">Uses the same weapon as Set 1.</p>' : ''}${s2 ? ws2Gap(WS) : ''}${A.length ? `<ul class="avl">${A.map(q => advLi(q)).join('')}</ul>` : ''}${rc ? `<div class="gv-rc"><small class="dim">Suggested unique (${TN[rc.tier]})</small><b class="u">${esc(fulN(rc.u))}</b></div>` : ''}${had ? `<div class="gv-rc"><small class="dim">Crafted item</small><b class="${magZ(B) ? 'mg' : 'ra'}">${esc(T(KOI.B[B.b][0], B.b))}</b><span><button class="btn" data-rw="${esc(gk)}">Wear</button> <button class="btn" data-rx="${esc(gk)}">Delete</button></span></div>` : ''}${GM ? '' : svH(gk)}${!GM && s2 && z ? `<p class="dim">${esc(gn(WS.c.g))}${WS.x ? ` DPS ${fm(WS.x.a.dps)}` : ''}</p>` : ''}`)}</div>`
   );
 }
 // ---- 주얼 탭
@@ -12339,9 +12460,9 @@ function gJtab() {
   };
   const plus = `<span class="gv-jw c${n % 3}"><button class="gv-c plus" data-gj="${n}" aria-pressed="${gJn === n}" aria-label="Next slot">+</button>${gTip === n ? '<span class="gv-tip" role="alert">Fill the empty slot before this one first.</span>' : ''}</span>`;
   const b = z
-    ? sel.J && jTr(sel.J)
-    : '<button class="btn on" data-gv="new">Craft new</button><button class="btn" data-gv="uni">Unique items</button><button class="btn" data-gv="lib">Add from stash</button>';
-  return `<div class="gv-eq jq"><section class="gv-inv"><div class="gv-jg">${L.map(cel).join('')}${plus}</div></section><section class="gv-det">${gHd('Jewels', b, gMenu([gM('edit', 'Edit item', !z || (sel.J.u && ![HW, PB, PS].includes(sel.J.u))), gM('new', 'Craft new'), gM('uni', 'Swap to a unique'), gM('lib', 'Add from stash'), gM('clr', 'Clear', !z, 'x')]))}<div class="gv-d2">${gCard('Jewel', z, { id: 'Jewel ' + (gJn + 1) })}<div class="gv-sd" id="gsd" data-key="Jewel ${gJn + 1}">${over ? '<p class="dn">Jewels ringed in red have no active socket, so they aren\'t counted. Allocate more jewel sockets on the tree.</p>' : ''}${sel.J?.u === PS ? jPSi(sel.J, !gyV) : ''}${sin.length ? `<div class="gv-rc"><small class="dim">Jewel sockets off the tree (imported)</small>${sin.map(q => `<b class="nl ${jcl(jJ(q))}">${esc(jnm(jJ(q)))}</b>`).join('')}</div>` : ''}</div></div></section></div>`;
+    ? sel.J && jTr(sel.J, 0, 'Jewel ' + (gJn + 1))
+    : '<button class="btn on" data-gv="new">New jewel</button><button class="btn" data-gv="uni">Unique jewels</button><button class="btn" data-gv="lib">Add from stash</button>';
+  return `<div class="gv-eq jq"><section class="gv-inv"><div class="gv-jg">${L.map(cel).join('')}${plus}</div></section><section class="gv-det">${gHd('Jewels', b, gMenu([gM('new', 'New jewel'), gM('edit', 'Edit jewel', !z || (sel.J.u && ![HW, PB, PS].includes(sel.J.u))), gM('uni', 'Swap to a unique jewel'), gM('lib', 'Add from jewel stash'), gM('clr', 'Clear', !z, 'x')]))}<div class="gv-d2">${gCard('Jewel', z, { id: 'Jewel ' + (gJn + 1), trx: 'Jewel ' + (gJn + 1) })}<div class="gv-sd" id="gsd" data-key="Jewel ${gJn + 1}">${over ? '<p class="dn">Jewels ringed in red have no active socket, so they aren\'t counted. Allocate more jewel sockets on the tree.</p>' : ''}${sel.J?.u === PS ? jPSi(sel.J, !gyV) : ''}${sin.length ? `<div class="gv-rc"><small class="dim">Jewel sockets off the tree (imported)</small>${sin.map(q => `<b class="nl ${jcl(jJ(q))}">${esc(jnm(jJ(q)))}</b>`).join('')}</div>` : ''}</div></div></section></div>`;
 }
 // 시뮬레이션 창 오른쪽: 지금 고른 대로 만든 아이템
 const gPrev = () =>
@@ -12373,9 +12494,9 @@ const gPrev = () =>
                 }
               : { e: 1 }
           );
-          if (bTy(RB.b) === 'Amulet' && !RB.an) z.fx.push({ t: 'No anoint', e: 1 });
+          if (bTy(RB.b) === 'Amulet' && !RB.an) z.fx.push({ t: 'No Liquid Emotions', e: 1 });
         }
-        return gCard(RB.slot, z, { noPin: !GM || !!SW2, trx: trxK(RB.slot, RB.set === 2) });
+        return gCard(RB.slot, z, { noPin: !GM, id: trxK(RB.slot, RB.set === 2), trx: trxK(RB.slot, RB.set === 2) });
       } finally {
         WU = w;
         S.uw = w2;
@@ -12387,8 +12508,107 @@ const gPrev = () =>
   };
 // ---- 따로 뜨는 창
 const gUF = () => (gset === 2 && gW(gk) ? on2(() => uFind(r.E.find(s => s.id === gk))) : uFind(r.E[gsel]));
-const gFind = (h, ph, body) =>
-  `<section class="gb"><div class="gi"><input id="gux" value="${esc(guQ)}" placeholder="${ph}" aria-label="${ph}" autocomplete="off"><div id="guxl">${body}</div></div></section>`;
+// 왼쪽 맨 아래의 아이템 이름 한 줄
+const wnN = n => `<section class="p sm-n" title="${esc(n)}">${esc(n)}</section>`;
+// 모든 장비 창의 틀: 위 한 줄(창 이름, 버튼), 왼쪽 스탯과 칸, 가운데 목록, 오른쪽 아이템. 왼쪽이 없으면 이름은 목록 아래에 둔다
+const wnF = (tag, name, { l = '', m = '', r: R = '', b = '', c = 'bl', x = 'data-gv="x"' }) => [
+    tag,
+    `<div class="sm ue${l ? '' : ' ue3'}"><div class="sm-t"><h2><span class="sm-k ${c}">${tag}</span></h2><span class="sp"></span>${b}<button class="btn" ${x}>Close</button></div><div class="sm-g">${l ? `<div class="c L" data-rbl="l">${l}${wnN(name)}</div>` : ''}<section class="p M">${m}${l ? '' : wnN(name)}</section><div class="c R" id="gvpv">${R}</div></div></div>`,
+    2
+  ],
+  wnHd = (t, n, x) => `<div class="mh"><b class="ppx">${t}</b><b id="wnc">${n}</b><i>${x}</i></div>`,
+  wnQi = (id, v, ph) => `<div class="lq"><input id="${id}" value="${esc(v)}" placeholder="${ph}" aria-label="${ph}" autocomplete="off"></div>`,
+  wnL = (b, id = '') => `<div class="ls"${id ? ` id="${id}"` : ''} data-rbl="m" tabindex="0" aria-label="List">${b}</div>`,
+  wnO = () => (X ? 'By DPS gain' : ''),
+  wnC = (n, k) => (n > k ? `${n} found, top ${k}` : `${n}`),
+  wnS = (h, b, x = '') => `<section class="p"><div class="h"><b>${h}</b>${x}</div>${b}</section>`,
+  wnT = (h, x) => wnS(h, '', `<span>${x}</span>`),
+  // 목록 한 줄: 그림, 이름과 설명, DPS 변화, 버튼
+  wnR = ({ im = '', t, s = '', d, b = '', at = '', c = '' }) =>
+    `<div class="tr lr${im ? ' im' : ''} ${c}"${at}>${im}<b><div>${t}</div>${s ? `<small>${s}</small>` : ''}</b>${d === undefined ? '<span></span>' : smPc(d)}<span class="lb">${b}</span></div>`,
+  // 지금 능력치
+  wnQ = s => {
+    const st = (t, b) => `<span><small>${t}</small><b>${b}</b></span>`,
+      lv = s && lvOf(s);
+    return `<section class="p st"><div class="h"><b>My stats when equipped</b></div><div id="rbh">${X ? st('DPS', fm(X.a.dps)) : ''}${st('Life', defOf().life.toLocaleString())}${lv ? st('Required level', lv.w) : ''}</div></section>`;
+  };
+// ---- 고유 목록: 줄을 누르면 오른쪽에 그 아이템이 나온다. 처음에는 지금 낀 것, 비었으면 맨 위 아이템
+let GP = '',
+  guL = [];
+const wOn = '<em class="won">Wearing</em>',
+  guRow = (u, { d, on, b, s, n = gn(u), x = '' }) =>
+    wnR({
+      im: gTh(u.n, 'u', u.b),
+      t: `<span class="nl u">${esc(n)}</span>${on ? wOn : ''}${x}`,
+      s,
+      d,
+      b,
+      at: ` data-gp="${esc(u.n)}"`,
+      c: GP === u.n ? 'on' : ''
+    }),
+  guBt = (u, on, w, tr) => (on ? '' : `<button class="btn on" ${w}>Wear</button>`) + (tr || tuA(u).replace('class="lk', 'class="btn')),
+  guEf = u => u.m.map(i => esc(jrg(T(D.S[i][1], D.S[i][0])))).join('<br>');
+function gPvU(n) {
+  const u = D.U.find(u => u.n === n && !u.alt) || D.U.find(u => u.n === n),
+    i = +gk.slice(-1);
+  if (!u) return '';
+  if (gtab === 'etc') return gCard('Jewel', gJw(jUnD(u)), { noPin: 1 });
+  if (gk.startsWith('Charm')) return gCard(gk, gCh(i, { u: n }), { noPin: 1 });
+  if (gk.startsWith('Flask')) return gCard(gk, gFl(i, { u: n }), { noPin: 1 });
+  const f = () => altCard(gk, { uw: n });
+  return gset === 2 && gW(gk) ? on2(f) : f();
+}
+const guR = (z, card) => (GP || (!z && guL[0]) ? gPvU(GP || guL[0]) : card());
+$('t-gear').addEventListener('click', e => {
+  const b = e.target.closest('[data-gp]');
+  if (!b || e.target.closest('button,a')) return;
+  GP = b.dataset.gp;
+  for (const q of b.parentNode.querySelectorAll('[data-gp]')) q.classList.toggle('on', q === b);
+  $('gvpv').innerHTML = gPvU(GP);
+});
+const guF = () => (gk.startsWith('Charm') ? chFind() : gk.startsWith('Flask') ? flFind() : gUF());
+const guW = (tag, name, h, kind, l, F, z, card) =>
+  wnF(tag, name, {
+    l: l + (kind ? wnT('Type', esc(kind)) : ''),
+    m: wnHd(h, F.n, F.x) + wnQi('gux', guQ, 'Search name or effect') + wnL(F.h, 'guxl'),
+    r: guR(z, card)
+  });
+// ---- 룬 넣기: 고를 소켓은 RI(-1이면 빈 소켓)
+function gRnW(s, card, n9) {
+  const q = skInfo(s),
+    cur = rnCur(s),
+    id = esc(s.id),
+    n = Math.max(q?.n || 0, cur.length),
+    own = ownW(s) && !S.rn?.[s.id],
+    bond = own ? s.im.bond || [] : [],
+    at = RI >= 0 && RI < cur.length ? RI : cur.length < n ? cur.length : -1,
+    row = (_, i) =>
+      cur[i]
+        ? `<div class="rn an${at === i ? ' at' : ''}"><button class="rnb" data-nb="${id}" data-ni="${i}" aria-pressed="${at === i}" title="Click to change"><span>${esc(smKo(cur[i]))}</span><small>${rnL(
+            cur[i],
+            rkOf(s)
+          )
+            .map(l => esc(koL(l)))
+            .join('<br>')}</small></button><button class="x" data-nd="${i}" data-ns="${id}" aria-label="Remove rune">✕</button></div>`
+        : `<button class="rn no${at === i ? ' at' : ''}" data-nb="${id}"><span>Empty socket ${i + 1}</span></button>`,
+    F = n ? rnList(s) : null;
+  return wnF('Add a rune', n9, {
+    l:
+      wnQ(s) +
+      `<section class="p rr sel"><div class="h"><b class="rrx">Rune sockets</b><span>${cur.length} / ${n}</span></div>${Array.from({ length: n }, row).join('')}</section>` +
+      (bond.length ? `<p class="dim ue-n">Bonded (only with something that enables it): ${bond.map(l => esc(koL(l))).join(', ')}</p>` : '') +
+      (S.rn?.[s.id] ? `<button class="btn" data-nr="${id}">Original runes</button>` : ''),
+    m: F
+      ? wnHd('Rune', F.n, F.x) + wnQi('roq', roQ, 'Search name or effect') + wnL(F.h, 'rol')
+      : wnHd('Rune', '', '') + wnL('<p class="dim">Add sockets in Edit item or Craft new.</p>'),
+    r: card
+  });
+}
+const gUpL = (id, F) => {
+  $(id).innerHTML = F.h;
+  $('wnc').innerHTML = F.n;
+  $(id).previousElementSibling.previousElementSibling.querySelector('i').innerHTML = F.x;
+};
 function gDlg() {
   if (GD === 'res') return ['Show how it adds up', `<div class="gn-rd">${resBox().replace('<details id="rsd"', '<details open')}</div>`];
   if (GD === 'rec') return gRecW();
@@ -12398,20 +12618,27 @@ function gDlg() {
     ph = gk === 'Phyl' && gtab === 'all';
   if (SZ) return [smTk(), szBox(), 2];
   if (j || ph) {
-    if (GD === 'lib')
-      return [
-        'My jewel library',
-        `<div class="row" style="margin-bottom:12px"><span class="gr dim">Saved on this computer</span><button class="btn" data-jio="out"${jwG().length ? '' : ' disabled'}>Export to file</button><button class="btn" data-jio="in">Load file</button><button class="btn on" data-gv="new">Craft new</button></div><section class="gb"><div class="gi">${gLib()}</div></section><input type="file" id="jfi" accept=".json,application/json" hidden>`
-      ];
-    if (GD === 'uni')
-      return [
-        'Unique jewels',
-        `<section class="gb"><div class="gi">${
-          jUse()
-            .map(z => jUR(z, gJnd()))
-            .join('') || '<p class="dim">No unique jewels at this level.</p>'
-        }<p class="dim">Unique jewels with random mods don't count toward DPS. Heart of the Well, Prism of Belief and Pale Sovereign's Demand count once you pick their mods.</p></div></section>`
-      ];
+    const J = ph ? phJ() : jCel()[gJn]?.J,
+      nJ = J ? (J.u ? jnG(J) : jnB(J.b)) : T('Jewels', 'Jewel'),
+      cd = () => gCard(ph ? 'Phyl' : 'Jewel', gJw(J));
+    if (GD === 'lib') {
+      const n = jwG().length;
+      return wnF('Add from jewel stash', nJ, {
+        l:
+          wnQ() +
+          wnS(
+            'Stash',
+            `<div class="wnb"><button class="btn" data-jio="out"${n ? '' : ' disabled'}>Export to file</button><button class="btn" data-jio="in">Load file</button></div><input type="file" id="jfi" accept=".json,application/json" hidden>`,
+            '<span>Saved on this computer</span>'
+          ),
+        m: wnHd('My jewel library', `Saved jewels: ${n}`, ph ? '' : wnO()) + wnL(gLib()),
+        r: GP && jwG().some(z => z.id === GP) ? gLbC(GP) : cd()
+      });
+    }
+    if (GD === 'uni') {
+      const F = juF();
+      return guW('Swap to a unique jewel', nJ, 'Unique jewels', '', wnQ() + wnT('Jewel slot', `Jewel ${gJn + 1}`), F, J, cd);
+    }
     if (GD === 'swap')
       return [
         'Suggested jewels',
@@ -12421,13 +12648,21 @@ function gDlg() {
       ];
     return null;
   }
-  if (c) {
-    if (GD === 'uni') return [`Unique charms`, gFind('', 'Search name or effect (e.g. freeze, frenzy)', chFind())];
-    return null;
-  }
-  if (f) {
-    if (GD === 'uni') return ['Unique flasks', gFind('', 'Search name or effect', flFind())];
-    return null;
+  if (c || f) {
+    if (GD !== 'uni') return null;
+    const i = +gk.slice(-1),
+      z = c ? gCh(i) : gFl(i),
+      F = guF();
+    return guW(
+      c ? 'Swap to a unique charm' : 'Swap to a unique flask',
+      z ? z.n1 : gKn(gk),
+      c ? 'Unique charms' : 'Unique flasks',
+      gKn(gk),
+      wnQ(),
+      F,
+      z,
+      () => gCard(gk, z)
+    );
   }
   if (RB) {
     const s2 = RB.set === 2,
@@ -12438,41 +12673,117 @@ function gDlg() {
     s2 = gset === 2 && gW(gk);
   if (!KOI || !AF) return GD ? ['Gear', '<p class="dim">Loading gear info.</p>'] : null;
   if (!s && !s2) return null;
-  const nm = esc(sn(s || gS2(gk)?.s || { name: gKn(gk) }));
-  if (GD === 'edit' && s && !s2) return [`Edit ${nm}`, `<div class="gv-ed">${wornBox(s)}</div>`];
-  if (GD === 'rune' && s && !s2) return [`${nm} runes`, `<div class="gv-ed">${runeBox(s)}</div>`];
-  if (GD === 'forge' && s && !s2) return [`${nm} runeforging`, `<div class="gv-ed">${forgeBox(s)}</div>`];
-  if (GD === 'uni')
-    return [
-      `${nm} uniques`,
-      (s2 ? `<section class="gb"><h3>Pick a Set 2 weapon</h3><div class="gi gv-w2">${ws2Sel(WS, gk)}</div></section>` : '') +
-        gFind('', 'Search by unique name or effect', gUF())
-    ];
-  if (GD === 'swap' && s && !s2 && !GM) return [`Suggested gear: ${nm}`, gRecBox(s)];
+  const nm = sn(s || gS2(gk)?.s || { name: gKn(gk) }),
+    // 장비 이름: 고유는 이름, 나머지는 베이스. 비었으면 부위
+    inm = s => {
+      const z = s ? gIt(gk, s) : null;
+      return !z ? nm : z.u ? gn(z.u) : T(KOI.B[z.b]?.[0], z.b);
+    },
+    card = () => gCard(gk, s ? gIt(gk, s) : null);
+  if (GD === 'edit' && s && !s2 && uOf(s)) return ueBox(s);
+  if (GD === 'rune' && s && !s2) return RNS ? gRnW(s, card(), inm(s)) : null;
+  if (GD === 'forge' && s && !s2) {
+    const F = foRows(s);
+    return wnF('Runeforging', inm(s), {
+      l: wnQ(s) + wnT('Runeforging', F.st),
+      m: wnHd('Runeforging', F.n ? (F.n > 1 ? `Pick 1 of ${F.n} results` : '1 result') : '', X && F.n ? 'DPS change' : '') + wnL(F.h),
+      r: card()
+    });
+  }
+  if (GD === 'uni') {
+    const w = s2 ? on2(gSel) : s,
+      z = w && !(s2 && gS2e(gS2(gk))) ? (s2 ? on2(() => gIt(gk, w)) : gIt(gk, w)) : null,
+      // 무기 종류는 끼고 있는 것 기준, 나머지는 부위 이름
+      kd = gW(gk) ? (w ? (k => (k ? wpNm(k) : gKn(gk)))(wpKey(w.key || w.og?.key || '')) : gKn(gk)) : gKn(gk);
+    return guW(
+      'Swap to a unique',
+      s2 ? (z ? on2(() => inm(w)) : gKn(gk)) : inm(s),
+      T(`Uniques ${kd}`, 'Uniques'),
+      s2 ? '' : kd,
+      wnQ(s2 ? null : s) + (s2 ? wnS('Set 2 weapon', `<div class="ue-n gv-w2">${ws2Sel(WS, gk)}</div>`) : ''),
+      guF(),
+      z,
+      () => (s2 ? on2(() => gCard(gk, z, { id: trxK(gk, 1) })) : card())
+    );
+  }
+  if (GD === 'swap' && s && !s2 && !GM) return [`Suggested gear: ${esc(nm)}`, gRecBox(s)];
   return null;
 }
 const gJnd = () => {
   const c = jCel()[gJn];
   return gtab === 'etc' && c?.on ? c.nd : undefined;
 };
+// 주얼 보관함: DPS가 많이 오르는 순. 성구함은 DPS를 안 보여 주고 저장한 순서대로
+const gLbC = id => gCard('Jewel', gJw(jwG().find(z => z.id === id)), { noPin: 1 });
 const gLib = () => {
-  const L = jwG();
+  const ph = gk === 'Phyl' && gtab === 'all',
+    L = jwG().map(J => ({ J, d: X && !ph ? jDps(jEff(J), gJnd()) : undefined }));
+  if (!ph) L.sort((a, b) => Math.round((b.d - a.d) * 1e4) || 0);
   return (
-    L.map(J =>
-      jCard(
-        J,
-        X && !(gk === 'Phyl' && gtab === 'all') ? jdH(jDps(J.l, gJnd())) : '',
-        `<button class="btn on" data-gjl="${J.id}"${gk === 'Phyl' && gtab === 'all' && J.u ? ' disabled title="Uniques can\'t go here"' : ''}>Add</button><button class="btn" data-jed="${J.id}">Edit</button><button class="btn" data-jrm="${J.id}">Delete</button>`
-      )
-    ).join('') || '<p class="dim">No saved jewels. Start with Craft new.</p>'
+    L.map(({ J, d }) =>
+      wnR({
+        im: gTh(J.u || J.b, jcl(J), J.b),
+        t: `<span class="nl ${J.u ? 'u' : ''}">${J.u ? `${T('Unique jewels', 'Unique jewel')} · ${esc(jnG(J))}` : esc(J.n && J.n !== jbn(J.b) ? `${jnB(J.b)} (${J.n})` : jnB(J.b))}</span>`,
+        s: jLs(J).replace(/<br>/g, ' · '),
+        d,
+        b: `<button class="btn on" data-gjl="${J.id}"${ph && J.u ? ' disabled title="Uniques can\'t go here"' : ''}>Add</button>${J.u && ![HW, PB, PS].includes(J.u) ? '' : `<button class="btn" data-jed="${J.id}">Edit</button>`}<button class="btn" data-jrm="${J.id}">Delete</button>`,
+        at: ` data-glb="${J.id}"`,
+        c: GP === J.id ? 'on' : ''
+      })
+    ).join('') || '<p class="dim">No saved jewels. Start with New jewel.</p>'
   );
 };
+$('t-gear').addEventListener('click', e => {
+  const b = e.target.closest('[data-glb]');
+  if (!b || e.target.closest('button,a')) return;
+  GP = b.dataset.glb;
+  for (const q of b.parentNode.querySelectorAll('[data-glb]')) q.classList.toggle('on', q === b);
+  $('gvpv').innerHTML = gLbC(GP);
+});
+// 고유 주얼 목록
+const juF = () => {
+  const nz = t => t.toLowerCase().replace(/\s/g, ''),
+    q = nz(guQ),
+    A = D.U.filter(
+      u =>
+        u.sl === '주얼' &&
+        !u.alt &&
+        lvOk(u.l) &&
+        (!q || nz(`${u.k || ''} ${u.n} ${u.bk || ''} ${u.b} ${u.m.map(i => D.S[i].join(' ')).join(' ')}`).includes(q))
+    )
+      .map(u => {
+        const J = jUnD(u);
+        return { u, J, d: J.l.length ? jDps(jEff(J), gJnd()) : 0 };
+      })
+      .sort((a, b) => Math.round((b.d - a.d) * 1e3) || gn(a.u).localeCompare(gn(b.u), 'ko')),
+    on = jCel()[gJn]?.J?.u,
+    nd = gJnd(),
+    jk = nd === undefined ? '' : ` data-jk="${nd}"`;
+  guL = A.map(z => z.u.n);
+  return {
+    n: wnC(A.length, A.length),
+    x: wnO(),
+    h:
+      A.map(({ u, J, d }) => {
+        const cfg = [HW, PB, PS].includes(u.n);
+        return guRow(u, {
+          d,
+          on: on === u.n,
+          s: cfg ? 'Choose its mods, then equip' : guEf(u),
+          b: cfg
+            ? `<button class="btn on" data-jcfg="${esc(u.n)}"${jk}>Choose mods</button>${u.n === HW ? jTr(J) : tuA(u).replace('class="lk', 'class="btn')}`
+            : guBt(u, on === u.n, `data-jpu="${esc(u.n)}"${jk}`)
+        });
+      }).join('') || '<p class="dim">No results</p>'
+  };
+};
 // 플라스크 거래소
-function flTr(c) {
+function flTr(c, t) {
   if (c.u) return tuA(flUn(c)).replace('class="lk', 'class="btn');
   const Z = trS(),
     pc = Z.p / 100,
-    F = c.m.map(([g, , v]) => ({
+    off = S.trx?.[t] || [],
+    F = c.m.filter(m => !off.includes(tkey(flLn(m)[0]))).map(([g, , v]) => ({
       id: `explicit.stat_${ITM.F[g][1]}`,
       ...(v ? { value: { min: v < 1 ? v : Math.max(1, Math.floor(v * pc)) } } : {})
     })),
@@ -12491,7 +12802,14 @@ function flFind() {
         (!q || nz(`${u.k || ''} ${u.n} ${u.bk || ''} ${u.b} ${u.m.map(i => D.S[i].join(' ')).join(' ')}`).includes(q))
     ),
     c = flAt(k);
-  return `<p class="dim">${L.length ? `${L.length} found` : 'No flask found.'}</p>${L.map(u => `<div class="opt">${gTh(u.n, 'u', u.b)}<div class="gr"><b class="nl u">${esc(fulN(u))}</b><small class="ef">${u.m.map(i => esc(jrg(T(D.S[i][1], D.S[i][0])))).join('<br>')}</small></div>${tuA(u).replace('class="lk', 'class="btn')}${c?.u === u.n ? '<span class="tg jon">Wearing</span>' : `<button class="btn on" data-flu="${esc(u.n)}">Wear</button>`}</div>`).join('')}`;
+  guL = L.map(u => u.n);
+  return {
+    n: wnC(L.length, L.length),
+    x: '',
+    h:
+      L.map(u => guRow(u, { on: c?.u === u.n, s: guEf(u), b: guBt(u, c?.u === u.n, `data-flu="${esc(u.n)}"`) })).join('') ||
+      '<p class="dim">No results</p>'
+  };
 }
 // ---- 전체 그리기
 function gear() {
@@ -12530,7 +12848,8 @@ function gear() {
   let h = '';
   if (gtab === 'all') h = `<div class="gv-eq">${gDollN()}<section class="gv-det">${gDet()}</section></div>`;
   else h = JD && AF ? gJtab() : '<p class="dim">Loading jewel data.</p>';
-  const dl = gDlg();
+  const y9 = [...R.querySelectorAll('.ue [data-rbl]')].map(e => [e.dataset.rbl, e.scrollTop]),
+    dl = gDlg();
   if (!dl) GD = '';
   R.dataset.m = '1';
   const d2 = R.querySelector('.gv-d2'),
@@ -12540,7 +12859,13 @@ function gear() {
   R.innerHTML = `${`<div class="gn-t">${tb}${resN()}${gtab === 'etc' ? gnJs() : ''}${!GM ? (IM ? `<button class="btn" data-un="1"${HS.length ? '' : ' disabled'}>Undo</button>` : '') : gyV ? '' : `<button class="btn on" data-gd="recgear">Auto-fill gear</button><button class="btn" data-gd="nogear"${r.E.some(s => WU[s.id] || s.cu) ? '' : ' disabled'}>Clear all gear</button>`}</div>`}${h}${dl ? `<div class="gv-ov"><section class="gv-dl${dl[2] === 2 ? ' sm-w' : dl[2] ? ' wd' : ''}" role="dialog" aria-modal="true" aria-label="${dl[0].replace(/<[^>]*>/g, '')}" data-t="${esc(gk + dl[0])}">${dl[2] === 2 ? '' : `<div class="gv-ph"><h2>${dl[0]}</h2><button class="btn" data-gv="x">Close</button></div>`}<div class="gv-db">${dl[1]}</div></section></div>` : ''}`;
   if (!GM) gnBld();
   if (y2) R.querySelector('.gv-d2').scrollTop = y2;
-  if (dl && ot === gk + dl[0]) R.querySelector('.gv-db').scrollTop = oy;
+  if (dl && ot === gk + dl[0]) {
+    R.querySelector('.gv-db').scrollTop = oy;
+    for (const [q, v] of y9) {
+      const e = R.querySelector(`.ue [data-rbl="${q}"]`);
+      if (e) e.scrollTop = v;
+    }
+  }
   for (const q of R.querySelectorAll('[data-w2]')) q.className = q.selectedOptions[0]?.className || '';
 }
 // 장비 새로만들기에서는 부위를 직접 고른다. 고르면 그 부위의 베이스와 옵션으로 창이 바뀐다
@@ -12587,8 +12912,8 @@ const gShut = () => {
     RB = null;
     SZ = null;
     gmn = 0;
-    uq = guQ = '';
-    RO = null;
+    uq = guQ = chQ = GP = '';
+    RI = -1;
   },
   gUp = f => {
     rbUp();
@@ -12604,7 +12929,7 @@ const gClr = id => {
     } else S.mt = { ...S.mt, [id]: 1 };
   });
 };
-async function gAct(a) {
+async function gAct(a, ri = -1) {
   const j = gtab === 'etc',
     p = gk === 'Phyl' && !j,
     c = gk.startsWith('Charm') && !j,
@@ -12731,8 +13056,8 @@ async function gAct(a) {
           s = kt && kt !== k0 ? wpFk(gk, kt) : s0;
         if (!s) return 0;
         if (a === 'edit') {
-          if (!s.cu && (uOf(s) || !s.im || s.im.rar === 'NONE')) return 1;
-          rbInit(s);
+          if (!s.cu && uOf(s)) return 1;
+          rbInit(s, !s.cu && s.im?.rar === 'NONE' ? { mods: [] } : undefined);
         } else {
           const b = s.base?.[0] && KOI.B[s.base[0]] && !uOf(s) ? s.base : (s.og || s).base;
           rbInit(s, { base: b?.[0] ? b : undefined, mods: [] });
@@ -12749,6 +13074,10 @@ async function gAct(a) {
     return;
   }
   GD = a;
+  if (a === 'rune') {
+    RI = ri;
+    roQ = '';
+  }
   gUp(a === 'uni' ? '#gux' : '');
 }
 $('t-gear').addEventListener('click', e => {
@@ -12773,7 +13102,7 @@ $('t-gear').addEventListener('click', e => {
     gset = +d.gs2;
     if (!gW(gk)) gk = 'Weapon 1';
     gUp(`[data-gs2="${gset}"]`);
-  } else if (d.gv) gAct(d.gv);
+  } else if (d.gv) gAct(d.gv, d.ri === undefined ? -1 : +d.ri);
   else if (d.gj) {
     gShut();
     const i = +d.gj,
@@ -12807,7 +13136,7 @@ $('t-gear').addEventListener('input', e => {
   guQ = e.target.value.trim();
   uq = guQ;
   chQ = guQ;
-  $('guxl').innerHTML = gk.startsWith('Charm') ? chFind() : gk.startsWith('Flask') ? flFind() : gUF();
+  gUpL('guxl', gtab === 'etc' ? juF() : guF());
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || S.tab !== 'gear' || !$('t-gear').querySelector('.gv-ov,.gv-menu')) return;
@@ -13002,6 +13331,9 @@ const jbn = b => T(jbk(b) || D.U.find(u => u.b === b)?.bk, b),
     const u = jU(J);
     return u ? fulN(u) : J.n || jbn(J.b);
   },
+  // 창에 쓰는 짧은 이름: 고유는 이름만, 나머지는 베이스에 주얼을 붙인다
+  jnG = J => (z => (z ? gn(z) : J.u))(jU(J)),
+  jnB = b => T(`${jbn(b)} Jewel`, `${b} Jewel`),
   jcl = J => (J.u ? 'u' : J.mg ? 'mg' : 'ra');
 const top1 = l => l.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, (m, a, b) => b),
   jrg = t => t.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, '$1~$2'),
@@ -13242,7 +13574,7 @@ const jSim = (J, o = {}) => {
 };
 const jNew = b => ({ n: '', b: b || JB || jRec()[2]?.b || 'Ruby', l: [] });
 // 거래소
-function jTr(J, sim) {
+function jTr(J, sim, t) {
   const u = jU(J),
     hw = J.u === HW && J.l.length;
   let h;
@@ -13250,12 +13582,13 @@ function jTr(J, sim) {
   else {
     const Z = trS(),
       pc = Z.p / 100,
+      off = S.trx?.[t] || [],
       F = [];
     for (const {
         ix: [i],
         o
       } of jSeg(J)) {
-      if (!o?.id) continue;
+      if (!o?.id || off.includes(tkey(J.l[i]))) continue;
       const v = Math.abs(numsOf(J.l[i])[0] || 0);
       F.push({ id: o.id, ...(v ? { value: { min: v < 1 ? v : v < 10 ? Math.max(1, Math.floor(v * pc)) : Math.round(v * pc) } } : {}) });
     }
@@ -14438,11 +14771,12 @@ const chPob = () => {
     }
   return { ...o, ...flPob() };
 };
-function chTr(c) {
+function chTr(c, t) {
   if (c.u) return tuA(chU(c.u)).replace('class="lk', 'class="btn');
   const Z = trS(),
     pc = Z.p / 100,
-    F = c.m.map(([g, , v]) => ({ id: `explicit.stat_${CHM[g][1]}`, value: { min: v < 1 ? v : Math.max(1, Math.floor(v * pc)) } })),
+    off = S.trx?.[t] || [],
+    F = c.m.filter(m => !off.includes(tkey(chLn(m)))).map(([g, , v]) => ({ id: `explicit.stat_${CHM[g][1]}`, value: { min: v < 1 ? v : Math.max(1, Math.floor(v * pc)) } })),
     P = trPr();
   return `<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(turl({ status: { option: Z.st }, filters: { ...trRty(F.length ? 'mg' : 'no'), ...P }, type: (Z.s === 'kr' && (c.b === 'Cleansing Charm' ? 'Cleansing Charm' : jbk(c.b))) || c.b, stats: [{ type: 'and', filters: F }] }))}">Trade</a>`;
 }
@@ -14479,10 +14813,14 @@ function chFind() {
         (!q || nz(`${u.k || ''} ${u.n} ${u.bk || ''} ${u.b} ${u.m.map(i => D.S[i].join(' ')).join(' ')}`).includes(q))
     ).sort((a, b) => gn(a).localeCompare(gn(b), 'ko')),
     c = chAt(chK);
-  return `<p class="dim">${L.length ? `${L.length} found` : 'No charm found. Try part of a name or effect.'}</p>${L.map(u => {
-    const on = c?.u === u.n;
-    return `<div class="opt">${gTh(u.n, 'u', u.b)}<div class="gr"><b class="nl u">${esc(fulN(u))}</b><small class="ef">${u.m.map(i => esc(jrg(T(D.S[i][1], D.S[i][0])))).join('<br>')}</small></div>${tuA(u).replace('class="lk', 'class="btn')}${on ? '<span class="tg jon">Equipped</span>' : `<button class="btn on" data-chu="${esc(u.n)}">Wear</button>`}</div>`;
-  }).join('')}`;
+  guL = L.map(u => u.n);
+  return {
+    n: wnC(L.length, L.length),
+    x: '',
+    h:
+      L.map(u => guRow(u, { on: c?.u === u.n, s: guEf(u), b: guBt(u, c?.u === u.n, `data-chu="${esc(u.n)}"`) })).join('') ||
+      '<p class="dim">No results</p>'
+  };
 }
 $('t-gear').addEventListener('click', e => {
   const b = e.target.closest('[data-chu]');
@@ -15852,9 +16190,9 @@ function altGo(id, o) {
     }
   });
 }
-// 담아 둔 장비를 끼지 않고 카드로 그린다: 그 부위 하나만 잠깐 바꿔 만들고 되돌린다
+// 담아 둔 장비를 끼지 않고 f로 그린다: 그 부위 하나만 잠깐 바꿔 만들고 되돌린다
 let gRs = -1;
-function altCard(id, o) {
+function altIn(id, o, f) {
   const s0 = r.E.find(s => s.id === id),
     k = o.ri && gW(id) ? KOI.B[o.ri.b]?.[1] : '',
     b0 = s0.og || s0,
@@ -15877,24 +16215,47 @@ function altCard(id, o) {
     applyVal();
     applyForge();
     applyRune();
-    return gCard(id, gIt(id, r.E.find(s => s.id === id)), { noPin: 1 });
+    return f(r.E.find(s => s.id === id));
   } finally {
     for (const [q, v] of S9) S[q] = v;
     r.E = E0;
     WU = W0;
   }
 }
+const altCard = (id, o, c = { noPin: 1 }) => altIn(id, o, s => gCard(id, gIt(id, s), c)),
+  // 거래소 버튼: 낀 장비가 아니라 담아 둔 장비를 찾으므로 누를 때 주소를 다시 만들지 않는다(data-tg 없음)
+  altT = (id, z) => (z.k[0] || z.k[1] ? altIn(id, z.o, s => (trOk(s) ? trBtn(s, 'h').replace(/ data-tg="[^"]*"/, '') : '')) : '');
+const altN = z => T(z.k[0], z.k[1]) || 'Empty',
+  altC = (id, z) => altCard(id, z.o, z.o.uw ? {} : { trx: trxK(id) });
+// 추천 장비함 창: 담은 순서대로 번호를 붙이고, 줄을 누르면 오른쪽에 그 아이템이 나온다
 function altBox(s) {
   const L = gySg().alt?.[s.id] || [],
     now = altKy(altO(s.id)),
     i0 = L.findIndex(z => altKy(z.o) === now),
     id = esc(s.id);
-  if (!L.length) return '';
   if (!L[gRs]) gRs = Math.max(0, i0);
-  return `<div class="gr-w"><div class="gr-l" data-rbl="rec">${L.map((z, i) => {
-    const nm = esc(T(z.k[0], z.k[1]) || 'Empty');
-    return `<div class="gy-ao${i === gRs ? ' on' : ''}"><span class="gy-no${i ? '' : ' f'}">${i + 1}</span><button class="gr-i" data-gal="see" data-s="${id}" data-i="${i}" aria-label="${nm}">${gTh(z.k[1], z.q)}</button><div class="gr"><button class="gr-n q-${esc(z.q)}" data-gal="see" data-s="${id}" data-i="${i}">${nm}</button>${i === i0 ? ' <span class="gy-st k">Wearing</span>' : ''}${gyV ? (z.d ? `<div class="gy-adt">${gyTx(z.d)}</div>` : '') : gyEdH(`data-one="1" data-ald="${id}" data-i="${i}" aria-label="Recommended item note"`, z.d, 'When to use it and what to look for (type @ for skills)')}</div><button class="btn" data-gal="on" data-s="${id}" data-i="${i}"${i === i0 ? ' disabled' : ''}>Wear</button>${gyV ? '' : `<button class="btn gr-x" data-gal="rm" data-s="${id}" data-i="${i}">Delete</button>`}</div>`;
-  }).join('')}</div><div class="gr-c" id="grc">${altCard(s.id, L[gRs].o)}</div></div>`;
+  return wnF('Suggested gear', L.length ? altN(L[gRs]) : gKn(gk), {
+    b: gyV ? '' : `<button class="btn" id="grx" data-gal="rm" data-s="${id}" data-i="${gRs}"${L.length ? '' : ' disabled'}>Delete</button>`,
+    m:
+      wnHd('Suggested gear', L.length ? `${L.length} in saved order` : '', L.length ? 'By number' : '') +
+      wnL(
+        L.map((z, i) =>
+          wnR({
+            im: gTh(z.k[1], z.q),
+            t: `<span class="gr-n">${i + 1}&nbsp; ${esc(altN(z))}</span>${i === i0 ? wOn : ''}`,
+            s: gyV
+              ? z.d
+                ? gyTx(z.d)
+                : ''
+              : gyEdH(`data-one="1" data-ald="${id}" data-i="${i}" aria-label="Recommended item note"`, z.d, 'When to use it and what to look for (type @ for skills)'),
+            b: `${i === i0 ? '' : `<button class="btn on" data-gal="on" data-s="${id}" data-i="${i}">Wear</button>`}${altT(s.id, z)}${gyV ? '' : `<button class="btn" data-gal="rm" data-s="${id}" data-i="${i}">Delete</button>`}`,
+            at: ` data-gal="see" data-s="${id}" data-i="${i}"`,
+            c: i === gRs ? 'on' : ''
+          })
+        ).join('') || '<p class="dim">No items saved yet.</p>'
+      ),
+    r: L.length ? altC(s.id, L[gRs]) : ''
+  });
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-gal]');
@@ -15913,8 +16274,10 @@ document.addEventListener('click', e => {
     };
   if (d.gal === 'see') {
     gRs = i;
-    for (const [n, e] of [...b.closest('.gr-l').children].entries()) e.classList.toggle('on', n === i);
-    $('grc').innerHTML = altCard(d.s, L[i].o);
+    for (const [n, e] of [...b.parentNode.children].entries()) e.classList.toggle('on', n === i);
+    $('gvpv').innerHTML = altC(d.s, L[i]);
+    if ($('grx')) $('grx').dataset.i = i;
+    b.closest('.M').querySelector('.sm-n').textContent = altN(L[i]);
     return;
   }
   if (d.gal === 'on') {
@@ -19120,25 +19483,6 @@ function szLeft() {
         `<button class="h" data-sz="cat:${c}" aria-pressed="${SZ.cat === c}"><b class="${SMC[c]}x">${SMN[c]}</b><span>${L.length} / ${m}${op ? '' : ' (locked)'}</span></button>${L.map(([z, i]) => szSl(z, i)).join('')}${szAd(c, `Add ${SMN[c]}`, !op).repeat(Math.max(0, m - L.length))}`
       );
     };
-  if (SZ.u) {
-    const st = `<section class="p st"><div class="h"><b>My stats when equipped</b></div><div id="rbh">${szHead()}</div></section>`,
-      cor = sec(
-        2,
-        `<div class="hd"><div class="h"><b class="ccx">Corruption</b>${SZ.c ? COR : ''}</div><button class="btn sw" data-sz="cor" aria-pressed="${!!SZ.c}">${SZ.c ? 'Uncorrupt' : 'Corrupt'}</button></div>${SZ.c ? (SZ.cl ? szSl(SZ.cl, 'c') : szAd(2, 'Pick an enchant')) : ''}`
-      ),
-      lk = !!SZ.c,
-      h1 = (c, t, n) =>
-        `<button class="h" data-sz="cat:${c}" aria-pressed="${SZ.cat === c}"><b class="ppx">${t}</b><span>${n}${lk ? ' (locked)' : ''}</span></button>`;
-    if (szU(HW)) return `${st}${box(1)}${box(0)}${cor}`;
-    if (szU(PB))
-      return `${st}<section class="p pp${SZ.cat === 1 ? ' sel' : ''}">${h1(1, 'Skill level', `${SZ.L.length} / 1`)}${SZ.L.length ? szSl(SZ.L[0], 0) : szAd(1, 'Choose a skill', lk)}</section>${cor}`;
-    const C = psC();
-    return `${st}${PST.map(([t, n]) => {
-      const a = SZ.af[t],
-        k = a && AFFI[a];
-      return `<section class="p pp${SZ.cat === t ? ' sel' : ''}">${h1(t, `${n} affinity`, a ? `${Math.min(C(k[0]), k[1].length)} / ${k[1].length} active` : t === 'greater' ? 'Optional' : '')}${a ? `<div class="rn"><span>${esc(psN(a))}</span><button class="x" data-sz="af:${t}:"${lk ? ' disabled' : ''} aria-label="Remove ${esc(psN(a))}">✕</button></div>` : szAd(t, 'Choose affinities', lk)}</section>`;
-    }).join('')}${cor}`;
-  }
   const ot = jw ? SZ.L.map((z, i) => [z, i]).filter(([z]) => !z.o) : [],
     on = !!SZ.c,
     body = !on
@@ -19166,34 +19510,58 @@ const szLs = (G, n, hint, o) => {
     }
   ).join('')}</div>`;
 };
-// 고유 주얼의 가운데 목록
+// ---- 고유 주얼 옵션 고르기: 왼쪽 고른 옵션, 가운데 고를 수 있는 옵션, 오른쪽 고유 카드
 let szQ = '';
-const szUR = (t, sub, d, b, on) => `<div class="tr${on ? ' on' : ''}"><b><div>${t}</div>${sub}</b><span></span>${smPc(d)}${b}</div>`,
-  szSr = ph => `<input id="szq" value="${esc(szQ)}" placeholder="${ph}" aria-label="${ph}" autocomplete="off">`,
-  szLK = 'Corrupted, so it can\'t be changed. Press Uncorrupt to edit.';
+const szLK = 'Corrupted, so it can\'t be changed. Press Uncorrupt to edit.',
+  // 다 골랐는지: 우물의 심장 4개, 믿음의 분광기 1개, 창백한 군주의 요구는 하위와 중위(상위는 없을 수 있다)
+  szFul = () => (SZ.af ? !!(SZ.af.lesser && SZ.af.moderate) : SZ.L.length >= (szU(HW) ? 4 : 1));
+function szCfL() {
+  const lk = !!SZ.c,
+    n = SZ.af ? szAf.filter(t => SZ.af[t]).length : SZ.L.length,
+    m = SZ.af ? 3 : szU(HW) ? 4 : 1,
+    C = SZ.af ? psC() : 0,
+    body = SZ.af
+      ? PST.map(([t, k]) => {
+          const a = SZ.af[t],
+            q = a && AFFI[a];
+          return a
+            ? `<div class="rn an${SZ.cat === t ? ' at' : ''}"><button class="rnb" data-sz="cat:${t}" aria-pressed="${SZ.cat === t}"><span>${esc(psN(a))}</span><small>${Math.min(C(q[0]), q[1].length)} / ${q[1].length} active</small></button><button class="x" data-sz="af:${t}:"${lk ? ' disabled' : ''} aria-label="Remove ${esc(psN(a))}">✕</button></div>`
+            : `<div class="sl em0${SZ.cat === t ? ' at' : ''}"><button class="em" data-sz="cat:${t}"${lk ? ' disabled' : ''}>+ Pick ${k} Affinity</button></div>`;
+        }).join('')
+      : SZ.L.map(szSl).join('') + szAd(1, 'Choose mods', lk).repeat(Math.max(0, m - n));
+  return `<section class="p st"><div class="h"><b>My stats when equipped</b></div><div id="rbh">${szHead()}</div></section><section class="p pp${SZ.cat !== 2 ? ' sel' : ''}"><button class="h" data-sz="cat:${SZ.af ? 'lesser' : 1}"><b class="ppx">Chosen mods</b><span>${n} / ${m}${lk ? ' (locked)' : ''}</span></button>${body}</section><section class="p cc${SZ.cat === 2 ? ' sel' : ''}"><div class="hd"><div class="h"><b class="ccx">Corruption</b>${lk ? COR : ''}</div><button class="btn sw" data-sz="cor" aria-pressed="${lk}">${lk ? 'Uncorrupt' : 'Corrupt'}</button></div>${lk ? (SZ.cl ? szSl(SZ.cl, 'c') : szAd(2, 'Pick an enchant')) : ''}</section>${wnN(jnG(SZ))}`;
+}
+const szCfg = () =>
+  `<div id="szk" class="sm nt ue"><div class="sm-t"><h2><span class="sm-k bl">${smTk()}</span></h2><span class="sp"></span><button class="btn on" data-sz="wr"${szFul() ? ' title="Saves it to your jewel library and equips it"' : ' disabled title="Pick every mod to enable this"'}>Wear</button><button class="btn" data-sz="x">Close</button></div><div class="sm-g"><div class="c L" data-rbl="l">${szCfL()}</div><section class="p M">${szMid()}</section><div class="c R" id="gvpv">${szPv()}</div></div></div>`;
 function szUm() {
-  const c = SZ.cat,
-    lk = !!SZ.c,
-    b0 = X ? szDp(szJo()) : 0;
+  const lk = !!SZ.c,
+    b0 = X ? szDp(szJo()) : 0,
+    q = nzt(szQ),
+    ht = t => !q || nzt(t).includes(q),
+    bt = (v, on, x) => szB(v, on ? 'Remove' : 'Choose', lk || x, on),
+    out = (t, L, h, A = '') => `${wnHd(t, L.length ? `${t}: ${L.length} available` : '', lk ? szLK : h || wnO())}${wnQi('szq', szQ, 'Search name or effect')}${wnL(A + (L.join('') || '<p class="dim">No results</p>'))}`;
   if (szU(HW)) {
     const now = SZ.L.map(z => JD.H.indexOf(z.o?.m))
         .sort()
         .join(),
       b9 = X ? szDp({ l: [] }) : 0,
-      A = jHW().map(z => {
-        const on = z.id === now;
-        return szUR(
-          z.t,
-          `<small>${z.s}</small>${z.L.map(m => `<small><b class="${m[0] === 'P' ? 'ppx' : 'ssx'}">${m[0] === 'P' ? 'Prefix' : 'Suffix'}</b> ${m[1].map(l => esc(jko(top1(l)))).join(', ')}</small>`).join('')}`,
-          b9 ? szDp({ l: z.l }) / b9 - 1 : 0,
-          on ? szB(`hw:${z.k}`, 'Applied', 1) : szB(`hw:${z.k}`, 'Apply', lk),
-          on
-        );
-      });
-    const full = szN(c) >= 2,
       g9 = new Set(SZ.L.map(z => z.o?.m[3])),
+      pt = m => `<b class="${m[0] === 'P' ? 'ppx' : 'ssx'}">${m[0] === 'P' ? 'Prefix' : 'Suffix'}</b>`,
+      A = q
+        ? ''
+        : jHW()
+            .map(z =>
+              wnR({
+                t: `${T('Recommended mods', 'Suggested set')}: ${z.t}`,
+                s: z.L.map(m => `${pt(m)} ${m[1].map(l => esc(jko(top1(l)))).join(', ')}`).join('<br>'),
+                d: b9 ? szDp({ l: z.l }) / b9 - 1 : undefined,
+                b: szB(`hw:${z.k}`, z.id === now ? 'Applied' : 'Apply', lk || z.id === now),
+                c: z.id === now ? 'on' : ''
+              })
+            )
+            .join(''),
       L = JD.H.map((m, i) => ({ m, i }))
-        .filter(z => z.m[0] === (c ? 'P' : 'S'))
+        .filter(z => ht(z.m[1].map(l => l + koL(l)).join(' ')))
         .map((z, x) => {
           const k = SZ.L.findIndex(q => q.o?.m === z.m),
             h = k >= 0;
@@ -19209,88 +19577,61 @@ function szUm() {
                 : szDp(szJo([...SZ.L, { o: hwO(z.m), l: z.m[1].map(midl) }])) / b0 - 1
           };
         })
-        .sort((a, b) => Math.round((b.d - a.d) * 1e4) || a.x - b.x);
-    return szLs(
-      [
-        { k: 'zh', c: 'g5', n: 'Recommended mods', h: 'At max rolls, 2 prefixes and 2 suffixes', L: A },
-        {
-          k: 'zu',
-          c: 'g1',
-          n: 'Desecrated',
-          h: '',
-          L: L.map(z =>
-            szUR(
-              z.m[1].map(l => smRg(l)).join('<br>'),
-              '',
-              z.d,
-              z.h ? szB(`rm:${z.k}`, 'Remove', lk, 1) : szB(`hu:${z.i}`, 'Add', lk || full || g9.has(z.m[3])),
-              z.h
-            )
-          )
-        }
-      ],
-      L.length,
-      lk ? szLK : full ? 'Both slots are full. Remove one to add another.' : X ? 'Sorted by DPS gain' : '',
-      { t: `<b class="${SMC[c]}x">${SMN[c]}</b>`, k: 'hw' + c }
-    );
+        .sort((a, b) => Math.round((b.d - a.d) * 1e4) || a.x - b.x)
+        .map(z =>
+          wnR({
+            t: z.m[1].map(l => smRg(l)).join('<br>'),
+            s: pt(z.m),
+            d: z.d,
+            b: z.h ? bt(`rm:${z.k}`, 1) : bt(`hu:${z.i}`, 0, szN(z.m[0] === 'P' ? 1 : 0) >= 2 || g9.has(z.m[3])),
+            c: z.h ? 'on' : ''
+          })
+        );
+    return out('Modifier', L, '', A);
   }
   if (szU(PB)) {
-    const on = SZ.L[0]?.o.g,
-      q = nzt(szQ),
+    const on = SZ.L[0]?.o?.g,
       bz = X ? szDp({ l: [] }) : 0,
       mn = [r.P.g.n, ...(WS?.c?.g ? [WS.c.g.n] : [])],
       N = new Set();
-    const L = D.G0.filter(g => !N.has(g.n) && N.add(g.n) && (!q || nzt(g.k + g.n).includes(q)))
-      .map(g => ({ g, m: mn.includes(g.n) }))
-      .sort((a, b) => (b.g.n === r.P.g.n) - (a.g.n === r.P.g.n) || b.m - a.m || gn(a.g).localeCompare(gn(b.g), 'ko'));
-    const row = ({ g, m }) =>
-      szUR(
-        esc(gn(g)),
-        '',
-        m && bz ? szDp({ l: [`+3 to Level of all ${g.n} Skills`] }) / bz - 1 : 0,
-        on === g.n ? szB('rm:0', 'Remove', lk, 1) : szB(`pb:${g.n}`, on ? 'Swap' : 'Add', lk),
-        on === g.n
-      );
-    return szLs(
-      [
-        { k: 'zm', c: 'g5', n: 'My main skill', h: 'At +3 levels', L: L.filter(z => z.m).map(row) },
-        { k: 'zs', c: 'g0', n: 'Other skills', h: '', L: L.filter(z => !z.m).map(row) }
-      ],
-      L.length,
-      lk ? szLK : szSr('Search skills'),
-      { nm: 'Available skills', k: 'pb' }
+    return out(
+      'Skills',
+      D.G0.filter(g => !N.has(g.n) && N.add(g.n) && ht(g.k + g.n))
+        .map(g => ({ g, m: mn.includes(g.n) }))
+        .sort((a, b) => (b.g.n === r.P.g.n) - (a.g.n === r.P.g.n) || b.m - a.m || gn(a.g).localeCompare(gn(b.g), 'ko'))
+        .map(({ g, m }) =>
+          wnR({
+            t: esc(gn(g)),
+            s: m ? 'My main skill' : '',
+            d: m && bz ? szDp({ l: [`+3 to Level of all ${g.n} Skills`] }) / bz - 1 : undefined,
+            b: on === g.n ? bt('rm:0', 1) : bt(`pb:${g.n}`, 0),
+            c: on === g.n ? 'on' : ''
+          })
+        ),
+      X ? 'At +3 levels' : ''
     );
   }
-  const C = psC(),
-    nm = PST.find(z => z[0] === c)[1],
+  const c = SZ.cat,
+    C = psC(),
     a0 = { ...SZ.af, [c]: '' },
-    bz = X ? szDp(szJo([], { af: a0 })) : 0,
-    L = psKs(c)
+    bz = X ? szDp(szJo([], { af: a0 })) : 0;
+  return out(
+    'Affinity',
+    psKs(c)
+      .filter(k => ht(psN(k) + k + psTag()[AFFI[k][0]] + AFFI[k][1].map(jko).join(' ')))
       .map(k => ({ k, d: bz ? szDp(szJo([], { af: { ...a0, [c]: k } })) / bz - 1 : 0, n: Math.min(C(AFFI[k][0]), AFFI[k][1].length) }))
-      .sort((a, b) => Math.round((b.d - a.d) * 1e4) || b.n - a.n || psN(a.k).localeCompare(psN(b.k), 'ko'));
-  return szLs(
-    [
-      {
-        k: 'za',
-        c: 'g5',
-        n: `${nm} affinity`,
-        h: 'More gear with matching modifiers turns on more lines, top first',
-        L: L.map(({ k, d, n }) => {
-          const [t, E9] = AFFI[k],
-            on = SZ.af[c] === k;
-          return szUR(
-            `${esc(psN(k))} <small class="il">${psTag()[t]} gear: ${C(t)}</small>`,
-            E9.map((l, i) => `<small class="${i < n ? 'lt' : 'df'}">${esc(jko(l))}</small>`).join(''),
-            d,
-            on ? szB(`af:${c}:`, 'Remove', lk, 1) : szB(`af:${c}:${k}`, SZ.af[c] ? 'Swap' : 'Add', lk),
-            on
-          );
-        })
-      }
-    ],
-    L.length,
-    lk ? szLK : X ? 'Sorted by DPS gain' : '',
-    { nm: 'Available affinities', k: 'ps' + c }
+      .sort((a, b) => Math.round((b.d - a.d) * 1e4) || b.n - a.n || psN(a.k).localeCompare(psN(b.k), 'ko'))
+      .map(({ k, d, n }) => {
+        const [t, E9] = AFFI[k],
+          on = SZ.af[c] === k;
+        return wnR({
+          t: esc(psN(k)),
+          s: `Items with ${psTag()[t]} mods: ${C(t)}${E9.map((l, i) => `<br><span class="${i < n ? 'lt' : 'df'}">${esc(jko(l))}</span>`).join('')}`,
+          d,
+          b: on ? bt(`af:${c}:`, 1) : bt(`af:${c}:${k}`, 0),
+          c: on ? 'on' : ''
+        });
+      })
   );
 }
 function szMid() {
@@ -19302,7 +19643,7 @@ function szMid() {
     hint = '',
     n = 0;
   if (!jw) {
-    hint = lk ? 'Corrupted, so it can\'t be changed. Press Uncorrupt to edit.' : 'Up to 1 prefix and 1 suffix. Adding another replaces it.';
+    hint = lk ? 'Corrupted, so it can\'t be changed. Press Uncorrupt to edit.' : 'Up to 1 prefix and 1 suffix.';
     const A = szA();
     n = A.length;
     G = [1, 0].map(p => ({
@@ -19353,7 +19694,7 @@ function szMid() {
       : off
         ? 'Corrupted, so it can\'t be changed. Press Uncorrupt to edit.'
         : full
-          ? `All ${szMx(c)} slots are full. Remove one to add another.`
+          ? `Full (${szMx(c)}). Remove one first.`
           : jRad(SZ.b)
             ? szAt()
               ? 'Counted from the passives you have allocated in radius'
@@ -19376,6 +19717,8 @@ function szMid() {
   }
   return szLs(G, n, hint, jw ? { t: `<b class="${SMC[c]}x">${SMN[c]}</b>`, k: 'j' + c + SZ.b } : { lv: 1, k: SZ.k });
 }
+// 필수 표시와 거래소 체크를 저장하는 칸 이름
+const szId = () => (szJw() ? (szPh() ? 'Phyl' : 'Jewel ' + (gJn + 1)) : `${szF() ? 'Flask' : 'Charm'} ${SZ.n}`);
 const szPv = () => {
   const k = szJw() ? (szPh() ? 'Phyl' : 'Jewel') : `${szF() ? 'Flask' : 'Charm'} ${SZ.n}`;
   let z;
@@ -19387,9 +19730,10 @@ const szPv = () => {
       z.n2 = 'Normal';
     }
   } else z = szF() ? gFl(SZ.n, szC()) : gCh(SZ.n, szC());
-  return gCard(k, z, { noPin: !GM, id: szJw() && !szPh() ? 'Jewel ' + (gJn + 1) : k });
+  return gCard(k, z, { noPin: !GM, id: szId(), trx: szId() });
 };
 function szBox() {
+  if (SZ.u) return szCfg();
   const jw = szJw(),
     lk = !!SZ.c,
     ds = lk ? ' disabled' : '',
@@ -19397,25 +19741,18 @@ function szBox() {
   SZ.q = Math.max(0, Math.min(mx, Math.round(+SZ.q) || 0));
   const op = (v, t, l) =>
     `<option value="${esc(v)}"${v === SZ.b ? ' selected' : lvOk(l) ? '' : ' disabled'}>${esc(t)}${l ? ` (level ${l})` : ''}</option>`;
-  const u9 = SZ.u ? jU(SZ) : null,
-    bs = u9
-      ? [`<option>${esc(fulN(u9))}</option>`]
-      : jw
+  const bs = jw
         ? [...JBS, ...JTL].map(b => op(b, jbn(b), 0))
         : szF()
           ? flBs(SZ.n).map(b => op(b, T(KOI.B[b][0], b), ITM.B[b].r[0] || 1))
           : CHB.map(b => op(b[0], chBn(b[0]), b[6]));
-  return `<div id="szk" class="sm${jw ? ' nt' : ''}"><div class="sm-t"><h2>${smTi(gNw ? (jw ? 'Jewels' : szF() ? 'Flask' : 'Charm') : u9 ? fulN(u9) : jw ? jbn(SZ.b) : szF() ? T(KOI.B[SZ.b]?.[0], SZ.b) : chBn(SZ.b))}</h2><label>Type${kindSel(jw ? (szPh() ? 'Phyl' : 'Jewel') : `${szF() ? 'Flask' : 'Charm'} ${SZ.n}`, lk)}</label><label>Base<select id="sz-b"${u9 ? ' disabled' : ds}>${bs.join('')}</select></label>${
-    u9
-      ? ''
-      : `${
+  return `<div id="szk" class="sm${jw ? ' nt' : ''}"><div class="sm-t"><h2>${smTi()}</h2><label>Type${kindSel(jw ? (szPh() ? 'Phyl' : 'Jewel') : `${szF() ? 'Flask' : 'Charm'} ${SZ.n}`, lk)}</label><label>Base<select id="sz-b"${ds}>${bs.join('')}</select></label>${
           jw
             ? `<label>Refined Catalyst<select id="sz-ct"${ds}><option value="">None</option>${Object.keys(CTN)
                 .map(k => `<option value="${esc(k)}"${k === SZ.ct ? ' selected' : ''}>${esc(CTN[k].match(/\((.+)\)/)[1])}</option>`)
                 .join('')}</select></label>`
             : ''
-        }<label>Quality<input type="number" id="sz-q" min="0" max="${mx}" value="${jw && !SZ.ct ? 0 : SZ.q}"${jw && (lk || !SZ.ct) ? ' disabled' : ''}><span>% (max ${mx})</span></label>`
-  }<span class="sp"></span><button class="btn" data-sz="sv" title="${jw ? 'Keep it in your jewel library without equipping' : `Keep it in your saved ${szF() ? 'Flask' : 'Charm'} without equipping`}">Save</button><button class="btn on" data-sz="wr"${jw ? ' title="Saves it to your jewel library and equips it"' : ''}>Wear</button>${jw ? jTr(szJo(), 1) : szF() ? flTr(szC()) : chTr(szC())}<button class="btn" data-sz="x">Cancel</button></div><div class="sm-g"><div class="c L" data-rbl="l">${szLeft()}</div><section class="p M">${szMid()}</section><div class="c R" id="gvpv">${szPv()}</div></div></div>`;
+        }<label>Quality<input type="number" id="sz-q" min="0" max="${mx}" value="${jw && !SZ.ct ? 0 : SZ.q}"${jw && (lk || !SZ.ct) ? ' disabled' : ''}><span>% (max ${mx})</span></label><span class="sp"></span><button class="btn" data-sz="sv" title="${jw ? 'Keep it in your jewel library without equipping' : `Keep it in your saved ${szF() ? 'Flask' : 'Charm'} without equipping`}">Save</button><button class="btn on" data-sz="wr"${jw ? ' title="Saves it to your jewel library and equips it"' : ''}>Wear</button>${jw ? jTr(szJo(), 1, szId()) : szF() ? flTr(szC(), szId()) : chTr(szC(), szId())}<button class="btn" data-sz="x">Cancel</button></div><div class="sm-g"><div class="c L" data-rbl="l">${szLeft()}${wnN(jw ? jnB(SZ.b) : gNw ? (szF() ? 'Flask' : 'Charm') : szF() ? T(KOI.B[SZ.b]?.[0], SZ.b) : chBn(SZ.b))}</div><section class="p M">${szMid()}</section><div class="c R" id="gvpv">${szPv()}</div></div></div>`;
 }
 // 한도를 넘은 옵션은 뒤에서부터 뺀다
 const szTrim = () => {
@@ -19870,6 +20207,7 @@ function render() {
   if (Q) for (const i of Q[tset === 2 ? 1 : 2]) all.add(i);
   const PA = new Set(IM && tset === 1 && ADV?.tr?.part ? ADV.tr.part.add : []);
   for (const i of PA) all.add(i);
+  const GV = gvNow();
   const sOf = i => (Q ? (Q[1].has(i) ? 1 : Q[2].has(i) ? 2 : 0) : 0),
     cross = (p, q) => sOf(p) && sOf(q) && sOf(p) !== sOf(q);
   cx.clearRect(0, 0, W, H);
@@ -19904,8 +20242,9 @@ function render() {
     for (const k of [1, 2])
       edges((a, b) => on.has(a.id) && on.has(b.id) && (sOf(a.id) === k || sOf(b.id) === k), SETC[k], Math.max(2, 22 * z));
   for (const n of E.N.values()) {
-    const h = all.has(n.id),
-      o = on.has(n.id);
+    const gv = !on.has(n.id) && GV.has(n.id),
+      h = gv || all.has(n.id),
+      o = gv || on.has(n.id);
     if (n.hid || !vis(n) || (mine && !h)) continue;
     const x = sx(n),
       y = sy(n);
@@ -19986,6 +20325,15 @@ function render() {
         cx.arc(x, y, q, 0, 7);
         cx.stroke();
       }
+    }
+    if (gv) {
+      cx.strokeStyle = '#ffd76a';
+      cx.lineWidth = Math.max(2, 14 * z);
+      cx.setLineDash([6, 4]);
+      cx.beginPath();
+      cx.arc(x, y, q + Math.max(4, 14 * z), 0, 7);
+      cx.stroke();
+      cx.setLineDash([]);
     }
     if (sOf(n.id)) {
       cx.globalAlpha = o ? 1 : 0.45;
@@ -20182,7 +20530,7 @@ function tip(n) {
     sq = SETS(),
     sk = sq ? (sq[1].has(n.id) ? 1 : sq[2].has(n.id) ? 2 : 0) : 0;
   $('tip').innerHTML =
-    `${nicH(n.id)}<b class="tpn">${esc(nm(n))}</b>${n.t < 3 ? ' ' + axTag(n) : ''}${sk ? ` ${tag2(sk)}` : on && sq ? ' <span class="tg">Basic</span>' : IM && ADV?.tr?.part?.add.includes(n.id) ? ' <span class="tg t2">Suggested passive</span>' : ''} ${v > 0.001 && !on ? `<span class="up">DPS ${pct(v)}</span>` : ''}<ul>${(n._s || n.s).map(i => `<li>${line(i)}</li>`).join('') || (n.t === 4 ? '<li class="jl0"></li>' : '')}${n.t === 3 && on ? `<li>Pick: ${T(['Strength', 'Dexterity', 'Intelligence'][r.at[n.id] ?? 1], ['Strength', 'Dexterity', 'Intelligence'][r.at[n.id] ?? 1])}</li>` : ''}</ul>${n.t < 3 ? tipRole(n, on, p, sel === n.id) : ''}${aw ? `<div class="twn a1"><b>${esc(advTx(aw)[0].replace(nm(n) + ': ', ''))}</b><br>${esc(advTx(aw)[1])}</div>` : ''}${n.t === 4 ? jwTip(n, sel === n.id) : ''}${on ? `<button class="btn" data-a="del">${n.t === 4 ? 'Unallocate socket (refund)' : 'Remove'}</button>` : sk === 2 ? '<p class="dim">Only taken in weapon set 2.</p>' : tset === 2 && SETS() ? '<p class="dim">Add passives in the weapon set 1 view. Set 2 is then picked again to match.</p>' : p ? `<button class="btn" data-a="add" ${p.length > left ? 'disabled' : ''}>Take (${p.length} points${p.length > left ? ', points left:  ' + left : ''})</button>` : ''}`;
+    `${nicH(n.id)}<b class="tpn">${esc(nm(n))}</b>${n.t < 3 ? ' ' + axTag(n) : ''}${sk ? ` ${tag2(sk)}` : on && sq ? ' <span class="tg">Basic</span>' : IM && ADV?.tr?.part?.add.includes(n.id) ? ' <span class="tg t2">Suggested passive</span>' : ''}${gvNow().has(n.id) ? ` <span class="tg t2">Active from gear: ${esc(gvNow().get(n.id))}</span>` : ''} ${v > 0.001 && !on ? `<span class="up">DPS ${pct(v)}</span>` : ''}<ul>${(n._s || n.s).map(i => `<li>${line(i)}</li>`).join('') || (n.t === 4 ? '<li class="jl0"></li>' : '')}${n.t === 3 && on ? `<li>Pick: ${T(['Strength', 'Dexterity', 'Intelligence'][r.at[n.id] ?? 1], ['Strength', 'Dexterity', 'Intelligence'][r.at[n.id] ?? 1])}</li>` : ''}</ul>${n.t < 3 ? tipRole(n, on, p, sel === n.id) : ''}${aw ? `<div class="twn a1"><b>${esc(advTx(aw)[0].replace(nm(n) + ': ', ''))}</b><br>${esc(advTx(aw)[1])}</div>` : ''}${n.t === 4 ? jwTip(n, sel === n.id) : ''}${on ? `<button class="btn" data-a="del">${n.t === 4 ? 'Unallocate socket (refund)' : 'Remove'}</button>` : sk === 2 ? '<p class="dim">Only taken in weapon set 2.</p>' : tset === 2 && SETS() ? '<p class="dim">Add passives in the weapon set 1 view. Set 2 is then picked again to match.</p>' : p ? `<button class="btn" data-a="add" ${p.length > left ? 'disabled' : ''}>Take (${p.length} points${p.length > left ? ', points left:  ' + left : ''})</button>` : ''}`;
 }
 function path(id) {
   const S0 = new Set([r.T.start, ...nodes]),
@@ -24729,11 +25077,7 @@ function gHdN(t, b, m) {
 function gRecW() {
   const s = gnRs();
   if (!s) return null;
-  const n = gySg().alt?.[s.id]?.length;
-  return [
-    `[ ${esc(gKn(gk))} ] Suggested gear${n ? ` <small class="dim">${n}</small>` : ''}`,
-    KOI && AF ? altBox(s) || `<p class="dim">${gyV ? 'No suggested gear.' : 'Nothing saved yet. Save the current item from the gear menu.'}</p>` : '<p class="dim">Loading gear info.</p>'
-  ];
+  return KOI && AF ? altBox(s) : ['Suggested gear', '<p class="dim">Loading gear info.</p>'];
 }
 // 빌드 보기: 코멘트 자리에 고칠 점, 추천 고유, 만들어 둔 장비를 둔다
 function gnBld() {
@@ -24813,7 +25157,7 @@ function gCardN(z, o, { L, rq, R, rw, xs, fx, rn, AF9 }) {
     rr = ['Rare', 'Suggested rares', 'Magic', 'Normal'].includes(z.n2),
     row = (t, b) => `<div class="gv-ln"><span class="gv-tt"></span>${t}${b || '<span></span>'}</div>`;
   return `<article class="gv-card gn-k g-${z.rar}${xs.has('f') ? ' fr' : ''}${xs.has('d') ? ' ab' : ''}"><header class="gv-ct"><span class="gv-im">${gPic(z.u, z.b, '')}</span><div><b>${esc(z.n1)}</b><b>${esc(z.n2)}${rr ? ` ${esc(z.ty)}` : z.ty ? `<small>${esc(z.ty)}</small>` : ''}${z.cor ? ` <span class="gv-cor">${z.cor === 2 ? 'Twice corrupted' : 'Corrupted'}</span>` : ''}</b></div></header>${B ? `<dl>${B}</dl>` : ''}${rq ? `<p class="rq"><span class="dim">Requires:</span> ${rq}</p>` : ''}
-  ${sec('i', 'Implicit', fx.map(y => row(`<span class="gv-mt${y.c ? ' gv-cor' : y.e ? ' no' : y.bo ? ' bo' : ''}">${y.c ? '<em class="gv-tg c">Corrupted</em> ' : y.f ? '<em class="gv-tg r">Runeforging</em> ' : ''}${esc(y.t)}${y.rg ? ` <small class="dim">[${y.rg}]</small>` : ''}</span>`)).join(''))}${sec('r', 'Rune sockets', rn.map(y => row(`<span class="gv-mt${y.e ? ' no' : ''}"${y.d ? ` title="${esc(y.t)}"` : ''}>${y.e ? 'Empty rune socket' : esc(y.d || y.t)}</span>`, o.rune ? `<button class="stb" data-gv="rune">${y.e ? 'Add a rune' : 'Swap'}</button>` : '')).join(''))}${z.wj ? sec('r', 'Socketed jewel', [`Socketed jewel: ${z.wj.name}`, ...z.wj.tr.map(t => T(t[1], t[0]))].map((t, i) => row(`<span class="gv-mt${i ? '' : ' no'}">${esc(t)}</span>`)).join('')) : ''}${z.mr ? `<p class="dim">Mods reflected from ${esc(z.mr)}</p>` : ''}${sec('p', 'Prefix', ln(1))}${sec('s', 'Suffix', ln(0))}${sec('u', AF9 ? 'Other modifiers' : z.u ? 'Unique mods' : 'Modifier', ln(undefined))}</article>`;
+  ${sec('i', 'Implicit', fx.map(y => row(`<span class="gv-mt${y.c ? ' gv-cor' : y.e ? ' no' : y.bo ? ' bo' : ''}">${y.c ? '<em class="gv-tg c">Corrupted</em> ' : y.f ? '<em class="gv-tg r">Runeforging</em> ' : ''}${esc(y.t)}${y.rg ? ` <small class="dim">[${y.rg}]</small>` : ''}${y.em || ''}</span>`)).join(''))}${sec('r', 'Rune sockets', rn.map((y, i) => row(`<span class="gv-mt${y.e ? ' no' : ''}"${y.d ? ` title="${esc(y.t)}"` : ''}>${y.e ? 'Empty rune socket' : esc(y.d || y.t)}</span>`, o.rune ? `<button class="stb" data-gv="rune" data-ri="${y.e ? -1 : i}">${y.e ? 'Add a rune' : 'Swap'}</button>` : '')).join(''))}${z.wj ? sec('r', 'Socketed jewel', [`Socketed jewel: ${z.wj.name}`, ...z.wj.tr.map(t => T(t[1], t[0]))].map((t, i) => row(`<span class="gv-mt${i ? '' : ' no'}">${esc(t)}</span>`)).join('')) : ''}${z.mr ? `<p class="dim">Mods reflected from ${esc(z.mr)}</p>` : ''}${sec('p', 'Prefix', ln(1))}${sec('s', 'Suffix', ln(0))}${sec('u', AF9 ? 'Other modifiers' : z.u ? 'Unique mods' : 'Modifier', ln(undefined))}</article>`;
 }
 // ---- 내보내기
 const copy = async (t, m) => {
@@ -26617,7 +26961,7 @@ async function adDraw() {
           .map(i => {
             const k = i.kind + i.id,
               on = adV.open === k;
-            return `<tr data-del-row="${k}"${on ? ' class="on"' : ''}><td>${i.kind === 'post' ? 'Posts' : 'Comments'}</td><td>${AD_BOARD[i.board] || esc(i.board || '–')}</td><td><button type="button" class="lk" aria-expanded="${on}">${on ? '▾' : '▸'} ${esc(i.title ?? i.body)}</button></td><td>${bdWho(i.author)}</td><td>${day(i.deletedAt)}</td><td>${day(i.expiresAt)}</td></tr>${on ? `<tr><td colspan="6"><div class="bd-b">${esc(i.body)}</div><small class="dim"><span>Written</span> ${day(i.createdAt)}${i.author?.loginId ? ` · <span>ID</span> ${esc(i.author.loginId)}` : ''}</small></td></tr>` : ''}`;
+            return `<tr data-del-row="${k}"${on ? ' class="on"' : ''}><td>${i.kind === 'post' ? 'Posts' : 'Comments'}</td><td>${AD_BOARD[i.board] || esc(i.board || '–')}</td><td><button type="button" class="lk" title="${esc(i.title ?? i.body)}" aria-expanded="${on}">${on ? '▾' : '▸'} ${esc(i.title ?? i.body)}</button></td><td title="${esc(i.author?.nickname ?? '')}">${bdWho(i.author)}</td><td>${day(i.deletedAt)}</td><td>${day(i.expiresAt)}</td></tr>${on ? `<tr><td colspan="6"><div class="bd-b">${esc(i.body)}</div><small class="dim"><span>Written</span> ${day(i.createdAt)}${i.author?.loginId ? ` · <span>ID</span> ${esc(i.author.loginId)}` : ''}</small></td></tr>` : ''}`;
           })
           .join('') || '<tr><td colspan="6" class="e dim">Nothing yet</td></tr>'
       }</table>`, pager)}</div>`;

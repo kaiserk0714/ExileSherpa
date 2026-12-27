@@ -117,10 +117,8 @@ function makeRes(D, E) {
       const u = uni[s.id];
       if (mine(s)) {
         for (const l of imOf(s, u).lines) line(l, u ? R.uniq : GI, F, 1);
-        if (u) for (const f of E.effects(u)) if (f.ty === 'key') for (const i of f.key.s) line(S(i), R.uniq, F, 1);
       } else if (u) {
         for (const i of u.m) line(S(i), R.uniq, F, 1);
-        for (const f of E.effects(u)) if (f.ty === 'key') for (const i of f.key.s) line(S(i), R.uniq, F, 1);
       } else if (s.base && IMP[s.base[0]]) line(IMP[s.base[0]], R.base, F, 0);
     }
     for (const s of slots) {

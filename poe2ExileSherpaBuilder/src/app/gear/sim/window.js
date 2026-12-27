@@ -1,7 +1,7 @@
 // ---- 창: 위 한 줄(종류, 베이스, 퀄리티, 단추), 왼쪽 넣은 옵션, 가운데 고를 목록, 오른쪽 완성된 아이템
 const smShut = new Set(),
   smL = { lv: 0 },
-  SMN = ['접미', '접두', '타락 부여', '룬 소켓', '핵심 노드 부여'],
+  SMN = ['접미', '접두', '타락 부여', '룬 소켓', '액체 감정 주입'],
   SMC = ['ss', 'pp', 'cc', 'rr', 'nn'],
   SMX = () => [
     ['일반', ''],
@@ -162,10 +162,10 @@ function smLeft() {
       ? ''
       : sec(
           4,
-          smHead(4, `${RB.an ? 1 : 0} / 1`, lk) +
+          smHead(4, '노드 1개', lk) +
             (RB.an
-              ? `<div class="rn"><span>${esc(smAn(RB.an))}</span><button class="x" data-sm="ra"${lk ? ' disabled' : ''} aria-label="핵심 노드 빼기">✕</button></div>`
-              : `<button class="rn no" data-sm="cat:4"${lk ? ' disabled' : ''}><span>+ 핵심 노드 고르기</span></button>`)
+              ? `<div class="rn an"><span>${esc(smAn(RB.an))}${emH(anNd(RB.an) || {})}</span><button class="x" data-sm="ra"${lk ? ' disabled' : ''} aria-label="핵심 노드 빼기">✕</button></div>`
+              : smAdd(4, '노드 고르기', lk))
         );
   const up = !SW2 && skUp(RB.b),
     cor = rbC().length
@@ -180,7 +180,7 @@ const smAn = n => {
   const q = [...E.N.values()].find(z => z.t === 1 && z.n === n);
   return q ? nm(q) : n;
 };
-// 목걸이에 부여할 수 있는 핵심 노드. DPS는 이 아이템에 붙였을 때 오르는 만큼
+// 목걸이에 주입할 수 있는 핵심 노드. DPS는 이 아이템에 붙였을 때 오르는 만큼
 let anM = null,
   anQ = '';
 function smNod() {
@@ -244,7 +244,7 @@ function smMid() {
     n = L.length;
     if (off) hint = cor ? '왼쪽 타락시키기를 누르면 추가할 수 있어요.' : LK;
     else if (cor && RB.cl) hint = '다른 걸 고르면 바뀌어요.';
-    else if (full) hint = '3개가 다 찼어요. 하나를 빼면 추가할 수 있어요.';
+    else if (full) hint = '3개가 다 찼어요. 하나를 빼세요.';
     const X9 = SMX(),
       row = ({ a, k, h, d }) =>
         smRow(
@@ -297,31 +297,11 @@ function smMid() {
         )
       )
     }));
-  } else {
-    const q = nzt(anQ),
-      L = smNod().filter(z => !q || nzt(`${nm(z.n)}${z.n.n}${(z.n._s || z.n.s).map(i => D9(i)).join(' ')}`).includes(q));
-    n = L.length;
-    nmL = '부여할 수 있는 핵심 노드';
-    if (lk) hint = LK;
-    else hint = `<input id="smq" value="${esc(anQ)}" placeholder="이름, 효과 검색" aria-label="핵심 노드 검색" autocomplete="off">`;
-    G = [
-      {
-        k: 'n',
-        c: 'g0',
-        n: '핵심 노드',
-        h: n > 80 ? 'DPS가 많이 오르는 80개부터 보여요. 나머지는 검색하세요.' : '',
-        L: L.slice(0, 80).map(({ n, d }) =>
-          smRow(
-            `<div>${esc(nm(n))}</div>${(n._s || n.s).map(i => `<small>${line(i)}</small>`).join('')}`,
-            '',
-            d,
-            RB.an === n.n ? smBt('ra', '빼기', lk, 1) : smBt(`an:${n.id}`, RB.an ? '바꾸기' : '부여', lk),
-            RB.an === n.n
-          )
-        )
-      }
-    ];
-  }
+  } else
+    return anMid(smNod(), 'smq', anQ, lk ? LK : '', n => [
+      RB.an === n.n,
+      RB.an === n.n ? smBt('ra', '빼기', lk, 1) : smBt(`an:${n.id}`, RB.an ? '바꾸기' : '추가', lk)
+    ]);
   G = G.filter(g => g.L.length);
   const op = G.some(g => !smShut.has(g.k));
   smL.G = G.map(g => g.k);
@@ -332,6 +312,22 @@ function smMid() {
     }).join('') || '<p class="dim">고를 것이 없어요.</p>'
   }</div>`;
 }
+// 액체 감정 주입 목록: 노드, 필요한 액체 감정 셋, DPS 변화. bt(노드) = [고른 노드인지, 버튼]
+const anMid = (A, id, q0, lk, bt) => {
+  const q = nzt(q0),
+    L = A.filter(z => anHit(z.n, q)),
+    M = L.slice(0, 80);
+  return (
+    `<div class="mh"><b class="ppx">주입</b><b>넣을 수 있는 노드 ${wnC(L.length, M.length)}</b><i>${lk || wnO()}</i></div>` +
+    wnQi(id, q0, '이름·효과 검색') +
+    `<div class="ls" data-rbl="m4" tabindex="0" aria-label="목록">${
+      M.map(({ n, d }) => {
+        const [on, b] = bt(n);
+        return `<div class="tr an4${on ? ' on' : ''}"><b><div>${esc(nm(n))}</div><small>${(n._s || n.s).map(i => line(i)).join('<br>')}</small></b>${emH(n) || '<span></span>'}${smPc(d)}<span class="lb">${b}</span></div>`;
+      }).join('') || '<p class="dim">검색 결과가 없어요</p>'
+    }</div>`
+  );
+};
 const D9 = i => T(D.S[i][1], D.S[i][0]) || D.S[i][0],
   rbMinus = g => {
     const L0 = RB.L;
@@ -343,8 +339,15 @@ const D9 = i => T(D.S[i][1], D.S[i][0]) || D.S[i][0],
     }
   };
 // 창 제목: 고치는 창인지 새로 만드는 창인지 먼저 보이게
-const smTk = () => (gNw ? '장비 새로만들기' : '장비 수정하기'),
-  smTi = (n, h = '') => `${h}<span class="sm-k${gNw ? ' n' : ''}">${smTk()}</span><span class="sm-n">${esc(n)}</span>`;
+const SMT = {
+    g: ['장비 수정하기', '장비 새로만들기'],
+    c: ['호신부 수정하기', '호신부 새로만들기'],
+    f: ['플라스크 수정하기', '플라스크 새로만들기'],
+    j: ['주얼 수정하기', '주얼 새로만들기']
+  },
+  smT = (k, n) => SMT[k][n ? 1 : 0],
+  smTk = () => (SZ?.u ? '고유 주얼 옵션 고르기' : smT(!SZ ? 'g' : szJw() ? 'j' : szF() ? 'f' : 'c', gNw)),
+  smTi = () => `<span class="sm-k${gNw ? ' n' : ''}">${smTk()}</span>`;
 function rbBox(s) {
   if (!RB || (RB.set || 1) !== (SW2 ? 2 : 1) || RB.slot !== s.id) return '';
   const G = rbBG(s),
@@ -356,7 +359,7 @@ function rbBox(s) {
     mx = qMax();
   RB.q = Math.max(0, Math.min(Math.max(mx, lk ? RB.q : 0), RB.q));
   if ((RB.cat > 2 && (RB.cat === 3 ? SW2 || !rbSk().n : bTy(RB.b) !== 'Amulet')) || (RB.cat === 2 && !rbC().length)) RB.cat = 1;
-  return `<div id="rbk" class="sm"><div class="sm-t"><h2>${smTi(gNw ? (RB.kt ? wpNm(RB.kt) : gKn(RB.slot)) : T(KOI.B[RB.b]?.[0], RB.b), SW2 ? RM(2) + ' ' : '')}</h2><label>종류${kindSel(RB.slot, lk)}</label><label>베이스<select id="rb-b"${ds}>${K0.map(
+  return `<div id="rbk" class="sm"><div class="sm-t"><h2>${smTi()}</h2><label>종류${kindSel(RB.slot, lk)}</label><label>베이스<select id="rb-b"${ds}>${K0.map(
     k => {
       const h = G[k]
         .map(n => `<option value="${esc(n)}"${n === RB.b ? ' selected' : ''}>${esc(T(KOI.B[n][0], n))} (레벨 ${KOI.B[n][2]})</option>`)
@@ -369,7 +372,7 @@ function rbBox(s) {
           .map(k => `<option value="${esc(k)}"${k === RB.ct ? ' selected' : ''}>${CTN[k]}</option>`)
           .join('')}</select></label>`
       : ''
-  }<label>퀄리티<input type="number" id="rb-q" min="0" max="${mx}" value="${ql || RB.ct ? RB.q : 0}"${lk || (!ql && !RB.ct) ? ' disabled' : ''}><span>% (최대 ${mx})</span></label><span class="sp"></span><button class="btn" data-sm="sv" title="${GM ? '끼지 않고 추천 장비함에 넣어요' : '끼지 않고 만들어 둔 장비에 넣어요'}">저장</button><button class="btn on" data-rs="1"${RB.fk && wpNo(RB.slot, RB.kt) ? ' disabled' : ''}>착용</button>${trBtn(s, 1)}<button class="btn" data-rc="1">취소</button></div><div class="sm-g"><div class="c L" data-rbl="l">${smLeft()}</div><section class="p M">${smMid()}</section><div class="c R" id="gvpv">${gPrev()}</div></div></div>`;
+  }<label>퀄리티<input type="number" id="rb-q" min="0" max="${mx}" value="${ql || RB.ct ? RB.q : 0}"${lk || (!ql && !RB.ct) ? ' disabled' : ''}><span>% (최대 ${mx})</span></label><span class="sp"></span><button class="btn" data-sm="sv" title="${GM ? '끼지 않고 추천 장비함에 넣어요' : '끼지 않고 만들어 둔 장비에 넣어요'}">저장</button><button class="btn on" data-rs="1"${RB.fk && wpNo(RB.slot, RB.kt) ? ' disabled' : ''}>착용</button>${trBtn(s, 1)}<button class="btn" data-rc="1">취소</button></div><div class="sm-g"><div class="c L" data-rbl="l">${smLeft()}${wnN((SW2 ? RM(2) + ' ' : '') + (gNw ? (RB.kt ? wpNm(RB.kt) : gKn(RB.slot)) : T(KOI.B[RB.b]?.[0], RB.b)))}</div><section class="p M">${smMid()}</section><div class="c R" id="gvpv">${gPrev()}</div></div></div>`;
 }
 const rbUp = f => {
   const s2 = SW2;

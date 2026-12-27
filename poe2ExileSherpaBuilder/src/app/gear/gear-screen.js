@@ -35,7 +35,8 @@ function gear() {
   let h = '';
   if (gtab === 'all') h = `<div class="gv-eq">${gDollN()}<section class="gv-det">${gDet()}</section></div>`;
   else h = JD && AF ? gJtab() : '<p class="dim">주얼 자료를 불러오는 중이에요.</p>';
-  const dl = gDlg();
+  const y9 = [...R.querySelectorAll('.ue [data-rbl]')].map(e => [e.dataset.rbl, e.scrollTop]),
+    dl = gDlg();
   if (!dl) GD = '';
   R.dataset.m = '1';
   const d2 = R.querySelector('.gv-d2'),
@@ -45,7 +46,13 @@ function gear() {
   R.innerHTML = `${`<div class="gn-t">${tb}${resN()}${gtab === 'etc' ? gnJs() : ''}${!GM ? (IM ? `<button class="btn" data-un="1"${HS.length ? '' : ' disabled'}>되돌리기</button>` : '') : gyV ? '' : `<button class="btn on" data-gd="recgear">장비 자동 채우기</button><button class="btn" data-gd="nogear"${r.E.some(s => WU[s.id] || s.cu) ? '' : ' disabled'}>장비 모두 비우기</button>`}</div>`}${h}${dl ? `<div class="gv-ov"><section class="gv-dl${dl[2] === 2 ? ' sm-w' : dl[2] ? ' wd' : ''}" role="dialog" aria-modal="true" aria-label="${dl[0].replace(/<[^>]*>/g, '')}" data-t="${esc(gk + dl[0])}">${dl[2] === 2 ? '' : `<div class="gv-ph"><h2>${dl[0]}</h2><button class="btn" data-gv="x">닫기</button></div>`}<div class="gv-db">${dl[1]}</div></section></div>` : ''}`;
   if (!GM) gnBld();
   if (y2) R.querySelector('.gv-d2').scrollTop = y2;
-  if (dl && ot === gk + dl[0]) R.querySelector('.gv-db').scrollTop = oy;
+  if (dl && ot === gk + dl[0]) {
+    R.querySelector('.gv-db').scrollTop = oy;
+    for (const [q, v] of y9) {
+      const e = R.querySelector(`.ue [data-rbl="${q}"]`);
+      if (e) e.scrollTop = v;
+    }
+  }
   for (const q of R.querySelectorAll('[data-w2]')) q.className = q.selectedOptions[0]?.className || '';
 }
 // 장비 새로만들기에서는 부위를 직접 고른다. 고르면 그 부위의 베이스와 옵션으로 창이 바뀐다
@@ -92,8 +99,8 @@ const gShut = () => {
     RB = null;
     SZ = null;
     gmn = 0;
-    uq = guQ = '';
-    RO = null;
+    uq = guQ = chQ = GP = '';
+    RI = -1;
   },
   gUp = f => {
     rbUp();
@@ -109,7 +116,7 @@ const gClr = id => {
     } else S.mt = { ...S.mt, [id]: 1 };
   });
 };
-async function gAct(a) {
+async function gAct(a, ri = -1) {
   const j = gtab === 'etc',
     p = gk === 'Phyl' && !j,
     c = gk.startsWith('Charm') && !j,
@@ -236,8 +243,8 @@ async function gAct(a) {
           s = kt && kt !== k0 ? wpFk(gk, kt) : s0;
         if (!s) return 0;
         if (a === 'edit') {
-          if (!s.cu && (uOf(s) || !s.im || s.im.rar === 'NONE')) return 1;
-          rbInit(s);
+          if (!s.cu && uOf(s)) return 1;
+          rbInit(s, !s.cu && s.im?.rar === 'NONE' ? { mods: [] } : undefined);
         } else {
           const b = s.base?.[0] && KOI.B[s.base[0]] && !uOf(s) ? s.base : (s.og || s).base;
           rbInit(s, { base: b?.[0] ? b : undefined, mods: [] });
@@ -254,6 +261,10 @@ async function gAct(a) {
     return;
   }
   GD = a;
+  if (a === 'rune') {
+    RI = ri;
+    roQ = '';
+  }
   gUp(a === 'uni' ? '#gux' : '');
 }
 $('t-gear').addEventListener('click', e => {
@@ -278,7 +289,7 @@ $('t-gear').addEventListener('click', e => {
     gset = +d.gs2;
     if (!gW(gk)) gk = 'Weapon 1';
     gUp(`[data-gs2="${gset}"]`);
-  } else if (d.gv) gAct(d.gv);
+  } else if (d.gv) gAct(d.gv, d.ri === undefined ? -1 : +d.ri);
   else if (d.gj) {
     gShut();
     const i = +d.gj,
@@ -312,7 +323,7 @@ $('t-gear').addEventListener('input', e => {
   guQ = e.target.value.trim();
   uq = guQ;
   chQ = guQ;
-  $('guxl').innerHTML = gk.startsWith('Charm') ? chFind() : gk.startsWith('Flask') ? flFind() : gUF();
+  gUpL('guxl', gtab === 'etc' ? juF() : guF());
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || S.tab !== 'gear' || !$('t-gear').querySelector('.gv-ov,.gv-menu')) return;

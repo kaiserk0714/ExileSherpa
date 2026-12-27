@@ -26,10 +26,11 @@ function applyVal() {
   const sw = r.E.swap;
   r.E = r.E.map(s => {
     const z = S.iv?.[s.id];
-    if (!z || !Object.keys(z.v).length) return s;
+    if (!z || (!Object.keys(z.v).length && z.an === undefined)) return s;
     if (z.k.startsWith('u:')) {
       const u = D.U.find(q => 'u:' + q.n === z.k && !q.alt) || D.U.find(q => 'u:' + q.n === z.k);
-      if (!u || (s.im && s.im.u === u)) return s;
+      if (!u) return s;
+      if (s.im && s.im.u === u) return z.an === undefined ? s : { ...s, im: insIm(s.im, z.an) };
       const lines = u.m.map((i, j) => z.v[j] || D.S[i][0]),
         L = u.raw.split('\n');
       for (const j in z.v) {
@@ -40,7 +41,7 @@ function applyVal() {
         });
         if (k >= 0) L[k] = L[k].slice(0, L[k].length - IVA(L[k]).length).replace(/\{range:[^}]*\}/, '') + z.v[j];
       }
-      return {
+      const o = {
         ...s,
         imu: {
           u,
@@ -60,6 +61,8 @@ function applyVal() {
             (/^Weapon /.test(s.id) && u.ty !== 'Quiver' ? L.join('\n').replace(/^(.*\n.*\n)/, '$1Quality: 20\n') : L.join('\n'))
         }
       };
+      if (z.an) o.imu = insIm(o.imu, z.an);
+      return o;
     }
     const im = s.im;
     if (!im || s.cu || z.k !== im.name + '|' + im.base) return s;
@@ -76,7 +79,8 @@ function applyVal() {
         R[k] = q.slice(0, q.length - b.length).replace(/\{range:[^}]*\}/g, '') + fillT(b, v.splice(0, n));
       }
     }
-    const m = { ...im, lines, tr, raw: R.join('\n') };
+    let m = { ...im, lines, tr, raw: R.join('\n') };
+    if (z.an !== undefined) m = insIm(m, z.an);
     return { ...s, im: m, mods: im.u ? s.mods : tr };
   });
   r.E.swap = sw;
@@ -206,6 +210,8 @@ function rowsOf(s) {
         ko = D.S[q][1];
       O.push({ g: 'U', L: [{ l, src, i, ko: ko ? fillT(ko, numsOf(l)) : l }] });
     });
+    const an = im?.lines.find(isAn);
+    if (an) O.push({ g: 'C', L: [{ l: an, src: '', i: u.m.length, ko: koL(an) }] });
     return O;
   }
   if (u) {
@@ -269,8 +275,7 @@ const lvOf = s => {
     const z = lvOf(s);
     return z ? `<small class="lvl${GM && !lvOk(z.w) ? ' dn' : ''}">착용 레벨 ${z.w}${z.i ? `, 아이템 레벨 ${lvIt(z)}` : ''}</small>` : '';
   };
-const TBT = '티어',
-  rgT = (a, b) => (a === b ? fmN(a) : `${fmN(a)}~${fmN(b)}`),
+const rgT = (a, b) => (a === b ? fmN(a) : `${fmN(a)}~${fmN(b)}`),
   fmN = v => String(+(+v).toFixed(2)),
   lbl = (ko, k) => {
     const n = (ko.match(NUMR) || []).length;
@@ -294,38 +299,6 @@ const xTg = (o, im) => {
       ? `<em class="gv-tg ${v}">${{ f: '분열', d: '심연', e: '에센스', b: '피의 제련', r: '룬', y: '합금', m: '액체 감정', g: T('균열', 'Breach') }[v] || ''}</em> `
       : '';
 // 한 줄: 티어, 이름, 범위, 숫자 칸
-function rowH(o, ed, s) {
-  return o.L.map((z, x) => {
-    const V = numsOf(z.l),
-      T0 = z.src ? toks(z.src) : [],
-      T1 = o.t ? toks(o.t.t[1][x]) : [],
-      A1 = o.t ? o.t.a.t.map(t => toks(t[1][x])) : [];
-    const F = V.map((v, j) => {
-      const a = T1[j],
-        b = T0[j],
-        q = a || b,
-        mv = o.g === 'U' ? b && b.r : (a && (a.r || A1.some(t => t[j] && t[j].lo !== a.lo))) || (b && b.r);
-      return mv && (ed || o.g !== 'U') ? { j, v, lo: Math.min(q.lo, q.hi), hi: Math.max(q.lo, q.hi) } : null;
-    }).filter(Boolean);
-    const tx = T(z.ko, z.l),
-      nm = F.length && ed ? lbl(tx, V.length) : tx,
-      pc = nm !== tx && /\d%/.test(z.ko),
-      tg =
-        o.t && !x
-          ? `<b class="tr0" title="T1이 가장 높은 ${TBT}">T${o.t.n} <small>[T1~T${o.t.of}]</small></b>`
-          : o.g === 'P' || o.g === 'S'
-            ? `<b class="tr0 no">${x ? '' : '특수'}</b>`
-            : '';
-    return `<div class="vr${GM && s && S.os?.[s.id]?.includes(osK(o)) ? ' vrm' : ''}${x ? ' vr2' : ''}${x < o.L.length - 1 ? ' vr1' : ''}">${GM ? (s && !x && osB(s, osK(o))) || '<span class="stb"></span>' : ''}${tg}<span class="gr">${x || !s ? '' : xBd(xTg(o, imOf(s, uOf(s))))}${esc(nm)}</span>${
-      F.length
-        ? F.map(f => {
-            const bad = f.v < f.lo || f.v > f.hi;
-            return `<span class="vi"><small class="${bad && o.g === 'U' ? 'dn' : 'dim'}">${rgT(f.lo, f.hi)}</small>${ed ? `<input type="number" step="any" value="${f.v}" data-iv="${z.i}-${f.j}" aria-label="${esc(nm)} 수치">` : ''}${ed ? `<span class="vp">${pc ? '%' : ''}</span>` : ''}</span>`;
-          }).join('')
-        : ''
-    }</div>`;
-  }).join('');
-}
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset?.iv === undefined) return;
@@ -371,7 +344,7 @@ document.addEventListener('change', e => {
     const o0 = k.startsWith('u:') ? midl(D.S[uOf(s).m[i]][0]) : IM?.slots[s.id]?.lines[i];
     if (l === o0) delete w[i];
     else w[i] = l;
-    S.iv = { ...S.iv, [s.id]: { k, v: w } };
+    S.iv = { ...S.iv, [s.id]: { k, v: w, ...(z && z.k === k && z.an !== undefined ? { an: z.an } : {}) } };
   });
   const d = X && old ? X.a.dps / old - 1 : 0;
   if (Math.abs(d) >= 0.0005) say(`DPS ${fm(old)} → ${fm(X.a.dps)} (${d > 0 ? '+' : '−'}${(Math.abs(d) * 100).toFixed(1)}%)`);
@@ -385,8 +358,10 @@ document.addEventListener('click', e => {
     s = r.E.find(s => s.id === id);
   if (d.ivr)
     rbGo(() => {
+      const z = S.iv?.[id];
       S.iv = { ...S.iv };
-      delete S.iv[id];
+      if (z?.an !== undefined) S.iv[id] = { k: z.k, v: {}, an: z.an };
+      else delete S.iv[id];
     });
   else {
     const q = skInfo(s),

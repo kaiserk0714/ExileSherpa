@@ -86,6 +86,7 @@ function render() {
   if (Q) for (const i of Q[tset === 2 ? 1 : 2]) all.add(i);
   const PA = new Set(IM && tset === 1 && ADV?.tr?.part ? ADV.tr.part.add : []);
   for (const i of PA) all.add(i);
+  const GV = gvNow();
   const sOf = i => (Q ? (Q[1].has(i) ? 1 : Q[2].has(i) ? 2 : 0) : 0),
     cross = (p, q) => sOf(p) && sOf(q) && sOf(p) !== sOf(q);
   cx.clearRect(0, 0, W, H);
@@ -120,8 +121,9 @@ function render() {
     for (const k of [1, 2])
       edges((a, b) => on.has(a.id) && on.has(b.id) && (sOf(a.id) === k || sOf(b.id) === k), SETC[k], Math.max(2, 22 * z));
   for (const n of E.N.values()) {
-    const h = all.has(n.id),
-      o = on.has(n.id);
+    const gv = !on.has(n.id) && GV.has(n.id),
+      h = gv || all.has(n.id),
+      o = gv || on.has(n.id);
     if (n.hid || !vis(n) || (mine && !h)) continue;
     const x = sx(n),
       y = sy(n);
@@ -202,6 +204,15 @@ function render() {
         cx.arc(x, y, q, 0, 7);
         cx.stroke();
       }
+    }
+    if (gv) {
+      cx.strokeStyle = '#ffd76a';
+      cx.lineWidth = Math.max(2, 14 * z);
+      cx.setLineDash([6, 4]);
+      cx.beginPath();
+      cx.arc(x, y, q + Math.max(4, 14 * z), 0, 7);
+      cx.stroke();
+      cx.setLineDash([]);
     }
     if (sOf(n.id)) {
       cx.globalAlpha = o ? 1 : 0.45;
@@ -398,7 +409,7 @@ function tip(n) {
     sq = SETS(),
     sk = sq ? (sq[1].has(n.id) ? 1 : sq[2].has(n.id) ? 2 : 0) : 0;
   $('tip').innerHTML =
-    `${nicH(n.id)}<b class="tpn">${esc(nm(n))}</b>${n.t < 3 ? ' ' + axTag(n) : ''}${sk ? ` ${tag2(sk)}` : on && sq ? ' <span class="tg">기본</span>' : IM && ADV?.tr?.part?.add.includes(n.id) ? ' <span class="tg t2">추천 노드</span>' : ''} ${v > 0.001 && !on ? `<span class="up">DPS ${pct(v)}</span>` : ''}<ul>${(n._s || n.s).map(i => `<li>${line(i)}</li>`).join('') || (n.t === 4 ? '<li class="jl0"></li>' : '')}${n.t === 3 && on ? `<li>추천: ${T(['힘', '민첩', '지능'][r.at[n.id] ?? 1], ['Strength', 'Dexterity', 'Intelligence'][r.at[n.id] ?? 1])}</li>` : ''}</ul>${n.t < 3 ? tipRole(n, on, p, sel === n.id) : ''}${aw ? `<div class="twn a1"><b>${esc(advTx(aw)[0].replace(nm(n) + ': ', ''))}</b><br>${esc(advTx(aw)[1])}</div>` : ''}${n.t === 4 ? jwTip(n, sel === n.id) : ''}${on ? `<button class="btn" data-a="del">${n.t === 4 ? '칸 빼기 (패시브 환불)' : '빼기'}</button>` : sk === 2 ? '<p class="dim">무기 세트 2에서만 찍는 노드예요.</p>' : tset === 2 && SETS() ? '<p class="dim">노드 추가는 무기 세트 1 화면에서 하세요. 세트 2는 거기에 맞춰 다시 골라요.</p>' : p ? `<button class="btn" data-a="add" ${p.length > left ? 'disabled' : ''}>찍기 (${p.length}포인트${p.length > left ? ', 남은 포인트 ' + left : ''})</button>` : ''}`;
+    `${nicH(n.id)}<b class="tpn">${esc(nm(n))}</b>${n.t < 3 ? ' ' + axTag(n) : ''}${sk ? ` ${tag2(sk)}` : on && sq ? ' <span class="tg">기본</span>' : IM && ADV?.tr?.part?.add.includes(n.id) ? ' <span class="tg t2">추천 노드</span>' : ''}${gvNow().has(n.id) ? ` <span class="tg t2">장비로 활성화: ${esc(gvNow().get(n.id))}</span>` : ''} ${v > 0.001 && !on ? `<span class="up">DPS ${pct(v)}</span>` : ''}<ul>${(n._s || n.s).map(i => `<li>${line(i)}</li>`).join('') || (n.t === 4 ? '<li class="jl0"></li>' : '')}${n.t === 3 && on ? `<li>추천: ${T(['힘', '민첩', '지능'][r.at[n.id] ?? 1], ['Strength', 'Dexterity', 'Intelligence'][r.at[n.id] ?? 1])}</li>` : ''}</ul>${n.t < 3 ? tipRole(n, on, p, sel === n.id) : ''}${aw ? `<div class="twn a1"><b>${esc(advTx(aw)[0].replace(nm(n) + ': ', ''))}</b><br>${esc(advTx(aw)[1])}</div>` : ''}${n.t === 4 ? jwTip(n, sel === n.id) : ''}${on ? `<button class="btn" data-a="del">${n.t === 4 ? '칸 빼기 (패시브 환불)' : '빼기'}</button>` : sk === 2 ? '<p class="dim">무기 세트 2에서만 찍는 노드예요.</p>' : tset === 2 && SETS() ? '<p class="dim">노드 추가는 무기 세트 1 화면에서 하세요. 세트 2는 거기에 맞춰 다시 골라요.</p>' : p ? `<button class="btn" data-a="add" ${p.length > left ? 'disabled' : ''}>찍기 (${p.length}포인트${p.length > left ? ', 남은 포인트 ' + left : ''})</button>` : ''}`;
 }
 function path(id) {
   const S0 = new Set([r.T.start, ...nodes]),

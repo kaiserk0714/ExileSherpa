@@ -175,17 +175,7 @@ const uv = (s, u, i) => {
       b = st(i);
     return a === b ? line(i) : esc(a);
   };
-const mineS = s => !!(s.im && !s.im.u),
-  rarn = s =>
-    s.cu
-      ? GM
-        ? magS(s)
-          ? '마법'
-          : '희귀'
-        : '내 희귀'
-      : mineS(s)
-        ? { MAGIC: '마법', NORMAL: '일반', NONE: '비어 있음' }[s.im.rar] || '희귀'
-        : '희귀';
+const mineS = s => !!(s.im && !s.im.u);
 // 부위에 낄 수 있는 모든 고유를 이름·기본 아이템·효과로 찾는다
 let uq = '';
 const uWk = u => (/Weapon|무기|보조/.test(u.sl) || WOF.test(u.ty) ? wpKey(u.ty + '|' + (u.su || '')) : '');
@@ -231,17 +221,24 @@ function uFind(s) {
       .map(z => ({ ...z, d: dU(z.u) }))
       .sort((a, b) => b.h - a.h || Math.round((b.d - a.d) * 200) || b.p - a.p)
       .slice(0, 20);
-  return `<p class="dim">${q ? `${L.length}개 찾았어요` : `${sn(s)}에 낄 수 있는 고유 ${L.length}개`}${L.length > 20 ? ', 20개만 보여요. 더 입력하면 좁혀져요' : ''}</p>${M.map(
-    ({ u, p, d: d9 }) => {
-      const on = WU[s.id] === u,
-        ow = !canU(u, s),
-        x = !on && X && !ow,
-        d = ow ? 0 : d9,
-        m = q ? u.m.filter(i => nz(`${D.S[i][1] || ''} ${D.S[i][0]}`).includes(q)) : [],
-        ef = [...new Set([...m, ...E.effects(u).map(f => f.i), ...u.m])].slice(0, 3);
-      return `<div class="opt${on ? ' on' : ''}">${gTh(u.n, 'u', u.b)}<div class="gr"><b class="u">${esc(gn(u))}</b> <small class="dim">${ow ? `${wpNm(uWk(u))}, ` : ''}${esc(T(u.bk, u.b))}${u.l > S.lv ? `, <span class="dn">레벨 ${u.l} 필요</span>` : ''}${p ? `, 유저 ${p}%` : ''}</small>${x && Math.abs(d) >= 0.005 ? ` <small class="${d < 0 ? 'dn' : 'up'}">지금보다 DPS ${spc(d)}</small>` : ''}<small class="ef">${ef.map(i => esc(st(i))).join('<br>')}</small></div>${tuA(u)}<button class="btn${on ? ' on' : ''}" data-w="${esc(u.n)}" data-sl="${esc(s.id)}" data-ua="1" aria-pressed="${on}">${on ? '착용 중' : '착용'}</button></div>`;
-    }
-  ).join('')}`;
+  guL = M.map(z => z.u.n);
+  return {
+    n: wnC(L.length, M.length),
+    x: wnO(),
+    h:
+      M.map(({ u, p, d: d9 }) => {
+        const on = WU[s.id] === u,
+          ow = !canU(u, s),
+          m = q ? u.m.filter(i => nz(`${D.S[i][1] || ''} ${D.S[i][0]}`).includes(q)) : [],
+          ef = [...new Set([...m, ...E.effects(u).map(f => f.i), ...u.m])].slice(0, 3);
+        return guRow(u, {
+          d: on || ow || !X ? undefined : d9,
+          on,
+          s: `${ow ? `${wpNm(uWk(u))}, ` : ''}${esc(T(u.bk, u.b))}${u.l > S.lv ? `, <span class="dn">레벨 ${u.l} 필요</span>` : ''}${p ? `, 유저 ${p}%` : ''}<br>${ef.map(i => esc(st(i))).join('<br>')}`,
+          b: guBt(u, on, `data-w="${esc(u.n)}" data-sl="${esc(s.id)}" data-ua="1"`)
+        });
+      }).join('') || '<p class="dim">검색 결과가 없어요</p>'
+  };
 }
 let uop = null,
   rop = false;

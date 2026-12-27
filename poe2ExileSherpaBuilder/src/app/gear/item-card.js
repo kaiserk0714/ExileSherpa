@@ -188,6 +188,7 @@ function gIt(k, s) {
     fx = R0.filter(o => fxS.has(o) && !o.L.every(z => gn9.has(tkey(z.src || z.l)))).map(o => ({
       ...gRw(o, im),
       x: '',
+      em: isAn(o.L[0].l) ? emH(anNd(o.L[0].l.slice(10)) || {}) : '',
       c: o.g === 'C' && !/^Allocates /.test(o.L[0].l) ? 1 : 0,
       i9: o.L[0].i
     })),

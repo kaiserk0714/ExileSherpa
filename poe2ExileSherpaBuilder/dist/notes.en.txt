@@ -1,3 +1,42 @@
+# 1.71.1 | 2026-12-27 | Improved
+## Gear
+- Added a Trade button to every item in Suggested gear. It searches for that item with the mods you have checked
+
+# 1.71.0 | 2026-12-27 | Improved
+## Gear (desktop)
+- Craft new, Edit item, Runeforging, Swap to a unique, Add a rune, Suggested gear and the jewel stash now share one layout: stats on the left, the list in the middle, the item on the right
+- Window names are colour-coded: green for new, gold for edit, blue for the rest. The item name is at the bottom left
+- Add a rune now opens the rune list directly
+- Click a row in a unique list to see that item on the right
+- Choosing mods for unique jewels has its own window, and the jewel stash is sorted by DPS gain
+- Charm, flask and jewel menus now use their own names, such as New charm, Edit flask and Swap to a unique jewel
+- Added required marks and trade checkboxes to charm, flask and jewel mods and to set 2 weapons
+
+# 1.70.1 | 2026-12-27 | Fixed
+## Calculations
+- Fixed DPS ignoring increased damage while affected by a Herald, resistance penetration on hits with this weapon, extra damage of all elements, and less attack damage
+- Increased and reduced bonuses gained from quivers, rings, amulets and foci now apply to DPS, defences and resistances
+- Smith of Kitava's Body Armour grants modifiers (life, strength, life regeneration, spirit) are now counted
+- Less armour and evasion, reduced attributes, doubled inherent attribute bonuses, modifiers based on an equipped item's defences, life and mana conversion, and increased Runic Ward are now counted
+- Reduced Spirit, less Spirit and no Spirit are now counted
+- Fixed life gained as extra energy shield being higher than it should be
+- Some recommended builds now pick different passives and support gems because of these changes
+
+# 1.70.0 | 2026-12-27 | Added
+## Gear
+- Reordered the gear menu: Craft new, Edit item, Runeforging, Swap to a unique, Add to suggested gear
+- With Giant's Blood (including from uniques), the off-hand slot now works with a two-handed weapon
+- Added Instil Liquid Emotions for amulets: pick a notable in Edit item for rare or unique amulets and see the three emotions each one needs
+
+## Passives
+- Keystones from uniques and notables instilled on amulets now show as active on the passive tree and count exactly like allocated ones
+
+## Screen
+- Fixed buttons in the admin window wrapping onto two lines
+- Hovering a shortened title or nickname in the deleted posts table now shows it in full
+- Fixed damage type names breaking mid-word in Defence Analysis
+- Fixed the Unique items setting in DPS Analysis dropping to a second line on narrower PC screens
+
 # 1.69.0 | 2026-12-27 | Added
 ## Gear
 - Reworked the suggested gear window: click an item to see its details beside the list. DPS, resistances and the order buttons are gone

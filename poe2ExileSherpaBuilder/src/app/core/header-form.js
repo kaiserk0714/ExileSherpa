@@ -113,7 +113,6 @@ function nwGo() {
   Object.assign(S, JSON.parse(S0), keep, { cls: D.C.findIndex(c => c.n === 'Warrior'), nw: 1 });
   S.asc = D.C[S.cls].as_[0][0];
   S.main = D.G.findIndex(g => g.n === 'Lightning Arrow');
-  RO = null;
   RI = -1;
   riOff();
   RB = null;

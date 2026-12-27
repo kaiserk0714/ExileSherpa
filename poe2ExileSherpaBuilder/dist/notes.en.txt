@@ -1,3 +1,7 @@
+# 1.63.3 | 2026-12-27 | Fixed
+## Screen
+- Gem description data is now loaded only when first needed
+
 # 1.63.2 | 2026-12-27 | Fixed
 ## Screen
 - Added a link to PoE2DB at the bottom left

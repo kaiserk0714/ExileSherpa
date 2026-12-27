@@ -10110,8 +10110,9 @@ const gtHide = () => {
 };
 function gtShow(a) {
   if (!a.isConnected || !r) return;
-  const o = S.lang !== 'en' && SKD && skOf(a.dataset.gt),
-    h = o ? skPop(o) : gemTip(a.dataset.gt);
+  const wait = S.lang !== 'en' && !SKD,
+    o = S.lang !== 'en' && SKD && skOf(a.dataset.gt),
+    h = wait ? '<p class="dim">불러오는 중…</p>' : o ? skPop(o) : gemTip(a.dataset.gt);
   if (!h) return;
   GT.classList.toggle('sp', !!o);
   GT.classList.toggle('wide', !!o && !!(o.tb || o.x));
@@ -10128,6 +10129,12 @@ function gtShow(a) {
   GT.style.top =
     Math.max(8, o && x + w < b.left ? Math.min(b.top, innerHeight - H - 8) : up ? b.top - 8 - H : Math.min(b.bottom + 8, innerHeight - H - 8)) +
     'px';
+  if (wait)
+    skLoad().then(ok => {
+      if (gtA !== a || GT.hidden) return;
+      if (ok) gtShow(a);
+      else GT.innerHTML = '<p class="dim">불러오지 못했어요. 다시 눌러 주세요.</p>';
+    });
 }
 const gtArm = (a, ms) => {
     if (gtA === a) {
@@ -10143,7 +10150,7 @@ document.addEventListener('pointerover', e => {
   if (e.pointerType === 'touch') return;
   const a = gtOf(e);
   if (gtPin) return;
-  if (a) gtArm(a, S.lang !== 'en' && SKD ? 350 : 1000);
+  if (a) gtArm(a, S.lang !== 'en' ? 350 : 1000);
   else if (gtA && !e.target.closest?.('#gtip')) {
     clearTimeout(gtL);
     gtL = setTimeout(gtHide, GT.hidden ? 0 : 180);
@@ -26684,14 +26691,25 @@ adD.addEventListener('submit', async e => {
 let SKD = null;
 const skKey = n => n.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, ''),
   SKM = { G: new Map(), P: new Map() };
-fetch(AT + 'skills.json?v=2552c4ef')
-  .then(x => x.json())
-  .then(x => {
-    SKD = x;
-    for (const k of ['G', 'P']) for (const [n, v] of Object.entries(x[k])) SKM[k].set(skKey(n), { ...v, en: n });
-    if (r) gems();
-  })
-  .catch(() => {});
+// 자료는 처음 필요할 때 한 번만 받는다. 실패하면 다음에 다시 받는다
+let SKP = null,
+  SKE = false;
+const skLoad = () =>
+  (SKP ||= ((SKE = false), fetch(AT + 'skills.json?v=2552c4ef'))
+    .then(x => {
+      if (!x.ok) throw 0;
+      return x.json();
+    })
+    .then(x => {
+      SKD = x;
+      for (const k of ['G', 'P']) for (const [n, v] of Object.entries(x[k])) SKM[k].set(skKey(n), { ...v, en: n });
+      return true;
+    })
+    .catch(() => {
+      SKE = true;
+      SKP = null;
+      return false;
+    }));
 const skOf = n => (D.P.some(s => s.n === n) ? SKM.P : SKM.G).get(skKey(n)),
   skImg = u => `${AT}img/${u}`;
 // 설명창: 왼쪽은 태그·수치·설명, 오른쪽은 인게임처럼 탭
@@ -26733,12 +26751,12 @@ GT.addEventListener('click', e => {
 document.addEventListener(
   'click',
   e => {
-    if (S.lang === 'en' || !SKD || e.target.closest('#gtip') || !e.target.closest('#t-gem')) return;
+    if (S.lang === 'en' || e.target.closest('#gtip') || !e.target.closest('#t-gem')) return;
     const a = e.target.closest('a[data-gt], [data-sp], .grc > .gic, .gsl > .gic, .ghr > .gic');
     if (!a) return;
     const h = a.matches('[data-gt], [data-sp]') ? a : a.parentElement.querySelector('[data-gt], [data-sp]'),
       n = h && (h.dataset.gt || h.dataset.sp);
-    if (!n || !skOf(n)) return;
+    if (!n || (SKD && !skOf(n))) return;
     e.preventDefault();
     e.stopPropagation();
     gtHide();
@@ -26774,8 +26792,20 @@ function skHave() {
   if (SKW[r.P.weapon]) have.add(skKey(SKW[r.P.weapon]));
   return have;
 }
+const skRedraw = () => {
+  if (!GU.mp && (GU.tab === 'ward' || GU.tab === 'gr')) $('gls').innerHTML = skList();
+};
+document.addEventListener('click', e => {
+  if (!e.target.closest?.('[data-skr]')) return;
+  SKE = false;
+  skRedraw();
+});
 function skList() {
-  if (!SKD) return '<p class="dim gno0">스킬 자료를 불러오고 있어요.</p>';
+  if (!SKD) {
+    if (SKE) return '<p class="dim gno0">스킬 자료를 불러오지 못했어요. <button type="button" class="btn" data-skr>다시 받기</button></p>';
+    skLoad().then(skRedraw);
+    return '<p class="dim gno0">스킬 자료를 불러오고 있어요.</p>';
+  }
   const ward = GU.tab === 'ward',
     q = nzt(GU.q),
     f = GU.gr || '',

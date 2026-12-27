@@ -3968,5 +3968,8 @@
 "전직·패시브": "Ascendancy / passive",
 "지금 빌드에서 쓸 수 있는 스킬": "Usable with this build",
 "퀄리티로 인한 추가 효과": "Additional effects from quality",
-"혈통": "Lineage"
+"혈통": "Lineage",
+"다시 받기": "Try again",
+"불러오지 못했어요. 다시 눌러 주세요.": "Couldn't load. Please try again.",
+"스킬 자료를 불러오지 못했어요.": "Couldn't load the skill data."
 }

@@ -25959,13 +25959,13 @@ async function bdPost(v, put) {
     other = auUser && p.author?.id !== auUser.id;
   put(
     bdBand(BD_NAME[v.board], bdPublic(v.board), bdWrite(v.board)) +
-      `<article class="bd-box"><header class="bd-ph"><div class="h"><div class="tt">${chip}<h3>${esc(p.title)}</h3></div><p class="dim">${bdWho(p.author)} · ${bdDate(p.createdAt, 1)} · <span>Views</span> ${p.views ?? 0} · <span>Suggested</span> ${p.likes ?? 0} · <span>${count}</span> ${comments.length}</p></div>
+      `<article class="bd-box"><header class="bd-ph"><div class="h"><div class="tt">${chip}<h3>${esc(p.title)}</h3></div><p class="dim">${bdWho(p.author)} · ${bdDate(p.createdAt, 1)} · <span>Views</span> ${p.views ?? 0} · <span>Suggested</span> <span data-lk>${p.likes ?? 0}</span> · <span>${count}</span> ${comments.length}</p></div>
 <div class="bd-nav"><button type="button" class="btn" ${nav('prev')}>‹ <span>Older</span></button><button type="button" class="btn" data-act="list">List</button><button type="button" class="btn" ${nav('next')}><span>Newer</span> ›</button></div></header><div class="bd-pb">` +
       (p.tag ? `<p class="bd-tag"><span>${p.tag.id ? 'Asked to' : 'Tagged build'}</span>: ${p.tag.id ? `<b>@${bdWho(p.tag.author)}</b> · <button type="button" data-tag="${p.tag.id}">${esc(p.tag.title)}</button>` : '<span>Deleted build</span>'}</p>` : '') +
       bdBuild(v.build, v.board === 'build') +
       (p.blind ? '<p class="au-warn">This post is temporarily hidden.</p>' : '') +
       `<div class="bd-body">${esc(p.body)}</div>` +
-      `<div class="bd-act"><button type="button" class="btn bd-like${p.liked ? ' on' : ''}" data-act="like">▲ <span>Suggested</span> ${p.likes ?? 0}</button><span class="r">${p.pinned && auUser?.isAdmin ? '<button type="button" class="btn" data-act="unpin">Unpin</button>' : ''}${p.canEdit ? '<button type="button" class="btn" data-act="edit">Crystal</button><button type="button" class="btn" data-act="del">Delete</button>' : ''}${other ? `<button type="button" class="btn" data-report="posts/${p.id}">Report</button>` : ''}</span></div>` +
+      `<div class="bd-act"><button type="button" class="btn bd-like${p.liked ? ' on' : ''}" data-act="like">▲ <span>Suggested</span> <span data-lk>${p.likes ?? 0}</span></button><span class="r">${p.pinned && auUser?.isAdmin ? '<button type="button" class="btn" data-act="unpin">Unpin</button>' : ''}${p.canEdit ? '<button type="button" class="btn" data-act="edit">Crystal</button><button type="button" class="btn" data-act="del">Delete</button>' : ''}${other ? `<button type="button" class="btn" data-report="posts/${p.id}">Report</button>` : ''}</span></div>` +
       (v.board === 'bug' && auUser?.isAdmin
         ? `<form data-bdf="status" class="bd-row"><select name="status">${Object.entries(BD_ST).map(([k, t]) => `<option value="${k}"${p.status === k ? ' selected' : ''}>${t}</option>`).join('')}</select><button class="btn">Change status</button><p class="au-e" role="alert"></p></form>`
         : '') +
@@ -26156,19 +26156,48 @@ async function bdSend(path, method, body) {
   });
 }
 // 확인하고 실행하는 창 (삭제, 탈퇴). 탈퇴는 항상 번호를 받는다
+// 누른 버튼에 '처리 중' 표시. 돌려주는 함수로 되돌린다
+function bdBusy(b) {
+  const t = b.textContent;
+  b.disabled = true;
+  b.textContent = 'Working…';
+  return () => ((b.disabled = false), (b.textContent = t));
+}
+// 누르는 즉시 숫자를 바꾸고 서버 답에 맞춘다. 실패하면 되돌린다
+function bdLike(v) {
+  const p = v.post;
+  if (p.liking) return;
+  const was = [p.likes ?? 0, !!p.liked],
+    show = (n, on) => {
+      p.likes = n;
+      p.liked = on;
+      if (bdV !== v || v.post !== p) return;
+      bdEl.querySelectorAll('[data-lk]').forEach(x => (x.textContent = n));
+      bdEl.querySelector('.bd-like')?.classList.toggle('on', on);
+    };
+  p.liking = 1;
+  show(was[0] + (was[1] ? -1 : 1), !was[1]);
+  BD_LC.clear();
+  bdSend(`posts/${v.id}/like`, 'POST')
+    .then(
+      r => show(r.likes, r.liked),
+      err => (show(...was), say(bdWhy(err)))
+    )
+    .finally(() => (p.liking = 0));
+}
 function bdAsk(title, text, label, run, code) {
   bdD.className = 'dl au';
   bdD.innerHTML = `<div class="au-h"><h2>${title}</h2><button type="button" class="btn" data-x="1" aria-label="Close">✕</button></div>${text}<form>${code ? bdCode : ''}<p class="au-e" role="alert"></p><button class="btn on au-go">${label}</button></form>`;
   bdD.onsubmit = async e => {
     e.preventDefault();
-    const b = e.target.querySelector('.au-go');
-    b.disabled = true;
+    const b = e.target.querySelector('.au-go'),
+      free = bdBusy(b);
     try {
       await run(e.target.code?.value);
       bdD.close();
     } catch (err) {
       bdD.querySelector('.au-e').textContent = err.message === 'cancel' ? '' : bdWhy(err);
-      b.disabled = false;
+      free();
     }
   };
   bdD.showModal();
@@ -26296,11 +26325,13 @@ bdEl.addEventListener('click', e => {
       await bdSend('posts/' + v.id, 'DELETE');
       bdGo({ board });
     });
-  else if (act === 'unpin')
+  else if (act === 'unpin') {
+    const free = bdBusy(b);
     bdSend('posts/' + v.id, 'PATCH', { title: v.post.title, body: v.post.body, buildCode: '', pinned: false }).then(
       () => bdDraw(),
-      err => say(bdWhy(err))
+      err => (free(), say(bdWhy(err)))
     );
+  }
   else if (act === 'more') {
     bdApi('posts?board=build&page=' + ++v.tagPage)
       .then(r => {
@@ -26339,10 +26370,7 @@ bdEl.addEventListener('click', e => {
     bdGo({ board: 'qna', form: 1, tag: v.build.id, tagPost: { id: v.build.id, title: v.build.title, author: v.build.author } });
   } else if (act === 'like') {
     if (!auUser) return auLogin();
-    bdApi(`posts/${v.id}/like`, 'POST').then(
-      () => bdDraw(),
-      err => say(bdWhy(err))
-    );
+    bdLike(v);
   }
 });
 bdEl.addEventListener('input', e => {
@@ -26365,11 +26393,11 @@ bdEl.addEventListener('submit', async e => {
     v = bdV,
     board = v.board,
     d = Object.fromEntries(new FormData(f)),
-    b = f.querySelector('button.on') || f.querySelector('button:not([type])');
-  b.disabled = true;
+    b = f.querySelector('button.on') || f.querySelector('button:not([type])'),
+    free = bdBusy(b);
   if (board === 'build' && d.buildCode !== undefined && d.buildCode.trim() && !bdGuide(d.buildCode) && !(v.id && d.buildCode === bdSplit(v.post.buildCode)[0])) {
     f.querySelector('.au-e').textContent = 'Enter a guide code. It starts with ESG2-';
-    b.disabled = false;
+    free();
     return;
   }
   // 가이드 코드는 올릴 때 PoB 코드로 바꿔 같이 저장한다. 바꾸지 못하면 가이드 코드만 저장하고 누를 때 다시 바꾼다
@@ -26423,7 +26451,7 @@ bdEl.addEventListener('submit', async e => {
   } catch (err) {
     f.querySelector('.au-e').textContent = err.message === 'cancel' ? '' : bdWhy(err);
     if (cap && window.turnstile) window.turnstile.reset(cap.dataset.w);
-    b.disabled = false;
+    free();
   }
 });
 $('tabs').addEventListener('click', e => {
@@ -26482,7 +26510,8 @@ const adBox = (top, mid, foot = '') => `<div class="ad-box">${top ? `<div class=
 // 받아 둔 응답. 같은 분류를 다시 누르면 먼저 보여 주고 새로 받아 바뀐 것만 다시 그린다
 const adC = new Map(),
   adGet = u => bdApi(u).then(d => (adC.set(u, d), d));
-let adHtml = '';
+let adHtml = '',
+  adN = {};
 function adShow(html) {
   const m = adD.querySelector('.ad-main');
   if (m) m.style.opacity = '';
@@ -26530,7 +26559,7 @@ async function adDraw() {
     }
     const subs = tab === 'msg' ? AD_MSG : tab === 'bug' ? AD_BUG : [['post', 'Posts'], ['comment', 'Comments']];
     const side = adBox(
-      `<div class="ad-sub">${subs.map(([k, t]) => adBtn(k === sub, `data-sub="${k}"`, `<span>${t}</span> ${n[adSum[k]] ?? 0}`)).join('')}</div>`,
+      `<div class="ad-sub">${subs.map(([k, t]) => adBtn(k === sub, `data-sub="${k}"`, `<span>${t}</span> ${n[adSum[k]] ?? ''}`)).join('')}</div>`,
       adList
         .map(i => `<button type="button" class="ad-it${key(i) === adV.id ? ' on' : ''}" data-it="${key(i)}"><b>${esc(tab === 'rep' && i.kind === 'comment' ? i.body : i.title)}</b><small class="dim">${bdWho(i.author)} · ${tab === 'rep' ? `<span>Report</span> ${i.count} · ${bdDate(i.lastAt)}` : bdDate(i.createdAt)}</small></button>`)
         .join('') || '<p class="dim">Nothing yet</p>',
@@ -26561,20 +26590,33 @@ async function adDraw() {
   };
   try {
     const got = adC.get(url),
-      sum = adC.get('admin/summary');
-    if (got && sum) adShow(paint(got, sum));
+      sum = adC.get('admin/summary') || adN;
+    if (got) adShow(paint(got, sum));
     else {
       const m = adD.querySelector('.ad-main');
       if (m) m.style.opacity = '.45';
     }
-    const [r, n] = await Promise.all([adGet(url), adGet('admin/summary')]);
+    const det = tab === 'msg' || tab === 'bug',
+      first = det && adV.id,
+      // 고른 항목을 알면 내용도 목록과 같이 요청한다
+      early = first ? adGet(detail(first)).catch(() => 0) : 0,
+      count = adGet('admin/summary').then(n => (adN = n));
+    count.catch(() => {});
+    const r = await adGet(url);
     if (seq !== adSeq) return;
-    // 목록을 먼저 띄우고 고른 항목의 내용을 이어서 채운다
-    adShow(paint(r, n));
-    if ((tab === 'msg' || tab === 'bug') && adList.length) {
-      await adGet(detail(adV.id));
-      if (seq === adSeq) adShow(paint(r, n));
-    }
+    // 목록을 먼저 띄우고 숫자와 내용을 이어서 채운다
+    adShow(paint(r, adC.get('admin/summary') || adN));
+    const body = async () => {
+      if (!det || !adList.length) return;
+      if (adV.id !== first || !(await early)) await adGet(detail(adV.id));
+      if (seq === adSeq) adShow(paint(r, adC.get('admin/summary') || adN));
+    };
+    await Promise.all([
+      body(),
+      count.then(n => {
+        if (seq === adSeq) adShow(paint(r, n));
+      })
+    ]);
   } catch (err) {
     if (seq !== adSeq) return;
     adShow(`<div class="au-h"><h2>Admin</h2><button type="button" class="btn" data-x="1" aria-label="Close">✕</button></div><p class="au-e">${bdWhy(err)}</p>`);
@@ -26606,7 +26648,7 @@ adD.addEventListener('click', async e => {
     return adDraw();
   }
   if (d.sub !== undefined) return (Object.assign(adV, { sub: d.sub, page: 1, id: 0 }), adDraw());
-  if (d.pg) return ((adV.page = +d.pg), adDraw());
+  if (d.pg) return (Object.assign(adV, { page: +d.pg, id: 0 }), adDraw());
   if (d.it) return ((adV.id = adV.tab === 'rep' ? d.it : +d.it), adDraw());
   if (d.go) {
     adD.close();
@@ -26633,11 +26675,13 @@ adD.addEventListener('click', async e => {
   if (d.blind) return adAsk('Hide', '', 'Hide', () => bdSend(`admin/${kind}/${cur.id}/blind`, 'POST'));
   if (d.rm) return adAsk('Delete', '<p>Deletion cannot be undone.</p>', 'Delete', () => bdSend(`${kind || 'posts'}/${cur.id}`, 'DELETE'));
   if (d.st) {
+    const free = bdBusy(b);
     try {
       await bdSend(`posts/${cur.id}/status`, 'PATCH', { status: d.st });
       adC.clear();
       adDraw();
     } catch (err) {
+      free();
       console.warn(err);
     }
   }
@@ -26646,16 +26690,16 @@ adD.addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target,
     b = f.querySelector('button'),
-    text = f.body.value;
-  b.disabled = true;
+    text = f.body.value,
+    free = bdBusy(b);
   try {
     await bdSend(f.dataset.f === 'reply' ? `messages/${adV.id}/replies` : `posts/${adV.id}/comments`, 'POST', { body: text });
     f.reset();
-    b.disabled = false;
+    free();
     adC.clear();
     adDraw();
   } catch (err) {
-    b.disabled = false;
+    free();
     if (err.message !== 'cancel') f.insertAdjacentHTML('beforeend', `<p class="au-e">${bdWhy(err)}</p>`);
   }
 });

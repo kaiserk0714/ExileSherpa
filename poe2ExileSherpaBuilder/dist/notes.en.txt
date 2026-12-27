@@ -1,3 +1,9 @@
+# 1.62.37 | 2026-12-27 | Fixed
+## Screen
+- Recommend: the count changes as soon as you click
+- Post and delete buttons show "Working…"
+- Server admin: the list appears first and inquiry/bug details load sooner
+
 # 1.62.36 | 2026-12-27 | Fixed
 ## Screen
 - Admin account box shows My account, Admin and Log out

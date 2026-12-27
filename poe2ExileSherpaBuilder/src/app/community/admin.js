@@ -28,7 +28,8 @@ const adBox = (top, mid, foot = '') => `<div class="ad-box">${top ? `<div class=
 // 받아 둔 응답. 같은 분류를 다시 누르면 먼저 보여 주고 새로 받아 바뀐 것만 다시 그린다
 const adC = new Map(),
   adGet = u => bdApi(u).then(d => (adC.set(u, d), d));
-let adHtml = '';
+let adHtml = '',
+  adN = {};
 function adShow(html) {
   const m = adD.querySelector('.ad-main');
   if (m) m.style.opacity = '';
@@ -76,7 +77,7 @@ async function adDraw() {
     }
     const subs = tab === 'msg' ? AD_MSG : tab === 'bug' ? AD_BUG : [['post', '게시글'], ['comment', '댓글']];
     const side = adBox(
-      `<div class="ad-sub">${subs.map(([k, t]) => adBtn(k === sub, `data-sub="${k}"`, `<span>${t}</span> ${n[adSum[k]] ?? 0}`)).join('')}</div>`,
+      `<div class="ad-sub">${subs.map(([k, t]) => adBtn(k === sub, `data-sub="${k}"`, `<span>${t}</span> ${n[adSum[k]] ?? ''}`)).join('')}</div>`,
       adList
         .map(i => `<button type="button" class="ad-it${key(i) === adV.id ? ' on' : ''}" data-it="${key(i)}"><b>${esc(tab === 'rep' && i.kind === 'comment' ? i.body : i.title)}</b><small class="dim">${bdWho(i.author)} · ${tab === 'rep' ? `<span>신고</span> ${i.count} · ${bdDate(i.lastAt)}` : bdDate(i.createdAt)}</small></button>`)
         .join('') || '<p class="dim">아직 없습니다</p>',
@@ -107,20 +108,33 @@ async function adDraw() {
   };
   try {
     const got = adC.get(url),
-      sum = adC.get('admin/summary');
-    if (got && sum) adShow(paint(got, sum));
+      sum = adC.get('admin/summary') || adN;
+    if (got) adShow(paint(got, sum));
     else {
       const m = adD.querySelector('.ad-main');
       if (m) m.style.opacity = '.45';
     }
-    const [r, n] = await Promise.all([adGet(url), adGet('admin/summary')]);
+    const det = tab === 'msg' || tab === 'bug',
+      first = det && adV.id,
+      // 고른 항목을 알면 내용도 목록과 같이 요청한다
+      early = first ? adGet(detail(first)).catch(() => 0) : 0,
+      count = adGet('admin/summary').then(n => (adN = n));
+    count.catch(() => {});
+    const r = await adGet(url);
     if (seq !== adSeq) return;
-    // 목록을 먼저 띄우고 고른 항목의 내용을 이어서 채운다
-    adShow(paint(r, n));
-    if ((tab === 'msg' || tab === 'bug') && adList.length) {
-      await adGet(detail(adV.id));
-      if (seq === adSeq) adShow(paint(r, n));
-    }
+    // 목록을 먼저 띄우고 숫자와 내용을 이어서 채운다
+    adShow(paint(r, adC.get('admin/summary') || adN));
+    const body = async () => {
+      if (!det || !adList.length) return;
+      if (adV.id !== first || !(await early)) await adGet(detail(adV.id));
+      if (seq === adSeq) adShow(paint(r, adC.get('admin/summary') || adN));
+    };
+    await Promise.all([
+      body(),
+      count.then(n => {
+        if (seq === adSeq) adShow(paint(r, n));
+      })
+    ]);
   } catch (err) {
     if (seq !== adSeq) return;
     adShow(`<div class="au-h"><h2>서버 관리</h2><button type="button" class="btn" data-x="1" aria-label="닫기">✕</button></div><p class="au-e">${bdWhy(err)}</p>`);
@@ -152,7 +166,7 @@ adD.addEventListener('click', async e => {
     return adDraw();
   }
   if (d.sub !== undefined) return (Object.assign(adV, { sub: d.sub, page: 1, id: 0 }), adDraw());
-  if (d.pg) return ((adV.page = +d.pg), adDraw());
+  if (d.pg) return (Object.assign(adV, { page: +d.pg, id: 0 }), adDraw());
   if (d.it) return ((adV.id = adV.tab === 'rep' ? d.it : +d.it), adDraw());
   if (d.go) {
     adD.close();
@@ -179,11 +193,13 @@ adD.addEventListener('click', async e => {
   if (d.blind) return adAsk('블라인드', '', '블라인드', () => bdSend(`admin/${kind}/${cur.id}/blind`, 'POST'));
   if (d.rm) return adAsk('삭제', '<p>삭제하면 되돌릴 수 없습니다.</p>', '삭제', () => bdSend(`${kind || 'posts'}/${cur.id}`, 'DELETE'));
   if (d.st) {
+    const free = bdBusy(b);
     try {
       await bdSend(`posts/${cur.id}/status`, 'PATCH', { status: d.st });
       adC.clear();
       adDraw();
     } catch (err) {
+      free();
       console.warn(err);
     }
   }
@@ -192,16 +208,16 @@ adD.addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target,
     b = f.querySelector('button'),
-    text = f.body.value;
-  b.disabled = true;
+    text = f.body.value,
+    free = bdBusy(b);
   try {
     await bdSend(f.dataset.f === 'reply' ? `messages/${adV.id}/replies` : `posts/${adV.id}/comments`, 'POST', { body: text });
     f.reset();
-    b.disabled = false;
+    free();
     adC.clear();
     adDraw();
   } catch (err) {
-    b.disabled = false;
+    free();
     if (err.message !== 'cancel') f.insertAdjacentHTML('beforeend', `<p class="au-e">${bdWhy(err)}</p>`);
   }
 });

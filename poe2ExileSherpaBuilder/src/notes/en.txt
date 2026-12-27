@@ -1,5 +1,7 @@
 # 1.70.0 | 2026-12-27 | Added
 ## Gear
+- Gave every gear window (edit, craft, runes, runeforging, uniques, charms, flasks, jewels, suggested gear, resistances) the same layout
+- Clicking an empty rune socket now goes straight to the rune list
 - Reordered the gear menu: Craft new, Edit item, Runeforging, Swap to a unique, Add to suggested gear
 - With Giant's Blood (including from uniques), the off-hand slot now works with a two-handed weapon
 - Added Instil Liquid Emotions for amulets: pick a notable in Edit item for rare or unique amulets and see the three emotions each one needs

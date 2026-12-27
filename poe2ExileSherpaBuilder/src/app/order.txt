@@ -28,6 +28,7 @@ gear/sim/events.js
 gear/weapon-change.js
 gear/granted-nodes.js
 gear/instil.js
+gear/unique-edit.js
 ascendancy/edit.js
 passive/undo-nodes.js
 gear/trade-link.js

@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><title>Exile Sherpa - POE2 빌드</title><link rel="icon" type="image/png" href="favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="boot.js?v=f9804b77"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=0a902420"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=b6a4aea2">
+<script src="boot.js?v=94282e3c"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=0a902420"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=b6a4aea2">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -15382,34 +15382,113 @@ div.sm {
   height: 22px;
   object-fit: contain;
 }
-.ua-r {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 70px 72px;
-  gap: 10px;
-  align-items: center;
-  padding: 9px 0;
-  border-bottom: 1px solid rgba(155, 166, 178, 0.18);
-}
-.ua-r small {
-  display: block;
-  color: #9ba6b2;
-  font-size: 13px;
-}
-.ua-r > .u {
-  color: #4fd39a;
-  font-weight: 700;
-  text-align: right;
-}
-.ua-r > .u.dn {
-  color: #ff9b94;
-}
-.ua-r .btn {
+.ue2 .sm-g {
+  grid-template-columns: minmax(330px, 40fr) minmax(350px, 45fr);
   justify-content: center;
-  padding: 0;
-  min-height: 34px;
 }
-#uaq {
-  width: 100%;
+.ue3 .sm-g {
+  grid-template-columns: minmax(400px, 68fr) minmax(350px, 32fr);
+}
+.ue1 .sm-g {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ue .ls .opt,
+.ue .ls .gi {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+.ue .ls #guxl > p,
+.ue .ls #rol > p {
+  margin: 0;
+  padding: 10px 12px;
+}
+.ue .ls .gb {
+  border: 0;
+  background: none;
+  margin: 0;
+}
+.ue .ls .gb > .gh,
+.ue .ls .gb > h3 {
+  display: none;
+}
+.ue .ls .gi {
+  padding-top: 6px;
+}
+.ue .ls .gi .opt {
+  padding-left: 0;
+  padding-right: 0;
+}
+.sm .mh #gux {
+  width: 300px;
+  min-height: 32px;
+  padding: 3px 10px;
+  font-size: 15px;
+}
+.ue .rn.an small {
+  display: block;
+}
+.ue .rn.an {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+.sm .rn.at {
+  background: #26303b;
+  box-shadow: inset 3px 0 0 #e0b868;
+}
+.ue .rn .btn {
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+.ue .mh label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+}
+.ue-r {
+  display: grid;
+  gap: 5px;
+  padding: 9px 12px;
+  border-bottom: 1px solid #2b333c;
+  font-weight: 600;
+}
+.ue-r:last-child {
+  border-bottom: 0;
+}
+.ue-v {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sm .ue-v input {
+  width: 76px;
+  height: 30px;
+  min-height: 0;
+  padding: 0 4px;
+  text-align: center;
+  font-weight: 700;
+}
+.ue-v small {
+  color: #9ba6b2;
+  font-size: 13.5px;
+  font-weight: 400;
+}
+.ue-v small.dn {
+  color: var(--bad);
+}
+.sm .ue-n {
+  margin: 0;
+  padding: 10px 12px;
+}
+.ue .h .lk {
+  margin-left: auto;
+}
+@media (max-width: 1180px) {
+  .ue2 .sm-g,
+  .ue3 .sm-g {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .sm .tr:has(.emo) > b {
   grid-column: 1 / 3;

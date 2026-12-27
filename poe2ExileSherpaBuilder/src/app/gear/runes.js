@@ -1,6 +1,5 @@
 // ---- 룬 바꾸기
 let RNS = null,
-  RO = null,
   RI = -1,
   roQ = '';
 let RNP = null;
@@ -104,7 +103,7 @@ document.addEventListener('click', e => {
   const s = r.E.find(s => s.id === id),
     z = skTo(skInfo(s), +sd),
     k = itK(s);
-  RO = null;
+  RI = -1;
   rbGo(() => {
     S.sn = { ...S.sn, [id]: { k, ...z } };
     const L = rnCur(s);
@@ -229,18 +228,12 @@ function rnList(s) {
 document.addEventListener('input', e => {
   if (e.target.id !== 'roq') return;
   roQ = e.target.value.trim();
-  $('rol').innerHTML = rnList(r.E.find(s => s.id === RO));
+  $('rol').innerHTML = rnList(gSel());
 });
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-nb],[data-nc],[data-nr],[data-nd],[data-nn]');
+  const b = e.target.closest('[data-nb],[data-nr],[data-nd],[data-nn]');
   if (!b) return;
   const d = b.dataset;
-  if (d.nc) {
-    RO = null;
-    RI = -1;
-    rbUp();
-    return;
-  }
   if (d.nb) {
     b.disabled = true;
     try {
@@ -250,12 +243,10 @@ document.addEventListener('click', async e => {
       say('룬 자료를 받지 못했어요. 다시 눌러 주세요.');
       return;
     }
-    RO = d.nb;
     RI = d.ni !== undefined ? +d.ni : -1;
     roQ = '';
     rbUp();
     $('roq')?.focus({ preventScroll: true });
-    $('roq')?.scrollIntoView({ block: 'nearest' });
     return;
   }
   if (d.nr) {
@@ -267,10 +258,7 @@ document.addEventListener('click', async e => {
   }
   const s = r.E.find(s => s.id === d.ns),
     cur = rnCur(s);
-  if (d.nn) {
-    RO = null;
-    RI = -1;
-  }
+  RI = -1;
   rbGo(() => {
     S.rn = {
       ...S.rn,

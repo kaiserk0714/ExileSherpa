@@ -16998,6 +16998,12 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
 .emc img { width: 24px; height: 24px; object-fit: contain; }
 .emc i:is(:hover, :focus)::after { content: attr(aria-label); position: absolute; right: 0; top: calc(100% + 4px); z-index: 5; padding: 3px 8px; font-size: 12px; font-weight: 400; font-style: normal; line-height: 1.4; color: #faf8f5; white-space: nowrap; background: #14120e; border: 1px solid #b8944f; border-radius: 4px; pointer-events: none; }
 .gn-k dt:not(:only-child) + dd.bl { flex: none; }
+
+/* 고유 목록: 좁은 PC 화면에서는 가운데를 넓히고 효과 글을 4줄까지만 보인다. 전체는 줄을 누르면 오른쪽 카드에 나온다 */
+@media (min-width: 861px) and (max-width: 1400px) {
+  .sm-g:has(#gux) { grid-template-columns: 270px minmax(0, 1fr) 310px; }
+  .sm .tr.lr[data-gp] small { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+}
 /* ExileSherpa 골드 디자인 (Agent.CF 시안). html[data-theme=gold] 일 때만 적용 */
 :root[data-theme=gold]{--bg:#14120e;--deep:#12100d;--pan:#25211a;--line:#493f2d;--ink:#faf8f5;--dim:#d1c4ad;--ac:#e8d5c0;--on:#14120e;--df:#6fdcab}
 :root[data-theme=gold] body{background:var(--bg);color:var(--ink)}

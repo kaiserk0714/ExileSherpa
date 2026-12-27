@@ -1,3 +1,7 @@
+# 1.71.3 | 2026-12-27 | Improved
+## Gear (desktop)
+- On screens up to 1400 wide, the unique list is wider and shows up to 4 lines of effects per item. Click a row to see everything on the right
+
 # 1.71.2 | 2026-12-27 | Improved
 ## Gear
 - Amulet cards now show the 3 instilled emotions as icons at the right end of the title bar. Hover an icon to see its name

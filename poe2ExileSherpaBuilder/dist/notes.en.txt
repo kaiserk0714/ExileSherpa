@@ -1,3 +1,11 @@
+# 1.71.2 | 2026-12-27 | Improved
+## Gear
+- Amulet cards now show the 3 instilled emotions as icons at the right end of the title bar. Hover an icon to see its name
+- The instilled passive and the catalyst are now labelled, such as "Catalyst: Flesh (Life) 20%"
+- Removed the Trade button from Suggested gear
+## Start page
+- Fixed the missing version number
+
 # 1.71.1 | 2026-12-27 | Improved
 ## Gear
 - Added a Trade button to every item in Suggested gear. It searches for that item with the mods you have checked

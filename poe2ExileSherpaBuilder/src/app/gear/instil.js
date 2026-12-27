@@ -15,6 +15,11 @@ const emH = n => {
     ? `<span class="emo">${L.map(e => `<span><img src="${GIMG}Currency/DistilledEmotions/${e[2]}.webp" alt="" loading="lazy" onerror="this.remove()">${esc(T(e[1], e[0]))}</span>`).join('')}</span>`
     : '';
 };
+// 카드 제목 줄 오른쪽 끝의 세 칸: 올리거나 누르면 액체 이름이 나온다
+const emC = n =>
+  `<span class="emc">${emOf(n)
+    .map(e => `<i tabindex="0" role="img" aria-label="장착한 액체 : ${esc(T(e[1], e[0]))}"><img src="${GIMG}Currency/DistilledEmotions/${e[2]}.webp" alt="" onerror="this.remove()"></i>`)
+    .join('')}</span>`;
 const anNd = n => [...E.N.values()].find(z => z.t === 1 && z.n === n),
   anHit = (n, q) => !q || nzt(`${nm(n)}${n.n}${(n._s || n.s).map(i => D9(i)).join(' ')}${emTx(n)}`).includes(q);
 // 장비에 넣은 노드 줄을 바꾼다. an이 비었으면 뺀다

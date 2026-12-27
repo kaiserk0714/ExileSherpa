@@ -7433,6 +7433,11 @@ const emH = n => {
     ? `<span class="emo">${L.map(e => `<span><img src="${GIMG}Currency/DistilledEmotions/${e[2]}.webp" alt="" loading="lazy" onerror="this.remove()">${esc(T(e[1], e[0]))}</span>`).join('')}</span>`
     : '';
 };
+// 카드 제목 줄 오른쪽 끝의 세 칸: 올리거나 누르면 액체 이름이 나온다
+const emC = n =>
+  `<span class="emc">${emOf(n)
+    .map(e => `<i tabindex="0" role="img" aria-label="Instilled: ${esc(T(e[1], e[0]))}"><img src="${GIMG}Currency/DistilledEmotions/${e[2]}.webp" alt="" onerror="this.remove()"></i>`)
+    .join('')}</span>`;
 const anNd = n => [...E.N.values()].find(z => z.t === 1 && z.n === n),
   anHit = (n, q) => !q || nzt(`${nm(n)}${n.n}${(n._s || n.s).map(i => D9(i)).join(' ')}${emTx(n)}`).includes(q);
 // 장비에 넣은 노드 줄을 바꾼다. an이 비었으면 뺀다
@@ -12088,7 +12093,7 @@ function gIt(k, s) {
     fx = R0.filter(o => fxS.has(o) && !o.L.every(z => gn9.has(tkey(z.src || z.l)))).map(o => ({
       ...gRw(o, im),
       x: '',
-      em: isAn(o.L[0].l) ? emH(anNd(o.L[0].l.slice(10)) || {}) : '',
+      ...(n => (n ? { t: `Passive: ${nm(n)} allocated`, an: n } : {}))(isAn(o.L[0].l) && anNd(o.L[0].l.slice(10))),
       c: o.g === 'C' && !/^Allocates /.test(o.L[0].l) ? 1 : 0,
       i9: o.L[0].i
     })),
@@ -16190,9 +16195,9 @@ function altGo(id, o) {
     }
   });
 }
-// 담아 둔 장비를 끼지 않고 f로 그린다: 그 부위 하나만 잠깐 바꿔 만들고 되돌린다
+// 담아 둔 장비를 끼지 않고 카드로 그린다: 그 부위 하나만 잠깐 바꿔 만들고 되돌린다
 let gRs = -1;
-function altIn(id, o, f) {
+function altCard(id, o, c = { noPin: 1 }) {
   const s0 = r.E.find(s => s.id === id),
     k = o.ri && gW(id) ? KOI.B[o.ri.b]?.[1] : '',
     b0 = s0.og || s0,
@@ -16215,16 +16220,13 @@ function altIn(id, o, f) {
     applyVal();
     applyForge();
     applyRune();
-    return f(r.E.find(s => s.id === id));
+    return gCard(id, gIt(id, r.E.find(s => s.id === id)), c);
   } finally {
     for (const [q, v] of S9) S[q] = v;
     r.E = E0;
     WU = W0;
   }
 }
-const altCard = (id, o, c = { noPin: 1 }) => altIn(id, o, s => gCard(id, gIt(id, s), c)),
-  // 거래소 버튼: 낀 장비가 아니라 담아 둔 장비를 찾으므로 누를 때 주소를 다시 만들지 않는다(data-tg 없음)
-  altT = (id, z) => (z.k[0] || z.k[1] ? altIn(id, z.o, s => (trOk(s) ? trBtn(s, 'h').replace(/ data-tg="[^"]*"/, '') : '')) : '');
 const altN = z => T(z.k[0], z.k[1]) || 'Empty',
   altC = (id, z) => altCard(id, z.o, z.o.uw ? {} : { trx: trxK(id) });
 // 추천 장비함 창: 담은 순서대로 번호를 붙이고, 줄을 누르면 오른쪽에 그 아이템이 나온다
@@ -16248,7 +16250,7 @@ function altBox(s) {
                 ? gyTx(z.d)
                 : ''
               : gyEdH(`data-one="1" data-ald="${id}" data-i="${i}" aria-label="Recommended item note"`, z.d, 'When to use it and what to look for (type @ for skills)'),
-            b: `${i === i0 ? '' : `<button class="btn on" data-gal="on" data-s="${id}" data-i="${i}">Wear</button>`}${altT(s.id, z)}${gyV ? '' : `<button class="btn" data-gal="rm" data-s="${id}" data-i="${i}">Delete</button>`}`,
+            b: `${i === i0 ? '' : `<button class="btn on" data-gal="on" data-s="${id}" data-i="${i}">Wear</button>`}${gyV ? '' : `<button class="btn" data-gal="rm" data-s="${id}" data-i="${i}">Delete</button>`}`,
             at: ` data-gal="see" data-s="${id}" data-i="${i}"`,
             c: i === gRs ? 'on' : ''
           })
@@ -25136,11 +25138,15 @@ function gCardN(z, o, { L, rq, R, rw, xs, fx, rn, AF9 }) {
       `<div${String(v).replace(/<[^>]*>/g, '').length > 16 ? ' class="w"' : ''}><dt>${n}</dt><dd${v0 ? ' class="bl"' : ''}>${v}${v0 ? `<small title="Value before mods and quality">(${v0})</small>` : ''}</dd></div>`,
     ND = '<span class="no">-</span>',
     L1 = L.filter(q => q[1]),
+    ct = CTN[z.ct],
+    an = fx.find(y => y.an && emOf(y.an).length)?.an,
     B = [
       ...(z.ql || z.il
         ? [
             z.ql
-              ? `<div><dt>${z.ct && CTN[z.ct] ? `${CTN[z.ct].match(/\((.+?)[,)]/)[1]} quality` : 'Quality'}</dt><dd class="bl">+${z.ql}%</dd></div>`
+              ? ct
+                ? `<div class="w"><dt>Catalyst: ${esc(T(ct.replace(' (', '('), ct))}</dt><dd class="bl">${z.ql}%</dd></div>`
+                : `<div><dt>Quality</dt><dd class="bl">+${z.ql}%</dd></div>`
               : cl('Quality', ND),
             z.K9 === 'n' || z.K9 === 'f' ? '' : cl('Item level', z.il || ND)
           ]
@@ -25156,8 +25162,8 @@ function gCardN(z, o, { L, rq, R, rw, xs, fx, rn, AF9 }) {
         .join(''),
     rr = ['Rare', 'Suggested rares', 'Magic', 'Normal'].includes(z.n2),
     row = (t, b) => `<div class="gv-ln"><span class="gv-tt"></span>${t}${b || '<span></span>'}</div>`;
-  return `<article class="gv-card gn-k g-${z.rar}${xs.has('f') ? ' fr' : ''}${xs.has('d') ? ' ab' : ''}"><header class="gv-ct"><span class="gv-im">${gPic(z.u, z.b, '')}</span><div><b>${esc(z.n1)}</b><b>${esc(z.n2)}${rr ? ` ${esc(z.ty)}` : z.ty ? `<small>${esc(z.ty)}</small>` : ''}${z.cor ? ` <span class="gv-cor">${z.cor === 2 ? 'Twice corrupted' : 'Corrupted'}</span>` : ''}</b></div></header>${B ? `<dl>${B}</dl>` : ''}${rq ? `<p class="rq"><span class="dim">Requires:</span> ${rq}</p>` : ''}
-  ${sec('i', 'Implicit', fx.map(y => row(`<span class="gv-mt${y.c ? ' gv-cor' : y.e ? ' no' : y.bo ? ' bo' : ''}">${y.c ? '<em class="gv-tg c">Corrupted</em> ' : y.f ? '<em class="gv-tg r">Runeforging</em> ' : ''}${esc(y.t)}${y.rg ? ` <small class="dim">[${y.rg}]</small>` : ''}${y.em || ''}</span>`)).join(''))}${sec('r', 'Rune sockets', rn.map((y, i) => row(`<span class="gv-mt${y.e ? ' no' : ''}"${y.d ? ` title="${esc(y.t)}"` : ''}>${y.e ? 'Empty rune socket' : esc(y.d || y.t)}</span>`, o.rune ? `<button class="stb" data-gv="rune" data-ri="${y.e ? -1 : i}">${y.e ? 'Add a rune' : 'Swap'}</button>` : '')).join(''))}${z.wj ? sec('r', 'Socketed jewel', [`Socketed jewel: ${z.wj.name}`, ...z.wj.tr.map(t => T(t[1], t[0]))].map((t, i) => row(`<span class="gv-mt${i ? '' : ' no'}">${esc(t)}</span>`)).join('')) : ''}${z.mr ? `<p class="dim">Mods reflected from ${esc(z.mr)}</p>` : ''}${sec('p', 'Prefix', ln(1))}${sec('s', 'Suffix', ln(0))}${sec('u', AF9 ? 'Other modifiers' : z.u ? 'Unique mods' : 'Modifier', ln(undefined))}</article>`;
+  return `<article class="gv-card gn-k g-${z.rar}${xs.has('f') ? ' fr' : ''}${xs.has('d') ? ' ab' : ''}"><header class="gv-ct"><span class="gv-im">${gPic(z.u, z.b, '')}</span><div><b>${esc(z.n1)}</b><b>${esc(z.n2)}${rr ? ` ${esc(z.ty)}` : z.ty ? `<small>${esc(z.ty)}</small>` : ''}${z.cor ? ` <span class="gv-cor">${z.cor === 2 ? 'Twice corrupted' : 'Corrupted'}</span>` : ''}</b></div>${an ? emC(an) : ''}</header>${B ? `<dl>${B}</dl>` : ''}${rq ? `<p class="rq"><span class="dim">Requires:</span> ${rq}</p>` : ''}
+  ${sec('i', 'Implicit', fx.map(y => row(`<span class="gv-mt${y.c ? ' gv-cor' : y.e ? ' no' : y.bo ? ' bo' : ''}">${y.c ? '<em class="gv-tg c">Corrupted</em> ' : y.f ? '<em class="gv-tg r">Runeforging</em> ' : ''}${esc(y.t)}${y.rg ? ` <small class="dim">[${y.rg}]</small>` : ''}</span>`)).join(''))}${sec('r', 'Rune sockets', rn.map((y, i) => row(`<span class="gv-mt${y.e ? ' no' : ''}"${y.d ? ` title="${esc(y.t)}"` : ''}>${y.e ? 'Empty rune socket' : esc(y.d || y.t)}</span>`, o.rune ? `<button class="stb" data-gv="rune" data-ri="${y.e ? -1 : i}">${y.e ? 'Add a rune' : 'Swap'}</button>` : '')).join(''))}${z.wj ? sec('r', 'Socketed jewel', [`Socketed jewel: ${z.wj.name}`, ...z.wj.tr.map(t => T(t[1], t[0]))].map((t, i) => row(`<span class="gv-mt${i ? '' : ' no'}">${esc(t)}</span>`)).join('')) : ''}${z.mr ? `<p class="dim">Mods reflected from ${esc(z.mr)}</p>` : ''}${sec('p', 'Prefix', ln(1))}${sec('s', 'Suffix', ln(0))}${sec('u', AF9 ? 'Other modifiers' : z.u ? 'Unique mods' : 'Modifier', ln(undefined))}</article>`;
 }
 // ---- 내보내기
 const copy = async (t, m) => {

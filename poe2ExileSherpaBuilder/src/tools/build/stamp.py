@@ -41,6 +41,7 @@ write(ROOT + "poe2.html", s)
 
 # 첫 화면: 버전, 올린 시각(한국), 게임 자료 버전
 ver = read("../version.txt").strip()
+assert re.fullmatch(r"\d+\.\d+\.\d+", ver), ("version.txt", ver)
 now = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9)).strftime("%Y-%m-%d %H:%M")
 patch = json.load(open("data.json"))[0]["V"]["p"]
 s = read(ROOT + "index.html")

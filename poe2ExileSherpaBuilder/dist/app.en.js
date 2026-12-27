@@ -3885,6 +3885,7 @@ const has2 = (g, ...t) => t.every(k => g.st.includes(k)),
 const MTK = {
     'Enduring Legacy': ['Banner', g => has2(g, 'Banner')],
     Blasphemy: ['Curse', g => has2(g, 'AppliesCurse') && !has2(g, 'Mark')],
+    'Ezomyte Standard': ['Curse', g => has2(g, 'AppliesCurse') && !has2(g, 'Mark')],
     'Hand of Chayula': ['Mark or curse', g => has2(g, 'AppliesCurse') || has2(g, 'Mark')],
     'Spell Totem': ['Spell', g => has2(g, 'Spell', 'Totemable') && !has2(g, 'Cooldown')],
     'Ancestral Warrior Totem': ['Mace skill', g => has2(g, 'Attack') && /Mace/.test(g.w) && !has2(g, 'Channel')],
@@ -4243,8 +4244,9 @@ const gCur = () => {
   const x = GU.x && IM?.xs?.find(z => z.n === GU.x);
   if (x) {
     const z = gXz(x),
-      L = z.sup;
-    return { z, g: z.g, L, max: Math.max(L.length, S.so?.[x.n] ?? 5) };
+      L = z.sup,
+      nK = kidsOf(z).length;
+    return { z, g: z.g, L, max: Math.max(L.length, (S.so?.[x.n] ?? 5) - nK) };
   }
   GU.x = '';
   const z = GU.sel && [...r.F, ...r.S.use].find(z => z.g.n === GU.sel && !inPar(z));
@@ -4377,6 +4379,41 @@ const GXD = {
     g: 'Persistent, Trigger, Meta',
     st: ['HasReservation', 'OngoingSkill', 'Meta', 'Persistent', 'Buff', 'GeneratesEnergy', 'TriggersOtherSkill'],
     t: 'Gains Energy on Block and triggers socketed spells when full'
+  },
+  'Ezomyte Standard': {
+    lt: ['buff', 'meta', 'persistent'],
+    k: 'Ezomyte Standard',
+    g: 'Persistent, Meta',
+    st: ['HasReservation', 'OngoingSkill', 'Meta', 'Persistent', 'Buff', 'IsBlasphemy'],
+    t: 'Your placed Banners apply the socketed Curse Skill to any enemies within their area'
+  },
+  'Karui Standard': {
+    lt: ['area', 'duration', 'persistent', 'physical'],
+    k: 'Karui Standard',
+    g: 'AoE, Duration, Persistent',
+    st: ['HasReservation', 'OngoingSkill', 'Persistent', 'Buff', 'Duration'],
+    t: 'Your placed Banners periodically thrust Earthen protrusions from the ground. Warcries performed near these protrusions will cause them to shatter, Slamming surrounding enemies and Buffing nearby Allies'
+  },
+  'Maraketh Standard': {
+    lt: ['area', 'duration', 'persistent'],
+    k: 'Maraketh Standard',
+    g: 'AoE, Duration, Persistent',
+    st: ['HasReservation', 'OngoingSkill', 'Persistent', 'Buff', 'Duration'],
+    t: 'Your placed Banners periodically kick up Whirlwinds, Slowing enemies and Blinding them in its area of effect. Entering or leaving the Whirlwind collapses it, dealing damage, causing Knockback and Buffing nearby Allies'
+  },
+  'Vaal Standard': {
+    lt: ['area', 'duration', 'persistent', 'physical'],
+    k: 'Vaal Standard',
+    g: 'AoE, Duration, Persistent',
+    st: ['HasReservation', 'OngoingSkill', 'Persistent', 'Buff', 'Duration'],
+    t: 'Your placed Banners periodically form fields of Blood Ground, dealing damage over time to enemies in its area of effect, and Buffing Allies that enter them for a short time'
+  },
+  'Kalguuran Standard': {
+    lt: ['area', 'duration', 'persistent', 'lightning'],
+    k: 'Kalguuran Standard',
+    g: 'AoE, Duration, Persistent',
+    st: ['HasReservation', 'OngoingSkill', 'Persistent', 'Buff', 'Duration'],
+    t: 'Your placed Banners periodically mark the ground with runes. These Runemarks explode when enemies approach, dealing Attack damage that is not based on your Weapon\'s damage, applying Electrocution Buildup, and Buffing nearby Allies'
   }
 };
 const GXG = new Map(),

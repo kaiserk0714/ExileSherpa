@@ -1,3 +1,7 @@
+# 1.71.11 | 2026-12-27 | Added
+## Ascendancy / gear skills
+- Vaal/Karui/Maraketh/Ezomyte/Kalguuran Standard (banner) skills granted by the Duelist Artefact ascendancy nodes now show proper name and description in the ascendancy/gear skill list
+
 # 1.71.10 | 2026-12-27 | Improved
 ## Community
 - Board list date now shows on two lines (date/time) in a smaller font

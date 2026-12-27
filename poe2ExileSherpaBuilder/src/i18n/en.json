@@ -4061,5 +4061,15 @@
 "30일": "30 days",
 "거래소 검색에 넣기": "Include in trade search",
 "디자인: 기본": "Design: Default",
-"디자인: 골드": "Design: Gold"
+"디자인: 골드": "Design: Gold",
+"마라케스 전기": "Maraketh Standard",
+"바알 전기": "Vaal Standard",
+"카루이 전기": "Karui Standard",
+"칼구르 전기": "Kalguuran Standard",
+"에조미어 전기": "Ezomyte Standard",
+"세운 배너 깃발이 장착한 저주 스킬을 범위 안의 모든 적에게 겁니다": "Your placed Banners apply the socketed Curse Skill to any enemies within their area",
+"세운 배너 깃발이 주기적으로 땅에서 흙더미를 밀어 올립니다. 그 근처에서 함성을 쓰면 흙더미가 부서지며 주변 적을 가격하고 동료를 강화합니다": "Your placed Banners periodically thrust Earthen protrusions from the ground. Warcries performed near these protrusions will cause them to shatter, Slamming surrounding enemies and Buffing nearby Allies",
+"세운 배너 깃발이 주기적으로 회오리를 일으켜 범위 안의 적을 느리게 하고 실명시킵니다. 회오리에 들어가거나 나오면 회오리가 무너지며 피해를 주고 넉백시키며 동료를 강화합니다": "Your placed Banners periodically kick up Whirlwinds, Slowing enemies and Blinding them in its area of effect. Entering or leaving the Whirlwind collapses it, dealing damage, causing Knockback and Buffing nearby Allies",
+"세운 배너 깃발이 주기적으로 피의 지대를 만들어 범위 안의 적에게 지속 피해를 주고, 들어온 동료를 잠시 강화합니다": "Your placed Banners periodically form fields of Blood Ground, dealing damage over time to enemies in its area of effect, and Buffing Allies that enter them for a short time",
+"세운 배너 깃발이 주기적으로 바닥에 룬 표식을 남깁니다. 적이 다가오면 표식이 터지며 무기와 무관한 공격 피해를 주고 감전 누적을 걸며, 동료를 강화합니다": "Your placed Banners periodically mark the ground with runes. These Runemarks explode when enemies approach, dealing Attack damage that is not based on your Weapon's damage, applying Electrocution Buildup, and Buffing nearby Allies"
 }

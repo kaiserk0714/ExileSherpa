@@ -6,6 +6,7 @@ const has2 = (g, ...t) => t.every(k => g.st.includes(k)),
 const MTK = {
     'Enduring Legacy': ['깃발', g => has2(g, 'Banner')],
     Blasphemy: ['저주', g => has2(g, 'AppliesCurse') && !has2(g, 'Mark')],
+    'Ezomyte Standard': ['저주', g => has2(g, 'AppliesCurse') && !has2(g, 'Mark')],
     'Hand of Chayula': ['징표·저주', g => has2(g, 'AppliesCurse') || has2(g, 'Mark')],
     'Spell Totem': ['주문', g => has2(g, 'Spell', 'Totemable') && !has2(g, 'Cooldown')],
     'Ancestral Warrior Totem': ['철퇴 스킬', g => has2(g, 'Attack') && /Mace/.test(g.w) && !has2(g, 'Channel')],

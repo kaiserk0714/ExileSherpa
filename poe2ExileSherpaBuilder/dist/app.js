@@ -3887,6 +3887,7 @@ const has2 = (g, ...t) => t.every(k => g.st.includes(k)),
 const MTK = {
     'Enduring Legacy': ['깃발', g => has2(g, 'Banner')],
     Blasphemy: ['저주', g => has2(g, 'AppliesCurse') && !has2(g, 'Mark')],
+    'Ezomyte Standard': ['저주', g => has2(g, 'AppliesCurse') && !has2(g, 'Mark')],
     'Hand of Chayula': ['징표·저주', g => has2(g, 'AppliesCurse') || has2(g, 'Mark')],
     'Spell Totem': ['주문', g => has2(g, 'Spell', 'Totemable') && !has2(g, 'Cooldown')],
     'Ancestral Warrior Totem': ['철퇴 스킬', g => has2(g, 'Attack') && /Mace/.test(g.w) && !has2(g, 'Channel')],
@@ -4245,8 +4246,9 @@ const gCur = () => {
   const x = GU.x && IM?.xs?.find(z => z.n === GU.x);
   if (x) {
     const z = gXz(x),
-      L = z.sup;
-    return { z, g: z.g, L, max: Math.max(L.length, S.so?.[x.n] ?? 5) };
+      L = z.sup,
+      nK = kidsOf(z).length;
+    return { z, g: z.g, L, max: Math.max(L.length, (S.so?.[x.n] ?? 5) - nK) };
   }
   GU.x = '';
   const z = GU.sel && [...r.F, ...r.S.use].find(z => z.g.n === GU.sel && !inPar(z));
@@ -4379,6 +4381,41 @@ const GXD = {
     g: 'Persistent, Trigger, Meta',
     st: ['HasReservation', 'OngoingSkill', 'Meta', 'Persistent', 'Buff', 'GeneratesEnergy', 'TriggersOtherSkill'],
     t: '막기에 성공하면 에너지를 얻고, 가득 차면 장착한 주문이 발동합니다'
+  },
+  'Ezomyte Standard': {
+    lt: ['buff', 'meta', 'persistent'],
+    k: '에조미어 전기',
+    g: 'Persistent, Meta',
+    st: ['HasReservation', 'OngoingSkill', 'Meta', 'Persistent', 'Buff', 'IsBlasphemy'],
+    t: '세운 배너 깃발이 장착한 저주 스킬을 범위 안의 모든 적에게 겁니다'
+  },
+  'Karui Standard': {
+    lt: ['area', 'duration', 'persistent', 'physical'],
+    k: '카루이 전기',
+    g: 'AoE, Duration, Persistent',
+    st: ['HasReservation', 'OngoingSkill', 'Persistent', 'Buff', 'Duration'],
+    t: '세운 배너 깃발이 주기적으로 땅에서 흙더미를 밀어 올립니다. 그 근처에서 함성을 쓰면 흙더미가 부서지며 주변 적을 가격하고 동료를 강화합니다'
+  },
+  'Maraketh Standard': {
+    lt: ['area', 'duration', 'persistent'],
+    k: '마라케스 전기',
+    g: 'AoE, Duration, Persistent',
+    st: ['HasReservation', 'OngoingSkill', 'Persistent', 'Buff', 'Duration'],
+    t: '세운 배너 깃발이 주기적으로 회오리를 일으켜 범위 안의 적을 느리게 하고 실명시킵니다. 회오리에 들어가거나 나오면 회오리가 무너지며 피해를 주고 넉백시키며 동료를 강화합니다'
+  },
+  'Vaal Standard': {
+    lt: ['area', 'duration', 'persistent', 'physical'],
+    k: '바알 전기',
+    g: 'AoE, Duration, Persistent',
+    st: ['HasReservation', 'OngoingSkill', 'Persistent', 'Buff', 'Duration'],
+    t: '세운 배너 깃발이 주기적으로 피의 지대를 만들어 범위 안의 적에게 지속 피해를 주고, 들어온 동료를 잠시 강화합니다'
+  },
+  'Kalguuran Standard': {
+    lt: ['area', 'duration', 'persistent', 'lightning'],
+    k: '칼구르 전기',
+    g: 'AoE, Duration, Persistent',
+    st: ['HasReservation', 'OngoingSkill', 'Persistent', 'Buff', 'Duration'],
+    t: '세운 배너 깃발이 주기적으로 바닥에 룬 표식을 남깁니다. 적이 다가오면 표식이 터지며 무기와 무관한 공격 피해를 주고 감전 누적을 걸며, 동료를 강화합니다'
   }
 };
 const GXG = new Map(),

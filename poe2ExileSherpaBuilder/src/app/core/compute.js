@@ -50,7 +50,6 @@ function gen(keep) {
     S.fg = {};
     S.jw = {};
     S.ph = 0;
-    RO = null;
     RI = -1;
     riOff();
     RB = null;

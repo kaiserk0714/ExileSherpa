@@ -332,11 +332,12 @@ const chPob = () => {
     }
   return { ...o, ...flPob() };
 };
-function chTr(c) {
+function chTr(c, t) {
   if (c.u) return tuA(chU(c.u)).replace('class="lk', 'class="btn');
   const Z = trS(),
     pc = Z.p / 100,
-    F = c.m.map(([g, , v]) => ({ id: `explicit.stat_${CHM[g][1]}`, value: { min: v < 1 ? v : Math.max(1, Math.floor(v * pc)) } })),
+    off = S.trx?.[t] || [],
+    F = c.m.filter(m => !off.includes(tkey(chLn(m)))).map(([g, , v]) => ({ id: `explicit.stat_${CHM[g][1]}`, value: { min: v < 1 ? v : Math.max(1, Math.floor(v * pc)) } })),
     P = trPr();
   return `<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(turl({ status: { option: Z.st }, filters: { ...trRty(F.length ? 'mg' : 'no'), ...P }, type: (Z.s === 'kr' && (c.b === 'Cleansing Charm' ? '정화의 호신부' : jbk(c.b))) || c.b, stats: [{ type: 'and', filters: F }] }))}">거래소</a>`;
 }
@@ -373,10 +374,14 @@ function chFind() {
         (!q || nz(`${u.k || ''} ${u.n} ${u.bk || ''} ${u.b} ${u.m.map(i => D.S[i].join(' ')).join(' ')}`).includes(q))
     ).sort((a, b) => gn(a).localeCompare(gn(b), 'ko')),
     c = chAt(chK);
-  return `<p class="dim">${L.length ? `${L.length}개 찾았어요` : '찾는 호신부가 없어요. 이름이나 효과 일부만 써 보세요.'}</p>${L.map(u => {
-    const on = c?.u === u.n;
-    return `<div class="opt">${gTh(u.n, 'u', u.b)}<div class="gr"><b class="nl u">${esc(fulN(u))}</b><small class="ef">${u.m.map(i => esc(jrg(T(D.S[i][1], D.S[i][0])))).join('<br>')}</small></div>${tuA(u).replace('class="lk', 'class="btn')}${on ? '<span class="tg jon">장착 중</span>' : `<button class="btn on" data-chu="${esc(u.n)}">착용</button>`}</div>`;
-  }).join('')}`;
+  guL = L.map(u => u.n);
+  return {
+    n: wnC(L.length, L.length),
+    x: '',
+    h:
+      L.map(u => guRow(u, { on: c?.u === u.n, s: guEf(u), b: guBt(u, c?.u === u.n, `data-chu="${esc(u.n)}"`) })).join('') ||
+      '<p class="dim">검색 결과가 없어요</p>'
+  };
 }
 $('t-gear').addEventListener('click', e => {
   const b = e.target.closest('[data-chu]');

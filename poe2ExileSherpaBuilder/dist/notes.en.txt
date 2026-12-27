@@ -1,3 +1,13 @@
+# 1.71.0 | 2026-12-27 | Improved
+## Gear (desktop)
+- Craft new, Edit item, Runeforging, Swap to a unique, Add a rune, Suggested gear and the jewel stash now share one layout: stats on the left, the list in the middle, the item on the right
+- Window names are colour-coded: green for new, gold for edit, blue for the rest. The item name is at the bottom left
+- Add a rune now opens the rune list directly
+- Click a row in a unique list to see that item on the right
+- Choosing mods for unique jewels has its own window, and the jewel stash is sorted by DPS gain
+- Charm, flask and jewel menus now use their own names, such as New charm, Edit flask and Swap to a unique jewel
+- Added required marks and trade checkboxes to charm, flask and jewel mods and to set 2 weapons
+
 # 1.70.1 | 2026-12-27 | Fixed
 ## Calculations
 - Fixed DPS ignoring increased damage while affected by a Herald, resistance penetration on hits with this weapon, extra damage of all elements, and less attack damage

@@ -15375,40 +15375,59 @@ div.sm {
   height: 22px;
   object-fit: contain;
 }
-.ua-r {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 70px 72px;
-  gap: 10px;
-  align-items: center;
-  padding: 9px 0;
-  border-bottom: 1px solid rgba(155, 166, 178, 0.18);
-}
-.ua-r small {
+.ue .rn.an small {
   display: block;
-  color: #9ba6b2;
-  font-size: 13px;
 }
-.ua-r > .u {
-  color: #4fd39a;
+.ue .rn.an {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+.sm .rn.at {
+  background: #26303b;
+  box-shadow: inset 3px 0 0 #e0b868;
+}
+.ue .rn .btn {
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+.ue-r {
+  display: grid;
+  gap: 5px;
+  padding: 9px 12px;
+  border-bottom: 1px solid #2b333c;
+  font-weight: 600;
+}
+.ue-r:last-child {
+  border-bottom: 0;
+}
+.ue-v {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sm .ue-v input {
+  width: 76px;
+  height: 30px;
+  min-height: 0;
+  padding: 0 4px;
+  text-align: center;
   font-weight: 700;
-  text-align: right;
 }
-.ua-r > .u.dn {
-  color: #ff9b94;
+.ue-v small {
+  color: #9ba6b2;
+  font-size: 13.5px;
+  font-weight: 400;
 }
-.ua-r .btn {
-  justify-content: center;
-  padding: 0;
-  min-height: 34px;
+.ue-v small.dn {
+  color: var(--bad);
 }
-#uaq {
-  width: 100%;
+.sm .ue-n {
+  margin: 0;
+  padding: 10px 12px;
 }
-.sm .tr:has(.emo) > b {
-  grid-column: 1 / 3;
-}
-.sm .tr:has(.emo) > b + span {
-  display: none;
+.ue .h .lk {
+  margin-left: auto;
 }
 .sm .rn.an > span {
   white-space: normal;
@@ -16908,30 +16927,57 @@ dialog.ad .ad-per .btn {
 .sm-k { display: inline-block; margin-right: 9px; padding: 3px 11px; border-radius: 5px; background: #e0b868; color: #17130a; font-size: 15px; }
 .sm-k.n { background: #6fd08c; }
 
-/* 추천 장비 창: 왼쪽 목록만 스크롤, 오른쪽은 고른 장비 */
-.gv-db:has(> .gr-w) { overflow: hidden; }
-.gr-w { display: grid; grid-template-columns: minmax(0, 1fr) 430px; gap: 16px; align-items: start; }
-.gr-l { max-height: min(600px, calc(var(--wnh, 100vh) - 130px)); overflow-y: auto; padding: 0 12px 0 4px; }
-.gr-c { max-height: min(600px, calc(var(--wnh, 100vh) - 130px)); overflow-y: auto; }
-.gr-w .gy-ao { flex-wrap: nowrap; }
-.gr-i, .gr-n { padding: 0; border: 0; background: none; cursor: pointer; font: inherit; text-align: left; }
-.gr-i { flex: none; border-radius: 5px; }
-.gr-n { font-size: 17px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
-.gy-ao.on .gr-i { outline: 2px solid #e0b868; outline-offset: 2px; }
-.gr-w .btn { flex: none; min-width: 62px; }
-.gr-w .btn.gr-x { color: #ff9c9c !important; }
-.gr-n.q-mg { color: #8f97ff; }
-@media (max-width: 860px) {
-  .gv-db:has(> .gr-w) { overflow: auto; }
-  .gr-w { grid-template-columns: minmax(0, 1fr); }
-  .gr-l { max-height: 44vh; padding: 0; }
-  .gr-c { max-height: none; }
-  .gr-w .gy-ao { flex-wrap: wrap; }
-  .gr-w .gy-ao > .gr { flex: 1 1 calc(100% - 120px); }
+.sm-k.bl { background: #8fb3ff; color: #14120e; }
+.sm-k:not(.n, .bl) { background: #e6c987; color: #14120e; }
+.sm-t #nk-s:disabled { opacity: .45; cursor: not-allowed; }
+
+/* 모든 장비 창: 왼쪽 칸은 촘촘하게, 맨 아래에 아이템 이름 */
+.sm .sm-n.p { position: sticky; bottom: 0; z-index: 2; flex: none; margin-top: auto; padding: 9px 10px; text-align: center; font-weight: 700; color: var(--uq); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sm .M > .sm-n.p { margin-top: 0; border-width: 1px 0 0; border-radius: 0; }
+.ue3 .sm-g { grid-template-columns: minmax(0, 1fr) 340px; }
+@media (min-width: 861px) {
+  .sm-g > .L { gap: 4px; }
+  .sm-g > .L .h { min-height: 30px; padding-top: 4px; padding-bottom: 4px; }
+  .sm-g > .L .rn { min-height: 0; padding-top: 2px; padding-bottom: 2px; }
+  .sm-g > .L .em { height: auto; margin: 3px 8px; padding: 2px 8px; }
 }
-@media (max-width: 1340px) {
-  .sm-n { display: none; }
-  .sm-k { margin-right: 0; }
+/* 목록 한 줄: 그림, 이름과 설명, DPS 변화, 버튼. 버튼은 줄마다 한 줄 */
+.sm .tr.lr { grid-template-columns: minmax(0, 1fr) 62px auto; gap: 8px; }
+.sm .tr.lr.im { grid-template-columns: 44px minmax(0, 1fr) 62px auto; gap: 8px 10px; }
+.sm .tr.an4 { grid-template-columns: minmax(0, 1fr) max-content auto auto; gap: 8px; }
+:lang(en) .sm .tr.an4 { grid-template-columns: minmax(0, 1fr) max-content auto auto; gap: 6px; }
+:lang(en) .sm .tr.lr { grid-template-columns: minmax(0, 1fr) auto auto; }
+:lang(en) .sm .tr.lr.im { grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 8px; }
+:lang(en) .sm .tr:is(.lr, .an4) .btn { padding: 0 7px; min-width: 46px; }
+.sm .tr.lr[data-gp], .sm .tr.lr[data-glb], .sm .tr.lr[data-gal] { cursor: pointer; }
+.sm .tr .gv-th:nth-child(1) { width: 44px; height: 44px; padding: 2px; border: 1px solid #493f2d; border-radius: 4px; background: #1b1813; }
+:root[data-theme=gold] .sm .tr .gv-th:nth-child(1) { border-color: #493f2d; background: #1b1813; }
+.ue .ls { padding: 6px 0 0 8px; }
+.sm .lb { display: flex; gap: 4px; justify-content: flex-end; }
+.sm .lb .btn { flex: none; min-width: 52px; padding: 0 9px; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; }
+.sm .tr > .u.dn { color: var(--bad); }
+.sm .tr .emo { margin: 0; font-size: 12px; line-height: 1.3; }
+.sm .tr .emo img { width: 16px; height: 16px; }
+:lang(en) .sm .tr .emo { font-size: 11px; letter-spacing: -.1px; }
+:lang(en) .sm .tr .emo img { width: 13px; height: 13px; }
+:lang(en) .sm .tr .emo > span { gap: 3px; }
+.sm .won { margin-left: 8px; font-style: normal; font-size: 13px; font-weight: 400; color: #bfad8e; }
+.sm .lq { padding: 8px 8px 0; flex: none; }
+.sm .lq input { width: 100%; min-height: 34px; padding: 7px 10px; border: 1px solid #566274; border-radius: 5px; background: var(--deep); color: var(--ink); font: inherit; }
+:root[data-theme=gold] .sm .lq input { border-color: #493f2d; background: #1b1813; }
+.sm .rnb { flex: 1; min-width: 0; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.sm .rnb span, .sm .rnb small { display: block; }
+.sm .em0.at .em { border-color: currentColor; color: var(--ink); }
+.sm .wnb { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; }
+.sm .wnb .btn { min-width: 0; padding: 0 4px; justify-content: center; }
+.sm .gv-w2 select { width: 100%; }
+@media (max-width: 1180px) {
+  .ue3 .sm-g { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  .sm.sm .tr.lr, .sm.sm .tr.an4 { grid-template-columns: minmax(0, 1fr) auto; }
+  .sm.sm .tr.lr.im { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .sm .tr .lb { grid-column: 1 / -1; }
 }
 
 /* 영어 속성 이름(Physical, Lightning)이 단어 중간에서 꺾이지 않게 */

@@ -398,25 +398,6 @@ function szLeft() {
         `<button class="h" data-sz="cat:${c}" aria-pressed="${SZ.cat === c}"><b class="${SMC[c]}x">${SMN[c]}</b><span>${L.length} / ${m}${op ? '' : ' (잠김)'}</span></button>${L.map(([z, i]) => szSl(z, i)).join('')}${szAd(c, `${SMN[c]} 추가`, !op).repeat(Math.max(0, m - L.length))}`
       );
     };
-  if (SZ.u) {
-    const st = `<section class="p st"><div class="h"><b>착용 후 스탯</b></div><div id="rbh">${szHead()}</div></section>`,
-      cor = sec(
-        2,
-        `<div class="hd"><div class="h"><b class="ccx">타락 부여</b>${SZ.c ? COR : ''}</div><button class="btn sw" data-sz="cor" aria-pressed="${!!SZ.c}">${SZ.c ? '타락 해제' : '타락시키기'}</button></div>${SZ.c ? (SZ.cl ? szSl(SZ.cl, 'c') : szAd(2, '고정 옵션 고르기')) : ''}`
-      ),
-      lk = !!SZ.c,
-      h1 = (c, t, n) =>
-        `<button class="h" data-sz="cat:${c}" aria-pressed="${SZ.cat === c}"><b class="ppx">${t}</b><span>${n}${lk ? ' (잠김)' : ''}</span></button>`;
-    if (szU(HW)) return `${st}${box(1)}${box(0)}${cor}`;
-    if (szU(PB))
-      return `${st}<section class="p pp${SZ.cat === 1 ? ' sel' : ''}">${h1(1, '스킬 레벨', `${SZ.L.length} / 1`)}${SZ.L.length ? szSl(SZ.L[0], 0) : szAd(1, '스킬 고르기', lk)}</section>${cor}`;
-    const C = psC();
-    return `${st}${PST.map(([t, n]) => {
-      const a = SZ.af[t],
-        k = a && AFFI[a];
-      return `<section class="p pp${SZ.cat === t ? ' sel' : ''}">${h1(t, `${n} 친화력`, a ? `${Math.min(C(k[0]), k[1].length)} / ${k[1].length} 켜짐` : t === 'greater' ? '없을 수 있음' : '')}${a ? `<div class="rn"><span>${esc(psN(a))}</span><button class="x" data-sz="af:${t}:"${lk ? ' disabled' : ''} aria-label="${esc(psN(a))} 빼기">✕</button></div>` : szAd(t, '친화력 고르기', lk)}</section>`;
-    }).join('')}${cor}`;
-  }
   const ot = jw ? SZ.L.map((z, i) => [z, i]).filter(([z]) => !z.o) : [],
     on = !!SZ.c,
     body = !on

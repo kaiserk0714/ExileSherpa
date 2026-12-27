@@ -51,7 +51,7 @@ function altGo(id, o) {
 }
 // 담아 둔 장비를 끼지 않고 카드로 그린다: 그 부위 하나만 잠깐 바꿔 만들고 되돌린다
 let gRs = -1;
-function altCard(id, o) {
+function altCard(id, o, c = { noPin: 1 }) {
   const s0 = r.E.find(s => s.id === id),
     k = o.ri && gW(id) ? KOI.B[o.ri.b]?.[1] : '',
     b0 = s0.og || s0,
@@ -74,24 +74,44 @@ function altCard(id, o) {
     applyVal();
     applyForge();
     applyRune();
-    return gCard(id, gIt(id, r.E.find(s => s.id === id)), { noPin: 1 });
+    return gCard(id, gIt(id, r.E.find(s => s.id === id)), c);
   } finally {
     for (const [q, v] of S9) S[q] = v;
     r.E = E0;
     WU = W0;
   }
 }
+const altN = z => T(z.k[0], z.k[1]) || '비어 있음',
+  altC = (id, z) => altCard(id, z.o, z.o.uw ? {} : { trx: trxK(id) });
+// 추천 장비함 창: 담은 순서대로 번호를 붙이고, 줄을 누르면 오른쪽에 그 아이템이 나온다
 function altBox(s) {
   const L = gySg().alt?.[s.id] || [],
     now = altKy(altO(s.id)),
     i0 = L.findIndex(z => altKy(z.o) === now),
     id = esc(s.id);
-  if (!L.length) return '';
   if (!L[gRs]) gRs = Math.max(0, i0);
-  return `<div class="gr-w"><div class="gr-l" data-rbl="rec">${L.map((z, i) => {
-    const nm = esc(T(z.k[0], z.k[1]) || '비어 있음');
-    return `<div class="gy-ao${i === gRs ? ' on' : ''}"><span class="gy-no${i ? '' : ' f'}">${i + 1}</span><button class="gr-i" data-gal="see" data-s="${id}" data-i="${i}" aria-label="${nm}">${gTh(z.k[1], z.q)}</button><div class="gr"><button class="gr-n q-${esc(z.q)}" data-gal="see" data-s="${id}" data-i="${i}">${nm}</button>${i === i0 ? ' <span class="gy-st k">착용 중</span>' : ''}${gyV ? (z.d ? `<div class="gy-adt">${gyTx(z.d)}</div>` : '') : gyEdH(`data-one="1" data-ald="${id}" data-i="${i}" aria-label="추천 장비 설명"`, z.d, '언제 쓰는지, 무엇을 챙길지 쓰세요 (@를 치면 스킬 목록)')}</div><button class="btn" data-gal="on" data-s="${id}" data-i="${i}"${i === i0 ? ' disabled' : ''}>착용</button>${gyV ? '' : `<button class="btn gr-x" data-gal="rm" data-s="${id}" data-i="${i}">삭제</button>`}</div>`;
-  }).join('')}</div><div class="gr-c" id="grc">${altCard(s.id, L[gRs].o)}</div></div>`;
+  return wnF('추천 장비함', L.length ? altN(L[gRs]) : gKn(gk), {
+    b: gyV ? '' : `<button class="btn" id="grx" data-gal="rm" data-s="${id}" data-i="${gRs}"${L.length ? '' : ' disabled'}>삭제</button>`,
+    m:
+      wnHd('추천 장비함', L.length ? `저장한 순서 ${L.length}개` : '', L.length ? '번호순' : '') +
+      wnL(
+        L.map((z, i) =>
+          wnR({
+            im: gTh(z.k[1], z.q),
+            t: `<span class="gr-n">${i + 1}&nbsp; ${esc(altN(z))}</span>${i === i0 ? wOn : ''}`,
+            s: gyV
+              ? z.d
+                ? gyTx(z.d)
+                : ''
+              : gyEdH(`data-one="1" data-ald="${id}" data-i="${i}" aria-label="추천 장비 설명"`, z.d, '언제 쓰는지, 무엇을 챙길지 쓰세요 (@를 치면 스킬 목록)'),
+            b: `${i === i0 ? '' : `<button class="btn on" data-gal="on" data-s="${id}" data-i="${i}">착용</button>`}${gyV ? '' : `<button class="btn" data-gal="rm" data-s="${id}" data-i="${i}">삭제</button>`}`,
+            at: ` data-gal="see" data-s="${id}" data-i="${i}"`,
+            c: i === gRs ? 'on' : ''
+          })
+        ).join('') || '<p class="dim">아직 담은 장비가 없어요.</p>'
+      ),
+    r: L.length ? altC(s.id, L[gRs]) : ''
+  });
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-gal]');
@@ -110,8 +130,10 @@ document.addEventListener('click', e => {
     };
   if (d.gal === 'see') {
     gRs = i;
-    for (const [n, e] of [...b.closest('.gr-l').children].entries()) e.classList.toggle('on', n === i);
-    $('grc').innerHTML = altCard(d.s, L[i].o);
+    for (const [n, e] of [...b.parentNode.children].entries()) e.classList.toggle('on', n === i);
+    $('gvpv').innerHTML = altC(d.s, L[i]);
+    if ($('grx')) $('grx').dataset.i = i;
+    b.closest('.M').querySelector('.sm-n').textContent = altN(L[i]);
     return;
   }
   if (d.gal === 'on') {

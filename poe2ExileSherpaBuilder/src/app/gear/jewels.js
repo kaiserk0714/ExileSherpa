@@ -113,6 +113,9 @@ const jbn = b => T(jbk(b) || D.U.find(u => u.b === b)?.bk, b),
     const u = jU(J);
     return u ? fulN(u) : J.n || jbn(J.b);
   },
+  // 창에 쓰는 짧은 이름: 고유는 이름만, 나머지는 베이스에 주얼을 붙인다
+  jnG = J => (z => (z ? gn(z) : J.u))(jU(J)),
+  jnB = b => T(`${jbn(b)} 주얼`, `${b} Jewel`),
   jcl = J => (J.u ? 'u' : J.mg ? 'mg' : 'ra');
 const top1 = l => l.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, (m, a, b) => b),
   jrg = t => t.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, '$1~$2'),
@@ -353,7 +356,7 @@ const jSim = (J, o = {}) => {
 };
 const jNew = b => ({ n: '', b: b || JB || jRec()[2]?.b || 'Ruby', l: [] });
 // 거래소
-function jTr(J, sim) {
+function jTr(J, sim, t) {
   const u = jU(J),
     hw = J.u === HW && J.l.length;
   let h;
@@ -361,12 +364,13 @@ function jTr(J, sim) {
   else {
     const Z = trS(),
       pc = Z.p / 100,
+      off = S.trx?.[t] || [],
       F = [];
     for (const {
         ix: [i],
         o
       } of jSeg(J)) {
-      if (!o?.id) continue;
+      if (!o?.id || off.includes(tkey(J.l[i]))) continue;
       const v = Math.abs(numsOf(J.l[i])[0] || 0);
       F.push({ id: o.id, ...(v ? { value: { min: v < 1 ? v : v < 10 ? Math.max(1, Math.floor(v * pc)) : Math.round(v * pc) } } : {}) });
     }

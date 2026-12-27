@@ -60,17 +60,18 @@ function applyForge() {
   });
   r.E.swap = sw;
 }
-function forgeBox(s) {
+// 창에 보여 줄 결과 { st 상태, n 결과 수, h 줄 }. 룬벼림과 상관없는 장비면 null
+function foRows(s) {
   const u = uOf(s),
     im = imOf(s, u),
     own = ownW(s, u);
-  if (!RFD || (im && im.rar === 'NONE')) return '';
+  if (!RFD || (im && im.rar === 'NONE')) return null;
   const b = foB(s, u),
     L = foL(b, u),
     f = rfOf(s, u),
     wpn = !!D.WB[b],
     id = esc(s.id),
-    H = (h, x = '') => `<section class="gb" id="fgb"><div class="gh"><h3>룬벼림</h3>${x}</div><div class="gi">${h}</div></section>`;
+    no9 = w => ({ st: '불가', n: 0, h: `<p class="dim" title="${w}">룬벼림 불가</p>` });
   const q = 1 + (own ? own.qual : s.cu ? im.qual : 20) / 100,
     DN = ['방어도', '회피', '에너지 보호막'],
     d0 = D.DF[b] || [0, 0, 0],
@@ -98,28 +99,33 @@ function forgeBox(s) {
       }
       for (const l of z.x) O.push(`<b class="up">새 기본 옵션: ${esc(koL(l))}</b>`);
       for (const l of z.g) O.push(`<span class="dn">${esc(koL(midl(l)))} 사라짐</span>`);
-      return O.map(l => `<span>${l}</span>`).join('');
+      return { t: O[0] || '', s: O.slice(1).join(' · ') };
     };
-  if (f && f.own)
-    return H(`<div class="opt on"><div class="gr"><b>이미 룬벼림한 장비예요</b><small class="ef fgl">${ln(f)}</small></div></div>`);
+  if (f && f.own) return { st: '룬벼림함', n: 1, h: wnR({ ...ln(f), c: 'on' }) };
   if (!L.length)
     return u || wpn
-      ? H(
-          `<p class="dim">${u ? '이 고유는 룬벼림 결과가 자료에 없어요.' : '희귀 무기는 룬벼림이 안 돼요. 희귀는 방어구만, 고유는 무기도 돼요.'}</p>`
-        )
-      : '';
-  if (own && own.cor) return H('<p class="dim">이 장비는 이미 타락해서 룬벼림을 할 수 없어요. 룬벼림은 타락시키기 전에 해야 해요.</p>');
+      ? no9(u ? '이 고유는 룬벼림 결과가 자료에 없어요.' : '희귀 무기는 룬벼림이 안 돼요. 희귀는 방어구만, 고유는 무기도 돼요.')
+      : null;
+  if (own && own.cor) return no9('이 장비는 이미 타락해서 룬벼림을 할 수 없어요. 룬벼림은 타락시키기 전에 해야 해요.');
   const no = { ...s, rf: null },
     base = X ? dTry(s, no, u) : 0,
     R = L.map((z, i) => {
       const m = rfMk(itK(s, u), b, u, i),
         on = f && f.i === i,
-        d = X ? dTry(s, { ...s, rf: m }, u) / Math.max(1, base) - 1 : 0;
-      return `<div class="opt${on ? ' on' : ''}"><div class="gr"><b>${on ? '룬벼림한 상태' : L.length > 1 ? `룬벼림 결과 ${i + 1}` : '룬벼림하면'}</b> <small>${/^Runem/.test(m.n) ? '룬숙련' : '룬벼림'} ${esc(T(u ? u.bk : IP.ko?.(b), b))}</small> ${dpT(d)}${m.lv > S.lv ? ` <small class="dn">레벨 ${m.lv} 필요</small>` : ''}<small class="ef fgl">${ln(m)}</small></div><button class="btn${on ? ' on' : ''}" data-fg="${on ? -1 : i}" data-fs="${id}"${on || lvOk(m.lv) ? '' : ' disabled'}>${on ? '룬벼림 취소' : '룬벼림하기'}</button></div>`;
+        q9 = ln(m);
+      return wnR({
+        t: q9.t,
+        s: [q9.s, m.lv > S.lv ? `<span class="dn">레벨 ${m.lv} 필요</span>` : ''].filter(Boolean).join(' · '),
+        d: X ? dTry(s, { ...s, rf: m }, u) / Math.max(1, base) - 1 : undefined,
+        b: `<button class="btn${on ? '' : ' on'}" data-fg="${on ? -1 : i}" data-fs="${id}"${on || lvOk(m.lv) ? '' : ' disabled'}>${on ? '룬벼림 취소' : '룬벼림하기'}</button>`,
+        c: on ? 'on' : ''
+      });
     }).join('');
-  return H(
-    `${R}${L.length > 1 ? `<p class="dim">이 고유는 룬벼림 결과가 ${L.length}가지예요. 원하는 결과를 고르세요.</p>` : ''}<p class="dim">옵션, 퀄리티, 룬을 다 정한 뒤 마지막에 하세요. 한 번만 할 수 있고, 타락한 뒤에는 못 해요.</p>`
-  );
+  return {
+    st: f ? '룬벼림함' : '가능',
+    n: L.length,
+    h: `${R}<p class="dim">옵션, 퀄리티, 룬을 다 정한 뒤 마지막에 하세요. 한 번만 할 수 있고, 타락한 뒤에는 못 해요.</p>`
+  };
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-fg],[data-rfg]');

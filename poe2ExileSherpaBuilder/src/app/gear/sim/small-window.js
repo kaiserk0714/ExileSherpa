@@ -1,31 +1,55 @@
-// 고유 주얼의 가운데 목록
+// ---- 고유 주얼 옵션 고르기: 왼쪽 고른 옵션, 가운데 고를 수 있는 옵션, 오른쪽 고유 카드
 let szQ = '';
-const szUR = (t, sub, d, b, on) => `<div class="tr${on ? ' on' : ''}"><b><div>${t}</div>${sub}</b><span></span>${smPc(d)}${b}</div>`,
-  szSr = ph => `<input id="szq" value="${esc(szQ)}" placeholder="${ph}" aria-label="${ph}" autocomplete="off">`,
-  szLK = '타락해서 바꿀 수 없어요. 타락 해제를 누르면 바꿀 수 있어요.';
+const szLK = '타락해서 바꿀 수 없어요. 타락 해제를 누르면 바꿀 수 있어요.',
+  // 다 골랐는지: 우물의 심장 4개, 믿음의 분광기 1개, 창백한 군주의 요구는 하위와 중위(상위는 없을 수 있다)
+  szFul = () => (SZ.af ? !!(SZ.af.lesser && SZ.af.moderate) : SZ.L.length >= (szU(HW) ? 4 : 1));
+function szCfL() {
+  const lk = !!SZ.c,
+    n = SZ.af ? szAf.filter(t => SZ.af[t]).length : SZ.L.length,
+    m = SZ.af ? 3 : szU(HW) ? 4 : 1,
+    C = SZ.af ? psC() : 0,
+    body = SZ.af
+      ? PST.map(([t, k]) => {
+          const a = SZ.af[t],
+            q = a && AFFI[a];
+          return a
+            ? `<div class="rn an${SZ.cat === t ? ' at' : ''}"><button class="rnb" data-sz="cat:${t}" aria-pressed="${SZ.cat === t}"><span>${esc(psN(a))}</span><small>${Math.min(C(q[0]), q[1].length)} / ${q[1].length} 켜짐</small></button><button class="x" data-sz="af:${t}:"${lk ? ' disabled' : ''} aria-label="${esc(psN(a))} 빼기">✕</button></div>`
+            : `<div class="sl em0${SZ.cat === t ? ' at' : ''}"><button class="em" data-sz="cat:${t}"${lk ? ' disabled' : ''}>+ ${k} 친화력 고르기</button></div>`;
+        }).join('')
+      : SZ.L.map(szSl).join('') + szAd(1, '옵션 고르기', lk).repeat(Math.max(0, m - n));
+  return `<section class="p st"><div class="h"><b>착용 후 스탯</b></div><div id="rbh">${szHead()}</div></section><section class="p pp${SZ.cat !== 2 ? ' sel' : ''}"><button class="h" data-sz="cat:${SZ.af ? 'lesser' : 1}"><b class="ppx">고른 옵션</b><span>${n} / ${m}${lk ? ' (잠김)' : ''}</span></button>${body}</section><section class="p cc${SZ.cat === 2 ? ' sel' : ''}"><div class="hd"><div class="h"><b class="ccx">타락 부여</b>${lk ? COR : ''}</div><button class="btn sw" data-sz="cor" aria-pressed="${lk}">${lk ? '타락 해제' : '타락시키기'}</button></div>${lk ? (SZ.cl ? szSl(SZ.cl, 'c') : szAd(2, '고정 옵션 고르기')) : ''}</section>${wnN(jnG(SZ))}`;
+}
+const szCfg = () =>
+  `<div id="szk" class="sm nt ue"><div class="sm-t"><h2><span class="sm-k bl">${smTk()}</span></h2><span class="sp"></span><button class="btn on" data-sz="wr"${szFul() ? ' title="보관함에 넣고 끼워요"' : ' disabled title="옵션을 다 고르면 켜져요"'}>착용</button><button class="btn" data-sz="x">닫기</button></div><div class="sm-g"><div class="c L" data-rbl="l">${szCfL()}</div><section class="p M">${szMid()}</section><div class="c R" id="gvpv">${szPv()}</div></div></div>`;
 function szUm() {
-  const c = SZ.cat,
-    lk = !!SZ.c,
-    b0 = X ? szDp(szJo()) : 0;
+  const lk = !!SZ.c,
+    b0 = X ? szDp(szJo()) : 0,
+    q = nzt(szQ),
+    ht = t => !q || nzt(t).includes(q),
+    bt = (v, on, x) => szB(v, on ? '빼기' : '고르기', lk || x, on),
+    out = (t, L, h, A = '') => `${wnHd(t, L.length ? `고를 수 있는 ${t} ${L.length}개` : '', lk ? szLK : h || wnO())}${wnQi('szq', szQ, '이름·효과 검색')}${wnL(A + (L.join('') || '<p class="dim">검색 결과가 없어요</p>'))}`;
   if (szU(HW)) {
     const now = SZ.L.map(z => JD.H.indexOf(z.o?.m))
         .sort()
         .join(),
       b9 = X ? szDp({ l: [] }) : 0,
-      A = jHW().map(z => {
-        const on = z.id === now;
-        return szUR(
-          z.t,
-          `<small>${z.s}</small>${z.L.map(m => `<small><b class="${m[0] === 'P' ? 'ppx' : 'ssx'}">${m[0] === 'P' ? '접두' : '접미'}</b> ${m[1].map(l => esc(jko(top1(l)))).join(', ')}</small>`).join('')}`,
-          b9 ? szDp({ l: z.l }) / b9 - 1 : 0,
-          on ? szB(`hw:${z.k}`, '적용됨', 1) : szB(`hw:${z.k}`, '적용', lk),
-          on
-        );
-      });
-    const full = szN(c) >= 2,
       g9 = new Set(SZ.L.map(z => z.o?.m[3])),
+      pt = m => `<b class="${m[0] === 'P' ? 'ppx' : 'ssx'}">${m[0] === 'P' ? '접두' : '접미'}</b>`,
+      A = q
+        ? ''
+        : jHW()
+            .map(z =>
+              wnR({
+                t: `${T('추천 조합', 'Suggested set')}: ${z.t}`,
+                s: z.L.map(m => `${pt(m)} ${m[1].map(l => esc(jko(top1(l)))).join(', ')}`).join('<br>'),
+                d: b9 ? szDp({ l: z.l }) / b9 - 1 : undefined,
+                b: szB(`hw:${z.k}`, z.id === now ? '적용됨' : '적용', lk || z.id === now),
+                c: z.id === now ? 'on' : ''
+              })
+            )
+            .join(''),
       L = JD.H.map((m, i) => ({ m, i }))
-        .filter(z => z.m[0] === (c ? 'P' : 'S'))
+        .filter(z => ht(z.m[1].map(l => l + koL(l)).join(' ')))
         .map((z, x) => {
           const k = SZ.L.findIndex(q => q.o?.m === z.m),
             h = k >= 0;
@@ -41,88 +65,61 @@ function szUm() {
                 : szDp(szJo([...SZ.L, { o: hwO(z.m), l: z.m[1].map(midl) }])) / b0 - 1
           };
         })
-        .sort((a, b) => Math.round((b.d - a.d) * 1e4) || a.x - b.x);
-    return szLs(
-      [
-        { k: 'zh', c: 'g5', n: '추천 조합', h: '가장 높은 수치 기준, 접두 2개와 접미 2개', L: A },
-        {
-          k: 'zu',
-          c: 'g1',
-          n: '심연',
-          h: '',
-          L: L.map(z =>
-            szUR(
-              z.m[1].map(l => smRg(l)).join('<br>'),
-              '',
-              z.d,
-              z.h ? szB(`rm:${z.k}`, '빼기', lk, 1) : szB(`hu:${z.i}`, '추가', lk || full || g9.has(z.m[3])),
-              z.h
-            )
-          )
-        }
-      ],
-      L.length,
-      lk ? szLK : full ? '2개가 다 찼어요. 하나를 빼면 추가할 수 있어요.' : X ? 'DPS가 많이 오르는 순' : '',
-      { t: `<b class="${SMC[c]}x">${SMN[c]}</b>`, k: 'hw' + c }
-    );
+        .sort((a, b) => Math.round((b.d - a.d) * 1e4) || a.x - b.x)
+        .map(z =>
+          wnR({
+            t: z.m[1].map(l => smRg(l)).join('<br>'),
+            s: pt(z.m),
+            d: z.d,
+            b: z.h ? bt(`rm:${z.k}`, 1) : bt(`hu:${z.i}`, 0, szN(z.m[0] === 'P' ? 1 : 0) >= 2 || g9.has(z.m[3])),
+            c: z.h ? 'on' : ''
+          })
+        );
+    return out('옵션', L, '', A);
   }
   if (szU(PB)) {
-    const on = SZ.L[0]?.o.g,
-      q = nzt(szQ),
+    const on = SZ.L[0]?.o?.g,
       bz = X ? szDp({ l: [] }) : 0,
       mn = [r.P.g.n, ...(WS?.c?.g ? [WS.c.g.n] : [])],
       N = new Set();
-    const L = D.G0.filter(g => !N.has(g.n) && N.add(g.n) && (!q || nzt(g.k + g.n).includes(q)))
-      .map(g => ({ g, m: mn.includes(g.n) }))
-      .sort((a, b) => (b.g.n === r.P.g.n) - (a.g.n === r.P.g.n) || b.m - a.m || gn(a.g).localeCompare(gn(b.g), 'ko'));
-    const row = ({ g, m }) =>
-      szUR(
-        esc(gn(g)),
-        '',
-        m && bz ? szDp({ l: [`+3 to Level of all ${g.n} Skills`] }) / bz - 1 : 0,
-        on === g.n ? szB('rm:0', '빼기', lk, 1) : szB(`pb:${g.n}`, on ? '바꾸기' : '추가', lk),
-        on === g.n
-      );
-    return szLs(
-      [
-        { k: 'zm', c: 'g5', n: '내 주력 스킬', h: '스킬 레벨 +3 기준', L: L.filter(z => z.m).map(row) },
-        { k: 'zs', c: 'g0', n: '다른 스킬', h: '', L: L.filter(z => !z.m).map(row) }
-      ],
-      L.length,
-      lk ? szLK : szSr('스킬 이름 검색'),
-      { nm: '고를 수 있는 스킬', k: 'pb' }
+    return out(
+      '스킬',
+      D.G0.filter(g => !N.has(g.n) && N.add(g.n) && ht(g.k + g.n))
+        .map(g => ({ g, m: mn.includes(g.n) }))
+        .sort((a, b) => (b.g.n === r.P.g.n) - (a.g.n === r.P.g.n) || b.m - a.m || gn(a.g).localeCompare(gn(b.g), 'ko'))
+        .map(({ g, m }) =>
+          wnR({
+            t: esc(gn(g)),
+            s: m ? '내 주력 스킬' : '',
+            d: m && bz ? szDp({ l: [`+3 to Level of all ${g.n} Skills`] }) / bz - 1 : undefined,
+            b: on === g.n ? bt('rm:0', 1) : bt(`pb:${g.n}`, 0),
+            c: on === g.n ? 'on' : ''
+          })
+        ),
+      X ? '스킬 레벨 +3 기준' : ''
     );
   }
-  const C = psC(),
-    nm = PST.find(z => z[0] === c)[1],
+  const c = SZ.cat,
+    C = psC(),
     a0 = { ...SZ.af, [c]: '' },
-    bz = X ? szDp(szJo([], { af: a0 })) : 0,
-    L = psKs(c)
+    bz = X ? szDp(szJo([], { af: a0 })) : 0;
+  return out(
+    '친화력',
+    psKs(c)
+      .filter(k => ht(psN(k) + k + psTag()[AFFI[k][0]] + AFFI[k][1].map(jko).join(' ')))
       .map(k => ({ k, d: bz ? szDp(szJo([], { af: { ...a0, [c]: k } })) / bz - 1 : 0, n: Math.min(C(AFFI[k][0]), AFFI[k][1].length) }))
-      .sort((a, b) => Math.round((b.d - a.d) * 1e4) || b.n - a.n || psN(a.k).localeCompare(psN(b.k), 'ko'));
-  return szLs(
-    [
-      {
-        k: 'za',
-        c: 'g5',
-        n: `${nm} 친화력`,
-        h: '장비에 맞는 태그의 옵션이 많을수록 위에서부터 켜져요',
-        L: L.map(({ k, d, n }) => {
-          const [t, E9] = AFFI[k],
-            on = SZ.af[c] === k;
-          return szUR(
-            `${esc(psN(k))} <small class="il">${psTag()[t]} 옵션이 붙은 장비 ${C(t)}개</small>`,
-            E9.map((l, i) => `<small class="${i < n ? 'lt' : 'df'}">${esc(jko(l))}</small>`).join(''),
-            d,
-            on ? szB(`af:${c}:`, '빼기', lk, 1) : szB(`af:${c}:${k}`, SZ.af[c] ? '바꾸기' : '추가', lk),
-            on
-          );
-        })
-      }
-    ],
-    L.length,
-    lk ? szLK : X ? 'DPS가 많이 오르는 순' : '',
-    { nm: '고를 수 있는 친화력', k: 'ps' + c }
+      .sort((a, b) => Math.round((b.d - a.d) * 1e4) || b.n - a.n || psN(a.k).localeCompare(psN(b.k), 'ko'))
+      .map(({ k, d, n }) => {
+        const [t, E9] = AFFI[k],
+          on = SZ.af[c] === k;
+        return wnR({
+          t: esc(psN(k)),
+          s: `${psTag()[t]} 옵션이 붙은 장비 ${C(t)}개${E9.map((l, i) => `<br><span class="${i < n ? 'lt' : 'df'}">${esc(jko(l))}</span>`).join('')}`,
+          d,
+          b: on ? bt(`af:${c}:`, 1) : bt(`af:${c}:${k}`, 0),
+          c: on ? 'on' : ''
+        });
+      })
   );
 }
 function szMid() {
@@ -134,7 +131,7 @@ function szMid() {
     hint = '',
     n = 0;
   if (!jw) {
-    hint = lk ? '타락해서 바꿀 수 없어요. 타락 해제를 누르면 바꿀 수 있어요.' : '접두 1개, 접미 1개까지 붙어요. 다른 걸 추가하면 바뀌어요.';
+    hint = lk ? '타락해서 바꿀 수 없어요. 타락 해제를 누르면 바꿀 수 있어요.' : '접두 1개, 접미 1개까지 붙어요.';
     const A = szA();
     n = A.length;
     G = [1, 0].map(p => ({
@@ -185,7 +182,7 @@ function szMid() {
       : off
         ? '타락해서 바꿀 수 없어요. 타락 해제를 누르면 바꿀 수 있어요.'
         : full
-          ? `${szMx(c)}개가 다 찼어요. 하나를 빼면 추가할 수 있어요.`
+          ? `${szMx(c)}개가 다 찼어요. 하나를 빼세요.`
           : jRad(SZ.b)
             ? szAt()
               ? '지금 찍은 반경 안 패시브 수로 계산해요'
@@ -208,6 +205,8 @@ function szMid() {
   }
   return szLs(G, n, hint, jw ? { t: `<b class="${SMC[c]}x">${SMN[c]}</b>`, k: 'j' + c + SZ.b } : { lv: 1, k: SZ.k });
 }
+// 필수 표시와 거래소 체크를 저장하는 칸 이름
+const szId = () => (szJw() ? (szPh() ? 'Phyl' : 'Jewel ' + (gJn + 1)) : `${szF() ? 'Flask' : 'Charm'} ${SZ.n}`);
 const szPv = () => {
   const k = szJw() ? (szPh() ? 'Phyl' : 'Jewel') : `${szF() ? 'Flask' : 'Charm'} ${SZ.n}`;
   let z;
@@ -219,9 +218,10 @@ const szPv = () => {
       z.n2 = '일반';
     }
   } else z = szF() ? gFl(SZ.n, szC()) : gCh(SZ.n, szC());
-  return gCard(k, z, { noPin: !GM, id: szJw() && !szPh() ? 'Jewel ' + (gJn + 1) : k });
+  return gCard(k, z, { noPin: !GM, id: szId(), trx: szId() });
 };
 function szBox() {
+  if (SZ.u) return szCfg();
   const jw = szJw(),
     lk = !!SZ.c,
     ds = lk ? ' disabled' : '',
@@ -229,23 +229,16 @@ function szBox() {
   SZ.q = Math.max(0, Math.min(mx, Math.round(+SZ.q) || 0));
   const op = (v, t, l) =>
     `<option value="${esc(v)}"${v === SZ.b ? ' selected' : lvOk(l) ? '' : ' disabled'}>${esc(t)}${l ? ` (레벨 ${l})` : ''}</option>`;
-  const u9 = SZ.u ? jU(SZ) : null,
-    bs = u9
-      ? [`<option>${esc(fulN(u9))}</option>`]
-      : jw
+  const bs = jw
         ? [...JBS, ...JTL].map(b => op(b, jbn(b), 0))
         : szF()
           ? flBs(SZ.n).map(b => op(b, T(KOI.B[b][0], b), ITM.B[b].r[0] || 1))
           : CHB.map(b => op(b[0], chBn(b[0]), b[6]));
-  return `<div id="szk" class="sm${jw ? ' nt' : ''}"><div class="sm-t"><h2>${smTi(gNw ? (jw ? '주얼' : szF() ? '플라스크' : '호신부') : u9 ? fulN(u9) : jw ? jbn(SZ.b) : szF() ? T(KOI.B[SZ.b]?.[0], SZ.b) : chBn(SZ.b))}</h2><label>종류${kindSel(jw ? (szPh() ? 'Phyl' : 'Jewel') : `${szF() ? 'Flask' : 'Charm'} ${SZ.n}`, lk)}</label><label>베이스<select id="sz-b"${u9 ? ' disabled' : ds}>${bs.join('')}</select></label>${
-    u9
-      ? ''
-      : `${
+  return `<div id="szk" class="sm${jw ? ' nt' : ''}"><div class="sm-t"><h2>${smTi()}</h2><label>종류${kindSel(jw ? (szPh() ? 'Phyl' : 'Jewel') : `${szF() ? 'Flask' : 'Charm'} ${SZ.n}`, lk)}</label><label>베이스<select id="sz-b"${ds}>${bs.join('')}</select></label>${
           jw
             ? `<label>제련된 기폭제<select id="sz-ct"${ds}><option value="">없음</option>${Object.keys(CTN)
                 .map(k => `<option value="${esc(k)}"${k === SZ.ct ? ' selected' : ''}>${esc(CTN[k].match(/\((.+)\)/)[1])}</option>`)
                 .join('')}</select></label>`
             : ''
-        }<label>퀄리티<input type="number" id="sz-q" min="0" max="${mx}" value="${jw && !SZ.ct ? 0 : SZ.q}"${jw && (lk || !SZ.ct) ? ' disabled' : ''}><span>% (최대 ${mx})</span></label>`
-  }<span class="sp"></span><button class="btn" data-sz="sv" title="${jw ? '끼지 않고 내 주얼 보관함에 넣어요' : `끼지 않고 만들어 둔 ${szF() ? '플라스크' : '호신부'}에 넣어요`}">저장</button><button class="btn on" data-sz="wr"${jw ? ' title="보관함에 넣고 끼워요"' : ''}>착용</button>${jw ? jTr(szJo(), 1) : szF() ? flTr(szC()) : chTr(szC())}<button class="btn" data-sz="x">취소</button></div><div class="sm-g"><div class="c L" data-rbl="l">${szLeft()}</div><section class="p M">${szMid()}</section><div class="c R" id="gvpv">${szPv()}</div></div></div>`;
+        }<label>퀄리티<input type="number" id="sz-q" min="0" max="${mx}" value="${jw && !SZ.ct ? 0 : SZ.q}"${jw && (lk || !SZ.ct) ? ' disabled' : ''}><span>% (최대 ${mx})</span></label><span class="sp"></span><button class="btn" data-sz="sv" title="${jw ? '끼지 않고 내 주얼 보관함에 넣어요' : `끼지 않고 만들어 둔 ${szF() ? '플라스크' : '호신부'}에 넣어요`}">저장</button><button class="btn on" data-sz="wr"${jw ? ' title="보관함에 넣고 끼워요"' : ''}>착용</button>${jw ? jTr(szJo(), 1, szId()) : szF() ? flTr(szC(), szId()) : chTr(szC(), szId())}<button class="btn" data-sz="x">취소</button></div><div class="sm-g"><div class="c L" data-rbl="l">${szLeft()}${wnN(jw ? jnB(SZ.b) : gNw ? (szF() ? '플라스크' : '호신부') : szF() ? T(KOI.B[SZ.b]?.[0], SZ.b) : chBn(SZ.b))}</div><section class="p M">${szMid()}</section><div class="c R" id="gvpv">${szPv()}</div></div></div>`;
 }

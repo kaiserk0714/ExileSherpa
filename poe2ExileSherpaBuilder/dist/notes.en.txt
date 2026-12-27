@@ -1,3 +1,7 @@
+# 1.71.9 | 2026-12-27 | Fixed
+## Interface
+- Fixed the language flag not loading (wrong path)
+
 # 1.71.8 | 2026-12-27 | Fixed
 ## Gear
 - Fixed the label and value overlapping for long stats like physical damage on the item card (shortened to Phy.Dmg, Att.Per.Sec in English)

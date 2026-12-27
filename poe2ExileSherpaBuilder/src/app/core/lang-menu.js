@@ -1,6 +1,6 @@
 // ---- 언어 메뉴: PC에서는 국기만 나오는 목록을 쓴다. 실제 값은 숨긴 select#lang이 갖는다. 이름은 화면 읽기용 alt
 const LGF = { ko: 'kr', en: 'gb' },
-  lgImg = o => `<img src="flag-${LGF[o.value]}.svg" width="24" height="16" alt="${esc(o.text)}">`,
+  lgImg = o => `<img src="${AT}flag-${LGF[o.value]}.svg" width="24" height="16" alt="${esc(o.text)}">`,
   lgOpen = (on, back) => {
     $('lgl').hidden = !on;
     $('lgb').setAttribute('aria-expanded', !!on);

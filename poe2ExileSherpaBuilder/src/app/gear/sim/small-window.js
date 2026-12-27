@@ -237,7 +237,7 @@ function szBox() {
         : szF()
           ? flBs(SZ.n).map(b => op(b, T(KOI.B[b][0], b), ITM.B[b].r[0] || 1))
           : CHB.map(b => op(b[0], chBn(b[0]), b[6]));
-  return `<div id="szk" class="sm${jw ? ' nt' : ''}"><div class="sm-t"><h2>장비 시뮬레이션</h2><label>종류${kindSel(jw ? (szPh() ? 'Phyl' : 'Jewel') : `${szF() ? 'Flask' : 'Charm'} ${SZ.n}`, lk)}</label><label>베이스<select id="sz-b"${u9 ? ' disabled' : ds}>${bs.join('')}</select></label>${
+  return `<div id="szk" class="sm${jw ? ' nt' : ''}"><div class="sm-t"><h2>${smTi(gNw ? (jw ? '주얼' : szF() ? '플라스크' : '호신부') : u9 ? fulN(u9) : jw ? jbn(SZ.b) : szF() ? T(KOI.B[SZ.b]?.[0], SZ.b) : chBn(SZ.b))}</h2><label>종류${kindSel(jw ? (szPh() ? 'Phyl' : 'Jewel') : `${szF() ? 'Flask' : 'Charm'} ${SZ.n}`, lk)}</label><label>베이스<select id="sz-b"${u9 ? ' disabled' : ds}>${bs.join('')}</select></label>${
     u9
       ? ''
       : `${

@@ -73,7 +73,12 @@ a = sub(
     "const fm = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e8 ? 0 : 1) + 'M' : n >= 1e4 ? (n / 1e3).toFixed(n >= 1e5 ? 0 : 1) + 'K' : Math.round(n).toLocaleString('en')",
 )
 a = sub(a, r"E = makeEngine\(D, D\.ASC, D\.SPI\);", "E = makeEngine(D, D.ASC, D.SPI); Object.assign(E.COND, " + json.dumps(COND) + ");")
+# 한국어는 같지만 뜻이 다른 말: 게시판의 추천(Like)은 추천 장비·젬(Suggested)과, 버튼의 수정(Edit)은 스킬 부분 이름(Crystal)과 구분한다
+a = sub(a, r"▲ <span>추천</span>", "▲ <span>Like</span>")
+assert a.count("<span>추천</span>") == 2 and a.count('<th class="v">추천</th>') == 1
+a = a.replace("<span>추천</span>", "<span>Likes</span>").replace('<th class="v">추천</th>', '<th class="v">Likes</th>')
 a = tr(a, "app")
+a = sub(a, r"(?<=\n  Crystal: )'Edit'", "'Crystal'")
 EM = {
     "링크는 읽을": "Links can't be read. In PoB, use Import/Export Build, Generate, Copy, and paste the code.",
     "PoB 코드가 아니": "This is not a PoB code. Check that you copied all of it.",

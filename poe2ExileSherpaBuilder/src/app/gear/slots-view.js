@@ -40,7 +40,7 @@ const gM = (a, t, d, c = '') => `<button role="menuitem" class="${c}" data-gv="$
       ? ''
       : `<div class="gv-mw"><button class="btn on" data-gv="menu" aria-haspopup="menu" aria-expanded="${!!gmn}">장비 메뉴 ▾</button>${gmn ? `<div class="gv-menu" role="menu">${L.join('')}</div>` : ''}</div>`;
 const gHd = (t, b, m) => gHdN(t, b, m),
-  gNew = '<button class="btn on" data-gv="new">새로 만들기</button><button class="btn" data-gv="uni">고유 아이템</button>';
+  gNew = '<button class="btn on" data-gv="new">장비 새로만들기</button><button class="btn" data-gv="uni">고유 아이템</button>';
 function gDet() {
   const un = GM && IM && !gyV ? `<button class="btn" data-un="1"${HS.length ? '' : ' disabled'}>되돌리기</button>` : '',
     side = h => `<div class="gv-sd" id="gsd" data-key="${esc(gk)}">${h}</div>`;
@@ -56,7 +56,7 @@ function gDet() {
         (c && !(f && c.rec) ? (f ? flTr(c) : chTr(c)) : '') + un + (z ? '' : gNew),
         gMenu([
           gM('edit', `장비 수정하기${z?.u ? '<small>고유는 옵션을 못 바꿔요</small>' : ''}`, !z || !!z.u),
-          gM('new', '새로 만들기'),
+          gM('new', '장비 새로만들기'),
           gM('uni', '고유 아이템으로 변경'),
           gM('clr', '비우기', !z, 'x')
         ])
@@ -70,8 +70,8 @@ function gDet() {
     return (
       gHd(
         '성구함 주얼',
-        z ? '' : '<button class="btn on" data-gv="new">새로 만들기</button><button class="btn" data-gv="lib">보관함에서 넣기</button>',
-        gMenu([gM('edit', '장비 수정하기', !z), gM('new', '새로 만들기'), gM('lib', '보관함에서 넣기'), gM('clr', '비우기', !z, 'x')])
+        z ? '' : '<button class="btn on" data-gv="new">장비 새로만들기</button><button class="btn" data-gv="lib">보관함에서 넣기</button>',
+        gMenu([gM('edit', '장비 수정하기', !z), gM('new', '장비 새로만들기'), gM('lib', '보관함에서 넣기'), gM('clr', '비우기', !z, 'x')])
       ) +
       `<div class="gv-d2">${gCard('Phyl', z)}${side('<p class="dim">결정화된 성구함에 끼우는 주얼이에요. 고유 주얼은 못 끼우고, 옵션 효과가 2배로 들어가요.</p>')}</div>`
     );
@@ -115,13 +115,13 @@ function gDet() {
   const M = [
     gM(
       'edit',
-      `장비 수정하기${z && !ed ? (u ? '<small>세트 2 고유는 수치를 못 바꿔요</small>' : `<small>${s2 ? '세트 2는' : '추천 장비는'} 새로 만들기로 바꿔요</small>`) : ''}`,
+      `장비 수정하기${z && !ed ? (u ? '<small>세트 2 고유는 수치를 못 바꿔요</small>' : `<small>${s2 ? '세트 2는' : '추천 장비는'} 장비 새로만들기로 바꿔요</small>`) : ''}`,
       !ed
     ),
     ...(s2 || co ? [] : [gM('forge', '룬벼림', !z || !gmn || !forgeBox(s))]),
-    gM('new', '새로 만들기'),
+    gM('new', '장비 새로만들기'),
     ...(co ? [] : [gM('uni', '고유 아이템으로 변경')]),
-    ...(GM && !s2 ? [`<button role="menuitem" data-gal="add" data-s="${esc(gk)}"${z ? '' : ' disabled'}>추천 장비에 추가</button>`] : []),
+    ...(GM && !s2 ? [`<button role="menuitem" data-gal="add" data-s="${esc(gk)}"${z ? '' : ' disabled'}>추천 장비함에 추가</button>`] : []),
     gM('clr', '비우기', !z || (s2 && !GM && gk === 'Weapon 1'), 'x')
   ];
   return (
@@ -151,8 +151,8 @@ function gJtab() {
   const plus = `<span class="gv-jw c${n % 3}"><button class="gv-c plus" data-gj="${n}" aria-pressed="${gJn === n}" aria-label="다음 칸">+</button>${gTip === n ? '<span class="gv-tip" role="alert">앞에 있는 빈칸을 먼저 채우세요.</span>' : ''}</span>`;
   const b = z
     ? sel.J && jTr(sel.J)
-    : '<button class="btn on" data-gv="new">새로 만들기</button><button class="btn" data-gv="uni">고유 아이템</button><button class="btn" data-gv="lib">보관함에서 넣기</button>';
-  return `<div class="gv-eq jq"><section class="gv-inv"><div class="gv-jg">${L.map(cel).join('')}${plus}</div></section><section class="gv-det">${gHd('주얼', b, gMenu([gM('edit', '장비 수정하기', !z || (sel.J.u && ![HW, PB, PS].includes(sel.J.u))), gM('new', '새로 만들기'), gM('uni', '고유 아이템으로 변경'), gM('lib', '보관함에서 넣기'), gM('clr', '비우기', !z, 'x')]))}<div class="gv-d2">${gCard('Jewel', z, { id: 'Jewel ' + (gJn + 1) })}<div class="gv-sd" id="gsd" data-key="Jewel ${gJn + 1}">${over ? '<p class="dn">붉은 테두리 주얼은 활성화된 슬롯이 없어서 계산에 안 들어가요. 패시브에서 주얼 슬롯을 더 찍으세요.</p>' : ''}${sel.J?.u === PS ? jPSi(sel.J, !gyV) : ''}${sin.length ? `<div class="gv-rc"><small class="dim">트리 밖 주얼 슬롯 (불러온 장비)</small>${sin.map(q => `<b class="nl ${jcl(jJ(q))}">${esc(jnm(jJ(q)))}</b>`).join('')}</div>` : ''}</div></div></section></div>`;
+    : '<button class="btn on" data-gv="new">장비 새로만들기</button><button class="btn" data-gv="uni">고유 아이템</button><button class="btn" data-gv="lib">보관함에서 넣기</button>';
+  return `<div class="gv-eq jq"><section class="gv-inv"><div class="gv-jg">${L.map(cel).join('')}${plus}</div></section><section class="gv-det">${gHd('주얼', b, gMenu([gM('edit', '장비 수정하기', !z || (sel.J.u && ![HW, PB, PS].includes(sel.J.u))), gM('new', '장비 새로만들기'), gM('uni', '고유 아이템으로 변경'), gM('lib', '보관함에서 넣기'), gM('clr', '비우기', !z, 'x')]))}<div class="gv-d2">${gCard('Jewel', z, { id: 'Jewel ' + (gJn + 1) })}<div class="gv-sd" id="gsd" data-key="Jewel ${gJn + 1}">${over ? '<p class="dn">붉은 테두리 주얼은 활성화된 슬롯이 없어서 계산에 안 들어가요. 패시브에서 주얼 슬롯을 더 찍으세요.</p>' : ''}${sel.J?.u === PS ? jPSi(sel.J, !gyV) : ''}${sin.length ? `<div class="gv-rc"><small class="dim">트리 밖 주얼 슬롯 (불러온 장비)</small>${sin.map(q => `<b class="nl ${jcl(jJ(q))}">${esc(jnm(jJ(q)))}</b>`).join('')}</div>` : ''}</div></div></section></div>`;
 }
 // 시뮬레이션 창 오른쪽: 지금 고른 대로 만든 아이템
 const gPrev = () =>
@@ -186,7 +186,7 @@ const gPrev = () =>
           );
           if (bTy(RB.b) === 'Amulet' && !RB.an) z.fx.push({ t: '핵심 노드 부여 없음', e: 1 });
         }
-        return gCard(RB.slot, z, { noPin: !GM || !!SW2 });
+        return gCard(RB.slot, z, { noPin: !GM || !!SW2, trx: trxK(RB.slot, RB.set === 2) });
       } finally {
         WU = w;
         S.uw = w2;

@@ -30,8 +30,8 @@ cp ../app/boot.js ../engine/*.js ../assets/* "$DIST/"; for l in ko en; do cp ../
 python3 - "$DIST" <<'P'
 import sys
 h = open('../index.html').read(); assert h.count('/*CSS*/') == 1
-# 골드 디자인(Agent.CF + Agent.DS)은 style.css 뒤에 이 순서로 붙인다. data-theme="gold"일 때만 적용
-css = ['../styles/style.css', '../../../cowork/theme-gold.css', '../../../cowork/theme-gold-ds.css']
+# style.css 뒤에 이 순서로 붙인다. theme-gold*.css는 data-theme="gold"일 때만, button-size-ds.css(버튼 크기)는 두 디자인 모두에 적용
+css = ['../styles/style.css', '../../../cowork/theme-gold.css', '../../../cowork/theme-gold-ds.css', '../../../cowork/button-size-ds.css']
 open(sys.argv[1] + '/index.html', 'w').write(h.replace('/*CSS*/', '\n'.join(open(f).read().strip() for f in css)))
 P
 node --check "$DIST/app.js"; python3 ../tools/build/english.py; node --check "$DIST/app.en.js"

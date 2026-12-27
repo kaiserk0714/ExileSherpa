@@ -49,13 +49,49 @@ function altGo(id, o) {
     }
   });
 }
+// 담아 둔 장비를 끼지 않고 카드로 그린다: 그 부위 하나만 잠깐 바꿔 만들고 되돌린다
+let gRs = -1;
+function altCard(id, o) {
+  const s0 = r.E.find(s => s.id === id),
+    k = o.ri && gW(id) ? KOI.B[o.ri.b]?.[1] : '',
+    b0 = s0.og || s0,
+    b = k && k !== b0.key ? { ...wpFk(id, wpKey(k)), uni: [], use: [] } : b0,
+    E0 = r.E,
+    W0 = WU,
+    S9 = AK9.map(q => [q, S[q]]);
+  try {
+    for (const q of AK9) {
+      S[q] = { ...S[q] };
+      if (o[q] === undefined) delete S[q][id];
+      else S[q][id] = o[q];
+    }
+    WU = { ...WU };
+    delete WU[id];
+    const u = o.uw && D.U.find(q => q.n === o.uw && !q.alt);
+    if (u) WU[id] = u;
+    r.E = Object.assign([b], { swap: E0.swap });
+    applyRare();
+    applyVal();
+    applyForge();
+    applyRune();
+    return gCard(id, gIt(id, r.E.find(s => s.id === id)), { noPin: 1 });
+  } finally {
+    for (const [q, v] of S9) S[q] = v;
+    r.E = E0;
+    WU = W0;
+  }
+}
 function altBox(s) {
   const L = gySg().alt?.[s.id] || [],
     now = altKy(altO(s.id)),
     i0 = L.findIndex(z => altKy(z.o) === now),
-    RC = ['#ff7a4a', '#7fd0ff', '#ffe45e', '#d58bff'];
-  if (gyV && !L.length) return '';
-  return `<section class="pan gy-al"><div class="gy-ali">${L.map((z, i) => `<div class="gy-ao"><span class="gy-no${i ? '' : ' f'}">${i + 1}</span>${gTh(z.k[1], z.q)}<div class="gr"><b class="q-${esc(z.q)}">${esc(T(z.k[0], z.k[1]) || '비어 있음')}</b>${i === i0 ? ' <span class="gy-st k">착용 중</span>' : ''}${gyV ? (z.d ? `<div class="gy-adt">${gyTx(z.d)}</div>` : '') : gyEdH(`data-one="1" data-ald="${esc(s.id)}" data-i="${i}" aria-label="추천 장비 설명"`, z.d, '언제 쓰는지, 무엇을 챙길지 쓰세요 (@를 치면 스킬 목록)')}</div><div class="gy-av">${z.v ? `<b>${fm(z.v)}</b>` : ''}${z.rs ? `<small>저항 ${z.rs.map((v, k) => `<span style="color:${RC[k]}">${v === 'x' ? '면역' : v}</span>`).join(' ')}</small>` : ''}</div><button class="btn" data-gal="on" data-s="${esc(s.id)}" data-i="${i}"${i === i0 ? ' disabled' : ''}>착용</button>${gyV ? '' : `<span class="gy-ud"><button data-gal="up" data-s="${esc(s.id)}" data-i="${i}" aria-label="위로"${i ? '' : ' disabled'}>▲</button><button data-gal="dn" data-s="${esc(s.id)}" data-i="${i}" aria-label="아래로"${i < L.length - 1 ? '' : ' disabled'}>▼</button><button class="lk" data-gal="rm" data-s="${esc(s.id)}" data-i="${i}">빼기</button></span>`}</div>`).join('') || '<p class="dim">보는 사람에게 1순위, 2순위로 보여 줄 장비예요. 장비를 낀 다음 위의 지금 장비 추가를 누르세요.</p>'}</div></section>`;
+    id = esc(s.id);
+  if (!L.length) return '';
+  if (!L[gRs]) gRs = Math.max(0, i0);
+  return `<div class="gr-w"><div class="gr-l" data-rbl="rec">${L.map((z, i) => {
+    const nm = esc(T(z.k[0], z.k[1]) || '비어 있음');
+    return `<div class="gy-ao${i === gRs ? ' on' : ''}"><span class="gy-no${i ? '' : ' f'}">${i + 1}</span><button class="gr-i" data-gal="see" data-s="${id}" data-i="${i}" aria-label="${nm}">${gTh(z.k[1], z.q)}</button><div class="gr"><button class="gr-n q-${esc(z.q)}" data-gal="see" data-s="${id}" data-i="${i}">${nm}</button>${i === i0 ? ' <span class="gy-st k">착용 중</span>' : ''}${gyV ? (z.d ? `<div class="gy-adt">${gyTx(z.d)}</div>` : '') : gyEdH(`data-one="1" data-ald="${id}" data-i="${i}" aria-label="추천 장비 설명"`, z.d, '언제 쓰는지, 무엇을 챙길지 쓰세요 (@를 치면 스킬 목록)')}</div><button class="btn" data-gal="on" data-s="${id}" data-i="${i}"${i === i0 ? ' disabled' : ''}>착용</button>${gyV ? '' : `<button class="btn gr-x" data-gal="rm" data-s="${id}" data-i="${i}">삭제</button>`}</div>`;
+  }).join('')}</div><div class="gr-c" id="grc">${altCard(s.id, L[gRs].o)}</div></div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-gal]');
@@ -72,6 +108,12 @@ document.addEventListener('click', e => {
       gear();
       $('t-gear').scrollTop = y;
     };
+  if (d.gal === 'see') {
+    gRs = i;
+    for (const [n, e] of [...b.closest('.gr-l').children].entries()) e.classList.toggle('on', n === i);
+    $('grc').innerHTML = altCard(d.s, L[i].o);
+    return;
+  }
   if (d.gal === 'on') {
     altGo(d.s, L[i].o);
     return;
@@ -80,12 +122,12 @@ document.addEventListener('click', e => {
     gmn = 0;
     const e0 = r.E.find(z => z.id === d.s);
     if (!e0 || L.length >= 8) {
-      say('추천 장비는 부위마다 8개까지 넣을 수 있어요.');
+      say('추천 장비함에는 부위마다 8개까지 넣을 수 있어요.');
       return;
     }
     gyAll();
     if (L.some(z => altKy(z.o) === altKy(altO(d.s)))) {
-      say('이미 추천 장비에 있어요.');
+      say('이미 추천 장비함에 있어요.');
       gear();
       return;
     }
@@ -95,12 +137,14 @@ document.addEventListener('click', e => {
     const y = $('t-gear').scrollTop;
     gear();
     $('t-gear').scrollTop = y;
+    say(`[${gKn(d.s)}] 추천 장비함에 담았어요.`);
     return;
   }
   const N = [...L];
-  if (d.gal === 'up') [N[i - 1], N[i]] = [N[i], N[i - 1]];
-  if (d.gal === 'dn') [N[i + 1], N[i]] = [N[i], N[i + 1]];
-  if (d.gal === 'rm') N.splice(i, 1);
+  if (d.gal === 'rm') {
+    N.splice(i, 1);
+    gRs = -1;
+  }
   L.splice(0, 99, ...N);
   sv();
 });

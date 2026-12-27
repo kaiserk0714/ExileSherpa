@@ -26744,7 +26744,8 @@ const stWrap = (run, path, write) => {
   return run().then(
     d => (stAdd('btn', hit[1], performance.now() - t), d),
     e => {
-      stAdd('btn', hit[1], performance.now() - t, 1);
+      // 인증번호를 묻는 첫 응답은 실패가 아니다
+      if (e.message !== 'code_required') stAdd('btn', hit[1], performance.now() - t, 1);
       throw e;
     }
   );

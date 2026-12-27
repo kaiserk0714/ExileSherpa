@@ -1,3 +1,7 @@
+# 1.64.3 | 2026-12-27 | Fixed
+## Screen
+- Usage statistics no longer count the code prompt step as a failure.
+
 # 1.64.2 | 2026-12-27 | Fixed
 ## Screen
 - The 1 min to 12 h views on the admin statistics tab now work

@@ -36,8 +36,8 @@ V.jnew={t:'주얼 새로만들기',kind:'Jewel',real:1};V.jedit={t:'주얼 수�
 V.new={t:'장비 새로만들기',real:1};
 V.charm.t='고유 호신부로 변경';V.charm.nm='해동 호신부';
 V.flask={...V.charm,nm:'극한의 생명',t:'고유 플라스크로 변경',left:ST+`<section class="p"><div class="h"><b>종류</b><span>생명력 플라스크</span></div></section>`,mid:M(hd('고유 플라스크','12개','DPS 칸 없음'),row('아트지리의 약속','사용 시 지속 시간 동안 원소 피해의 일부를 추가 혼돈 피해로 획득<br>충전 소모 25','',['*착용','거래소'],1)+row('연금술사의 천직','생명력 회복 속도 증가<br>사용 중 화염 저항 +30%','',['*착용','거래소'],1),1),card:CARD('아트지리의 약속','고유 생명력 플라스크',[],[],null,0)};
-V.jewel={...V.charm,nm:'주얼 1',t:'고유 주얼로 변경',left:ST+`<section class="p"><div class="h"><b>성구함 칸</b><span>주얼 1</span></div></section>`,mid:M(hd('고유 주얼','18개','DPS 많이 오르는 순'),row('폭풍의 눈','번개 피해 +12%<br>치명타 확률 +20%','+1.4%',['*착용','거래소'],1)+row('우물의 심장','옵션을 고른 뒤 넣어요','',['*옵션 고르기','거래소'],1),1),card:CARD('폭풍의 눈','고유 주얼',[],[],null,0)};
-V.jlib={...V.charm,nm:'주얼 1',t:'주얼 보관함에서 넣기',left:ST+`<section class="p"><div class="h"><b>보관함</b><span>이 컴퓨터에 저장</span></div></section>`,mid:M(hd('내 주얼 보관함','저장한 주얼 3개','DPS 많이 오르는 순'),row('희귀 주얼 (보석 같은 눈)','번개 피해 +12% · 치명타 확률 +20%','+1.1%',['*넣기','수정','삭제'])+row('희귀 주얼','공격 속도 +5%','+0.6%',['*넣기','수정','삭제'])+row('고유 주얼 · 폭풍의 눈','','+1.4%',['*넣기','삭제'],1),0),card:CARD('희귀 주얼','희귀 주얼',['번개 피해 +12%'],['치명타 확률 +20%'],null,1)};
+V.jewel={...V.charm,nm:'에메랄드 주얼',t:'고유 주얼로 변경',left:ST+`<section class="p"><div class="h"><b>성구함 칸</b><span>주얼 1칸</span></div></section>`,mid:M(hd('고유 주얼','18개','DPS 많이 오르는 순'),row('폭풍의 눈','번개 피해 +12%<br>치명타 확률 +20%','+1.4%',['*착용','거래소'],1)+row('우물의 심장','옵션을 고른 뒤 넣어요','',['*옵션 고르기','거래소'],1),1),card:CARD('폭풍의 눈','고유 주얼',[],[],null,0)};
+V.jlib={...V.charm,nm:'에메랄드 주얼',t:'주얼 보관함에서 넣기',left:ST+`<section class="p"><div class="h"><b>보관함</b><span>이 컴퓨터에 저장</span></div></section>`,mid:M(hd('내 주얼 보관함','저장한 주얼 3개','DPS 많이 오르는 순'),row('희귀 주얼 (보석 같은 눈)','번개 피해 +12% · 치명타 확률 +20%','+1.1%',['*넣기','수정','삭제'])+row('희귀 주얼','공격 속도 +5%','+0.6%',['*넣기','수정','삭제'])+row('고유 주얼 · 폭풍의 눈','','+1.4%',['*넣기','삭제'],1),0),card:CARD('희귀 주얼','희귀 주얼',['번개 피해 +12%'],['치명타 확률 +20%'],null,1)};
 for(const k of ['box','uni','charm','flask','jewel','jlib','set2'])V[k].img=1;
 (async()=>{const b=await chromium.launch();const ck=await(await fetch('http://localhost:8124/__ck')).json();
 const run=async(k,W,H)=>{const c=await b.newContext({viewport:{width:W,height:H},extraHTTPHeaders:{cookie:ck.u}});const p=await c.newPage();await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.addInitScript(()=>localStorage.setItem('poe2theme','gold'));
@@ -59,6 +59,11 @@ await p.evaluate(v=>{const q=s=>document.querySelector(s),t=q('.sm-t');const K=q
  else{}
  if(v.amulet){q('.L').innerHTML=v.left;q('.M').outerHTML=v.mid;q('#gvpv').innerHTML=v.card}
 },V[k]);
+await p.evaluate((ed)=>{const q=s=>document.querySelector(s),n=q('.sm-n');if(ed){const sel=q('#nk-s');if(sel){sel.disabled=true;sel.style.opacity='.45';sel.style.cursor='not-allowed';sel.title='수정 중에는 종류를 바꿀 수 없어요'}}if(!n)return;let txt=n.textContent;if(txt==='주얼')txt='에메랄드 주얼';n.remove();
+ const L=q('.sm-g .L');const hasL=L&&getComputedStyle(L).display!=='none';
+ const sec=document.createElement('section');sec.className='p';sec.style.cssText='margin-top:auto;text-align:center;padding:9px 10px;color:var(--uq,#f29d5c);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none';sec.textContent=txt;
+ if(hasL){const st=document.createElement('style');st.textContent='.sm-g .L{gap:4px!important}.sm-g .L .sl{margin:0!important;padding-top:0!important;padding-bottom:0!important}.sm-g .L .sl .em{min-height:0!important;padding:2px 8px!important;height:auto!important}.sm-g .L .h,.sm-g .L .hd{padding-top:4px!important;padding-bottom:4px!important;min-height:0!important}.sm-g .L .rn{padding-top:2px!important;padding-bottom:2px!important;min-height:0!important}';document.head.appendChild(st);L.style.display='flex';L.style.flexDirection='column';L.style.gap=L.style.gap||'8px';L.appendChild(sec)}
+ else{const M=q('.sm-g .M');M.style.display='flex';M.style.flexDirection='column';sec.style.borderTop='1px solid #493f2d';M.appendChild(sec)}},V[k].c=='ed');
 await p.waitForTimeout(300);await p.screenshot({path:`${S}/v3/${k}-${W}.png`});await c.close()};
 const js=[];for(const k of Object.keys(V)){if(only&&!only.split(',').includes(k))continue;js.push(run(k,1440,900))}
 await Promise.all(js);await b.close()})()

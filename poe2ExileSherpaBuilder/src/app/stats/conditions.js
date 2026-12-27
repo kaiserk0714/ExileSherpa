@@ -81,6 +81,34 @@ const cnRow = (s, t) => {
     d = sp ? (S.lang === 'en' ? sp.s.d : TIPS && TIPS.P[s.id]) : g ? (S.lang === 'en' ? g.d : TIPS && TIPS.G[s.id]) : '';
   return `<b>${esc(SKN[s.id] ? T(SKN[s.id], s.id) : cnSrc(s.n, s.id))}</b>: ${esc(t.join(', '))}${d ? `<small>${esc(d)}</small>` : ''}`;
 };
+// 보조 젬에 붙은 조건부 효과의 스위치 키, 켜짐 여부, 켜고 끌 때 DPS 변화
+const supK = n => {
+  const x = rCx().x,
+    s = x && x.S.find(q => q.n === '보조 젬' && q.id === n);
+  return s ? [...new Set(s.L.filter(m => m.c).map(m => (!m.g || m.g === 'etc' ? m.xk : m.g)))].filter(k => k && k !== 'boss' && k !== 'curse') : [];
+};
+// DPS 계산 제외 탭에서 켠 뒤에도 남길 보조 젬: 효과가 전부 조건부이고 그 조건을 켜 둠
+const supC = n => {
+  const x = rCx().x,
+    s = x && x.S.find(q => q.n === '보조 젬' && q.id === n);
+  return !!s && supK(n).some(cnOn) && !s.L.some(m => !m.c);
+};
+const cnOn = k => !!(S.cn || {})[k] || (k.startsWith('x:') && !!(S.cn || {}).etc);
+const cnGain = (k, on) => {
+  const c = rCx(),
+    cur = c.x.a.dps,
+    o = K.ON[k],
+    e = K.ON.etc;
+  if (on) delete K.ON[k];
+  else K.ON[k] = 1;
+  if (on && k.startsWith('x:')) delete K.ON.etc;
+  const x = K.calc(c.q, { boss: S.boss, q: S.q, uni: c.u, part }, c.L),
+    v = x ? x.a.dps : 0;
+  if (o) K.ON[k] = o;
+  else delete K.ON[k];
+  if (e) K.ON.etc = e;
+  return on ? cur / Math.max(1, v) - 1 : v / Math.max(1, cur) - 1;
+};
 // 내 캐릭터에 있는 조건부 효과를 조건마다 한 줄로. 켰을 때 오르는 DPS와 스위치
 function cnBox() {
   if (!X) return '';

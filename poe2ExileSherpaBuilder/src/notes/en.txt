@@ -1,3 +1,10 @@
+# 1.72.0 | 2026-12-28 | Added
+## DPS analysis
+- Renamed tabs: DPS share, Resource use, Always on, Spirit gems, Spirit picks, Excluded from DPS
+- Spirit gems tab shows total spirit at the top
+- Spirit picks: gems that beat one you have on, with a swap button and spirit chest and amulet trade searches
+- Excluded from DPS: support gem effect text and on/off buttons for conditional effects
+
 # 1.71.17 | 2026-12-28 | Fixed
 ## Calculation (matching PoB)
 - Attack speed reduction on a weapon now applies to that weapon only

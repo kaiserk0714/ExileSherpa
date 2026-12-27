@@ -17032,3 +17032,82 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
 .sm .sl .v > :is(input, span) { flex: none; min-width: 0; }
 .sm .sl .v > select { flex: 0 1 auto; min-width: 48px; }
 .sm .sl:has(.v input ~ input) > .v input { width: 42px; }
+/* DPS 분석: 전체 정신력, 바꿔 끼울 정신력 젬, DPS 계산 제외 보조 젬 */
+.sptt {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  padding: 2px 4px 14px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--soft);
+}
+.sptt span,
+.sptt small {
+  color: var(--dim);
+  font-size: 14px;
+}
+.sptt b:first-of-type {
+  font-size: 22px;
+  color: #bda4ff;
+  font-variant-numeric: tabular-nums;
+}
+.dp-w:has(.s3) {
+  max-width: none;
+}
+.spu.s3 td {
+  vertical-align: middle;
+}
+.spu.s3 td:nth-child(2) {
+  color: #bda4ff;
+  width: 150px;
+  white-space: normal;
+}
+.spu.s3 :is(th, td):nth-child(3) {
+  width: 80px;
+  white-space: nowrap;
+}
+.spu.s3 :is(th, td):nth-child(5) {
+  width: 132px;
+  white-space: nowrap;
+}
+.spu.s3 :is(th, td):last-child {
+  width: 100px;
+  padding-right: 0;
+}
+.zrr.nox {
+  align-items: flex-start;
+  padding: 12px 0;
+}
+.zrr.nox > .gr {
+  flex: 1;
+}
+.zrr.nox p {
+  margin: 6px 0 2px;
+  line-height: 1.5;
+}
+.noxt {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: #2a323c;
+  color: var(--dim);
+  font-size: 13px;
+}
+.noxv {
+  flex: none;
+  width: 300px;
+  text-align: right;
+}
+.noxs {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+.noxs + .noxs {
+  margin-top: 10px;
+}
+.noxv > small {
+  margin-top: 4px;
+}

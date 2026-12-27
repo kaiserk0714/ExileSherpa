@@ -255,8 +255,47 @@ function spTab(df, m) {
     W9 = [...U9].sort((p, q) => (df ? dg(q) - dg(p) || p.need - q.need : q.w - p.w || p.need - q.need)).slice(0, 5);
   const H1 = `${on.length ? `<table class="spu"><tr><th>스킬</th><th>점유량</th><th>효과</th></tr>${on.map(z => `<tr><td>${z[0]}</td><td>${z[1]}</td><td>${z[2]}</td></tr>`).join('')}<tr class="tot"><td>합계</td><td class="${left < 0 ? 'dn' : ''}">${q.s} / ${q.t}</td><td>${left >= 0 ? `${left} 남음` : `<span class="dn">${-left} 모자라요. 켜 둔 스킬을 줄이세요</span>`}</td></tr></table>` : '<p class="dim">사용 중인 정신력 스킬 젬이 없어요.</p>'}${Object.keys(S.ws.sp || {}).length ? `<p class="dim">PoB 코드에는 전부 두 세트 공용이라 합계가 ${s.all}이에요. 게임에서 다 켤 수 없는 값이라 세트별로 나눠 켠 것으로 계산했어요. 무기 세트 탭에서 바꿀 수 있어요.</p>` : ''}`,
     H2 = `${W9.length ? `${m ? '' : '<h4 class="dp-h">추가하면 좋은 정신력 스킬 젬</h4>'}<table class="spu s2"><tr><th>스킬</th><th>추가 필요 정신력</th><th>효과</th><th>증가 효과</th><th></th></tr>${W9.map(z => `<tr><td>${gl(z.g)}</td><td>${z.need ? `${z.need}${left > 0 ? `<small>점유량 ${z.c}</small>` : ''}` : '<span class="up">바로 추가 가능</span>'}</td><td>${tx(z.g)}</td><td>${spGd(z)}</td><td><button class="btn" data-ka="${esc(z.g.n)}">추가해 보기</button></td></tr>`).join('')}</table><div class="zrbt">${spTr('accessory.amulet', '정신력 목걸이 거래소', W9)}${spTr('armour.chest', '정신력 갑옷 거래소', W9)}</div>` : m ? '<p class="dim">추천할 정신력 젬이 없어요.</p>' : ''}`;
-  return `<div class="dp-w">${m === 2 ? '' : `${m ? '' : '<h4 class="dp-h">사용 중인 정신력 스킬 젬</h4>'}${H1}`}${m === 1 ? '' : H2}</div>`;
+  // DPS 화면: 탭 위 전체 정신력, 추천은 바꿔 끼우기
+  const H0 = df ? '' : `<div class="sptt"><span>전체 정신력</span><b class="${left < 0 ? 'dn' : ''}">${q.s} / ${q.t}</b><small>퀘스트 ${s.budget} + 장비·패시브 ${q.t - s.budget}</small><b>${left >= 0 ? `${left} 남음` : `${-left} 모자람`}</b></div>`;
+  if (m === 3) return `<div class="dp-w">${spSwT(left)}</div>`;
+  return `<div class="dp-w">${m === 2 ? '' : `${m ? H0 : '<h4 class="dp-h">사용 중인 정신력 스킬 젬</h4>'}${H1}`}${m === 1 ? '' : H2}</div>`;
 }
+// 켜 둔 정신력 젬을 빼고 대신 넣었을 때 DPS가 오르는 젬. 남은 정신력으로 바로 넣을 수 있는 것도 함께
+const spSw = () =>
+  memo('spsw' + rset(), () => {
+    const c = rCx(),
+      o = { boss: S.boss, q: S.q, uni: c.u, part },
+      x0 = X && K.calc(c.q, o, c.L),
+      left = r.S.tot - r.S.spent,
+      L = [];
+    if (!x0) return L;
+    const run = use => {
+      const x = K.calc({ ...c.q, S: { ...c.q.S, use } }, o, c.L);
+      return x ? [x.a.dps / Math.max(1, x0.a.dps) - 1, x.b.dps / Math.max(1, x0.b.dps) - 1] : [0, 0];
+    };
+    for (const z of spUp()) {
+      const nw = { g: z.g, k: '', c: z.c, sup: [], lin: [] };
+      if (z.c <= left) L.push({ e: null, z, a: z.a, b: z.b });
+      for (const e of r.S.use) {
+        if (z.c > left + e.c) continue;
+        const [a, b] = run([...r.S.use.filter(u => u !== e), nw]);
+        if (a >= 0.005 || b >= 0.005) L.push({ e, z, a, b });
+      }
+    }
+    // 젬마다 가장 좋은 자리 하나. 같으면 정신력을 덜 빼는 쪽
+    const B = new Map();
+    for (const w of L) {
+      const p = B.get(w.z.g),
+        v = w.a + w.b * 0.5;
+      if (!p || v > p.v + 0.0005 || (Math.abs(v - p.v) <= 0.0005 && (w.e ? w.e.c : 0) < (p.e ? p.e.c : 0))) B.set(w.z.g, { ...w, v });
+    }
+    return [...B.values()].sort((p, q) => q.v - p.v).slice(0, 6);
+  });
+const spSwT = left => {
+  const L = spSw(),
+    U9 = L.map(w => w.z);
+  return `${L.length ? `<p class="dim">켜 둔 정신력 젬을 빼고 그 자리에 넣었을 때 DPS가 더 오르는 젬이에요.</p><table class="spu s3"><tr><th>장착 중</th><th>바꿀 젬</th><th>정신력</th><th>효과</th><th>DPS 변화</th><th></th></tr>${L.map(w => `<tr><td>${w.e ? `${gl(w.e.g)}<small>${w.e.c}</small>` : `<span class="dim">남은 정신력 ${left}</span>`}</td><td>${gl(w.z.g)}</td><td>${w.z.c}<small>${left + (w.e ? w.e.c : 0) - w.z.c} 남음</small></td><td>${esc((S.lang === 'en' ? w.z.g.d : TIPS && TIPS.G[w.z.g.n]) || roleOf(w.z.g))}</td><td>${spGd({ ...w, g: w.z.g })}</td><td>${w.e ? `<button class="btn" data-ksw="${esc(w.e.g.n + '|' + w.z.g.n)}">바꿔 보기</button>` : `<button class="btn" data-ka="${esc(w.z.g.n)}">추가해 보기</button>`}</td></tr>`).join('')}</table>` : '<p class="dim">지금 켜 둔 젬보다 DPS가 더 오르는 정신력 젬이 없어요.</p>'}<h4 class="dp-h">정신력이 붙는 장비 찾기</h4><div class="zrbt">${spTr('armour.chest', '정신력 갑옷 거래소', U9.length ? U9 : [{ need: 30 }])}${spTr('accessory.amulet', '정신력 목걸이 거래소', U9.length ? U9 : [{ need: 30 }])}</div>`;
+};
 const spLs = () => {
   const s = r.S;
   if (!s.sets) return '';

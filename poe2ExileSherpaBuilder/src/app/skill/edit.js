@@ -181,7 +181,7 @@ const setSup = L => {
   else S.gm = L;
 };
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-ka],[data-kd],[data-gr]');
+  const b = e.target.closest('[data-ka],[data-kd],[data-gr],[data-ksw]');
   if (!b || b.disabled) return;
   const d = b.dataset;
   if (d.gr)
@@ -189,7 +189,15 @@ document.addEventListener('click', e => {
       S.gs = { ...S.gs };
       delete S.gs[d.gr];
     });
-  else if (d.ka)
+  else if (d.ksw) {
+    // 정신력 젬 바꿔 끼우기: 앞 젬을 빼고 뒤 젬을 넣는다
+    const [o, n] = d.ksw.split('|');
+    addGo(() => {
+      S.ak = [...(S.ak || []).filter(q => q !== o && q !== n), n];
+      S.dk = [...(S.dk || []).filter(q => q !== o && q !== n), o];
+      if (S.ed?.sx) S.ed.sx = S.ed.sx.filter(q => q !== o);
+    });
+  } else if (d.ka)
     addGo(() => {
       S.dk = (S.dk || []).filter(n => n !== d.ka);
       S.ak = [...(S.ak || []).filter(n => n !== d.ka), d.ka];

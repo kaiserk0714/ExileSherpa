@@ -1454,7 +1454,7 @@ function dps0() {
       ['패시브와 전직', 0]
     ],
     mx2 = Math.max(0.01, ...[...SK, ...GE].filter(z => z.k !== 'P').map(z => Math.min(z.v, 1))),
-    dead = r.U.main.filter(z => !Object.values(src).some(q => q.t === '보조 젬' && q.n === gn(z.s) && Math.max(q.g[0], q.g[1]) > 0.005));
+    dead = r.U.main.filter(z => supC(z.s.n) || !Object.values(src).some(q => q.t === '보조 젬' && q.n === gn(z.s) && Math.max(q.g[0], q.g[1]) > 0.005));
   // 위: 무기 세트와 계산 조건 한 줄(빌드에 해당하는 것만). 왼쪽: 늘 보이는 결과. 오른쪽: 탭
   const ctl = `<div class="dset"><label>전투 대상<select id="d-boss"><optgroup label="${S.lv < 65 ? '지금 레벨 지역' : '15티어 맵'}">${opts(grp(0), S.boss)}</optgroup><optgroup label="피나클 보스">${opts(grp(1), S.boss)}</optgroup></select></label>${
       X.R.length > 1 && !inS2
@@ -1518,15 +1518,15 @@ function dps0() {
     noB = body(noBox(dead)),
     T9 = [
       [
-        'DPS 기여도',
+        'DPS 비중',
         '',
         `<div class="dp-u"><p>${dpU ? `<b>항목마다 따로 계산한 DPS예요.</b> 효과끼리 서로 곱해져서, 다 더해도 전체 DPS(${fm(a.dps)})와 같지 않아요.` : '<b>그 항목 덕분에 오른 비율이에요.</b> 패시브와 전직은 노드에 적힌 수치를 같은 효과끼리 더한 값이에요.'}</p><div class="seg" role="group" aria-label="단위">${['% 증가', '개별 DPS'].map((t, i) => `<button data-dpu="${i}" class="${dpU === i ? 'on' : ''}" aria-pressed="${dpU === i}">${t}</button>`).join('')}</div></div><div class="dp-g">${G.map(z => `<div><h4>${z[0]}</h4><div class="dp-q" tabindex="0" role="group" aria-label="${z[0]}">${z[1] ? z[1].map(row).join('') : pfSum()}</div></div>`).join('')}</div><p class="dim">${nt}</p>`
       ],
-      ['사용 비용', '', costTab()],
-      ['상시 적용 조건', '', cnB && `<div class="dp-w">${cnB}<p class="dim">조건 충족 시 DPS는 ${cb}</p></div>`],
-      ['사용 중인 정신력 젬', `${r.S.spent}/${r.S.tot}`, spTab(0, 1)],
-      ['추가 추천 정신력 젬', '', spTab(0, 2)],
-      ['DPS 제외 항목', noB ? String((noB.match(/class="zrr"/g) || []).length) : '', noB && `<div class="dp-w">${noB}</div>`]
+      ['자원 소모량', '', costTab()],
+      ['상시 적용 효과', '', cnB && `<div class="dp-w">${cnB}<p class="dim">조건 충족 시 DPS는 ${cb}</p></div>`],
+      ['정신력 젬', '', spTab(0, 1)],
+      ['추천 정신력 젬', '', spTab(0, 3)],
+      ['DPS 계산 제외', noB ? String((noB.match(/class="zrr[ "]/g) || []).length) : '', noB && `<div class="dp-w">${noB}</div>`]
     ];
   if (!T9[dpTb][2]) dpTb = 0;
   dpDraw($('t-dps'), dpHd + ctl, B, T9, dpTb, 'dpt');
@@ -4063,7 +4063,7 @@ const setSup = L => {
   else S.gm = L;
 };
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-ka],[data-kd],[data-gr]');
+  const b = e.target.closest('[data-ka],[data-kd],[data-gr],[data-ksw]');
   if (!b || b.disabled) return;
   const d = b.dataset;
   if (d.gr)
@@ -4071,7 +4071,15 @@ document.addEventListener('click', e => {
       S.gs = { ...S.gs };
       delete S.gs[d.gr];
     });
-  else if (d.ka)
+  else if (d.ksw) {
+    // 정신력 젬 바꿔 끼우기: 앞 젬을 빼고 뒤 젬을 넣는다
+    const [o, n] = d.ksw.split('|');
+    addGo(() => {
+      S.ak = [...(S.ak || []).filter(q => q !== o && q !== n), n];
+      S.dk = [...(S.dk || []).filter(q => q !== o && q !== n), o];
+      if (S.ed?.sx) S.ed.sx = S.ed.sx.filter(q => q !== o);
+    });
+  } else if (d.ka)
     addGo(() => {
       S.dk = (S.dk || []).filter(n => n !== d.ka);
       S.ak = [...(S.ak || []).filter(n => n !== d.ka), d.ka];
@@ -8555,9 +8563,23 @@ function noBox(dead) {
   return rP(
     'DPS 제외 항목',
     '제외 사유',
-    `${L.map(z => (z.no ? rR(esc(z.n), '계산 안 함', `${esc(gn(z.u))}. 직접 때리는 피해가 없거나 상황에 따라 달라요`) : `<div class="zrr"><span class="gr">${esc(z.n)}<small>${esc(gn(z.u))}, 젬 ${z.h.glv}레벨${z.h.cd ? `, 재사용 대기시간 ${z.h.cd}초` : ''}</small>${z.t ? `<small>${esc(z.t)}</small>` : ''}${z.me && z.me.sup.length ? `<small>보조 젬: ${z.me.sup.map(s => esc(gn(s))).join(', ')}</small>` : ''}</span><span class="zrsv"><b>1회 ${fm(z.h.hit * z.h.sl)}</b><small>조건 충족 시 ${fm(z.h.b * z.h.sl)}</small></span></div>`)).join('')}${L.length ? '<p class="dim">장비가 주는 스킬은 몇 번 나가는지가 전투마다 달라서 더하지 않았어요.</p>' : ''}${dead.map(z => rR(esc(gn(z.s)), 'DPS 변화 없음', '보조 젬. 피해 말고 다른 효과이거나 아직 계산하지 못하는 효과예요')).join('')}`
+    `${L.map(z => (z.no ? rR(esc(z.n), '계산 안 함', `${esc(gn(z.u))}. 직접 때리는 피해가 없거나 상황에 따라 달라요`) : `<div class="zrr"><span class="gr">${esc(z.n)}<small>${esc(gn(z.u))}, 젬 ${z.h.glv}레벨${z.h.cd ? `, 재사용 대기시간 ${z.h.cd}초` : ''}</small>${z.t ? `<small>${esc(z.t)}</small>` : ''}${z.me && z.me.sup.length ? `<small>보조 젬: ${z.me.sup.map(s => esc(gn(s))).join(', ')}</small>` : ''}</span><span class="zrsv"><b>1회 ${fm(z.h.hit * z.h.sl)}</b><small>조건 충족 시 ${fm(z.h.b * z.h.sl)}</small></span></div>`)).join('')}${L.length ? '<p class="dim">장비가 주는 스킬은 몇 번 나가는지가 전투마다 달라서 더하지 않았어요.</p>' : ''}${dead.map(noRow).join('')}`
   );
 }
+
+// DPS 계산 제외 보조 젬 한 줄: 효과 설명(PoE2DB), 조건부 효과는 적용/미적용 스위치와 DPS 변화
+let noWait = 0;
+const noRow = z => {
+  const o = skOk() && skOf(z.s.n),
+    K9 = supK(z.s.n);
+  if (!skOk() && !noWait) noWait = skLoad().then(ok => ok && draw1());
+  const R = K9.map(k => {
+    const on = cnOn(k),
+      d = cnGain(k, on);
+    return `<div class="noxs"><button class="btn zrsw${on ? ' on' : ''}" data-cn="${esc(k)}" aria-pressed="${on}">${on ? '적용' : '미적용'}</button><small>${esc(CNL[k]?.[0] || '조건부 효과')}</small><b class="${d >= 0.0005 ? 'up' : 'dim'}">${d >= 0.0005 ? `DPS ${spc(d)}` : 'DPS 변화 없음'}</b></div>`;
+  }).join('');
+  return `<div class="zrr nox"><span class="gr"><b>${esc(gn(z.s))}</b><small>${esc(gn(r.P.g))}에 장착</small>${o?.t?.length ? `<span class="noxt">${o.t.map(esc).join(' · ')}</span>` : ''}${o ? `${o.d.map(t => `<p>${esc(t)}</p>`).join('')}${(o.m || []).map(t => `<small>· ${esc(t)}</small>`).join('')}` : `<small>${esc(z.s.d || '')}</small>`}</span><span class="noxv">${R || '<b class="sg u">DPS 미반영</b><small>DPS 계산에 넣지 않는 효과예요</small>'}</span></div>`;
+};
 // ---- 켜 둘 조건
 const CNL = {
   rage: ['격노 최대', '격노를 최대로 유지'],
@@ -8640,6 +8662,34 @@ const cnRow = (s, t) => {
     g = s.n === '버프' && D.G.find(q => q.n === s.id),
     d = sp ? (S.lang === 'en' ? sp.s.d : TIPS && TIPS.P[s.id]) : g ? (S.lang === 'en' ? g.d : TIPS && TIPS.G[s.id]) : '';
   return `<b>${esc(SKN[s.id] ? T(SKN[s.id], s.id) : cnSrc(s.n, s.id))}</b>: ${esc(t.join(', '))}${d ? `<small>${esc(d)}</small>` : ''}`;
+};
+// 보조 젬에 붙은 조건부 효과의 스위치 키, 켜짐 여부, 켜고 끌 때 DPS 변화
+const supK = n => {
+  const x = rCx().x,
+    s = x && x.S.find(q => q.n === '보조 젬' && q.id === n);
+  return s ? [...new Set(s.L.filter(m => m.c).map(m => (!m.g || m.g === 'etc' ? m.xk : m.g)))].filter(k => k && k !== 'boss' && k !== 'curse') : [];
+};
+// DPS 계산 제외 탭에서 켠 뒤에도 남길 보조 젬: 효과가 전부 조건부이고 그 조건을 켜 둠
+const supC = n => {
+  const x = rCx().x,
+    s = x && x.S.find(q => q.n === '보조 젬' && q.id === n);
+  return !!s && supK(n).some(cnOn) && !s.L.some(m => !m.c);
+};
+const cnOn = k => !!(S.cn || {})[k] || (k.startsWith('x:') && !!(S.cn || {}).etc);
+const cnGain = (k, on) => {
+  const c = rCx(),
+    cur = c.x.a.dps,
+    o = K.ON[k],
+    e = K.ON.etc;
+  if (on) delete K.ON[k];
+  else K.ON[k] = 1;
+  if (on && k.startsWith('x:')) delete K.ON.etc;
+  const x = K.calc(c.q, { boss: S.boss, q: S.q, uni: c.u, part }, c.L),
+    v = x ? x.a.dps : 0;
+  if (o) K.ON[k] = o;
+  else delete K.ON[k];
+  if (e) K.ON.etc = e;
+  return on ? cur / Math.max(1, v) - 1 : v / Math.max(1, cur) - 1;
 };
 // 내 캐릭터에 있는 조건부 효과를 조건마다 한 줄로. 켰을 때 오르는 DPS와 스위치
 function cnBox() {
@@ -9042,8 +9092,47 @@ function spTab(df, m) {
     W9 = [...U9].sort((p, q) => (df ? dg(q) - dg(p) || p.need - q.need : q.w - p.w || p.need - q.need)).slice(0, 5);
   const H1 = `${on.length ? `<table class="spu"><tr><th>스킬</th><th>점유량</th><th>효과</th></tr>${on.map(z => `<tr><td>${z[0]}</td><td>${z[1]}</td><td>${z[2]}</td></tr>`).join('')}<tr class="tot"><td>합계</td><td class="${left < 0 ? 'dn' : ''}">${q.s} / ${q.t}</td><td>${left >= 0 ? `${left} 남음` : `<span class="dn">${-left} 모자라요. 켜 둔 스킬을 줄이세요</span>`}</td></tr></table>` : '<p class="dim">사용 중인 정신력 스킬 젬이 없어요.</p>'}${Object.keys(S.ws.sp || {}).length ? `<p class="dim">PoB 코드에는 전부 두 세트 공용이라 합계가 ${s.all}이에요. 게임에서 다 켤 수 없는 값이라 세트별로 나눠 켠 것으로 계산했어요. 무기 세트 탭에서 바꿀 수 있어요.</p>` : ''}`,
     H2 = `${W9.length ? `${m ? '' : '<h4 class="dp-h">추가하면 좋은 정신력 스킬 젬</h4>'}<table class="spu s2"><tr><th>스킬</th><th>추가 필요 정신력</th><th>효과</th><th>증가 효과</th><th></th></tr>${W9.map(z => `<tr><td>${gl(z.g)}</td><td>${z.need ? `${z.need}${left > 0 ? `<small>점유량 ${z.c}</small>` : ''}` : '<span class="up">바로 추가 가능</span>'}</td><td>${tx(z.g)}</td><td>${spGd(z)}</td><td><button class="btn" data-ka="${esc(z.g.n)}">추가해 보기</button></td></tr>`).join('')}</table><div class="zrbt">${spTr('accessory.amulet', '정신력 목걸이 거래소', W9)}${spTr('armour.chest', '정신력 갑옷 거래소', W9)}</div>` : m ? '<p class="dim">추천할 정신력 젬이 없어요.</p>' : ''}`;
-  return `<div class="dp-w">${m === 2 ? '' : `${m ? '' : '<h4 class="dp-h">사용 중인 정신력 스킬 젬</h4>'}${H1}`}${m === 1 ? '' : H2}</div>`;
+  // DPS 화면: 탭 위 전체 정신력, 추천은 바꿔 끼우기
+  const H0 = df ? '' : `<div class="sptt"><span>전체 정신력</span><b class="${left < 0 ? 'dn' : ''}">${q.s} / ${q.t}</b><small>퀘스트 ${s.budget} + 장비·패시브 ${q.t - s.budget}</small><b>${left >= 0 ? `${left} 남음` : `${-left} 모자람`}</b></div>`;
+  if (m === 3) return `<div class="dp-w">${spSwT(left)}</div>`;
+  return `<div class="dp-w">${m === 2 ? '' : `${m ? H0 : '<h4 class="dp-h">사용 중인 정신력 스킬 젬</h4>'}${H1}`}${m === 1 ? '' : H2}</div>`;
 }
+// 켜 둔 정신력 젬을 빼고 대신 넣었을 때 DPS가 오르는 젬. 남은 정신력으로 바로 넣을 수 있는 것도 함께
+const spSw = () =>
+  memo('spsw' + rset(), () => {
+    const c = rCx(),
+      o = { boss: S.boss, q: S.q, uni: c.u, part },
+      x0 = X && K.calc(c.q, o, c.L),
+      left = r.S.tot - r.S.spent,
+      L = [];
+    if (!x0) return L;
+    const run = use => {
+      const x = K.calc({ ...c.q, S: { ...c.q.S, use } }, o, c.L);
+      return x ? [x.a.dps / Math.max(1, x0.a.dps) - 1, x.b.dps / Math.max(1, x0.b.dps) - 1] : [0, 0];
+    };
+    for (const z of spUp()) {
+      const nw = { g: z.g, k: '', c: z.c, sup: [], lin: [] };
+      if (z.c <= left) L.push({ e: null, z, a: z.a, b: z.b });
+      for (const e of r.S.use) {
+        if (z.c > left + e.c) continue;
+        const [a, b] = run([...r.S.use.filter(u => u !== e), nw]);
+        if (a >= 0.005 || b >= 0.005) L.push({ e, z, a, b });
+      }
+    }
+    // 젬마다 가장 좋은 자리 하나. 같으면 정신력을 덜 빼는 쪽
+    const B = new Map();
+    for (const w of L) {
+      const p = B.get(w.z.g),
+        v = w.a + w.b * 0.5;
+      if (!p || v > p.v + 0.0005 || (Math.abs(v - p.v) <= 0.0005 && (w.e ? w.e.c : 0) < (p.e ? p.e.c : 0))) B.set(w.z.g, { ...w, v });
+    }
+    return [...B.values()].sort((p, q) => q.v - p.v).slice(0, 6);
+  });
+const spSwT = left => {
+  const L = spSw(),
+    U9 = L.map(w => w.z);
+  return `${L.length ? `<p class="dim">켜 둔 정신력 젬을 빼고 그 자리에 넣었을 때 DPS가 더 오르는 젬이에요.</p><table class="spu s3"><tr><th>장착 중</th><th>바꿀 젬</th><th>정신력</th><th>효과</th><th>DPS 변화</th><th></th></tr>${L.map(w => `<tr><td>${w.e ? `${gl(w.e.g)}<small>${w.e.c}</small>` : `<span class="dim">남은 정신력 ${left}</span>`}</td><td>${gl(w.z.g)}</td><td>${w.z.c}<small>${left + (w.e ? w.e.c : 0) - w.z.c} 남음</small></td><td>${esc((S.lang === 'en' ? w.z.g.d : TIPS && TIPS.G[w.z.g.n]) || roleOf(w.z.g))}</td><td>${spGd({ ...w, g: w.z.g })}</td><td>${w.e ? `<button class="btn" data-ksw="${esc(w.e.g.n + '|' + w.z.g.n)}">바꿔 보기</button>` : `<button class="btn" data-ka="${esc(w.z.g.n)}">추가해 보기</button>`}</td></tr>`).join('')}</table>` : '<p class="dim">지금 켜 둔 젬보다 DPS가 더 오르는 정신력 젬이 없어요.</p>'}<h4 class="dp-h">정신력이 붙는 장비 찾기</h4><div class="zrbt">${spTr('armour.chest', '정신력 갑옷 거래소', U9.length ? U9 : [{ need: 30 }])}${spTr('accessory.amulet', '정신력 목걸이 거래소', U9.length ? U9 : [{ need: 30 }])}</div>`;
+};
 const spLs = () => {
   const s = r.S;
   if (!s.sets) return '';

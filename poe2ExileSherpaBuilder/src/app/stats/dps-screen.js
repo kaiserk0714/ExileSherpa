@@ -301,7 +301,7 @@ function dps0() {
       ['패시브와 전직', 0]
     ],
     mx2 = Math.max(0.01, ...[...SK, ...GE].filter(z => z.k !== 'P').map(z => Math.min(z.v, 1))),
-    dead = r.U.main.filter(z => !Object.values(src).some(q => q.t === '보조 젬' && q.n === gn(z.s) && Math.max(q.g[0], q.g[1]) > 0.005));
+    dead = r.U.main.filter(z => supC(z.s.n) || !Object.values(src).some(q => q.t === '보조 젬' && q.n === gn(z.s) && Math.max(q.g[0], q.g[1]) > 0.005));
   // 위: 무기 세트와 계산 조건 한 줄(빌드에 해당하는 것만). 왼쪽: 늘 보이는 결과. 오른쪽: 탭
   const ctl = `<div class="dset"><label>전투 대상<select id="d-boss"><optgroup label="${S.lv < 65 ? '지금 레벨 지역' : '15티어 맵'}">${opts(grp(0), S.boss)}</optgroup><optgroup label="피나클 보스">${opts(grp(1), S.boss)}</optgroup></select></label>${
       X.R.length > 1 && !inS2
@@ -365,15 +365,15 @@ function dps0() {
     noB = body(noBox(dead)),
     T9 = [
       [
-        'DPS 기여도',
+        'DPS 비중',
         '',
         `<div class="dp-u"><p>${dpU ? `<b>항목마다 따로 계산한 DPS예요.</b> 효과끼리 서로 곱해져서, 다 더해도 전체 DPS(${fm(a.dps)})와 같지 않아요.` : '<b>그 항목 덕분에 오른 비율이에요.</b> 패시브와 전직은 노드에 적힌 수치를 같은 효과끼리 더한 값이에요.'}</p><div class="seg" role="group" aria-label="단위">${['% 증가', '개별 DPS'].map((t, i) => `<button data-dpu="${i}" class="${dpU === i ? 'on' : ''}" aria-pressed="${dpU === i}">${t}</button>`).join('')}</div></div><div class="dp-g">${G.map(z => `<div><h4>${z[0]}</h4><div class="dp-q" tabindex="0" role="group" aria-label="${z[0]}">${z[1] ? z[1].map(row).join('') : pfSum()}</div></div>`).join('')}</div><p class="dim">${nt}</p>`
       ],
-      ['사용 비용', '', costTab()],
-      ['상시 적용 조건', '', cnB && `<div class="dp-w">${cnB}<p class="dim">조건 충족 시 DPS는 ${cb}</p></div>`],
-      ['사용 중인 정신력 젬', `${r.S.spent}/${r.S.tot}`, spTab(0, 1)],
-      ['추가 추천 정신력 젬', '', spTab(0, 2)],
-      ['DPS 제외 항목', noB ? String((noB.match(/class="zrr"/g) || []).length) : '', noB && `<div class="dp-w">${noB}</div>`]
+      ['자원 소모량', '', costTab()],
+      ['상시 적용 효과', '', cnB && `<div class="dp-w">${cnB}<p class="dim">조건 충족 시 DPS는 ${cb}</p></div>`],
+      ['정신력 젬', '', spTab(0, 1)],
+      ['추천 정신력 젬', '', spTab(0, 3)],
+      ['DPS 계산 제외', noB ? String((noB.match(/class="zrr[ "]/g) || []).length) : '', noB && `<div class="dp-w">${noB}</div>`]
     ];
   if (!T9[dpTb][2]) dpTb = 0;
   dpDraw($('t-dps'), dpHd + ctl, B, T9, dpTb, 'dpt');

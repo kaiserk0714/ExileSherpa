@@ -176,7 +176,7 @@ SOFTWARE.</pre></details>
 <nav aria-label="Language / 언어"><button data-l="ko" lang="ko">한국어</button><button data-l="en" lang="en">English</button></nav>
 <footer id="ft">팬이 만든 비공식 도구예요. Grinding Gear Games, 카카오게임즈와 관련이 없어요.</footer>
 <p id="cp">© 2026 Jimmy's Art Space</p>
-<div id="lk"><small>다른 사이트</small><a href="https://poe2db.tw" target="_blank" rel="noopener"><span class="pd">PoE2<b>DB</b></span></a></div>
+<div id="lk"><small>Thanks for...</small><a href="https://poe2db.tw" target="_blank" rel="noopener"><span class="pd">PoE2<b>DB</b></span></a></div>
 <script>
 // 테스트 버전 깃발. 천을 미리 그려 두고 세로 줄로 잘라 물결치게 옮긴다. 좌표는 로고 한 변을 1000으로 본 값
 (() => {
@@ -225,7 +225,7 @@ SOFTWARE.</pre></details>
   document.getElementById('tm').onclick = () => { tr.d = 'terms'; td.showModal(); trs(); }; document.getElementById('trx').onclick = () => td.close();
   document.getElementById('trt').onclick = e => { const { k, g } = e.target.dataset; if (k) tr.d = k; if (g) tr.l = g; if (k || g) trs(); };
   document.getElementById('crt').onclick = e => { const l = e.target.dataset.k; if (l) crl(l); };
-  const set = l => { document.documentElement.lang = l; go.querySelector('span').textContent = T[l][0]; document.getElementById('ft').textContent = T[l][1]; document.title = T[l][2]; crl(l); tr.l = l; document.getElementById('tm').textContent = TR[l][4]; trs(); document.getElementById('vg').textContent = T[l][3]; document.getElementById('vn').textContent = T[l][4]; document.querySelector('#lk small').textContent = l === 'ko' ? '다른 사이트' : 'Other sites'; document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l)); };
+  const set = l => { document.documentElement.lang = l; go.querySelector('span').textContent = T[l][0]; document.getElementById('ft').textContent = T[l][1]; document.title = T[l][2]; crl(l); tr.l = l; document.getElementById('tm').textContent = TR[l][4]; trs(); document.getElementById('vg').textContent = T[l][3]; document.getElementById('vn').textContent = T[l][4]; document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l)); };
   // 언어는 이 브라우저에 저장해 두고 빌드 생성기와 같이 쓴다. 예전 주소의 #en, #ko도 받아 주고 주소에서는 지운다
   const keep = l => { try { localStorage.setItem('poe2gen', JSON.stringify({ ...get(), lang: l })); } catch (e) {} }, h = (location.hash.match(/^#(ko|en)$/) || [])[1];
   if (h) { keep(h); history.replaceState(null, '', location.pathname); }

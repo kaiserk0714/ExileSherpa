@@ -253,13 +253,13 @@ const loadUR = () =>
       URP = null;
     }));
 // data.json의 압축을 푼 크기. 빌드 때 stamp.py가 채운다
-const DATA_SIZE = +'2474373';
+const DATA_SIZE = +'2479506';
 async function boot() {
   // 게임 패치·자료 날짜는 빌드 때 채워서 자료를 받기 전부터 같은 자리에 보인다
   $('ver').innerHTML = `게임 패치 ${'1.0.1'}<br>자료 ${'2026-12-24'}`;
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]);
   try {
-    const res = await fetch(AT + 'data.json?v=651cebe0');
+    const res = await fetch(AT + 'data.json?v=083ca831');
     if (!res.ok) throw 0;
     const rd = res.body.getReader(),
       ch = [];
@@ -4675,15 +4675,15 @@ function gRight(c) {
     } else
       B = D.G0.filter(g => !have.has(g) && sp(g) === (GU.tab === 'spi') && ok(g) && !(GU.tab === 'spi' && SA.some(z => z.g === g))).sort(by);
   } else {
-    A = gRecL(c).filter(z => !F.has(fam(z.s)) && hit(z.s) && lvOk(gsLv(z.s)));
+    A = gRecL(c).filter(z => !z.s.u && !F.has(fam(z.s)) && hit(z.s) && lvOk(gsLv(z.s)));
     if (sw) {
       const w = c.L[GU.slot].s;
       A = A.filter(z => z.s !== w);
     }
     B = D.P.filter(
-      s => (s.L || s.T > 0) && (GU.tab !== 'lin' || s.L) && !F.has(fam(s)) && !(sw && s === c.L[GU.slot].s) && E.fits(c.g, s) && lvOk(gsLv(s)) && hit(s)
+      s => (s.L || s.T > 0 || s.u) && (GU.tab !== 'lin' || s.L) && !F.has(fam(s)) && !(sw && s === c.L[GU.slot].s) && E.fits(c.g, s) && lvOk(gsLv(s)) && hit(s)
     ).sort((a, b) => gn(a).localeCompare(gn(b), 'ko'));
-    if (q) no = D.P.filter(s => (s.L || s.T > 0) && hit(s) && (F.has(fam(s)) || !E.fits(c.g, s))).slice(0, 8);
+    if (q) no = D.P.filter(s => (s.L || s.T > 0 || s.u) && hit(s) && (F.has(fam(s)) || !E.fits(c.g, s))).slice(0, 8);
   }
   const nA = A.length,
     nB = B.length,
@@ -9807,7 +9807,7 @@ function lvl() {
 }
 // ---- 젬 툴팁: 이름 위에 1초 머물면 한글 설명과 수치를 보여 준다 (클릭하면 그대로 poe2db)
 let TIPS = null;
-fetch(AT + 'tips.json?v=3168c9fc')
+fetch(AT + 'tips.json?v=6f4c204d')
   .then(x => x.json())
   .then(x => {
     TIPS = x;
@@ -23694,7 +23694,7 @@ function amPr() {
     M = new Set(amMain()),
     A = D.G0.filter(g => !(g.sp > 0)),
     P = D.G0.filter(g => g.sp > 0),
-    Z = D.P.filter(s => !s.L),
+    Z = D.P.filter(s => !s.L && !s.u),
     mg = gyGem(amM),
     an = E.AN[amA],
     s0 = [...an.values()].find(n => n.t === 5).id;
@@ -23953,7 +23953,7 @@ async function amMake(o, say9) {
     ds = amDs(start),
     NX = (L, f = x => x) => L.map(x => [f(x), amNz(x.t !== undefined && x.a ? nm(x) : gn(x)), amNz(x._n || x.n)]);
   const G = NX(D.G0),
-    P = NX(D.P.filter(s => !s.L)),
+    P = NX(D.P.filter(s => !s.L && !s.u)),
     N = [...E.N.values()]
       .filter(n => (n.t === 1 || n.t === 2) && ds.has(n.id))
       .sort((a, b) => ds.get(a.id) - ds.get(b.id))
@@ -26820,7 +26820,7 @@ const skKey = n => n.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, ''),
 let SKP = null,
   SKE = false;
 const skLoad = () =>
-  (SKP ||= ((SKE = false), fetch(AT + 'skills.json?v=2552c4ef'))
+  (SKP ||= ((SKE = false), fetch(AT + 'skills.json?v=24dc43ff'))
     .then(x => {
       if (!x.ok) throw 0;
       return x.json();

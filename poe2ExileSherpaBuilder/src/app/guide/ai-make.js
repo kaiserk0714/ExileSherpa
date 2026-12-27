@@ -160,7 +160,7 @@ function amPr() {
     M = new Set(amMain()),
     A = D.G0.filter(g => !(g.sp > 0)),
     P = D.G0.filter(g => g.sp > 0),
-    Z = D.P.filter(s => !s.L),
+    Z = D.P.filter(s => !s.L && !s.u),
     mg = gyGem(amM),
     an = E.AN[amA],
     s0 = [...an.values()].find(n => n.t === 5).id;
@@ -419,7 +419,7 @@ async function amMake(o, say9) {
     ds = amDs(start),
     NX = (L, f = x => x) => L.map(x => [f(x), amNz(x.t !== undefined && x.a ? nm(x) : gn(x)), amNz(x._n || x.n)]);
   const G = NX(D.G0),
-    P = NX(D.P.filter(s => !s.L)),
+    P = NX(D.P.filter(s => !s.L && !s.u)),
     N = [...E.N.values()]
       .filter(n => (n.t === 1 || n.t === 2) && ds.has(n.id))
       .sort((a, b) => ds.get(a.id) - ds.get(b.id))

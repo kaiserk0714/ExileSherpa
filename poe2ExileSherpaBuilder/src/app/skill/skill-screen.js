@@ -646,15 +646,15 @@ function gRight(c) {
     } else
       B = D.G0.filter(g => !have.has(g) && sp(g) === (GU.tab === 'spi') && ok(g) && !(GU.tab === 'spi' && SA.some(z => z.g === g))).sort(by);
   } else {
-    A = gRecL(c).filter(z => !F.has(fam(z.s)) && hit(z.s) && lvOk(gsLv(z.s)));
+    A = gRecL(c).filter(z => !z.s.u && !F.has(fam(z.s)) && hit(z.s) && lvOk(gsLv(z.s)));
     if (sw) {
       const w = c.L[GU.slot].s;
       A = A.filter(z => z.s !== w);
     }
     B = D.P.filter(
-      s => (s.L || s.T > 0) && (GU.tab !== 'lin' || s.L) && !F.has(fam(s)) && !(sw && s === c.L[GU.slot].s) && E.fits(c.g, s) && lvOk(gsLv(s)) && hit(s)
+      s => (s.L || s.T > 0 || s.u) && (GU.tab !== 'lin' || s.L) && !F.has(fam(s)) && !(sw && s === c.L[GU.slot].s) && E.fits(c.g, s) && lvOk(gsLv(s)) && hit(s)
     ).sort((a, b) => gn(a).localeCompare(gn(b), 'ko'));
-    if (q) no = D.P.filter(s => (s.L || s.T > 0) && hit(s) && (F.has(fam(s)) || !E.fits(c.g, s))).slice(0, 8);
+    if (q) no = D.P.filter(s => (s.L || s.T > 0 || s.u) && hit(s) && (F.has(fam(s)) || !E.fits(c.g, s))).slice(0, 8);
   }
   const nA = A.length,
     nB = B.length,

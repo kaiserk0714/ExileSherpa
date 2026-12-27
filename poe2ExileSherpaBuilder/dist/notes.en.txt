@@ -1,3 +1,8 @@
+# 1.64.4 | 2026-12-27 | Fixed
+## Data
+- Added 16 missing support gems (not yet included in DPS).
+- 16 support gems that showed the old tooltip now use the PoE2DB text popup (Korean).
+
 # 1.64.3 | 2026-12-27 | Fixed
 ## Screen
 - Usage statistics no longer count the code prompt step as a failure.

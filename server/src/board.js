@@ -27,6 +27,9 @@ export const author = (row) => (row.author_id === null || row.nickname === null
   ? { id: null, nickname: GONE }
   : { id: row.author_id, nickname: row.nickname });
 
+// 화면이 운영자 글·댓글의 신고 버튼을 숨기는 데 쓴다
+const authorWithRole = (row) => ({ ...author(row), isAdmin: !!row.is_admin });
+
 const owns = (user, row) => !!user && (!!user.is_admin || row.author_id === user.id);
 
 async function find(env, table, id) {
@@ -308,7 +311,7 @@ export async function getPost(env, request, body, [rawId], url) {
     find(env, 'posts', id),
     currentUser(env, request),
     env.DB.prepare(
-      'SELECT c.*, u.nickname FROM comments c LEFT JOIN users u ON u.id = c.author_id WHERE c.post_id = ? ORDER BY c.id'
+      'SELECT c.*, u.nickname, u.is_admin FROM comments c LEFT JOIN users u ON u.id = c.author_id WHERE c.post_id = ? ORDER BY c.id'
     ).bind(id).all(),
     countView(env, request, id),
     tokenHashOf(request).then((hash) => env.DB.prepare(
@@ -325,12 +328,12 @@ export async function getPost(env, request, body, [rawId], url) {
     buildCode: isHidden(build) && !owns(user, build) ? '' : build.build_code,
   } : { id: null };
   const comments = results.map((c) => ({
-    id: c.id, author: author(c), body: shown(c, c.body, user), createdAt: c.created_at, canDelete: owns(user, c),
+    id: c.id, author: authorWithRole(c), body: shown(c, c.body, user), createdAt: c.created_at, canDelete: owns(user, c),
     blind: isHidden(c), parentId: c.parent_id,
   }));
   return json({
     post: {
-      id: row.id, no: row.no, pinned: !!row.pinned, views: row.views + counted, ...likes, board: row.board, title: shown(row, row.title, user), author: author(row), createdAt: row.created_at,
+      id: row.id, no: row.no, pinned: !!row.pinned, views: row.views + counted, ...likes, board: row.board, title: shown(row, row.title, user), author: authorWithRole(row), createdAt: row.created_at,
       commentCount: comments.length, status: row.status, body: shown(row, row.body, user),
       buildCode: isHidden(row) && !owns(user, row) ? '' : row.build_code, blind: isHidden(row),
       updatedAt: row.updated_at, canEdit: owns(user, row), tag,
@@ -500,7 +503,7 @@ export async function getMessage(env, request, body, [id]) {
   return json({
     message: { id: row.id, title: row.title, body: row.body, author: author(row), createdAt: row.created_at },
     replies: results.map((r) => ({
-      id: r.id, author: { ...author(r), isAdmin: !!r.is_admin }, body: r.body, createdAt: r.created_at,
+      id: r.id, author: authorWithRole(r), body: r.body, createdAt: r.created_at,
     })),
   }, 200, pass);
 }

@@ -25977,7 +25977,7 @@ async function bdPost(v, put) {
     badge = c =>
       qna && c.author?.id && c.author.id === p.tag?.author?.id ? '<i class="bd-badge">빌드 작성자</i>' : c.author?.id && c.author.id === p.author?.id ? '<i class="bd-badge">작성자</i>' : '',
     count = qna ? '답변' : '댓글',
-    other = auUser && p.author?.id !== auUser.id;
+    other = auUser && p.author?.id !== auUser.id && !p.author?.isAdmin && !bdNotice(v.board); // 운영자 글은 서버가 신고를 거절한다
   put(
     bdBand(BD_NAME[v.board], bdPublic(v.board), bdWrite(v.board)) +
       `<article class="bd-box"><header class="bd-ph"><div class="h"><div class="tt">${chip}<h3>${esc(p.title)}</h3></div><p class="dim">${bdWho(p.author)} · ${bdDate(p.createdAt, 1)} · <span>조회</span> ${p.views ?? 0} · <span>추천</span> <span data-lk>${p.likes ?? 0}</span> · <span>${count}</span> ${comments.length}</p></div>
@@ -25993,7 +25993,7 @@ async function bdPost(v, put) {
       `</div></article><section class="bd-box"><header class="bd-ph"><b><span>${count}</span> ${comments.length}</b></header><div class="bd-pb">${bdThread(
           comments,
           (c, sub) =>
-            `<div class="bd-cm${sub ? ' re' : ''}"><p><b>${bdWho(c.author)}</b>${badge(c)}<small class="dim">${bdDate(c.createdAt, 1)}</small>${c.blind ? '<small class="dim">임시 블라인드</small>' : ''}<span class="r">${auUser && !sub ? `<button type="button" data-re="${c.id}">답글</button>` : ''}${c.canDelete ? `<button type="button" data-delc="${c.id}">삭제</button>` : ''}${auUser && c.author?.id !== auUser.id ? `<button type="button" data-report="comments/${c.id}">신고</button>` : ''}</span></p><div class="bd-b">${esc(c.body)}</div></div>`
+            `<div class="bd-cm${sub ? ' re' : ''}"><p><b>${bdWho(c.author)}</b>${badge(c)}<small class="dim">${bdDate(c.createdAt, 1)}</small>${c.blind ? '<small class="dim">임시 블라인드</small>' : ''}<span class="r">${auUser && !sub ? `<button type="button" data-re="${c.id}">답글</button>` : ''}${c.canDelete ? `<button type="button" data-delc="${c.id}">삭제</button>` : ''}${auUser && c.author?.id !== auUser.id && !c.author?.isAdmin ? `<button type="button" data-report="comments/${c.id}">신고</button>` : ''}</span></p><div class="bd-b">${esc(c.body)}</div></div>`
         )}` +
       (auUser
         ? `<form data-bdf="comment" class="bd-cf"><textarea name="body" rows="2" maxlength="1000" placeholder="${qna ? '답변 입력' : '댓글 입력'}" required></textarea><button class="btn on">${qna ? '답변 등록' : '댓글 등록'}</button><p class="au-e" role="alert"></p></form>`

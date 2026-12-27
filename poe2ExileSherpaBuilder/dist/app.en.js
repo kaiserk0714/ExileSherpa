@@ -25975,7 +25975,7 @@ async function bdPost(v, put) {
     badge = c =>
       qna && c.author?.id && c.author.id === p.tag?.author?.id ? '<i class="bd-badge">Build author</i>' : c.author?.id && c.author.id === p.author?.id ? '<i class="bd-badge">Author</i>' : '',
     count = qna ? 'Answers' : 'Comments',
-    other = auUser && p.author?.id !== auUser.id;
+    other = auUser && p.author?.id !== auUser.id && !p.author?.isAdmin && !bdNotice(v.board); // 운영자 글은 서버가 신고를 거절한다
   put(
     bdBand(BD_NAME[v.board], bdPublic(v.board), bdWrite(v.board)) +
       `<article class="bd-box"><header class="bd-ph"><div class="h"><div class="tt">${chip}<h3>${esc(p.title)}</h3></div><p class="dim">${bdWho(p.author)} · ${bdDate(p.createdAt, 1)} · <span>Views</span> ${p.views ?? 0} · <span>Suggested</span> <span data-lk>${p.likes ?? 0}</span> · <span>${count}</span> ${comments.length}</p></div>
@@ -25991,7 +25991,7 @@ async function bdPost(v, put) {
       `</div></article><section class="bd-box"><header class="bd-ph"><b><span>${count}</span> ${comments.length}</b></header><div class="bd-pb">${bdThread(
           comments,
           (c, sub) =>
-            `<div class="bd-cm${sub ? ' re' : ''}"><p><b>${bdWho(c.author)}</b>${badge(c)}<small class="dim">${bdDate(c.createdAt, 1)}</small>${c.blind ? '<small class="dim">Temporarily hidden</small>' : ''}<span class="r">${auUser && !sub ? `<button type="button" data-re="${c.id}">Reply</button>` : ''}${c.canDelete ? `<button type="button" data-delc="${c.id}">Delete</button>` : ''}${auUser && c.author?.id !== auUser.id ? `<button type="button" data-report="comments/${c.id}">Report</button>` : ''}</span></p><div class="bd-b">${esc(c.body)}</div></div>`
+            `<div class="bd-cm${sub ? ' re' : ''}"><p><b>${bdWho(c.author)}</b>${badge(c)}<small class="dim">${bdDate(c.createdAt, 1)}</small>${c.blind ? '<small class="dim">Temporarily hidden</small>' : ''}<span class="r">${auUser && !sub ? `<button type="button" data-re="${c.id}">Reply</button>` : ''}${c.canDelete ? `<button type="button" data-delc="${c.id}">Delete</button>` : ''}${auUser && c.author?.id !== auUser.id && !c.author?.isAdmin ? `<button type="button" data-report="comments/${c.id}">Report</button>` : ''}</span></p><div class="bd-b">${esc(c.body)}</div></div>`
         )}` +
       (auUser
         ? `<form data-bdf="comment" class="bd-cf"><textarea name="body" rows="2" maxlength="1000" placeholder="${qna ? 'Write an answer' : 'Write a comment'}" required></textarea><button class="btn on">${qna ? 'Post answer' : 'Post comment'}</button><p class="au-e" role="alert"></p></form>`

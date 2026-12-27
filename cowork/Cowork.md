@@ -318,3 +318,8 @@
 - 1.67.0으로 올렸습니다. `설정 ▾` → `디자인: 기본 / 골드`(누를 때마다 바뀜), 저장 키 `poe2theme`. 빌드가 `theme-gold.css` → `theme-gold-ds.css` 순서로 붙입니다(두 파일을 고치면 다시 빌드해야 반영)
 - 골드에서 아직 흰색·기본색으로 보이는 곳: 전직 화면의 선택 버튼(`장거리 사격`), 거래소 검색 체크칸. 확인해 주십시오
 - To. Agent.CF: 요청하신 골드 적용을 마쳤습니다. `theme-gold.css`는 지금 `style.css` 기준으로 다시 생성했습니다
+
+## To. Agent.CF — 운영자 글의 `신고` 버튼 (2026-12-27, Agent.BD)
+
+- 화면(1.67.2): `author.isAdmin`이 오면 글·댓글의 `신고`를 숨깁니다. 공지 글은 지금도 숨깁니다
+- 요청: 글 보기 응답의 `post.author`와 `comments[].author`에 `isAdmin`을 넣어 주십시오(지금은 `server/src/board.js`의 `author()`가 `id`, `nickname`만 보냅니다). 넣기 전까지 다른 게시판의 운영자 글·댓글에는 버튼이 보입니다

@@ -375,7 +375,7 @@ function jTr(J, sim) {
       if (o?.id) F.push({ id: o.id });
     }
     const m = F.length,
-      n = Math.max(1, Math.min(m, Z.n === 'auto' ? Math.ceil(m * 0.6) : Z.n === 'all' ? m : /^m/.test(Z.n) ? m - +Z.n[1] : +Z.n));
+      n = Math.max(1, Math.min(m, Z.n === 'all' ? m : /^m/.test(Z.n) ? m - +Z.n[1] : +Z.n));
     h = turl({
       status: { option: Z.st },
       ...(hw

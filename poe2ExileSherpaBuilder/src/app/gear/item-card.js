@@ -355,6 +355,9 @@ function gJw(J) {
   };
 }
 
+const trxBox = (id, k, on) =>
+  `<input type="checkbox" class="trx" data-s="${esc(id)}" data-trx="${esc(k)}"${on ? ' checked' : ''} aria-label="거래소 검색에 넣기" title="거래소 검색에 넣기">`;
+
 // ---- 설명창: 항목 자리는 부위마다 정해져 있고, 값이 없으면 -
 function gCard(k, z, o = {}) {
   const jw9 = k === 'Jewel' || k === 'Phyl',
@@ -373,8 +376,10 @@ function gCard(k, z, o = {}) {
       : '';
   const pin = (y, st) => (!GM || o.noPin || y.e || !y.k ? '<span></span>' : osB({ id }, y.k) || '<span></span>'),
     rw = y => {
-      const on = GM && y.k && S.os?.[id]?.includes(y.k);
-      return `<div class="gv-ln${on ? ' q' : ''}${y.x ? ' x' + y.x : ''}"><span class="gv-tt ${y.p === 1 ? 'tp1' : y.p === 0 ? 'tp0' : ''}"${y.n ? ` title="T${y.n} [T1~T${y.of}], T1이 가장 높은 티어"` : ''}>${y.n ? `T${y.n}` : ''}${y.w ? `<i><s style="width:${y.w}%"></s></i>` : ''}</span><span class="gv-mt${y.e ? ' no' : y.bo ? ' bo' : ''}${y.t && y.t.length > 30 ? ' sm' : ''}">${y.e ? (y.p ? '빈 접두' : '빈 접미') : xBd(y.x) + esc(y.t)}${y.rg ? ` <small class="dim">[${y.rg}]</small>` : ''}</span>${pin(y)}</div>`;
+      const on = GM && y.k && S.os?.[id]?.includes(y.k),
+        tx = o.trx && !GM && !y.e && y.k && (y.p === 0 || y.p === 1),
+        off = tx && S.trx?.[id]?.includes(y.k);
+      return `<div class="gv-ln${on ? ' q' : ''}${off ? ' trx0' : ''}${y.x ? ' x' + y.x : ''}"><span class="gv-tt ${y.p === 1 ? 'tp1' : y.p === 0 ? 'tp0' : ''}"${y.n ? ` title="T${y.n} [T1~T${y.of}], T1이 가장 높은 티어"` : ''}>${y.n ? `T${y.n}` : ''}${y.w ? `<i><s style="width:${y.w}%"></s></i>` : ''}</span><span class="gv-mt${y.e ? ' no' : y.bo ? ' bo' : ''}${y.t && y.t.length > 30 ? ' sm' : ''}">${y.e ? (y.p ? '빈 접두' : '빈 접미') : xBd(y.x) + esc(y.t)}${y.rg ? ` <small class="dim">[${y.rg}]</small>` : ''}</span>${tx ? trxBox(id, y.k, !off) : pin(y)}</div>`;
     };
   const R = z
       ? [...z.rows]

@@ -7825,7 +7825,11 @@ function gz64(o) {
   for (const b of u) s += String.fromCharCode(b);
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_');
 }
-const trS = () => ({ ...trD, ...(S.tr || {}) }),
+// 예전에 저장한 '자동'은 '전부'로 본다
+const trS = () => {
+    const z = { ...trD, ...(S.tr || {}) };
+    return z.n === 'auto' ? { ...z, n: 'all' } : z;
+  },
   turl = q => `${TSV[trS().s]}/trade2/search/poe2/${encodeURIComponent(trS().l)}/${gz64(q)}`;
 const trPr = () => {
   const z = trS();
@@ -7889,8 +7893,9 @@ function trRare(s, sim) {
         if (g[3][i] && !H.has(k)) H.set(k, [g[3][i], 1]);
       });
   // 같은 옵션이 두 줄이면 합쳐서 찾고, 수치 기준과 개수는 거래소 설정을 따른다
-  const R = new Map();
-  for (const l of L) {
+  const R = new Map(),
+    off = new Set(sim === 'h' ? S.trx?.[s.id] : []);
+  for (const l of L.filter(l => !off.has(tkey(l)))) {
     const h = H.get(tkey(l))?.[0];
     if (!h) continue;
     const ns = (l.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, (m, a, b) => (+a + +b) / 2).match(/\d+(?:\.\d+)?/g) || []).map(Number),
@@ -7911,7 +7916,7 @@ function trRare(s, sim) {
           .map(id => ({ id }))
       ),
     m = F.length,
-    n = Math.max(1, Math.min(m, Z.n === 'auto' ? Math.ceil(m * 0.6) : Z.n === 'all' ? m : /^m/.test(Z.n) ? m - +Z.n[1] : +Z.n)),
+    n = Math.max(1, Math.min(m, Z.n === 'all' ? m : /^m/.test(Z.n) ? m - +Z.n[1] : +Z.n)),
     K = KOI.B[base],
     key = K ? K[1] : rkey(s.og || s).key;
   const su = key.split('|')[1] || '',
@@ -7941,9 +7946,8 @@ const trBtn = (s, sim, s2) =>
 const trOpt = (L, v) =>
   L.map(([a, b]) => `<option value="${esc(a)}"${String(a) === String(v) ? ' selected' : ''}>${esc(b)}</option>`).join('');
 // 거래소 설정 창
-const trD = { s: 'kr', l: TLG[0][0], n: 'auto', p: 80, base: 1, lv: 0, st: 'securable', mx: '', cu: 'exalted' };
+const trD = { s: 'kr', l: TLG[0][0], n: 'all', p: 80, base: 1, lv: 0, st: 'securable', mx: '', cu: 'exalted' };
 const trN = () => [
-    ['auto', 'Auto (60% or more)'],
     ['all', 'All'],
     ['m1', 'Allow 1 missing'],
     ['m2', 'Allow 2 missing'],
@@ -8021,6 +8025,17 @@ document.addEventListener('change', e => {
   S.tr = { ...trS(), [f]: t.type === 'checkbox' ? +t.checked : t.value };
   save();
   if (r) rbUp(t.closest('.trs') ? `.trs [data-tf="${f}"]` : '');
+});
+// 카드의 접두·접미 체크: 끈 옵션은 위쪽 거래소 버튼의 검색에서 뺀다
+document.addEventListener('change', e => {
+  const t = e.target,
+    k = t.dataset?.trx;
+  if (k === undefined) return;
+  const id = t.dataset.s,
+    L = (S.trx?.[id] || []).filter(x => x !== k);
+  S.trx = { ...S.trx, [id]: t.checked ? L : [...L, k] };
+  save();
+  if (r) rbUp(`[data-trx="${CSS.escape(k)}"]`);
 });
 // ---- 전직 판 확대·축소·이동
 let av = { z: 1, x: 0, y: 0, k: '' };
@@ -12117,6 +12132,9 @@ function gJw(J) {
   };
 }
 
+const trxBox = (id, k, on) =>
+  `<input type="checkbox" class="trx" data-s="${esc(id)}" data-trx="${esc(k)}"${on ? ' checked' : ''} aria-label="Include in trade search" title="Include in trade search">`;
+
 // ---- 설명창: 항목 자리는 부위마다 정해져 있고, 값이 없으면 -
 function gCard(k, z, o = {}) {
   const jw9 = k === 'Jewel' || k === 'Phyl',
@@ -12135,8 +12153,10 @@ function gCard(k, z, o = {}) {
       : '';
   const pin = (y, st) => (!GM || o.noPin || y.e || !y.k ? '<span></span>' : osB({ id }, y.k) || '<span></span>'),
     rw = y => {
-      const on = GM && y.k && S.os?.[id]?.includes(y.k);
-      return `<div class="gv-ln${on ? ' q' : ''}${y.x ? ' x' + y.x : ''}"><span class="gv-tt ${y.p === 1 ? 'tp1' : y.p === 0 ? 'tp0' : ''}"${y.n ? ` title="T${y.n} [T1~T${y.of}], T1 is the highest tier"` : ''}>${y.n ? `T${y.n}` : ''}${y.w ? `<i><s style="width:${y.w}%"></s></i>` : ''}</span><span class="gv-mt${y.e ? ' no' : y.bo ? ' bo' : ''}${y.t && y.t.length > 30 ? ' sm' : ''}">${y.e ? (y.p ? 'Empty prefix' : 'Empty suffix') : xBd(y.x) + esc(y.t)}${y.rg ? ` <small class="dim">[${y.rg}]</small>` : ''}</span>${pin(y)}</div>`;
+      const on = GM && y.k && S.os?.[id]?.includes(y.k),
+        tx = o.trx && !GM && !y.e && y.k && (y.p === 0 || y.p === 1),
+        off = tx && S.trx?.[id]?.includes(y.k);
+      return `<div class="gv-ln${on ? ' q' : ''}${off ? ' trx0' : ''}${y.x ? ' x' + y.x : ''}"><span class="gv-tt ${y.p === 1 ? 'tp1' : y.p === 0 ? 'tp0' : ''}"${y.n ? ` title="T${y.n} [T1~T${y.of}], T1 is the highest tier"` : ''}>${y.n ? `T${y.n}` : ''}${y.w ? `<i><s style="width:${y.w}%"></s></i>` : ''}</span><span class="gv-mt${y.e ? ' no' : y.bo ? ' bo' : ''}${y.t && y.t.length > 30 ? ' sm' : ''}">${y.e ? (y.p ? 'Empty prefix' : 'Empty suffix') : xBd(y.x) + esc(y.t)}${y.rg ? ` <small class="dim">[${y.rg}]</small>` : ''}</span>${tx ? trxBox(id, y.k, !off) : pin(y)}</div>`;
     };
   const R = z
       ? [...z.rows]
@@ -12290,7 +12310,7 @@ function gDet() {
   ];
   return (
     gHd(`${tl}${esc(o.nm)}`, (z ? o.h : co ? gNew.replace(/<button class="btn" data-gv="uni">.*/, '') : gNew) + un, gMenu(M)) +
-    `<div class="gv-d2">${s2 ? on2(() => gCard(gk, z, { noPin: 1 })) : gCard(gk, z, { rune: !gyV })}${side(`${eq ? '<p class="dim">Uses the same weapon as Set 1.</p>' : ''}${s2 ? ws2Gap(WS) : ''}${A.length ? `<ul class="avl">${A.map(q => advLi(q)).join('')}</ul>` : ''}${rc ? `<div class="gv-rc"><small class="dim">Suggested unique (${TN[rc.tier]})</small><b class="u">${esc(fulN(rc.u))}</b></div>` : ''}${had ? `<div class="gv-rc"><small class="dim">Crafted item</small><b class="${magZ(B) ? 'mg' : 'ra'}">${esc(T(KOI.B[B.b][0], B.b))}</b><span><button class="btn" data-rw="${esc(gk)}">Wear</button> <button class="btn" data-rx="${esc(gk)}">Delete</button></span></div>` : ''}${GM ? '' : svH(gk)}${!GM && s2 && z ? `<p class="dim">${esc(gn(WS.c.g))}${WS.x ? ` DPS ${fm(WS.x.a.dps)}` : ''}</p>` : ''}`)}</div>`
+    `<div class="gv-d2">${s2 ? on2(() => gCard(gk, z, { noPin: 1 })) : gCard(gk, z, { rune: !gyV, trx: !!o.h })}${side(`${eq ? '<p class="dim">Uses the same weapon as Set 1.</p>' : ''}${s2 ? ws2Gap(WS) : ''}${A.length ? `<ul class="avl">${A.map(q => advLi(q)).join('')}</ul>` : ''}${rc ? `<div class="gv-rc"><small class="dim">Suggested unique (${TN[rc.tier]})</small><b class="u">${esc(fulN(rc.u))}</b></div>` : ''}${had ? `<div class="gv-rc"><small class="dim">Crafted item</small><b class="${magZ(B) ? 'mg' : 'ra'}">${esc(T(KOI.B[B.b][0], B.b))}</b><span><button class="btn" data-rw="${esc(gk)}">Wear</button> <button class="btn" data-rx="${esc(gk)}">Delete</button></span></div>` : ''}${GM ? '' : svH(gk)}${!GM && s2 && z ? `<p class="dim">${esc(gn(WS.c.g))}${WS.x ? ` DPS ${fm(WS.x.a.dps)}` : ''}</p>` : ''}`)}</div>`
   );
 }
 // ---- 주얼 탭
@@ -13239,7 +13259,7 @@ function jTr(J, sim) {
       if (o?.id) F.push({ id: o.id });
     }
     const m = F.length,
-      n = Math.max(1, Math.min(m, Z.n === 'auto' ? Math.ceil(m * 0.6) : Z.n === 'all' ? m : /^m/.test(Z.n) ? m - +Z.n[1] : +Z.n));
+      n = Math.max(1, Math.min(m, Z.n === 'all' ? m : /^m/.test(Z.n) ? m - +Z.n[1] : +Z.n));
     h = turl({
       status: { option: Z.st },
       ...(hw

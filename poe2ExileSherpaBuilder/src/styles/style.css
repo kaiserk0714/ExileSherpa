@@ -16752,3 +16752,14 @@ dialog.ad .ad-per .btn {
   min-width: 0;
   white-space: nowrap;
 }
+
+.gv-ln input.trx {
+  justify-self: end;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--hl);
+}
+.gv-ln.trx0 .gv-mt {
+  opacity: 0.45;
+}

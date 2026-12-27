@@ -1,3 +1,8 @@
+# 1.66.0 | 2026-12-27 | Added
+## Screen
+- Prefix and suffix lines on the gear card now have checkboxes; the trade search uses only checked lines.
+- Removed the 'Auto (60% or more)' match count. The default is now 'All'.
+
 # 1.65.0 | 2026-12-27 | Added
 ## Screen
 - Skill popups now show values for your gem level and quality (ranges stay where a value is unknown).

@@ -59,7 +59,11 @@ function gz64(o) {
   for (const b of u) s += String.fromCharCode(b);
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_');
 }
-const trS = () => ({ ...trD, ...(S.tr || {}) }),
+// 예전에 저장한 '자동'은 '전부'로 본다
+const trS = () => {
+    const z = { ...trD, ...(S.tr || {}) };
+    return z.n === 'auto' ? { ...z, n: 'all' } : z;
+  },
   turl = q => `${TSV[trS().s]}/trade2/search/poe2/${encodeURIComponent(trS().l)}/${gz64(q)}`;
 const trPr = () => {
   const z = trS();
@@ -123,8 +127,9 @@ function trRare(s, sim) {
         if (g[3][i] && !H.has(k)) H.set(k, [g[3][i], 1]);
       });
   // 같은 옵션이 두 줄이면 합쳐서 찾고, 수치 기준과 개수는 거래소 설정을 따른다
-  const R = new Map();
-  for (const l of L) {
+  const R = new Map(),
+    off = new Set(sim === 'h' ? S.trx?.[s.id] : []);
+  for (const l of L.filter(l => !off.has(tkey(l)))) {
     const h = H.get(tkey(l))?.[0];
     if (!h) continue;
     const ns = (l.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, (m, a, b) => (+a + +b) / 2).match(/\d+(?:\.\d+)?/g) || []).map(Number),
@@ -145,7 +150,7 @@ function trRare(s, sim) {
           .map(id => ({ id }))
       ),
     m = F.length,
-    n = Math.max(1, Math.min(m, Z.n === 'auto' ? Math.ceil(m * 0.6) : Z.n === 'all' ? m : /^m/.test(Z.n) ? m - +Z.n[1] : +Z.n)),
+    n = Math.max(1, Math.min(m, Z.n === 'all' ? m : /^m/.test(Z.n) ? m - +Z.n[1] : +Z.n)),
     K = KOI.B[base],
     key = K ? K[1] : rkey(s.og || s).key;
   const su = key.split('|')[1] || '',
@@ -175,9 +180,8 @@ const trBtn = (s, sim, s2) =>
 const trOpt = (L, v) =>
   L.map(([a, b]) => `<option value="${esc(a)}"${String(a) === String(v) ? ' selected' : ''}>${esc(b)}</option>`).join('');
 // 거래소 설정 창
-const trD = { s: 'kr', l: TLG[0][0], n: 'auto', p: 80, base: 1, lv: 0, st: 'securable', mx: '', cu: 'exalted' };
+const trD = { s: 'kr', l: TLG[0][0], n: 'all', p: 80, base: 1, lv: 0, st: 'securable', mx: '', cu: 'exalted' };
 const trN = () => [
-    ['auto', '자동 (60% 이상)'],
     ['all', '전부'],
     ['m1', '1개까지 빠져도 됨'],
     ['m2', '2개까지 빠져도 됨'],
@@ -255,4 +259,15 @@ document.addEventListener('change', e => {
   S.tr = { ...trS(), [f]: t.type === 'checkbox' ? +t.checked : t.value };
   save();
   if (r) rbUp(t.closest('.trs') ? `.trs [data-tf="${f}"]` : '');
+});
+// 카드의 접두·접미 체크: 끈 옵션은 위쪽 거래소 버튼의 검색에서 뺀다
+document.addEventListener('change', e => {
+  const t = e.target,
+    k = t.dataset?.trx;
+  if (k === undefined) return;
+  const id = t.dataset.s,
+    L = (S.trx?.[id] || []).filter(x => x !== k);
+  S.trx = { ...S.trx, [id]: t.checked ? L : [...L, k] };
+  save();
+  if (r) rbUp(`[data-trx="${CSS.escape(k)}"]`);
 });

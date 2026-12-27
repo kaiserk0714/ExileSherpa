@@ -1,3 +1,7 @@
+# 1.67.1 | 2026-12-27 | Fixed
+## Screen
+- The trade search checkbox is no longer cut off in the guide editor.
+
 # 1.67.0 | 2026-12-27 | Added
 ## Screen
 - You can pick a gold design in Settings.

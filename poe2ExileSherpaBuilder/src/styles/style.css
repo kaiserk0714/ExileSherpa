@@ -16809,3 +16809,20 @@ dialog.ad .ad-per .btn {
     width: 50px;
   }
 }
+
+/* 옵션 줄의 [필수][체크]가 한 칸에 다 들어가게 */
+.gv-ln .trw .stb {
+  width: 34px;
+  padding: 0;
+}
+.gv-ln .trw input.trx {
+  flex: none;
+  margin: 0;
+}
+:lang(en) .gv-ln .trw {
+  gap: 2px;
+}
+:lang(en) .gv-ln .trw .stb {
+  width: 46px;
+  font-size: 10.5px;
+}

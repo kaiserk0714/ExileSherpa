@@ -20,8 +20,8 @@ await p.evaluate(()=>{const card=document.querySelector('.gv-det .gv-card');cons
  const cols=['#6bd36b','#7a6bd3','#d36b6b'],names=['액체 선망','농축된 액체 고통','희석된 액체 진노'];
  hs.style.position='relative';
  const w=document.createElement('span');w.style.cssText='position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;gap:5px';
- w.innerHTML=cols.map((c,i)=>`<i title="${names[i]}" style="width:24px;height:24px;border-radius:50%;background:${c};border:1px solid #0008"></i>`).join('');hs.appendChild(w);
- const tip=document.createElement('div');tip.textContent='액체 선망';tip.style.cssText='position:absolute;right:42px;top:46px;background:#14120e;border:1px solid #b8944f;border-radius:4px;padding:3px 8px;font-size:12px;color:#faf8f5;white-space:nowrap;z-index:5';hs.appendChild(tip);
+ w.style.gap='3px';w.innerHTML=cols.map((c,i)=>`<i title="장착한 액체 : ${names[i]}" style="width:30px;height:30px;border-radius:4px;background:#1b1813;border:1px solid #b8944f;display:flex;align-items:center;justify-content:center"><b style="width:18px;height:18px;border-radius:50%;background:${c};display:block"></b></i>`).join('');hs.appendChild(w);
+ const tip=document.createElement('div');tip.textContent='장착한 액체 : 액체 선망';tip.style.cssText='position:absolute;right:8px;top:50px;background:#14120e;border:1px solid #b8944f;border-radius:4px;padding:3px 8px;font-size:12px;color:#faf8f5;white-space:nowrap;z-index:5';hs.appendChild(tip);
  const host=[...card.querySelectorAll('section.gn-s')].find(s=>s.textContent.includes('타쇄하는'));host.querySelector('div[style*="flex-direction"]').remove();
  const m=host.querySelector('.gv-mt');m.textContent='패시브 : 타쇄하는 평결 할당';m.style.textDecoration='none'});
 await el.screenshot({path:S+'/am/after.png'});await b.close()})()

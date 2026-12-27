@@ -1,3 +1,8 @@
+# 1.72.11 | 2026-12-28 | Fixed
+## Defence (matching PoB)
+- 'Defend with N% of Armour' (such as the For Utopia charm at 200%) counts for maximum hit taken
+- Surrounded conditions now apply to defences too (such as life regeneration while Surrounded)
+
 # 1.72.10 | 2026-12-28 | Fixed
 ## Defence (matching PoB)
 - Maximum hit taken uses the PoB formula (armour quadratic, flat damage reduction, 90% cap)

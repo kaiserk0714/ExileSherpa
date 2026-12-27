@@ -59,7 +59,7 @@ function makeDef(D, E) {
       k0 = P.k,
       gst = P.g ? P.g.st : [];
     // 전환과 감폭. les 생명력→보호막, mes 마나→보호막, mar 마나→방어도, evar 회피→방어도, lwd 생명력→룬 수호
-    const CO = { les: 0, mes: 0, mar: 0, evar: 0, lwd: 0, stes: 0, noes: 0, cae: 0, ae: [0, 0, 0], pdr: 0 };
+    const CO = { les: 0, mes: 0, mar: 0, evar: 0, lwd: 0, stes: 0, noes: 0, cae: 0, ae: [0, 0, 0], pdr: 0, adef: 0 };
     let AM = 1,
       IB = 1;
     const tagOk = q =>
@@ -258,6 +258,7 @@ function makeDef(D, E) {
       return 0;
     }
     function line(raw, sc) {
+      if (P.sur) raw = String(raw).replace(/ while surrounded$/i, ''); // 포위 판정은 DPS 계산(PoB SurroundedMinimum)과 같다
       if (NOP.has(raw) || PXS.has(String(raw).toLowerCase().replace(/[+-]?\d+(?:\.\d+)?/g, '#'))) return; // PoB가 읽지 않는 문구
       const t = mid(raw)
         .toLowerCase()
@@ -352,6 +353,15 @@ function makeDef(D, E) {
       }
       if ((m = t.match(/^armour (?:also )?applies to (elemental|fire|cold|lightning) damage(?: taken from hits)?$/))) {
         for (const i of m[1] === 'elemental' ? [0, 1, 2] : [['fire', 'cold', 'lightning'].indexOf(m[1])]) CO.ae[i] += 100 * sc;
+        return;
+      }
+      // 방어도의 N%로 방어 (PoB ModParser 2802~2816, ArmourDefense MAX). 확률형은 PoB 기본(최소) 계산처럼 100% 이상일 때만
+      if ((m = t.match(/^defend with ([\d.]+)% of armour(?: during effect)?$/))) {
+        CO.adef = Math.max(CO.adef, +m[1] - 100);
+        return;
+      }
+      if ((m = t.match(/^([\d.]+)% chance to defend with (?:([\d.]+)% of|double) armour$/))) {
+        if (+m[1] * sc >= 100) CO.adef = Math.max(CO.adef, m[2] ? +m[2] - 100 : 100);
         return;
       }
       if ((m = t.match(/^([\d.]+)% additional physical damage reduction$/))) {
@@ -652,7 +662,7 @@ function makeDef(D, E) {
       fPen = r.fpen || [0, 0, 0, 0],
       rp = i => (res[i] > 0 ? Math.max(Math.min(90, res[i]) - fPen[i], 0) : res[i]),
       pool = life + es + wdV,
-      a = CO.cae ? ar + ev : ar,
+      a = (CO.cae ? ar + ev : ar) * (1 + CO.adef / 100),
       // 최대 피해: PoB CalcDefence 3780~3880. 방어도 감소 = 방어도 / (방어도 + 10 × 피해), 고정 감소를 더하고 최대 90%
       mxh = (P0, R, A, f) => {
         if (!(P0 > 0)) return 0;

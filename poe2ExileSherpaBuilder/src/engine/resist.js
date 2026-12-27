@@ -1,6 +1,7 @@
 // 저항: 엔드게임 페널티와 고정 수치를 더하고, 모자란 만큼 희귀 장비 접미어에 나눠 최대치에 맞춘다
 const RIMP = { 'Prismatic Ring': '+(7-10)% to all Elemental Resistances', 'Amethyst Ring': '+(7-13)% to Chaos Resistance' };
 function makeRes(D, E) {
+  const rS = v => (v < 0 ? -Math.floor(-v + 0.5) : Math.floor(v + 0.5)); // PoB roundSymmetric
   const TT = ['fire', 'cold', 'lightning', 'chaos'],
     NE = ['Fire', 'Cold', 'Lightning', 'Chaos'],
     NK = ['화염', '냉기', '번개', '카오스'],
@@ -41,7 +42,7 @@ function makeRes(D, E) {
       return;
     }
     if ((m = t.match(/^your maximum resistances are \(?(\d+)(?:-(\d+))?/i))) {
-      F.set = Math.floor((+m[1] + +(m[2] || m[1])) / 2);
+      F.set = rS((+m[1] + +(m[2] || m[1])) / 2);
       return;
     }
     if (body && (m = t.match(/^body armour grants \+(\d+)% to fire resistance/i))) {
@@ -50,7 +51,7 @@ function makeRes(D, E) {
     }
     m = t.match(/^([+-])\(?(-?[\d.]+)(?:-(-?[\d.]+))?\)?% to (.+)$/);
     if (!m) return;
-    const v = Math.trunc((+m[2] + +(m[3] ?? m[2])) / 2) * (m[1] === '-' ? -1 : 1),
+    const v = rS((+m[2] + +(m[3] ?? m[2])) / 2) * (m[1] === '-' ? -1 : 1),
       w = m[4].toLowerCase();
     let q;
     if (/^all maximum elemental resistances$/.test(w)) for (const i of [0, 1, 2]) F.mx[i] += v;
@@ -139,7 +140,7 @@ function makeRes(D, E) {
         // 오라 스킬 강도 증가가 깃발 효과에도 붙는다
         const L = [...Z.jl, ...slots.flatMap(s => [...((imOf(s, uni[s.id]) || {}).lines || []), ...(rnOf(s, imOf(s, uni[s.id]), uni[s.id]) || [])])];
         for (const i of nodes) for (const s of E.N.get(i)?.s || []) L.push(S(s));
-        const v = Math.floor(g * (1 + L.reduce((a, l) => a + +(l.match(/^Aura Skills have ([\d.]+)% increased Magnitudes/) || [0, 0])[1], 0) / 100)) * k;
+        const v = Math.trunc(Math.round(g * (1 + L.reduce((a, l) => a + +(l.match(/^Aura Skills have ([\d.]+)% increased Magnitudes/) || [0, 0])[1], 0) / 100) * 100) / 100) * k; // PoB 버프 배율: 소수 둘째 자리 반올림 후 버림
         R.ban = [v, v, v, 0];
       }
     }
@@ -163,9 +164,10 @@ function makeRes(D, E) {
   const total = (X, g) => {
     const f = [0, 1, 2, 3].map(i => Object.values(X.R).reduce((a, v) => a + v[i], 0) + g[i] + X.GI[i]);
     if (X.F.fx) {
-      const v = Math.floor((f[0] - X.R.pen[0]) * X.F.fx);
-      f[1] += v;
-      f[2] += v;
+      // PoB CalcDefence: 옮긴 몫은 소수 그대로 더하고 저항 합계에서 버림
+      const v = (f[0] - X.R.pen[0]) * X.F.fx;
+      f[1] = Math.trunc(f[1] + v);
+      f[2] = Math.trunc(f[2] + v);
     }
     if (X.F.dbl) f[3] *= 2;
     return f.map((v, i) => (X.F.z[i] ? 0 : v));

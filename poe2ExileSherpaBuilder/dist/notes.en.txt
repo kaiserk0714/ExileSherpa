@@ -1,3 +1,12 @@
+# 1.72.4 | 2026-12-28 | Fixed
+## Calculation (matching PoB)
+- Item mod ranges use the PoB midpoint rounding
+- Banner resistances scaled by aura magnitudes round like PoB
+- Fire resistance granted to cold and lightning is truncated once on the total
+- Projectile count is no longer rounded down
+- Projectiles hitting one enemy count as 1 like PoB (or the simultaneous hits setting)
+- Ambrosia lightning gain is not counted, like PoB
+
 # 1.72.3 | 2026-12-28 | Fixed
 ## Calculation (matching PoB)
 - Life, mana and spirit are rounded like PoB (previously rounded down)

@@ -505,14 +505,8 @@ function makeCalc(D, E) {
         )
       )
         o.push({ k: 'dotm', v, c: 1 });
-      else if (x === 'gain_%_damage_as_lighting_per_mana_flask_charge_consumed')
-        o.push({
-          k: 'gain',
-          v: v * Math.floor((75 * (s.s.find(q => q[0].startsWith('consume_%_of_maximum_mana_flask'))?.[1] || 0)) / 100),
-          t: ['lightning'],
-          f: null,
-          c: 1
-        });
+      else if (x === 'gain_%_damage_as_lighting_per_mana_flask_charge_consumed');
+      // 암브로시아: PoB는 소모한 충전 수(ManaFlaskChargeConsumed)를 정하지 않아 계산하지 않음
       else if (x === 'gain_%_of_damage_as_physical_per_20_life_cost_up_to_40_%') o.push({ k: 'gainLC', v, t: ['physical'], f: null, c: 0 });
       else if (x === 'critical_strike_chance_+%_per_5_rage') o.push({ k: 'cc', v: v * 3, c: 1, g: 'rage' });
       else if (
@@ -1340,9 +1334,9 @@ function makeCalc(D, E) {
     if (!p.px && P.k.dual && K('active_skill_damage_+%_final_while_dual_wielding'))
       fin *= 1 + K('active_skill_damage_+%_final_while_dual_wielding') / 100;
     const SG = p.sg
-        ? Math.floor((p.sg + M.reduce((s, m) => s + (m.k === 'proj' && !PX.includes(m) ? m.v : 0), 0)) * (p.sgd && P.k.dual ? p.sgd : 1))
+        ? (p.sg + M.reduce((s, m) => s + (m.k === 'proj' && !PX.includes(m) ? m.v : 0), 0)) * (p.sgd && P.k.dual ? p.sgd : 1) // PoB: 투사체 수는 소수 그대로
         : 0,
-      both = SG ? Math.min(ON.ph || (cond ? Math.ceil(SG / 2) : 1), SG) : 1,
+      both = SG ? Math.min(ON.ph || 1, SG) : 1, // PoB: 한 적에게 맞는 투사체는 1발(동시 적중 수 설정이 있을 때만 그만큼)
       sg = SG;
     const pre = {};
     for (const t of TY)

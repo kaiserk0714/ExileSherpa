@@ -3944,7 +3944,7 @@ function manual() {
     const g = D.G.find(g => g.n === n);
     if (!g || g === r.P.g || [...r.F, ...r.S.use].some(z => z.g === g)) continue;
     const o = r.S.add.find(z => z.g === g && !z.main),
-      z = o || { g, k: '', c: g.sp, ...E.subSup(S.asc, g) };
+      z = { ...(o || { g, k: '', c: g.sp, ...E.subSup(S.asc, g) }), ak: 1 };
     r.S.add = r.S.add.filter(q => q !== o);
     (g.sp > 0 ? r.S.use : r.F).push(z);
   }

@@ -168,8 +168,10 @@ function makeSpirit(D, E) {
           z.s0 = z.sup || [];
           z.l0 = z.lin || [];
         }
-        z.sup = (im || z.man) && S.use.includes(z) ? z.s0 : z.s0.filter(q => !xt(q.s));
-        z.lin = (im || z.man) && S.use.includes(z) ? z.l0 : z.l0.filter(q => !xt(q.s));
+        // 불러온 빌드라도 직접 추가한 젬(ak)은 정신력을 더 먹는 보조 젬을 빼고 넣는다
+        const kp = ((im && !z.ak) || z.man) && S.use.includes(z);
+        z.sup = kp ? z.s0 : z.s0.filter(q => !xt(q.s));
+        z.lin = kp ? z.l0 : z.l0.filter(q => !xt(q.s));
         z.xs = [];
         z.b = cost(gz(z), [], L, rq(z.g));
         z.c = cost(gz(z), all(z), L, rq(z.g)) * (im && z.cn > 1 ? z.cn : 1);

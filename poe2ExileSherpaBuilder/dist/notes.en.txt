@@ -1,3 +1,7 @@
+# 1.72.1 | 2026-12-28 | Fixed
+## Spirit
+- Adding or swapping a spirit gem in an imported build no longer attaches supports that cost extra spirit
+
 # 1.72.0 | 2026-12-28 | Added
 ## DPS analysis
 - Renamed tabs: DPS share, Resource use, Always on, Spirit gems, Spirit picks, Excluded from DPS

@@ -714,3 +714,16 @@ test('an admin receives the pass at login, others do not', async () => {
   env.DB.raw.exec('UPDATE users SET is_admin = 0');
   assert.equal((await call('GET', '/api/admin/users', undefined, { cookie: cookies.join('; ') })).status, 200);
 });
+
+test('opening a post in one wave keeps the old answers for missing posts and filters', async () => {
+  env.DB = d1();
+  const admin = await signup('waveboss', '파도', '10.13.0.1');
+  env.DB.raw.exec(`UPDATE users SET is_admin = 1 WHERE id = ${admin.id}`);
+  later();
+  const id = (await call('POST', '/api/posts', { board: 'notice', title: '글', body: '본문', buildCode: '', code: await codeFor(admin.secret) }, { cookie: admin.cookie })).data.id;
+  assert.equal((await call('GET', '/api/posts/999')).status, 404);
+  assert.equal(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM post_views').get().n, 0);
+  assert.equal((await call('GET', `/api/posts/${id}?status=received`)).code, 'invalid');
+  assert.equal((await call('GET', `/api/posts/${id}`)).data.post.views, 1);
+  assert.equal((await call('GET', `/api/posts/${id}`)).data.post.views, 1);
+});

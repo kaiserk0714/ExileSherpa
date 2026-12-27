@@ -1,5 +1,5 @@
 import { fail, json, nowIso, nowSeconds, setting, text } from './http.js';
-import { accountRemoval, adminPassCookie, bannedUntil, codeFree, currentUser, hasAdminPass, hasSession, ipHashOf, isBanned, requireUser, useCode, warnBans } from './auth.js';
+import { accountRemoval, adminPassCookie, bannedUntil, codeFree, currentUser, hasAdminPass, hasSession, ipHashOf, tokenHashOf, isBanned, requireUser, useCode, warnBans } from './auth.js';
 
 const BOARDS = ['build_notice', 'notice', 'free', 'build', 'qna', 'bug'];
 const ADMIN_BOARDS = ['build_notice', 'notice'];
@@ -131,24 +131,18 @@ async function tagFor(env, boardName, tagId, current) {
 }
 
 // 태그한 빌드의 코드도 함께 보내 화면이 빌드 글을 따로 부르지 않게 한다
-async function tagOf(env, row, user) {
-  if (row.tag_id === null) return null;
-  const build = await env.DB.prepare(
-    'SELECT p.id, p.title, p.blind, p.author_id, p.build_code, u.nickname FROM posts p LEFT JOIN users u ON u.id = p.author_id WHERE p.id = ?'
-  ).bind(row.tag_id).first();
-  return build ? {
-    id: build.id, title: shown(build, build.title), author: author(build),
-    buildCode: isHidden(build) && !owns(user, build) ? '' : build.build_code,
-  } : { id: null };
+async function tagOf(env, id) {
+  return env.DB.prepare(
+    `SELECT p.id, p.title, p.blind, p.author_id, p.build_code, u.nickname FROM posts s
+     JOIN posts p ON p.id = s.tag_id LEFT JOIN users u ON u.id = p.author_id WHERE s.id = ?`
+  ).bind(id).first();
 }
 
 export async function listMyPosts(env, request, body, params, url) {
   const user = await requireUser(env, request);
-  const p = await paging(env, url, 'SELECT COUNT(*) AS n FROM posts WHERE author_id = ?', [user.id]);
-  const { results } = await env.DB.prepare(
-    'SELECT id, board, title, created_at FROM posts WHERE author_id = ? ORDER BY id DESC LIMIT ? OFFSET ?'
-  ).bind(user.id, p.size, p.offset).all();
-  const items = results.map((row) => ({ id: row.id, board: row.board, title: row.title, createdAt: row.created_at }));
+  const p = await paged(env, url, 'SELECT COUNT(*) AS n FROM posts WHERE author_id = ?',
+    'SELECT id, board, title, created_at FROM posts WHERE author_id = ? ORDER BY id DESC LIMIT ? OFFSET ?', [user.id]);
+  const items = p.results.map((row) => ({ id: row.id, board: row.board, title: row.title, createdAt: row.created_at }));
   return json({ items, page: p.page, pageCount: p.pageCount });
 }
 
@@ -156,11 +150,9 @@ export async function listMyPosts(env, request, body, params, url) {
 export async function listMyComments(env, request, body, params, url) {
   const user = await requireUser(env, request);
   const from = 'FROM comments c JOIN posts p ON p.id = c.post_id WHERE c.author_id = ?';
-  const p = await paging(env, url, `SELECT COUNT(*) AS n ${from}`, [user.id]);
-  const { results } = await env.DB.prepare(
-    `SELECT p.id, p.board, p.title, c.body, c.created_at ${from} ORDER BY c.id DESC LIMIT ? OFFSET ?`
-  ).bind(user.id, p.size, p.offset).all();
-  const items = results.map((row) => ({
+  const p = await paged(env, url, `SELECT COUNT(*) AS n ${from}`,
+    `SELECT p.id, p.board, p.title, c.body, c.created_at ${from} ORDER BY c.id DESC LIMIT ? OFFSET ?`, [user.id]);
+  const items = p.results.map((row) => ({
     id: row.id, board: row.board, title: row.title, body: row.body, createdAt: row.created_at,
   }));
   return json({ items, page: p.page, pageCount: p.pageCount });
@@ -170,12 +162,10 @@ export async function listMyTags(env, request, body, params, url) {
   const user = await requireUser(env, request);
   const from = `FROM posts p JOIN posts b ON b.id = p.tag_id AND b.author_id = ?1
      LEFT JOIN users u ON u.id = p.author_id WHERE p.author_id IS NOT ?1`;
-  const p = await paging(env, url, `SELECT COUNT(*) AS n ${from}`, [user.id]);
-  const { results } = await env.DB.prepare(
+  const p = await paged(env, url, `SELECT COUNT(*) AS n ${from}`,
     `SELECT p.id, p.board, p.title, p.blind, p.author_id, p.created_at, u.nickname, b.id AS build_id, b.title AS build_title
-     ${from} ORDER BY p.id DESC LIMIT ?2 OFFSET ?3`
-  ).bind(user.id, p.size, p.offset).all();
-  const items = results.map((row) => ({
+     ${from} ORDER BY p.id DESC LIMIT ?2 OFFSET ?3`, [user.id]);
+  const items = p.results.map((row) => ({
     id: row.id, board: row.board, title: shown(row, row.title), author: author(row), createdAt: row.created_at,
     buildId: row.build_id, buildTitle: row.build_title,
   }));
@@ -258,15 +248,17 @@ export async function listPosts(env, request, body, params, url) {
 }
 
 // 목록 순서(고정 글 먼저, 최신 순)에서 앞뒤 글의 번호를 찾는다. 검색·상태 조건은 목록과 같다
-async function nearOf(env, url, row) {
+async function nearOf(env, url, id) {
   const status = url.searchParams.get('status');
-  if (status !== null && (row.board !== 'bug' || !BUG_STATUS.includes(status))) fail('invalid');
+  if (status !== null && !BUG_STATUS.includes(status)) fail('invalid');
   const found = search(env, url);
   const filter = (status === null ? '' : ' AND p.status = ?') + found.sql;
-  const binds = [row.board, ...(status === null ? [] : [status]), ...found.binds, row.pinned, row.pinned, row.id];
+  const binds = [id, ...(status === null ? [] : [status]), ...found.binds, id, id, id];
+  const pinned = '(SELECT pinned FROM posts WHERE id = ?)';
   const one = (than, order) => env.DB.prepare(
     `SELECT p.id FROM posts p LEFT JOIN users u ON u.id = p.author_id
-     WHERE p.board = ?${filter} AND (p.pinned ${than} ? OR (p.pinned = ? AND p.id ${than} ?))
+     WHERE p.board = (SELECT board FROM posts WHERE id = ?)${filter}
+       AND (p.pinned ${than} ${pinned} OR (p.pinned = ${pinned} AND p.id ${than} ?))
      ORDER BY p.pinned ${order}, p.id ${order} LIMIT 1`
   ).bind(...binds).first();
   const [prev, next] = await Promise.all([one('<', 'DESC'), one('>', 'ASC')]);
@@ -277,8 +269,8 @@ async function nearOf(env, url, row) {
 async function countView(env, request, id) {
   const now = nowSeconds(env);
   const fresh = await env.DB.prepare(
-    `INSERT INTO post_views (post_id, ip_hash, expires_at) VALUES (?, ?, ?)
-     ON CONFLICT (post_id, ip_hash) DO UPDATE SET expires_at = excluded.expires_at WHERE post_views.expires_at <= ?`
+    `INSERT INTO post_views (post_id, ip_hash, expires_at) SELECT ?1, ?2, ?3 WHERE EXISTS (SELECT 1 FROM posts WHERE id = ?1)
+     ON CONFLICT (post_id, ip_hash) DO UPDATE SET expires_at = excluded.expires_at WHERE post_views.expires_at <= ?4`
   ).bind(id, await ipHashOf(env, request), now + setting(env, 'VIEW_KEEP_SECONDS'), now).run();
   if (!fresh.meta.changes) return 0;
   await env.DB.prepare('UPDATE posts SET views = views + 1 WHERE id = ?').bind(id).run();
@@ -293,8 +285,7 @@ async function likesOf(env, id, user) {
 
 // 누를 때마다 켜고 끈다
 export async function likePost(env, request, body, [id]) {
-  const user = await requireUser(env, request, { write: true });
-  const row = await find(env, 'posts', id);
+  const [user, row] = await Promise.all([requireUser(env, request, { write: true }), find(env, 'posts', id)]);
   const off = await env.DB.prepare('DELETE FROM likes WHERE post_id = ? AND user_id = ?').bind(row.id, user.id).run();
   if (!off.meta.changes) {
     await env.DB.prepare('INSERT OR IGNORE INTO likes (post_id, user_id) VALUES (?, ?)').bind(row.id, user.id).run();
@@ -302,18 +293,29 @@ export async function likePost(env, request, body, [id]) {
   return json(await likesOf(env, row.id, user));
 }
 
-export async function getPost(env, request, body, [id], url) {
-  // 서로 기다릴 필요가 없는 조회는 동시에 보내 왕복을 줄인다
-  const [row, user] = await Promise.all([find(env, 'posts', id), currentUser(env, request)]);
-  const [{ results }, counted, likes, tag, near] = await Promise.all([
+export async function getPost(env, request, body, [rawId], url) {
+  // 글을 먼저 읽지 않고 번호만으로 모든 조회를 한 번에 보낸다
+  const id = Number(rawId);
+  const [row, user, { results }, counted, liked, build, near] = await Promise.all([
+    find(env, 'posts', id),
+    currentUser(env, request),
     env.DB.prepare(
       'SELECT c.*, u.nickname FROM comments c LEFT JOIN users u ON u.id = c.author_id WHERE c.post_id = ? ORDER BY c.id'
-    ).bind(row.id).all(),
-    countView(env, request, row.id),
-    likesOf(env, row.id, user),
-    tagOf(env, row, user),
-    nearOf(env, url, row),
+    ).bind(id).all(),
+    countView(env, request, id),
+    tokenHashOf(request).then((hash) => env.DB.prepare(
+      `SELECT COUNT(*) AS n, COALESCE(MAX(user_id = (SELECT user_id FROM sessions WHERE token_hash = ? AND expires_at > ?)), 0) AS mine
+       FROM likes WHERE post_id = ?`
+    ).bind(hash, nowSeconds(env), id).first()),
+    tagOf(env, id),
+    nearOf(env, url, id),
   ]);
+  if (url.searchParams.has('status') && row.board !== 'bug') fail('invalid');
+  const likes = { likes: liked.n, liked: !!liked.mine };
+  const tag = row.tag_id === null ? null : build ? {
+    id: build.id, title: shown(build, build.title), author: author(build),
+    buildCode: isHidden(build) && !owns(user, build) ? '' : build.build_code,
+  } : { id: null };
   const comments = results.map((c) => ({
     id: c.id, author: author(c), body: shown(c, c.body, user), createdAt: c.created_at, canDelete: owns(user, c),
     blind: isHidden(c), parentId: c.parent_id,

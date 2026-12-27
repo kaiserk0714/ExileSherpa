@@ -41,6 +41,11 @@ export async function currentUser(env, request) {
 
 export const hasSession = (request) => !!sessionToken(request);
 
+export async function tokenHashOf(request) {
+  const token = sessionToken(request);
+  return token ? sha256(token) : '';
+}
+
 // 운영자 출입증: 세션에 묶인 서명이라 DB 없이 확인하며, 재인증과 같은 시간만 쓴다
 export const adminPassCookie = (env, request) => passFor(env, sessionToken(request));
 

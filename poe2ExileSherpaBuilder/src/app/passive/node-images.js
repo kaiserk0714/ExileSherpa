@@ -1,9 +1,9 @@
-// ---- 패시브·전직 노드 그림: 노드 번호에 맞는 그림 이름만 들고 있고(nicons.json), 그림은 poe2db 서버에서 그때그때 불러온다. 못 불러오면 원래 동그라미로 둔다
+// ---- 패시브·전직 노드 그림: 노드 번호에 맞는 그림 이름만 들고 있고(nicons.json), 그림은 dist/img/(PoE2DB에서 받은 것)에서 불러온다. 못 불러오면 원래 동그라미로 둔다
 let NIC = null;
 const NIM = new Map(),
   nicU = id => {
     const i = NIC?.n[id];
-    return i === undefined || NIC.x.has(i) ? '' : `https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/${NIC.u[i]}.webp`;
+    return i === undefined || NIC.x.has(i) ? '' : `${AT}img/Art/2DArt/SkillIcons/${NIC.u[i]}.webp`;
   };
 fetch(AT + 'nicons.json')
   .then(x => x.json())

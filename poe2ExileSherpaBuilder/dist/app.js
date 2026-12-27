@@ -1698,12 +1698,12 @@ function asc() {
     .join('')}</ol></div>`;
   avInit(W0, H0);
 }
-// ---- 패시브·전직 노드 그림: 노드 번호에 맞는 그림 이름만 들고 있고(nicons.json), 그림은 poe2db 서버에서 그때그때 불러온다. 못 불러오면 원래 동그라미로 둔다
+// ---- 패시브·전직 노드 그림: 노드 번호에 맞는 그림 이름만 들고 있고(nicons.json), 그림은 dist/img/(PoE2DB에서 받은 것)에서 불러온다. 못 불러오면 원래 동그라미로 둔다
 let NIC = null;
 const NIM = new Map(),
   nicU = id => {
     const i = NIC?.n[id];
-    return i === undefined || NIC.x.has(i) ? '' : `https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/${NIC.u[i]}.webp`;
+    return i === undefined || NIC.x.has(i) ? '' : `${AT}img/Art/2DArt/SkillIcons/${NIC.u[i]}.webp`;
   };
 fetch(AT + 'nicons.json?v=fc4775f0')
   .then(x => x.json())
@@ -4072,7 +4072,7 @@ const gKind = g => {
                   : 'spell'
               : 'buff';
 };
-// 젬 그림: GGG 이미지 서버 주소를 그대로 불러오고, 거기 주소가 없는 젬만 poe2db 주소를 쓴다(파일은 저장하지 않음). 주소가 없거나 못 불러오면 위 기호가 남는다
+// 젬 그림: GGG 이미지 서버 주소를 그대로 불러오고, 거기 주소가 없는 젬만 PoE2DB에서 받아 둔 dist/img/ 를 쓴다. 주소가 없거나 못 불러오면 위 기호가 남는다
 let ICN = null;
 fetch(AT + 'icons.json?v=09ee3f3d')
   .then(x => x.json())
@@ -4086,7 +4086,11 @@ const ICS = new Map(),
   icImg = n => {
     const i = ICN?.g[n],
       v = i === undefined ? '' : ICN.u[i],
-      u = !v || v.startsWith('https:') ? v : 'https://web.poecdn.com/gen/image/' + v,
+      u = !v
+        ? ''
+        : v.startsWith('https:')
+          ? v.replace('https://cdn.poe2db.tw/image/', AT + 'img/')
+          : 'https://web.poecdn.com/gen/image/' + v,
       s = ICS.get(u);
     return !u || s === 0
       ? ''
@@ -11500,7 +11504,7 @@ const loadIT = async () => {
     ITM = await q.json();
   }
 };
-const GIMG = 'https://cdn.poe2db.tw/image/Art/2DItems/',
+const GIMG = AT + 'img/Art/2DItems/',
   gSrc = (u, b) => {
     const p = ITM && ((u && ITM.I[u.n]) || ITM.I[b]);
     return p ? GIMG + p + '.webp' : '';
@@ -26689,7 +26693,7 @@ fetch(AT + 'skills.json?v=2552c4ef')
   })
   .catch(() => {});
 const skOf = n => (D.P.some(s => s.n === n) ? SKM.P : SKM.G).get(skKey(n)),
-  skImg = u => `https://cdn.poe2db.tw/image/${u}`;
+  skImg = u => `${AT}img/${u}`;
 // 설명창: 왼쪽은 태그·수치·설명, 오른쪽은 인게임처럼 탭
 function skPop(o) {
   const li = (c, L) => (L || []).map(t => `<p class="${c}">${esc(t)}</p>`).join(''),

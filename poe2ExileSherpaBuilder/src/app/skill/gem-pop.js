@@ -11,7 +11,7 @@ fetch(AT + 'skills.json')
   })
   .catch(() => {});
 const skOf = n => (D.P.some(s => s.n === n) ? SKM.P : SKM.G).get(skKey(n)),
-  skImg = u => `https://cdn.poe2db.tw/image/${u}`;
+  skImg = u => `${AT}img/${u}`;
 // 설명창: 왼쪽은 태그·수치·설명, 오른쪽은 인게임처럼 탭
 function skPop(o) {
   const li = (c, L) => (L || []).map(t => `<p class="${c}">${esc(t)}</p>`).join(''),

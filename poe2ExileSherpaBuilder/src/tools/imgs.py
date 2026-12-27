@@ -17,11 +17,11 @@ for group in load('src/data/skills.json').values():
 
 bad, got = [], 0
 for n, path in enumerate(sorted(want), 1):
-    out = os.path.normpath(os.path.join('dist/img', path))
+    out = os.path.normpath(os.path.join('dist/img', urllib.parse.unquote(path)))
     if not out.startswith('dist/img/') or os.path.exists(out):
         continue
     try:
-        req = urllib.request.Request(BASE + urllib.parse.quote(path), headers={'User-Agent': 'ExileSherpa (https://exilesherpa.com)'})
+        req = urllib.request.Request(BASE + urllib.parse.quote(path, safe='/%'), headers={'User-Agent': 'ExileSherpa (https://exilesherpa.com)'})
         with urllib.request.urlopen(req, timeout=30) as r:
             if not r.headers.get('Content-Type', '').startswith('image/'):
                 raise ValueError('not an image')

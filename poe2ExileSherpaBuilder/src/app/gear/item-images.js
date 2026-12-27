@@ -16,7 +16,7 @@ const loadIT = async () => {
     ITM = await q.json();
   }
 };
-const GIMG = 'https://cdn.poe2db.tw/image/Art/2DItems/',
+const GIMG = AT + 'img/Art/2DItems/',
   gSrc = (u, b) => {
     const p = ITM && ((u && ITM.I[u.n]) || ITM.I[b]);
     return p ? GIMG + p + '.webp' : '';

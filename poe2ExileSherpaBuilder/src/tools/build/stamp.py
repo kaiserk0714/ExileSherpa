@@ -4,7 +4,7 @@ import datetime, hashlib, json, os, re
 DIST = "../../dist/"
 ROOT = "../../../"
 URL = "/poe2ExileSherpaBuilder/dist/"
-h = {f: hashlib.md5(open(DIST + f, "rb").read()).hexdigest()[:8] for f in os.listdir(DIST)}
+h = {f: hashlib.md5(open(DIST + f, "rb").read()).hexdigest()[:8] for f in os.listdir(DIST) if os.path.isfile(DIST + f)}
 read = lambda p: open(p, encoding="utf-8").read()
 
 

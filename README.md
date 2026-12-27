@@ -28,7 +28,7 @@ ExileSherpa/
 
 ## 출처
 - 게임 자료와 젬 그림의 저작권은 [Grinding Gear Games](https://www.grindinggear.com)에 있습니다.
-- 젬 그림은 Grinding Gear Games 이미지 서버와 [PoE2DB](https://poe2db.tw)에서 불러옵니다.
+- 젬 그림은 Grinding Gear Games 이미지 서버에서 불러오거나 [PoE2DB](https://poe2db.tw)에서 받은 파일을 씁니다.
 - 자료: [Path of Building PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2), [PoE2DB](https://poe2db.tw)
 
 라이선스는 [license](license) 폴더에, 자세한 출처는 [빌드 생성기 안내](poe2ExileSherpaBuilder/README.md)에 있습니다.

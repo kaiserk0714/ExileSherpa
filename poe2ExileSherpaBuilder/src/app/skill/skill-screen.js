@@ -43,7 +43,7 @@ const gKind = g => {
                   : 'spell'
               : 'buff';
 };
-// 젬 그림: GGG 이미지 서버 주소를 그대로 불러오고, 거기 주소가 없는 젬만 poe2db 주소를 쓴다(파일은 저장하지 않음). 주소가 없거나 못 불러오면 위 기호가 남는다
+// 젬 그림: GGG 이미지 서버 주소를 그대로 불러오고, 거기 주소가 없는 젬만 PoE2DB에서 받아 둔 dist/img/ 를 쓴다. 주소가 없거나 못 불러오면 위 기호가 남는다
 let ICN = null;
 fetch(AT + 'icons.json')
   .then(x => x.json())
@@ -57,7 +57,11 @@ const ICS = new Map(),
   icImg = n => {
     const i = ICN?.g[n],
       v = i === undefined ? '' : ICN.u[i],
-      u = !v || v.startsWith('https:') ? v : 'https://web.poecdn.com/gen/image/' + v,
+      u = !v
+        ? ''
+        : v.startsWith('https:')
+          ? v.replace('https://cdn.poe2db.tw/image/', AT + 'img/')
+          : 'https://web.poecdn.com/gen/image/' + v,
       s = ICS.get(u);
     return !u || s === 0
       ? ''

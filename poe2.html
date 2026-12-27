@@ -2,7 +2,7 @@
 <html lang="ko"><head><link rel="canonical" href="https://exilesherpa.com/poe2"><meta charset="utf-8"><title>Exile Sherpa - POE2 빌드</title><link rel="icon" type="image/png" href="/poe2ExileSherpaBuilder/dist/favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="/poe2ExileSherpaBuilder/dist/boot.js?v=a8042819"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/data.json?v=0a902420"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/jewel.json?v=b6a4aea2">
+<script src="/poe2ExileSherpaBuilder/dist/boot.js?v=11808ec4"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/data.json?v=0a902420"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/jewel.json?v=b6a4aea2">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -142,7 +142,7 @@ input[type='range'] {
 #form {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(110px, 1fr) minmax(130px, 1.2fr) minmax(200px, 2fr) minmax(110px, 1fr) 92px 90px 100px;
+  grid-template-columns: minmax(110px, 1fr) minmax(130px, 1.2fr) minmax(200px, 2fr) minmax(110px, 1fr) 92px 90px 68px;
   gap: 10px;
   align-items: end;
 }
@@ -4425,7 +4425,7 @@ select:disabled,
   #form {
     min-width: 0;
     gap: 8px;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(150px, 1.7fr) minmax(0, 1.05fr) 78px 80px 86px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(150px, 1.7fr) minmax(0, 1.05fr) 78px 80px 68px;
   }
   #form label,
   #form .lab {
@@ -17006,6 +17006,25 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
   .sm-g:has(#gux) { grid-template-columns: 270px minmax(0, 1fr) 310px; }
   .sm .tr.lr[data-gp] small { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 }
+
+/* 언어 메뉴: 국기만. 모바일은 기존 선택 칸을 그대로 쓴다 */
+#lgb, #lgl { display: none; }
+@media (min-width: 861px) {
+  #lang { display: none; }
+  #lgw { position: relative; }
+  #form #lgn { text-align: center; white-space: nowrap; }
+  #lgb { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0 8px; color: var(--ink); background: var(--in); border: 1px solid #e6c987; border-radius: 5px; cursor: pointer; }
+  #lgb span { font-size: 10px; opacity: 0.8; }
+  #lgw img { flex: none; width: 24px; height: 16px; border-radius: 2px; box-shadow: 0 0 0 1px #00000080; }
+  #lgl:not([hidden]) { display: block; }
+  #lgl { position: absolute; top: calc(100% + 3px); left: 0; z-index: 60; box-sizing: border-box; width: 100%; max-height: 170px; overflow-y: auto; background: #1b1710; border: 1px solid #e6c987; border-radius: 4px; box-shadow: 0 6px 16px #000a; }
+  #lgl button { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 34px; padding: 0 10px; background: none; border: 0; border-radius: 0; cursor: pointer; }
+  #lgl button:is(:hover, :focus-visible) { background: #2b2415; }
+  #lgl button:focus-visible { outline: 1px solid #e6c987; outline-offset: -2px; }
+  #lgl button[aria-selected=true] { background: #3a2f18; }
+  #lgl button[aria-selected=true]::after { content: '✓' / ''; color: #e6c987; }
+}
+@media (min-width: 861px) and (max-width: 1420px) { #lgb { min-height: 38px; } }
 /* ExileSherpa 골드 디자인 (Agent.CF 시안). html[data-theme=gold] 일 때만 적용 */
 :root[data-theme=gold]{--bg:#14120e;--deep:#12100d;--pan:#25211a;--line:#493f2d;--ink:#faf8f5;--dim:#d1c4ad;--ac:#e8d5c0;--on:#14120e;--df:#6fdcab}
 :root[data-theme=gold] body{background:var(--bg);color:var(--ink)}
@@ -18859,14 +18878,14 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
 #tabs .ng > button, #tabs > button { white-space: nowrap; }
 /* 0-1. 상단: 주력 스킬 칸 289+10, 불러오기·저장 ▾ 147+10, 설정 메뉴 137+10, 계정 버튼 세 칸 같은 폭 */
 @media (min-width: 1181px) {
-  #form { grid-template-columns: minmax(100px, 1fr) minmax(120px, 1.2fr) minmax(299px, 2fr) minmax(100px, 1fr) 118px 90px 100px; }
+  #form { grid-template-columns: minmax(100px, 1fr) minmax(120px, 1.2fr) minmax(299px, 2fr) minmax(100px, 1fr) 118px 90px 68px; }
 }
 /* BD: 로그인하면 계정 카드(224)가 언어 칸을 덮어서, 좁은 창에서는 스킬 칸부터 줄인다(긴 이름은 …) */
 @media (min-width: 1181px) and (max-width: 1480px) {
-  #form { grid-template-columns: minmax(96px, 1fr) minmax(110px, 1.2fr) minmax(200px, 2fr) minmax(90px, 1fr) 118px 80px 98px; }
+  #form { grid-template-columns: minmax(96px, 1fr) minmax(110px, 1.2fr) minmax(200px, 2fr) minmax(90px, 1fr) 118px 80px 68px; }
 }
 @media (min-width: 1181px) and (max-width: 1339px) {
-  #form { grid-template-columns: minmax(80px, 1fr) minmax(90px, 1.2fr) minmax(140px, 2fr) minmax(80px, 1fr) 112px 72px 94px; }
+  #form { grid-template-columns: minmax(80px, 1fr) minmax(90px, 1.2fr) minmax(140px, 2fr) minmax(80px, 1fr) 112px 72px 68px; }
 }
 #head .hmw > .btn { min-width: 160px; white-space: nowrap; }
 /* BD: 버튼 160이 칸 150보다 넓어 두 버튼이 붙던 것. 칸도 같이 넓힌다 */
@@ -19014,7 +19033,7 @@ dialog .row > .btn, .bd-row > .btn, .bd-nav > .btn, .bd-act .r > .btn, .bd-h .bt
 <div id="form" hidden><div><label for="cls">직업</label><select id="cls"></select></div><div><label for="asc">전직</label><select id="asc"></select></div>
 <div id="skw"><span class="lab" id="skn">주력 스킬</span><button id="skb" aria-labelledby="skn skb" aria-expanded="false" aria-controls="skp"></button><div id="skp" hidden><input id="skq" aria-label="스킬 검색" placeholder="스킬·속성 검색" autocomplete="off"><div id="skl"></div></div></div>
 <div class="xt"><label for="wep">무기</label><select id="wep"></select></div><div class="xt"><label for="sty">성향</label><select id="sty"><option value="off">화력</option><option value="bal">균형</option><option value="def">생존</option></select></div>
-<div class="xt"><label for="lv">목표 레벨</label><select id="lv"></select></div><div class="xt"><label for="lang">언어</label><select id="lang"><option value="ko">한국어</option><option value="en">English</option></select></div><button id="more" aria-expanded="false">무기, 성향, 레벨, 언어 설정</button></div><div id="usr" hidden></div></header>
+<div class="xt"><label for="lv">목표 레벨</label><select id="lv"></select></div><div class="xt" id="lgw"><label for="lang" id="lgn">언어</label><select id="lang"><option value="ko">한국어</option><option value="en">English</option></select><button id="lgb" aria-haspopup="listbox" aria-expanded="false" aria-controls="lgl"></button><div id="lgl" role="listbox" aria-labelledby="lgn" hidden></div></div><button id="more" aria-expanded="false">무기, 성향, 레벨, 언어 설정</button></div><div id="usr" hidden></div></header>
 <div id="skel" aria-hidden="true"><div class="sk1"><i style="width:220px"></i><i style="width:340px"></i></div><div class="sk2"><div><i style="width:90%"></i><i style="width:70%"></i><i style="width:80%"></i><i style="width:65%"></i><i style="width:85%"></i><i style="width:60%"></i><i style="width:75%"></i></div><div><i style="width:30%"></i><i style="width:100%"></i><i style="width:100%"></i><i style="width:62%"></i><i style="width:100%"></i><i style="width:88%"></i><i style="width:40%"></i><i style="width:100%"></i></div></div></div>
 <main id="main" hidden>
 <div id="head"><div><h2 id="ttl"></h2><p class="dim" id="sum"></p><p id="src"></p></div><div id="ntc" role="group" aria-label="알림"><svg class="bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2a1.6 1.6 0 0 0-1.6 1.7A6.6 6.6 0 0 0 5.4 10.3v4.2L3.6 17.2c-.4.7.1 1.5.9 1.5h15c.8 0 1.3-.8.9-1.5l-1.8-2.7v-4.2a6.6 6.6 0 0 0-5-6.4A1.6 1.6 0 0 0 12 2.2ZM9.5 20a2.6 2.6 0 0 0 5 0Z"/></svg><div class="ntx"><p id="msg" role="status"></p><p id="hdn"></p></div></div><div id="big"></div><div class="row" id="hmn"><div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">불러오기·저장 ▾</button><div class="hmu" role="menu" hidden><button role="menuitem" class="btn" id="imp">PoB 불러오기</button><button role="menuitem" class="btn" id="pob">PoB 내보내기</button><button role="menuitem" class="btn" id="svb">PoB 저장</button><button role="menuitem" class="btn" id="game">빌드 파일</button></div></div><div class="hmw" id="hms"><button class="btn" aria-haspopup="menu" aria-expanded="false">설정 ▾</button><div class="hmu" role="menu" hidden><button role="menuitem" class="btn" id="trb">거래소 설정</button><button role="menuitem" class="btn" id="thm">디자인: 기본</button><button role="menuitem" class="btn" id="org" data-un="0" hidden>빌드 되돌리기</button><button role="menuitem" class="btn x" id="rst">초기화</button></div></div></div></div>

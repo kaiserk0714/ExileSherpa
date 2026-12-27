@@ -9,14 +9,14 @@
 #tabs .ng > button, #tabs > button { white-space: nowrap; }
 /* 0-1. 상단: 주력 스킬 칸 289+10, 불러오기·저장 ▾ 147+10, 설정 메뉴 137+10, 계정 버튼 세 칸 같은 폭 */
 @media (min-width: 1181px) {
-  #form { grid-template-columns: minmax(100px, 1fr) minmax(120px, 1.2fr) minmax(299px, 2fr) minmax(100px, 1fr) 118px 90px 100px; }
+  #form { grid-template-columns: minmax(100px, 1fr) minmax(120px, 1.2fr) minmax(299px, 2fr) minmax(100px, 1fr) 118px 90px 68px; }
 }
 /* BD: 로그인하면 계정 카드(224)가 언어 칸을 덮어서, 좁은 창에서는 스킬 칸부터 줄인다(긴 이름은 …) */
 @media (min-width: 1181px) and (max-width: 1480px) {
-  #form { grid-template-columns: minmax(96px, 1fr) minmax(110px, 1.2fr) minmax(200px, 2fr) minmax(90px, 1fr) 118px 80px 98px; }
+  #form { grid-template-columns: minmax(96px, 1fr) minmax(110px, 1.2fr) minmax(200px, 2fr) minmax(90px, 1fr) 118px 80px 68px; }
 }
 @media (min-width: 1181px) and (max-width: 1339px) {
-  #form { grid-template-columns: minmax(80px, 1fr) minmax(90px, 1.2fr) minmax(140px, 2fr) minmax(80px, 1fr) 112px 72px 94px; }
+  #form { grid-template-columns: minmax(80px, 1fr) minmax(90px, 1.2fr) minmax(140px, 2fr) minmax(80px, 1fr) 112px 72px 68px; }
 }
 #head .hmw > .btn { min-width: 160px; white-space: nowrap; }
 /* BD: 버튼 160이 칸 150보다 넓어 두 버튼이 붙던 것. 칸도 같이 넓힌다 */

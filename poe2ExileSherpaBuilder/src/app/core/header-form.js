@@ -28,6 +28,7 @@ function form0() {
   );
   $('sty').value = S.style;
   $('lang').value = S.lang;
+  lgDraw();
   const W = [...E.weaponsFor(g, D.C[S.cls].n, S.asc)];
   if ((IM || (S.weapon && !E.needW(g))) && S.weapon && !W.includes(S.weapon)) W.push(S.weapon);
   if (!W.includes(S.weapon)) S.weapon = W[0];

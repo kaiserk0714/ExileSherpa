@@ -1,3 +1,7 @@
+# 1.66.2 | 2026-12-27 | Fixed
+## Screen
+- Fixed text stacking vertically on phones in the quest summary, trade settings and Build Q&A list.
+
 # 1.66.1 | 2026-12-27 | Fixed
 ## Screen
 - Trade search checkboxes now also appear on the set 2 weapon card and in the guide editor.

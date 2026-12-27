@@ -16776,6 +16776,46 @@ dialog.ad .ad-per .btn {
   align-items: center;
   gap: 4px;
 }
+
+/* 휴대폰: 좁은 칸에서 글자가 한 자씩 세로로 서지 않게 */
+@media (max-width: 600px) {
+  .gy-sum {
+    flex-wrap: wrap;
+  }
+  .gy-sum > .gr {
+    flex: 1 1 100%;
+  }
+  .tsf:has(> select, > .tsp) {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tsf:has(> select, > .tsp) > span:first-child,
+  .tsf > select,
+  .tsf > .tsp {
+    width: 100%;
+  }
+  #bd .bd-t th,
+  #bd .bd-t td {
+    padding: 0 4px;
+    font-size: 13px;
+  }
+  #bd .bd-t .n {
+    width: 36px;
+  }
+  #bd .bd-t .c-st {
+    width: 66px;
+  }
+  #bd .bd-t .c-st .bd-st {
+    font-size: 12px;
+    padding: 0 4px;
+  }
+  #bd .bd-t .s {
+    width: 72px;
+  }
+  #bd .bd-t .d {
+    width: 50px;
+  }
+}
 </style>
 </head><body>
 <div id="app"><div id="bz" role="status" hidden>계산 중…</div>

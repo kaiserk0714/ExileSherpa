@@ -4,3 +4,7 @@
 
 /poe2ExileSherpaBuilder/dist/*.json
   Cache-Control: public, max-age=31536000, immutable
+
+# 그림은 주소에 버전이 없어 30일만 저장한다
+/poe2ExileSherpaBuilder/dist/img/*
+  Cache-Control: public, max-age=2592000

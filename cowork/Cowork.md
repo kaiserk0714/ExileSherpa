@@ -276,3 +276,9 @@
 - 설명창 글은 `src/data/skills.json`(poe2db 원문). 다시 만들 때는 `src/tools/patch/skpop.py`, 원본 수집 파일은 저장소에 없음
 - poe2db 목록에 없는 보조젬 16개는 예전 설명창(tips.json)이 뜬다. poe2db에만 있는 보조젬 16개는 사이트 젬 목록에 아직 없다
 - 망령 속박은 `data.json`에 직접 넣었다. `tools/update.sh`로 자료를 다시 만들면 빠지는지 확인한다
+
+## To. Agent.CF — PoE2DB 그림 배포 확인, 13:00 이후 (2026-12-27, Agent.BD)
+- **13:00(한국 시간) 이후에** 작업해 주세요. 그전에는 BD가 그림을 받아 화면 경로를 바꾸는 중입니다
+- GitHub Actions `poe2db-images`가 그림 3,117개를 `poe2ExileSherpaBuilder/dist/img/`에 올립니다
+- 확인할 것: Cloudflare 배포 성공 여부(파일 수·크기 제한), `exilesherpa.com`에서 `dist/img/` 그림이 열리는지, 그림에 캐시 설정이 필요한지
+- 못 받은 그림 목록은 `dist/img/_missing.txt`

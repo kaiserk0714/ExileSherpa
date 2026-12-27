@@ -38,7 +38,11 @@ V.charm.t='고유 호신부로 변경';V.charm.nm='해동 호신부';
 V.flask={...V.charm,nm:'극한의 생명',t:'고유 플라스크로 변경',left:ST+`<section class="p"><div class="h"><b>종류</b><span>생명력 플라스크</span></div></section>`,mid:M(hd('고유 플라스크','12개','DPS 칸 없음'),row('아트지리의 약속','사용 시 지속 시간 동안 원소 피해의 일부를 추가 혼돈 피해로 획득<br>충전 소모 25','',['*착용','거래소'],1)+row('연금술사의 천직','생명력 회복 속도 증가<br>사용 중 화염 저항 +30%','',['*착용','거래소'],1),1),card:CARD('아트지리의 약속','고유 생명력 플라스크',[],[],null,0)};
 V.jewel={...V.charm,nm:'에메랄드 주얼',t:'고유 주얼로 변경',left:ST+`<section class="p"><div class="h"><b>성구함 칸</b><span>주얼 1칸</span></div></section>`,mid:M(hd('고유 주얼','18개','DPS 많이 오르는 순'),row('폭풍의 눈','번개 피해 +12%<br>치명타 확률 +20%','+1.4%',['*착용','거래소'],1)+row('우물의 심장','옵션을 고른 뒤 넣어요','',['*옵션 고르기','거래소'],1),1),card:CARD('폭풍의 눈','고유 주얼',[],[],null,0)};
 V.jlib={...V.charm,nm:'에메랄드 주얼',t:'주얼 보관함에서 넣기',left:ST+`<section class="p"><div class="h"><b>보관함</b><span>이 컴퓨터에 저장</span></div></section>`,mid:M(hd('내 주얼 보관함','저장한 주얼 3개','DPS 많이 오르는 순'),row('희귀 주얼 (보석 같은 눈)','번개 피해 +12% · 치명타 확률 +20%','+1.1%',['*넣기','수정','삭제'])+row('희귀 주얼','공격 속도 +5%','+0.6%',['*넣기','수정','삭제'])+row('고유 주얼 · 폭풍의 눈','','+1.4%',['*넣기','삭제'],1),0),card:CARD('희귀 주얼','희귀 주얼',['번개 피해 +12%'],['치명타 확률 +20%'],null,1)};
-for(const k of ['box','uni','charm','flask','jewel','jlib','set2'])V[k].img=1;
+V.jcfg={t:'고유 주얼 옵션 고르기',c:'bl',btn:['닫기'],wear:1,nm:'우물의 심장',img:0,
+ left:ST+`<section class="p pp sel"><button class="h"><b class="ppx">고른 옵션</b><span>1 / 3</span></button><div class="sl"><button class="em" style="color:#faf8f5">번개 피해 (10~14)% 증가</button></div><div class="sl em0"><button class="em">+ 옵션 고르기</button></div><div class="sl em0"><button class="em">+ 옵션 고르기</button></div></section>`,
+ mid:M(hd('옵션','고를 수 있는 옵션 12개','DPS 많이 오르는 순'),row('번개 피해 (10~14)% 증가','','+3.1%',['*고르기'])+row('화염 피해 (10~14)% 증가','','+2.4%',['고르기'])+row('공격 속도 (3~4)% 증가','','+4.2%',['고르기'])+row('치명타 확률 (15~20)% 증가','','+1.9%',['고르기'])+`<p class="dim" style="padding:8px">믿음의 분광기는 스킬 하나를, 창백한 군주의 요구는 스킬 레벨을 같은 방식으로 골라요. 옵션을 다 고르면 [착용]이 켜져요.</p>`,1),
+ card:CARD('우물의 심장','고유 주얼',['번개 피해 (10~14)% 증가'],[],null,1)};
+for(const k of ['box','uni','charm','flask','jewel','jlib','set2'])V[k].img=1;V.jcfg.img=0;
 (async()=>{const b=await chromium.launch();const ck=await(await fetch('http://localhost:8124/__ck')).json();
 const run=async(k,W,H)=>{const c=await b.newContext({viewport:{width:W,height:H},extraHTTPHeaders:{cookie:ck.u}});const p=await c.newPage();await p.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await p.addInitScript(()=>localStorage.setItem('poe2theme','gold'));
 await p.goto('http://localhost:8124/poe2ExileSherpaBuilder/dist/index.html#ko');await p.waitForTimeout(4500);
@@ -53,7 +57,7 @@ await p.evaluate(v=>{const q=s=>document.querySelector(s),t=q('.sm-t');const K=q
  if(v.c!='ed'||v.amulet){t.querySelectorAll('a.btn').forEach(a=>{if(v.c!='ed')a.style.display='none'})}
  if(v.c!='ed'||v.amulet)[...t.querySelectorAll('label')].forEach(l=>l.style.display='none');
  const bt=[...t.querySelectorAll('button')];
- if(v.btn){bt.forEach(x=>x.style.display='none');const w=bt.find(x=>x.textContent.trim()=='취소');w.style.display='';w.textContent='닫기';if(v.btn.includes('삭제')){const d=w.cloneNode(true);d.textContent='삭제';w.before(d)}}
+ if(v.btn){bt.forEach(x=>x.style.display='none');if(v.wear){const w0=bt.find(x=>x.textContent.trim()=='착용');w0.style.display='';w0.disabled=true;w0.style.opacity='.45'}const w=bt.find(x=>x.textContent.trim()=='취소');w.style.display='';w.textContent='닫기';if(v.btn.includes('삭제')){const d=w.cloneNode(true);d.textContent='삭제';w.before(d)}}
  const IMG=q('#gvpv img')?.src;
  if(v.mid){const g=q('.sm-g');if(v.left)q('.L').innerHTML=v.left;else{q('.L').style.display='none';g.style.gridTemplateColumns='minmax(0,1fr) 340px'}q('.M').outerHTML=v.mid;q('#gvpv').innerHTML=v.card;if(IMG&&v.img)document.querySelectorAll('.M .tr > b').forEach(b=>{const o=b.innerHTML;b.innerHTML=`<img src="${IMG}" style="width:44px;height:44px;object-fit:contain;flex:none;border:1px solid #493f2d;background:#1b1813;border-radius:4px"><span>${o}</span>`;b.style.cssText='display:flex;gap:10px;align-items:center'})}
  else{}

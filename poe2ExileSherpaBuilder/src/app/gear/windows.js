@@ -9,12 +9,12 @@ function gDlg() {
     f = gk.startsWith('Flask') && gtab === 'all',
     j = gtab === 'etc',
     ph = gk === 'Phyl' && gtab === 'all';
-  if (SZ) return ['장비 시뮬레이션', szBox(), 2];
+  if (SZ) return [smTk(), szBox(), 2];
   if (j || ph) {
     if (GD === 'lib')
       return [
         '내 주얼 보관함',
-        `<div class="row" style="margin-bottom:12px"><span class="gr dim">이 컴퓨터에 저장돼요</span><button class="btn" data-jio="out"${jwG().length ? '' : ' disabled'}>파일로 내보내기</button><button class="btn" data-jio="in">파일 불러오기</button><button class="btn on" data-gv="new">새로 만들기</button></div><section class="gb"><div class="gi">${gLib()}</div></section><input type="file" id="jfi" accept=".json,application/json" hidden>`
+        `<div class="row" style="margin-bottom:12px"><span class="gr dim">이 컴퓨터에 저장돼요</span><button class="btn" data-jio="out"${jwG().length ? '' : ' disabled'}>파일로 내보내기</button><button class="btn" data-jio="in">파일 불러오기</button><button class="btn on" data-gv="new">장비 새로만들기</button></div><section class="gb"><div class="gi">${gLib()}</div></section><input type="file" id="jfi" accept=".json,application/json" hidden>`
       ];
     if (GD === 'uni')
       return [
@@ -45,7 +45,7 @@ function gDlg() {
   if (RB) {
     const s2 = RB.set === 2,
       h = s2 ? rb2() : rbBox(rbS());
-    if (h) return ['장비 시뮬레이션', h, 2];
+    if (h) return [smTk(), h, 2];
   }
   const s = gSel(),
     s2 = gset === 2 && gW(gk);
@@ -77,7 +77,7 @@ const gLib = () => {
         X && !(gk === 'Phyl' && gtab === 'all') ? jdH(jDps(J.l, gJnd())) : '',
         `<button class="btn on" data-gjl="${J.id}"${gk === 'Phyl' && gtab === 'all' && J.u ? ' disabled title="고유는 못 끼워요"' : ''}>넣기</button><button class="btn" data-jed="${J.id}">수정</button><button class="btn" data-jrm="${J.id}">삭제</button>`
       )
-    ).join('') || '<p class="dim">저장한 주얼이 없어요. 새로 만들기로 시작하세요.</p>'
+    ).join('') || '<p class="dim">저장한 주얼이 없어요. 장비 새로만들기로 시작하세요.</p>'
   );
 };
 // 플라스크 거래소

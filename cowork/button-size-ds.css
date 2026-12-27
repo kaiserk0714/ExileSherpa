@@ -85,7 +85,13 @@ dialog .row > .btn, .bd-row > .btn, .bd-nav > .btn, .bd-act .r > .btn, .bd-h .bt
 #gsub button { min-width: 76px; }
 .itab button { min-width: 88px; }
 .gn-r > .lk { min-width: 100px; }
-.gv-ln .stb { min-width: 90px; }
+.gv-ln .stb[data-gv] { min-width: 90px; }
+/* BD: 필수 버튼은 글자에 맞게 작게, 체크칸과 한 줄 */
+.gv-ln .stb:not([data-gv]), .gv-ln .trw .stb:not([data-gv]) { width: 44px; min-width: 44px; height: 24px; min-height: 24px; padding: 0; }
+.gv-ln .trw { gap: 8px; }
+.gv-ln input.trx { width: 18px; height: 18px; }
+.gn-s .gv-ln:has(.stb:not([data-gv])) { grid-template-columns: 72px minmax(0, 1fr) 72px; }
+.gn-s.r .gv-ln:has(.stb) { grid-template-columns: 92px minmax(0, 1fr) 92px; }
 .dp-w .seg button, .dp-u .seg button { min-width: 92px; }
 #t-def .dp-b button, #t-gdef .dp-b button { min-width: 118px; }
 #t-def .dp-b button:nth-child(n+3), #t-gdef .dp-b button:nth-child(n+3) { min-width: 216px; }

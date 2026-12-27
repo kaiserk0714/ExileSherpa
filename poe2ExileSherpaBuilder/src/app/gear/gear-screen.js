@@ -48,7 +48,7 @@ function gear() {
   if (dl && ot === gk + dl[0]) R.querySelector('.gv-db').scrollTop = oy;
   for (const q of R.querySelectorAll('[data-w2]')) q.className = q.selectedOptions[0]?.className || '';
 }
-// 새로 만들기에서는 부위를 직접 고른다. 고르면 그 부위의 베이스와 옵션으로 창이 바뀐다
+// 장비 새로만들기에서는 부위를 직접 고른다. 고르면 그 부위의 베이스와 옵션으로 창이 바뀐다
 let gNw = 0;
 let gKt = '';
 function kindSel(id, c) {

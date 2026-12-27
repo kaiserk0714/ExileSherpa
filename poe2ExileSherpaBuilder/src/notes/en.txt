@@ -1,3 +1,11 @@
+# 1.69.0 | 2026-12-27 | Added
+## Gear
+- Reworked the suggested gear window: click an item to see its details beside the list. DPS, resistances and the order buttons are gone
+- Remove is now Delete, and the duplicate Add worn item button is gone. The gear menu now says which slot the item is saved to, and confirms it
+- Edit item and Craft new now have their own titles and colors
+- Added trade search checkboxes to Edit item and Craft new
+- Fixed the Must button covering modifier text
+
 # 1.68.0 | 2026-12-27 | Added
 ## Screen
 - Added a PoE2DB link at the bottom of the home page

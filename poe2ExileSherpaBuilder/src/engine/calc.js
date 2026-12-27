@@ -315,6 +315,7 @@ function makeCalc(D, E) {
         re.test(t) &&
         !P.k[key] &&
         !(/^(attack|spell)$/.test(key) && /attack and cast speed/.test(t)) &&
+        !(key === 'herald' && /while affected by (a )?herald/.test(t)) &&
         !/to level of all/.test(t) &&
         !((key === 'projectile' && pf.includes('p')) || (key === 'melee' && pf.includes('m'))) &&
         !(P.minion && /attack|spell|melee|projectile|area/.test(key))
@@ -325,6 +326,20 @@ function makeCalc(D, E) {
       add = (k, v, x = {}) =>
         out.push(nf || ns ? { k, v, c, ...(nf ? { nf } : {}), ...(ns && /^(inc|more)$/.test(k) ? { ns } : {}), ...x } : { k, v, c, ...x });
     let m;
+    // 무기에 붙은 관통. 그 무기로 하는 공격에만 붙는다
+    if ((m = t.match(/^(?:hits|attacks) with this weapon penetrate (infinite|[\d.]+%) (\w+) resistances?(?: (?:of|against) .*)?$/))) {
+      if (P.k.attack && !P.minion) out.push({ k: 'pen', v: m[1] === 'infinite' ? 200 : parseFloat(m[1]), t: types(m[2]) || ELS, c: / (of|against) /.test(t) ? 1 : 0 });
+      return out;
+    }
+    if ((m = t.match(/^(attacks with this weapon )?gain ([\d.]+)% of (physical )?damage as extra damage of (all elements|each element|a random element)( while shapeshifted)?$/))) {
+      if ((!m[1] || (P.k.attack && !P.minion)) && (!m[5] || P.k.shape))
+        for (const e of ELS) out.push({ k: 'gain', v: /random/.test(m[4]) ? m[2] / 3 : +m[2], t: [e], f: m[3] ? 'physical' : null, c: 0 });
+      return out;
+    }
+    if ((m = t.match(/^([\d.]+)% less (\w+ )?damage$/))) {
+      add('more', -m[1], { t: types(m[2] || '') });
+      return out;
+    }
     if (P.minion && (m = t.match(/^([\d.]+) to ([\d.]+) (?:added |additional )attack (\w+) damage$/)))
       add('flat', (+m[1] + +m[2]) / 2, { t: [m[3]] });
     else if ((m = t.match(/adds ([\d.]+) to ([\d.]+) (\w+) damage/))) add('flat', (+m[1] + +m[2]) / 2, { t: [m[3]] });
@@ -966,7 +981,7 @@ function makeCalc(D, E) {
             b2
           )[0];
         const M2 = [...L2, ...(rnOf(s, i2, u2) || [])]
-          .map(x => (/^\+[\d.()-]+% to Critical Damage Bonus$/i.test(x) ? x.replace(/[\d.]+/g, v => String(v / 2)) : x))
+          .map(x => (/^\+[\d.()-]+% to Critical Damage Bonus$|^(Hits|Attacks) with this Weapon Penetrate [\d(]/i.test(x) ? x.replace(/[\d.]+/g, v => String(v / 2)) : x))
           .filter(
             x =>
               !/^(adds [\d(].* damage$|[\d.()-]+% increased (physical damage|attack speed|critical hit chance)$|\+[\d.()-]+% to critical hit chance$)/i.test(
@@ -998,7 +1013,7 @@ function makeCalc(D, E) {
         [W, L] = weap(s, u, im, L, q, wb);
       }
       if (wpn && P.k.dual)
-        L = L.map(x => (/^\+[\d.()-]+% to Critical Damage Bonus$/i.test(x) ? x.replace(/[\d.]+/g, v => String(v / 2)) : x));
+        L = L.map(x => (/^\+[\d.()-]+% to Critical Damage Bonus$|^(Hits|Attacks) with this Weapon Penetrate [\d(]/i.test(x) ? x.replace(/[\d.]+/g, v => String(v / 2)) : x));
       const hv =
           s.id === 'Weapon 2' && nodes.includes(55208) && P.k.bow && /wand/i.test(im ? im.base || '' : u ? u.ty : s.base ? s.base[0] : '')
             ? 0.5
@@ -1139,6 +1154,7 @@ function makeCalc(D, E) {
         ...L.filter(
           m =>
             !(m.nq && CF0 && CF0[m.nq]) &&
+            (!m.hd || HZ.some(z => z.startsWith(m.hd)) || (m.xk && ON[m.xk])) &&
             (cond ||
               !m.c ||
               (m.hd && HZ.some(z => z.startsWith(m.hd))) ||

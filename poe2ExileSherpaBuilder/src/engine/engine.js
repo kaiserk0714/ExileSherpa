@@ -1118,6 +1118,54 @@ const baseImp = (D, b) => {
   }
   return BIM[b] || [];
 };
+// 부위 효과 증가: "장착한 화살통에서 얻는 보너스 #% 증가"처럼 그 부위 옵션의 수치를 키우는 줄
+const BON = /^\(?([\d.]+)(?:-([\d.]+)\)?)?% (increased|reduced) bonuses gained from (?:(left|right) )?Equipped (Quiver|Rings? and Amulets?|Ring|Focus)$/i,
+  bonNode = new WeakMap(),
+  isQv = (s, u, im) => /quiver/i.test((im ? im.base : u ? u.b : s.base && s.base[0]) || ''),
+  isFc = s => s.id === 'Weapon 2' && s.name === '집중구';
+function bonus(D, E, nodes, AL, E1, uni, jl) {
+  let H = bonNode.get(E);
+  if (!H) {
+    H = new Set([...E.N].filter(([, n]) => n.s.some(i => D.S[i][0].includes('bonuses gained from'))).map(z => z[0]));
+    bonNode.set(E, H);
+  }
+  const L = [...AL, ...jl].filter(l => l.includes('bonuses gained from'));
+  for (const i of nodes) if (H.has(i)) L.push(...(E.N.get(i)._s || E.N.get(i).s).map(z => D.S[z][0]));
+  for (const s of E1) {
+    const u = uni[s.id],
+      im = imOf(s, u);
+    for (const l of im ? im.lines : u ? u.m.map(i => D.S[i][0]) : s.mods.map(m => m[0])) if (l.includes('bonuses gained from')) L.push(l);
+  }
+  const o = { q: 0, f: 0, r1: 0, r2: 0, a: 0 };
+  for (const l of L) {
+    const m = l.match(BON);
+    if (!m) continue;
+    const v = (((+m[1] + +(m[2] || m[1])) / 2) * (m[3].toLowerCase() === 'reduced' ? -1 : 1)) / 100,
+      k = m[5].toLowerCase();
+    if (k === 'quiver') o.q += v;
+    else if (k === 'focus') o.f += v;
+    else {
+      if (m[4]?.toLowerCase() !== 'right') o.r1 += v;
+      if (m[4]?.toLowerCase() !== 'left') o.r2 += v;
+      if (/amulet/.test(k)) o.a += v;
+    }
+  }
+  return o.q || o.f || o.r1 || o.r2 || o.a ? o : null;
+}
+function bonSlot(s, u, D, o) {
+  const im = imOf(s, u),
+    v = s.id === 'Ring 1' ? o.r1 : s.id === 'Amulet' ? o.a : /^Ring/.test(s.id) ? o.r2 : isFc(s) ? o.f : o.q && isQv(s, u, im) ? o.q : 0;
+  if (!v) return s;
+  const k = Math.max(0, 1 + v);
+  if (im) {
+    const i2 = { ...im, lines: im.lines.map(l => mulL(l, k)) };
+    return im === s.imu ? { ...s, imu: i2 } : { ...s, im: i2 };
+  }
+  if (u) return { ...s, imu: { u, name: u.n, base: u.b, lines: u.m.map(i => mulL(D.S[i][0], k)), tr: [], qual: 20, rl: [], rn: [], raw: '' } };
+  return { ...s, mods: s.mods.map(m => [mulL(m[0], k), ...m.slice(1)]) };
+}
+// 갑옷이 부여하는 전직 옵션(키타바의 대장장이). 화염 저항은 저항 계산에서 따로 읽는다
+const BAG = /^Body Armour grants (?=regenerate |[\d.]+% increased (?:Spirit|Strength|maximum Life)$)/i;
 function prep(D, E, r, nodes, E0, uni0) {
   const { E: E1, uni } = mirE(E0, uni0),
     cnt = affCnt(D, E1, uni);
@@ -1170,9 +1218,18 @@ function prep(D, E, r, nodes, E0, uni0) {
     const L = uni[s.id] || s.im || s.imu ? [] : baseImp(D, s.base?.[0]);
     return L.length ? { ...s, mods: [...L.map(l => [l, l]), ...s.mods] } : s;
   });
-  E3.swap = E0.swap;
   if (gv.size) N2 = [...N2, ...gv.keys()];
-  return { E: E3, uni, gv, nodes: N2, jl, asc: r.A.hide && r.A.hide.length ? r.A.order.filter(i => !r.A.hide.includes(i)) : r.A.order };
+  const asc = r.A.hide && r.A.hide.length ? r.A.order.filter(i => !r.A.hide.includes(i)) : r.A.order,
+    AL = asc.flatMap(i => {
+      const n = E.AN[r.o.asc].get(i),
+        p = r.A.pick(i);
+      return (p !== null ? n.e.o[p][1] : n.s).map(z => D.S[z][0]);
+    }),
+    bo = bonus(D, E, N2, AL, E3, uni, jl),
+    E4 = bo ? E3.map(s => bonSlot(s, uni[s.id], D, bo)) : E3;
+  E4.swap = E0.swap;
+  const xl = E4.some(s => s.id === 'Body Armour') ? AL.filter(l => BAG.test(l)).map(l => l.replace(BAG, '').replace(/^r/, 'R')) : [];
+  return { E: E4, uni, gv, nodes: N2, jl, xl, asc };
 }
 // 룬벼림: 베이스가 바뀐 장비. 지금 낀 것과 이름이 같을 때만 쓴다
 function rfKey(s, u) {

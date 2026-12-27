@@ -36,7 +36,7 @@ function makeSpirit(D, E) {
         p = r.A.pick(i);
       for (const s of p !== null ? n.e.o[p][1] : n.s) L.push(D.S[s][0]);
     }
-    L.push(...Z.jl);
+    L.push(...Z.jl, ...Z.xl);
     for (const s of slots) {
       const u = uni[s.id],
         im = imOf(s, u);
@@ -131,13 +131,18 @@ function makeSpirit(D, E) {
       xt = s => s.a > 0 || s.rm > 0,
       rq = g => (r.gq ? Math.trunc(((g.ql || []).find(z => z[0] === 'base_reservation_efficiency_+%') || [0, 0])[1] * r.gq(g) + 1e-9) : 0);
     let flat = 0,
-      inc = 0;
+      inc = 0,
+      less = 1;
     for (const l of L) {
       let m;
-      if ((m = l.match(/^\+\(?(\d+)(?:-(\d+))?\)? to Spirit$/i))) flat += Math.floor(num(m[1], m[2]));
+      if (/^You have no Spirit$/i.test(l)) less = 0;
+      else if ((m = l.match(/^(\d+)% less Spirit$/i))) less *= 1 - m[1] / 100;
+      else if ((m = l.match(/^\(?(\d+)(?:-(\d+))?\)?% reduced Spirit$/i))) inc -= num(m[1], m[2]);
+      else if ((m = l.match(/^-(\d+) to Spirit per (\d+) Levels$/i))) flat -= m[1] * Math.floor(r.o.lv / m[2]);
+      else if ((m = l.match(/^\+\(?(\d+)(?:-(\d+))?\)? to Spirit$/i))) flat += Math.floor(num(m[1], m[2]));
       else if ((m = l.match(/^\(?(\d+)(?:-(\d+))?\)?% increased Spirit$/i))) inc += num(m[1], m[2]);
     }
-    S.gear = Math.floor((S.budget + flat + G.reduce((a, b) => a + b, 0)) * (1 + inc / 100)) - S.budget;
+    S.gear = Math.floor((S.budget + flat + G.reduce((a, b) => a + b, 0)) * Math.max(0, 1 + inc / 100) * less) - S.budget;
     // 무기 세트마다 전직 효과가 다르면 적은 쪽에 맞춘다
     if (im && r.IM.h2 && (r.IM.h2.length || r.IM.h1.length) && !half) {
       const q = { ...r, A: { ...r.A, hide: r.IM.h2 }, S: { ...S, use: [], add: [], main: null } };

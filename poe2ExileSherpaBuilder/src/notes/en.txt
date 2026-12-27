@@ -1,3 +1,13 @@
+# 1.70.1 | 2026-12-27 | Fixed
+## Calculations
+- Fixed DPS ignoring increased damage while affected by a Herald, resistance penetration on hits with this weapon, extra damage of all elements, and less attack damage
+- Increased and reduced bonuses gained from quivers, rings, amulets and foci now apply to DPS, defences and resistances
+- Smith of Kitava's Body Armour grants modifiers (life, strength, life regeneration, spirit) are now counted
+- Less armour and evasion, reduced attributes, doubled inherent attribute bonuses, modifiers based on an equipped item's defences, life and mana conversion, and increased Runic Ward are now counted
+- Reduced Spirit, less Spirit and no Spirit are now counted
+- Fixed life gained as extra energy shield being higher than it should be
+- Some recommended builds now pick different passives and support gems because of these changes
+
 # 1.70.0 | 2026-12-27 | Added
 ## Gear
 - Reordered the gear menu: Craft new, Edit item, Runeforging, Swap to a unique, Add to suggested gear

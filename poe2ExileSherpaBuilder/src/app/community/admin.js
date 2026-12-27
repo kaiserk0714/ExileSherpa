@@ -71,7 +71,7 @@ async function adDraw() {
           .map(i => {
             const k = i.kind + i.id,
               on = adV.open === k;
-            return `<tr data-del-row="${k}"${on ? ' class="on"' : ''}><td>${i.kind === 'post' ? '게시글' : '댓글'}</td><td>${AD_BOARD[i.board] || esc(i.board || '–')}</td><td><button type="button" class="lk" aria-expanded="${on}">${on ? '▾' : '▸'} ${esc(i.title ?? i.body)}</button></td><td>${bdWho(i.author)}</td><td>${day(i.deletedAt)}</td><td>${day(i.expiresAt)}</td></tr>${on ? `<tr><td colspan="6"><div class="bd-b">${esc(i.body)}</div><small class="dim"><span>작성</span> ${day(i.createdAt)}${i.author?.loginId ? ` · <span>아이디</span> ${esc(i.author.loginId)}` : ''}</small></td></tr>` : ''}`;
+            return `<tr data-del-row="${k}"${on ? ' class="on"' : ''}><td>${i.kind === 'post' ? '게시글' : '댓글'}</td><td>${AD_BOARD[i.board] || esc(i.board || '–')}</td><td><button type="button" class="lk" title="${esc(i.title ?? i.body)}" aria-expanded="${on}">${on ? '▾' : '▸'} ${esc(i.title ?? i.body)}</button></td><td title="${esc(i.author?.nickname ?? '')}">${bdWho(i.author)}</td><td>${day(i.deletedAt)}</td><td>${day(i.expiresAt)}</td></tr>${on ? `<tr><td colspan="6"><div class="bd-b">${esc(i.body)}</div><small class="dim"><span>작성</span> ${day(i.createdAt)}${i.author?.loginId ? ` · <span>아이디</span> ${esc(i.author.loginId)}` : ''}</small></td></tr>` : ''}`;
           })
           .join('') || '<tr><td colspan="6" class="e dim">아직 없습니다</td></tr>'
       }</table>`, pager)}</div>`;

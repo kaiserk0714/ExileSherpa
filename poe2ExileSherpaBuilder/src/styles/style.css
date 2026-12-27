@@ -16871,3 +16871,7 @@ dialog.ad .ad-per .btn {
   .sm-n { display: none; }
   .sm-k { margin-right: 0; }
 }
+
+/* 영어 속성 이름(Physical, Lightning)이 단어 중간에서 꺾이지 않게 */
+html[lang^=en] .dp-x { grid-template-columns: 72px 100px minmax(0, 1fr) 54px; }
+html[lang^=en] .dp-x > span { overflow-wrap: normal; }

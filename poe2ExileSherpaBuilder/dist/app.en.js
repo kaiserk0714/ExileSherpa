@@ -12244,8 +12244,8 @@ function gDet() {
         gKn(gk),
         (c && !(f && c.rec) ? (f ? flTr(c) : chTr(c)) : '') + un + (z ? '' : gNew),
         gMenu([
-          gM('edit', `Edit item${z?.u ? '<small>Unique mods can\'t be changed</small>' : ''}`, !z || !!z.u),
           gM('new', 'Craft new'),
+          gM('edit', `Edit item${z?.u ? '<small>Unique mods can\'t be changed</small>' : ''}`, !z || !!z.u),
           gM('uni', 'Swap to a unique'),
           gM('clr', 'Clear', !z, 'x')
         ])
@@ -12260,7 +12260,7 @@ function gDet() {
       gHd(
         'Phylactery Jewel',
         z ? '' : '<button class="btn on" data-gv="new">Craft new</button><button class="btn" data-gv="lib">Add from stash</button>',
-        gMenu([gM('edit', 'Edit item', !z), gM('new', 'Craft new'), gM('lib', 'Add from stash'), gM('clr', 'Clear', !z, 'x')])
+        gMenu([gM('new', 'Craft new'), gM('edit', 'Edit item', !z), gM('lib', 'Add from stash'), gM('clr', 'Clear', !z, 'x')])
       ) +
       `<div class="gv-d2">${gCard('Phyl', z)}${side('<p class="dim">This jewel goes into the Crystalline Phylactery. It must be non-unique, and its mods count twice.</p>')}</div>`
     );
@@ -12302,13 +12302,13 @@ function gDet() {
     co = /^Coin/.test(gk), // 동전은 고유와 룬벼림이 없다
     had = !s2 && B && !s.cu && KOI && bfit(B.b, rkey(s.og || s));
   const M = [
+    gM('new', 'Craft new'),
     gM(
       'edit',
       `Edit item${z && !ed ? (u ? '<small>Set 2 unique values can\'t be changed</small>' : `<small>${s2 ? 'Set 2' : 'Suggested gear'}: use Craft new to change</small>`) : ''}`,
       !ed
     ),
     ...(s2 || co ? [] : [gM('forge', 'Runeforging', !z || !gmn || !forgeBox(s))]),
-    gM('new', 'Craft new'),
     ...(co ? [] : [gM('uni', 'Swap to a unique')]),
     ...(GM && !s2 ? [`<button role="menuitem" data-gal="add" data-s="${esc(gk)}"${z ? '' : ' disabled'}>Add to suggested gear</button>`] : []),
     gM('clr', 'Clear', !z || (s2 && !GM && gk === 'Weapon 1'), 'x')
@@ -12341,7 +12341,7 @@ function gJtab() {
   const b = z
     ? sel.J && jTr(sel.J)
     : '<button class="btn on" data-gv="new">Craft new</button><button class="btn" data-gv="uni">Unique items</button><button class="btn" data-gv="lib">Add from stash</button>';
-  return `<div class="gv-eq jq"><section class="gv-inv"><div class="gv-jg">${L.map(cel).join('')}${plus}</div></section><section class="gv-det">${gHd('Jewels', b, gMenu([gM('edit', 'Edit item', !z || (sel.J.u && ![HW, PB, PS].includes(sel.J.u))), gM('new', 'Craft new'), gM('uni', 'Swap to a unique'), gM('lib', 'Add from stash'), gM('clr', 'Clear', !z, 'x')]))}<div class="gv-d2">${gCard('Jewel', z, { id: 'Jewel ' + (gJn + 1) })}<div class="gv-sd" id="gsd" data-key="Jewel ${gJn + 1}">${over ? '<p class="dn">Jewels ringed in red have no active socket, so they aren\'t counted. Allocate more jewel sockets on the tree.</p>' : ''}${sel.J?.u === PS ? jPSi(sel.J, !gyV) : ''}${sin.length ? `<div class="gv-rc"><small class="dim">Jewel sockets off the tree (imported)</small>${sin.map(q => `<b class="nl ${jcl(jJ(q))}">${esc(jnm(jJ(q)))}</b>`).join('')}</div>` : ''}</div></div></section></div>`;
+  return `<div class="gv-eq jq"><section class="gv-inv"><div class="gv-jg">${L.map(cel).join('')}${plus}</div></section><section class="gv-det">${gHd('Jewels', b, gMenu([gM('new', 'Craft new'), gM('edit', 'Edit item', !z || (sel.J.u && ![HW, PB, PS].includes(sel.J.u))), gM('uni', 'Swap to a unique'), gM('lib', 'Add from stash'), gM('clr', 'Clear', !z, 'x')]))}<div class="gv-d2">${gCard('Jewel', z, { id: 'Jewel ' + (gJn + 1) })}<div class="gv-sd" id="gsd" data-key="Jewel ${gJn + 1}">${over ? '<p class="dn">Jewels ringed in red have no active socket, so they aren\'t counted. Allocate more jewel sockets on the tree.</p>' : ''}${sel.J?.u === PS ? jPSi(sel.J, !gyV) : ''}${sin.length ? `<div class="gv-rc"><small class="dim">Jewel sockets off the tree (imported)</small>${sin.map(q => `<b class="nl ${jcl(jJ(q))}">${esc(jnm(jJ(q)))}</b>`).join('')}</div>` : ''}</div></div></section></div>`;
 }
 // 시뮬레이션 창 오른쪽: 지금 고른 대로 만든 아이템
 const gPrev = () =>
@@ -26617,7 +26617,7 @@ async function adDraw() {
           .map(i => {
             const k = i.kind + i.id,
               on = adV.open === k;
-            return `<tr data-del-row="${k}"${on ? ' class="on"' : ''}><td>${i.kind === 'post' ? 'Posts' : 'Comments'}</td><td>${AD_BOARD[i.board] || esc(i.board || '–')}</td><td><button type="button" class="lk" aria-expanded="${on}">${on ? '▾' : '▸'} ${esc(i.title ?? i.body)}</button></td><td>${bdWho(i.author)}</td><td>${day(i.deletedAt)}</td><td>${day(i.expiresAt)}</td></tr>${on ? `<tr><td colspan="6"><div class="bd-b">${esc(i.body)}</div><small class="dim"><span>Written</span> ${day(i.createdAt)}${i.author?.loginId ? ` · <span>ID</span> ${esc(i.author.loginId)}` : ''}</small></td></tr>` : ''}`;
+            return `<tr data-del-row="${k}"${on ? ' class="on"' : ''}><td>${i.kind === 'post' ? 'Posts' : 'Comments'}</td><td>${AD_BOARD[i.board] || esc(i.board || '–')}</td><td><button type="button" class="lk" title="${esc(i.title ?? i.body)}" aria-expanded="${on}">${on ? '▾' : '▸'} ${esc(i.title ?? i.body)}</button></td><td title="${esc(i.author?.nickname ?? '')}">${bdWho(i.author)}</td><td>${day(i.deletedAt)}</td><td>${day(i.expiresAt)}</td></tr>${on ? `<tr><td colspan="6"><div class="bd-b">${esc(i.body)}</div><small class="dim"><span>Written</span> ${day(i.createdAt)}${i.author?.loginId ? ` · <span>ID</span> ${esc(i.author.loginId)}` : ''}</small></td></tr>` : ''}`;
           })
           .join('') || '<tr><td colspan="6" class="e dim">Nothing yet</td></tr>'
       }</table>`, pager)}</div>`;

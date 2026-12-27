@@ -1,3 +1,13 @@
+# 1.69.1 | 2026-12-27 | Fixed
+## Gear
+- Reordered the gear menu: Craft new, Edit item, Runeforging, Swap to a unique, Add to suggested gear
+
+## Screen
+- Fixed buttons in the admin window wrapping onto two lines
+- Hovering a shortened title or nickname in the deleted posts table now shows it in full
+- Fixed damage type names breaking mid-word in Defence Analysis
+- Fixed the Unique items setting in DPS Analysis dropping to a second line on narrower PC screens
+
 # 1.69.0 | 2026-12-27 | Added
 ## Gear
 - Reworked the suggested gear window: click an item to see its details beside the list. DPS, resistances and the order buttons are gone

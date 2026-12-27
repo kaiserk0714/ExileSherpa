@@ -12246,8 +12246,8 @@ function gDet() {
         gKn(gk),
         (c && !(f && c.rec) ? (f ? flTr(c) : chTr(c)) : '') + un + (z ? '' : gNew),
         gMenu([
-          gM('edit', `장비 수정하기${z?.u ? '<small>고유는 옵션을 못 바꿔요</small>' : ''}`, !z || !!z.u),
           gM('new', '장비 새로만들기'),
+          gM('edit', `장비 수정하기${z?.u ? '<small>고유는 옵션을 못 바꿔요</small>' : ''}`, !z || !!z.u),
           gM('uni', '고유 아이템으로 변경'),
           gM('clr', '비우기', !z, 'x')
         ])
@@ -12262,7 +12262,7 @@ function gDet() {
       gHd(
         '성구함 주얼',
         z ? '' : '<button class="btn on" data-gv="new">장비 새로만들기</button><button class="btn" data-gv="lib">보관함에서 넣기</button>',
-        gMenu([gM('edit', '장비 수정하기', !z), gM('new', '장비 새로만들기'), gM('lib', '보관함에서 넣기'), gM('clr', '비우기', !z, 'x')])
+        gMenu([gM('new', '장비 새로만들기'), gM('edit', '장비 수정하기', !z), gM('lib', '보관함에서 넣기'), gM('clr', '비우기', !z, 'x')])
       ) +
       `<div class="gv-d2">${gCard('Phyl', z)}${side('<p class="dim">결정화된 성구함에 끼우는 주얼이에요. 고유 주얼은 못 끼우고, 옵션 효과가 2배로 들어가요.</p>')}</div>`
     );
@@ -12304,13 +12304,13 @@ function gDet() {
     co = /^Coin/.test(gk), // 동전은 고유와 룬벼림이 없다
     had = !s2 && B && !s.cu && KOI && bfit(B.b, rkey(s.og || s));
   const M = [
+    gM('new', '장비 새로만들기'),
     gM(
       'edit',
       `장비 수정하기${z && !ed ? (u ? '<small>세트 2 고유는 수치를 못 바꿔요</small>' : `<small>${s2 ? '세트 2는' : '추천 장비는'} 장비 새로만들기로 바꿔요</small>`) : ''}`,
       !ed
     ),
-    ...(s2 || co ? [] : [gM('forge', '룬벼림', !z || !gmn || !forgeBox(s))]),
-    gM('new', '장비 새로만들기'),
+    ...(s2 || co ? [] : [gM('forge', '장비 룬벼림', !z || !gmn || !forgeBox(s))]),
     ...(co ? [] : [gM('uni', '고유 아이템으로 변경')]),
     ...(GM && !s2 ? [`<button role="menuitem" data-gal="add" data-s="${esc(gk)}"${z ? '' : ' disabled'}>추천 장비함에 추가</button>`] : []),
     gM('clr', '비우기', !z || (s2 && !GM && gk === 'Weapon 1'), 'x')
@@ -12343,7 +12343,7 @@ function gJtab() {
   const b = z
     ? sel.J && jTr(sel.J)
     : '<button class="btn on" data-gv="new">장비 새로만들기</button><button class="btn" data-gv="uni">고유 아이템</button><button class="btn" data-gv="lib">보관함에서 넣기</button>';
-  return `<div class="gv-eq jq"><section class="gv-inv"><div class="gv-jg">${L.map(cel).join('')}${plus}</div></section><section class="gv-det">${gHd('주얼', b, gMenu([gM('edit', '장비 수정하기', !z || (sel.J.u && ![HW, PB, PS].includes(sel.J.u))), gM('new', '장비 새로만들기'), gM('uni', '고유 아이템으로 변경'), gM('lib', '보관함에서 넣기'), gM('clr', '비우기', !z, 'x')]))}<div class="gv-d2">${gCard('Jewel', z, { id: 'Jewel ' + (gJn + 1) })}<div class="gv-sd" id="gsd" data-key="Jewel ${gJn + 1}">${over ? '<p class="dn">붉은 테두리 주얼은 활성화된 슬롯이 없어서 계산에 안 들어가요. 패시브에서 주얼 슬롯을 더 찍으세요.</p>' : ''}${sel.J?.u === PS ? jPSi(sel.J, !gyV) : ''}${sin.length ? `<div class="gv-rc"><small class="dim">트리 밖 주얼 슬롯 (불러온 장비)</small>${sin.map(q => `<b class="nl ${jcl(jJ(q))}">${esc(jnm(jJ(q)))}</b>`).join('')}</div>` : ''}</div></div></section></div>`;
+  return `<div class="gv-eq jq"><section class="gv-inv"><div class="gv-jg">${L.map(cel).join('')}${plus}</div></section><section class="gv-det">${gHd('주얼', b, gMenu([gM('new', '장비 새로만들기'), gM('edit', '장비 수정하기', !z || (sel.J.u && ![HW, PB, PS].includes(sel.J.u))), gM('uni', '고유 아이템으로 변경'), gM('lib', '보관함에서 넣기'), gM('clr', '비우기', !z, 'x')]))}<div class="gv-d2">${gCard('Jewel', z, { id: 'Jewel ' + (gJn + 1) })}<div class="gv-sd" id="gsd" data-key="Jewel ${gJn + 1}">${over ? '<p class="dn">붉은 테두리 주얼은 활성화된 슬롯이 없어서 계산에 안 들어가요. 패시브에서 주얼 슬롯을 더 찍으세요.</p>' : ''}${sel.J?.u === PS ? jPSi(sel.J, !gyV) : ''}${sin.length ? `<div class="gv-rc"><small class="dim">트리 밖 주얼 슬롯 (불러온 장비)</small>${sin.map(q => `<b class="nl ${jcl(jJ(q))}">${esc(jnm(jJ(q)))}</b>`).join('')}</div>` : ''}</div></div></section></div>`;
 }
 // 시뮬레이션 창 오른쪽: 지금 고른 대로 만든 아이템
 const gPrev = () =>
@@ -26619,7 +26619,7 @@ async function adDraw() {
           .map(i => {
             const k = i.kind + i.id,
               on = adV.open === k;
-            return `<tr data-del-row="${k}"${on ? ' class="on"' : ''}><td>${i.kind === 'post' ? '게시글' : '댓글'}</td><td>${AD_BOARD[i.board] || esc(i.board || '–')}</td><td><button type="button" class="lk" aria-expanded="${on}">${on ? '▾' : '▸'} ${esc(i.title ?? i.body)}</button></td><td>${bdWho(i.author)}</td><td>${day(i.deletedAt)}</td><td>${day(i.expiresAt)}</td></tr>${on ? `<tr><td colspan="6"><div class="bd-b">${esc(i.body)}</div><small class="dim"><span>작성</span> ${day(i.createdAt)}${i.author?.loginId ? ` · <span>아이디</span> ${esc(i.author.loginId)}` : ''}</small></td></tr>` : ''}`;
+            return `<tr data-del-row="${k}"${on ? ' class="on"' : ''}><td>${i.kind === 'post' ? '게시글' : '댓글'}</td><td>${AD_BOARD[i.board] || esc(i.board || '–')}</td><td><button type="button" class="lk" title="${esc(i.title ?? i.body)}" aria-expanded="${on}">${on ? '▾' : '▸'} ${esc(i.title ?? i.body)}</button></td><td title="${esc(i.author?.nickname ?? '')}">${bdWho(i.author)}</td><td>${day(i.deletedAt)}</td><td>${day(i.expiresAt)}</td></tr>${on ? `<tr><td colspan="6"><div class="bd-b">${esc(i.body)}</div><small class="dim"><span>작성</span> ${day(i.createdAt)}${i.author?.loginId ? ` · <span>아이디</span> ${esc(i.author.loginId)}` : ''}</small></td></tr>` : ''}`;
           })
           .join('') || '<tr><td colspan="6" class="e dim">아직 없습니다</td></tr>'
       }</table>`, pager)}</div>`;

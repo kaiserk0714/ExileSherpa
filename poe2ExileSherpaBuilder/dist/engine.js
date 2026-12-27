@@ -1282,6 +1282,18 @@ function makeEngine(D, ASC, SPI) {
         delete n.e.m;
         n.k = WMK[n.n];
       }
+  // 마스터 앳 암즈: 무기 숙련과 유물 노드를 부모 둘레에 부채꼴로 벌린다 [노드, 부모, 반지름, 각도]
+  for (const [id, c, r, deg] of [
+    ...[8478, 13437, 49122, 18262, 32805, 46444, 18378].map((id, i) => [id, 50042, 700, 138 - 30 * i]),
+    [49874, 34566, 460, 158],
+    [1718, 34566, 460, 116],
+    [37, 34566, 460, 74]
+  ]) {
+    const m = AN['Master at Arms'],
+      n = m?.get(id),
+      p = m?.get(c);
+    if (n && p) Object.assign(n, { x: p.x + r * Math.cos((deg * Math.PI) / 180), y: p.y - r * Math.sin((deg * Math.PI) / 180) });
+  }
   const wt = {};
   for (const l of ASC.trim().split('\n')) {
     const [i, w, k] = l.split('|');

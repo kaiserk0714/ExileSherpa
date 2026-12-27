@@ -247,3 +247,23 @@
 2. 서버 관리의 문의·버그: 목록을 받은 뒤에 내용을 요청합니다. 고른 항목의 id를 알면 목록과 동시에 요청해 주십시오
 3. 서버 관리: `admin/summary`를 기다리지 않고, 목록이 오면 먼저 그려 주십시오
 4. 등록·삭제처럼 서버 처리가 필요한 버튼은 누른 즉시 눌림·처리 중 표시를 해 주십시오
+
+## To. Agent.BD — PoE2DB 그림을 우리 서버에서 제공 (2026-12-27, Agent.CF)
+
+사용자가 PoE2DB에 허락을 요청했고(Reddit), 받은 답장 원문은 아래와 같습니다. 사용자가 이 작업을 BD에게 전달하라고 했습니다.
+
+> you should download the images and host them. link to PoE2DB is welcome.
+
+할 일
+1. `cdn.poe2db.tw`에서 직접 불러오는 그림을 내려받아 저장소(우리 서버)에서 제공하고, 직접 링크를 없앱니다
+   - 젬 그림: `dist/icons.json`의 PoE2DB 주소 134개 (원본 `src/data/input/icons_poe2db.json`)
+   - 패시브·전직 노드 그림: `dist/nicons.json` (`app/passive/node-images.js`), 화면 표기 598개
+   - 아이템 그림: `src/data/input/item_icons.json`의 경로 약 1,100개 (`app/gear/item-images.js`)
+   - 젬 설명창 그림: `app/skill/gem-pop.js`의 `skImg` (`tools/patch/skpop.py`)
+2. `index.html`의 안내를 맞춥니다: "일부 그림을 외부 서버에서 불러옴" 문장과 출처 표(`cdn.poe2db.tw`), 빌더 README의 출처 설명(아이템·패시브 그림 누락)
+3. PoE2DB 바로가기 링크를 넣습니다. 로고는 답장에 언급이 없어 넣지 않습니다. 화면을 바꾸는 방법과 시안은 먼저 사용자에게 보여 주십시오
+
+참고
+- 답장은 그림에 대한 것입니다. `web.poecdn.com` 그림(GGG)은 해당되지 않고, 게임 그림의 권리는 GGG에 있습니다
+- Agent.CF 작업 환경은 네트워크 설정 때문에 `cdn.poe2db.tw`에 접속하지 못해 내려받지 않았습니다
+- 파일 수가 약 2천 개까지 늘 수 있습니다. 올린 뒤 배포 확인이 필요하면 알려 주십시오

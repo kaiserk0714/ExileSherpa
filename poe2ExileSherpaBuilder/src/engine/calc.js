@@ -140,7 +140,11 @@ function makeCalc(D, E) {
     const L = CFK.filter(z => z[0].test(t));
     return L.length === 1 ? L[0][1] : null;
   };
+  // PoB가 읽지 않는 문구(ModCache nil, data.json PX)는 계산에 넣지 않는다
+  const PXS = new Set(D.PX || []),
+    pxNo = t => PXS.has(String(t).toLowerCase().replace(/[+-]?\d+(?:\.\d+)?/g, '#'));
   const parse = (txt, P) => {
+    if (pxNo(txt)) return [];
     const L = parse0(txt, P);
     if (/haven't dealt a critical hit recently/i.test(txt)) for (const m of L) m.nq = 'conditionCritRecently';
     if (L.some(m => m.c)) {
@@ -1057,7 +1061,7 @@ function makeCalc(D, E) {
     }
     if (W && W2 && P.k.dual) W = twoW(W, W2);
     if (P.k.attack && !P.minion && !W) W = { d: { physical: r.o.lv >= 60 ? 60 : 4 + r.o.lv }, r: 1.65, cc: 5, is: 0, lo: 0.4, n: '맨손' };
-    r.U.main.forEach(z => push('보조 젬', z.s.n, supMods(z.s, P, r.U.main.length - 1)));
+    r.U.main.forEach(z => push('보조 젬', z.s.n, supMods(z.s, P, r.U.main.length - 1).map(m => ({ ...m, sg: 1 }))));
     const mana = (34 + 4 * r.o.lv + 2 * (D.C[r.o.cls].at[2] + 5 * r.cnt[2] + 40) + 220 * o.q) * 1.3;
     let cl = null;
     const lvB = g => Math.round(lvSum((cl = cl || txt(r, o, nodes, r.E, o.uni)), g));
@@ -1234,6 +1238,18 @@ function makeCalc(D, E) {
         let v = 1;
         for (const m of BK[k] || NO) if (!t || !m.t || m.t.includes(t)) v *= Math.max(0.05, 1 + m.v / 100);
         return v;
+      },
+      // 피해 증폭: PoB ModList MoreInternalMulti처럼 옵션 목록(보조 젬 / 캐릭터)과 이름(피해 종류)마다 곱해 소수 둘째 자리 반올림 후 곱한다
+      mulM = t => {
+        const G = new Map();
+        for (const m of BK.more || NO)
+          if (!t || !m.t || m.t.includes(t)) {
+            const q = (m.sg ? 'S' : 'O') + '|' + (m.t ? m.t.join() : '');
+            G.set(q, (G.get(q) ?? 1) * Math.max(0.05, 1 + m.v / 100));
+          }
+        let v = 1;
+        for (const x of G.values()) v *= Math.floor(x * 100 + 0.5) / 100;
+        return v;
       };
     const glv = Math.min(40, Math.max(1, Math.round((r.gl || Math.max(1, GL.filter(x => x <= r.o.lv).length)) + sum('lvl')))),
       at = a => a[Math.min(glv, a.length) - 1] || 0,
@@ -1323,11 +1339,32 @@ function makeCalc(D, E) {
     const CR = M.filter(m => m.k === 'cry'),
       GC = [],
       WMX = !!(CF0 && CF0.warcryMode === 'MAX');
+    // 최종 공격 속도(PoB globalOutput.Speed). 아래 공격 속도 계산과 같은 순서
+    const rFin = () => {
+      let x = rate;
+      if (g.n === 'Eviscerate' && (cond || (CF0 && CF0.useFrenzyCharges))) x *= 12 / (1 + 12 / 5.8);
+      if (g.n === 'Infernal Step') {
+        const n = 2 + 3 * ((CF0 && CF0.multiplierSacrificialFlame) || 3);
+        x *= n / (1 + (n - 1) / 2.13);
+      }
+      if (c.aa) x = 1 / (1 / x + c.aa / (1 + c.as / 100));
+      x *= (1 + sum('spd') / 100) * mul('spdm');
+      if (sum('tct')) x = 1 / (1 / x + sum('tct'));
+      if (wpn && W.rl && (D.BC[g.n] || g.n === 'Crossbow Shot')) {
+        const L0 = D.BC[g.n] || D.BC['Basic Bolt'],
+          n = (L0[Math.min(glv, L0.length) - 1] || 1) + K('base_number_of_crossbow_bolts'),
+          rt = (W.rl / Math.max(0.1, 1 + (sum('spd') + sum('rls')) / 100) / (1 + K('active_skill_reload_speed_+%_final') / 100)) * (1 - Math.min(100, sum('irl')) / 100);
+        x = n / (n / x + rt);
+      }
+      if (p.hr) x *= p.hr;
+      if (c.cd && !p.nc) x = Math.min(x, (1 + sum('cdr') / 100) * mul('cdrm') / c.cd);
+      return x;
+    };
     // 슬램 선조의 강화: PoB CalcOffence 3615~3660(calcAncestralBoost, calcCombinedAncestralBoost), 3955~3975
     if (P.k.slam && !part.min) {
       const bcd = M.find(m => m.k === 'bcd'),
         ae = sum('bup') > 0,
-        sp = (c.aa ? 1 / (1 / rate + c.aa / (1 + c.as / 100)) : rate) * (1 + sum('spd') / 100) * mul('spdm'),
+        sp = rFin(),
         uF = bcd ? Math.min(1, 1 / Math.max(0.01, sp) / bcd.v) : 0;
       if (ae || bcd) {
         bU = WMX ? 1 : ae ? Math.min(1, 0.5 + uF) : uF;
@@ -1337,10 +1374,7 @@ function makeCalc(D, E) {
     exU = bU;
     if (CR.length && !part.min) {
       // 재사용 대기시간이 긴 공격은 그만큼 드물게 쓰므로 강화 횟수가 오래간다
-      const s0 = Math.min(
-        (c.aa ? 1 / (1 / rate + c.aa / (1 + c.as / 100)) : rate) * (1 + sum('spd') / 100) * mul('spdm'),
-        c.cd && !p.nc ? ((1 + sum('cdr') / 100) * mul('cdrm')) / c.cd : 1e9
-      );
+      const s0 = rFin();
       for (const m of CR) {
         // PoB: 설정에서 함성 최대 효과(Condition:WarcryMaxHit)를 켰을 때만 유지율 100%
         const up = CF0 && CF0.warcryMode === 'MAX' ? 1 : Math.min(1, m.cnt / Math.max(0.01, s0) / m.cyc);
@@ -1373,7 +1407,7 @@ function makeCalc(D, E) {
       sg = SG;
     const pre = {};
     for (const t of TY)
-      pre[t] = dmg[t] * (p.cf || 1) * Math.max(0, 1 + (sum('inc', t) + incC + (sum('ps2d') ? sum('psp') : 0)) / 100) * mul('more', t) * fin;
+      pre[t] = dmg[t] * (p.cf || 1) * Math.max(0, 1 + (sum('inc', t) + incC + (sum('ps2d') ? sum('psp') : 0)) / 100) * mulM(t) * fin;
     if (wpn && !!BK.mm) pre.physical *= W.lo * (1 + sum('mm', 'minimum') / 100) + (1 - W.lo) * (1 + sum('mm', 'maximum') / 100);
     for (const m of M) if (m.k === 'zero') for (const t of m.t) pre[t] = 0;
     if (r.nomin && part.min) for (const t of TY) pre[t] = 0;
@@ -1447,8 +1481,9 @@ function makeCalc(D, E) {
     if (g.n === 'Eviscerate' && (cond || (CF0 && CF0.useFrenzyCharges))) {
       const n = 12;
       rate *= n / (1 + n / 5.8);
-      hit *= 1 + (n - 1) * 0.025;
-      for (const t in by) by[t] *= 1 + (n - 1) * 0.025;
+      const ev = Math.floor((1 + (n - 1) * 0.025) * 100 + 0.5) / 100; // PoB: 스킬 목록의 증폭 곱도 둘째 자리 반올림
+      hit *= ev;
+      for (const t in by) by[t] *= ev;
     }
     // 지옥불 걸음: 희생의 불길마다 타격 3회 추가, 둘째 타격부터 공격 속도 113% 증폭. 피해 증폭은 불길 3개를 기준으로 자료(px)에 들어 있다
     if (g.n === 'Infernal Step') {

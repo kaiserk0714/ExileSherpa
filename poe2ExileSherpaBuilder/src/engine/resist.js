@@ -11,7 +11,9 @@ function makeRes(D, E) {
   const RL = /^\+\d+% to (Fire|Cold|Lightning|Chaos) Resistance$/,
     KEEP = /Level of all|Critical|to (Strength|Dexterity|Intelligence)$|increased (Attack|Cast) Speed/,
     FL = /Flask Charges/;
+  const PXS = new Set(D.PX || []);
   function line(t, A, F, body) {
+    if (PXS.has(String(t).toLowerCase().replace(/[+-]?\d+(?:\.\d+)?/g, '#'))) return; // PoB가 읽지 않는 문구
     let m;
     if (/immune to chaos damage/i.test(t)) {
       F.imm = 1;

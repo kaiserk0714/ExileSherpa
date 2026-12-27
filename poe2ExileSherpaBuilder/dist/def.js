@@ -3,6 +3,7 @@ function makeDef(D, E) {
   const mid = s => s.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, (m, a, b) => String((+a + +b) / 2)),
     PC = { Helmet: 'h', 'Body Armour': 'b', Gloves: 'g', Boots: 't', 'Weapon 2': 's' };
   const NOP = new Set(); // 생존 수치와 상관없는 줄은 한 번만 읽는다
+  const PXS = new Set(D.PX || []);
   return function (r, nodes, uni, RS, dn) {
     const Z = prep(D, E, r, nodes, r.E, uni);
     uni = Z.uni;
@@ -257,7 +258,7 @@ function makeDef(D, E) {
       return 0;
     }
     function line(raw, sc) {
-      if (NOP.has(raw)) return;
+      if (NOP.has(raw) || PXS.has(String(raw).toLowerCase().replace(/[+-]?\d+(?:\.\d+)?/g, '#'))) return; // PoB가 읽지 않는 문구
       const t = mid(raw)
         .toLowerCase()
         .replace(P.ci ? / (when|while) on full life$/ : /$^/, '');

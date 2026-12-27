@@ -1,3 +1,9 @@
+# 1.72.8 | 2026-12-28 | Fixed
+## Calculation (matching PoB)
+- Mod lines PoB does not read (1,889 templates with no result in PoB ModCache) are not counted, such as 'Skills that have consumed a Frenzy Charge gain 15% of damage as extra cold damage'
+- Warcry and ancestral boost uptimes use the final attack speed like PoB
+- More multipliers are multiplied per support and character group and rounded to two decimals like PoB
+
 # 1.72.7 | 2026-12-28 | Fixed
 ## Calculation (matching PoB)
 - Slam ancestral boost follows PoB: Fist of War uptime, plus 50% with 'every second slam is ancestrally boosted'

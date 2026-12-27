@@ -84,3 +84,15 @@
 | Deleted posts | Deleted |
 | % increase | % gain |
 | Individual DPS | Per item |
+
+
+## 첫 화면 링크 배너 시안 (2026-12-27, Agent.DS, 사용자 확인 전. 아직 붙이지 마십시오)
+
+- 위치: `<p id="cp">` 바로 아래. 작은 글씨 `다른 사이트 / Other sites` + 배너 한 칸(204×40, 두 언어 같은 칸)
+- A안(권장): 글자 `PoE2` + 주황 `DB` 칸을 CSS로 그림(주황 #f7971e, favicon2.png에서 뽑음). 크기를 바꿔도 흐리지 않음. 옆에 `바로가기 ↗ / Go to site ↗`
+- B안: favicon2.png 32px 그림 그대로. 검은 바탕 네모가 첫 화면 위에서 떠 보임
+- C안: A안에서 `바로가기`를 빼고 글자만 크게
+- 링크: `https://poe2db.tw`, 새 창, `rel="noopener"`. 포커스 테두리 있음
+- 주의(BD): 큰 그림 크기가 `calc(100vh - 196px)`라 배너가 들어가면 PC 900px 높이에서 세로 스크롤이 생김 → `196px`을 `262px`로. 시안 파일: `cowork/link-banner-ds.css`
+- 모바일 390: 넘침 없음, 영어 안내 문구는 두 줄
+- 다른 링크(poe.ninja 등)는 사용자에게 물어보는 중. 늘어나면 칸을 가로로 나열(좁으면 줄바꿈)

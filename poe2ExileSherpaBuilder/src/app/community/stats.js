@@ -94,7 +94,7 @@ function stView(items, days) {
       }</table>`,
     of = k => items.filter(i => i.kind === k);
   return `<div class="ad-main two">${adBox(
-    `<div class="ad-sub ad-per">${['1분', '10분', '30분', '1시간', '12시간'].map(t => adBtn(0, 'disabled title="서버 준비 중입니다"', t)).join('')}${[1, 7, 30].map(d => adBtn(d === +days, `data-sub="${d}"`, `${d}일`)).join('')}</div>`,
+    `<div class="ad-sub ad-per">${['1분', '10분', '30분', '1시간', '12시간'].map(t => adBtn(0, `disabled title="${'서버 준비 중입니다'}"`, t)).join('')}${[1, 7, 30].map(d => adBtn(d === +days, `data-sub="${d}"`, `${d}일`)).join('')}</div>`,
     table(
       ['버튼', '횟수', '평균 시간', '실패'],
       of('btn').map(i => [esc(stName(i.name)), i.count, i.avgMs === null ? '–' : `${(i.avgMs / 1000).toFixed(1)}초`, i.fails])

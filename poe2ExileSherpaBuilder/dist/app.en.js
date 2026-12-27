@@ -26782,7 +26782,7 @@ function stView(items, days) {
       }</table>`,
     of = k => items.filter(i => i.kind === k);
   return `<div class="ad-main two">${adBox(
-    `<div class="ad-sub ad-per">${['1 min', '10 min', '30 min', '1 h', '12 h'].map(t => adBtn(0, 'disabled title="서버 준비 중입니다"', t)).join('')}${[1, 7, 30].map(d => adBtn(d === +days, `data-sub="${d}"`, `${d} days`)).join('')}</div>`,
+    `<div class="ad-sub ad-per">${['1 min', '10 min', '30 min', '1 h', '12 h'].map(t => adBtn(0, `disabled title="${'Server not ready yet'}"`, t)).join('')}${[1, 7, 30].map(d => adBtn(d === +days, `data-sub="${d}"`, `${d} days`)).join('')}</div>`,
     table(
       ['Button', 'Count', 'Average time', 'Failures'],
       of('btn').map(i => [esc(stName(i.name)), i.count, i.avgMs === null ? '–' : `${(i.avgMs / 1000).toFixed(1)} s`, i.fails])

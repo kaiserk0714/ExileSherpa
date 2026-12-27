@@ -16741,12 +16741,14 @@ dialog.ad .ad-u.ad-st td:first-child {
   white-space: nowrap;
 }
 dialog.ad .ad-per {
-  flex-wrap: wrap;
-  gap: 4px;
+  flex-wrap: nowrap;
+  gap: 3px;
 }
 dialog.ad .ad-per .btn {
-  padding-left: 8px;
-  padding-right: 8px;
+  flex: 1 1 auto;
+  padding-left: 2px;
+  padding-right: 2px;
+  font-size: 13px;
   min-width: 0;
   white-space: nowrap;
 }

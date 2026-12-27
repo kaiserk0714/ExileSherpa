@@ -14,7 +14,7 @@ if [ -d /home/claude/src/pob ]; then
   for f in abyss special coin jewel_x mk_rfu mk_ko; do python3 ../tools/build/$f.py; done
   node ../tools/build/lvtab.js; python3 ../tools/build/mageb.py; python3 ../tools/build/gskill.py; python3 ../tools/build/squire.py
 fi
-cp jewel.json rf.json runes.json tips.json nicons.json skills.json "$DIST/"
+cp jewel.json rf.json runes.json tips.json nicons.json skills.json skills.en.json "$DIST/"
 python3 - "$DIST" <<'P'
 import json, sys
 D = json.load(open('data.json')); w = lambda o, f: json.dump(o, open(f'{sys.argv[1]}/{f}', 'w'), ensure_ascii=False, separators=(',', ':'))

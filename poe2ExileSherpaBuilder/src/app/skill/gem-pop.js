@@ -4,9 +4,18 @@ const skKey = n => n.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, ''),
   SKM = { G: new Map(), P: new Map() };
 // 자료는 처음 필요할 때 한 번만 받는다. 실패하면 다음에 다시 받는다
 let SKP = null,
-  SKE = false;
-const skLoad = () =>
-  (SKP ||= ((SKE = false), fetch(AT + 'skills.json'))
+  SKE = false,
+  SKL = '';
+const skFile = () => (S.lang === 'en' ? 'skills.en.json' : 'skills.json'),
+  skOk = () => SKD && SKL === skFile();
+const skLoad = () => {
+  if (SKL !== skFile()) {
+    SKL = skFile();
+    SKP = SKD = null;
+    SKM.G.clear();
+    SKM.P.clear();
+  }
+  return (SKP ||= ((SKE = false), fetch(AT + SKL))
     .then(x => {
       if (!x.ok) throw 0;
       return x.json();
@@ -21,31 +30,56 @@ const skLoad = () =>
       SKP = null;
       return false;
     }));
+};
 const skOf = n => (D.P.some(s => s.n === n) ? SKM.P : SKM.G).get(skKey(n)),
   skImg = u => `${AT}img/${u}`;
+// (a~b) 범위를 지금 빌드의 젬 레벨·퀄리티 값으로 바꾼다. 값을 모르면 범위 그대로 둔다
+const SKR = /\((-?[\d.]+)~(-?[\d.]+)\)/g;
+function skNow(o) {
+  const g = o.c !== 's' && D.G.find(x => x.n === o.en),
+    L = g && o.lv ? gLv(g) : 0,
+    Q = g ? gQ(g) : 0;
+  return {
+    lv: t =>
+      !L
+        ? t
+        : t.replace(SKR, (m, a, b) => {
+            const s = o.lv[1][`${a}~${b}`];
+            return s ? Math.max(+a > 0 ? 1 : -Infinity, s[Math.max(0, Math.min(s.length - 1, L - o.lv[0]))]) : m;
+          }),
+    q: t =>
+      !Q
+        ? t
+        : t.replace(SKR, (m, a, b) => {
+            const k = 10 ** Math.max(...[a, b].map(x => (x.split('.')[1] || '').length));
+            return +(+a + Math.trunc(((b - a) * Q * k) / 20 + 1e-9) / k).toFixed(2);
+          })
+  };
+}
 // 설명창: 왼쪽은 태그·수치·설명, 오른쪽은 인게임처럼 탭
 function skPop(o) {
-  const li = (c, L) => (L || []).map(t => `<p class="${c}">${esc(t)}</p>`).join(''),
+  const now = skNow(o),
+    li = (c, L, f = now.lv) => (L || []).map(t => `<p class="${c}">${esc(f(t))}</p>`).join(''),
     kv = L =>
       (L || [])
         .flatMap(([k, v]) =>
-          v.split(' / ').map(x => `<div class="skk"><span>${esc(k)}:</span> <b>${esc(x)}</b></div>`)
+          v.split(' / ').map(x => `<div class="skk"><span>${esc(k)}:</span> <b>${esc(now.lv(x))}</b></div>`)
         )
         .join(''),
-    qt = L => (L && L.length ? `<h5>퀄리티로 인한 추가 효과</h5>${li('skm', L)}` : ''),
+    qt = L => (L && L.length ? `<h5>퀄리티로 인한 추가 효과</h5>${li('skm', L, now.q)}` : ''),
     tb = o.tb || [],
     left = `${o.t.length ? `<div class="skt">${o.t.map(t => `<u>${esc(t)}</u>`).join(', ')}</div><hr>` : ''}${kv(o.p)}${o.d ? `<hr>${li('skd', o.d)}` : ''}${o.m ? `<hr>${li('skm', o.m)}` : ''}${qt(o.q)}`,
     right = tb.length
       ? `<nav>${tb.map((t, i) => `<button type="button" data-spt="${i}" aria-pressed="${!i}">${esc(t.t)}</button>`).join('')}</nav>${tb
           .map(
             (t, i) =>
-              `<div data-spb="${i}"${i ? ' hidden' : ''}>${(t.p || []).map(x => `<p class="skk c">${esc(x)}</p>`).join('')}${li('skd', t.d)}${li('skm', t.m)}</div>`
+              `<div data-spb="${i}"${i ? ' hidden' : ''}>${(t.p || []).map(x => `<p class="skk c">${esc(now.lv(x))}</p>`).join('')}${li('skd', t.d)}${li('skm', t.m)}</div>`
           )
           .join('')}${li('skm', o.x)}${
           tb.some(t => t.q)
             ? `<div class="skq"><h5>퀄리티로 인한 추가 효과</h5>${tb
                 .filter(t => t.q)
-                .map(t => `<div><span>${esc(t.t)}</span><div>${li('skm', t.q)}</div></div>`)
+                .map(t => `<div><span>${esc(t.t)}</span><div>${li('skm', t.q, now.q)}</div></div>`)
                 .join('')}</div>`
             : ''
         }`
@@ -62,12 +96,12 @@ GT.addEventListener('click', e => {
 document.addEventListener(
   'click',
   e => {
-    if (S.lang === 'en' || e.target.closest('#gtip') || !e.target.closest('#t-gem')) return;
+    if (e.target.closest('#gtip') || !e.target.closest('#t-gem')) return;
     const a = e.target.closest('a[data-gt], [data-sp], .grc > .gic, .gsl > .gic, .ghr > .gic');
     if (!a) return;
     const h = a.matches('[data-gt], [data-sp]') ? a : a.parentElement.querySelector('[data-gt], [data-sp]'),
       n = h && (h.dataset.gt || h.dataset.sp);
-    if (!n || (SKD && !skOf(n))) return;
+    if (!n || (skOk() && !skOf(n))) return;
     e.preventDefault();
     e.stopPropagation();
     gtHide();
@@ -112,7 +146,7 @@ document.addEventListener('click', e => {
   skRedraw();
 });
 function skList() {
-  if (!SKD) {
+  if (!skOk()) {
     if (SKE) return '<p class="dim gno0">스킬 자료를 불러오지 못했어요. <button type="button" class="btn" data-skr>다시 받기</button></p>';
     skLoad().then(skRedraw);
     return '<p class="dim gno0">스킬 자료를 불러오고 있어요.</p>';

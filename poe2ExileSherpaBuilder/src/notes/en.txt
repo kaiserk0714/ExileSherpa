@@ -1,3 +1,8 @@
+# 1.65.0 | 2026-12-27 | Added
+## Screen
+- Skill popups now show values for your gem level and quality (ranges stay where a value is unknown).
+- The new popup is now used on the English screen too.
+
 # 1.64.4 | 2026-12-27 | Fixed
 ## Data
 - Added 16 missing support gems (not yet included in DPS).

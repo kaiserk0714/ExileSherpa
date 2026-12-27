@@ -25,5 +25,8 @@ for c, k in skills:
     if c in C: out['G'][unquote(k).replace('_', ' ')] = pack(k, S[k], C[c])
 for k in j['LP']:
     if k in P: out['P'][unquote(k).replace('_', ' ')] = pack(k, P[k], 's')
+old = json.load(open(os.path.join(here, '../../data/skills.json')))
+for k in out:
+    out[k] = {**old[k], **out[k]}
 json.dump(out, open(os.path.join(here, '../../data/skills.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
 print({k: len(v) for k, v in out.items()})

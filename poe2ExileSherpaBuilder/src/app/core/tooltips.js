@@ -303,8 +303,8 @@ const gtHide = () => {
 };
 function gtShow(a) {
   if (!a.isConnected || !r) return;
-  const wait = S.lang !== 'en' && !SKD,
-    o = S.lang !== 'en' && SKD && skOf(a.dataset.gt),
+  const wait = !skOk(),
+    o = skOk() && skOf(a.dataset.gt),
     h = wait ? '<p class="dim">불러오는 중…</p>' : o ? skPop(o) : gemTip(a.dataset.gt);
   if (!h) return;
   GT.classList.toggle('sp', !!o);

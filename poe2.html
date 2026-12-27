@@ -16957,6 +16957,8 @@ dialog.ad .ad-per .btn {
 :lang(en) .sm .tr.lr.im { grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 8px; }
 :lang(en) .sm .tr:is(.lr, .an4) .btn { padding: 0 7px; min-width: 46px; }
 .sm .tr.lr[data-gp], .sm .tr.lr[data-glb], .sm .tr.lr[data-gal] { cursor: pointer; }
+/* 그림이 없어도 칸은 남긴다. 사라지면 글이 그림 칸으로 밀린다 */
+.sm .tr.im > .gv-th:empty { display: block; }
 .sm .tr .gv-th:nth-child(1) { width: 44px; height: 44px; padding: 2px; border: 1px solid #493f2d; border-radius: 4px; background: #1b1813; }
 :root[data-theme=gold] .sm .tr .gv-th:nth-child(1) { border-color: #493f2d; background: #1b1813; }
 .ue .ls { padding: 6px 0 0 8px; }

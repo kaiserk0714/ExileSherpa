@@ -1,3 +1,8 @@
+# 1.71.4 | 2026-12-27 | Fixed
+## Gear
+- Fixed unique list rows without a picture squeezing their text into a narrow column
+- Added missing pictures for 4 uniques, including The Deepest Tower
+
 # 1.71.3 | 2026-12-27 | Improved
 ## Gear (desktop)
 - On screens up to 1400 wide, the unique list is wider and shows up to 4 lines of effects per item. Click a row to see everything on the right

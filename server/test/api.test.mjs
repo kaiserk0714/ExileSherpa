@@ -144,7 +144,7 @@ test('signup rules, login lock, boards, messages and account deletion', async ()
   assert.equal((await call('DELETE', '/api/me', { code: await codeFor(user.secret) }, { cookie: user.cookie })).status, 200);
   assert.equal((await call('GET', '/api/me', null, { cookie: user.cookie })).data.user, null);
   const after = await call('GET', `/api/posts/${id}`);
-  assert.deepEqual(after.data.post.author, { id: null, nickname: '탈퇴한 사용자' });
+  assert.deepEqual(after.data.post.author, { id: null, nickname: '탈퇴한 사용자', isAdmin: false });
   assert.equal(after.data.comments[0].author.id, null);
   later(604800);
   assert.equal((await call('POST', '/api/auth/signup/start', { loginId: 'tester', nickname: '새이름', ...agree }, { ip: '4.4.4.4' })).code, 'id_taken');
@@ -603,6 +603,28 @@ test('pinned notices come first and only an admin can pin', async () => {
   assert.deepEqual(await list(), [[fresh, false], [old, false]]);
   const free = (await send(member, 'POST', '/api/posts', post('free', { pinned: true }))).data.id;
   assert.equal((await call('GET', `/api/posts/${free}`)).data.post.pinned, false);
+});
+
+test('a post tells whether the writers of the post and its comments are admins', async () => {
+  env.DB = d1();
+  const admin = await signup('roleboss', '대장', '10.6.0.1');
+  env.DB.raw.exec(`UPDATE users SET is_admin = 1 WHERE id = ${admin.id}`);
+  const member = await signup('roleuser', '회원', '10.6.0.2');
+  const send = async (who, path, body) => {
+    later();
+    const done = await call('POST', path, { ...body, code: await codeFor(who.secret) }, { cookie: who.cookie });
+    assert.equal(done.status, 200, done.code);
+    return done.data.id;
+  };
+  const post = { board: 'free', title: '제목', body: '본문', buildCode: '' };
+  const byAdmin = await send(admin, '/api/posts', post);
+  const byMember = await send(member, '/api/posts', post);
+  await send(admin, `/api/posts/${byMember}/comments`, { body: '운영자 댓글' });
+  await send(member, `/api/posts/${byMember}/comments`, { body: '회원 댓글' });
+  assert.equal((await call('GET', `/api/posts/${byAdmin}`)).data.post.author.isAdmin, true);
+  const { data } = await call('GET', `/api/posts/${byMember}`);
+  assert.equal(data.post.author.isAdmin, false);
+  assert.deepEqual(data.comments.map((c) => c.author.isAdmin), [true, false]);
 });
 
 test('a post carries its neighbours in list order and the tagged build code', async () => {

@@ -5,7 +5,7 @@ const job=async(W,lang)=>{const c=await b.newContext({viewport:{width:W,height:9
 await p.goto('http://localhost:8125/poe2ExileSherpaBuilder/dist/index.html#'+lang);await p.waitForTimeout(4500);
 for(const st of ['B','C']){
 await p.evaluate(([st,lang,kr,gb])=>{document.querySelectorAll('.lgm').forEach(e=>e.remove());const sel=document.getElementById('lang');sel.style.display='';const xt=sel.closest('.xt');const cs=getComputedStyle(sel);const r=sel.getBoundingClientRect();sel.style.display='none';
-const lab=xt.querySelector('label');lab.textContent=lang==='ko'?'언어':'Language';
+const lab=xt.querySelector('label');lab.textContent=lang==='ko'?'언어':'Language';lab.style.cssText+=';display:block;width:68px;text-align:center;overflow:visible;white-space:nowrap';
 const cur=lang==='ko'?['한국어',kr]:['English',gb];
 const w=document.createElement('div');w.className='lgm';w.style.cssText='position:relative;width:'+68+'px;height:'+r.height+'px;';
 const btn=document.createElement('div');btn.style.cssText=`box-sizing:border-box;width:100%;height:100%;display:flex;align-items:center;gap:7px;padding:0 8px;border:1px solid #e6c987;border-radius:${cs.borderRadius};background:${cs.backgroundColor};color:${cs.color};font:${cs.font};cursor:pointer`;

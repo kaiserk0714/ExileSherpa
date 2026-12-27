@@ -342,6 +342,9 @@ const D9 = i => T(D.S[i][1], D.S[i][0]) || D.S[i][0],
       RB.L = L0;
     }
   };
+// 창 제목: 고치는 창인지 새로 만드는 창인지 먼저 보이게
+const smTk = () => (gNw ? '장비 새로만들기' : '장비 수정하기'),
+  smTi = (n, h = '') => `${h}<span class="sm-k${gNw ? ' n' : ''}">${smTk()}</span><span class="sm-n">${esc(n)}</span>`;
 function rbBox(s) {
   if (!RB || (RB.set || 1) !== (SW2 ? 2 : 1) || RB.slot !== s.id) return '';
   const G = rbBG(s),
@@ -353,7 +356,7 @@ function rbBox(s) {
     mx = qMax();
   RB.q = Math.max(0, Math.min(Math.max(mx, lk ? RB.q : 0), RB.q));
   if ((RB.cat > 2 && (RB.cat === 3 ? SW2 || !rbSk().n : bTy(RB.b) !== 'Amulet')) || (RB.cat === 2 && !rbC().length)) RB.cat = 1;
-  return `<div id="rbk" class="sm"><div class="sm-t"><h2>${SW2 ? RM(2) + ' ' : ''}장비 시뮬레이션</h2><label>종류${kindSel(RB.slot, lk)}</label><label>베이스<select id="rb-b"${ds}>${K0.map(
+  return `<div id="rbk" class="sm"><div class="sm-t"><h2>${smTi(gNw ? (RB.kt ? wpNm(RB.kt) : gKn(RB.slot)) : T(KOI.B[RB.b]?.[0], RB.b), SW2 ? RM(2) + ' ' : '')}</h2><label>종류${kindSel(RB.slot, lk)}</label><label>베이스<select id="rb-b"${ds}>${K0.map(
     k => {
       const h = G[k]
         .map(n => `<option value="${esc(n)}"${n === RB.b ? ' selected' : ''}>${esc(T(KOI.B[n][0], n))} (레벨 ${KOI.B[n][2]})</option>`)
@@ -366,7 +369,7 @@ function rbBox(s) {
           .map(k => `<option value="${esc(k)}"${k === RB.ct ? ' selected' : ''}>${CTN[k]}</option>`)
           .join('')}</select></label>`
       : ''
-  }<label>퀄리티<input type="number" id="rb-q" min="0" max="${mx}" value="${ql || RB.ct ? RB.q : 0}"${lk || (!ql && !RB.ct) ? ' disabled' : ''}><span>% (최대 ${mx})</span></label><span class="sp"></span><button class="btn" data-sm="sv" title="${GM ? '끼지 않고 이 칸의 추천 장비에 넣어요' : '끼지 않고 만들어 둔 장비에 넣어요'}">저장</button><button class="btn on" data-rs="1"${RB.fk && wpNo(RB.slot, RB.kt) ? ' disabled' : ''}>착용</button>${trBtn(s, 1)}<button class="btn" data-rc="1">취소</button></div><div class="sm-g"><div class="c L" data-rbl="l">${smLeft()}</div><section class="p M">${smMid()}</section><div class="c R" id="gvpv">${gPrev()}</div></div></div>`;
+  }<label>퀄리티<input type="number" id="rb-q" min="0" max="${mx}" value="${ql || RB.ct ? RB.q : 0}"${lk || (!ql && !RB.ct) ? ' disabled' : ''}><span>% (최대 ${mx})</span></label><span class="sp"></span><button class="btn" data-sm="sv" title="${GM ? '끼지 않고 추천 장비함에 넣어요' : '끼지 않고 만들어 둔 장비에 넣어요'}">저장</button><button class="btn on" data-rs="1"${RB.fk && wpNo(RB.slot, RB.kt) ? ' disabled' : ''}>착용</button>${trBtn(s, 1)}<button class="btn" data-rc="1">취소</button></div><div class="sm-g"><div class="c L" data-rbl="l">${smLeft()}</div><section class="p M">${smMid()}</section><div class="c R" id="gvpv">${gPrev()}</div></div></div>`;
 }
 const rbUp = f => {
   const s2 = SW2;

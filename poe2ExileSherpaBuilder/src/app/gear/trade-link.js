@@ -128,7 +128,7 @@ function trRare(s, sim, s2) {
       });
   // 같은 옵션이 두 줄이면 합쳐서 찾고, 수치 기준과 개수는 거래소 설정을 따른다
   const R = new Map(),
-    off = new Set(sim === 'h' ? S.trx?.[trxK(s.id, s2)] : []);
+    off = new Set(sim ? S.trx?.[trxK(s.id, s2 || (RB && RB.slot === s.id && RB.set === 2))] : []);
   for (const l of L.filter(l => !off.has(tkey(l)))) {
     const h = H.get(tkey(l))?.[0];
     if (!h) continue;

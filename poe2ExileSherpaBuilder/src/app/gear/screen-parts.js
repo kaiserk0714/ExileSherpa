@@ -93,17 +93,15 @@ function gHdN(t, b, m) {
     n = GM && s ? (gySg().alt?.[s.id] || []).length : 0,
     ln = /<a |class="trs/.test(b);
   gnB = ln ? '' : b;
-  return `<div class="gv-dh"><h2>[ ${gtab === 'all' ? `${gW(gk) && (WS || gset === 2) ? RM(gset) + ' ' : ''}${esc(gKn(gk))}` : t} ]</h2><span class="gr"></span>${GM ? `<button class="btn cbk" data-gv="rec" aria-haspopup="dialog"${s ? '' : ' disabled title="이 칸에는 추천 장비를 넣을 수 없어요"'}>추천 장비 <b>${n}</b></button>` : `<button class="btn" data-gv="swap" aria-haspopup="dialog"${s || gtab === 'etc' ? '' : ' disabled title="이 칸은 추천 장비가 없어요"'}>추천 장비</button>`}${GM && gyV ? '' : `${ln ? b : '<button class="btn gn-x" disabled>거래소</button>'}${m || '<button class="btn on" disabled>장비 메뉴 ▾</button>'}`}</div>`;
+  return `<div class="gv-dh"><h2>[ ${gtab === 'all' ? `${gW(gk) && (WS || gset === 2) ? RM(gset) + ' ' : ''}${esc(gKn(gk))}` : t} ]</h2><span class="gr"></span>${GM ? `<button class="btn cbk" data-gv="rec" aria-haspopup="dialog"${s ? '' : ' disabled title="이 칸은 추천 장비함을 쓸 수 없어요"'}>추천 장비함 <b>${n}</b></button>` : `<button class="btn" data-gv="swap" aria-haspopup="dialog"${s || gtab === 'etc' ? '' : ' disabled title="이 칸은 추천 장비가 없어요"'}>추천 장비</button>`}${GM && gyV ? '' : `${ln ? b : '<button class="btn gn-x" disabled>거래소</button>'}${m || '<button class="btn on" disabled>장비 메뉴 ▾</button>'}`}</div>`;
 }
 function gRecW() {
   const s = gnRs();
   if (!s) return null;
-  const L = gySg().alt?.[s.id] || [],
-    z = gIt(gk, s),
-    on = z && !L.some(q => altKy(q.o) === altKy(altO(s.id)));
+  const n = gySg().alt?.[s.id]?.length;
   return [
-    `[ ${esc(gKn(gk))} ] 추천 장비`,
-    `${gyV ? '' : `<div class="gn-a"><button class="btn" data-gal="add" data-s="${esc(s.id)}"${on ? '' : ' disabled'}>지금 장비 추가</button></div>`}${altBox(s) || '<p class="dim">추천 장비가 없어요.</p>'}`
+    `[ ${esc(gKn(gk))} ] 추천 장비함${n ? ` <small class="dim">${n}개</small>` : ''}`,
+    KOI && AF ? altBox(s) || `<p class="dim">${gyV ? '추천 장비함이 비어 있어요.' : '담아 둔 장비가 없어요. 장비 메뉴에서 지금 장비를 담으세요.'}</p>` : '<p class="dim">장비 정보를 불러오는 중이에요.</p>'
   ];
 }
 // 빌드 보기: 코멘트 자리에 고칠 점, 추천 고유, 만들어 둔 장비를 둔다
@@ -147,7 +145,7 @@ function gnDeco() {
   if (!all) eq.querySelector('.gv-inv').insertAdjacentHTML('afterbegin', '<div class="gv-dh"><h2>주얼</h2></div>');
   const c = R.querySelector('.gv-det .gv-card.g-em');
   if (c)
-    c.outerHTML = `<div class="gn-e"><b>비어 있음</b>${gyV ? (all && alt[id]?.length ? '<span>추천 장비를 눌러 보세요.</span>' : '') : gnB ? `<span>이 칸에 낄 장비를 고르세요.</span><div>${gnB}</div>` : ''}</div>`;
+    c.outerHTML = `<div class="gn-e"><b>비어 있음</b>${gyV ? (all && alt[id]?.length ? '<span>추천 장비함을 눌러 보세요.</span>' : '') : gnB ? `<span>이 칸에 낄 장비를 고르세요.</span><div>${gnB}</div>` : ''}</div>`;
   eq.insertAdjacentHTML(
     'beforeend',
     `<aside class="gn-c"><h3>[ ${esc(nm9)} ] 코멘트</h3>${gyV ? (v.trim() ? `<div class="gy-cm">${gyFm(v)}</div>` : '<p class="dim">적어 둔 코멘트가 없어요.</p>') : gyEdH(`data-cm="${esc(k)}" aria-label="${esc(nm9)} 코멘트"`, v, '챙길 옵션, 바꾸는 시점, 싸게 구하는 법 (@를 치면 스킬 목록)')}</aside>`

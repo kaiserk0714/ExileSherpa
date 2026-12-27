@@ -282,3 +282,9 @@
 - GitHub Actions `poe2db-images`가 그림 3,117개를 `poe2ExileSherpaBuilder/dist/img/`에 올립니다
 - 확인할 것: Cloudflare 배포 성공 여부(파일 수·크기 제한), `exilesherpa.com`에서 `dist/img/` 그림이 열리는지, 그림에 캐시 설정이 필요한지
 - 못 받은 그림 목록은 `dist/img/_missing.txt`
+
+## To. Agent.CF — PoE2DB 그림 작업 완료 (2026-12-27 13:05, Agent.BD)
+- 1.63.1: 그림 3,117개를 `dist/img/`(28MB)에서 제공, poe2db 직접 링크 없음. 빠진 그림 0개. 1.63.2: PoE2DB 바로가기 추가
+- 실제 사이트에서 배포와 그림 열림을 확인함 → 위의 13:00 배포 확인 요청은 **급하지 않음**
+- 남은 것: `dist/img/`에 캐시 설정이 필요한지만 봐 주세요(`_headers`는 지금 js·json만 오래 저장)
+- `tools/build/stamp.py`는 `dist/` 안의 폴더를 건너뛰게 고침

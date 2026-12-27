@@ -1266,6 +1266,24 @@ function makeEngine(D, ASC, SPI) {
     AN[a] = new Map(
       D.A[a].map(n => [n[0], { id: n[0], x: n[1], y: n[2], t: n[3], n: n[4], k: n[5], s: n[6], a: n[7], i: n[8], e: n[9] || {} }])
     );
+  // 무기 숙련(마스터리): 판에는 안 보이게 숨겨둔 선택지 노드들을, 하나뿐인 부모 노드의 '하나를 골라요' 목록으로 합친다
+  for (const m of Object.values(AN)) {
+    const WMK = {
+      'Weapon Mastery: Malice': '무기 숙련: 악의',
+      'Weapon Mastery: Conviction': '무기 숙련: 확신',
+      'Weapon Mastery: Consideration': '무기 숙련: 숙고',
+      'Weapon Mastery: Bombardment': '무기 숙련: 폭격',
+      'Weapon Mastery: Ruin': '무기 숙련: 파멸',
+      'Weapon Mastery: Determination': '무기 숙련: 결단',
+      'Weapon Mastery: Pinpoint': '무기 숙련: 정밀'
+    };
+    for (const n of m.values()) {
+      if (!n.e.m || n.a.length !== 1) continue;
+      const p = m.get(n.a[0]);
+      if (!p) continue;
+      (p.e.o || (p.e.o = [])).push([n.n, n.s, 0, WMK[n.n] || n.n]);
+    }
+  }
   const wt = {};
   for (const l of ASC.trim().split('\n')) {
     const [i, w, k] = l.split('|');

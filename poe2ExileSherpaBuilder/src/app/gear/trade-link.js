@@ -108,7 +108,7 @@ function trL(s, sim) {
     c = o.im && !o.im0 ? o.rec : { base: o.base, mods: o.mods };
   return { base: c.base?.[0], L: (o.im && !o.im0 ? c.mods : o.mods).map(m => m[0]), q: 'ra' };
 }
-function trRare(s, sim) {
+function trRare(s, sim, s2) {
   const { base, L, C, u, q } = trL(s, sim);
   if (u) return tuq(u);
   const H = new Map(),
@@ -128,7 +128,7 @@ function trRare(s, sim) {
       });
   // 같은 옵션이 두 줄이면 합쳐서 찾고, 수치 기준과 개수는 거래소 설정을 따른다
   const R = new Map(),
-    off = new Set(sim === 'h' ? S.trx?.[s.id] : []);
+    off = new Set(sim === 'h' ? S.trx?.[trxK(s.id, s2)] : []);
   for (const l of L.filter(l => !off.has(tkey(l)))) {
     const h = H.get(tkey(l))?.[0];
     if (!h) continue;
@@ -174,9 +174,11 @@ function trRare(s, sim) {
     }
   });
 }
+// 체크를 저장하는 이름: 세트 2 무기는 세트 1과 따로 기억한다
+const trxK = (id, s2) => (s2 ? `${id}#2` : id);
 // s2: 세트 2 무기는 누를 때 다시 만들지 않고 그릴 때의 주소를 쓴다
 const trBtn = (s, sim, s2) =>
-  `<a class="btn" target="_blank" rel="noopener noreferrer"${s2 ? '' : ` data-tg="${esc(s.id)}"`}${sim ? ` data-ts="${sim}"` : ''} href="${esc(trRare(s, sim))}">거래소</a>`;
+  `<a class="btn" target="_blank" rel="noopener noreferrer"${s2 ? '' : ` data-tg="${esc(s.id)}"`}${sim ? ` data-ts="${sim}"` : ''} href="${esc(trRare(s, sim, s2))}">거래소</a>`;
 const trOpt = (L, v) =>
   L.map(([a, b]) => `<option value="${esc(a)}"${String(a) === String(v) ? ' selected' : ''}>${esc(b)}</option>`).join('');
 // 거래소 설정 창

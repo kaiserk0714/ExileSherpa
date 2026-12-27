@@ -16763,3 +16763,9 @@ dialog.ad .ad-per .btn {
 .gv-ln.trx0 .gv-mt {
   opacity: 0.45;
 }
+.gv-ln .trw {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+}

@@ -7876,7 +7876,7 @@ function trL(s, sim) {
     c = o.im && !o.im0 ? o.rec : { base: o.base, mods: o.mods };
   return { base: c.base?.[0], L: (o.im && !o.im0 ? c.mods : o.mods).map(m => m[0]), q: 'ra' };
 }
-function trRare(s, sim) {
+function trRare(s, sim, s2) {
   const { base, L, C, u, q } = trL(s, sim);
   if (u) return tuq(u);
   const H = new Map(),
@@ -7896,7 +7896,7 @@ function trRare(s, sim) {
       });
   // 같은 옵션이 두 줄이면 합쳐서 찾고, 수치 기준과 개수는 거래소 설정을 따른다
   const R = new Map(),
-    off = new Set(sim === 'h' ? S.trx?.[s.id] : []);
+    off = new Set(sim === 'h' ? S.trx?.[trxK(s.id, s2)] : []);
   for (const l of L.filter(l => !off.has(tkey(l)))) {
     const h = H.get(tkey(l))?.[0];
     if (!h) continue;
@@ -7942,9 +7942,11 @@ function trRare(s, sim) {
     }
   });
 }
+// 체크를 저장하는 이름: 세트 2 무기는 세트 1과 따로 기억한다
+const trxK = (id, s2) => (s2 ? `${id}#2` : id);
 // s2: 세트 2 무기는 누를 때 다시 만들지 않고 그릴 때의 주소를 쓴다
 const trBtn = (s, sim, s2) =>
-  `<a class="btn" target="_blank" rel="noopener noreferrer"${s2 ? '' : ` data-tg="${esc(s.id)}"`}${sim ? ` data-ts="${sim}"` : ''} href="${esc(trRare(s, sim))}">거래소</a>`;
+  `<a class="btn" target="_blank" rel="noopener noreferrer"${s2 ? '' : ` data-tg="${esc(s.id)}"`}${sim ? ` data-ts="${sim}"` : ''} href="${esc(trRare(s, sim, s2))}">거래소</a>`;
 const trOpt = (L, v) =>
   L.map(([a, b]) => `<option value="${esc(a)}"${String(a) === String(v) ? ' selected' : ''}>${esc(b)}</option>`).join('');
 // 거래소 설정 창
@@ -12156,9 +12158,9 @@ function gCard(k, z, o = {}) {
   const pin = (y, st) => (!GM || o.noPin || y.e || !y.k ? '<span></span>' : osB({ id }, y.k) || '<span></span>'),
     rw = y => {
       const on = GM && y.k && S.os?.[id]?.includes(y.k),
-        tx = o.trx && !GM && !y.e && y.k && (y.p === 0 || y.p === 1),
-        off = tx && S.trx?.[id]?.includes(y.k);
-      return `<div class="gv-ln${on ? ' q' : ''}${off ? ' trx0' : ''}${y.x ? ' x' + y.x : ''}"><span class="gv-tt ${y.p === 1 ? 'tp1' : y.p === 0 ? 'tp0' : ''}"${y.n ? ` title="T${y.n} [T1~T${y.of}], T1이 가장 높은 티어"` : ''}>${y.n ? `T${y.n}` : ''}${y.w ? `<i><s style="width:${y.w}%"></s></i>` : ''}</span><span class="gv-mt${y.e ? ' no' : y.bo ? ' bo' : ''}${y.t && y.t.length > 30 ? ' sm' : ''}">${y.e ? (y.p ? '빈 접두' : '빈 접미') : xBd(y.x) + esc(y.t)}${y.rg ? ` <small class="dim">[${y.rg}]</small>` : ''}</span>${tx ? trxBox(id, y.k, !off) : pin(y)}</div>`;
+        tx = o.trx && !y.e && y.k && (y.p === 0 || y.p === 1),
+        off = tx && S.trx?.[o.trx]?.includes(y.k);
+      return `<div class="gv-ln${on ? ' q' : ''}${off ? ' trx0' : ''}${y.x ? ' x' + y.x : ''}"><span class="gv-tt ${y.p === 1 ? 'tp1' : y.p === 0 ? 'tp0' : ''}"${y.n ? ` title="T${y.n} [T1~T${y.of}], T1이 가장 높은 티어"` : ''}>${y.n ? `T${y.n}` : ''}${y.w ? `<i><s style="width:${y.w}%"></s></i>` : ''}</span><span class="gv-mt${y.e ? ' no' : y.bo ? ' bo' : ''}${y.t && y.t.length > 30 ? ' sm' : ''}">${y.e ? (y.p ? '빈 접두' : '빈 접미') : xBd(y.x) + esc(y.t)}${y.rg ? ` <small class="dim">[${y.rg}]</small>` : ''}</span>${tx ? `<span class="trw">${GM && !o.noPin ? osB({ id }, y.k) : ''}${trxBox(o.trx, y.k, !off)}</span>` : pin(y)}</div>`;
     };
   const R = z
       ? [...z.rows]
@@ -12312,7 +12314,7 @@ function gDet() {
   ];
   return (
     gHd(`${tl}${esc(o.nm)}`, (z ? o.h : co ? gNew.replace(/<button class="btn" data-gv="uni">.*/, '') : gNew) + un, gMenu(M)) +
-    `<div class="gv-d2">${s2 ? on2(() => gCard(gk, z, { noPin: 1 })) : gCard(gk, z, { rune: !gyV, trx: !!o.h })}${side(`${eq ? '<p class="dim">세트 1과 같은 무기를 써요.</p>' : ''}${s2 ? ws2Gap(WS) : ''}${A.length ? `<ul class="avl">${A.map(q => advLi(q)).join('')}</ul>` : ''}${rc ? `<div class="gv-rc"><small class="dim">추천 고유 (${TN[rc.tier]})</small><b class="u">${esc(fulN(rc.u))}</b></div>` : ''}${had ? `<div class="gv-rc"><small class="dim">만들어 둔 장비</small><b class="${magZ(B) ? 'mg' : 'ra'}">${esc(T(KOI.B[B.b][0], B.b))}</b><span><button class="btn" data-rw="${esc(gk)}">착용</button> <button class="btn" data-rx="${esc(gk)}">삭제</button></span></div>` : ''}${GM ? '' : svH(gk)}${!GM && s2 && z ? `<p class="dim">${esc(gn(WS.c.g))}${WS.x ? ` DPS ${fm(WS.x.a.dps)}` : ''}</p>` : ''}`)}</div>`
+    `<div class="gv-d2">${s2 ? on2(() => gCard(gk, z, { noPin: 1, trx: o.h ? trxK(s.id, 1) : '' })) : gCard(gk, z, { rune: !gyV, trx: o.h ? trxK(s.id) : '' })}${side(`${eq ? '<p class="dim">세트 1과 같은 무기를 써요.</p>' : ''}${s2 ? ws2Gap(WS) : ''}${A.length ? `<ul class="avl">${A.map(q => advLi(q)).join('')}</ul>` : ''}${rc ? `<div class="gv-rc"><small class="dim">추천 고유 (${TN[rc.tier]})</small><b class="u">${esc(fulN(rc.u))}</b></div>` : ''}${had ? `<div class="gv-rc"><small class="dim">만들어 둔 장비</small><b class="${magZ(B) ? 'mg' : 'ra'}">${esc(T(KOI.B[B.b][0], B.b))}</b><span><button class="btn" data-rw="${esc(gk)}">착용</button> <button class="btn" data-rx="${esc(gk)}">삭제</button></span></div>` : ''}${GM ? '' : svH(gk)}${!GM && s2 && z ? `<p class="dim">${esc(gn(WS.c.g))}${WS.x ? ` DPS ${fm(WS.x.a.dps)}` : ''}</p>` : ''}`)}</div>`
   );
 }
 // ---- 주얼 탭

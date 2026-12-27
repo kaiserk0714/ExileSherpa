@@ -62,15 +62,29 @@ function anList(s) {
   insM = { k, L };
   return L;
 }
+const uaRow = (n, d, b) =>
+  `<div class="ua-r"><div><b>${esc(nm(n))}</b>${(n._s || n.s).map(i => `<small>${line(i)}</small>`).join('')}${emH(n)}</div>${smPc(d)}${b}</div>`;
+function uaRows(s) {
+  const c = anCur(s),
+    q = nzt(insQ),
+    L = anList(s).filter(z => anHit(z.n, q));
+  return (
+    L.slice(0, 80)
+      .map(({ n, d }) => uaRow(n, d, n.n === c ? '<button class="btn" data-ua="">빼기</button>' : `<button class="btn" data-ua="${n.id}">${c ? '바꾸기' : '주입'}</button>`))
+      .join('') || '<p class="dim">고를 것이 없어요.</p>'
+  );
+}
+function uaBox(s) {
+  const c = anCur(s),
+    n = c && anNd(c);
+  if (corOf(s)) return `<section class="gb"><div class="gi">${n ? uaRow(n, 0, '') : ''}<p class="dim">타락한 목걸이에는 주입할 수 없어요.</p></div></section>`;
+  return `<section class="gb"><h3>액체 감정 주입</h3><div class="gi">${n ? uaRow(n, 0, '<button class="btn" data-ua="">빼기</button>') : '<p class="dim">없음</p>'}</div></section><section class="gb"><div class="gh"><h3>주입할 수 있는 핵심 노드</h3><span>DPS가 많이 오르는 순</span></div><div class="gi"><input id="uaq" value="${esc(insQ)}" placeholder="노드, 액체 감정 검색" aria-label="핵심 노드 검색" autocomplete="off"><div id="ual">${uaRows(s)}</div></div></section>`;
+}
 document.addEventListener('input', e => {
   if (e.target.id !== 'uaq') return;
   insQ = e.target.value.trim();
   const s = gSel();
-  if (!s) return;
-  const p = e.target.selectionStart;
-  document.querySelector('.ue .M').innerHTML = ueMid(s);
-  $('uaq').focus();
-  $('uaq').setSelectionRange(p, p);
+  if (s) $('ual').innerHTML = uaRows(s);
 });
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-ua]'),

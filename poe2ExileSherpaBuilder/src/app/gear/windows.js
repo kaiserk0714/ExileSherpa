@@ -1,60 +1,9 @@
 // ---- 따로 뜨는 창
 const gUF = () => (gset === 2 && gW(gk) ? on2(() => uFind(r.E.find(s => s.id === gk))) : uFind(r.E[gsel]));
-// 모든 장비 창의 틀: 위 한 줄(할 일, 대상, 버튼), 왼쪽 지금 상태, 가운데 목록, 오른쪽 아이템. 왼쪽이나 가운데가 없으면 두 칸
-const wnF = (tag, name, { l = '', m = '', r: R = '', b = '' }) => [
-    `<span class="sm-k">${tag}</span>${name}`,
-    `<div class="sm ue${l && m && R ? '' : R ? (l ? ' ue2' : ' ue3') : ' ue1'}"><div class="sm-t"><h2><span class="sm-k">${tag}</span><span class="sm-n">${name}</span></h2><span class="sp"></span>${b}<button class="btn on" data-gv="x">닫기</button></div><div class="sm-g">${l ? `<div class="c L" data-rbl="l">${l}</div>` : ''}${m}${R ? `<div class="c R" id="gvpv">${R}</div>` : ''}</div></div>`,
-    2
-  ],
-  wnM = (t, n, x, b) =>
-    `<section class="p M"><div class="mh"><b class="nnx">${t}</b>${n}<i>${x}</i></div><div class="ls" data-rbl="m" tabindex="0" aria-label="목록">${b}</div></section>`,
-  wnS = (h, b, x = '') => `<section class="p"><div class="h"><b>${h}</b>${x}</div>${b}</section>`,
-  // 지금 능력치
-  wnQ = s => {
-    const st = (t, b) => `<span><small>${t}</small><b>${b}</b></span>`,
-      lv = s && lvOf(s);
-    return `<section class="p st"><div class="h"><b>착용 후 스탯</b></div><div id="rbh">${X ? st('DPS', fm(X.a.dps)) : ''}${st('생명력', defOf().life.toLocaleString())}${lv ? st('착용 레벨', lv.w) : ''}</div></section>`;
-  },
-  gFind = (t, ph, body) =>
-    wnM(t, '', `<input id="gux" value="${esc(guQ)}" placeholder="${ph}" aria-label="${ph}" autocomplete="off">`, `<div id="guxl">${body}</div>`);
-// 룬 창: 왼쪽 소켓, 가운데 룬 목록. 고를 소켓은 RI(-1이면 빈 소켓)
-function gRnW(s, card) {
-  const q = skInfo(s),
-    cur = rnCur(s),
-    id = esc(s.id),
-    n = Math.max(q?.n || 0, cur.length),
-    own = ownW(s) && !S.rn?.[s.id],
-    bond = own ? s.im.bond || [] : [],
-    at = RI >= 0 && RI < cur.length ? RI : cur.length < n ? cur.length : -1,
-    row = (_, i) =>
-      cur[i]
-        ? `<div class="rn an${at === i ? ' at' : ''}"><span>${esc(smKo(cur[i]))}<small>${rnL(cur[i], rkOf(s))
-            .map(l => esc(koL(l)))
-            .join('<br>')}</small></span><button class="btn" data-nb="${id}" data-ni="${i}">바꾸기</button><button class="x" data-nd="${i}" data-ns="${id}" aria-label="룬 빼기">✕</button></div>`
-        : `<button class="rn no${at === i ? ' at' : ''}" data-nb="${id}"><span>${at === i ? '빈 소켓: 목록에서 룬을 고르세요' : '빈 소켓'}</span></button>`;
-  return wnF('룬 넣기', esc(sn(s)), {
-    l:
-      wnQ(s) +
-      wnS(
-        '룬 소켓',
-        (n ? Array.from({ length: n }, row).join('') : '<p class="dim ue-n">소켓이 없어요.</p>') +
-          (q ? `<div class="ue-n">${skBar(s.id, q)}</div>` : '') +
-          (bond.length ? `<p class="dim ue-n">결속 옵션(켜 주는 효과가 있을 때만): ${bond.map(l => esc(koL(l))).join(', ')}</p>` : ''),
-        `<span>${cur.length} / ${n}</span>`
-      ) +
-      (S.rn?.[s.id] ? `<button class="btn" data-nr="${id}">처음 룬으로</button>` : ''),
-    m: wnM(
-      at >= 0 && cur[at] ? `${esc(smKo(cur[at]))} 자리에 넣을 룬` : '넣을 룬',
-      '',
-      `<input id="roq" value="${esc(roQ)}" placeholder="룬·효과 검색" aria-label="룬 검색" autocomplete="off">`,
-      n ? `<div id="rol">${rnList(s)}</div>` : '<p class="dim">소켓을 먼저 추가하세요.</p>'
-    ),
-    r: card
-  });
-}
+const gFind = (h, ph, body) =>
+  `<section class="gb"><div class="gi"><input id="gux" value="${esc(guQ)}" placeholder="${ph}" aria-label="${ph}" autocomplete="off"><div id="guxl">${body}</div></div></section>`;
 function gDlg() {
-  if (GD === 'res')
-    return wnF('저항', '계산 내역', { m: `<div class="c gn-rd">${resBox().replace('<details id="rsd"', '<details open')}</div>` });
+  if (GD === 'res') return ['저항 계산 내역', `<div class="gn-rd">${resBox().replace('<details id="rsd"', '<details open')}</div>`];
   if (GD === 'rec') return gRecW();
   const c = gk.startsWith('Charm') && gtab === 'all',
     f = gk.startsWith('Flask') && gtab === 'all',
@@ -62,51 +11,36 @@ function gDlg() {
     ph = gk === 'Phyl' && gtab === 'all';
   if (SZ) return [smTk(), szBox(), 2];
   if (j || ph) {
-    const nJ = j ? `주얼 ${gJn + 1}` : '성구함 주얼',
-      J = ph ? phJ() : jCel()[gJn]?.J,
-      cd = gCard(ph ? 'Phyl' : 'Jewel', gJw(J));
     if (GD === 'lib')
-      return wnF('주얼 보관함', nJ, {
-        b: `<button class="btn" data-jio="out"${jwG().length ? '' : ' disabled'}>파일로 내보내기</button><button class="btn" data-jio="in">파일 불러오기</button><button class="btn" data-gv="new">장비 새로만들기</button><input type="file" id="jfi" accept=".json,application/json" hidden>`,
-        m: wnM('보관함', `<b>${jwG().length}개</b>`, '이 컴퓨터에 저장돼요', gLib()),
-        r: cd
-      });
-    if (GD === 'uni') {
-      const L = jUse();
-      return wnF('고유 아이템으로 변경', nJ, {
-        m: wnM(
-          '고유 주얼',
-          `<b>${L.length}개</b>`,
-          '',
-          `${
-            L.map(z => jUR(z, gJnd())).join('') || '<p class="dim">이 레벨에 끼울 고유 주얼이 없어요.</p>'
-          }<p class="dim">옵션이 무작위인 고유 주얼은 끼워도 DPS에 안 들어가요. 우물의 심장, 믿음의 분광기, 창백한 군주의 요구는 옵션을 고르면 들어가요.</p>`
-        ),
-        r: cd
-      });
-    }
+      return [
+        '내 주얼 보관함',
+        `<div class="row" style="margin-bottom:12px"><span class="gr dim">이 컴퓨터에 저장돼요</span><button class="btn" data-jio="out"${jwG().length ? '' : ' disabled'}>파일로 내보내기</button><button class="btn" data-jio="in">파일 불러오기</button><button class="btn on" data-gv="new">장비 새로만들기</button></div><section class="gb"><div class="gi">${gLib()}</div></section><input type="file" id="jfi" accept=".json,application/json" hidden>`
+      ];
+    if (GD === 'uni')
+      return [
+        '고유 주얼',
+        `<section class="gb"><div class="gi">${
+          jUse()
+            .map(z => jUR(z, gJnd()))
+            .join('') || '<p class="dim">이 레벨에 끼울 고유 주얼이 없어요.</p>'
+        }<p class="dim">옵션이 무작위인 고유 주얼은 끼워도 DPS에 안 들어가요. 우물의 심장, 믿음의 분광기, 창백한 군주의 요구는 옵션을 고르면 들어가요.</p></div></section>`
+      ];
     if (GD === 'swap')
-      return wnF('추천 주얼', nJ, {
-        m: wnM(
-          '희귀 주얼 추천 옵션',
-          '',
-          `<label>베이스 <select id="j-b">${[['', '가장 좋은 것'], ...JBS.map(b => [b, jbn(b)])].map(([v, t]) => `<option value="${v}"${v === JB ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`,
-          `${jRec()
-            .map(z => jRR(z, gJnd()))
-            .join('')}<p class="dim">수치는 가장 높은 값이에요.</p>`
-        ),
-        r: cd
-      });
+      return [
+        '추천 주얼',
+        `<section class="gb"><div class="gh"><h3>희귀 주얼 추천 옵션</h3><label>베이스 <select id="j-b">${[['', '가장 좋은 것'], ...JBS.map(b => [b, jbn(b)])].map(([v, t]) => `<option value="${v}"${v === JB ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label></div><div class="gi">${jRec()
+          .map(z => jRR(z, gJnd()))
+          .join('')}<p class="dim">수치는 가장 높은 값이에요.</p></div></section>`
+      ];
     return null;
   }
-  if (c || f) {
-    const i = +gk.slice(-1);
-    return GD === 'uni'
-      ? wnF('고유 아이템으로 변경', esc(gKn(gk)), {
-          m: c ? gFind('고유 호신부', '이름, 효과 검색 (예: 동결, 격분)', chFind()) : gFind('고유 플라스크', '이름, 효과 검색', flFind()),
-          r: gCard(gk, c ? gCh(i) : gFl(i))
-        })
-      : null;
+  if (c) {
+    if (GD === 'uni') return [`고유 호신부`, gFind('', '이름, 효과 검색 (예: 동결, 격분)', chFind())];
+    return null;
+  }
+  if (f) {
+    if (GD === 'uni') return ['고유 플라스크', gFind('', '이름, 효과 검색', flFind())];
+    return null;
   }
   if (RB) {
     const s2 = RB.set === 2,
@@ -117,23 +51,17 @@ function gDlg() {
     s2 = gset === 2 && gW(gk);
   if (!KOI || !AF) return GD ? ['장비', '<p class="dim">장비 정보를 불러오는 중이에요.</p>'] : null;
   if (!s && !s2) return null;
-  const nm = esc(sn(s || gS2(gk)?.s || { name: gKn(gk) })),
-    card = () => gCard(gk, s ? gIt(gk, s) : null);
-  if (GD === 'edit' && s && !s2 && uOf(s)) return ueBox(s);
-  if (GD === 'rune' && s && !s2) return RNS ? gRnW(s, card()) : null;
-  if (GD === 'forge' && s && !s2) return wnF('장비 룬벼림', nm, { l: wnQ(s), m: wnM('룬벼림', '', '', forgeBox(s)), r: card() });
+  const nm = esc(sn(s || gS2(gk)?.s || { name: gKn(gk) }));
+  if (GD === 'edit' && s && !s2) return [`${nm} 수정`, `<div class="gv-ed">${wornBox(s)}${anCan(s) ? uaBox(s) : ''}</div>`];
+  if (GD === 'rune' && s && !s2) return [`${nm} 룬`, `<div class="gv-ed">${runeBox(s)}</div>`];
+  if (GD === 'forge' && s && !s2) return [`${nm} 룬벼림`, `<div class="gv-ed">${forgeBox(s)}</div>`];
   if (GD === 'uni')
-    return wnF('고유 아이템으로 변경', nm, {
-      l: s2 ? wnS('세트 2 무기 고르기', `<div class="ue-n gv-w2">${ws2Sel(WS, gk)}</div>`) : '',
-      m: gFind('고유 아이템', '고유·효과 검색', gUF()),
-      r: s2
-        ? on2(() => {
-            const q = gSel();
-            return gCard(gk, q ? gIt(gk, q) : null, { noPin: 1 });
-          })
-        : card()
-    });
-  if (GD === 'swap' && s && !s2 && !GM) return wnF('추천 장비', nm, { m: wnM('추천 장비', '', '', gRecBox(s)), r: card() });
+    return [
+      `${nm} 고유 아이템`,
+      (s2 ? `<section class="gb"><h3>세트 2 무기 고르기</h3><div class="gi gv-w2">${ws2Sel(WS, gk)}</div></section>` : '') +
+        gFind('', '고유·효과 검색', gUF())
+    ];
+  if (GD === 'swap' && s && !s2 && !GM) return [`${nm} 추천 장비`, gRecBox(s)];
   return null;
 }
 const gJnd = () => {

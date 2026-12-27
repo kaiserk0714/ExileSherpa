@@ -606,7 +606,7 @@ function nwGo() {
   Object.assign(S, JSON.parse(S0), keep, { cls: D.C.findIndex(c => c.n === 'Warrior'), nw: 1 });
   S.asc = D.C[S.cls].as_[0][0];
   S.main = D.G.findIndex(g => g.n === 'Lightning Arrow');
-  RI = -1;
+  RO = null;
   RI = -1;
   riOff();
   RB = null;
@@ -682,7 +682,7 @@ function gen(keep) {
     S.fg = {};
     S.jw = {};
     S.ph = 0;
-    RI = -1;
+    RO = null;
     RI = -1;
     riOff();
     RB = null;
@@ -7484,15 +7484,29 @@ function anList(s) {
   insM = { k, L };
   return L;
 }
+const uaRow = (n, d, b) =>
+  `<div class="ua-r"><div><b>${esc(nm(n))}</b>${(n._s || n.s).map(i => `<small>${line(i)}</small>`).join('')}${emH(n)}</div>${smPc(d)}${b}</div>`;
+function uaRows(s) {
+  const c = anCur(s),
+    q = nzt(insQ),
+    L = anList(s).filter(z => anHit(z.n, q));
+  return (
+    L.slice(0, 80)
+      .map(({ n, d }) => uaRow(n, d, n.n === c ? '<button class="btn" data-ua="">빼기</button>' : `<button class="btn" data-ua="${n.id}">${c ? '바꾸기' : '주입'}</button>`))
+      .join('') || '<p class="dim">고를 것이 없어요.</p>'
+  );
+}
+function uaBox(s) {
+  const c = anCur(s),
+    n = c && anNd(c);
+  if (corOf(s)) return `<section class="gb"><div class="gi">${n ? uaRow(n, 0, '') : ''}<p class="dim">타락한 목걸이에는 주입할 수 없어요.</p></div></section>`;
+  return `<section class="gb"><h3>액체 감정 주입</h3><div class="gi">${n ? uaRow(n, 0, '<button class="btn" data-ua="">빼기</button>') : '<p class="dim">없음</p>'}</div></section><section class="gb"><div class="gh"><h3>주입할 수 있는 핵심 노드</h3><span>DPS가 많이 오르는 순</span></div><div class="gi"><input id="uaq" value="${esc(insQ)}" placeholder="노드, 액체 감정 검색" aria-label="핵심 노드 검색" autocomplete="off"><div id="ual">${uaRows(s)}</div></div></section>`;
+}
 document.addEventListener('input', e => {
   if (e.target.id !== 'uaq') return;
   insQ = e.target.value.trim();
   const s = gSel();
-  if (!s) return;
-  const p = e.target.selectionStart;
-  document.querySelector('.ue .M').innerHTML = ueMid(s);
-  $('uaq').focus();
-  $('uaq').setSelectionRange(p, p);
+  if (s) $('ual').innerHTML = uaRows(s);
 });
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-ua]'),
@@ -7516,85 +7530,6 @@ document.addEventListener('click', async e => {
   gUp();
   say(n ? `${nm(n)} 노드를 목걸이에 주입했어요.` : '주입한 노드를 뺐어요.');
 });
-// ---- 고유 아이템의 장비 수정하기 창. 희귀 장비 창과 같은 배치: 왼쪽 수치, 가운데 액체 감정 주입(목걸이만), 오른쪽 아이템. 고치면 바로 반영된다
-const ueVal = o =>
-  o.L.map(z => {
-    const V = numsOf(z.l),
-      R = toks(z.src || ''),
-      t = T(z.ko, z.l),
-      n = lbl(t, V.length);
-    return `<div class="ue-r"><span>${esc(n)}</span>${V.map((v, j) => {
-      const q = R[j];
-      if (!q?.r) return '';
-      const a = Math.min(q.lo, q.hi),
-        b = Math.max(q.lo, q.hi);
-      return `<span class="ue-v"><input type="number" step="any" value="${v}" data-iv="${z.i}-${j}" aria-label="${esc(n)} 수치"><small${v < a || v > b ? ' class="dn"' : ''}>${rgT(a, b)}</small></span>`;
-    }).join('')}</div>`;
-  }).join('');
-const wnN = n => `핵심 노드 ${n}개`;
-const ueMid = s => {
-  const c = anCur(s),
-    lk = corOf(s),
-    q = nzt(insQ),
-    A = anList(s),
-    L = A.filter(z => anHit(z.n, q));
-  return `<div class="mh"><b class="nnx">${SMN[4]}</b><b>${wnN(L.length)}</b><i>${lk ? '타락한 목걸이에는 주입할 수 없어요.' : `<input id="uaq" value="${esc(insQ)}" placeholder="노드, 액체 감정 검색" aria-label="핵심 노드 검색" autocomplete="off">`}</i></div><div class="th"><span>이름</span><span></span><span class="r">DPS</span><span></span></div><div class="ls" data-rbl="m4" tabindex="0" aria-label="목록">${
-    L.slice(0, 80)
-      .map(({ n, d }) =>
-        smRow(
-          `<div>${esc(nm(n))}</div>${(n._s || n.s).map(i => `<small>${line(i)}</small>`).join('')}${emH(n)}`,
-          '',
-          d,
-          `<button class="btn${n.n === c ? ' rmv' : ''}" data-ua="${n.n === c ? '' : n.id}"${lk ? ' disabled' : ''}>${n.n === c ? '빼기' : c ? '바꾸기' : '주입'}</button>`,
-          n.n === c
-        )
-      )
-      .join('') || '<p class="dim">고를 것이 없어요.</p>'
-  }</div>`;
-};
-function ueBox(s) {
-  const u = uOf(s),
-    R = rowsOf(s).filter(o => o.g === 'U'),
-    mv = R.filter(o => !/^Grants Skill/i.test(o.L[0].l) && toks(o.L[0].src || '').some(q => q.r)),
-    am = anCan(s),
-    c = am ? anCur(s) : '',
-    n = c && anNd(c),
-    q = skInfo(s),
-    k = corOf(s),
-    iv = ivOf(s) && Object.keys(ivOf(s).v).length,
-    z = gIt(s.id, s),
-    h = trOk(s) ? trBtn(s, 'h') : '';
-  return wnF(smTk(), esc(fulN(u)), {
-    b: h,
-    l:
-      wnQ(s) +
-      wnS(
-        '수치가 변하는 옵션',
-        mv.map(ueVal).join('') || '<p class="dim ue-n">없음</p>',
-        iv ? `<button class="lk" data-ivr="${esc(s.id)}">처음 수치로</button>` : ''
-      ) +
-      (am
-        ? wnS(
-            SMN[4],
-            n
-              ? `<div class="rn an"><span>${esc(nm(n))}${emH(n)}</span><button class="x" data-ua=""${k ? ' disabled' : ''} aria-label="핵심 노드 빼기">✕</button></div>`
-              : '<p class="dim ue-n">가운데 목록에서 고르세요.</p>',
-            `<span>${n ? 1 : 0} / 1</span>`
-          )
-        : '') +
-      (q
-        ? wnS('룬 소켓', `<div class="ue-n">${skBar(s.id, q)}</div>`)
-        : ownW(s)
-          ? ''
-          : wnS(
-              '타락',
-              `<div class="ue-n"><button class="btn" data-cor="${esc(s.id)}" aria-pressed="${!!k}">${k ? '타락 해제' : '타락시키기'}</button></div>`
-            )) +
-      mirBox(s, u),
-    m: am ? `<section class="p M">${ueMid(s)}</section>` : '',
-    r: gCard(s.id, z, { trx: h ? trxK(s.id) : '' })
-  });
-}
 // ---- 전직 노드 직접 찍고 빼기 (S.aa 찍은 노드, S.ap 선택지)
 const aM = () => E.AN[S.asc],
   aSt = () => [...aM().values()].find(n => n.t === 5).id,
@@ -9429,6 +9364,7 @@ document.addEventListener('click', e => {
 });
 // ---- 룬 바꾸기
 let RNS = null,
+  RO = null,
   RI = -1,
   roQ = '';
 let RNP = null;
@@ -9532,7 +9468,7 @@ document.addEventListener('click', e => {
   const s = r.E.find(s => s.id === id),
     z = skTo(skInfo(s), +sd),
     k = itK(s);
-  RI = -1;
+  RO = null;
   rbGo(() => {
     S.sn = { ...S.sn, [id]: { k, ...z } };
     const L = rnCur(s);
@@ -9657,12 +9593,18 @@ function rnList(s) {
 document.addEventListener('input', e => {
   if (e.target.id !== 'roq') return;
   roQ = e.target.value.trim();
-  $('rol').innerHTML = rnList(gSel());
+  $('rol').innerHTML = rnList(r.E.find(s => s.id === RO));
 });
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-nb],[data-nr],[data-nd],[data-nn]');
+  const b = e.target.closest('[data-nb],[data-nc],[data-nr],[data-nd],[data-nn]');
   if (!b) return;
   const d = b.dataset;
+  if (d.nc) {
+    RO = null;
+    RI = -1;
+    rbUp();
+    return;
+  }
   if (d.nb) {
     b.disabled = true;
     try {
@@ -9672,10 +9614,12 @@ document.addEventListener('click', async e => {
       say('룬 자료를 받지 못했어요. 다시 눌러 주세요.');
       return;
     }
+    RO = d.nb;
     RI = d.ni !== undefined ? +d.ni : -1;
     roQ = '';
     rbUp();
     $('roq')?.focus({ preventScroll: true });
+    $('roq')?.scrollIntoView({ block: 'nearest' });
     return;
   }
   if (d.nr) {
@@ -9687,7 +9631,10 @@ document.addEventListener('click', async e => {
   }
   const s = r.E.find(s => s.id === d.ns),
     cur = rnCur(s);
-  RI = -1;
+  if (d.nn) {
+    RO = null;
+    RI = -1;
+  }
   rbGo(() => {
     S.rn = {
       ...S.rn,
@@ -10807,6 +10754,38 @@ const xTg = (o, im) => {
       ? `<em class="gv-tg ${v}">${{ f: '분열', d: '심연', e: '에센스', b: '피의 제련', r: '룬', y: '합금', m: '액체 감정', g: T('균열', 'Breach') }[v] || ''}</em> `
       : '';
 // 한 줄: 티어, 이름, 범위, 숫자 칸
+function rowH(o, ed, s) {
+  return o.L.map((z, x) => {
+    const V = numsOf(z.l),
+      T0 = z.src ? toks(z.src) : [],
+      T1 = o.t ? toks(o.t.t[1][x]) : [],
+      A1 = o.t ? o.t.a.t.map(t => toks(t[1][x])) : [];
+    const F = V.map((v, j) => {
+      const a = T1[j],
+        b = T0[j],
+        q = a || b,
+        mv = o.g === 'U' ? b && b.r : (a && (a.r || A1.some(t => t[j] && t[j].lo !== a.lo))) || (b && b.r);
+      return mv && (ed || o.g !== 'U') ? { j, v, lo: Math.min(q.lo, q.hi), hi: Math.max(q.lo, q.hi) } : null;
+    }).filter(Boolean);
+    const tx = T(z.ko, z.l),
+      nm = F.length && ed ? lbl(tx, V.length) : tx,
+      pc = nm !== tx && /\d%/.test(z.ko),
+      tg =
+        o.t && !x
+          ? `<b class="tr0" title="T1이 가장 높은 ${TBT}">T${o.t.n} <small>[T1~T${o.t.of}]</small></b>`
+          : o.g === 'P' || o.g === 'S'
+            ? `<b class="tr0 no">${x ? '' : '특수'}</b>`
+            : '';
+    return `<div class="vr${GM && s && S.os?.[s.id]?.includes(osK(o)) ? ' vrm' : ''}${x ? ' vr2' : ''}${x < o.L.length - 1 ? ' vr1' : ''}">${GM ? (s && !x && osB(s, osK(o))) || '<span class="stb"></span>' : ''}${tg}<span class="gr">${x || !s ? '' : xBd(xTg(o, imOf(s, uOf(s))))}${esc(nm)}</span>${
+      F.length
+        ? F.map(f => {
+            const bad = f.v < f.lo || f.v > f.hi;
+            return `<span class="vi"><small class="${bad && o.g === 'U' ? 'dn' : 'dim'}">${rgT(f.lo, f.hi)}</small>${ed ? `<input type="number" step="any" value="${f.v}" data-iv="${z.i}-${f.j}" aria-label="${esc(nm)} 수치">` : ''}${ed ? `<span class="vp">${pc ? '%' : ''}</span>` : ''}</span>`;
+          }).join('')
+        : ''
+    }</div>`;
+  }).join('');
+}
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset?.iv === undefined) return;
@@ -10998,7 +10977,7 @@ function forgeBox(s) {
       const m = rfMk(itK(s, u), b, u, i),
         on = f && f.i === i,
         d = X ? dTry(s, { ...s, rf: m }, u) / Math.max(1, base) - 1 : 0;
-      return `<div class="opt${on ? ' on' : ''}"><div class="gr"><b>${on ? '룬벼림한 상태' : L.length > 1 ? `룬벼림 결과 ${i + 1}` : '룬벼림하면'}</b> <small>${/^Runem/.test(m.n) ? '룬숙련' : '룬벼림'} ${esc(T(u ? u.bk : KOI?.B[b]?.[0], b))}</small> ${dpT(d)}${m.lv > S.lv ? ` <small class="dn">레벨 ${m.lv} 필요</small>` : ''}<small class="ef fgl">${ln(m)}</small></div><button class="btn${on ? ' on' : ''}" data-fg="${on ? -1 : i}" data-fs="${id}"${on || lvOk(m.lv) ? '' : ' disabled'}>${on ? '룬벼림 취소' : '룬벼림하기'}</button></div>`;
+      return `<div class="opt${on ? ' on' : ''}"><div class="gr"><b>${on ? '룬벼림한 상태' : L.length > 1 ? `룬벼림 결과 ${i + 1}` : '룬벼림하면'}</b> <small>${/^Runem/.test(m.n) ? '룬숙련' : '룬벼림'} ${esc(T(u ? u.bk : IP.ko?.(b), b))}</small> ${dpT(d)}${m.lv > S.lv ? ` <small class="dn">레벨 ${m.lv} 필요</small>` : ''}<small class="ef fgl">${ln(m)}</small></div><button class="btn${on ? ' on' : ''}" data-fg="${on ? -1 : i}" data-fs="${id}"${on || lvOk(m.lv) ? '' : ' disabled'}>${on ? '룬벼림 취소' : '룬벼림하기'}</button></div>`;
     }).join('');
   return H(
     `${R}${L.length > 1 ? `<p class="dim">이 고유는 룬벼림 결과가 ${L.length}가지예요. 원하는 결과를 고르세요.</p>` : ''}<p class="dim">옵션, 퀄리티, 룬을 다 정한 뒤 마지막에 하세요. 한 번만 할 수 있고, 타락한 뒤에는 못 해요.</p>`
@@ -11083,6 +11062,58 @@ const corOf = s => {
     im = ownW(s, u);
   return im && im.cor ? im.cor : skInfo(s)?.c || snOf(s)?.c || 0;
 };
+function wornBox(s) {
+  const u = uOf(s),
+    im = imOf(s, u),
+    own = ownW(s, u),
+    none = im && im.rar === 'NONE',
+    c = corOf(s),
+    ed = !!u || !!own || !!s.cu,
+    R = none ? [] : rowsOf(s),
+    n = t => R.filter(o => o.g === t),
+    P = n('P'),
+    Q = n('S'),
+    iv = ivOf(s) && Object.keys(ivOf(s).v).length;
+  const mc = s.cu && !u && magS(s) ? 1 : 3,
+    chip = (h, k = '') => `<span class="chp ${k}">${h}</span>`,
+    name = none ? '비어 있음' : u ? fulN(u) : s.base ? bn(s.base) : sn(s),
+    ql = own ? own.qual : s.cu ? im.qual : null;
+  const sec = (h, L, k, cap) =>
+    L.length
+      ? `<h4 class="${k}">${h}${cap ? ` ${L.length} / ${cap}` : ''}</h4>${L.map(o => rowH(o, ed, o.g === 'I' && R.some(q => q.g !== 'I' && tkey(q.L[0].l) === tkey(o.L[0].l)) ? 0 : s)).join('')}`
+      : '';
+  const U = n('U'),
+    mv = U.filter(o => !/^Grants Skill/i.test(o.L[0].l) && toks(o.L[0].src || '').some(q => q.r)),
+    fx = U.filter(o => !mv.includes(o));
+  return `<section class="gb"><h3>착용 중인 장비</h3><div class="gi"><div class="chps">${chip(none ? esc(name) : dlk(u ? u.n : s.base?.[0] || '', name, rqS(s, u)), 'nm')}${none || skInfo(s) ? '' : own ? chip(c === 2 ? '더블 타락' : c ? '타락함' : '타락 안 함', c ? 'cor' : '') : `<button class="chp ${c ? 'cor' : ''}" data-cor="${esc(s.id)}" aria-pressed="${!!c}" title="눌러서 바꾸기">${c ? '타락함' : '타락 안 함'}</button>`}${ql !== null && !none ? chip(`퀄리티 ${ql}%`) : ''}${im && im.cat && !none ? chip(`촉매 ${im.cat[1]}%`) : ''}${(z => (z ? chip(`착용 레벨 ${z.w}`) + (z.i ? chip(`아이템 레벨 ${lvIt(z)}`) : '') : ''))(lvOf(s))}${rfOf(s, u) ? chip('룬벼림', 'fg') : ''}${!own && !none && !u ? chip(s.cu ? (GM ? rarn(s) : '시뮬레이션한 희귀') : '추천 목표') : ''}</div>${none || !skInfo(s) ? '' : skBar(s.id, skInfo(s))}
+  ${sec('기본 옵션', n('I'), '')}${sec('액체 감정 주입', n('C').filter(o => isAn(o.L[0].l)), '')}${sec('타락 옵션', n('C').filter(o => !isAn(o.L[0].l)), 'cr')}${sec('접두', P, 'px', mc)}${sec('접미', Q, 'sx', mc)}${sec(u ? '' : '기타 옵션', n(''), '')}${mv.length ? `<h4>수치가 변하는 옵션</h4>${mv.map(o => rowH(o, 1, s)).join('')}` : ''}${fx.length ? `<h4>고정 효과</h4>${fx.map(o => rowH(o, 0, s)).join('')}` : ''}
+  ${mirBox(s, u)}${none ? `<p class="dim">${GM ? '이 부위는 비어 있어요. 고유는 아래에서 찾아 끼우고, 마법과 희귀는 직접 만들어 끼우세요.' : '이 부위는 비어 있어요. 아래 추천 장비에서 골라 끼우세요.'}</p>` : `<p class="dim">${GM && !gyV ? '꼭 있어야 하는 옵션은 왼쪽 필수를 눌러 표시하세요. ' : ''}${u ? '' : AF ? 'T1이 가장 높은 티어예요. ' : '티어를 불러오는 중이에요. '}${ed ? '숫자를 고치면 DPS와 저항이 바로 다시 계산돼요.' : `추천 목표예요(완성도 100% 수치, DPS에는 ${Math.round(S.q * 100)}%로 계산). 숫자를 바꾸려면 장비 메뉴에서 장비 새로만들기를 누르세요.`}</p>`}${iv ? `<button class="lk" data-ivr="${esc(s.id)}">처음 수치로</button>` : ''}</div></section>`;
+}
+function runeBox(s) {
+  const q = skInfo(s);
+  if (!q || (s.im && s.im.rar === 'NONE' && !uOf(s) && !s.cu)) return '';
+  const cur = rnCur(s),
+    nmR = n => T(KOI?.R?.[n] || RNS?.get(n)?.[1], n),
+    own = ownW(s) && !S.rn?.[s.id],
+    sum = own ? (s.im.rl || []).filter(l => !/^Bonded: /i.test(l)) : s.rn || s.rnx || [],
+    bond = own ? s.im.bond || [] : [],
+    id = esc(s.id);
+  const slotR = i => {
+    const n = cur[i];
+    return n
+      ? `<li><span class="gr"><b class="rn">${esc(nmR(n))}</b><small>${
+          RNS
+            ? rnL(n, rkOf(s))
+                .map(l => esc(koL(l)))
+                .join('<br>')
+            : ''
+        }</small></span><button class="lk" data-nd="${i}" data-ns="${id}">빼기</button><button class="btn" data-nb="${id}" data-ni="${i}">바꾸기</button></li>`
+      : `<li class="em"><span class="gr">빈 소켓</span><button class="btn" data-nb="${id}">룬 넣기</button></li>`;
+  };
+  return `<section class="gb" id="rnb"><div class="gh"><h3>룬 소켓 정보</h3><span>${q.n}개</span><span class="gr"></span><span>소켓은 장비 수정하기나 장비 새로만들기에서 추가해요.</span></div><div class="gi">${q.n ? `<ul class="rns">${Array.from({ length: Math.max(q.n, cur.length) }, (_, i) => slotR(i)).join('')}</ul>` : '<p class="dim">소켓이 없어요.</p>'}
+  ${RO === s.id ? `<div class="rnf"><div class="row"><b class="gr">${RI >= 0 && cur[RI] ? `${esc(nmR(cur[RI]))} 자리에 넣을 룬` : '장착할 룬'}</b><button class="lk" data-nc="1">닫기</button></div><input id="roq" value="${esc(roQ)}" placeholder="룬·효과 검색" aria-label="룬 검색" autocomplete="off"><div class="axl" id="rol">${rnList(s)}</div></div>` : ''}
+  ${sum.length ? `<p class="rsm">룬 합계: <b>${sum.map(l => esc(koL(l))).join(', ')}</b></p>` : ''}${bond.length ? `<p class="dim">결속 옵션(켜 주는 효과가 있을 때만): ${bond.map(l => esc(koL(l))).join(', ')}</p>` : ''}${!ownW(s) && cur.length && !S.rn?.[s.id] ? '<p class="dim">내 장비에 끼워 둔 룬을 그대로 옮긴 상태예요.</p>' : ''}${S.rn?.[s.id] ? `<button class="lk" data-nr="${id}">처음 룬으로</button>` : ''}</div></section>`;
+}
 // 옵션 줄 하나가 내 스킬 어디에 도움이 되는지
 const LVT = {
     fire: 'Fire',
@@ -11627,6 +11658,37 @@ function subRecL(z) {
       .slice(0, 6);
   return { L };
 }
+// 검색 목록은 검색 칸 밖을 누르거나 Tab, Esc로 벗어나면 닫는다
+const AXQ = {
+  roq: [
+    'rol',
+    () => {
+      roQ = '';
+    },
+    () => rnList(r.E.find(s => s.id === RO))
+  ]
+};
+const axAll = () => [...Object.entries(AXQ).map(([id, z]) => [$(id), $(z[0]), z[1]])].filter(z => z[0] && z[1]);
+function axShut(...keep) {
+  for (const [f, l, z] of axAll()) {
+    if (keep.some(k => k && (k === f || k.closest?.('.axl,#uxl')?.id === l.id || l.contains(k)))) continue;
+    if (l.innerHTML) l.innerHTML = '';
+    f.value = '';
+    z();
+  }
+}
+document.addEventListener('focusin', e => {
+  const z = AXQ[e.target.id];
+  if (z && z[0] !== 'uxl' && !$(z[0]).innerHTML) $(z[0]).innerHTML = z[2]();
+});
+document.addEventListener('click', e => axShut(document.activeElement, e.target));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Tab') setTimeout(() => axShut(document.activeElement));
+  else if (e.key === 'Escape' && axAll().some(z => z[0] === document.activeElement || z[1].contains(document.activeElement))) {
+    axShut();
+    document.activeElement.blur();
+  }
+});
 // 장착 보조 젬 소켓 수
 const skMax = () => (IM ? Math.min(5, r.skN || r.U.main.length) : gsN(r.P.g)),
   skFull = () => r.U.main.length >= skMax();
@@ -12515,61 +12577,10 @@ const gPrev = () =>
   };
 // ---- 따로 뜨는 창
 const gUF = () => (gset === 2 && gW(gk) ? on2(() => uFind(r.E.find(s => s.id === gk))) : uFind(r.E[gsel]));
-// 모든 장비 창의 틀: 위 한 줄(할 일, 대상, 버튼), 왼쪽 지금 상태, 가운데 목록, 오른쪽 아이템. 왼쪽이나 가운데가 없으면 두 칸
-const wnF = (tag, name, { l = '', m = '', r: R = '', b = '' }) => [
-    `<span class="sm-k">${tag}</span>${name}`,
-    `<div class="sm ue${l && m && R ? '' : R ? (l ? ' ue2' : ' ue3') : ' ue1'}"><div class="sm-t"><h2><span class="sm-k">${tag}</span><span class="sm-n">${name}</span></h2><span class="sp"></span>${b}<button class="btn on" data-gv="x">닫기</button></div><div class="sm-g">${l ? `<div class="c L" data-rbl="l">${l}</div>` : ''}${m}${R ? `<div class="c R" id="gvpv">${R}</div>` : ''}</div></div>`,
-    2
-  ],
-  wnM = (t, n, x, b) =>
-    `<section class="p M"><div class="mh"><b class="nnx">${t}</b>${n}<i>${x}</i></div><div class="ls" data-rbl="m" tabindex="0" aria-label="목록">${b}</div></section>`,
-  wnS = (h, b, x = '') => `<section class="p"><div class="h"><b>${h}</b>${x}</div>${b}</section>`,
-  // 지금 능력치
-  wnQ = s => {
-    const st = (t, b) => `<span><small>${t}</small><b>${b}</b></span>`,
-      lv = s && lvOf(s);
-    return `<section class="p st"><div class="h"><b>착용 후 스탯</b></div><div id="rbh">${X ? st('DPS', fm(X.a.dps)) : ''}${st('생명력', defOf().life.toLocaleString())}${lv ? st('착용 레벨', lv.w) : ''}</div></section>`;
-  },
-  gFind = (t, ph, body) =>
-    wnM(t, '', `<input id="gux" value="${esc(guQ)}" placeholder="${ph}" aria-label="${ph}" autocomplete="off">`, `<div id="guxl">${body}</div>`);
-// 룬 창: 왼쪽 소켓, 가운데 룬 목록. 고를 소켓은 RI(-1이면 빈 소켓)
-function gRnW(s, card) {
-  const q = skInfo(s),
-    cur = rnCur(s),
-    id = esc(s.id),
-    n = Math.max(q?.n || 0, cur.length),
-    own = ownW(s) && !S.rn?.[s.id],
-    bond = own ? s.im.bond || [] : [],
-    at = RI >= 0 && RI < cur.length ? RI : cur.length < n ? cur.length : -1,
-    row = (_, i) =>
-      cur[i]
-        ? `<div class="rn an${at === i ? ' at' : ''}"><span>${esc(smKo(cur[i]))}<small>${rnL(cur[i], rkOf(s))
-            .map(l => esc(koL(l)))
-            .join('<br>')}</small></span><button class="btn" data-nb="${id}" data-ni="${i}">바꾸기</button><button class="x" data-nd="${i}" data-ns="${id}" aria-label="룬 빼기">✕</button></div>`
-        : `<button class="rn no${at === i ? ' at' : ''}" data-nb="${id}"><span>${at === i ? '빈 소켓: 목록에서 룬을 고르세요' : '빈 소켓'}</span></button>`;
-  return wnF('룬 넣기', esc(sn(s)), {
-    l:
-      wnQ(s) +
-      wnS(
-        '룬 소켓',
-        (n ? Array.from({ length: n }, row).join('') : '<p class="dim ue-n">소켓이 없어요.</p>') +
-          (q ? `<div class="ue-n">${skBar(s.id, q)}</div>` : '') +
-          (bond.length ? `<p class="dim ue-n">결속 옵션(켜 주는 효과가 있을 때만): ${bond.map(l => esc(koL(l))).join(', ')}</p>` : ''),
-        `<span>${cur.length} / ${n}</span>`
-      ) +
-      (S.rn?.[s.id] ? `<button class="btn" data-nr="${id}">처음 룬으로</button>` : ''),
-    m: wnM(
-      at >= 0 && cur[at] ? `${esc(smKo(cur[at]))} 자리에 넣을 룬` : '넣을 룬',
-      '',
-      `<input id="roq" value="${esc(roQ)}" placeholder="룬·효과 검색" aria-label="룬 검색" autocomplete="off">`,
-      n ? `<div id="rol">${rnList(s)}</div>` : '<p class="dim">소켓을 먼저 추가하세요.</p>'
-    ),
-    r: card
-  });
-}
+const gFind = (h, ph, body) =>
+  `<section class="gb"><div class="gi"><input id="gux" value="${esc(guQ)}" placeholder="${ph}" aria-label="${ph}" autocomplete="off"><div id="guxl">${body}</div></div></section>`;
 function gDlg() {
-  if (GD === 'res')
-    return wnF('저항', '계산 내역', { m: `<div class="c gn-rd">${resBox().replace('<details id="rsd"', '<details open')}</div>` });
+  if (GD === 'res') return ['저항 계산 내역', `<div class="gn-rd">${resBox().replace('<details id="rsd"', '<details open')}</div>`];
   if (GD === 'rec') return gRecW();
   const c = gk.startsWith('Charm') && gtab === 'all',
     f = gk.startsWith('Flask') && gtab === 'all',
@@ -12577,51 +12588,36 @@ function gDlg() {
     ph = gk === 'Phyl' && gtab === 'all';
   if (SZ) return [smTk(), szBox(), 2];
   if (j || ph) {
-    const nJ = j ? `주얼 ${gJn + 1}` : '성구함 주얼',
-      J = ph ? phJ() : jCel()[gJn]?.J,
-      cd = gCard(ph ? 'Phyl' : 'Jewel', gJw(J));
     if (GD === 'lib')
-      return wnF('주얼 보관함', nJ, {
-        b: `<button class="btn" data-jio="out"${jwG().length ? '' : ' disabled'}>파일로 내보내기</button><button class="btn" data-jio="in">파일 불러오기</button><button class="btn" data-gv="new">장비 새로만들기</button><input type="file" id="jfi" accept=".json,application/json" hidden>`,
-        m: wnM('보관함', `<b>${jwG().length}개</b>`, '이 컴퓨터에 저장돼요', gLib()),
-        r: cd
-      });
-    if (GD === 'uni') {
-      const L = jUse();
-      return wnF('고유 아이템으로 변경', nJ, {
-        m: wnM(
-          '고유 주얼',
-          `<b>${L.length}개</b>`,
-          '',
-          `${
-            L.map(z => jUR(z, gJnd())).join('') || '<p class="dim">이 레벨에 끼울 고유 주얼이 없어요.</p>'
-          }<p class="dim">옵션이 무작위인 고유 주얼은 끼워도 DPS에 안 들어가요. 우물의 심장, 믿음의 분광기, 창백한 군주의 요구는 옵션을 고르면 들어가요.</p>`
-        ),
-        r: cd
-      });
-    }
+      return [
+        '내 주얼 보관함',
+        `<div class="row" style="margin-bottom:12px"><span class="gr dim">이 컴퓨터에 저장돼요</span><button class="btn" data-jio="out"${jwG().length ? '' : ' disabled'}>파일로 내보내기</button><button class="btn" data-jio="in">파일 불러오기</button><button class="btn on" data-gv="new">장비 새로만들기</button></div><section class="gb"><div class="gi">${gLib()}</div></section><input type="file" id="jfi" accept=".json,application/json" hidden>`
+      ];
+    if (GD === 'uni')
+      return [
+        '고유 주얼',
+        `<section class="gb"><div class="gi">${
+          jUse()
+            .map(z => jUR(z, gJnd()))
+            .join('') || '<p class="dim">이 레벨에 끼울 고유 주얼이 없어요.</p>'
+        }<p class="dim">옵션이 무작위인 고유 주얼은 끼워도 DPS에 안 들어가요. 우물의 심장, 믿음의 분광기, 창백한 군주의 요구는 옵션을 고르면 들어가요.</p></div></section>`
+      ];
     if (GD === 'swap')
-      return wnF('추천 주얼', nJ, {
-        m: wnM(
-          '희귀 주얼 추천 옵션',
-          '',
-          `<label>베이스 <select id="j-b">${[['', '가장 좋은 것'], ...JBS.map(b => [b, jbn(b)])].map(([v, t]) => `<option value="${v}"${v === JB ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`,
-          `${jRec()
-            .map(z => jRR(z, gJnd()))
-            .join('')}<p class="dim">수치는 가장 높은 값이에요.</p>`
-        ),
-        r: cd
-      });
+      return [
+        '추천 주얼',
+        `<section class="gb"><div class="gh"><h3>희귀 주얼 추천 옵션</h3><label>베이스 <select id="j-b">${[['', '가장 좋은 것'], ...JBS.map(b => [b, jbn(b)])].map(([v, t]) => `<option value="${v}"${v === JB ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label></div><div class="gi">${jRec()
+          .map(z => jRR(z, gJnd()))
+          .join('')}<p class="dim">수치는 가장 높은 값이에요.</p></div></section>`
+      ];
     return null;
   }
-  if (c || f) {
-    const i = +gk.slice(-1);
-    return GD === 'uni'
-      ? wnF('고유 아이템으로 변경', esc(gKn(gk)), {
-          m: c ? gFind('고유 호신부', '이름, 효과 검색 (예: 동결, 격분)', chFind()) : gFind('고유 플라스크', '이름, 효과 검색', flFind()),
-          r: gCard(gk, c ? gCh(i) : gFl(i))
-        })
-      : null;
+  if (c) {
+    if (GD === 'uni') return [`고유 호신부`, gFind('', '이름, 효과 검색 (예: 동결, 격분)', chFind())];
+    return null;
+  }
+  if (f) {
+    if (GD === 'uni') return ['고유 플라스크', gFind('', '이름, 효과 검색', flFind())];
+    return null;
   }
   if (RB) {
     const s2 = RB.set === 2,
@@ -12632,23 +12628,17 @@ function gDlg() {
     s2 = gset === 2 && gW(gk);
   if (!KOI || !AF) return GD ? ['장비', '<p class="dim">장비 정보를 불러오는 중이에요.</p>'] : null;
   if (!s && !s2) return null;
-  const nm = esc(sn(s || gS2(gk)?.s || { name: gKn(gk) })),
-    card = () => gCard(gk, s ? gIt(gk, s) : null);
-  if (GD === 'edit' && s && !s2 && uOf(s)) return ueBox(s);
-  if (GD === 'rune' && s && !s2) return RNS ? gRnW(s, card()) : null;
-  if (GD === 'forge' && s && !s2) return wnF('장비 룬벼림', nm, { l: wnQ(s), m: wnM('룬벼림', '', '', forgeBox(s)), r: card() });
+  const nm = esc(sn(s || gS2(gk)?.s || { name: gKn(gk) }));
+  if (GD === 'edit' && s && !s2) return [`${nm} 수정`, `<div class="gv-ed">${wornBox(s)}${anCan(s) ? uaBox(s) : ''}</div>`];
+  if (GD === 'rune' && s && !s2) return [`${nm} 룬`, `<div class="gv-ed">${runeBox(s)}</div>`];
+  if (GD === 'forge' && s && !s2) return [`${nm} 룬벼림`, `<div class="gv-ed">${forgeBox(s)}</div>`];
   if (GD === 'uni')
-    return wnF('고유 아이템으로 변경', nm, {
-      l: s2 ? wnS('세트 2 무기 고르기', `<div class="ue-n gv-w2">${ws2Sel(WS, gk)}</div>`) : '',
-      m: gFind('고유 아이템', '고유·효과 검색', gUF()),
-      r: s2
-        ? on2(() => {
-            const q = gSel();
-            return gCard(gk, q ? gIt(gk, q) : null, { noPin: 1 });
-          })
-        : card()
-    });
-  if (GD === 'swap' && s && !s2 && !GM) return wnF('추천 장비', nm, { m: wnM('추천 장비', '', '', gRecBox(s)), r: card() });
+    return [
+      `${nm} 고유 아이템`,
+      (s2 ? `<section class="gb"><h3>세트 2 무기 고르기</h3><div class="gi gv-w2">${ws2Sel(WS, gk)}</div></section>` : '') +
+        gFind('', '고유·효과 검색', gUF())
+    ];
+  if (GD === 'swap' && s && !s2 && !GM) return [`${nm} 추천 장비`, gRecBox(s)];
   return null;
 }
 const gJnd = () => {
@@ -12730,8 +12720,7 @@ function gear() {
   let h = '';
   if (gtab === 'all') h = `<div class="gv-eq">${gDollN()}<section class="gv-det">${gDet()}</section></div>`;
   else h = JD && AF ? gJtab() : '<p class="dim">주얼 자료를 불러오는 중이에요.</p>';
-  const y9 = [...R.querySelectorAll('.ue [data-rbl]')].map(e => [e.dataset.rbl, e.scrollTop]),
-    dl = gDlg();
+  const dl = gDlg();
   if (!dl) GD = '';
   R.dataset.m = '1';
   const d2 = R.querySelector('.gv-d2'),
@@ -12741,13 +12730,7 @@ function gear() {
   R.innerHTML = `${`<div class="gn-t">${tb}${resN()}${gtab === 'etc' ? gnJs() : ''}${!GM ? (IM ? `<button class="btn" data-un="1"${HS.length ? '' : ' disabled'}>되돌리기</button>` : '') : gyV ? '' : `<button class="btn on" data-gd="recgear">장비 자동 채우기</button><button class="btn" data-gd="nogear"${r.E.some(s => WU[s.id] || s.cu) ? '' : ' disabled'}>장비 모두 비우기</button>`}</div>`}${h}${dl ? `<div class="gv-ov"><section class="gv-dl${dl[2] === 2 ? ' sm-w' : dl[2] ? ' wd' : ''}" role="dialog" aria-modal="true" aria-label="${dl[0].replace(/<[^>]*>/g, '')}" data-t="${esc(gk + dl[0])}">${dl[2] === 2 ? '' : `<div class="gv-ph"><h2>${dl[0]}</h2><button class="btn" data-gv="x">닫기</button></div>`}<div class="gv-db">${dl[1]}</div></section></div>` : ''}`;
   if (!GM) gnBld();
   if (y2) R.querySelector('.gv-d2').scrollTop = y2;
-  if (dl && ot === gk + dl[0]) {
-    R.querySelector('.gv-db').scrollTop = oy;
-    for (const [q, v] of y9) {
-      const e = R.querySelector(`.ue [data-rbl="${q}"]`);
-      if (e) e.scrollTop = v;
-    }
-  }
+  if (dl && ot === gk + dl[0]) R.querySelector('.gv-db').scrollTop = oy;
   for (const q of R.querySelectorAll('[data-w2]')) q.className = q.selectedOptions[0]?.className || '';
 }
 // 장비 새로만들기에서는 부위를 직접 고른다. 고르면 그 부위의 베이스와 옵션으로 창이 바뀐다
@@ -12795,7 +12778,7 @@ const gShut = () => {
     SZ = null;
     gmn = 0;
     uq = guQ = '';
-    RI = -1;
+    RO = null;
   },
   gUp = f => {
     rbUp();
@@ -12811,7 +12794,7 @@ const gClr = id => {
     } else S.mt = { ...S.mt, [id]: 1 };
   });
 };
-async function gAct(a, ri = -1) {
+async function gAct(a) {
   const j = gtab === 'etc',
     p = gk === 'Phyl' && !j,
     c = gk.startsWith('Charm') && !j,
@@ -12938,8 +12921,8 @@ async function gAct(a, ri = -1) {
           s = kt && kt !== k0 ? wpFk(gk, kt) : s0;
         if (!s) return 0;
         if (a === 'edit') {
-          if (!s.cu && uOf(s)) return 1;
-          rbInit(s, !s.cu && s.im?.rar === 'NONE' ? { mods: [] } : undefined);
+          if (!s.cu && (uOf(s) || !s.im || s.im.rar === 'NONE')) return 1;
+          rbInit(s);
         } else {
           const b = s.base?.[0] && KOI.B[s.base[0]] && !uOf(s) ? s.base : (s.og || s).base;
           rbInit(s, { base: b?.[0] ? b : undefined, mods: [] });
@@ -12956,10 +12939,6 @@ async function gAct(a, ri = -1) {
     return;
   }
   GD = a;
-  if (a === 'rune') {
-    RI = ri;
-    roQ = '';
-  }
   gUp(a === 'uni' ? '#gux' : '');
 }
 $('t-gear').addEventListener('click', e => {
@@ -12984,7 +12963,7 @@ $('t-gear').addEventListener('click', e => {
     gset = +d.gs2;
     if (!gW(gk)) gk = 'Weapon 1';
     gUp(`[data-gs2="${gset}"]`);
-  } else if (d.gv) gAct(d.gv, d.ri === undefined ? -1 : +d.ri);
+  } else if (d.gv) gAct(d.gv);
   else if (d.gj) {
     gShut();
     const i = +d.gj,
@@ -24952,9 +24931,10 @@ function gRecW() {
   const s = gnRs();
   if (!s) return null;
   const n = gySg().alt?.[s.id]?.length;
-  return wnF('추천 장비함', `${esc(gKn(gk))}${n ? ` ${n}개` : ''}`, {
-    m: `<div class="c">${KOI && AF ? altBox(s) || `<p class="dim">${gyV ? '추천 장비함이 비어 있어요.' : '담아 둔 장비가 없어요. 장비 메뉴에서 지금 장비를 담으세요.'}</p>` : '<p class="dim">장비 정보를 불러오는 중이에요.</p>'}</div>`
-  });
+  return [
+    `[ ${esc(gKn(gk))} ] 추천 장비함${n ? ` <small class="dim">${n}개</small>` : ''}`,
+    KOI && AF ? altBox(s) || `<p class="dim">${gyV ? '추천 장비함이 비어 있어요.' : '담아 둔 장비가 없어요. 장비 메뉴에서 지금 장비를 담으세요.'}</p>` : '<p class="dim">장비 정보를 불러오는 중이에요.</p>'
+  ];
 }
 // 빌드 보기: 코멘트 자리에 고칠 점, 추천 고유, 만들어 둔 장비를 둔다
 function gnBld() {
@@ -25034,7 +25014,7 @@ function gCardN(z, o, { L, rq, R, rw, xs, fx, rn, AF9 }) {
     rr = ['희귀', '추천 희귀', '마법', '일반'].includes(z.n2),
     row = (t, b) => `<div class="gv-ln"><span class="gv-tt"></span>${t}${b || '<span></span>'}</div>`;
   return `<article class="gv-card gn-k g-${z.rar}${xs.has('f') ? ' fr' : ''}${xs.has('d') ? ' ab' : ''}"><header class="gv-ct"><span class="gv-im">${gPic(z.u, z.b, '')}</span><div><b>${esc(z.n1)}</b><b>${esc(z.n2)}${rr ? ` ${esc(z.ty)}` : z.ty ? `<small>${esc(z.ty)}</small>` : ''}${z.cor ? ` <span class="gv-cor">${z.cor === 2 ? '더블 타락' : '타락함'}</span>` : ''}</b></div></header>${B ? `<dl>${B}</dl>` : ''}${rq ? `<p class="rq"><span class="dim">요구 사항:</span> ${rq}</p>` : ''}
-  ${sec('i', '고정 옵션', fx.map(y => row(`<span class="gv-mt${y.c ? ' gv-cor' : y.e ? ' no' : y.bo ? ' bo' : ''}">${y.c ? '<em class="gv-tg c">타락</em> ' : y.f ? '<em class="gv-tg r">룬벼림</em> ' : ''}${esc(y.t)}${y.rg ? ` <small class="dim">[${y.rg}]</small>` : ''}${y.em || ''}</span>`)).join(''))}${sec('r', '룬 소켓', rn.map((y, i) => row(`<span class="gv-mt${y.e ? ' no' : ''}"${y.d ? ` title="${esc(y.t)}"` : ''}>${y.e ? '빈 룬 소켓' : esc(y.d || y.t)}</span>`, o.rune ? `<button class="stb" data-gv="rune" data-ri="${y.e ? -1 : i}">${y.e ? '룬 넣기' : '바꾸기'}</button>` : '')).join(''))}${z.wj ? sec('r', '박힌 주얼', [`박힌 주얼: ${z.wj.name}`, ...z.wj.tr.map(t => T(t[1], t[0]))].map((t, i) => row(`<span class="gv-mt${i ? '' : ' no'}">${esc(t)}</span>`)).join('')) : ''}${z.mr ? `<p class="dim">${esc(z.mr)}에서 투영한 옵션</p>` : ''}${sec('p', '접두', ln(1))}${sec('s', '접미', ln(0))}${sec('u', AF9 ? '기타 옵션' : z.u ? '고유 옵션' : '옵션', ln(undefined))}</article>`;
+  ${sec('i', '고정 옵션', fx.map(y => row(`<span class="gv-mt${y.c ? ' gv-cor' : y.e ? ' no' : y.bo ? ' bo' : ''}">${y.c ? '<em class="gv-tg c">타락</em> ' : y.f ? '<em class="gv-tg r">룬벼림</em> ' : ''}${esc(y.t)}${y.rg ? ` <small class="dim">[${y.rg}]</small>` : ''}${y.em || ''}</span>`)).join(''))}${sec('r', '룬 소켓', rn.map(y => row(`<span class="gv-mt${y.e ? ' no' : ''}"${y.d ? ` title="${esc(y.t)}"` : ''}>${y.e ? '빈 룬 소켓' : esc(y.d || y.t)}</span>`, o.rune ? `<button class="stb" data-gv="rune">${y.e ? '룬 넣기' : '바꾸기'}</button>` : '')).join(''))}${z.wj ? sec('r', '박힌 주얼', [`박힌 주얼: ${z.wj.name}`, ...z.wj.tr.map(t => T(t[1], t[0]))].map((t, i) => row(`<span class="gv-mt${i ? '' : ' no'}">${esc(t)}</span>`)).join('')) : ''}${z.mr ? `<p class="dim">${esc(z.mr)}에서 투영한 옵션</p>` : ''}${sec('p', '접두', ln(1))}${sec('s', '접미', ln(0))}${sec('u', AF9 ? '기타 옵션' : z.u ? '고유 옵션' : '옵션', ln(undefined))}</article>`;
 }
 // ---- 내보내기
 const copy = async (t, m) => {

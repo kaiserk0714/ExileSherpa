@@ -608,7 +608,7 @@ function nwGo() {
   Object.assign(S, JSON.parse(S0), keep, { cls: D.C.findIndex(c => c.n === 'Warrior'), nw: 1 });
   S.asc = D.C[S.cls].as_[0][0];
   S.main = D.G.findIndex(g => g.n === 'Lightning Arrow');
-  RI = -1;
+  RO = null;
   RI = -1;
   riOff();
   RB = null;
@@ -684,7 +684,7 @@ function gen(keep) {
     S.fg = {};
     S.jw = {};
     S.ph = 0;
-    RI = -1;
+    RO = null;
     RI = -1;
     riOff();
     RB = null;
@@ -7482,15 +7482,29 @@ function anList(s) {
   insM = { k, L };
   return L;
 }
+const uaRow = (n, d, b) =>
+  `<div class="ua-r"><div><b>${esc(nm(n))}</b>${(n._s || n.s).map(i => `<small>${line(i)}</small>`).join('')}${emH(n)}</div>${smPc(d)}${b}</div>`;
+function uaRows(s) {
+  const c = anCur(s),
+    q = nzt(insQ),
+    L = anList(s).filter(z => anHit(z.n, q));
+  return (
+    L.slice(0, 80)
+      .map(({ n, d }) => uaRow(n, d, n.n === c ? '<button class="btn" data-ua="">Remove</button>' : `<button class="btn" data-ua="${n.id}">${c ? 'Swap' : 'Instil'}</button>`))
+      .join('') || '<p class="dim">Nothing to pick.</p>'
+  );
+}
+function uaBox(s) {
+  const c = anCur(s),
+    n = c && anNd(c);
+  if (corOf(s)) return `<section class="gb"><div class="gi">${n ? uaRow(n, 0, '') : ''}<p class="dim">Corrupted amulets can't be instilled.</p></div></section>`;
+  return `<section class="gb"><h3>Instil Liquid Emotions</h3><div class="gi">${n ? uaRow(n, 0, '<button class="btn" data-ua="">Remove</button>') : '<p class="dim">None</p>'}</div></section><section class="gb"><div class="gh"><h3>Notables you can instil</h3><span>Sorted by DPS gain</span></div><div class="gi"><input id="uaq" value="${esc(insQ)}" placeholder="Search" aria-label="Search notables" autocomplete="off"><div id="ual">${uaRows(s)}</div></div></section>`;
+}
 document.addEventListener('input', e => {
   if (e.target.id !== 'uaq') return;
   insQ = e.target.value.trim();
   const s = gSel();
-  if (!s) return;
-  const p = e.target.selectionStart;
-  document.querySelector('.ue .M').innerHTML = ueMid(s);
-  $('uaq').focus();
-  $('uaq').setSelectionRange(p, p);
+  if (s) $('ual').innerHTML = uaRows(s);
 });
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-ua]'),
@@ -7514,85 +7528,6 @@ document.addEventListener('click', async e => {
   gUp();
   say(n ? `${nm(n)} instilled into your amulet.` : 'Instilled notable removed.');
 });
-// ---- 고유 아이템의 장비 수정하기 창. 희귀 장비 창과 같은 배치: 왼쪽 수치, 가운데 액체 감정 주입(목걸이만), 오른쪽 아이템. 고치면 바로 반영된다
-const ueVal = o =>
-  o.L.map(z => {
-    const V = numsOf(z.l),
-      R = toks(z.src || ''),
-      t = T(z.ko, z.l),
-      n = lbl(t, V.length);
-    return `<div class="ue-r"><span>${esc(n)}</span>${V.map((v, j) => {
-      const q = R[j];
-      if (!q?.r) return '';
-      const a = Math.min(q.lo, q.hi),
-        b = Math.max(q.lo, q.hi);
-      return `<span class="ue-v"><input type="number" step="any" value="${v}" data-iv="${z.i}-${j}" aria-label="${esc(n)} value"><small${v < a || v > b ? ' class="dn"' : ''}>${rgT(a, b)}</small></span>`;
-    }).join('')}</div>`;
-  }).join('');
-const wnN = n => `Notables: ${n}`;
-const ueMid = s => {
-  const c = anCur(s),
-    lk = corOf(s),
-    q = nzt(insQ),
-    A = anList(s),
-    L = A.filter(z => anHit(z.n, q));
-  return `<div class="mh"><b class="nnx">${SMN[4]}</b><b>${wnN(L.length)}</b><i>${lk ? 'Corrupted amulets can\'t be instilled.' : `<input id="uaq" value="${esc(insQ)}" placeholder="Search" aria-label="Search notables" autocomplete="off">`}</i></div><div class="th"><span>Name</span><span></span><span class="r">DPS</span><span></span></div><div class="ls" data-rbl="m4" tabindex="0" aria-label="List">${
-    L.slice(0, 80)
-      .map(({ n, d }) =>
-        smRow(
-          `<div>${esc(nm(n))}</div>${(n._s || n.s).map(i => `<small>${line(i)}</small>`).join('')}${emH(n)}`,
-          '',
-          d,
-          `<button class="btn${n.n === c ? ' rmv' : ''}" data-ua="${n.n === c ? '' : n.id}"${lk ? ' disabled' : ''}>${n.n === c ? 'Remove' : c ? 'Swap' : 'Instil'}</button>`,
-          n.n === c
-        )
-      )
-      .join('') || '<p class="dim">Nothing to pick.</p>'
-  }</div>`;
-};
-function ueBox(s) {
-  const u = uOf(s),
-    R = rowsOf(s).filter(o => o.g === 'U'),
-    mv = R.filter(o => !/^Grants Skill/i.test(o.L[0].l) && toks(o.L[0].src || '').some(q => q.r)),
-    am = anCan(s),
-    c = am ? anCur(s) : '',
-    n = c && anNd(c),
-    q = skInfo(s),
-    k = corOf(s),
-    iv = ivOf(s) && Object.keys(ivOf(s).v).length,
-    z = gIt(s.id, s),
-    h = trOk(s) ? trBtn(s, 'h') : '';
-  return wnF(smTk(), esc(fulN(u)), {
-    b: h,
-    l:
-      wnQ(s) +
-      wnS(
-        'Values you can change',
-        mv.map(ueVal).join('') || '<p class="dim ue-n">None</p>',
-        iv ? `<button class="lk" data-ivr="${esc(s.id)}">Original values</button>` : ''
-      ) +
-      (am
-        ? wnS(
-            SMN[4],
-            n
-              ? `<div class="rn an"><span>${esc(nm(n))}${emH(n)}</span><button class="x" data-ua=""${k ? ' disabled' : ''} aria-label="Remove anoint">✕</button></div>`
-              : '<p class="dim ue-n">Pick one from the list.</p>',
-            `<span>${n ? 1 : 0} / 1</span>`
-          )
-        : '') +
-      (q
-        ? wnS('Rune sockets', `<div class="ue-n">${skBar(s.id, q)}</div>`)
-        : ownW(s)
-          ? ''
-          : wnS(
-              'Corrupted',
-              `<div class="ue-n"><button class="btn" data-cor="${esc(s.id)}" aria-pressed="${!!k}">${k ? 'Uncorrupt' : 'Corrupt'}</button></div>`
-            )) +
-      mirBox(s, u),
-    m: am ? `<section class="p M">${ueMid(s)}</section>` : '',
-    r: gCard(s.id, z, { trx: h ? trxK(s.id) : '' })
-  });
-}
 // ---- 전직 노드 직접 찍고 빼기 (S.aa 찍은 노드, S.ap 선택지)
 const aM = () => E.AN[S.asc],
   aSt = () => [...aM().values()].find(n => n.t === 5).id,
@@ -9427,6 +9362,7 @@ document.addEventListener('click', e => {
 });
 // ---- 룬 바꾸기
 let RNS = null,
+  RO = null,
   RI = -1,
   roQ = '';
 let RNP = null;
@@ -9530,7 +9466,7 @@ document.addEventListener('click', e => {
   const s = r.E.find(s => s.id === id),
     z = skTo(skInfo(s), +sd),
     k = itK(s);
-  RI = -1;
+  RO = null;
   rbGo(() => {
     S.sn = { ...S.sn, [id]: { k, ...z } };
     const L = rnCur(s);
@@ -9655,12 +9591,18 @@ function rnList(s) {
 document.addEventListener('input', e => {
   if (e.target.id !== 'roq') return;
   roQ = e.target.value.trim();
-  $('rol').innerHTML = rnList(gSel());
+  $('rol').innerHTML = rnList(r.E.find(s => s.id === RO));
 });
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-nb],[data-nr],[data-nd],[data-nn]');
+  const b = e.target.closest('[data-nb],[data-nc],[data-nr],[data-nd],[data-nn]');
   if (!b) return;
   const d = b.dataset;
+  if (d.nc) {
+    RO = null;
+    RI = -1;
+    rbUp();
+    return;
+  }
   if (d.nb) {
     b.disabled = true;
     try {
@@ -9670,10 +9612,12 @@ document.addEventListener('click', async e => {
       say('Could not download the rune data. Press again.');
       return;
     }
+    RO = d.nb;
     RI = d.ni !== undefined ? +d.ni : -1;
     roQ = '';
     rbUp();
     $('roq')?.focus({ preventScroll: true });
+    $('roq')?.scrollIntoView({ block: 'nearest' });
     return;
   }
   if (d.nr) {
@@ -9685,7 +9629,10 @@ document.addEventListener('click', async e => {
   }
   const s = r.E.find(s => s.id === d.ns),
     cur = rnCur(s);
-  RI = -1;
+  if (d.nn) {
+    RO = null;
+    RI = -1;
+  }
   rbGo(() => {
     S.rn = {
       ...S.rn,
@@ -10805,6 +10752,38 @@ const xTg = (o, im) => {
       ? `<em class="gv-tg ${v}">${{ f: 'Fractured', d: 'Desecrated', e: 'Essence', b: 'Bloodforged', r: 'Rune', y: 'Alloy', m: 'Liquid Emotion', g: T('Fissure', 'Breach') }[v] || ''}</em> `
       : '';
 // 한 줄: 티어, 이름, 범위, 숫자 칸
+function rowH(o, ed, s) {
+  return o.L.map((z, x) => {
+    const V = numsOf(z.l),
+      T0 = z.src ? toks(z.src) : [],
+      T1 = o.t ? toks(o.t.t[1][x]) : [],
+      A1 = o.t ? o.t.a.t.map(t => toks(t[1][x])) : [];
+    const F = V.map((v, j) => {
+      const a = T1[j],
+        b = T0[j],
+        q = a || b,
+        mv = o.g === 'U' ? b && b.r : (a && (a.r || A1.some(t => t[j] && t[j].lo !== a.lo))) || (b && b.r);
+      return mv && (ed || o.g !== 'U') ? { j, v, lo: Math.min(q.lo, q.hi), hi: Math.max(q.lo, q.hi) } : null;
+    }).filter(Boolean);
+    const tx = T(z.ko, z.l),
+      nm = F.length && ed ? lbl(tx, V.length) : tx,
+      pc = nm !== tx && /\d%/.test(z.ko),
+      tg =
+        o.t && !x
+          ? `<b class="tr0" title="T1 is the highest ${TBT}">T${o.t.n} <small>[T1~T${o.t.of}]</small></b>`
+          : o.g === 'P' || o.g === 'S'
+            ? `<b class="tr0 no">${x ? '' : 'Special'}</b>`
+            : '';
+    return `<div class="vr${GM && s && S.os?.[s.id]?.includes(osK(o)) ? ' vrm' : ''}${x ? ' vr2' : ''}${x < o.L.length - 1 ? ' vr1' : ''}">${GM ? (s && !x && osB(s, osK(o))) || '<span class="stb"></span>' : ''}${tg}<span class="gr">${x || !s ? '' : xBd(xTg(o, imOf(s, uOf(s))))}${esc(nm)}</span>${
+      F.length
+        ? F.map(f => {
+            const bad = f.v < f.lo || f.v > f.hi;
+            return `<span class="vi"><small class="${bad && o.g === 'U' ? 'dn' : 'dim'}">${rgT(f.lo, f.hi)}</small>${ed ? `<input type="number" step="any" value="${f.v}" data-iv="${z.i}-${f.j}" aria-label="${esc(nm)} value">` : ''}${ed ? `<span class="vp">${pc ? '%' : ''}</span>` : ''}</span>`;
+          }).join('')
+        : ''
+    }</div>`;
+  }).join('');
+}
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset?.iv === undefined) return;
@@ -10996,7 +10975,7 @@ function forgeBox(s) {
       const m = rfMk(itK(s, u), b, u, i),
         on = f && f.i === i,
         d = X ? dTry(s, { ...s, rf: m }, u) / Math.max(1, base) - 1 : 0;
-      return `<div class="opt${on ? ' on' : ''}"><div class="gr"><b>${on ? 'Runeforged' : L.length > 1 ? `Runeforging result ${i + 1}` : 'If Runeforged'}</b> <small>${/^Runem/.test(m.n) ? 'Runemastered' : 'Runeforging'} ${esc(T(u ? u.bk : KOI?.B[b]?.[0], b))}</small> ${dpT(d)}${m.lv > S.lv ? ` <small class="dn">level ${m.lv} needed</small>` : ''}<small class="ef fgl">${ln(m)}</small></div><button class="btn${on ? ' on' : ''}" data-fg="${on ? -1 : i}" data-fs="${id}"${on || lvOk(m.lv) ? '' : ' disabled'}>${on ? 'Undo Runeforge' : 'Runeforge'}</button></div>`;
+      return `<div class="opt${on ? ' on' : ''}"><div class="gr"><b>${on ? 'Runeforged' : L.length > 1 ? `Runeforging result ${i + 1}` : 'If Runeforged'}</b> <small>${/^Runem/.test(m.n) ? 'Runemastered' : 'Runeforging'} ${esc(T(u ? u.bk : IP.ko?.(b), b))}</small> ${dpT(d)}${m.lv > S.lv ? ` <small class="dn">level ${m.lv} needed</small>` : ''}<small class="ef fgl">${ln(m)}</small></div><button class="btn${on ? ' on' : ''}" data-fg="${on ? -1 : i}" data-fs="${id}"${on || lvOk(m.lv) ? '' : ' disabled'}>${on ? 'Undo Runeforge' : 'Runeforge'}</button></div>`;
     }).join('');
   return H(
     `${R}${L.length > 1 ? `<p class="dim">This unique has ${L.length} runeforging results. Pick the one you want.</p>` : ''}<p class="dim">Do this last, after mods, quality and runes are settled. It works only once and not on corrupted items.</p>`
@@ -11081,6 +11060,58 @@ const corOf = s => {
     im = ownW(s, u);
   return im && im.cor ? im.cor : skInfo(s)?.c || snOf(s)?.c || 0;
 };
+function wornBox(s) {
+  const u = uOf(s),
+    im = imOf(s, u),
+    own = ownW(s, u),
+    none = im && im.rar === 'NONE',
+    c = corOf(s),
+    ed = !!u || !!own || !!s.cu,
+    R = none ? [] : rowsOf(s),
+    n = t => R.filter(o => o.g === t),
+    P = n('P'),
+    Q = n('S'),
+    iv = ivOf(s) && Object.keys(ivOf(s).v).length;
+  const mc = s.cu && !u && magS(s) ? 1 : 3,
+    chip = (h, k = '') => `<span class="chp ${k}">${h}</span>`,
+    name = none ? 'Empty' : u ? fulN(u) : s.base ? bn(s.base) : sn(s),
+    ql = own ? own.qual : s.cu ? im.qual : null;
+  const sec = (h, L, k, cap) =>
+    L.length
+      ? `<h4 class="${k}">${h}${cap ? ` ${L.length} / ${cap}` : ''}</h4>${L.map(o => rowH(o, ed, o.g === 'I' && R.some(q => q.g !== 'I' && tkey(q.L[0].l) === tkey(o.L[0].l)) ? 0 : s)).join('')}`
+      : '';
+  const U = n('U'),
+    mv = U.filter(o => !/^Grants Skill/i.test(o.L[0].l) && toks(o.L[0].src || '').some(q => q.r)),
+    fx = U.filter(o => !mv.includes(o));
+  return `<section class="gb"><h3>Equipped item</h3><div class="gi"><div class="chps">${chip(none ? esc(name) : dlk(u ? u.n : s.base?.[0] || '', name, rqS(s, u)), 'nm')}${none || skInfo(s) ? '' : own ? chip(c === 2 ? 'Twice corrupted' : c ? 'Corrupted' : 'Not corrupted', c ? 'cor' : '') : `<button class="chp ${c ? 'cor' : ''}" data-cor="${esc(s.id)}" aria-pressed="${!!c}" title="Click to change">${c ? 'Corrupted' : 'Not corrupted'}</button>`}${ql !== null && !none ? chip(`Quality ${ql}%`) : ''}${im && im.cat && !none ? chip(`Catalyst ${im.cat[1]}%`) : ''}${(z => (z ? chip(`Required level ${z.w}`) + (z.i ? chip(`Item level ${lvIt(z)}`) : '') : ''))(lvOf(s))}${rfOf(s, u) ? chip('Runeforging', 'fg') : ''}${!own && !none && !u ? chip(s.cu ? (GM ? rarn(s) : 'Simulated rare') : 'Target') : ''}</div>${none || !skInfo(s) ? '' : skBar(s.id, skInfo(s))}
+  ${sec('Implicit', n('I'), '')}${sec('Instil Liquid Emotions', n('C').filter(o => isAn(o.L[0].l)), '')}${sec('Corruption', n('C').filter(o => !isAn(o.L[0].l)), 'cr')}${sec('Prefix', P, 'px', mc)}${sec('Suffix', Q, 'sx', mc)}${sec(u ? '' : 'Other modifiers', n(''), '')}${mv.length ? `<h4>Values you can change</h4>${mv.map(o => rowH(o, 1, s)).join('')}` : ''}${fx.length ? `<h4>Fixed effects</h4>${fx.map(o => rowH(o, 0, s)).join('')}` : ''}
+  ${mirBox(s, u)}${none ? `<p class="dim">${GM ? 'This slot is empty. Find a unique below, or make a magic or rare item yourself.' : 'This slot is empty. Pick something from the suggestions below.'}</p>` : `<p class="dim">${GM && !gyV ? 'Press Must have on the left to mark mods the build must have. ' : ''}${u ? '' : AF ? 'T1 is the highest tier.  ' : 'Loading tiers.  '}${ed ? 'Change a number and DPS and resistances update right away.' : `This is the target (values at 100%, DPS uses ${Math.round(S.q * 100)}%). To change numbers, use Gear menu, Craft new.`}</p>`}${iv ? `<button class="lk" data-ivr="${esc(s.id)}">Original values</button>` : ''}</div></section>`;
+}
+function runeBox(s) {
+  const q = skInfo(s);
+  if (!q || (s.im && s.im.rar === 'NONE' && !uOf(s) && !s.cu)) return '';
+  const cur = rnCur(s),
+    nmR = n => T(KOI?.R?.[n] || RNS?.get(n)?.[1], n),
+    own = ownW(s) && !S.rn?.[s.id],
+    sum = own ? (s.im.rl || []).filter(l => !/^Bonded: /i.test(l)) : s.rn || s.rnx || [],
+    bond = own ? s.im.bond || [] : [],
+    id = esc(s.id);
+  const slotR = i => {
+    const n = cur[i];
+    return n
+      ? `<li><span class="gr"><b class="rn">${esc(nmR(n))}</b><small>${
+          RNS
+            ? rnL(n, rkOf(s))
+                .map(l => esc(koL(l)))
+                .join('<br>')
+            : ''
+        }</small></span><button class="lk" data-nd="${i}" data-ns="${id}">Remove</button><button class="btn" data-nb="${id}" data-ni="${i}">Swap</button></li>`
+      : `<li class="em"><span class="gr">Empty socket</span><button class="btn" data-nb="${id}">Add a rune</button></li>`;
+  };
+  return `<section class="gb" id="rnb"><div class="gh"><h3>Rune sockets</h3><span>${q.n}</span><span class="gr"></span><span>Add sockets in Edit item or Craft new.</span></div><div class="gi">${q.n ? `<ul class="rns">${Array.from({ length: Math.max(q.n, cur.length) }, (_, i) => slotR(i)).join('')}</ul>` : '<p class="dim">No sockets.</p>'}
+  ${RO === s.id ? `<div class="rnf"><div class="row"><b class="gr">${RI >= 0 && cur[RI] ? `Rune to replace ${esc(nmR(cur[RI]))}` : 'Rune to add'}</b><button class="lk" data-nc="1">Close</button></div><input id="roq" value="${esc(roQ)}" placeholder="Search by rune name or effect" aria-label="Search runes" autocomplete="off"><div class="axl" id="rol">${rnList(s)}</div></div>` : ''}
+  ${sum.length ? `<p class="rsm">Rune total:  <b>${sum.map(l => esc(koL(l))).join(', ')}</b></p>` : ''}${bond.length ? `<p class="dim">Bonded (only with something that enables it): ${bond.map(l => esc(koL(l))).join(', ')}</p>` : ''}${!ownW(s) && cur.length && !S.rn?.[s.id] ? '<p class="dim">The runes from your own item were moved over.</p>' : ''}${S.rn?.[s.id] ? `<button class="lk" data-nr="${id}">Original runes</button>` : ''}</div></section>`;
+}
 // 옵션 줄 하나가 내 스킬 어디에 도움이 되는지
 const LVT = {
     fire: 'Fire',
@@ -11625,6 +11656,37 @@ function subRecL(z) {
       .slice(0, 6);
   return { L };
 }
+// 검색 목록은 검색 칸 밖을 누르거나 Tab, Esc로 벗어나면 닫는다
+const AXQ = {
+  roq: [
+    'rol',
+    () => {
+      roQ = '';
+    },
+    () => rnList(r.E.find(s => s.id === RO))
+  ]
+};
+const axAll = () => [...Object.entries(AXQ).map(([id, z]) => [$(id), $(z[0]), z[1]])].filter(z => z[0] && z[1]);
+function axShut(...keep) {
+  for (const [f, l, z] of axAll()) {
+    if (keep.some(k => k && (k === f || k.closest?.('.axl,#uxl')?.id === l.id || l.contains(k)))) continue;
+    if (l.innerHTML) l.innerHTML = '';
+    f.value = '';
+    z();
+  }
+}
+document.addEventListener('focusin', e => {
+  const z = AXQ[e.target.id];
+  if (z && z[0] !== 'uxl' && !$(z[0]).innerHTML) $(z[0]).innerHTML = z[2]();
+});
+document.addEventListener('click', e => axShut(document.activeElement, e.target));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Tab') setTimeout(() => axShut(document.activeElement));
+  else if (e.key === 'Escape' && axAll().some(z => z[0] === document.activeElement || z[1].contains(document.activeElement))) {
+    axShut();
+    document.activeElement.blur();
+  }
+});
 // 장착 보조 젬 소켓 수
 const skMax = () => (IM ? Math.min(5, r.skN || r.U.main.length) : gsN(r.P.g)),
   skFull = () => r.U.main.length >= skMax();
@@ -12513,61 +12575,10 @@ const gPrev = () =>
   };
 // ---- 따로 뜨는 창
 const gUF = () => (gset === 2 && gW(gk) ? on2(() => uFind(r.E.find(s => s.id === gk))) : uFind(r.E[gsel]));
-// 모든 장비 창의 틀: 위 한 줄(할 일, 대상, 버튼), 왼쪽 지금 상태, 가운데 목록, 오른쪽 아이템. 왼쪽이나 가운데가 없으면 두 칸
-const wnF = (tag, name, { l = '', m = '', r: R = '', b = '' }) => [
-    `<span class="sm-k">${tag}</span>${name}`,
-    `<div class="sm ue${l && m && R ? '' : R ? (l ? ' ue2' : ' ue3') : ' ue1'}"><div class="sm-t"><h2><span class="sm-k">${tag}</span><span class="sm-n">${name}</span></h2><span class="sp"></span>${b}<button class="btn on" data-gv="x">Close</button></div><div class="sm-g">${l ? `<div class="c L" data-rbl="l">${l}</div>` : ''}${m}${R ? `<div class="c R" id="gvpv">${R}</div>` : ''}</div></div>`,
-    2
-  ],
-  wnM = (t, n, x, b) =>
-    `<section class="p M"><div class="mh"><b class="nnx">${t}</b>${n}<i>${x}</i></div><div class="ls" data-rbl="m" tabindex="0" aria-label="List">${b}</div></section>`,
-  wnS = (h, b, x = '') => `<section class="p"><div class="h"><b>${h}</b>${x}</div>${b}</section>`,
-  // 지금 능력치
-  wnQ = s => {
-    const st = (t, b) => `<span><small>${t}</small><b>${b}</b></span>`,
-      lv = s && lvOf(s);
-    return `<section class="p st"><div class="h"><b>My stats when equipped</b></div><div id="rbh">${X ? st('DPS', fm(X.a.dps)) : ''}${st('Life', defOf().life.toLocaleString())}${lv ? st('Required level', lv.w) : ''}</div></section>`;
-  },
-  gFind = (t, ph, body) =>
-    wnM(t, '', `<input id="gux" value="${esc(guQ)}" placeholder="${ph}" aria-label="${ph}" autocomplete="off">`, `<div id="guxl">${body}</div>`);
-// 룬 창: 왼쪽 소켓, 가운데 룬 목록. 고를 소켓은 RI(-1이면 빈 소켓)
-function gRnW(s, card) {
-  const q = skInfo(s),
-    cur = rnCur(s),
-    id = esc(s.id),
-    n = Math.max(q?.n || 0, cur.length),
-    own = ownW(s) && !S.rn?.[s.id],
-    bond = own ? s.im.bond || [] : [],
-    at = RI >= 0 && RI < cur.length ? RI : cur.length < n ? cur.length : -1,
-    row = (_, i) =>
-      cur[i]
-        ? `<div class="rn an${at === i ? ' at' : ''}"><span>${esc(smKo(cur[i]))}<small>${rnL(cur[i], rkOf(s))
-            .map(l => esc(koL(l)))
-            .join('<br>')}</small></span><button class="btn" data-nb="${id}" data-ni="${i}">Swap</button><button class="x" data-nd="${i}" data-ns="${id}" aria-label="Remove rune">✕</button></div>`
-        : `<button class="rn no${at === i ? ' at' : ''}" data-nb="${id}"><span>${at === i ? 'Empty socket: pick a rune' : 'Empty socket'}</span></button>`;
-  return wnF('Add a rune', esc(sn(s)), {
-    l:
-      wnQ(s) +
-      wnS(
-        'Rune sockets',
-        (n ? Array.from({ length: n }, row).join('') : '<p class="dim ue-n">No sockets.</p>') +
-          (q ? `<div class="ue-n">${skBar(s.id, q)}</div>` : '') +
-          (bond.length ? `<p class="dim ue-n">Bonded (only with something that enables it): ${bond.map(l => esc(koL(l))).join(', ')}</p>` : ''),
-        `<span>${cur.length} / ${n}</span>`
-      ) +
-      (S.rn?.[s.id] ? `<button class="btn" data-nr="${id}">Original runes</button>` : ''),
-    m: wnM(
-      at >= 0 && cur[at] ? `Rune to replace ${esc(smKo(cur[at]))}` : 'Rune to add',
-      '',
-      `<input id="roq" value="${esc(roQ)}" placeholder="Search by rune name or effect" aria-label="Search runes" autocomplete="off">`,
-      n ? `<div id="rol">${rnList(s)}</div>` : '<p class="dim">Add a socket first.</p>'
-    ),
-    r: card
-  });
-}
+const gFind = (h, ph, body) =>
+  `<section class="gb"><div class="gi"><input id="gux" value="${esc(guQ)}" placeholder="${ph}" aria-label="${ph}" autocomplete="off"><div id="guxl">${body}</div></div></section>`;
 function gDlg() {
-  if (GD === 'res')
-    return wnF('Resistances', 'Breakdown', { m: `<div class="c gn-rd">${resBox().replace('<details id="rsd"', '<details open')}</div>` });
+  if (GD === 'res') return ['Show how it adds up', `<div class="gn-rd">${resBox().replace('<details id="rsd"', '<details open')}</div>`];
   if (GD === 'rec') return gRecW();
   const c = gk.startsWith('Charm') && gtab === 'all',
     f = gk.startsWith('Flask') && gtab === 'all',
@@ -12575,51 +12586,36 @@ function gDlg() {
     ph = gk === 'Phyl' && gtab === 'all';
   if (SZ) return [smTk(), szBox(), 2];
   if (j || ph) {
-    const nJ = j ? `Jewel ${gJn + 1}` : 'Phylactery Jewel',
-      J = ph ? phJ() : jCel()[gJn]?.J,
-      cd = gCard(ph ? 'Phyl' : 'Jewel', gJw(J));
     if (GD === 'lib')
-      return wnF('Jewel stash', nJ, {
-        b: `<button class="btn" data-jio="out"${jwG().length ? '' : ' disabled'}>Export to file</button><button class="btn" data-jio="in">Load file</button><button class="btn" data-gv="new">Craft new</button><input type="file" id="jfi" accept=".json,application/json" hidden>`,
-        m: wnM('Stash', `<b>${jwG().length}</b>`, 'Saved on this computer', gLib()),
-        r: cd
-      });
-    if (GD === 'uni') {
-      const L = jUse();
-      return wnF('Swap to a unique', nJ, {
-        m: wnM(
-          'Unique jewels',
-          `<b>${L.length}</b>`,
-          '',
-          `${
-            L.map(z => jUR(z, gJnd())).join('') || '<p class="dim">No unique jewels at this level.</p>'
-          }<p class="dim">Unique jewels with random mods don't count toward DPS. Heart of the Well, Prism of Belief and Pale Sovereign's Demand count once you pick their mods.</p>`
-        ),
-        r: cd
-      });
-    }
+      return [
+        'My jewel library',
+        `<div class="row" style="margin-bottom:12px"><span class="gr dim">Saved on this computer</span><button class="btn" data-jio="out"${jwG().length ? '' : ' disabled'}>Export to file</button><button class="btn" data-jio="in">Load file</button><button class="btn on" data-gv="new">Craft new</button></div><section class="gb"><div class="gi">${gLib()}</div></section><input type="file" id="jfi" accept=".json,application/json" hidden>`
+      ];
+    if (GD === 'uni')
+      return [
+        'Unique jewels',
+        `<section class="gb"><div class="gi">${
+          jUse()
+            .map(z => jUR(z, gJnd()))
+            .join('') || '<p class="dim">No unique jewels at this level.</p>'
+        }<p class="dim">Unique jewels with random mods don't count toward DPS. Heart of the Well, Prism of Belief and Pale Sovereign's Demand count once you pick their mods.</p></div></section>`
+      ];
     if (GD === 'swap')
-      return wnF('Suggested jewels', nJ, {
-        m: wnM(
-          'Suggested rare jewel mods',
-          '',
-          `<label>Base <select id="j-b">${[['', 'Best'], ...JBS.map(b => [b, jbn(b)])].map(([v, t]) => `<option value="${v}"${v === JB ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`,
-          `${jRec()
-            .map(z => jRR(z, gJnd()))
-            .join('')}<p class="dim">Values are the highest rolls.</p>`
-        ),
-        r: cd
-      });
+      return [
+        'Suggested jewels',
+        `<section class="gb"><div class="gh"><h3>Suggested rare jewel mods</h3><label>Base <select id="j-b">${[['', 'Best'], ...JBS.map(b => [b, jbn(b)])].map(([v, t]) => `<option value="${v}"${v === JB ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label></div><div class="gi">${jRec()
+          .map(z => jRR(z, gJnd()))
+          .join('')}<p class="dim">Values are the highest rolls.</p></div></section>`
+      ];
     return null;
   }
-  if (c || f) {
-    const i = +gk.slice(-1);
-    return GD === 'uni'
-      ? wnF('Swap to a unique', esc(gKn(gk)), {
-          m: c ? gFind('Unique charms', 'Search name or effect (e.g. freeze, frenzy)', chFind()) : gFind('Unique flasks', 'Search name or effect', flFind()),
-          r: gCard(gk, c ? gCh(i) : gFl(i))
-        })
-      : null;
+  if (c) {
+    if (GD === 'uni') return [`Unique charms`, gFind('', 'Search name or effect (e.g. freeze, frenzy)', chFind())];
+    return null;
+  }
+  if (f) {
+    if (GD === 'uni') return ['Unique flasks', gFind('', 'Search name or effect', flFind())];
+    return null;
   }
   if (RB) {
     const s2 = RB.set === 2,
@@ -12630,23 +12626,17 @@ function gDlg() {
     s2 = gset === 2 && gW(gk);
   if (!KOI || !AF) return GD ? ['Gear', '<p class="dim">Loading gear info.</p>'] : null;
   if (!s && !s2) return null;
-  const nm = esc(sn(s || gS2(gk)?.s || { name: gKn(gk) })),
-    card = () => gCard(gk, s ? gIt(gk, s) : null);
-  if (GD === 'edit' && s && !s2 && uOf(s)) return ueBox(s);
-  if (GD === 'rune' && s && !s2) return RNS ? gRnW(s, card()) : null;
-  if (GD === 'forge' && s && !s2) return wnF('Runeforging', nm, { l: wnQ(s), m: wnM('Runeforging', '', '', forgeBox(s)), r: card() });
+  const nm = esc(sn(s || gS2(gk)?.s || { name: gKn(gk) }));
+  if (GD === 'edit' && s && !s2) return [`Edit ${nm}`, `<div class="gv-ed">${wornBox(s)}${anCan(s) ? uaBox(s) : ''}</div>`];
+  if (GD === 'rune' && s && !s2) return [`${nm} runes`, `<div class="gv-ed">${runeBox(s)}</div>`];
+  if (GD === 'forge' && s && !s2) return [`${nm} runeforging`, `<div class="gv-ed">${forgeBox(s)}</div>`];
   if (GD === 'uni')
-    return wnF('Swap to a unique', nm, {
-      l: s2 ? wnS('Pick a Set 2 weapon', `<div class="ue-n gv-w2">${ws2Sel(WS, gk)}</div>`) : '',
-      m: gFind('Unique items', 'Search by unique name or effect', gUF()),
-      r: s2
-        ? on2(() => {
-            const q = gSel();
-            return gCard(gk, q ? gIt(gk, q) : null, { noPin: 1 });
-          })
-        : card()
-    });
-  if (GD === 'swap' && s && !s2 && !GM) return wnF('Suggested gear', nm, { m: wnM('Suggested gear', '', '', gRecBox(s)), r: card() });
+    return [
+      `${nm} uniques`,
+      (s2 ? `<section class="gb"><h3>Pick a Set 2 weapon</h3><div class="gi gv-w2">${ws2Sel(WS, gk)}</div></section>` : '') +
+        gFind('', 'Search by unique name or effect', gUF())
+    ];
+  if (GD === 'swap' && s && !s2 && !GM) return [`Suggested gear: ${nm}`, gRecBox(s)];
   return null;
 }
 const gJnd = () => {
@@ -12728,8 +12718,7 @@ function gear() {
   let h = '';
   if (gtab === 'all') h = `<div class="gv-eq">${gDollN()}<section class="gv-det">${gDet()}</section></div>`;
   else h = JD && AF ? gJtab() : '<p class="dim">Loading jewel data.</p>';
-  const y9 = [...R.querySelectorAll('.ue [data-rbl]')].map(e => [e.dataset.rbl, e.scrollTop]),
-    dl = gDlg();
+  const dl = gDlg();
   if (!dl) GD = '';
   R.dataset.m = '1';
   const d2 = R.querySelector('.gv-d2'),
@@ -12739,13 +12728,7 @@ function gear() {
   R.innerHTML = `${`<div class="gn-t">${tb}${resN()}${gtab === 'etc' ? gnJs() : ''}${!GM ? (IM ? `<button class="btn" data-un="1"${HS.length ? '' : ' disabled'}>Undo</button>` : '') : gyV ? '' : `<button class="btn on" data-gd="recgear">Auto-fill gear</button><button class="btn" data-gd="nogear"${r.E.some(s => WU[s.id] || s.cu) ? '' : ' disabled'}>Clear all gear</button>`}</div>`}${h}${dl ? `<div class="gv-ov"><section class="gv-dl${dl[2] === 2 ? ' sm-w' : dl[2] ? ' wd' : ''}" role="dialog" aria-modal="true" aria-label="${dl[0].replace(/<[^>]*>/g, '')}" data-t="${esc(gk + dl[0])}">${dl[2] === 2 ? '' : `<div class="gv-ph"><h2>${dl[0]}</h2><button class="btn" data-gv="x">Close</button></div>`}<div class="gv-db">${dl[1]}</div></section></div>` : ''}`;
   if (!GM) gnBld();
   if (y2) R.querySelector('.gv-d2').scrollTop = y2;
-  if (dl && ot === gk + dl[0]) {
-    R.querySelector('.gv-db').scrollTop = oy;
-    for (const [q, v] of y9) {
-      const e = R.querySelector(`.ue [data-rbl="${q}"]`);
-      if (e) e.scrollTop = v;
-    }
-  }
+  if (dl && ot === gk + dl[0]) R.querySelector('.gv-db').scrollTop = oy;
   for (const q of R.querySelectorAll('[data-w2]')) q.className = q.selectedOptions[0]?.className || '';
 }
 // 장비 새로만들기에서는 부위를 직접 고른다. 고르면 그 부위의 베이스와 옵션으로 창이 바뀐다
@@ -12793,7 +12776,7 @@ const gShut = () => {
     SZ = null;
     gmn = 0;
     uq = guQ = '';
-    RI = -1;
+    RO = null;
   },
   gUp = f => {
     rbUp();
@@ -12809,7 +12792,7 @@ const gClr = id => {
     } else S.mt = { ...S.mt, [id]: 1 };
   });
 };
-async function gAct(a, ri = -1) {
+async function gAct(a) {
   const j = gtab === 'etc',
     p = gk === 'Phyl' && !j,
     c = gk.startsWith('Charm') && !j,
@@ -12936,8 +12919,8 @@ async function gAct(a, ri = -1) {
           s = kt && kt !== k0 ? wpFk(gk, kt) : s0;
         if (!s) return 0;
         if (a === 'edit') {
-          if (!s.cu && uOf(s)) return 1;
-          rbInit(s, !s.cu && s.im?.rar === 'NONE' ? { mods: [] } : undefined);
+          if (!s.cu && (uOf(s) || !s.im || s.im.rar === 'NONE')) return 1;
+          rbInit(s);
         } else {
           const b = s.base?.[0] && KOI.B[s.base[0]] && !uOf(s) ? s.base : (s.og || s).base;
           rbInit(s, { base: b?.[0] ? b : undefined, mods: [] });
@@ -12954,10 +12937,6 @@ async function gAct(a, ri = -1) {
     return;
   }
   GD = a;
-  if (a === 'rune') {
-    RI = ri;
-    roQ = '';
-  }
   gUp(a === 'uni' ? '#gux' : '');
 }
 $('t-gear').addEventListener('click', e => {
@@ -12982,7 +12961,7 @@ $('t-gear').addEventListener('click', e => {
     gset = +d.gs2;
     if (!gW(gk)) gk = 'Weapon 1';
     gUp(`[data-gs2="${gset}"]`);
-  } else if (d.gv) gAct(d.gv, d.ri === undefined ? -1 : +d.ri);
+  } else if (d.gv) gAct(d.gv);
   else if (d.gj) {
     gShut();
     const i = +d.gj,
@@ -24950,9 +24929,10 @@ function gRecW() {
   const s = gnRs();
   if (!s) return null;
   const n = gySg().alt?.[s.id]?.length;
-  return wnF('Suggested gear', `${esc(gKn(gk))}${n ? ` ${n}` : ''}`, {
-    m: `<div class="c">${KOI && AF ? altBox(s) || `<p class="dim">${gyV ? 'No suggested gear.' : 'Nothing saved yet. Save the current item from the gear menu.'}</p>` : '<p class="dim">Loading gear info.</p>'}</div>`
-  });
+  return [
+    `[ ${esc(gKn(gk))} ] Suggested gear${n ? ` <small class="dim">${n}</small>` : ''}`,
+    KOI && AF ? altBox(s) || `<p class="dim">${gyV ? 'No suggested gear.' : 'Nothing saved yet. Save the current item from the gear menu.'}</p>` : '<p class="dim">Loading gear info.</p>'
+  ];
 }
 // 빌드 보기: 코멘트 자리에 고칠 점, 추천 고유, 만들어 둔 장비를 둔다
 function gnBld() {
@@ -25032,7 +25012,7 @@ function gCardN(z, o, { L, rq, R, rw, xs, fx, rn, AF9 }) {
     rr = ['Rare', 'Suggested rares', 'Magic', 'Normal'].includes(z.n2),
     row = (t, b) => `<div class="gv-ln"><span class="gv-tt"></span>${t}${b || '<span></span>'}</div>`;
   return `<article class="gv-card gn-k g-${z.rar}${xs.has('f') ? ' fr' : ''}${xs.has('d') ? ' ab' : ''}"><header class="gv-ct"><span class="gv-im">${gPic(z.u, z.b, '')}</span><div><b>${esc(z.n1)}</b><b>${esc(z.n2)}${rr ? ` ${esc(z.ty)}` : z.ty ? `<small>${esc(z.ty)}</small>` : ''}${z.cor ? ` <span class="gv-cor">${z.cor === 2 ? 'Twice corrupted' : 'Corrupted'}</span>` : ''}</b></div></header>${B ? `<dl>${B}</dl>` : ''}${rq ? `<p class="rq"><span class="dim">Requires:</span> ${rq}</p>` : ''}
-  ${sec('i', 'Implicit', fx.map(y => row(`<span class="gv-mt${y.c ? ' gv-cor' : y.e ? ' no' : y.bo ? ' bo' : ''}">${y.c ? '<em class="gv-tg c">Corrupted</em> ' : y.f ? '<em class="gv-tg r">Runeforging</em> ' : ''}${esc(y.t)}${y.rg ? ` <small class="dim">[${y.rg}]</small>` : ''}${y.em || ''}</span>`)).join(''))}${sec('r', 'Rune sockets', rn.map((y, i) => row(`<span class="gv-mt${y.e ? ' no' : ''}"${y.d ? ` title="${esc(y.t)}"` : ''}>${y.e ? 'Empty rune socket' : esc(y.d || y.t)}</span>`, o.rune ? `<button class="stb" data-gv="rune" data-ri="${y.e ? -1 : i}">${y.e ? 'Add a rune' : 'Swap'}</button>` : '')).join(''))}${z.wj ? sec('r', 'Socketed jewel', [`Socketed jewel: ${z.wj.name}`, ...z.wj.tr.map(t => T(t[1], t[0]))].map((t, i) => row(`<span class="gv-mt${i ? '' : ' no'}">${esc(t)}</span>`)).join('')) : ''}${z.mr ? `<p class="dim">Mods reflected from ${esc(z.mr)}</p>` : ''}${sec('p', 'Prefix', ln(1))}${sec('s', 'Suffix', ln(0))}${sec('u', AF9 ? 'Other modifiers' : z.u ? 'Unique mods' : 'Modifier', ln(undefined))}</article>`;
+  ${sec('i', 'Implicit', fx.map(y => row(`<span class="gv-mt${y.c ? ' gv-cor' : y.e ? ' no' : y.bo ? ' bo' : ''}">${y.c ? '<em class="gv-tg c">Corrupted</em> ' : y.f ? '<em class="gv-tg r">Runeforging</em> ' : ''}${esc(y.t)}${y.rg ? ` <small class="dim">[${y.rg}]</small>` : ''}${y.em || ''}</span>`)).join(''))}${sec('r', 'Rune sockets', rn.map(y => row(`<span class="gv-mt${y.e ? ' no' : ''}"${y.d ? ` title="${esc(y.t)}"` : ''}>${y.e ? 'Empty rune socket' : esc(y.d || y.t)}</span>`, o.rune ? `<button class="stb" data-gv="rune">${y.e ? 'Add a rune' : 'Swap'}</button>` : '')).join(''))}${z.wj ? sec('r', 'Socketed jewel', [`Socketed jewel: ${z.wj.name}`, ...z.wj.tr.map(t => T(t[1], t[0]))].map((t, i) => row(`<span class="gv-mt${i ? '' : ' no'}">${esc(t)}</span>`)).join('')) : ''}${z.mr ? `<p class="dim">Mods reflected from ${esc(z.mr)}</p>` : ''}${sec('p', 'Prefix', ln(1))}${sec('s', 'Suffix', ln(0))}${sec('u', AF9 ? 'Other modifiers' : z.u ? 'Unique mods' : 'Modifier', ln(undefined))}</article>`;
 }
 // ---- 내보내기
 const copy = async (t, m) => {

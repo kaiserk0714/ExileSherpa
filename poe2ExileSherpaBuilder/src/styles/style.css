@@ -15375,113 +15375,34 @@ div.sm {
   height: 22px;
   object-fit: contain;
 }
-.ue2 .sm-g {
-  grid-template-columns: minmax(330px, 40fr) minmax(350px, 45fr);
-  justify-content: center;
-}
-.ue3 .sm-g {
-  grid-template-columns: minmax(400px, 68fr) minmax(350px, 32fr);
-}
-.ue1 .sm-g {
-  grid-template-columns: minmax(0, 1fr);
-}
-.ue .ls .opt,
-.ue .ls .gi {
-  padding-left: 12px;
-  padding-right: 12px;
-}
-.ue .ls #guxl > p,
-.ue .ls #rol > p {
-  margin: 0;
-  padding: 10px 12px;
-}
-.ue .ls .gb {
-  border: 0;
-  background: none;
-  margin: 0;
-}
-.ue .ls .gb > .gh,
-.ue .ls .gb > h3 {
-  display: none;
-}
-.ue .ls .gi {
-  padding-top: 6px;
-}
-.ue .ls .gi .opt {
-  padding-left: 0;
-  padding-right: 0;
-}
-.sm .mh #gux {
-  width: 300px;
-  min-height: 32px;
-  padding: 3px 10px;
-  font-size: 15px;
-}
-.ue .rn.an small {
-  display: block;
-}
-.ue .rn.an {
-  padding-top: 7px;
-  padding-bottom: 7px;
-}
-.sm .rn.at {
-  background: #26303b;
-  box-shadow: inset 3px 0 0 #e0b868;
-}
-.ue .rn .btn {
-  min-height: 30px;
-  padding: 0 12px;
-  font-size: 14px;
-}
-.ue .mh label {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0;
-}
-.ue-r {
+.ua-r {
   display: grid;
-  gap: 5px;
-  padding: 9px 12px;
-  border-bottom: 1px solid #2b333c;
-  font-weight: 600;
-}
-.ue-r:last-child {
-  border-bottom: 0;
-}
-.ue-v {
-  display: flex;
+  grid-template-columns: minmax(0, 1fr) 70px 72px;
+  gap: 10px;
   align-items: center;
-  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(155, 166, 178, 0.18);
 }
-.sm .ue-v input {
-  width: 76px;
-  height: 30px;
-  min-height: 0;
-  padding: 0 4px;
-  text-align: center;
-  font-weight: 700;
-}
-.ue-v small {
+.ua-r small {
+  display: block;
   color: #9ba6b2;
-  font-size: 13.5px;
-  font-weight: 400;
+  font-size: 13px;
 }
-.ue-v small.dn {
-  color: var(--bad);
+.ua-r > .u {
+  color: #4fd39a;
+  font-weight: 700;
+  text-align: right;
 }
-.sm .ue-n {
-  margin: 0;
-  padding: 10px 12px;
+.ua-r > .u.dn {
+  color: #ff9b94;
 }
-.ue .h .lk {
-  margin-left: auto;
+.ua-r .btn {
+  justify-content: center;
+  padding: 0;
+  min-height: 34px;
 }
-@media (max-width: 1180px) {
-  .ue2 .sm-g,
-  .ue3 .sm-g {
-    grid-template-columns: minmax(0, 1fr);
-  }
+#uaq {
+  width: 100%;
 }
 .sm .tr:has(.emo) > b {
   grid-column: 1 / 3;

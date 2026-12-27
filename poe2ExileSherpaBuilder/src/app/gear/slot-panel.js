@@ -62,6 +62,58 @@ const corOf = s => {
     im = ownW(s, u);
   return im && im.cor ? im.cor : skInfo(s)?.c || snOf(s)?.c || 0;
 };
+function wornBox(s) {
+  const u = uOf(s),
+    im = imOf(s, u),
+    own = ownW(s, u),
+    none = im && im.rar === 'NONE',
+    c = corOf(s),
+    ed = !!u || !!own || !!s.cu,
+    R = none ? [] : rowsOf(s),
+    n = t => R.filter(o => o.g === t),
+    P = n('P'),
+    Q = n('S'),
+    iv = ivOf(s) && Object.keys(ivOf(s).v).length;
+  const mc = s.cu && !u && magS(s) ? 1 : 3,
+    chip = (h, k = '') => `<span class="chp ${k}">${h}</span>`,
+    name = none ? '비어 있음' : u ? fulN(u) : s.base ? bn(s.base) : sn(s),
+    ql = own ? own.qual : s.cu ? im.qual : null;
+  const sec = (h, L, k, cap) =>
+    L.length
+      ? `<h4 class="${k}">${h}${cap ? ` ${L.length} / ${cap}` : ''}</h4>${L.map(o => rowH(o, ed, o.g === 'I' && R.some(q => q.g !== 'I' && tkey(q.L[0].l) === tkey(o.L[0].l)) ? 0 : s)).join('')}`
+      : '';
+  const U = n('U'),
+    mv = U.filter(o => !/^Grants Skill/i.test(o.L[0].l) && toks(o.L[0].src || '').some(q => q.r)),
+    fx = U.filter(o => !mv.includes(o));
+  return `<section class="gb"><h3>착용 중인 장비</h3><div class="gi"><div class="chps">${chip(none ? esc(name) : dlk(u ? u.n : s.base?.[0] || '', name, rqS(s, u)), 'nm')}${none || skInfo(s) ? '' : own ? chip(c === 2 ? '더블 타락' : c ? '타락함' : '타락 안 함', c ? 'cor' : '') : `<button class="chp ${c ? 'cor' : ''}" data-cor="${esc(s.id)}" aria-pressed="${!!c}" title="눌러서 바꾸기">${c ? '타락함' : '타락 안 함'}</button>`}${ql !== null && !none ? chip(`퀄리티 ${ql}%`) : ''}${im && im.cat && !none ? chip(`촉매 ${im.cat[1]}%`) : ''}${(z => (z ? chip(`착용 레벨 ${z.w}`) + (z.i ? chip(`아이템 레벨 ${lvIt(z)}`) : '') : ''))(lvOf(s))}${rfOf(s, u) ? chip('룬벼림', 'fg') : ''}${!own && !none && !u ? chip(s.cu ? (GM ? rarn(s) : '시뮬레이션한 희귀') : '추천 목표') : ''}</div>${none || !skInfo(s) ? '' : skBar(s.id, skInfo(s))}
+  ${sec('기본 옵션', n('I'), '')}${sec('액체 감정 주입', n('C').filter(o => isAn(o.L[0].l)), '')}${sec('타락 옵션', n('C').filter(o => !isAn(o.L[0].l)), 'cr')}${sec('접두', P, 'px', mc)}${sec('접미', Q, 'sx', mc)}${sec(u ? '' : '기타 옵션', n(''), '')}${mv.length ? `<h4>수치가 변하는 옵션</h4>${mv.map(o => rowH(o, 1, s)).join('')}` : ''}${fx.length ? `<h4>고정 효과</h4>${fx.map(o => rowH(o, 0, s)).join('')}` : ''}
+  ${mirBox(s, u)}${none ? `<p class="dim">${GM ? '이 부위는 비어 있어요. 고유는 아래에서 찾아 끼우고, 마법과 희귀는 직접 만들어 끼우세요.' : '이 부위는 비어 있어요. 아래 추천 장비에서 골라 끼우세요.'}</p>` : `<p class="dim">${GM && !gyV ? '꼭 있어야 하는 옵션은 왼쪽 필수를 눌러 표시하세요. ' : ''}${u ? '' : AF ? 'T1이 가장 높은 티어예요. ' : '티어를 불러오는 중이에요. '}${ed ? '숫자를 고치면 DPS와 저항이 바로 다시 계산돼요.' : `추천 목표예요(완성도 100% 수치, DPS에는 ${Math.round(S.q * 100)}%로 계산). 숫자를 바꾸려면 장비 메뉴에서 장비 새로만들기를 누르세요.`}</p>`}${iv ? `<button class="lk" data-ivr="${esc(s.id)}">처음 수치로</button>` : ''}</div></section>`;
+}
+function runeBox(s) {
+  const q = skInfo(s);
+  if (!q || (s.im && s.im.rar === 'NONE' && !uOf(s) && !s.cu)) return '';
+  const cur = rnCur(s),
+    nmR = n => T(KOI?.R?.[n] || RNS?.get(n)?.[1], n),
+    own = ownW(s) && !S.rn?.[s.id],
+    sum = own ? (s.im.rl || []).filter(l => !/^Bonded: /i.test(l)) : s.rn || s.rnx || [],
+    bond = own ? s.im.bond || [] : [],
+    id = esc(s.id);
+  const slotR = i => {
+    const n = cur[i];
+    return n
+      ? `<li><span class="gr"><b class="rn">${esc(nmR(n))}</b><small>${
+          RNS
+            ? rnL(n, rkOf(s))
+                .map(l => esc(koL(l)))
+                .join('<br>')
+            : ''
+        }</small></span><button class="lk" data-nd="${i}" data-ns="${id}">빼기</button><button class="btn" data-nb="${id}" data-ni="${i}">바꾸기</button></li>`
+      : `<li class="em"><span class="gr">빈 소켓</span><button class="btn" data-nb="${id}">룬 넣기</button></li>`;
+  };
+  return `<section class="gb" id="rnb"><div class="gh"><h3>룬 소켓 정보</h3><span>${q.n}개</span><span class="gr"></span><span>소켓은 장비 수정하기나 장비 새로만들기에서 추가해요.</span></div><div class="gi">${q.n ? `<ul class="rns">${Array.from({ length: Math.max(q.n, cur.length) }, (_, i) => slotR(i)).join('')}</ul>` : '<p class="dim">소켓이 없어요.</p>'}
+  ${RO === s.id ? `<div class="rnf"><div class="row"><b class="gr">${RI >= 0 && cur[RI] ? `${esc(nmR(cur[RI]))} 자리에 넣을 룬` : '장착할 룬'}</b><button class="lk" data-nc="1">닫기</button></div><input id="roq" value="${esc(roQ)}" placeholder="룬·효과 검색" aria-label="룬 검색" autocomplete="off"><div class="axl" id="rol">${rnList(s)}</div></div>` : ''}
+  ${sum.length ? `<p class="rsm">룬 합계: <b>${sum.map(l => esc(koL(l))).join(', ')}</b></p>` : ''}${bond.length ? `<p class="dim">결속 옵션(켜 주는 효과가 있을 때만): ${bond.map(l => esc(koL(l))).join(', ')}</p>` : ''}${!ownW(s) && cur.length && !S.rn?.[s.id] ? '<p class="dim">내 장비에 끼워 둔 룬을 그대로 옮긴 상태예요.</p>' : ''}${S.rn?.[s.id] ? `<button class="lk" data-nr="${id}">처음 룬으로</button>` : ''}</div></section>`;
+}
 // 옵션 줄 하나가 내 스킬 어디에 도움이 되는지
 const LVT = {
     fire: 'Fire',
@@ -606,6 +658,37 @@ function subRecL(z) {
       .slice(0, 6);
   return { L };
 }
+// 검색 목록은 검색 칸 밖을 누르거나 Tab, Esc로 벗어나면 닫는다
+const AXQ = {
+  roq: [
+    'rol',
+    () => {
+      roQ = '';
+    },
+    () => rnList(r.E.find(s => s.id === RO))
+  ]
+};
+const axAll = () => [...Object.entries(AXQ).map(([id, z]) => [$(id), $(z[0]), z[1]])].filter(z => z[0] && z[1]);
+function axShut(...keep) {
+  for (const [f, l, z] of axAll()) {
+    if (keep.some(k => k && (k === f || k.closest?.('.axl,#uxl')?.id === l.id || l.contains(k)))) continue;
+    if (l.innerHTML) l.innerHTML = '';
+    f.value = '';
+    z();
+  }
+}
+document.addEventListener('focusin', e => {
+  const z = AXQ[e.target.id];
+  if (z && z[0] !== 'uxl' && !$(z[0]).innerHTML) $(z[0]).innerHTML = z[2]();
+});
+document.addEventListener('click', e => axShut(document.activeElement, e.target));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Tab') setTimeout(() => axShut(document.activeElement));
+  else if (e.key === 'Escape' && axAll().some(z => z[0] === document.activeElement || z[1].contains(document.activeElement))) {
+    axShut();
+    document.activeElement.blur();
+  }
+});
 // 장착 보조 젬 소켓 수
 const skMax = () => (IM ? Math.min(5, r.skN || r.U.main.length) : gsN(r.P.g)),
   skFull = () => r.U.main.length >= skMax();

@@ -115,7 +115,7 @@ function forgeBox(s) {
       const m = rfMk(itK(s, u), b, u, i),
         on = f && f.i === i,
         d = X ? dTry(s, { ...s, rf: m }, u) / Math.max(1, base) - 1 : 0;
-      return `<div class="opt${on ? ' on' : ''}"><div class="gr"><b>${on ? '룬벼림한 상태' : L.length > 1 ? `룬벼림 결과 ${i + 1}` : '룬벼림하면'}</b> <small>${/^Runem/.test(m.n) ? '룬숙련' : '룬벼림'} ${esc(T(u ? u.bk : KOI?.B[b]?.[0], b))}</small> ${dpT(d)}${m.lv > S.lv ? ` <small class="dn">레벨 ${m.lv} 필요</small>` : ''}<small class="ef fgl">${ln(m)}</small></div><button class="btn${on ? ' on' : ''}" data-fg="${on ? -1 : i}" data-fs="${id}"${on || lvOk(m.lv) ? '' : ' disabled'}>${on ? '룬벼림 취소' : '룬벼림하기'}</button></div>`;
+      return `<div class="opt${on ? ' on' : ''}"><div class="gr"><b>${on ? '룬벼림한 상태' : L.length > 1 ? `룬벼림 결과 ${i + 1}` : '룬벼림하면'}</b> <small>${/^Runem/.test(m.n) ? '룬숙련' : '룬벼림'} ${esc(T(u ? u.bk : IP.ko?.(b), b))}</small> ${dpT(d)}${m.lv > S.lv ? ` <small class="dn">레벨 ${m.lv} 필요</small>` : ''}<small class="ef fgl">${ln(m)}</small></div><button class="btn${on ? ' on' : ''}" data-fg="${on ? -1 : i}" data-fs="${id}"${on || lvOk(m.lv) ? '' : ' disabled'}>${on ? '룬벼림 취소' : '룬벼림하기'}</button></div>`;
     }).join('');
   return H(
     `${R}${L.length > 1 ? `<p class="dim">이 고유는 룬벼림 결과가 ${L.length}가지예요. 원하는 결과를 고르세요.</p>` : ''}<p class="dim">옵션, 퀄리티, 룬을 다 정한 뒤 마지막에 하세요. 한 번만 할 수 있고, 타락한 뒤에는 못 해요.</p>`

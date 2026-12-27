@@ -1,0 +1,87 @@
+/* 한국어·영어 버튼 크기 기준 (Agent.DS 시안, 사용자 확인 전). style.css 뒤에 붙인다. 두 디자인 공통 */
+/* 원칙: 버튼 글자는 한 줄, 폭은 두 언어 중 긴 쪽에 맞춘 최소 폭 */
+.btn, .itab button, .dp-b button, .bd-tabs button, #tabs button, #tsw button, #gsub button, #nf button, .aop button, .bd-badge, .bd-st, #bd .bd-t th { white-space: nowrap; }
+/* 1. 상단 */
+#skb { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+#skb > :first-child { overflow: hidden; text-overflow: ellipsis; }
+#njb { min-width: 114px; text-align: center; justify-content: center; }
+/* 2. 창·글쓰기·글 보기의 단추: 짧은 것 88, 중간 120, 긴 것 168 */
+dialog .row > .btn, .bd-row > .btn, .bd-nav > .btn, .bd-act .r > .btn, .bd-h .btn, .ad-foot .btn { min-width: 88px; }
+#svi { min-width: 160px !important; }
+#dlg a.btn { min-width: 154px; text-align: center; }
+.bd-nav > .btn { min-width: 92px; }
+.bd-h .btn, .bd-bar .btn { min-width: 124px; }
+#rzs, #svs, #tsr, #acg, #gyo { min-width: 168px !important; }
+#svo { min-width: 200px !important; }
+#gmgo { min-width: 136px !important; }
+.au-h > .btn { width: 46px; min-width: 46px; padding-left: 0; padding-right: 0; }
+.bd-foot .btn { min-width: 116px; }
+.bd-list > .btn { min-width: 116px; }
+.bd-cf .btn, .bd-bld .bt .btn { min-width: 148px; }
+.bd-act .r button:not(.btn), .bd-cm .r button { min-width: 44px; }
+/* 3. 게시판 */
+#bd .bd-flt .btn { min-width: 108px; }
+#bd .bd-flt [data-ascbtn] { min-width: 128px; }
+#bd .bd-sr select { width: 104px; }
+.bd-t .v { width: 76px; }
+#bd .bd-badge { display: inline-block; min-width: 52px; text-align: center; box-sizing: border-box; }
+.bd-st { display: inline-block; min-width: 78px; text-align: center; box-sizing: border-box; }
+/* 4. 서버 관리 */
+.ad-sub .btn { min-width: 128px; }
+.dl.ad .bd-tabs button { min-width: 104px; }
+.dl.ad .ad-foot .btn, .dl.ad .ad-f form .btn { min-width: 104px; }
+.dl.ad .ad-foot .btn.bad { min-width: 116px; }
+.dl.ad .ad-m .btn { min-width: 94px; }
+.dl.ad .a .btn { min-width: 66px; }
+.dl.ad .ad-per .btn { min-width: 58px; }
+.au-me .bd-tabs button { min-width: 108px; }
+/* 5. 빌드 화면 */
+#nf button { min-width: 94px; }
+#tsw button { min-width: 112px; }
+#mine { min-width: 108px; }
+#gsub button { min-width: 76px; }
+.itab button { min-width: 88px; }
+.gn-r > .lk { min-width: 100px; }
+.gv-ln .stb { min-width: 90px; }
+.dp-w .seg button, .dp-u .seg button { min-width: 92px; }
+#t-def .dp-b button, #t-gdef .dp-b button { min-width: 118px; }
+#t-def .dp-b button:nth-child(n+3), #t-gdef .dp-b button:nth-child(n+3) { min-width: 146px; }
+#t-def .dp-b button:has(small, em, b, i, span), #t-gdef .dp-b button:has(small, em, b, i, span) { min-width: 216px; }
+.gy-h > .btn { min-width: 152px; }
+#t-asc .row > .btn { min-width: 156px; }
+.aop button { min-width: 106px; }
+.glt > .btn { min-width: 120px; }
+.gqr .btn { min-width: 152px; }
+.grb .btn { min-width: 80px; }
+#t-gear .gn-t .btn:not(.gn-j *) { min-width: 112px; }
+.gv-dh > .btn, .gv-dh .gv-mw > .btn { min-width: 84px; justify-content: center; }
+.gn-j .btn { min-width: 136px; }
+.jq .gv-det [data-gv].btn:not(.gv-dh *) { min-width: 108px; }
+.jq .gv-det [data-gv=lib].btn:not(.gv-dh *) { min-width: 136px; }
+#d-boss { width: 226px; }
+#d-part { width: 166px; }
+#d-uni { width: 180px; }
+#t-dps .dp-b button, #t-gdps .dp-b button { min-width: 102px; }
+#t-dps .dp-b button:nth-child(2), #t-gdps .dp-b button:nth-child(2) { min-width: 74px; }
+#t-dps .dp-b button:nth-child(4), #t-gdps .dp-b button:nth-child(4) { min-width: 192px; }
+#t-dps .dp-b button:nth-child(5), #t-gdps .dp-b button:nth-child(5) { min-width: 130px; }
+#usr .usr-card.ad3 { grid-template-columns: repeat(3, 1fr); }
+/* 6. 휴대폰 */
+@media (max-width: 860px) {
+  .dl.ad .bd-tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .dl.ad .bd-tabs button { min-width: 0; padding-left: 4px; padding-right: 4px; }
+  .au-me .bd-tabs, .dp-b { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .dp-b button { flex: none; }
+  .au-me .bd-tabs button { flex: 1; min-width: 0; padding-left: 6px; padding-right: 6px; }
+  .dl.ad .ad-main.two { display: flex; flex-direction: column; overflow-y: auto; }
+  .dl.ad .ad-main.two > .ad-box { flex: none; width: 100%; box-sizing: border-box; }
+  .dl.ad .ad-main.two > .ad-box { height: auto; max-height: none; }
+  .dl.ad .ad-main.two > .ad-box > .ad-m { flex: none; }
+  .dl.ad .ad-main.two > .ad-box:first-child > .ad-m { max-height: 190px; overflow-y: auto; }
+  .dl.ad .ad-foot, .dl.ad .ad-per { flex-wrap: wrap; }
+  .dl.ad .ad-per .btn { min-width: 100px; flex: 0 0 100px; }
+  .gv-dh .trs > .btn { min-width: 66px; }
+  .gv-dh .gv-mw > .btn { min-width: 104px; }
+  .gn-t { flex-wrap: wrap; }
+  .gn-t .gn-r, .gn-j { flex: 1 1 100%; flex-wrap: wrap; padding-left: 0; border-left: 0; }
+}

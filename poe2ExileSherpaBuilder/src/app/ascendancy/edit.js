@@ -4,10 +4,12 @@ const aM = () => E.AN[S.asc],
   aCost = L => L.filter(i => !aM().get(i).e.f).length;
 const aMaxL = l => (l < 24 ? 0 : l < 45 ? 2 : l < 60 ? 4 : l < 75 ? 6 : 8),
   aMax = () => Math.max(aMaxL(S.lv), !GM && IM && IM.asc === S.asc ? aCost(IM.an) : 0);
-// 시작점에서 이어진 것만 남긴다
+const aWm = L => L.filter(i => aM().get(i)?.e.wm);
+// 시작점에서 이어진 것만 남긴다. 무기 숙련은 세트 수까지만
 function aLink(L) {
   const m = aM(),
-    F = new Set(L),
+    W = aWm(L).slice(E.WMN),
+    F = new Set(L.filter(i => !W.includes(i))),
     ok = new Set([aSt()]),
     q = [aSt()];
   while (q.length)
@@ -47,6 +49,7 @@ function aAdd(L, id) {
   const m = aM(),
     n = m.get(id);
   if (n.e.q) L = aLink(L.filter(i => !m.get(i).e.q));
+  if (n.e.wm && aWm(L).length >= E.WMN) L = L.filter(i => i !== aWm(L).pop());
   const F = new Set([...L, aSt()]),
     par = new Map([...F].map(i => [i, 0])),
     q = [...F];

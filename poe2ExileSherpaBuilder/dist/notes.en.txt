@@ -1,3 +1,10 @@
+# 1.71.15 | 2026-12-28 | Fixed
+## Ascendancy
+- Manifold Master now allows one Weapon Mastery node per weapon set, up to 3
+## Skills
+- Ascendancy and gear skills now show the item or ascendancy node they come from
+- Added missing pictures for ascendancy and gear skills such as Blood Sacrifice
+
 # 1.71.14 | 2026-12-28 | Changed
 ## Ascendancy
 - Fanned out the Master at Arms Weapon Mastery and Artefact nodes so they no longer overlap

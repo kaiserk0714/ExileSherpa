@@ -2802,6 +2802,7 @@ $('tsw').addEventListener('click', e => {
 const w3On = () => !!r && r.A.order.includes(50042);
 // 불러온 캐릭터의 세트별 무기, 패시브, 스킬도 올라온 쪽에 맞춘다
 function w3Im() {
+  E.sw3 = !!S.v3;
   document.body.classList.toggle('v3', !!S.v3);
   const l = $('lgs')?.lastChild; // 트리 아래 설명은 고정 글자라 직접 바꾼다
   if (l?.nodeType === 3) l.data = l.data.replace(/(세트|Set) [23]/, `$1 ${S.v3 ? 3 : 2}`);
@@ -4129,7 +4130,7 @@ const gKind = g => {
 };
 // 젬 그림: GGG 이미지 서버 주소를 그대로 불러오고, 거기 주소가 없는 젬만 PoE2DB에서 받아 둔 dist/img/ 를 쓴다. 주소가 없거나 못 불러오면 위 기호가 남는다
 let ICN = null;
-fetch(AT + 'icons.json?v=9bad71c2')
+fetch(AT + 'icons.json?v=2b3dbcf5')
   .then(x => x.json())
   .then(x => {
     ICN = x;
@@ -4139,7 +4140,7 @@ fetch(AT + 'icons.json?v=9bad71c2')
   .catch(() => {});
 const ICS = new Map(),
   icImg = n => {
-    const i = ICN?.g[n],
+    const i = ICN?.g[n] ?? ICN?.x?.[skKey(n)],
       v = i === undefined ? '' : ICN.u[i],
       u = !v
         ? ''
@@ -4444,12 +4445,28 @@ const GXG = new Map(),
     }
     return GXG.get(n);
   };
-const gXsrc = z => (z.src === 'i' ? '장비가 주는 스킬' : z.src ? '전직이 주는 스킬' : 'DPS 계산 제외');
+const gXset = z => (!/^Weapon/.test(z.sl || '') ? 0 : /Set 3/.test(z.sl) ? 3 : /Swap/.test(z.sl) ? 2 : 1);
+// 스킬이 연결된 장비나 전직 노드 이름
+const gXsrc = z => {
+  if (z.src === 'a') {
+    const n = E.AN[S.asc]?.get(+z.at),
+      p = n?.e.o ? r.A.pick(n.id) : null,
+      o = p === null ? null : n.e.o[p];
+    return n ? `전직 노드: ${nm(n)}${o ? ` → ${T(o[3], o[0])}` : ''}` : '전직이 주는 스킬';
+  }
+  if (z.src !== 'i') return 'DPS 계산 제외';
+  const i = (z.at || '').lastIndexOf(', '),
+    u = i > 0 && D.U.find(q => q.n === z.at.slice(0, i)),
+    b = (z.at || '').slice(i + 2),
+    w = gXset(z);
+  return b ? `장비: ${u ? gn(u) : T(KOI?.B[b]?.[0], b)}${w ? `, ${RM(w)}` : ''}` : '장비가 주는 스킬';
+};
 // 화면용 스킬 줄. 직접 바꾼 젬(S.gs, S.mg)이 있으면 그것을 쓴다
 const gXz = x => {
   const g = gXg(x.n);
   g.lv = x.lv || 1;
   g.src = gXsrc(x);
+  g.set = gXset(x);
   return {
     g,
     k: '',
@@ -4468,7 +4485,7 @@ const gXz = x => {
 };
 const gXnote = g => {
   const v = g.xs.dot?.[Math.min(g.xs.dot.length, g.lv) - 1];
-  return `${g.src}. ${g.xs.t || ''}${v ? `. 1초마다 ${(v / 60).toFixed(1)}의 물리 피해` : ''}`;
+  return `${esc(g.src)}. ${g.xs.t || ''}${v ? `. 1초마다 ${(v / 60).toFixed(1)}의 물리 피해` : ''}`;
 };
 const GXN = { 'Demon Magus': '악마 신관' };
 function gLeft(c) {
@@ -4567,7 +4584,7 @@ function gLeft(c) {
           IM.xs
             .map(x => {
               const z = gXz(x);
-              return card(z.g, z, gXsrc(x), sup(z)).replace('data-gs="', 'data-gxs="');
+              return card(z.g, z, esc(gXsrc(x)), sup(z)).replace('data-gs="', 'data-gxs="');
             })
             .join('')
         )
@@ -4653,7 +4670,7 @@ function gMid(c) {
         ? ''
         : `${mnOk(g) ? `<button class="btn" data-gms="${esc(g.n)}">주력으로 바꾸기</button>` : ''}<button class="btn" data-kd="${esc(g.n)}">스킬 빼기</button>`
       : '<button class="btn" data-gmp="1">주력 스킬 바꾸기</button>',
-    head = `<section class="gbx ghd"><div class="ghr">${gIc(g).replace('gic', 'gic xl')}<div class="gr gh1"><h2>${gl(g)}</h2><div class="gh2"><span class="dim">레벨 ${gLv(g)}, ${z ? (own ? `정신력 스킬, ${spc3(z)}` : '보조 스킬') : `주력 스킬, ${r.S.main ? `${r.S.main.n}마리 소환, ` : ''}${ek(r.P.mainEl)}, ${wn(r.P.weapon)}`}</span><div class="gts">${tagH(g)}${gSyn(s1)}${WS ? `<span class="gtg">${['', RM(1), RM(2), '세트 1·2 공용'][ZZ.setOf(g, r, WS, S.ws)]}</span>` : ''}${(S.ak || []).includes(g.n) ? '<span class="gtg">직접 추가</span>' : ''}</div></div></div><div class="gdp">${big}</div></div>${qBox(g).replace('<!--gq-->', () => `<div class="gqr">${bt}</div>`)}<p class="dim gsc">${why0 ? `${why0}. ` : ''}${g.xs ? gXnote(g) : skc(g)}</p></section>`;
+    head = `<section class="gbx ghd"><div class="ghr">${gIc(g).replace('gic', 'gic xl')}<div class="gr gh1"><h2>${gl(g)}</h2><div class="gh2"><span class="dim">레벨 ${gLv(g)}, ${z ? (own ? `정신력 스킬, ${spc3(z)}` : '보조 스킬') : `주력 스킬, ${r.S.main ? `${r.S.main.n}마리 소환, ` : ''}${ek(r.P.mainEl)}, ${wn(r.P.weapon)}`}</span><div class="gts">${tagH(g)}${gSyn(s1)}${g.xs ? (g.set ? `<span class="gtg">${RM(g.set)}</span>` : '') : WS ? `<span class="gtg">${['', RM(1), RM(2), '세트 1·2 공용'][ZZ.setOf(g, r, WS, S.ws)]}</span>` : ''}${(S.ak || []).includes(g.n) ? '<span class="gtg">직접 추가</span>' : ''}</div></div></div><div class="gdp">${big}</div></div>${qBox(g).replace('<!--gq-->', () => `<div class="gqr">${bt}</div>`)}<p class="dim gsc">${why0 ? `${why0}. ` : ''}${g.xs ? gXnote(g) : skc(g)}</p></section>`;
   const L = c.L,
     pm = new Map(r.U.main.map(q => [q.s.n, q])),
     ro = false,
@@ -7683,10 +7700,12 @@ const aM = () => E.AN[S.asc],
   aCost = L => L.filter(i => !aM().get(i).e.f).length;
 const aMaxL = l => (l < 24 ? 0 : l < 45 ? 2 : l < 60 ? 4 : l < 75 ? 6 : 8),
   aMax = () => Math.max(aMaxL(S.lv), !GM && IM && IM.asc === S.asc ? aCost(IM.an) : 0);
-// 시작점에서 이어진 것만 남긴다
+const aWm = L => L.filter(i => aM().get(i)?.e.wm);
+// 시작점에서 이어진 것만 남긴다. 무기 숙련은 세트 수까지만
 function aLink(L) {
   const m = aM(),
-    F = new Set(L),
+    W = aWm(L).slice(E.WMN),
+    F = new Set(L.filter(i => !W.includes(i))),
     ok = new Set([aSt()]),
     q = [aSt()];
   while (q.length)
@@ -7726,6 +7745,7 @@ function aAdd(L, id) {
   const m = aM(),
     n = m.get(id);
   if (n.e.q) L = aLink(L.filter(i => !m.get(i).e.q));
+  if (n.e.wm && aWm(L).length >= E.WMN) L = L.filter(i => i !== aWm(L).pop());
   const F = new Set([...L, aSt()]),
     par = new Map([...F].map(i => [i, 0])),
     q = [...F];
@@ -8047,7 +8067,7 @@ function nbFill(k) {
     let L = [...r.A.order];
     for (const i of R.A.order) {
       const n = aM().get(i);
-      if (!n || L.includes(i) || n.t !== 1) continue;
+      if (!n || L.includes(i) || n.t !== 1 || (n.e.wm && aWm(L).length >= E.WMN)) continue;
       const N = aAdd(L, i);
       if (N && aCost(N) <= aMax()) L = N;
     }

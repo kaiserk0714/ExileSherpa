@@ -689,6 +689,8 @@
 "새 탭에서 열려요. 거래소에 로그인되어 있어야 하고, 즉시 구매할 수 있는 매물만 찾아요. 매물이 없으면 맞을 개수나 수치 기준을 낮추세요.": "Opens in a new tab. You need to be logged in to the trade site, and it only finds instant buyouts. If nothing shows up, lower the match count or values.",
 "닉네임 뒤의 #숫자까지 넣으세요. 예: 닉네임#1234": "Include the # number. Example: Name#1234",
 "장비가 주는 스킬": "Skills from your gear",
+"장비: §§": "Gear: §§",
+"전직 노드: §§": "Ascendancy node: §§",
 "언제 몇 번 나가는지가 전투마다 달라서 위 DPS에는 더하지 않았어요.": "How often it goes off depends on the fight, so it is not in the DPS above.",
 "직접 때리는 피해가 없거나 상황에 따라 달라서 계산하지 않았어요.": "It deals no direct damage or depends on the situation, so it was not calculated.",
 ", 재사용 대기시간 §초": ", cooldown § s",

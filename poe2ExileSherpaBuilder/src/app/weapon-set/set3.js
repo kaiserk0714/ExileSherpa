@@ -3,6 +3,7 @@
 const w3On = () => !!r && r.A.order.includes(50042);
 // 불러온 캐릭터의 세트별 무기, 패시브, 스킬도 올라온 쪽에 맞춘다
 function w3Im() {
+  E.sw3 = !!S.v3;
   document.body.classList.toggle('v3', !!S.v3);
   const l = $('lgs')?.lastChild; // 트리 아래 설명은 고정 글자라 직접 바꾼다
   if (l?.nodeType === 3) l.data = l.data.replace(/(세트|Set) [23]/, `$1 ${S.v3 ? 3 : 2}`);

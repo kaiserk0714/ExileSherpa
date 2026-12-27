@@ -22,6 +22,7 @@ D[0]['SQ'] = json.load(open('squire.json'))
 w([u.pop('raw') for u in D[0]['U']], 'uraw.json'); w(D, 'data.json')
 P
 if [ -d /home/claude/src/ee2 ]; then python3 ../tools/build/icons.py; python3 -W ignore ../tools/build/iicons.py > /dev/null; fi
+python3 ../tools/build/gicons.py
 
 # 2) 화면 코드: order.txt 순서대로 이어 붙여 블록 하나로 감싼다
 { echo '{'; grep -v '^#' ../app/order.txt | sed 's#^#../app/#' | xargs cat; echo '}'; } > "$DIST/app.js"

@@ -1219,7 +1219,8 @@ function prep(D, E, r, nodes, E0, uni0) {
     return L.length ? { ...s, mods: [...L.map(l => [l, l]), ...s.mods] } : s;
   });
   if (gv.size) N2 = [...N2, ...gv.keys()];
-  const asc = r.A.hide && r.A.hide.length ? r.A.order.filter(i => !r.A.hide.includes(i)) : r.A.order,
+  const hd = E.ascHide(r, r.A.ws || 1),
+    asc = hd.length ? r.A.order.filter(i => !hd.includes(i)) : r.A.order,
     AL = asc.flatMap(i => {
       const n = E.AN[r.o.asc].get(i),
         p = r.A.pick(i);
@@ -1280,6 +1281,7 @@ function makeEngine(D, ASC, SPI) {
     for (const n of m.values())
       if (n.e.m && WMK[n.n]) {
         delete n.e.m;
+        n.e.wm = 1;
         n.k = WMK[n.n];
       }
   // 마스터 앳 암즈: 무기 숙련과 유물 노드를 부모 둘레에 부채꼴로 벌린다 [노드, 부모, 반지름, 각도]
@@ -2044,6 +2046,28 @@ function makeEngine(D, ASC, SPI) {
     return { order, val, pts, start };
   }
 
+  // 무기 숙련은 무기 세트마다 1개. [세트 1, 세트 2, 세트 3]에 걸린 노드
+  const WMN = 3,
+    wmOf = r => {
+      const m = AN[r.o.asc],
+        o = Array(WMN).fill(null),
+        rest = [];
+      for (const i of r.A.order.filter(i => m.get(i)?.e.wm)) {
+        const k = r.IM ? r.IM.w.findIndex((w, j) => o[j] === null && w.has(i)) : -1;
+        if (k >= 0) o[k] = i;
+        else rest.push(i);
+      }
+      for (const i of rest) if (o.includes(null)) o[o.indexOf(null)] = i;
+      return o;
+    };
+  // 그 세트에서 꺼지는 전직 노드. n이 2면 화면에 올라온 세트(2 또는 3)
+  function ascHide(r, n) {
+    const m = AN[r.o.asc],
+      s = n === 1 ? 0 : API.sw3 ? 2 : 1,
+      wm = wmOf(r)[s];
+    return r.A.order.filter(i => (m.get(i)?.e.wm ? i !== wm : r.IM && !r.IM.w[s].has(i) && r.IM.w.some(w => w.has(i))));
+  }
+
   function ascend(P, o) {
     const m = AN[o.asc],
       st = [...m.values()].find(n => n.t === 5),
@@ -2078,6 +2102,7 @@ function makeEngine(D, ASC, SPI) {
       for (let j = i; j < c.length; j++) {
         if (S.has(c[j].n.id) || (c[j].n.e.q && c.some(z => z.n.e.q && z !== c[j] && S.has(z.n.id)))) continue;
         if (c[j].s <= 0) continue;
+        if (c[j].n.e.wm && c.filter(z => z.n.e.wm && S.has(z.n.id)).length >= WMN) continue;
         const T = new Set(S);
         let add = 0;
         for (const x of c[j].p)
@@ -3508,8 +3533,12 @@ function makeEngine(D, ASC, SPI) {
     }
     return GSK.get(n) || '';
   };
-  return {
+  const API = {
     make,
+    sw3: false,
+    WMN,
+    wmOf,
+    ascHide,
     granted: (E0, uni, J) => granted(D, E0, uni, J),
     gsk,
     KEYT,
@@ -3545,5 +3574,6 @@ function makeEngine(D, ASC, SPI) {
     lineScore,
     stats
   };
+  return API;
 }
 if (typeof module !== 'undefined') module.exports = makeEngine;

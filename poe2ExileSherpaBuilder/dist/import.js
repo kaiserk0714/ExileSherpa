@@ -353,8 +353,6 @@ function makeImport(D, E, KO) {
       ['strNodes', 'dexNodes', 'intNodes'].forEach((k, q) => ids(A(e, k)).forEach(i => (M.at[i] = q)));
     for (const e of kid(ov, 'VariantOverride')) M.pick[+A(e, 'nodeId')] = +A(e, 'effectId');
     M.ql = M.q.flatMap(i => [...KO.Q[i][0], ...(KO.Q[i][1][M.pick[i]] || [])]);
-    M.h1 = M.an.filter(i => (w2.has(i) || w3.has(i)) && !w1.has(i));
-    M.h2 = M.an.filter(i => (w1.has(i) || w3.has(i)) && !w2.has(i));
     for (const e of kid(B, 'PlayerStat')) M.st[A(e, 'stat')] = +A(e, 'value');
     {
       const C = one('Config'),
@@ -420,6 +418,7 @@ function makeImport(D, E, KO) {
           i,
           on: A(e, 'enabled') !== 'false',
           src: A(e, 'source'),
+          sl: A(e, 'slot') || '',
           full: A(e, 'includeInFullDPS') === 'true',
           main: (+A(e, 'mainActiveSkill') || 1) - 1,
           s1: A(e, 'set1') !== 'false',
@@ -462,7 +461,7 @@ function makeImport(D, E, KO) {
     // 전직·장비가 주는 스킬. 젬 자료에 없어서 이름과 보조 젬만 보여 준다
     M.xs = gr
       .filter(G => G.on && G.nm && G.src !== 'Default Attack' && !W.gems.has(G.nm))
-      .map(G => ({ n: G.nm, sup: G.sup.map(s => s.n), in: G.act.map(a => a.g.n), lv: G.lv, src: /^Item/.test(G.src) ? 'i' : /^Tree/.test(G.src) ? 'a' : '' }));
+      .map(G => ({ n: G.nm, sup: G.sup.map(s => s.n), in: G.act.map(a => a.g.n), lv: G.lv, src: /^Item/.test(G.src) ? 'i' : /^Tree/.test(G.src) ? 'a' : '', at: (G.src || '').replace(/^(Item:\d+|Tree):/, ''), sl: G.sl }));
     for (const G of gr) if (G.on && G.gr) M.gs[G.gr.n] = { lv: G.gr.lv, sup: G.sup };
     const live = gr.filter(g => g.on && g.act.length);
     M.act = new Map();
@@ -589,7 +588,6 @@ function makeImport(D, E, KO) {
       p0 = r.A.pick;
     r.A = {
       ...r.A,
-      hide: M.h1,
       order: bfs(M.an, st.id, i => AM.get(i)),
       pt: M.an.filter(i => !AM.get(i).e.f).length,
       pick: id => {

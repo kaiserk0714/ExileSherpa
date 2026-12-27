@@ -514,7 +514,7 @@ function makeAdvise(D, E, K, Z, RO) {
           best = r.R0.A.filter(i => AM.get(i).t === 1 && !have.has(i) && pc(i) >= 40).sort((a, b) => pc(b) - pc(a));
         for (const i of r.A.order) {
           const n = AM.get(i);
-          if (n.t === 1 && !n.e.q && pc(i) < 10 && best.length) put('asc', 1, i, ['anode', i, pc(i), best.shift()], null);
+          if (n.t === 1 && !n.e.q && !n.e.wm && pc(i) < 10 && best.length) put('asc', 1, i, ['anode', i, pc(i), best.shift()], null);
         }
       }
     }

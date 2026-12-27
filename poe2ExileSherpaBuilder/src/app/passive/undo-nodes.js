@@ -109,7 +109,7 @@ function nbFill(k) {
     let L = [...r.A.order];
     for (const i of R.A.order) {
       const n = aM().get(i);
-      if (!n || L.includes(i) || n.t !== 1) continue;
+      if (!n || L.includes(i) || n.t !== 1 || (n.e.wm && aWm(L).length >= E.WMN)) continue;
       const N = aAdd(L, i);
       if (N && aCost(N) <= aMax()) L = N;
     }

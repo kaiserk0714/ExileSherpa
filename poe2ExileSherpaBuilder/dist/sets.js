@@ -390,7 +390,7 @@ function makeSets(D, E, K) {
       return f({
         ...r2,
         E: [...r2.E.filter(isW), ...r.E.filter(s => !isW(s))],
-        A: r.IM ? { ...r.A, hide: r.IM.h2 } : r.A,
+        A: { ...r.A, ws: 2 },
         F: ws.im ? r.F.map(z => (z.par && !z.px ? { ...z, off: !(split(z.g, r, { c }, ws)[0] & 2) } : z)) : r.F,
         S: {
           ...r.S,

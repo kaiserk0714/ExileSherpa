@@ -166,8 +166,9 @@ function pobXML(D, r, E, nodes, uni, ws, ws3, tt) {
     .join('');
   const attr = [[], [], []];
   for (const n of [...nodes, ...B, ...C3]) if (at[n] !== undefined) attr[at[n]].push(n);
+  const wm = E.wmOf(r);
   const wsN = (n, L) => {
-    const Q = [...L, ...(r.IM ? r.A.order.filter(i => r.IM.w[n - 1].has(i)) : [])];
+    const Q = [...L, ...wm.slice(n - 1, n).filter(Boolean), ...(r.IM ? r.A.order.filter(i => !wm.includes(i) && r.IM.w[n - 1].has(i)) : [])];
     return Q.length ? `<WeaponSet${n} nodes="${Q.join(',')}"/>` : '';
   };
   const vo = r.A.order

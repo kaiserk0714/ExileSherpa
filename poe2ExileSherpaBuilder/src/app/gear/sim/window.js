@@ -1,7 +1,7 @@
 // ---- 창: 위 한 줄(종류, 베이스, 퀄리티, 단추), 왼쪽 넣은 옵션, 가운데 고를 목록, 오른쪽 완성된 아이템
 const smShut = new Set(),
   smL = { lv: 0 },
-  SMN = ['접미', '접두', '타락 부여', '룬 소켓', '핵심 노드 부여'],
+  SMN = ['접미', '접두', '타락 부여', '룬 소켓', '액체 감정 주입'],
   SMC = ['ss', 'pp', 'cc', 'rr', 'nn'],
   SMX = () => [
     ['일반', ''],
@@ -164,7 +164,7 @@ function smLeft() {
           4,
           smHead(4, `${RB.an ? 1 : 0} / 1`, lk) +
             (RB.an
-              ? `<div class="rn"><span>${esc(smAn(RB.an))}</span><button class="x" data-sm="ra"${lk ? ' disabled' : ''} aria-label="핵심 노드 빼기">✕</button></div>`
+              ? `<div class="rn an"><span>${esc(smAn(RB.an))}${emH(anNd(RB.an) || {})}</span><button class="x" data-sm="ra"${lk ? ' disabled' : ''} aria-label="핵심 노드 빼기">✕</button></div>`
               : `<button class="rn no" data-sm="cat:4"${lk ? ' disabled' : ''}><span>+ 핵심 노드 고르기</span></button>`)
         );
   const up = !SW2 && skUp(RB.b),
@@ -180,7 +180,7 @@ const smAn = n => {
   const q = [...E.N.values()].find(z => z.t === 1 && z.n === n);
   return q ? nm(q) : n;
 };
-// 목걸이에 부여할 수 있는 핵심 노드. DPS는 이 아이템에 붙였을 때 오르는 만큼
+// 목걸이에 주입할 수 있는 핵심 노드. DPS는 이 아이템에 붙였을 때 오르는 만큼
 let anM = null,
   anQ = '';
 function smNod() {
@@ -299,23 +299,23 @@ function smMid() {
     }));
   } else {
     const q = nzt(anQ),
-      L = smNod().filter(z => !q || nzt(`${nm(z.n)}${z.n.n}${(z.n._s || z.n.s).map(i => D9(i)).join(' ')}`).includes(q));
+      L = smNod().filter(z => anHit(z.n, q));
     n = L.length;
-    nmL = '부여할 수 있는 핵심 노드';
+    nmL = '핵심 노드';
     if (lk) hint = LK;
-    else hint = `<input id="smq" value="${esc(anQ)}" placeholder="이름, 효과 검색" aria-label="핵심 노드 검색" autocomplete="off">`;
+    else hint = `<input id="smq" value="${esc(anQ)}" placeholder="노드, 액체 감정 검색" aria-label="핵심 노드 검색" autocomplete="off">`;
     G = [
       {
         k: 'n',
         c: 'g0',
         n: '핵심 노드',
-        h: n > 80 ? 'DPS가 많이 오르는 80개부터 보여요. 나머지는 검색하세요.' : '',
+        h: n > 80 ? 'DPS 상위 80개' : '',
         L: L.slice(0, 80).map(({ n, d }) =>
           smRow(
-            `<div>${esc(nm(n))}</div>${(n._s || n.s).map(i => `<small>${line(i)}</small>`).join('')}`,
+            `<div>${esc(nm(n))}</div>${(n._s || n.s).map(i => `<small>${line(i)}</small>`).join('')}${emH(n)}`,
             '',
             d,
-            RB.an === n.n ? smBt('ra', '빼기', lk, 1) : smBt(`an:${n.id}`, RB.an ? '바꾸기' : '부여', lk),
+            RB.an === n.n ? smBt('ra', '빼기', lk, 1) : smBt(`an:${n.id}`, RB.an ? '바꾸기' : '주입', lk),
             RB.an === n.n
           )
         )

@@ -240,6 +240,7 @@ let NG = {},
   RR0 = null;
 function calcAll() {
   cnSync();
+  gbSync();
   r.at3 = DFN(r, nodes, {}, null);
   fxUp();
   recs();

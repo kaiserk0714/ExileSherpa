@@ -61,7 +61,11 @@ const wpKey = k =>
           ? k
           : '',
   wpNm = k => (k === 'Staff|Warstaff' ? UN.Quarterstaff : UN[k.split('|')[0].replace(' Hand ', ' Handed ')] || k.split('|')[0]);
-const wpFit = (k, w) => (k === 'Quiver' ? w === 'bow' : W1H.test(w) && (/^(Shield|Buckler|Focus)$/.test(k) || W1H.test(WKC[k] || '')));
+const wpFit = (k, w) =>
+  k === 'Quiver'
+    ? w === 'bow'
+    : (W1H.test(w) && (/^(Shield|Buckler|Focus)$/.test(k) || W1H.test(WKC[k] || ''))) ||
+      (!!r?.gb && GB2.test(w) && (/^(Shield|Buckler|Focus)$/.test(k) || W1H.test(WKC[k] || '') || GB2.test(WKC[k] || '')));
 // 도끼, 도리깨, 클로는 자료에만 있고 게임에 아직 안 나와서 뺀다
 const wpKinds = () => {
   const S9 = new Set();

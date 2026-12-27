@@ -853,6 +853,9 @@ function makeCalc(D, E) {
     if (/^Convert 100% of maximum Energy Shield to maximum Mana$/i.test(t)) return [{ k: 'eb', v: 1, c: 0 }];
     return null;
   };
+  // 찍었거나 장비로 받은 노드인지
+  const hasN = (r, o, nodes, n) =>
+    nodes.some(i => E.N.get(i).n === n) || [...E.granted(r.E, o.uni, r.J).keys()].some(i => E.N.get(i).n === n);
   function sources(r, o, nodes) {
     const Z = prep(D, E, r, nodes, r.E, o.uni);
     nodes = Z.nodes;
@@ -886,7 +889,9 @@ function makeCalc(D, E) {
       const n = E.N.get(i),
         M = (n._s || n.s).flatMap(z => LN(PS(D.S[z][0]), z));
       if (MN && n.t === 3 && (r.at[i] ?? P.g.r.indexOf(Math.max(...P.g.r))) === 2) M.push({ k: 'mf', v: 10, c: 0 });
-      push('패시브', i, sm > 1 && n.t === 0 ? M.map(scm) : M);
+      const gs = Z.gv.get(i);
+      if (gs) push(gs === 'Jewel' ? '주얼' : '장비', gs === 'Jewel' ? 0 : gs, M);
+      else push('패시브', i, sm > 1 && n.t === 0 ? M.map(scm) : M);
     }
     for (const i of Z.asc) {
       const n = E.AN[r.o.asc].get(i),
@@ -1571,8 +1576,8 @@ function makeCalc(D, E) {
     return g.c.p.filter(p => p.bm || Object.keys(p.d).some(t => p.d[t][0].length) || Object.keys(p.dot).length).map(p => ({ p, l: p.l }));
   }
   function calc(r, o, nodes) {
-    r.nocrit = nodes.some(i => E.N.get(i).n === 'Resolute Technique');
-    r.nomin = /^Skeletal/.test(r.P.g.n) && nodes.some(i => E.N.get(i).n === 'Umbral Well');
+    r.nocrit = hasN(r, o, nodes, 'Resolute Technique');
+    r.nomin = /^Skeletal/.test(r.P.g.n) && hasN(r, o, nodes, 'Umbral Well');
     const { S, W } = sources(r, o, nodes),
       L = S.flatMap(s => s.L),
       ps = parts(r.P.g);
@@ -1649,7 +1654,7 @@ function makeCalc(D, E) {
     let f = () => 1,
       base = [];
     if (ps.length) {
-      r.nocrit = nodes.some(i => E.N.get(i).n === 'Resolute Technique');
+      r.nocrit = hasN(r, o, nodes, 'Resolute Technique');
       const { S, W } = sources(r0, o, nodes);
       base = S.flatMap(s => s.L);
       const m = ps
@@ -1749,7 +1754,7 @@ function makeCalc(D, E) {
       nodes = r.T.order,
       keep = r.U;
     r.U = { main: [], alt: [], lin: [] };
-    r.nocrit = nodes.some(i => E.N.get(i).n === 'Resolute Technique');
+    r.nocrit = hasN(r, o, nodes, 'Resolute Technique');
     const { S, W } = sources(r, o, nodes),
       base = S.flatMap(s => s.L);
     const f = L => Math.max(...ps.map(p => mix(run(r, o, L, W, p, false).dps, run(r, o, L, W, p, true).dps, 0.26)));
@@ -1802,7 +1807,7 @@ function makeCalc(D, E) {
     const o = o1 || { boss: 1, q: 0.75, uni: false },
       P = r.P,
       nodes = r.T.order;
-    r.nocrit = nodes.some(i => E.N.get(i).n === 'Resolute Technique');
+    r.nocrit = hasN(r, o, nodes, 'Resolute Technique');
     const { S, W } = sources(r, o, nodes),
       base = S.flatMap(s => s.L);
     const m = ps
@@ -1892,7 +1897,7 @@ function makeCalc(D, E) {
     const o = o1 || { boss: 1, q: 0.75, uni: false },
       P = r.P,
       nodes = r.T.order;
-    r.nocrit = nodes.some(i => E.N.get(i).n === 'Resolute Technique');
+    r.nocrit = hasN(r, o, nodes, 'Resolute Technique');
     const { S, W } = sources(r, o, nodes),
       L = S.flatMap(s => s.L);
     let b = 0;

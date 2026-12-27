@@ -1,6 +1,11 @@
-# 1.69.1 | 2026-12-27 | Fixed
+# 1.70.0 | 2026-12-27 | Added
 ## Gear
 - Reordered the gear menu: Craft new, Edit item, Runeforging, Swap to a unique, Add to suggested gear
+- With Giant's Blood (including from uniques), the off-hand slot now works with a two-handed weapon
+- Added Instil Liquid Emotions for amulets: pick a notable in Edit item for rare or unique amulets and see the three emotions each one needs
+
+## Passives
+- Keystones from uniques and notables instilled on amulets now show as active on the passive tree and count exactly like allocated ones
 
 ## Screen
 - Fixed buttons in the admin window wrapping onto two lines

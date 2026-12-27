@@ -240,6 +240,25 @@ A["T"] = T
 TR = json.load(open("/home/claude/src/pob/src/TreeData/1_0/tree.json"))["nodes"]
 TR = TR.items() if isinstance(TR, dict) else enumerate(TR)
 A["AN"] = sorted(int(v.get("skill", k)) for k, v in TR if v and v.get("recipe") and v.get("isNotable"))
+# 액체 감정: [영어, 한국어, 그림]. AE는 AN과 같은 순서로, 노드마다 필요한 셋을 EM 순번(16진수) 세 글자로 적는다. 넣는 순서도 이 순서다
+EM = {
+    "Ire": ["Diluted Liquid Ire", "희석된 액체 진노", "DilutedDistilledIre"],
+    "Guilt": ["Diluted Liquid Guilt", "희석된 액체 죄책감", "DilutedDistilledGuilt"],
+    "Greed": ["Diluted Liquid Greed", "희석된 액체 탐욕", "DilutedDistilledGreed"],
+    "Paranoia": ["Liquid Paranoia", "액체 집착", "DistilledParanoia"],
+    "Envy": ["Liquid Envy", "액체 선망", "DistilledEnvy"],
+    "Disgust": ["Liquid Disgust", "액체 혐오", "DistilledDisgust"],
+    "Despair": ["Liquid Despair", "액체 절망", "DistilledDespair"],
+    "Fear": ["Concentrated Liquid Fear", "농축된 액체 두려움", "ConcentratedDistilledFear"],
+    "Suffering": ["Concentrated Liquid Suffering", "농축된 액체 고통", "ConcentratedDistilledSuffering"],
+    "Isolation": ["Concentrated Liquid Isolation", "농축된 액체 고립", "ConcentratedDistilledIsolation"],
+    "Melancholy": ["Potent Liquid Melancholy", "위력적인 액체 우울", "UniqueHumansEmotion"],
+    "Ferocity": ["Potent Liquid Ferocity", "위력적인 액체 흉포함", "UniqueConstructsEmotion"],
+    "Contempt": ["Potent Liquid Contempt", "위력적인 액체 경멸", "UniqueBeastEmotion"],
+}
+A["EM"] = list(EM.values())
+RC = {int(v.get("skill", k)): v["recipe"] for k, v in TR if v and v.get("recipe")}
+A["AE"] = ["".join("%x" % list(EM).index(e) for e in RC[i]) for i in A["AN"]]
 json.dump(A, open("../../dist/affix.json", "w"), ensure_ascii=False, separators=(",", ":"))
 import os
 

@@ -184,7 +184,7 @@ const gPrev = () =>
                 }
               : { e: 1 }
           );
-          if (bTy(RB.b) === 'Amulet' && !RB.an) z.fx.push({ t: '핵심 노드 부여 없음', e: 1 });
+          if (bTy(RB.b) === 'Amulet' && !RB.an) z.fx.push({ t: '액체 감정 주입 없음', e: 1 });
         }
         return gCard(RB.slot, z, { noPin: !GM || !!SW2, trx: trxK(RB.slot, RB.set === 2) });
       } finally {

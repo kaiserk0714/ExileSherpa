@@ -388,12 +388,6 @@ function makeDef(D, E) {
       let L = im ? im.lines : u ? u.m.map(i => D.S[i][0]) : s.mods.map(m => m[0]);
       const R0 = rnOf(s, im, u);
       if (R0) L = [...L, ...R0];
-      if (u)
-        for (const f of E.effects(u))
-          if (f.ty === 'key') {
-            kn(f.key);
-            for (const i of f.key.s) line(D.S[i][0], 1);
-          }
       const pc = PC[s.id],
         rb =
           im &&

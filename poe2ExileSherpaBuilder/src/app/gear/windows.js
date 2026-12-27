@@ -52,7 +52,7 @@ function gDlg() {
   if (!KOI || !AF) return GD ? ['장비', '<p class="dim">장비 정보를 불러오는 중이에요.</p>'] : null;
   if (!s && !s2) return null;
   const nm = esc(sn(s || gS2(gk)?.s || { name: gKn(gk) }));
-  if (GD === 'edit' && s && !s2) return [`${nm} 수정`, `<div class="gv-ed">${wornBox(s)}</div>`];
+  if (GD === 'edit' && s && !s2) return [`${nm} 수정`, `<div class="gv-ed">${wornBox(s)}${anCan(s) ? uaBox(s) : ''}</div>`];
   if (GD === 'rune' && s && !s2) return [`${nm} 룬`, `<div class="gv-ed">${runeBox(s)}</div>`];
   if (GD === 'forge' && s && !s2) return [`${nm} 룬벼림`, `<div class="gv-ed">${forgeBox(s)}</div>`];
   if (GD === 'uni')

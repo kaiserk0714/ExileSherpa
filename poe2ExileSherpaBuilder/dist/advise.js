@@ -430,9 +430,7 @@ function makeAdvise(D, E, K, Z, RO) {
     }
     {
       const has =
-          nodes.some(i => N.get(i).n === "Giant's Blood") ||
-          Object.values(WU).some(u => E.effects(u).some(f => f.ty === 'key' && f.key.n === "Giant's Blood")) ||
-          r.E.some(s => s.im && s.im.lines.some(l => /^Giant's Blood$/i.test(l))),
+          nodes.some(i => N.get(i).n === "Giant's Blood") || [...E.granted(r.E, WU, r.J).keys()].some(i => N.get(i).n === "Giant's Blood"),
         w1 = r.E.find(s => s.id === 'Weapon 1'),
         w2 = r.E.find(s => s.id === 'Weapon 2');
       if (

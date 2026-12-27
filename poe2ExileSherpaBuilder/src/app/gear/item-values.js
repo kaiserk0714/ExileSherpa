@@ -26,10 +26,11 @@ function applyVal() {
   const sw = r.E.swap;
   r.E = r.E.map(s => {
     const z = S.iv?.[s.id];
-    if (!z || !Object.keys(z.v).length) return s;
+    if (!z || (!Object.keys(z.v).length && z.an === undefined)) return s;
     if (z.k.startsWith('u:')) {
       const u = D.U.find(q => 'u:' + q.n === z.k && !q.alt) || D.U.find(q => 'u:' + q.n === z.k);
-      if (!u || (s.im && s.im.u === u)) return s;
+      if (!u) return s;
+      if (s.im && s.im.u === u) return z.an === undefined ? s : { ...s, im: insIm(s.im, z.an) };
       const lines = u.m.map((i, j) => z.v[j] || D.S[i][0]),
         L = u.raw.split('\n');
       for (const j in z.v) {
@@ -40,7 +41,7 @@ function applyVal() {
         });
         if (k >= 0) L[k] = L[k].slice(0, L[k].length - IVA(L[k]).length).replace(/\{range:[^}]*\}/, '') + z.v[j];
       }
-      return {
+      const o = {
         ...s,
         imu: {
           u,
@@ -60,6 +61,8 @@ function applyVal() {
             (/^Weapon /.test(s.id) && u.ty !== 'Quiver' ? L.join('\n').replace(/^(.*\n.*\n)/, '$1Quality: 20\n') : L.join('\n'))
         }
       };
+      if (z.an) o.imu = insIm(o.imu, z.an);
+      return o;
     }
     const im = s.im;
     if (!im || s.cu || z.k !== im.name + '|' + im.base) return s;
@@ -76,7 +79,8 @@ function applyVal() {
         R[k] = q.slice(0, q.length - b.length).replace(/\{range:[^}]*\}/g, '') + fillT(b, v.splice(0, n));
       }
     }
-    const m = { ...im, lines, tr, raw: R.join('\n') };
+    let m = { ...im, lines, tr, raw: R.join('\n') };
+    if (z.an !== undefined) m = insIm(m, z.an);
     return { ...s, im: m, mods: im.u ? s.mods : tr };
   });
   r.E.swap = sw;
@@ -206,6 +210,8 @@ function rowsOf(s) {
         ko = D.S[q][1];
       O.push({ g: 'U', L: [{ l, src, i, ko: ko ? fillT(ko, numsOf(l)) : l }] });
     });
+    const an = im?.lines.find(isAn);
+    if (an) O.push({ g: 'C', L: [{ l: an, src: '', i: u.m.length, ko: koL(an) }] });
     return O;
   }
   if (u) {
@@ -371,7 +377,7 @@ document.addEventListener('change', e => {
     const o0 = k.startsWith('u:') ? midl(D.S[uOf(s).m[i]][0]) : IM?.slots[s.id]?.lines[i];
     if (l === o0) delete w[i];
     else w[i] = l;
-    S.iv = { ...S.iv, [s.id]: { k, v: w } };
+    S.iv = { ...S.iv, [s.id]: { k, v: w, ...(z && z.k === k && z.an !== undefined ? { an: z.an } : {}) } };
   });
   const d = X && old ? X.a.dps / old - 1 : 0;
   if (Math.abs(d) >= 0.0005) say(`DPS ${fm(old)} → ${fm(X.a.dps)} (${d > 0 ? '+' : '−'}${(Math.abs(d) * 100).toFixed(1)}%)`);
@@ -385,8 +391,10 @@ document.addEventListener('click', e => {
     s = r.E.find(s => s.id === id);
   if (d.ivr)
     rbGo(() => {
+      const z = S.iv?.[id];
       S.iv = { ...S.iv };
-      delete S.iv[id];
+      if (z?.an !== undefined) S.iv[id] = { k: z.k, v: {}, an: z.an };
+      else delete S.iv[id];
     });
   else {
     const q = skInfo(s),

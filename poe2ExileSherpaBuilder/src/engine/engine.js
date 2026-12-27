@@ -948,11 +948,35 @@ const LEGA = {
 };
 const SPL = /^Allocates |per Socket filled$|Affinity$|^Legacy of |^Remembrancing |^Glorifying the defilement|Modifier magnitudes$/i,
   mulL = (l, k) => l.replace(/\d+(?:\.\d+)?/g, v => String(Math.floor(v * k + 0.001)));
+// 장비가 주는 노드(목걸이 부여, 고유의 키스톤): 줄 → 노드 번호. 효과는 prep에서 찍은 노드처럼 한 번만 더한다
 let NOTA = null,
   KEYA = null;
-const isKey = l => KEYA && KEYA.get(l.toLowerCase());
+const gvOf = l => {
+  const m = l.match(/^Allocates (.+)$/i);
+  if (m) return NOTA?.get(m[1].toLowerCase()) ?? KEYA?.get(m[1].toLowerCase());
+  return KEYA?.get(l.toLowerCase());
+};
+// 노드 번호 → 주는 부위
+function granted(D, E0, uni, J) {
+  const o = new Map(),
+    add = (L, id) => {
+      for (const l of L) {
+        const i = gvOf(l);
+        if (i !== undefined && !o.has(i)) o.set(i, id);
+      }
+    };
+  for (const s of E0) {
+    const u = uni && uni[s.id],
+      im = imOf(s, u);
+    if (im) add(im.lines, s.id);
+    if (u) add(u.m.map(i => D.S[i][0]).filter(l => KEYA?.has(l.toLowerCase())), s.id);
+    if (im?.wj) add(im.wj.lines, s.id);
+  }
+  for (const q of J || []) add(q.lines, 'Jewel');
+  return o;
+}
 function xLines(L, inf, n, cnt) {
-  if (!L.some(l => SPL.test(l) || isKey(l)) && !(inf && inf.some(z => z.cs))) return L;
+  if (!L.some(l => SPL.test(l) || gvOf(l) !== undefined) && !(inf && inf.some(z => z.cs))) return L;
   const out = [],
     G = {};
   let eff = 0;
@@ -960,17 +984,8 @@ function xLines(L, inf, n, cnt) {
     const k = inf && inf[i] && inf[i].cs,
       l = k ? mulL(l0, k) : l0;
     let m;
-    if ((m = l.match(/^Allocates (.+)$/))) {
-      const q = NOTA && NOTA.get(m[1].toLowerCase());
-      if (q) out.push(...q);
-      else out.push(l);
-      return;
-    }
+    if (gvOf(l) !== undefined) return;
     if (/ Modifier magnitudes$/i.test(l)) return;
-    if (isKey(l)) {
-      out.push(...isKey(l));
-      return;
-    }
     if (/ per Socket filled$/i.test(l)) {
       if (n)
         out.push(mulL(l.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, (q, a, b) => String((+a + +b) / 2)).replace(/ per Socket filled$/i, ''), n));
@@ -1109,6 +1124,8 @@ function prep(D, E, r, nodes, E0, uni0) {
   const E2 = E1.map(s => xSlot(s, uni[s.id], D, cnt));
   E2.swap = E0.swap;
   let N2 = nodes;
+  const gv = granted(D, E1, uni, r.J);
+  for (const i of nodes) gv.delete(i);
   const jl = [];
   for (const q0 of r.J || []) {
     const q = radJ(q0, E, nodes, D),
@@ -1154,7 +1171,8 @@ function prep(D, E, r, nodes, E0, uni0) {
     return L.length ? { ...s, mods: [...L.map(l => [l, l]), ...s.mods] } : s;
   });
   E3.swap = E0.swap;
-  return { E: E3, uni, nodes: N2, jl, asc: r.A.hide && r.A.hide.length ? r.A.order.filter(i => !r.A.hide.includes(i)) : r.A.order };
+  if (gv.size) N2 = [...N2, ...gv.keys()];
+  return { E: E3, uni, gv, nodes: N2, jl, asc: r.A.hide && r.A.hide.length ? r.A.order.filter(i => !r.A.hide.includes(i)) : r.A.order };
 }
 // 룬벼림: 베이스가 바뀐 장비. 지금 낀 것과 이름이 같을 때만 쓴다
 function rfKey(s, u) {
@@ -1181,17 +1199,11 @@ function makeEngine(D, ASC, SPI) {
   KEYA = new Map();
   for (const n of N.values())
     if (n.t === 2)
-      KEYA.set(
-        n.n.toLowerCase(),
-        n.s.map(s => D.S[s][0])
-      );
+      KEYA.set(n.n.toLowerCase(), n.id);
   NOTA = new Map();
   for (const n of N.values())
     if (n.t === 1)
-      NOTA.set(
-        n.n.toLowerCase(),
-        n.s.map(s => D.S[s][0])
-      );
+      NOTA.set(n.n.toLowerCase(), n.id);
   const AN = {};
   for (const a in D.A)
     AN[a] = new Map(
@@ -3413,6 +3425,7 @@ function makeEngine(D, ASC, SPI) {
   };
   return {
     make,
+    granted: (E0, uni, J) => granted(D, E0, uni, J),
     gsk,
     KEYT,
     FRIEND,

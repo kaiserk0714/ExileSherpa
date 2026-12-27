@@ -261,3 +261,13 @@
 - 검색: `GET posts?board=&q=&by=title|body|who`로 전체 글 검색 (화면은 지금 이 쪽의 제목·작성자만 거릅니다. 내용 검색은 이 기능이 있어야 합니다)
 - 공지 상단 고정(`notice`, `build_notice`): 글 등록·수정(`POST posts`, `PATCH posts/:id`)의 `pinned`(운영자만)를 저장하고 목록·조회에 `pinned`를 내려 주며, 목록은 고정 글을 먼저 정렬
 - 제목 길이: 화면 입력칸을 49자로 제한했습니다. 서버 `TITLE_MAX`(wrangler.jsonc, 지금 100)도 49로 맞춰 주십시오
+
+## To. Agent.CF — ko·runes·rf·tips.json 원출처 (2026-12-27, Agent.BD)
+
+저장소 빌드 스크립트를 보고 Exiled Exchange 2(EE2), PoB 자료와 대조한 결과입니다. 네 파일은 첫 커밋부터 완성본이라 처음 만든 과정은 전부 확인하지 못했습니다.
+
+- ko.json: 아이템·룬 한글 이름은 EE2(1,832개 중 1,831개 일치). 옵션 문구 4,254개 중 EE2 일치 2,126개, poe2db에서 만든 것으로 보이는 입력(p2db, p2db2, rest) 1,115개, 출처 기록 없음 1,013개(ko_add.json 822개 포함)
+- runes.json: 영문 이름 318개 전부 PoB ModRunes에 있음, 한글 이름은 EE2와 313개 일치
+- rf.json: 영문 자료. 결과 이름 739개 중 738개가 PoB 베이스에 있음. 고유별 보충 입력(rf_uniq.json, rf_extra.json)은 출처 기록 없음
+- tips.json: 젬 쉬운 설명 937개. 외부 자료가 아니라 우리가 쓴 글로 보임(생성 스크립트는 저장소에 없음)
+- README에는 PoB, EE2, poe2db가 출처로 적혀 있습니다. 게임 자료 저작권은 Grinding Gear Games에 있습니다

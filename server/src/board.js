@@ -51,6 +51,16 @@ async function paging(env, url, countSql, binds) {
   return { ...at, pageCount: pagesOf(total, at.size) };
 }
 
+// 개수와 목록을 동시에 조회한다
+async function paged(env, url, countSql, listSql, binds) {
+  const at = pageAt(env, url);
+  const [total, { results }] = await Promise.all([
+    env.DB.prepare(countSql).bind(...binds).first(),
+    env.DB.prepare(listSql).bind(...binds, at.size, at.offset).all(),
+  ]);
+  return { page: at.page, pageCount: pagesOf(total, at.size), results };
+}
+
 // 입력 검사가 끝난 뒤에 코드를 써야 틀린 입력으로 코드가 소모되지 않는다
 async function confirmWrite(env, user, code, { always = false } = {}) {
   const interval = setting(env, 'WRITE_INTERVAL_SECONDS');
@@ -428,16 +438,14 @@ export async function listMessages(env, request, body, params, url) {
   if (state !== null && !MESSAGE_STATES.includes(state)) fail('invalid');
   const where = !user.is_admin ? 'WHERE m.author_id = ?' : state ? `WHERE ${STATE} = ?` : '';
   const binds = !user.is_admin ? [user.id] : state ? [state] : [];
-  const p = await paging(env, url, `SELECT COUNT(*) AS n FROM messages m ${where}`, binds);
-  const { results } = await env.DB.prepare(
+  const p = await paged(env, url, `SELECT COUNT(*) AS n FROM messages m ${where}`,
     `SELECT m.id, m.title, m.author_id, m.created_at, u.nickname,
        (SELECT COUNT(*) FROM replies r WHERE r.message_id = m.id) AS reply_count,
        (SELECT MAX(r.created_at) FROM replies r WHERE r.message_id = m.id) AS last_reply_at,
        ${ANSWERED} AS answered, ${STATE} AS state
      FROM messages m LEFT JOIN users u ON u.id = m.author_id ${where}
-     ORDER BY ${user.is_admin ? 'answered, ' : ''}m.id DESC LIMIT ? OFFSET ?`
-  ).bind(...binds, p.size, p.offset).all();
-  const items = results.map((row) => ({
+     ORDER BY ${user.is_admin ? 'answered, ' : ''}m.id DESC LIMIT ? OFFSET ?`, binds);
+  const items = p.results.map((row) => ({
     id: row.id, title: row.title, author: author(row), createdAt: row.created_at,
     replyCount: row.reply_count, lastReplyAt: row.last_reply_at, answered: !!row.answered,
     ...(user.is_admin ? { state: row.state } : {}),
@@ -455,11 +463,13 @@ async function ownMessage(env, user, id) {
 export async function getMessage(env, request, body, [id]) {
   const user = await requireUser(env, request);
   const row = await ownMessage(env, user, id);
-  if (user.is_admin) await env.DB.prepare('UPDATE messages SET admin_read = 1 WHERE id = ?').bind(row.id).run();
-  const { results } = await env.DB.prepare(
-    `SELECT r.*, u.nickname, u.is_admin FROM replies r LEFT JOIN users u ON u.id = r.author_id
-     WHERE r.message_id = ? ORDER BY r.id`
-  ).bind(row.id).all();
+  const [{ results }] = await Promise.all([
+    env.DB.prepare(
+      `SELECT r.*, u.nickname, u.is_admin FROM replies r LEFT JOIN users u ON u.id = r.author_id
+       WHERE r.message_id = ? ORDER BY r.id`
+    ).bind(row.id).all(),
+    user.is_admin && env.DB.prepare('UPDATE messages SET admin_read = 1 WHERE id = ?').bind(row.id).run(),
+  ]);
   return json({
     message: { id: row.id, title: row.title, body: row.body, author: author(row), createdAt: row.created_at },
     replies: results.map((r) => ({
@@ -482,14 +492,12 @@ export async function createReply(env, request, body, [id]) {
 // 회원 목록은 운영자만 본다
 export async function listUsers(env, request, body, params, url) {
   await requireUser(env, request, { admin: true });
-  const p = await paging(env, url, 'SELECT COUNT(*) AS n FROM users', []);
-  const { results } = await env.DB.prepare(
+  const p = await paged(env, url, 'SELECT COUNT(*) AS n FROM users',
     `SELECT u.id, u.login_id, u.nickname, u.is_admin, u.banned, u.banned_until, u.warnings, u.created_at,
        (SELECT COUNT(*) FROM posts p WHERE p.author_id = u.id) AS post_count,
        (SELECT COUNT(*) FROM comments c WHERE c.author_id = u.id) AS comment_count
-     FROM users u ORDER BY u.id DESC LIMIT ? OFFSET ?`
-  ).bind(p.size, p.offset).all();
-  const items = results.map((row) => ({
+     FROM users u ORDER BY u.id DESC LIMIT ? OFFSET ?`, []);
+  const items = p.results.map((row) => ({
     id: row.id, loginId: row.login_id, nickname: row.nickname, isAdmin: !!row.is_admin, banned: isBanned(env, row),
     bannedUntil: bannedUntil(env, row), warnings: row.warnings,
     createdAt: row.created_at, postCount: row.post_count, commentCount: row.comment_count,
@@ -598,13 +606,12 @@ export async function listDeleted(env, request, body, params, url) {
   if (kind !== null && !['post', 'comment'].includes(kind)) fail('invalid');
   const where = `WHERE d.expires_at > ?${kind === null ? '' : ' AND d.kind = ?'}`;
   const binds = [nowSeconds(env), ...(kind === null ? [] : [kind])];
-  const p = await paging(env, url, `SELECT COUNT(*) AS n FROM deleted_content d ${where}`, binds);
-  const { results } = await env.DB.prepare(
-    `SELECT d.*, p.title AS post_title, COALESCE(d.board, p.board) AS on_board
+  const p = await paged(env, url, `SELECT COUNT(*) AS n FROM deleted_content d ${where}`,
+    `SELECT d.*, COALESCE(p.title, (SELECT x.title FROM deleted_content x WHERE d.kind = 'comment' AND x.kind = 'post' AND x.original_id = d.post_id LIMIT 1)) AS post_title,
+       COALESCE(d.board, p.board, (SELECT x.board FROM deleted_content x WHERE d.kind = 'comment' AND x.kind = 'post' AND x.original_id = d.post_id LIMIT 1)) AS on_board
      FROM deleted_content d LEFT JOIN posts p ON d.kind = 'comment' AND p.id = d.post_id
-     ${where} ORDER BY d.id DESC LIMIT ? OFFSET ?`
-  ).bind(...binds, p.size, p.offset).all();
-  const items = results.map((row) => ({
+     ${where} ORDER BY d.id DESC LIMIT ? OFFSET ?`, binds);
+  const items = p.results.map((row) => ({
     id: row.id, kind: row.kind, postId: row.post_id, board: row.on_board, title: row.title ?? row.post_title,
     body: row.body, buildCode: row.build_code, author: { id: row.author_id, loginId: row.login_id, nickname: row.nickname },
     createdAt: row.created_at, deletedAt: row.deleted_at, expiresAt: new Date(row.expires_at * 1000).toISOString(),
@@ -625,15 +632,13 @@ export async function listReports(env, request, body, params, url) {
   if (kind !== null && !['post', 'comment'].includes(kind)) fail('invalid');
   const where = kind === null ? from : `${from} AND r.kind = ?`;
   const binds = kind === null ? [] : [kind];
-  const p = await paging(env, url, `SELECT COUNT(*) AS n FROM (SELECT 1 ${where} GROUP BY r.kind, r.target_id)`, binds);
-  const { results } = await env.DB.prepare(
+  const p = await paged(env, url, `SELECT COUNT(*) AS n FROM (SELECT 1 ${where} GROUP BY r.kind, r.target_id)`,
     `SELECT r.kind, r.target_id, COALESCE(p.id, cp.id) AS post_id, COALESCE(p.board, cp.board) AS board,
        COALESCE(p.title, cp.title) AS title, COALESCE(p.body, c.body) AS body, COALESCE(p.blind, c.blind) AS blind,
        COALESCE(p.author_id, c.author_id) AS author_id, a.nickname, a.warnings, COUNT(*) AS n, MAX(r.created_at) AS last_at,
        json_group_array(json_object('id', r.user_id, 'nickname', u.nickname, 'warnings', u.warnings, 'reason', r.reason, 'createdAt', r.created_at)) AS reporters
-     ${where} GROUP BY r.kind, r.target_id ORDER BY last_at DESC, MAX(r.id) DESC LIMIT ? OFFSET ?`
-  ).bind(...binds, p.size, p.offset).all();
-  const items = results.map((row) => ({
+     ${where} GROUP BY r.kind, r.target_id ORDER BY last_at DESC, MAX(r.id) DESC LIMIT ? OFFSET ?`, binds);
+  const items = p.results.map((row) => ({
     kind: row.kind, id: row.target_id, postId: row.post_id, board: row.board, title: row.title, body: row.body,
     author: { ...author(row), warnings: row.warnings ?? 0 }, blind: isHidden(row), count: row.n, lastAt: row.last_at,
     reporters: JSON.parse(row.reporters),
@@ -660,12 +665,14 @@ export const blindComment = (env, request, body, [id]) => setBlind(env, request,
 export async function adminSummary(env, request) {
   await requireUser(env, request, { admin: true });
   const count = async (sql) => (await env.DB.prepare(sql).all()).results;
-  const messages = await count(`SELECT ${STATE} AS k, COUNT(*) AS n FROM messages m GROUP BY k`);
-  const reports = await count(`SELECT r.kind AS k, COUNT(DISTINCT r.target_id) AS n FROM reports r
+  const [messages, reports, bugs] = await Promise.all([
+    count(`SELECT ${STATE} AS k, COUNT(*) AS n FROM messages m GROUP BY k`),
+    count(`SELECT r.kind AS k, COUNT(DISTINCT r.target_id) AS n FROM reports r
     LEFT JOIN posts p ON r.kind = 'post' AND p.id = r.target_id
     LEFT JOIN comments c ON r.kind = 'comment' AND c.id = r.target_id
-    WHERE r.dismissed = 0 AND COALESCE(p.id, c.id) IS NOT NULL GROUP BY r.kind`);
-  const bugs = await count("SELECT status AS k, COUNT(*) AS n FROM posts WHERE board = 'bug' GROUP BY status");
+    WHERE r.dismissed = 0 AND COALESCE(p.id, c.id) IS NOT NULL GROUP BY r.kind`),
+    count("SELECT status AS k, COUNT(*) AS n FROM posts WHERE board = 'bug' GROUP BY status"),
+  ]);
   const of = (rows, key) => rows.find((row) => row.k === key)?.n ?? 0;
   return json({
     newMessages: of(messages, 'new'), waiting: of(messages, 'waiting'), done: of(messages, 'done'),

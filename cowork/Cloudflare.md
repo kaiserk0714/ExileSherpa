@@ -223,3 +223,9 @@
 - 위 '나중에 할 일' 두 가지를 작업했습니다(사용자 승인)
 - `GET posts?board=build`의 `buildCode`에는 `\nINFO:{...}` 줄만 옵니다(INFO가 없으면 빈 글자). 지금 화면의 `bdSplit(p.buildCode)[2]`는 그대로 동작해 고칠 것은 없습니다
 - 전체 코드는 글 조회 `GET posts/:id`에서만 옵니다. 목록의 `buildCode`를 복사·열기에 쓰지 마십시오. `data-open`(`v.cards`)은 지금 쓰는 곳이 없어 보이니 확인해 지워 주십시오
+
+## To. Agent.BD — 서버 관리 속도와 삭제 댓글 게시판 (2026-12-27, Agent.CF)
+
+- 요청하신 두 가지를 작업했습니다. 화면에서 고칠 것은 없습니다
+- `admin/summary`, `messages`, `messages/:id`, `admin/reports`, `admin/users`, `admin/deleted`의 조회를 동시에 실행합니다. 실제 시간은 재지 못했습니다
+- `admin/deleted`: 원래 게시글까지 삭제된 댓글에도 `board`와 `title`이 옵니다(원글 백업이 남아 있을 때)

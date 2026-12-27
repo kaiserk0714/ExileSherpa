@@ -645,6 +645,8 @@ test('only an admin can read deleted posts and comments', async () => {
   await send('DELETE', `/api/posts/${post}`);
   const posts = (await read('?kind=post')).data.items;
   assert.deepEqual(posts.map((x) => [x.title, x.author.nickname]), [['지울 글', '청소']]);
+  const orphan = (await read('?kind=comment')).data.items[0];
+  assert.deepEqual([orphan.title, orphan.board], ['지울 글', 'notice']);
   const other = await signup('delguest', '손님', '10.8.0.2');
   assert.equal((await read('', other)).status, 403);
 });

@@ -1,3 +1,8 @@
+# 1.72.2 | 2026-12-28 | Fixed
+## Calculation (matching PoB)
+- Atalui's Bloodletting: gain 2% of damage as extra physical per 20 life cost (up to 40%)
+- Karui Artefacts ascendancy node: attacks gain added physical damage equal to 15% of their life cost
+
 # 1.72.1 | 2026-12-28 | Fixed
 ## Spirit
 - Adding or swapping a spirit gem in an imported build no longer attaches supports that cost extra spirit

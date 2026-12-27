@@ -343,6 +343,10 @@ function makeCalc(D, E) {
     if (P.minion && (m = t.match(/^([\d.]+) to ([\d.]+) (?:added |additional )attack (\w+) damage$/)))
       add('flat', (+m[1] + +m[2]) / 2, { t: [m[3]] });
     else if ((m = t.match(/adds ([\d.]+) to ([\d.]+) (\w+) damage/))) add('flat', (+m[1] + +m[2]) / 2, { t: [m[3]] });
+    // 전직 노드(카루이 유물): 생명력 비용의 N%만큼 공격에 추가 물리 피해. PoB PercentStat LifeCost, 내림
+    else if ((m = t.match(/^attacks gain added physical damage equal to ([\d.]+)% of their life cost$/))) {
+      if (P.k.attack && !P.minion) add('flatLC', +m[1], { t: ['physical'] });
+    }
     else if ((m = t.match(/^([\d.]+)% of damage converted to (\w+) damage$/))) {
       for (const f of TY) if (f !== m[2]) add('conv', +m[1], { t: [m[2]], f });
     } else if ((m = t.match(/^fire spells convert ([\d.]+)% of fire damage to chaos damage$/))) {
@@ -509,6 +513,7 @@ function makeCalc(D, E) {
           f: null,
           c: 1
         });
+      else if (x === 'gain_%_of_damage_as_physical_per_20_life_cost_up_to_40_%') o.push({ k: 'gainLC', v, t: ['physical'], f: null, c: 0 });
       else if (x === 'critical_strike_chance_+%_per_5_rage') o.push({ k: 'cc', v: v * 3, c: 1, g: 'rage' });
       else if (
         /^supported_active_skill_gem_level_\+_if_(no|one|two)_other/.test(x) &&
@@ -1218,6 +1223,14 @@ function makeCalc(D, E) {
     const glv = Math.min(40, Math.max(1, Math.round((r.gl || Math.max(1, GL.filter(x => x <= r.o.lv).length)) + sum('lvl')))),
       at = a => a[Math.min(glv, a.length) - 1] || 0,
       K = n => p.k.filter(z => z[0] === n).reduce((a, z) => a + z[1], 0);
+    // 생명력 비용에 따라 붙는 피해: 주력 스킬 한 번의 생명력 비용 (생존 계산과 같은 값)
+    let lc = null;
+    const lcOf = () => (lc ??= (api.dfn && CN ? api.dfn(r, CN, o.uni || {}, null).cost(glv)?.life : 0) || 0);
+    for (const m of BK.flatLC || NO) {
+      const f = { k: 'flat', v: Math.floor((lcOf() * m.v) / 100 + 1e-6), t: m.t, c: 0 };
+      M.push(f);
+      (BK.flat ||= []).push(f);
+    }
     const dmg = { physical: 0, fire: 0, cold: 0, lightning: 0, chaos: 0 };
     let rate,
       cc,
@@ -1308,6 +1321,8 @@ function makeCalc(D, E) {
     }
     const b0 = { ...dmg },
       tot = TY.reduce((a, t) => a + b0[t], 0);
+    // 아탈루이의 사혈: 생명력 비용 20당 v%, 합계 최대 40% (PoB PerStat LifeCost, limitTotal)
+    for (const m of M) if (m.k === 'gainLC') dmg[m.t[0]] += (tot * Math.min(40, m.v * Math.floor(lcOf() / 20 + 0.0001))) / 100;
     for (const m of M) if (m.k === 'gain') dmg[m.t[0]] += ((m.f ? b0[m.f] : tot) * m.v) / 100;
     // 폭발 화살: 단계마다 피해의 일부를 화염으로 추가 획득. 한 단계만 넣는다
     {
@@ -1602,7 +1617,9 @@ function makeCalc(D, E) {
     if (g.c.m) return g.c.m.g.p.map(p => ({ min: 1, p, l: g.c.m.n }));
     return g.c.p.filter(p => p.bm || Object.keys(p.d).some(t => p.d[t][0].length) || Object.keys(p.dot).length).map(p => ({ p, l: p.l }));
   }
+  let CN = null; // 지금 계산 중인 노드 (생명력 비용 계산용)
   function calc(r, o, nodes) {
+    CN = nodes;
     r.nocrit = hasN(r, o, nodes, 'Resolute Technique');
     r.nomin = /^Skeletal/.test(r.P.g.n) && hasN(r, o, nodes, 'Umbral Well');
     const { S, W } = sources(r, o, nodes),

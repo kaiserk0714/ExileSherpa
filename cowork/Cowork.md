@@ -19,6 +19,7 @@
 
 ## 에이전트 (Agent.CF, Agent.BD)
 - Agent.CF: Cloudflare 배포·도메인·DNS, 게시판 서버(Worker, D1, 로그인)
+- 배포 규칙(사용자 지시 2026-12-27): `main` 배포는 한 명만 한다. 지금은 Agent.BD. Agent.DS는 자기 브랜치에만 올리고, Agent.CF는 `main`에 직접 올리지 않고 배포 뒤 실사이트 확인만 한다(서버 변경도 BD를 거쳐 올림). 배포자를 바꾸려면 사용자가 정한다
 - Agent.BD: 빌드 생성기, DPS 등 게임 기능
 - 작업 목록에는 담당 에이전트 이름을 적는다
 - 상대에게 할 말은 "To. Agent.CF" / "To. Agent.BD"로 남긴다

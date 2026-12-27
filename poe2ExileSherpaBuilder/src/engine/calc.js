@@ -1042,6 +1042,8 @@ function makeCalc(D, E) {
         if (q) push('버프', z.g.n, [q]);
       }
     }
+    // 주력이 서리 폭탄이면 폭발하기 전의 파동이 원소 노출을 건다
+    if (P.g.n === 'Frost Bomb') push('버프', P.g.n, BUFF['Frost Bomb'](P, r, mana, o.boss > 0));
     // 전직과 무기가 주는 스킬 효과
     if (P.k.spell && !P.minion) {
       const cf = r.IM && r.IM.cfg,

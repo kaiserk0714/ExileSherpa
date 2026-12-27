@@ -95,6 +95,8 @@
 "패시브 스킬 창(P)을 열고 왼쪽 위 빌드 플래너 아이콘을 누르세요.": "Open the Passive Skill Tree (P) and click the Build Planner icon at the top left.",
 "파일 받기": "Download file",
 "거래소 설정": "Trade settings",
+"디자인: 기본": "Design: Default",
+"빌드 되돌리기": "Revert build",
 "거래소 버튼을 누를 때마다 이 설정으로 찾아요. 바꾸면 바로 저장돼요.": "Every Trade button searches with these settings. Changes are saved right away.",
 "완료": "Done",
 "처음 설정으로": "Reset to defaults",

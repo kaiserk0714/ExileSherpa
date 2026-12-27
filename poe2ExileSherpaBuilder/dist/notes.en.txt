@@ -1,3 +1,10 @@
+# 1.67.4 | 2026-12-27 | Fixed
+## Calculation
+- Removed quality bonuses that Shred, Fungal Terrain, Perfect Draw and Infernal Step cannot have from their DPS
+- Frost Bomb DPS now includes the Elemental Exposure it applies itself
+## Screen
+- Fixed the "Revert build" button showing in Korean on the English page
+
 # 1.67.3 | 2026-12-27 | Fixed
 ## Screen
 - Selected buttons, checkboxes and notices now match the gold design.

@@ -1,3 +1,7 @@
+# 1.71.7 | 2026-12-27 | Improved
+## Gear
+- Selecting a unique in the list now previews its DPS on the left immediately, before you wear it
+
 # 1.71.6 | 2026-12-27 | Fixed
 ## Gear
 - Fixed the value boxes overlapping the mod-kind (normal/split/abyssal, etc.) box or clipping the number, for range mods in craft/edit

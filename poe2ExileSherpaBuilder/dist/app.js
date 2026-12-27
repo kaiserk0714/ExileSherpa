@@ -2019,6 +2019,7 @@ const canU = (u, s) => {
   return true;
 };
 function uFind(s) {
+  guPD = {};
   const nz = t => t.toLowerCase().replace(/\s/g, ''),
     q = nz(uq),
     P = E.pctOf,
@@ -2041,9 +2042,16 @@ function uFind(s) {
       .filter(z => z.h)
       .sort((a, b) => b.h - a.h || b.p - a.p || gn(a.u).localeCompare(gn(b.u), 'ko')),
     dU = u => {
-      if (WU[s.id] === u) return 0;
-      if (!X || !canU(u, s)) return -9;
+      if (WU[s.id] === u) {
+        guPD[u.n] = X ? X.a.dps : null;
+        return 0;
+      }
+      if (!X || !canU(u, s)) {
+        guPD[u.n] = null;
+        return -9;
+      }
       const x = K.calc(r, { boss: S.boss, q: S.q, part, uni: { ...WU, [s.id]: u } }, nodes);
+      guPD[u.n] = x ? x.a.dps : null;
       return x ? x.a.dps / Math.max(1, X.a.dps) - 1 : 0;
     },
     M = L.slice(0, 40)
@@ -12587,11 +12595,12 @@ const wnF = (tag, name, { l = '', m = '', r: R = '', b = '', c = 'bl', x = 'data
   wnQ = s => {
     const st = (t, b) => `<span><small>${t}</small><b>${b}</b></span>`,
       lv = s && lvOf(s);
-    return `<section class="p st"><div class="h"><b>착용 후 스탯</b></div><div id="rbh">${X ? st('DPS', fm(X.a.dps)) : ''}${st('생명력', defOf().life.toLocaleString())}${lv ? st('착용 레벨', lv.w) : ''}</div></section>`;
+    return `<section class="p st"><div class="h"><b>착용 후 스탯</b></div><div id="rbh">${X ? `<span id="gvdps"><small>DPS</small><b>${fm(X.a.dps)}</b></span>` : ''}${st('생명력', defOf().life.toLocaleString())}${lv ? st('착용 레벨', lv.w) : ''}</div></section>`;
   };
 // ---- 고유 목록: 줄을 누르면 오른쪽에 그 아이템이 나온다. 처음에는 지금 낀 것, 비었으면 맨 위 아이템
 let GP = '',
-  guL = [];
+  guL = [],
+  guPD = {};
 const wOn = '<em class="won">착용 중</em>',
   guRow = (u, { d, on, b, s, n = gn(u), x = '' }) =>
     wnR({
@@ -12622,7 +12631,19 @@ $('t-gear').addEventListener('click', e => {
   GP = b.dataset.gp;
   for (const q of b.parentNode.querySelectorAll('[data-gp]')) q.classList.toggle('on', q === b);
   $('gvpv').innerHTML = gPvU(GP);
+  gpPv();
 });
+// 줄을 눌러 고르기만 해도(착용 전) 왼쪽 DPS를 그 아이템을 꼈을 때 값으로 미리 보여 준다
+function gpPv() {
+  if (!X) return;
+  const e = document.getElementById('gvdps');
+  if (!e) return;
+  const p = guPD[GP],
+    b = e.querySelector('b');
+  b.textContent = fm(p == null ? X.a.dps : p);
+  b.classList.toggle('up', p != null && p > X.a.dps);
+  b.classList.toggle('dn', p != null && p < X.a.dps);
+}
 const guF = () => (gk.startsWith('Charm') ? chFind() : gk.startsWith('Flask') ? flFind() : gUF());
 const guW = (tag, name, h, kind, l, F, z, card) =>
   wnF(tag, name, {

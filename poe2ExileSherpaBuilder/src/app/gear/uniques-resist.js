@@ -190,6 +190,7 @@ const canU = (u, s) => {
   return true;
 };
 function uFind(s) {
+  guPD = {};
   const nz = t => t.toLowerCase().replace(/\s/g, ''),
     q = nz(uq),
     P = E.pctOf,
@@ -212,9 +213,16 @@ function uFind(s) {
       .filter(z => z.h)
       .sort((a, b) => b.h - a.h || b.p - a.p || gn(a.u).localeCompare(gn(b.u), 'ko')),
     dU = u => {
-      if (WU[s.id] === u) return 0;
-      if (!X || !canU(u, s)) return -9;
+      if (WU[s.id] === u) {
+        guPD[u.n] = X ? X.a.dps : null;
+        return 0;
+      }
+      if (!X || !canU(u, s)) {
+        guPD[u.n] = null;
+        return -9;
+      }
       const x = K.calc(r, { boss: S.boss, q: S.q, part, uni: { ...WU, [s.id]: u } }, nodes);
+      guPD[u.n] = x ? x.a.dps : null;
       return x ? x.a.dps / Math.max(1, X.a.dps) - 1 : 0;
     },
     M = L.slice(0, 40)

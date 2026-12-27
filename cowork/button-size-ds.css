@@ -11,10 +11,21 @@
 @media (min-width: 1181px) {
   #form { grid-template-columns: minmax(100px, 1fr) minmax(120px, 1.2fr) minmax(299px, 2fr) minmax(100px, 1fr) 118px 90px 100px; }
 }
+/* BD: 로그인하면 계정 카드(224)가 언어 칸을 덮어서, 좁은 창에서는 스킬 칸부터 줄인다(긴 이름은 …) */
+@media (min-width: 1181px) and (max-width: 1480px) {
+  #form { grid-template-columns: minmax(96px, 1fr) minmax(110px, 1.2fr) minmax(200px, 2fr) minmax(90px, 1fr) 118px 80px 98px; }
+}
+@media (min-width: 1181px) and (max-width: 1339px) {
+  #form { grid-template-columns: minmax(80px, 1fr) minmax(90px, 1.2fr) minmax(140px, 2fr) minmax(80px, 1fr) 112px 72px 94px; }
+}
 #head .hmw > .btn { min-width: 160px; white-space: nowrap; }
+/* BD: 버튼 160이 칸 150보다 넓어 두 버튼이 붙던 것. 칸도 같이 넓힌다 */
+@media (min-width: 601px) { #head .hmw { width: 160px; } }
 .hmw .hmu { min-width: 150px; width: max-content; }
 #usr .usr-card { width: 224px; min-width: 224px; }
+@media (min-width: 861px) { #usr:has(.usr-card) { width: 224px; flex: none; } }
 #usr .usr-card .btn, #usr .usr-card.ad3 .btn { min-width: 0; width: 100%; padding-left: 2px; padding-right: 2px; text-align: center; justify-content: center; font-size: 12.5px; letter-spacing: 0; }
+#usr .usr-card.ad3 .btn { font-size: 12px; }
 #usr .usr-card.ad3 { grid-template-columns: repeat(3, 1fr); }
 /* 0-2. 도움말 버튼 218 (Open Defence Analysis 209+9) */
 #t-help .btn { min-width: 218px; justify-content: center; text-align: center; }
@@ -23,6 +34,15 @@
 .gv-dh .gv-mw > .btn { min-width: 108px; justify-content: center; }
 .gv-dh > .btn, .gv-dh .gv-mw > .btn { flex: none; }
 #t-gear .gv-dh .trs > .btn, #t-gear .gv-dh .gn-x, #t-gear .trs > a.btn { min-width: 66px !important; width: auto !important; }
+/* BD: 창 폭 1800 아래에서는 카드가 좁아 버튼이 밖으로 나가고 제목이 잘려서, 안쪽 여백을 줄여 두 언어 같은 폭으로 맞춘다 */
+@media (min-width: 861px) and (max-width: 1800px) {
+  #t-gear[data-m='1'] .gv-dh { gap: 6px; padding-left: 10px; padding-right: 10px; }
+  #t-gear[data-m='1'] .gv-det .gv-dh h2 { min-width: 0; flex: 0 1 auto; }
+  #t-gear[data-m='1'] .gv-dh :is(.gv-mw, .btn) { flex: none; }
+  #t-gear[data-m='1'] .gv-dh > .btn:not(.gn-x) { min-width: 100px; padding-left: 3px; padding-right: 3px; font-size: 13px; }
+  #t-gear[data-m='1'] .gv-dh .gv-mw > .btn { min-width: 86px; padding-left: 3px; padding-right: 3px; font-size: 13px; }
+  #t-gear[data-m='1'] .gv-dh :is(.trs > .btn, a.btn, .gn-x) { min-width: 48px !important; width: 48px !important; padding-left: 3px; padding-right: 3px; font-size: 13px; }
+}
 /* 1. 상단 */
 #skb { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
 #skb > :first-child { overflow: hidden; text-overflow: ellipsis; }

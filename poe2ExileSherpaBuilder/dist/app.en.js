@@ -1470,15 +1470,15 @@ function dps0() {
     noB = body(noBox(dead)),
     T9 = [
       [
-        'What raises your DPS',
+        'DPS sources',
         '',
-        `<div class="dp-u"><p>${dpU ? `<b>DPS calculated for each item on its own.</b> Effects multiply each other, so they do not add up to total DPS (${fm(a.dps)}).` : '<b>How much each item raises your DPS.</b> Passives and ascendancy show node values added up by effect.'}</p><div class="seg" role="group" aria-label="Unit">${['% increase', 'Individual DPS'].map((t, i) => `<button data-dpu="${i}" class="${dpU === i ? 'on' : ''}" aria-pressed="${dpU === i}">${t}</button>`).join('')}</div></div><div class="dp-g">${G.map(z => `<div><h4>${z[0]}</h4><div class="dp-q" tabindex="0" role="group" aria-label="${z[0]}">${z[1] ? z[1].map(row).join('') : pfSum()}</div></div>`).join('')}</div><p class="dim">${nt}</p>`
+        `<div class="dp-u"><p>${dpU ? `<b>DPS calculated for each item on its own.</b> Effects multiply each other, so they do not add up to total DPS (${fm(a.dps)}).` : '<b>How much each item raises your DPS.</b> Passives and ascendancy show node values added up by effect.'}</p><div class="seg" role="group" aria-label="Unit">${['% gain', 'Per item'].map((t, i) => `<button data-dpu="${i}" class="${dpU === i ? 'on' : ''}" aria-pressed="${dpU === i}">${t}</button>`).join('')}</div></div><div class="dp-g">${G.map(z => `<div><h4>${z[0]}</h4><div class="dp-q" tabindex="0" role="group" aria-label="${z[0]}">${z[1] ? z[1].map(row).join('') : pfSum()}</div></div>`).join('')}</div><p class="dim">${nt}</p>`
       ],
-      ['Cost to use', '', costTab()],
-      ['What is usually true in fights', '', cnB && `<div class="dp-w">${cnB}<p class="dim">DPS with conditions met is ${cb}</p></div>`],
-      ['Spirit gems in use', `${r.S.spent}/${r.S.tot}`, spTab(0, 1)],
-      ['Suggested spirit gems', '', spTab(0, 2)],
-      ['Not counted in DPS', noB ? String((noB.match(/class="zrr"/g) || []).length) : '', noB && `<div class="dp-w">${noB}</div>`]
+      ['Cost', '', costTab()],
+      ['Always on', '', cnB && `<div class="dp-w">${cnB}<p class="dim">DPS with conditions met is ${cb}</p></div>`],
+      ['Spirit gems', `${r.S.spent}/${r.S.tot}`, spTab(0, 1)],
+      ['Add spirit', '', spTab(0, 2)],
+      ['Excluded', noB ? String((noB.match(/class="zrr"/g) || []).length) : '', noB && `<div class="dp-w">${noB}</div>`]
     ];
   if (!T9[dpTb][2]) dpTb = 0;
   dpDraw($('t-dps'), dpHd + ctl, B, T9, dpTb, 'dpt');
@@ -8202,7 +8202,7 @@ function noBox(dead) {
   }).filter(Boolean);
   if (!L.length && !dead.length) return '';
   return rP(
-    'Not counted in DPS',
+    'Excluded',
     'With the reason',
     `${L.map(z => (z.no ? rR(esc(z.n), 'Not calculated', `${esc(gn(z.u))}. No direct hit damage, or it depends on the fight`) : `<div class="zrr"><span class="gr">${esc(z.n)}<small>${esc(gn(z.u))}, gem level ${z.h.glv}${z.h.cd ? `, cooldown ${z.h.cd} s` : ''}</small>${z.t ? `<small>${esc(z.t)}</small>` : ''}${z.me && z.me.sup.length ? `<small>Supports: ${z.me.sup.map(s => esc(gn(s))).join(', ')}</small>` : ''}</span><span class="zrsv"><b>${fm(z.h.hit * z.h.sl)} per use</b><small>${fm(z.h.b * z.h.sl)} with conditions met</small></span></div>`)).join('')}${L.length ? '<p class="dim">Skills granted by gear trigger a different number of times each fight, so they are not added.</p>' : ''}${dead.map(z => rR(esc(gn(z.s)), 'No DPS change', 'Support gem. Its effect is not damage, or is not calculated yet')).join('')}`
   );
@@ -8356,7 +8356,7 @@ function cnBox() {
     })
     .sort((a, b) => a.auto - b.auto || a.inc - b.inc || b.d - a.d);
   return rP(
-    'What is usually true in fights',
+    'Always on',
     'DPS gained when on',
     `<table class="cnt"><tr><th>Conditional effects</th><th>Source</th><th>DPS gain</th><th></th></tr>${R.map(z => z.h).join('')}</table><p class="dim">Turn on only the conditions you keep up in fights. They count toward your DPS and suggestions right away.</p>`
   );
@@ -8812,8 +8812,8 @@ function defv() {
       '',
       `<div class="dp-w">${at}<p class="dim">Largest hit is what you survive in one hit with full life${d.es ? ' and energy shield' : ''}. Block, evasion, damage reduction buffs and conditional mods are not included.</p></div>`
     ],
-    ['Spirit gems in use', `${r.S.spent}/${r.S.tot}`, spTab(1, 1)],
-    ['Suggested spirit gems', '', spTab(1, 2)]
+    ['Spirit gems', `${r.S.spent}/${r.S.tot}`, spTab(1, 1)],
+    ['Add spirit', '', spTab(1, 2)]
   ];
   if (!T9[dfTb][2]) dfTb = 1;
   dpDraw($('t-def'), `${dpHd}${c ? resN(1, [c]) : ''}`, B, T9, dfTb, 'dft');
@@ -25167,8 +25167,8 @@ function sqConDraw() {
       return [`${sqSlot(n)} <small>${esc(sqName(z.g[k]))}</small>`, sqCalc({ ...z, g })];
     });
   SC9.innerHTML = `${sqHead('Squire DPS contribution')}<div class="sqp"><p><b>${SQ.pc ? 'How much each item raises your DPS.' : 'DPS you lose without that entry.'}</b> <span class="dim">Estimate, not checked against PoB.</span></p><span class="gr"></span><div class="seg">${[
-    [1, '% increase'],
-    [0, 'Individual DPS']
+    [1, '% gain'],
+    [0, 'Per item']
   ]
     .map(([v, t]) => `<button type="button" data-sqpc="${v}" class="${SQ.pc === v ? 'on' : ''}">${t}</button>`)
     .join('')}</div></div><div class="sqg2">${col('Squire gems', G)}${col('Squire gear', I)}</div><div class="sqf"><span></span><button type="button" class="btn on" data-sqx="1">Close</button></div>`;
@@ -25564,7 +25564,7 @@ function auJoin() {
 }
 function auAgree() {
   auShow(
-    `<h2 id="auh">Please read before signing up</h2><h3>What we do not collect</h3><p>Email · name · date of birth · address · phone number · password · hardware information</p><h3>What we store</h3><p>Account: ID · nickname · authenticator secret (encrypted) · sign-up date · ban status</p><p>Content: posts · build codes · comments · messages to the operator and replies · created and edited times</p><p>Moderation: report records · warning count · operator notes (deleted on withdrawal)</p><p>Deleted posts and comments: kept up to 3 months to handle disputes and cooperate with lawful investigations</p><p>Security: login sessions · failed attempts and lock time · time window of the last used code</p><p>A converted form of your sign-up IP (to prevent duplicate accounts, deleted after 1 week)</p><p>If you delete your account, only the ID and nickname are kept so they cannot be reused.</p><h3>Important</h3><p class="au-warn">If you forget your ID, or cannot verify because your phone is lost or damaged, the account can never be recovered.</p><p class="au-warn">In that case your posts remain and you cannot delete them.</p><p>After signing up you cannot sign up again for 1 week.</p><p class="au-e" role="alert"></p><div class="au-b"><button type="button" class="btn" data-au="back">Decline</button><button type="button" class="btn on" data-au="start">Agree and create QR</button></div>`,
+    `<h2 id="auh">Please read before signing up</h2><h3>What we do not collect</h3><p>Email · name · date of birth · address · phone number · password · hardware information</p><h3>What we store</h3><p>Account: ID · nickname · authenticator secret (encrypted) · sign-up date · ban status</p><p>Content: posts · build codes · comments · messages to the operator and replies · created and edited times</p><p>Moderation: report records · warning count · operator notes (deleted on withdrawal)</p><p>Deleted posts and comments: kept up to 3 months to handle disputes and cooperate with lawful investigations</p><p>Security: login sessions · failed attempts and lock time · time window of the last used code</p><p>A converted form of your sign-up IP (to prevent duplicate accounts, deleted after 1 week)</p><p>If you delete your account, only the ID and nickname are kept so they cannot be reused.</p><h3>Important</h3><p class="au-warn">If you forget your ID, or cannot verify because your phone is lost or damaged, the account can never be recovered.</p><p class="au-warn">In that case your posts remain and you cannot delete them.</p><p>After signing up you cannot sign up again for 1 week.</p><p class="au-e" role="alert"></p><div class="au-b"><button type="button" class="btn" data-au="back">Decline</button><button type="button" class="btn on" data-au="start">Agree & get QR</button></div>`,
     true
   );
 }
@@ -25994,7 +25994,7 @@ async function bdPost(v, put) {
             `<div class="bd-cm${sub ? ' re' : ''}"><p><b>${bdWho(c.author)}</b>${badge(c)}<small class="dim">${bdDate(c.createdAt, 1)}</small>${c.blind ? '<small class="dim">Temporarily hidden</small>' : ''}<span class="r">${auUser && !sub ? `<button type="button" data-re="${c.id}">Reply</button>` : ''}${c.canDelete ? `<button type="button" data-delc="${c.id}">Delete</button>` : ''}${auUser && c.author?.id !== auUser.id && !c.author?.isAdmin ? `<button type="button" data-report="comments/${c.id}">Report</button>` : ''}</span></p><div class="bd-b">${esc(c.body)}</div></div>`
         )}` +
       (auUser
-        ? `<form data-bdf="comment" class="bd-cf"><textarea name="body" rows="2" maxlength="1000" placeholder="${qna ? 'Write an answer' : 'Write a comment'}" required></textarea><button class="btn on">${qna ? 'Post answer' : 'Post comment'}</button><p class="au-e" role="alert"></p></form>`
+        ? `<form data-bdf="comment" class="bd-cf"><textarea name="body" rows="2" maxlength="1000" placeholder="${qna ? 'Write an answer' : 'Write a comment'}" required></textarea><button class="btn on">${qna ? 'Answer' : 'Comment'}</button><p class="au-e" role="alert"></p></form>`
         : '<p class="dim">Sign in to write a comment</p>') +
       '</div></section>'
   );
@@ -26226,7 +26226,7 @@ const BD_NEWS = { tag: 'Tagged build', comment: 'Comments', reply: 'Replies', me
 function bdMe() {
   bdD.onsubmit = null;
   bdD.className = 'dl au au-me';
-  const tabs = [['news', 'What’s new'], ...(auCfg.mine ? [['posts', 'My posts'], ['comments', 'My comments']] : [])];
+  const tabs = [['news', 'News'], ...(auCfg.mine ? [['posts', 'Posts'], ['comments', 'Comments']] : [])];
   bdD.innerHTML = `<div class="au-h"><h2>${esc(auUser.nickname)}</h2>${auUser.createdAt ? `<small class="dim"><span>Joined</span> ${bdDate(auUser.createdAt, 1).slice(0, 10)}</small>` : ''}<button type="button" class="btn" data-x="1" aria-label="Close">✕</button></div><div class="bd-tabs" role="tablist">${tabs.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}"><span>${t}</span></button>`).join('')}</div><div class="bd-list"></div><div class="bd-foot"><button type="button" class="btn" data-me="msg">Contact us</button><button type="button" class="btn q" data-me="quit">Delete account</button></div>`;
   bdD.showModal();
   bdTab('news');
@@ -26503,7 +26503,7 @@ window.addEventListener('beforeunload', e => bdTyped && e.preventDefault());
 const adD = document.createElement('dialog');
 adD.className = 'dl ad';
 document.body.append(adD);
-const AD_TAB = [['msg', 'Inquiries'], ['rep', 'Report'], ['bug', 'Bugs'], ['user', 'Member'], ['del', 'Deleted posts'], ['stat', 'Statistics']],
+const AD_TAB = [['msg', 'Inquiries'], ['rep', 'Report'], ['bug', 'Bugs'], ['user', 'Member'], ['del', 'Deleted'], ['stat', 'Statistics']],
   AD_BOARD = { notice: 'Announcements', build_notice: 'Build notices', free: 'Free board', build: 'Build showcase', qna: 'Build Q&A', bug: 'Bug reports' },
   AD_MSG = [['new', 'New'], ['waiting', 'Waiting'], ['done', 'Answered']],
   AD_REASON = { abuse: 'Abuse', ad: 'Advertising', spam: 'Spam', etc: 'Other' },
@@ -26599,7 +26599,7 @@ async function adDraw() {
       const { post: p, comments } = det;
       top = `<h3>${esc(p.title)}</h3><div class="ad-foot">${AD_BUG.map(([k, t]) => adBtn(p.status === k, `data-st="${k}"`, t)).join('')}${adBtn(0, 'data-rm="1"', 'Delete post', ' bad')}</div>`;
       body = `${adCm('Report', bdWho(p.author), p.createdAt, p.body)}${comments.map(c => adCm('Comments', bdWho(c.author), c.createdAt, c.body)).join('')}`;
-      foot = `<form data-f="comment" data-at="b${p.id}"><textarea name="body" rows="3" maxlength="1000" placeholder="Write a comment" required></textarea><button class="btn on">Post comment</button></form>`;
+      foot = `<form data-f="comment" data-at="b${p.id}"><textarea name="body" rows="3" maxlength="1000" placeholder="Write a comment" required></textarea><button class="btn on">Comment</button></form>`;
     } else if (cur) {
       const a = cur.author || {},
         row = (u, mid) => `<div class="ad-row"><span>${esc(u.nickname || 'Deleted user')} ${adWarns(u.warnings || 0)}</span>${mid}${u.id ? `<span>${adActs(u)}</span>` : ''}</div>`;
@@ -26768,7 +26768,7 @@ const ST_BTN = [
 // 서버에 저장하는 동작: 시간과 실패까지 잰다
 const ST_API = [
   [/^posts$/, 'post.write', 'Post'],
-  [/^posts\/\d+\/comments$/, 'comment.write', 'Post comment'],
+  [/^posts\/\d+\/comments$/, 'comment.write', 'Comment'],
   [/^reports$/, 'report.send', 'Report'],
   [/^messages$/, 'message.send', 'Send message'],
   [/^login$/, 'login', 'Log in'],

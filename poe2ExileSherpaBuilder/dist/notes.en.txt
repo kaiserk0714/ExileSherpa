@@ -1,3 +1,10 @@
+# 1.68.0 | 2026-12-27 | Added
+## Screen
+- Added a PoE2DB link at the bottom of the home page
+- Restyled the PoE2DB link in the left menu
+- Matched button sizes between Korean and English, and fixed English labels that wrapped or were cut off
+- Fixed resistances overlapping other text on the Jewels screen on phones
+
 # 1.67.8 | 2026-12-27 | Fixed
 ## Screen
 - Kept the Import & save and Settings buttons on one row in narrower PC windows, so gear pictures no longer shrink

@@ -26288,6 +26288,12 @@ function bdDate(iso, full) {
   return d.getFullYear() === now.getFullYear() ? day.slice(5) : day;
 }
 const bdWho = a => (a?.id ? esc(a.nickname) : '<span>탈퇴한 사용자</span>');
+// 목록 칸의 날짜: 날짜와 시각을 두 줄로 나눠 보여 준다
+function bdDateCell(iso) {
+  const d = new Date(iso),
+    p = n => String(n).padStart(2, '0');
+  return `<span class="dt">${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}</span><span class="tm">${p(d.getHours())}:${p(d.getMinutes())}</span>`;
+}
 
 function bdMenu() {
   const box = $('tabs');
@@ -26414,7 +26420,7 @@ function bdRows(v, r, put) {
     qna = v.board === 'qna';
   if (v.board === 'build') return bdCards(v, r, write, put);
   const row = p =>
-    `<tr${p.pinned ? ' class="pin"' : ''} data-row data-who="${esc(p.author?.nickname || '')}" data-cls="${qna ? (p.commentCount ? 'done' : 'wait') : ''}"><td class="n">${p.pinned ? '<i class="bd-badge">고정</i>' : (p.no ?? p.id)}</td>${qna ? `<td class="c-st">${bdAnswer(p.commentCount)}</td>` : ''}<td>${bdStatus(p.status)}<button type="button" class="t" data-post="${p.id}">${esc(p.title)}</button>${p.commentCount ? `<b>[${p.commentCount}]</b>` : ''}</td>${qna ? `<td class="c-tg">${p.tag?.id ? `<button type="button" data-tag="${p.tag.id}">${esc(p.tag.title)}</button>` : '-'}</td>` : ''}<td class="s">${bdWho(p.author)}</td><td class="d">${bdDate(p.createdAt)}</td><td class="v">${p.views ?? 0}</td><td class="v">${p.likes ?? 0}</td></tr>`;
+    `<tr${p.pinned ? ' class="pin"' : ''} data-row data-who="${esc(p.author?.nickname || '')}" data-cls="${qna ? (p.commentCount ? 'done' : 'wait') : ''}"><td class="n">${p.pinned ? '<i class="bd-badge">고정</i>' : (p.no ?? p.id)}</td>${qna ? `<td class="c-st">${bdAnswer(p.commentCount)}</td>` : ''}<td>${bdStatus(p.status)}<button type="button" class="t" data-post="${p.id}">${esc(p.title)}</button>${p.commentCount ? `<b>[${p.commentCount}]</b>` : ''}</td>${qna ? `<td class="c-tg">${p.tag?.id ? `<button type="button" data-tag="${p.tag.id}">${esc(p.tag.title)}</button>` : '-'}</td>` : ''}<td class="s">${bdWho(p.author)}</td><td class="d">${bdDateCell(p.createdAt)}</td><td class="v">${p.views ?? 0}<td class="v">${p.likes ?? 0}</td></tr>`;
   put(
     bdBand(BD_NAME[v.board], bdPublic(v.board), write) +
       `<div class="bd-flt">${qna ? bdChip('', '전체', 1) + bdChip('wait', '답변 대기') + bdChip('done', '답변 완료') : ''}${bdSearch(v)}</div>` +

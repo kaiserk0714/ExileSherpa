@@ -16514,6 +16514,8 @@ div.sm {
 .bd-pop button.on { border-color: #f2dc6b; font-weight: 700; }
 #bd .bd-bar { border-bottom-color: #a8914a; border-radius: 0 10px 10px 0; }
 #bd .bd-t td.s, #bd .bd-t td.d, #bd .bd-t td.v { color: inherit; }
+#bd .bd-t td.d { font-size: 11px; line-height: 1.35; }
+#bd .bd-t td.d .dt, #bd .bd-t td.d .tm { display: block; }
 #bd .bd-t tr.pin td { background: #2b2a20; }
 #bd .bd-box { border: 1px solid #3d4653; background: transparent; }
 #bd .bd-ph { background: #191d24; border-bottom: 1px solid #3d4653; color: #fff; }

@@ -1,3 +1,7 @@
+# 1.71.10 | 2026-12-27 | Improved
+## Community
+- Board list date now shows on two lines (date/time) in a smaller font
+
 # 1.71.9 | 2026-12-27 | Fixed
 ## Interface
 - Fixed the language flag not loading (wrong path)

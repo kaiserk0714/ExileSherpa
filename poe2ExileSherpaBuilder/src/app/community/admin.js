@@ -45,7 +45,7 @@ function adShow(html) {
 async function adDraw() {
   const seq = ++adSeq,
     { tab, sub, page } = adV;
-  const url = { msg: `messages?state=${sub}&page=${page}`, rep: `admin/reports?kind=${sub}&page=${page}`, user: `admin/users?page=${page}`, bug: `posts?board=bug&status=${sub}&page=${page}`, del: `admin/deleted?${sub ? `kind=${sub}&` : ''}page=${page}`, stat: `admin/stats?days=${sub}` }[tab],
+  const url = { msg: `messages?state=${sub}&page=${page}`, rep: `admin/reports?kind=${sub}&page=${page}`, user: `admin/users?page=${page}`, bug: `posts?board=bug&status=${sub}&page=${page}`, del: `admin/deleted?${sub ? `kind=${sub}&` : ''}page=${page}`, stat: `admin/stats?${String(sub)[0] === 'm' ? `minutes=${String(sub).slice(1)}` : `days=${sub}`}` }[tab],
     detail = id => ({ msg: 'messages/', bug: 'posts/' })[tab] + id;
   const paint = (r, n) => {
     adList = r.items;

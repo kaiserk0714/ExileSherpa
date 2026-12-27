@@ -16752,6 +16752,3 @@ dialog.ad .ad-per .btn {
   min-width: 0;
   white-space: nowrap;
 }
-dialog.ad .ad-per .btn:disabled {
-  opacity: 0.4;
-}

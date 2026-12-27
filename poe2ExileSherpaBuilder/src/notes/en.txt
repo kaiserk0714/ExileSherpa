@@ -1,3 +1,7 @@
+# 1.64.2 | 2026-12-27 | Fixed
+## Screen
+- The 1 min to 12 h views on the admin statistics tab now work
+
 # 1.64.1 | 2026-12-27 | Fixed
 ## Screen
 - Added 1 min to 12 h buttons to the admin statistics tab (usable once the server is ready)

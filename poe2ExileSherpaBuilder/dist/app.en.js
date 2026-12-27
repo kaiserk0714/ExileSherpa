@@ -26509,7 +26509,7 @@ function adShow(html) {
 async function adDraw() {
   const seq = ++adSeq,
     { tab, sub, page } = adV;
-  const url = { msg: `messages?state=${sub}&page=${page}`, rep: `admin/reports?kind=${sub}&page=${page}`, user: `admin/users?page=${page}`, bug: `posts?board=bug&status=${sub}&page=${page}`, del: `admin/deleted?${sub ? `kind=${sub}&` : ''}page=${page}`, stat: `admin/stats?days=${sub}` }[tab],
+  const url = { msg: `messages?state=${sub}&page=${page}`, rep: `admin/reports?kind=${sub}&page=${page}`, user: `admin/users?page=${page}`, bug: `posts?board=bug&status=${sub}&page=${page}`, del: `admin/deleted?${sub ? `kind=${sub}&` : ''}page=${page}`, stat: `admin/stats?${String(sub)[0] === 'm' ? `minutes=${String(sub).slice(1)}` : `days=${sub}`}` }[tab],
     detail = id => ({ msg: 'messages/', bug: 'posts/' })[tab] + id;
   const paint = (r, n) => {
     adList = r.items;
@@ -26699,6 +26699,19 @@ const ST = new Map(),
     if (fail) v.fails++;
     ST.set(k, v);
   };
+// 통계 탭의 기간: m으로 시작하면 분, 아니면 일
+const ST_PER = [
+  ['m1', '1 min'],
+  ['m10', '10 min'],
+  ['m30', '30 min'],
+  ['m60', '1 h'],
+  ['m720', '12 h'],
+  ['1', '1일'],
+  ['7', '7일'],
+  ['30', '30일']
+];
+// 모은 기록을 보내는 간격(밀리초). 가장 짧은 조회 기간과 같게 둔다
+const ST_EVERY = 60000;
 // 누른 횟수를 세는 버튼: [기록 이름, 찾는 방법, 통계 탭에 보이는 이름]
 const ST_BTN = [
   ['import.open', '#imp', 'Import PoB'],
@@ -26770,6 +26783,7 @@ const stSend = () => {
     navigator.sendBeacon('/api/stats', new Blob([JSON.stringify({ events: all.slice(i, i + 50) })], { type: 'application/json' }));
 };
 document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && stSend());
+setInterval(stSend, ST_EVERY);
 
 // ---- 서버 관리의 '통계' 탭
 const stName = n => ST_BTN.find(b => b[0] === n)?.[2] || ST_API.find(a => a[1] === n)?.[2] || n,
@@ -26782,7 +26796,7 @@ function stView(items, days) {
       }</table>`,
     of = k => items.filter(i => i.kind === k);
   return `<div class="ad-main two">${adBox(
-    `<div class="ad-sub ad-per">${['1 min', '10 min', '30 min', '1 h', '12 h'].map(t => adBtn(0, `disabled title="${'Server not ready yet'}"`, t)).join('')}${[1, 7, 30].map(d => adBtn(d === +days, `data-sub="${d}"`, `${d} days`)).join('')}</div>`,
+    `<div class="ad-sub ad-per">${ST_PER.map(([k, t]) => adBtn(k === String(days), `data-sub="${k}"`, t)).join('')}</div>`,
     table(
       ['Button', 'Count', 'Average time', 'Failures'],
       of('btn').map(i => [esc(stName(i.name)), i.count, i.avgMs === null ? '–' : `${(i.avgMs / 1000).toFixed(1)} s`, i.fails])

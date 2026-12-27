@@ -59,7 +59,7 @@ function makeDef(D, E) {
       k0 = P.k,
       gst = P.g ? P.g.st : [];
     // 전환과 감폭. les 생명력→보호막, mes 마나→보호막, mar 마나→방어도, evar 회피→방어도, lwd 생명력→룬 수호
-    const CO = { les: 0, mes: 0, mar: 0, evar: 0, lwd: 0, stes: 0, noes: 0, cae: 0 };
+    const CO = { les: 0, mes: 0, mar: 0, evar: 0, lwd: 0, stes: 0, noes: 0, cae: 0, ae: [0, 0, 0], pdr: 0 };
     let AM = 1,
       IB = 1;
     const tagOk = q =>
@@ -343,6 +343,19 @@ function makeDef(D, E) {
       }
       if (/^physical damage reduction from armour is based on your combined armour and evasion rating$/.test(t)) {
         CO.cae = 1;
+        return;
+      }
+      // 방어도가 원소 피해에도 적용 (PoB ModParser 2690~2715, ArmourAppliesTo...DamageTaken)
+      if ((m = t.match(/^\+?([\d.]+)% of armour (?:also )?applies to (elemental|fire|cold|lightning) damage(?: taken from hits)?$/))) {
+        for (const i of m[2] === 'elemental' ? [0, 1, 2] : [['fire', 'cold', 'lightning'].indexOf(m[2])]) CO.ae[i] += v(m[1]);
+        return;
+      }
+      if ((m = t.match(/^armour (?:also )?applies to (elemental|fire|cold|lightning) damage(?: taken from hits)?$/))) {
+        for (const i of m[1] === 'elemental' ? [0, 1, 2] : [['fire', 'cold', 'lightning'].indexOf(m[1])]) CO.ae[i] += 100 * sc;
+        return;
+      }
+      if ((m = t.match(/^([\d.]+)% additional physical damage reduction$/))) {
+        CO.pdr += v(m[1]);
         return;
       }
       if ((m = t.match(/^([\d.]+)% increased runic ward$/))) {
@@ -639,10 +652,22 @@ function makeDef(D, E) {
       fPen = r.fpen || [0, 0, 0, 0],
       rp = i => (res[i] > 0 ? Math.max(Math.min(90, res[i]) - fPen[i], 0) : res[i]),
       pool = life + es + wdV,
-      hit = [0, 1, 2].map(i => pool / (1 - rp(i) / 100));
-    const ch = life === 1 ? Infinity : (life + es / 2 + wdV) / (1 - rp(3) / 100),
       a = CO.cae ? ar + ev : ar,
-      ph = pool > 0 ? (10 * pool + Math.sqrt(100 * pool * pool + 40 * pool * a)) / 20 : 0;
+      // 최대 피해: PoB CalcDefence 3780~3880. 방어도 감소 = 방어도 / (방어도 + 10 × 피해), 고정 감소를 더하고 최대 90%
+      mxh = (P0, R, A, f) => {
+        if (!(P0 > 0)) return 0;
+        if (!A) return Math.floor(P0 / (R * (1 - f)) + 0.5);
+        const H = P0 / R,
+          qa = 10 * (1 - f),
+          qb = A * (1 - f) - A - H * 10,
+          qc = -H * A,
+          raw = (Math.sqrt(Math.max(qb * qb - 4 * qa * qc, 0)) - qb) / (2 * qa),
+          no = P0 / R;
+        return Math.floor(Math.max(Math.min(raw, no / (1 - 0.9)), no));
+      },
+      hit = [0, 1, 2].map(i => mxh(pool, 1 - rp(i) / 100, (a * CO.ae[i]) / 100, 0));
+    const ch = life === 1 ? Infinity : Math.floor((life + es / 2 + wdV) / (1 - rp(3) / 100) + 0.5),
+      ph = mxh(pool, 1, a, Math.min(90, CO.pdr) / 100);
     function more() {
       const rd = (v, n = 0) => Math.round(v * 10 ** n + 1e-9) / 10 ** n,
         ls = life === 1 ? Math.floor(16 + 12 * lv + A.str * IB * (NI.str ? 0 : GB ? 1 : 2) + F.life) : life,
@@ -668,7 +693,12 @@ function makeDef(D, E) {
         ms = YF.mse
           ? 1 + Math.min(YF.mse[2], YF.mse[0] + Math.floor(ev / YF.mse[1])) / 100
           : rd((1 - (YF.nop ? 0 : pen) / 100) * (1 + Y.ms / 100), 3);
-      const rb = Y.rg + (life * Y.rgP) / 100 + (YF.rgE ? esR * YF.rgE : 0) + (YF.rgN ? Math.floor(A.int / YF.rgN[1]) * YF.rgN[0] : 0),
+      // 활력 보조 젬: 분당 생명력 재생 % / 60 (PoB SkillStatMap support_vitality_life_regeneration_rate_per_minute_%)
+      const vit = [...r.F, ...r.S.use]
+          .filter(z => !z.off)
+          .flatMap(z => [...(z.sup || []), ...(z.lin || [])])
+          .reduce((a, z) => a + (z.s ? z.s.s.filter(w => w[0] === 'support_vitality_life_regeneration_rate_per_minute_%').reduce((b, w) => b + w[1], 0) : 0), 0) / 60;
+      const rb = Y.rg + (life * (Y.rgP + vit)) / 100 + (YF.rgE ? esR * YF.rgE : 0) + (YF.rgN ? Math.floor(A.int / YF.rgN[1]) * YF.rgN[0] : 0),
         rg = YF.nor ? 0 : rd(rb * (1 + Y.rgI / 100), 1) - (life * (YF.dg || 0)) / 100;
       return {
         stn: st * (1 + Y.stI / 100),

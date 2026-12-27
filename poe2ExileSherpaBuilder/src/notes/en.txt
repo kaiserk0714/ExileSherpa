@@ -1,3 +1,10 @@
+# 1.72.10 | 2026-12-28 | Fixed
+## Defence (matching PoB)
+- Maximum hit taken uses the PoB formula (armour quadratic, flat damage reduction, 90% cap)
+- Added 'N% of Armour also applies to elemental, fire, cold or lightning damage'
+- Added 'additional physical damage reduction'
+- Added Vitality support life regeneration
+
 # 1.72.9 | 2026-12-28 | Fixed
 ## Calculation (matching PoB)
 - With Chaos Inoculation, 'while on Full Life' modifiers are always active, like PoB

@@ -1,3 +1,7 @@
+# 1.64.1 | 2026-12-27 | Fixed
+## Screen
+- Added 1 min to 12 h buttons to the admin statistics tab (usable once the server is ready)
+
 # 1.64.0 | 2026-12-27 | Fixed
 ## Data
 - The site now collects anonymous usage statistics (button and menu use, and time taken); added to the privacy policy

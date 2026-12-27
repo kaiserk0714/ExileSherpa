@@ -16740,3 +16740,16 @@ dialog.ad .ad-u.ad-st td:first-child {
   width: 52%;
   white-space: nowrap;
 }
+dialog.ad .ad-per {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+dialog.ad .ad-per .btn {
+  padding-left: 8px;
+  padding-right: 8px;
+  min-width: 0;
+  white-space: nowrap;
+}
+dialog.ad .ad-per .btn:disabled {
+  opacity: 0.4;
+}

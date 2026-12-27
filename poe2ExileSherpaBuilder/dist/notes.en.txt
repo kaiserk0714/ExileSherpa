@@ -1,3 +1,7 @@
+# 1.67.3 | 2026-12-27 | Fixed
+## Screen
+- Selected buttons, checkboxes and notices now match the gold design.
+
 # 1.67.2 | 2026-12-27 | Fixed
 ## Screen
 - The report button is no longer shown on notices.

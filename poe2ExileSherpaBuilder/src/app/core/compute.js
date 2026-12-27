@@ -246,6 +246,8 @@ function calcAll() {
   WU = worn();
   fxUp();
   r.at3 = DFN(r, nodes, WU, null);
+  r.fpen = K.FOE[S.boss]?.pen; // 적의 원소 관통(생존 계산)
+  r.dex = K.dfn ? K.dfn(r, nodes, WU, null).dex : undefined; // 명중 계산용 실제 민첩
   X = K.calc(r, { boss: S.boss, q: S.q, uni: WU, part }, nodes);
   if (GM && S.nm) X = null;
   NG = {};

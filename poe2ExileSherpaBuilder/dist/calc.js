@@ -10,7 +10,9 @@ const FOE = [
   { k: '쿨레막의 그릇', e: 'Vessel of Kulemak', g: 1, r: [0, 0, 0, 0], a: 50, ev: 0, lv: 79 },
   { k: '보닥', e: 'The Bodach', g: 1, r: [0, 0, 0, 0], a: 75, ev: 0, lv: 79 },
   { k: '변이', e: 'The Aberration', g: 1, r: [45, 45, 0, 0], a: 50, ev: 0, lv: 79 },
-  { k: '큰까마귀 협잡꾼', e: 'Raven Trickster', g: 1, r: [0, 0, 0, 0], a: 15, ev: 0, lv: 79 }
+  { k: '큰까마귀 협잡꾼', e: 'Raven Trickster', g: 1, r: [0, 0, 0, 0], a: 15, ev: 0, lv: 79 },
+  // PoB 설정 적: PoB 코드를 불러오면 그 설정값으로 채운다. 기본값은 PoB 기본 적(피나클 보스, ConfigOptions.lua 2071~2107, Data.lua bossStats)
+  { k: 'PoB 설정 적', e: 'PoB enemy settings', g: 1, r: [50, 50, 50, 0], a: 50, ev: 24.909090909090907, lv: 82, pen: [3, 3, 3, 0], dt: 0, pob: 1 }
 ];
 const INEV = 0.5;
 function makeCalc(D, E) {
@@ -435,7 +437,7 @@ function makeCalc(D, E) {
     else if ((m = t.match(/([\d.]+)% chance to poison/))) add('chp', +m[1]);
     else if ((m = t.match(/([\d.]+)% chance to inflict bleeding/))) add('chb', +m[1]);
     else if ((m = t.match(/\+([\d.]+) to accuracy/))) add('acc', +m[1]);
-    else if ((m = t.match(/([\d.]+)% increased accuracy/))) add('acci', +m[1]);
+    else if ((m = t.match(/([\d.]+)% (increased|reduced) accuracy/))) add('acci', m[2] === 'reduced' ? -m[1] : +m[1]);
     else if (/accuracy rating is doubled/.test(t)) out.push({ k: 'hit', v: 1 });
     return out;
   }
@@ -858,6 +860,11 @@ function makeCalc(D, E) {
         w.cc += m[1] * q;
         return false;
       }
+      // 무기의 명중은 그 무기로 공격할 때만 (PoB 무기별 계산)
+      if ((m = t.match(/^\+([\d.]+) to accuracy rating$/))) {
+        w.acc = (w.acc || 0) + m[1] * q;
+        return false;
+      }
       if ((m = t.match(/^([\d.]+)% increased critical hit chance$/))) {
         w.cc *= 1 + m[1] / 100;
         return false;
@@ -869,7 +876,7 @@ function makeCalc(D, E) {
   }
   const twoW = (a, b) => {
     const R = w => w.r * (1 + w.is / 100),
-      o = { ...a, d: {}, rg: {}, ip: (a.ip + b.ip) / 2, is: 0, r: 2 / (1 / R(a) + 1 / R(b)), cc: (a.cc + b.cc) / 2, lo: (a.lo + b.lo) / 2 };
+      o = { ...a, d: {}, rg: {}, ip: (a.ip + b.ip) / 2, is: 0, r: 2 / (1 / R(a) + 1 / R(b)), cc: (a.cc + b.cc) / 2, lo: (a.lo + b.lo) / 2, acc: ((a.acc || 0) + (b.acc || 0)) / 2 };
     for (const t in a.d) {
       o.d[t] = (a.d[t] + b.d[t]) / 2;
       o.rg[t] = [0, 1].map(i => (a.rg[t][i] + b.rg[t][i]) / 2);
@@ -949,14 +956,8 @@ function makeCalc(D, E) {
     for (const z of r.fx || []) {
       const M = [];
       for (const l of z.L) {
-        const sp = l.match(/^Possessed by Spirit Of The (\w+)/i),
-          q = sp
-            ? (AZM[sp[1].toLowerCase()] || []).flatMap(x => P1(x, P))
-            : /^Grants up to your maximum Rage|^Gain .* Rage when Hit .*during effect/i.test(l)
-              ? P.k.attack && !P.minion
-                ? [{ k: 'rsrc', v: 1 }]
-                : []
-              : []; // 맹공 부여 문구는 PoB가 계산하지 않아 같이 뺀다
+        // PoB ModCache: "Possessed by Spirit Of The ...", "Gain N Rage when Hit ... during effect", 맹공 부여는 읽지 않음. 격노 최대치 부여만 읽음
+        const q = /^Grants up to your maximum Rage/i.test(l) ? (P.k.attack && !P.minion ? [{ k: 'rsrc', v: 1 }] : []) : [];
         M.push(...q.map(m => ({ ...m, c: 1, g: m.k === 'rsrc' ? 'rage' : z.n === 'Charm' ? 'chm' : 'flk', tx: l })));
       }
       push(z.n, z.id, M);
@@ -1000,7 +1001,7 @@ function makeCalc(D, E) {
           .map(x => (/^\+[\d.()-]+% to Critical Damage Bonus$|^(Hits|Attacks) with this Weapon Penetrate [\d(]/i.test(x) ? x.replace(/[\d.]+/g, v => String(v / 2)) : x))
           .filter(
             x =>
-              !/^(adds [\d(].* damage$|[\d.()-]+% increased (physical damage|attack speed|critical hit chance)$|\+[\d.()-]+% to critical hit chance$)/i.test(
+              !/^(adds [\d(].* damage$|[\d.()-]+% increased (physical damage|attack speed|critical hit chance)$|\+[\d.()-]+% to critical hit chance$|\+[\d.()-]+ to accuracy rating$)/i.test(
                 x
               )
           )
@@ -1391,7 +1392,7 @@ function makeCalc(D, E) {
     for (const t of TY) {
       let f;
       if (t === 'physical') {
-        const A = Math.max(0, D.MA[lvE - 1] * (1 + foe.a / 100) - sum('ignA'));
+        const A = Math.max(0, (foe.A ?? Math.round(D.MA[lvE - 1] * (1 + foe.a / 100))) - sum('ignA')); // PoB: 적 방어도 기본값은 반올림
         // 방어도는 한 방이 클수록 덜 막으므로 치명타를 따로 계산한다
         const red = q => (q > 0 ? q * (1 - A / (A + 10 * q)) : 0);
         by[t] = red(pre[t]) * (1 - cch) + red(pre[t] * (1 + cb)) * cch;
@@ -1404,6 +1405,11 @@ function makeCalc(D, E) {
         by[t] = cr && t !== 'chaos' ? pre[t] * (e * (1 - cch) + (1 - Math.min(0, R) / 100) * cch * (1 + cb)) : pre[t] * f * cm;
       }
       hit += by[t];
+    }
+    // 적이 받는 피해 증감(PoB 우버 보스 DamageTaken -70% 등)
+    if (foe.dt) {
+      hit *= 1 + foe.dt / 100;
+      for (const t in by) by[t] *= 1 + foe.dt / 100;
     }
     const sh = cond && by.lightning > hit * 0.3 ? 1.2 : 1;
     hit *= sh;
@@ -1457,13 +1463,17 @@ function makeCalc(D, E) {
     }
     let hc = 1;
     if (wpn) {
-      const acc = (6 * r.o.lv + 6 * (D.C[r.o.cls].at[1] + 5 * r.cnt[1] + 20) + sum('acc')) * (1 + sum('acci') / 100),
-        ev = D.ME[lvE - 1] * (1 + foe.ev / 100);
-      hc = !!BK.hit ? 1 : Math.max(0.05, Math.min(1, (acc * 1.25) / (acc + ev * 0.3)));
+      // PoB: 명중 = 6×(레벨-1) + 민첩×6 + 추가 명중, 증가·정밀(보조 젬 버프) 적용 후 내림. 명중률은 % 단위 반올림(CalcDefence.lua 33)
+      const prc = r.S.use.filter(z => !z.off).reduce((a, z) => a + [...(z.sup || []), ...(z.lin || [])].reduce((b, q) => b + q.s.s.filter(w => w[0] === 'support_precision_accuracy_rating_+%').reduce((c, w) => c + w[1], 0), 0), 0),
+        dex = r.dex ?? D.C[r.o.cls].at[1] + 5 * r.cnt[1] + 20,
+        acc = Math.floor((6 * (r.o.lv - 1) + 6 * dex + sum('acc') + ((W && W.acc) || 0)) * (1 + (sum('acci') + prc) / 100)),
+        ev = foe.EV ?? Math.round(D.ME[lvE - 1] * (1 + foe.ev / 100));
+      hc = !!BK.hit ? 1 : Math.max(5, Math.min(100, Math.floor(((acc * 1.25) / (acc + ev * 0.3)) * 100 + 0.5))) / 100;
     }
     // 여진과 선조의 강화(강타 전용): 기본 30% 증폭, 전쟁의 주먹 III은 효과 2배, 발동 주기만큼만 반영
     let sl = 1,
-      dw2 = P.k.dual && P.k.attack && !part.min && W && p.k.some(z => z[0] === 'active_skill_damage_+%_final_while_dual_wielding') ? 2 : 1;
+      // PoB CalcOffence 1458: 양손 무기로 적중하는 스킬(display_skill_hits_with_both_weapons_when_dual_wielding)은 DPS 2배
+      dw2 = P.k.dual && P.k.attack && !part.min && W && p.k.some(z => z[0] === 'display_skill_hits_with_both_weapons_when_dual_wielding') ? 2 : 1;
     if (P.k.slam && !part.min) {
       const bcd = M.find(m => m.k === 'bcd'),
         up = Math.min(1, sum('bup') / 100 + (bcd ? Math.min(1, 1 / spd / bcd.v) : 0));

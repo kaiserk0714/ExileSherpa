@@ -1,3 +1,12 @@
+# 1.72.6 | 2026-12-28 | Fixed
+## Calculation (matching PoB)
+- Added 'PoB enemy settings' as a target: imported builds use the PoB enemy (default Pinnacle boss: level 82, 50% elemental resistance, 3% elemental penetration, PoB average armour and evasion)
+- Imported builds base their DPS only on conditions enabled in the PoB config
+- Skills that hit with both weapons (such as Eviscerate) deal double DPS like PoB
+- Accuracy: 6×(level-1) + actual Dexterity×6, weapon accuracy only for that weapon, Precision supports, reduced accuracy mods, and hit chance rounded to whole percent
+- Runic Ward is part of the hit pool, and enemy elemental penetration lowers resistance for maximum hit taken
+- Charm 'Spirit Of The ...' and rage-when-hit lines are not counted, like PoB
+
 # 1.72.5 | 2026-12-28 | Fixed
 ## Calculation (matching PoB)
 - Warcry empowers follow PoB: power 20 against bosses (0 otherwise, or the PoB setting), 1 per 10 power up to 50 from PoB skill data

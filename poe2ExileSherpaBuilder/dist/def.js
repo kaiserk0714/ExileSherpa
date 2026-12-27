@@ -632,10 +632,14 @@ function makeDef(D, E) {
       if (!K.has('Blood Magic')) mana += Math.round(ebm * (1 + I.mana / 100) * M.mana);
       es = 0;
     }
-    const res = RS ? RS.v : [0, 0, 0, 0],
-      pool = life + es,
-      hit = [0, 1, 2].map(i => pool / (1 - Math.min(90, res[i]) / 100));
-    const ch = life === 1 ? Infinity : (life + es / 2) / (1 - Math.min(90, res[3]) / 100),
+    // PoB CalcDefence: 맞는 피해 풀에 룬 와드 포함, 저항은 적의 관통만큼 깎임(0 아래로는 안 깎음)
+    const wdV = Math.round((ward + F.wd) * (1 + I.wd / 100)),
+      res = RS ? RS.v : [0, 0, 0, 0],
+      fPen = r.fpen || [0, 0, 0, 0],
+      rp = i => (res[i] > 0 ? Math.max(Math.min(90, res[i]) - fPen[i], 0) : res[i]),
+      pool = life + es + wdV,
+      hit = [0, 1, 2].map(i => pool / (1 - rp(i) / 100));
+    const ch = life === 1 ? Infinity : (life + es / 2 + wdV) / (1 - rp(3) / 100),
       a = CO.cae ? ar + ev : ar,
       ph = pool > 0 ? (10 * pool + Math.sqrt(100 * pool * pool + 40 * pool * a)) / 20 : 0;
     function more() {
@@ -762,7 +766,7 @@ function makeDef(D, E) {
       }
       return R9;
     }
-    ward = Math.round((ward + F.wd) * (1 + I.wd / 100));
+    ward = wdV;
     return {
       ...A,
       ward,

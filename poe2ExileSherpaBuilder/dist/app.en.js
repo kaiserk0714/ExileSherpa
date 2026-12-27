@@ -928,6 +928,8 @@ function calcAll() {
   WU = worn();
   fxUp();
   r.at3 = DFN(r, nodes, WU, null);
+  r.fpen = K.FOE[S.boss]?.pen; // 적의 원소 관통(생존 계산)
+  r.dex = K.dfn ? K.dfn(r, nodes, WU, null).dex : undefined; // 명중 계산용 실제 민첩
   X = K.calc(r, { boss: S.boss, q: S.q, uni: WU, part }, nodes);
   if (GM && S.nm) X = null;
   NG = {};
@@ -3052,6 +3054,16 @@ function pkSet() {
       IM.sa = z0.Spirit - (z0.SpiritUnreserved || 0) - r.S.all;
     return;
   }
+  // 적은 PoB 설정 적으로 맞춘다. 예전에 다른 적으로 저장된 빌드도, 직접 바꾸지 않았으면 같이 바꾼다
+  {
+    const q0 = JSON.parse(S.p0),
+      pi = pobFoe(IM.cfg);
+    if (q0.boss !== pi) {
+      if (S.boss === q0.boss) S.boss = pi;
+      q0.boss = pi;
+      S.p0 = JSON.stringify(q0);
+    }
+  }
   const keep = JSON.stringify(S),
     put = q => {
       const k0 = { pob: S.pob, p0: S.p0, lang: S.lang };
@@ -3060,7 +3072,7 @@ function pkSet() {
     };
   try {
     put(JSON.parse(S.p0));
-    if (!S.boss && IM.cfg?.enemyIsBoss !== 'None') S.boss = 1;
+    S.boss = pobFoe(IM.cfg);
     /* PoB 값은 보스 상대라 보스로 맞춘다 */ if (D.G[S.main].n === IM.main) {
       IM.sa = 0;
       gen(1);
@@ -3077,11 +3089,11 @@ function pkSet() {
           r.gq = g0;
           if (y) IM.pk = { ...IM.pk, k: (IM.pk.k * [y.a.dps, y.b.dps][IM.pk.c]) / q[IM.pk.c], q: 1 };
         }
-        PK = { ...IM.pk, g: IM.main, v: q[IM.pk.c] * IM.pk.k, own: 1 };
+        // PoB 값은 PoB 설정의 조건만 켠 계산과 맞춘다(기본 계산 기준). 예전에 조건 충족 기준으로 저장된 값은 바꾼다
+        if (IM.pk.c) IM.pk = { ...IM.pk, k: (IM.pk.k * q[1]) / q[0], c: 0 };
+        PK = { ...IM.pk, g: IM.main, v: q[0] * IM.pk.k, own: 1 };
       } else if (q && q[0] > 0) {
-        const L = q.map(z => Math.abs(Math.log(v / z))),
-          c = L[1] < L[0] ? 1 : 0;
-        PK = { k: v / q[c], c, g: IM.main, v };
+        PK = { k: v / q[0], c: 0, g: IM.main, v };
       }
     }
   } catch (e) {
@@ -3321,6 +3333,7 @@ async function loadPob(code, boot) {
     for (const [n, a] of M.act) if (!(a.g.sp > 0) && n !== M.main) s3[n] = a.o3 ? 2 : (a.set & 1) | (a.s3 ? 2 : 0) || 1;
     S.w3 = { on: 1, im: 1, sk2: M.g3 || '', w: kbt(M.slots['Weapon 1 Set 3']) || S.weapon, set: s3, sp: {}, v3: 1 };
   }
+  S.boss = pobFoe(M.cfg);
   stg = -1;
   gsel = null;
   uop = null;
@@ -3462,6 +3475,30 @@ $('dlgo').onclick = async () => {
   b.disabled = false;
   b.textContent = 'Import';
 };
+
+// PoB 설정의 적을 'PoB 설정 적'에 채운다. 비어 있는 값은 PoB 기본값(ConfigOptions.lua 1996~2160, Data.lua bossStats·misc)
+const PFD = {
+  Boss: { r: [30, 30, 30, 0], a: 0, ev: 0, pen: 0, dt: 0 },
+  Pinnacle: { r: [50, 50, 50, 0], a: 50, ev: 24.909090909090907, pen: 3, dt: 0 },
+  Uber: { r: [50, 50, 50, 0], a: 25, ev: 16.571428571428573, pen: 8, dt: -70 }
+};
+function pobFoe(c = {}) {
+  const t = c.enemyIsBoss || 'Pinnacle',
+    i = K.FOE.findIndex(f => f.pob);
+  if (t === 'None' || !PFD[t] || i < 0) return 0;
+  const d = PFD[t],
+    f = K.FOE[i],
+    n = (k, v) => (typeof c[k] === 'number' ? c[k] : v);
+  f.lv = Math.max(82, n('enemyLevel', 82));
+  f.r = [n('enemyFireResist', d.r[0]), n('enemyColdResist', d.r[1]), n('enemyLightningResist', d.r[2]), n('enemyChaosResist', d.r[3])];
+  f.a = d.a;
+  f.ev = d.ev;
+  f.A = typeof c.enemyArmour === 'number' ? c.enemyArmour : undefined;
+  f.EV = typeof c.enemyEvasion === 'number' ? c.enemyEvasion : undefined;
+  f.pen = [n('enemyFirePen', d.pen), n('enemyColdPen', d.pen), n('enemyLightningPen', d.pen), 0];
+  f.dt = d.dt;
+  return i;
+}
 // ---- 불러온 빌드 점검
 let ADV = null,
   HS = [],

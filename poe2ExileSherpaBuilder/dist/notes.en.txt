@@ -1,3 +1,7 @@
+# 1.71.6 | 2026-12-27 | Fixed
+## Gear
+- Fixed the value boxes overlapping the mod-kind (normal/split/abyssal, etc.) box or clipping the number, for range mods in craft/edit
+
 # 1.71.5 | 2026-12-27 | Improved
 ## Interface
 - The language menu at the top is now a list of flags on desktop (South Korea, United Kingdom)

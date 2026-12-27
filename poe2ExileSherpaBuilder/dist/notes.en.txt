@@ -1,3 +1,7 @@
+# 1.67.7 | 2026-12-27 | Fixed
+## Screen
+- Corrected the English labels of the Edit buttons (board and jewels) and of Likes on the board
+
 # 1.67.6 | 2026-12-27 | Fixed
 ## Screen
 - The notice shown when pressing the next jewel slot is no longer cut off

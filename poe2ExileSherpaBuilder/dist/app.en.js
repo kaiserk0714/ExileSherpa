@@ -12459,7 +12459,7 @@ const gLib = () => {
       jCard(
         J,
         X && !(gk === 'Phyl' && gtab === 'all') ? jdH(jDps(J.l, gJnd())) : '',
-        `<button class="btn on" data-gjl="${J.id}"${gk === 'Phyl' && gtab === 'all' && J.u ? ' disabled title="Uniques can\'t go here"' : ''}>Add</button><button class="btn" data-jed="${J.id}">Crystal</button><button class="btn" data-jrm="${J.id}">Delete</button>`
+        `<button class="btn on" data-gjl="${J.id}"${gk === 'Phyl' && gtab === 'all' && J.u ? ' disabled title="Uniques can\'t go here"' : ''}>Add</button><button class="btn" data-jed="${J.id}">Edit</button><button class="btn" data-jrm="${J.id}">Delete</button>`
       )
     ).join('') || '<p class="dim">No saved jewels. Start with Craft new.</p>'
   );
@@ -13379,7 +13379,7 @@ function jLib(node) {
             ? me
               ? '<span class="tg jon">Equipped</span>'
               : `<button class="btn on" data-jput="${J.id}" data-jk="${node}">${w.length ? 'Move here' : 'Add'}</button>`
-            : `<button class="btn" data-jed="${J.id}">Crystal</button>${w.length ? `<button class="btn" data-jout="${w[0]}">Remove</button>` : `<button class="btn on" data-jput="${J.id}">Socket</button>`}<button class="btn" data-jrm="${J.id}">Delete</button>`
+            : `<button class="btn" data-jed="${J.id}">Edit</button>${w.length ? `<button class="btn" data-jout="${w[0]}">Remove</button>` : `<button class="btn on" data-jput="${J.id}">Socket</button>`}<button class="btn" data-jrm="${J.id}">Delete</button>`
         );
       }).join('')
     : `<p class="dim">${node !== undefined ? 'No saved jewels. Make a new one or pick a suggestion.' : 'No saved jewels yet. Start with New jewel, or Simulate on a suggestion.'}</p>`;
@@ -13391,7 +13391,7 @@ function jwTip(n, full) {
     J = q && jJ(q),
     ch = !J || jN === n.id;
   let h = J
-    ? `<div class="jc"><b class="nl ${jcl(J)}">${esc(jnm(J))}</b><small class="ef">${jLs(J)}</small>${full ? `<div class="row">${ch ? `<button class="btn" data-jch="0">Cancel change</button>` : `<button class="btn on" data-jch="${n.id}">Swap</button>`}${J.u && ![HW, PB, PS].includes(J.u) ? '' : `<button class="btn" data-jcp="${n.id}">Crystal</button>`}<button class="btn" data-jout="${n.id}">Remove jewel</button></div>` : ''}</div>`
+    ? `<div class="jc"><b class="nl ${jcl(J)}">${esc(jnm(J))}</b><small class="ef">${jLs(J)}</small>${full ? `<div class="row">${ch ? `<button class="btn" data-jch="0">Cancel change</button>` : `<button class="btn on" data-jch="${n.id}">Swap</button>`}${J.u && ![HW, PB, PS].includes(J.u) ? '' : `<button class="btn" data-jcp="${n.id}">Edit</button>`}<button class="btn" data-jout="${n.id}">Remove jewel</button></div>` : ''}</div>`
     : '<p class="dim">Empty. Choose a jewel to place.</p>';
   if (!full || !ch) return h;
   if (!JD || !AF) return h + '<p class="dim">Loading jewel data.</p>';
@@ -25948,7 +25948,7 @@ function bdRows(v, r, put) {
   put(
     bdBand(BD_NAME[v.board], bdPublic(v.board), write) +
       `<div class="bd-flt">${qna ? bdChip('', 'All', 1) + bdChip('wait', 'Waiting') + bdChip('done', 'Answered') : ''}${bdSearch(v)}</div>` +
-      `<table class="bd-t"><tr><th class="n">No.</th>${qna ? '<th class="c-st">Status</th>' : ''}<th>Title</th>${qna ? '<th class="c-tg">Tagged build</th>' : ''}<th class="s">Author</th><th class="d">Date</th><th class="v">Views</th><th class="v">Suggested</th></tr>${
+      `<table class="bd-t"><tr><th class="n">No.</th>${qna ? '<th class="c-st">Status</th>' : ''}<th>Title</th>${qna ? '<th class="c-tg">Tagged build</th>' : ''}<th class="s">Author</th><th class="d">Date</th><th class="v">Views</th><th class="v">Likes</th></tr>${
         [...r.items].sort((a, b) => !!b.pinned - !!a.pinned).map(row).join('') || `<tr><td colspan="${qna ? 8 : 6}" class="e dim">${v.q ? 'No results' : 'No posts yet'}</td></tr>`
       }</table>` +
       (bdPager(r.page, r.pageCount) || '<div class="bd-pg"><button type="button" class="btn on" data-page="1">1</button></div>')
@@ -25978,13 +25978,13 @@ async function bdPost(v, put) {
     other = auUser && p.author?.id !== auUser.id && !p.author?.isAdmin && !bdNotice(v.board); // 운영자 글은 서버가 신고를 거절한다
   put(
     bdBand(BD_NAME[v.board], bdPublic(v.board), bdWrite(v.board)) +
-      `<article class="bd-box"><header class="bd-ph"><div class="h"><div class="tt">${chip}<h3>${esc(p.title)}</h3></div><p class="dim">${bdWho(p.author)} · ${bdDate(p.createdAt, 1)} · <span>Views</span> ${p.views ?? 0} · <span>Suggested</span> <span data-lk>${p.likes ?? 0}</span> · <span>${count}</span> ${comments.length}</p></div>
+      `<article class="bd-box"><header class="bd-ph"><div class="h"><div class="tt">${chip}<h3>${esc(p.title)}</h3></div><p class="dim">${bdWho(p.author)} · ${bdDate(p.createdAt, 1)} · <span>Views</span> ${p.views ?? 0} · <span>Likes</span> <span data-lk>${p.likes ?? 0}</span> · <span>${count}</span> ${comments.length}</p></div>
 <div class="bd-nav"><button type="button" class="btn" ${nav('prev')}>‹ <span>Older</span></button><button type="button" class="btn" data-act="list">List</button><button type="button" class="btn" ${nav('next')}><span>Newer</span> ›</button></div></header><div class="bd-pb">` +
       (p.tag ? `<p class="bd-tag"><span>${p.tag.id ? 'Asked to' : 'Tagged build'}</span>: ${p.tag.id ? `<b>@${bdWho(p.tag.author)}</b> · <button type="button" data-tag="${p.tag.id}">${esc(p.tag.title)}</button>` : '<span>Deleted build</span>'}</p>` : '') +
       bdBuild(v.build, v.board === 'build') +
       (p.blind ? '<p class="au-warn">This post is temporarily hidden.</p>' : '') +
       `<div class="bd-body">${esc(p.body)}</div>` +
-      `<div class="bd-act"><button type="button" class="btn bd-like${p.liked ? ' on' : ''}" data-act="like">▲ <span>Suggested</span> <span data-lk>${p.likes ?? 0}</span></button><span class="r">${p.pinned && auUser?.isAdmin ? '<button type="button" class="btn" data-act="unpin">Unpin</button>' : ''}${p.canEdit ? '<button type="button" class="btn" data-act="edit">Crystal</button><button type="button" class="btn" data-act="del">Delete</button>' : ''}${other ? `<button type="button" class="btn" data-report="posts/${p.id}">Report</button>` : ''}</span></div>` +
+      `<div class="bd-act"><button type="button" class="btn bd-like${p.liked ? ' on' : ''}" data-act="like">▲ <span>Like</span> <span data-lk>${p.likes ?? 0}</span></button><span class="r">${p.pinned && auUser?.isAdmin ? '<button type="button" class="btn" data-act="unpin">Unpin</button>' : ''}${p.canEdit ? '<button type="button" class="btn" data-act="edit">Edit</button><button type="button" class="btn" data-act="del">Delete</button>' : ''}${other ? `<button type="button" class="btn" data-report="posts/${p.id}">Report</button>` : ''}</span></div>` +
       (v.board === 'bug' && auUser?.isAdmin
         ? `<form data-bdf="status" class="bd-row"><select name="status">${Object.entries(BD_ST).map(([k, t]) => `<option value="${k}"${p.status === k ? ' selected' : ''}>${t}</option>`).join('')}</select><button class="btn">Change status</button><p class="au-e" role="alert"></p></form>`
         : '') +
@@ -26067,7 +26067,7 @@ function bdCards(v, r, write, put) {
   const posts = r.items,
     info = posts.map(p => bdSplit(p.buildCode)[2]),
     card = (p, x) =>
-      `<div class="bd-bcard" data-row data-who="${esc(p.author?.nickname || '')}" data-cls="${x ? esc(x.c) : ''}" data-asc="${x ? esc(x.a) : ''}"><small class="dim">${bdKind(x)}</small><button type="button" class="t" data-post="${p.id}">${esc(p.title)}</button><div class="m"><span><b>${x?.d ? fm(x.d) : '-'}</b> <small class="dim">Expected DPS</small></span><small class="dim">${bdWho(p.author)} · <span>Views</span> ${p.views ?? 0} · <span>Suggested</span> ${p.likes ?? 0} · <span>Comments</span> ${p.commentCount}</small></div></div>`,
+      `<div class="bd-bcard" data-row data-who="${esc(p.author?.nickname || '')}" data-cls="${x ? esc(x.c) : ''}" data-asc="${x ? esc(x.a) : ''}"><small class="dim">${bdKind(x)}</small><button type="button" class="t" data-post="${p.id}">${esc(p.title)}</button><div class="m"><span><b>${x?.d ? fm(x.d) : '-'}</b> <small class="dim">Expected DPS</small></span><small class="dim">${bdWho(p.author)} · <span>Views</span> ${p.views ?? 0} · <span>Likes</span> ${p.likes ?? 0} · <span>Comments</span> ${p.commentCount}</small></div></div>`,
     empty =
       `<div class="bd-bcard none"><small class="dim">Class · Ascendancy · Skill</small><span class="t dim">${v.q ? 'No results' : 'No posts yet'}</span><div class="m"><span><b>-</b> <small class="dim">Expected DPS</small></span></div></div>`;
   v.cards = posts;
@@ -26108,7 +26108,7 @@ async function bdForm(v, put) {
     tag = `<label for="bd-tg">Tagged build</label><div class="bd-row top"><select id="bd-tg" name="tagId"${BD_TAG[v.board] ? ' required' : ''}><option value="">${BD_TAG[v.board] ? 'Choose a build to tag' : 'None'}</option>${bdOpts(list, cur)}</select>${r.pageCount > 1 ? '<button type="button" class="btn" data-act="more">Show more</button>' : ''}</div>`;
   }
   put(
-    `<div class="bd-h"><h2><span>${BD_NAME[v.board]}</span> · <span>${p ? 'Crystal' : 'Write'}</span></h2>${msg ? '<span class="dim">Only you and the operator can see this</span>' : ''}</div>
+    `<div class="bd-h"><h2><span>${BD_NAME[v.board]}</span> · <span>${p ? 'Edit' : 'Write'}</span></h2>${msg ? '<span class="dim">Only you and the operator can see this</span>' : ''}</div>
 <form data-bdf="write" class="bd-card"><label for="bd-ti">Title</label><input id="bd-ti" name="title" maxlength="49" required value="${p ? esc(p.title) : ''}">${tag}<label for="bd-bo">Content</label><textarea id="bd-bo" name="body" rows="12" maxlength="10000" required>${p ? esc(p.body) : ''}</textarea>` +
       (v.board !== 'build' ? '' : `<label for="bd-bc">Guide code</label><div class="bd-row top"><textarea id="bd-bc" name="buildCode" rows="3" maxlength="100000" placeholder="Paste a guide code starting with ESG2-">${p ? esc(bdSplit(p.buildCode)[0]) : ''}</textarea></div>`) +
       (bdNotice(v.board) && auUser.isAdmin ? `<label class="bd-pin"><input type="checkbox" name="pinned"${p?.pinned ? ' checked' : ''}> <span>Pin to top</span></label>` : '') +

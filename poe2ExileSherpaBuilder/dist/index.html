@@ -11283,6 +11283,15 @@ body.v3 .gv-c.k2 {
     min-height: 52px;
   }
 }
+/* 영어 글자가 길어도 위쪽 단추가 둘째 줄로 내려가지 않게 기본 폭을 줄인다. 내려가면 장비 그림이 작아진다 */
+@media (min-width: 1340px) and (max-width: 1399px) {
+  #head > div:first-child {
+    flex-basis: 300px;
+  }
+  #ntc {
+    flex: 3 1 140px;
+  }
+}
 @media (max-width: 860px) {
   #ntc {
     flex-basis: 100%;

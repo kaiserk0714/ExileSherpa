@@ -447,6 +447,7 @@ function makeDef(D, E) {
         if (r.o.lv >= q) line(l, 1);
     for (const l of [...Z.jl, ...Z.xl]) line(l, 1);
     if (r.xL) for (const l of r.xL) line(l, 1);
+    for (const z of r.fx || []) for (const l of [...(z.ef || []), ...z.L]) line(l, 1);
     let bes = 0;
     for (const i of Z.asc) {
       const n = E.AN[r.o.asc].get(i),

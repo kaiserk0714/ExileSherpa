@@ -8744,7 +8744,7 @@ const fxFu = k => {
   const n = c ? c.u : q && (q.u?.n || (q.uq ? q.name : ''));
   return (n && (D.U.find(u => u.n === n && !u.alt) || D.U.find(u => u.n === n))) || null;
 };
-// 끼운 호신부와 고유 플라스크를 계산에 넘긴다. 열린 칸 수를 넘는 호신부는 뺀다
+// 끼운 호신부와 고유 플라스크를 계산에 넘긴다(PoB처럼 켜 둔 칸은 효과가 늘 걸린 것으로 본다). 열린 칸 수를 넘는 호신부는 뺀다
 const fxUp = () => {
   const L = [],
     ln = (im, u) => (im ? im.lines : u ? u.m.map(i => D.S[i][0]) : []),
@@ -8757,15 +8757,18 @@ const fxUp = () => {
       const c = chAt(k);
       if (!c) continue;
       n++;
-      L.push({ n: 'Charm', id: k, L: ln(c.im, c.u && chU(c.u)) });
+      if (IM?.off?.includes('Charm ' + k)) continue;
+      const b = chB(c.u ? chU(c.u)?.b : c.b);
+      L.push({ n: 'Charm', id: k, L: ln(c.im, c.u && chU(c.u)), ef: b ? [b[5]] : [] });
     }
   for (const k of [1, 2]) {
     const u = fxFu(k),
       c = S.fl?.[k];
-    if (u) L.push({ n: 'Flask', id: k, L: ln(c ? c.im : IM?.slots?.['Flask ' + k], u) });
+    if (u && !IM?.off?.includes('Flask ' + k)) L.push({ n: 'Flask', id: k, L: ln(c ? c.im : IM?.slots?.['Flask ' + k], u) });
   }
   r.fx = L;
   r.nch = !n;
+  r.fla = [1, 2].filter(k => (S.fl?.[k] || IM?.slots?.['Flask ' + k]) && !IM?.off?.includes('Flask ' + k)).length;
 };
 const cnSync = () => {
   if (S.cn && typeof S.cn !== 'object') delete S.cn;
@@ -9077,7 +9080,8 @@ function defv() {
           ['Unique items', c.R.uniq],
           ['Base item stats', c.R.base],
           ['Gear stats', c.gear],
-          ['Banner', c.R.ban || [0, 0, 0, 0]]
+          ['Banner', c.R.ban || [0, 0, 0, 0]],
+          ['Charms & flasks', c.R.chm || [0, 0, 0, 0]]
         ].filter(z => z[1].some(v => v))
       : [],
     sum = [0, 1, 2, 3].map(i => src.reduce((a, z) => a + z[1][i], 0)),

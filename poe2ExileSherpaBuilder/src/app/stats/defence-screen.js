@@ -295,7 +295,8 @@ function defv() {
           ['고유 장비', c.R.uniq],
           ['장비 기본 옵션', c.R.base],
           ['장비 옵션', c.gear],
-          ['깃발', c.R.ban || [0, 0, 0, 0]]
+          ['깃발', c.R.ban || [0, 0, 0, 0]],
+          ['호신부·플라스크', c.R.chm || [0, 0, 0, 0]]
         ].filter(z => z[1].some(v => v))
       : [],
     sum = [0, 1, 2, 3].map(i => src.reduce((a, z) => a + z[1][i], 0)),

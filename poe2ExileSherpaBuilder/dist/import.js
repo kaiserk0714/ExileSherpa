@@ -384,8 +384,10 @@ function makeImport(D, E, KO) {
       is = sets.find(e => A(e, 'id') === A(I, 'activeItemSet')) || sets[0] || I;
     M.pw = +A(I, 'weaponSet') || (A(I, 'useSecondWeaponSet') === 'true' ? 2 : 1);
     M.slots = {};
+    M.off = [];
     for (const e of kid(is, 'Slot')) {
       const q = its.get(A(e, 'itemId'));
+      if (A(e, 'active') === 'false') M.off.push(A(e, 'name'));
       // 어쌔신 동전 칸: Prospero's Coin 1 → Coin 1
       if (q) M.slots[A(e, 'name').replace(/^Prospero's /, '')] = q;
     }

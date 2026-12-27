@@ -143,6 +143,12 @@ function makeRes(D, E) {
         R.ban = [v, v, v, 0];
       }
     }
+    // 켜 둔 호신부·플라스크의 효과(PoB와 같이)
+    if (r.fx) {
+      const q = [0, 0, 0, 0];
+      for (const z of r.fx) for (const l of [...(z.ef || []), ...z.L]) line(l, q, F, 0);
+      if (q.some(Boolean)) R.chm = q;
+    }
     if (F.mf) {
       F.mx[1] += F.mx[0];
       F.mx[2] += F.mx[0];

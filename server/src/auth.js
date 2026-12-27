@@ -237,6 +237,7 @@ export async function publicConfig(env) {
     news: true,
     mine: true,
     adminPanel: true,
+    stats: true,
     report: true,
     banDays: String(env.BAN_DAYS).split(',').map(Number),
     warnBans: warnBans(env),

@@ -2,6 +2,7 @@ import { ApiError, fail, json, nowSeconds } from './http.js';
 import * as auth from './auth.js';
 import * as board from './board.js';
 import * as news from './news.js';
+import * as stats from './stats.js';
 
 const ROUTES = [
   ['POST', 'auth/signup/start', auth.signupStart],
@@ -9,6 +10,8 @@ const ROUTES = [
   ['POST', 'auth/login', auth.login],
   ['POST', 'logout', auth.logout],
   ['GET', 'config', auth.publicConfig],
+  ['POST', 'stats', stats.addStats],
+  ['GET', 'admin/stats', stats.listStats],
   ['GET', 'me', auth.me],
   ['GET', 'me/tags', board.listMyTags],
   ['GET', 'me/posts', board.listMyPosts],
@@ -73,6 +76,7 @@ async function purgeExpired(env) {
 export default {
   async scheduled(controller, env) {
     await purgeExpired(env);
+    await stats.purgeStats(env);
   },
 
   async fetch(request, env) {

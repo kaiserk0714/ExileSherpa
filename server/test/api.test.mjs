@@ -72,7 +72,7 @@ test('TOTP matches the RFC 6238 SHA-1 vector', async () => {
 test('public config exposes only the sign-up limits', async () => {
   const response = await call('GET', '/api/config');
   assert.deepEqual(response.data, {
-    loginIdMin: 4, loginIdMax: 20, nicknameMin: 2, nicknameMax: 15, signupBlockSeconds: 604800, buildTag: true, news: true, mine: true, adminPanel: true, report: true, banDays: [1, 3, 7, 30], warnBans: [{ count: 3, days: 3 }, { count: 5, days: 30 }], moderation: true, reauthSeconds: 1800,
+    loginIdMin: 4, loginIdMax: 20, nicknameMin: 2, nicknameMax: 15, signupBlockSeconds: 604800, buildTag: true, news: true, mine: true, adminPanel: true, stats: true, report: true, banDays: [1, 3, 7, 30], warnBans: [{ count: 3, days: 3 }, { count: 5, days: 30 }], moderation: true, reauthSeconds: 1800,
   });
 });
 
@@ -726,4 +726,29 @@ test('opening a post in one wave keeps the old answers for missing posts and fil
   assert.equal((await call('GET', `/api/posts/${id}?status=received`)).code, 'invalid');
   assert.equal((await call('GET', `/api/posts/${id}`)).data.post.views, 1);
   assert.equal((await call('GET', `/api/posts/${id}`)).data.post.views, 1);
+});
+
+test('anonymous usage totals are summed per name and only the admin can read them', async () => {
+  const send = (events, options) => call('POST', '/api/stats', { events }, options);
+  const event = { kind: 'btn', name: 'import.build', count: 2, timed: 2, ms: 1000, fails: 1 };
+  assert.equal((await send([event, { kind: 'menu', name: 'build>free', count: 1 }])).status, 200);
+  assert.equal((await send([event])).status, 200);
+  assert.equal((await send([{ kind: 'btn', name: '한글 이름', count: 1 }])).status, 400);
+  assert.equal((await send([{ ...event, timed: 3 }])).status, 400);
+  assert.equal((await send([event], { origin: 'https://evil.example' })).status, 403);
+  assert.equal((await call('GET', '/api/admin/stats')).code, 'login_required');
+  const admin = await signup('statsboss', '통계', '10.9.9.9');
+  assert.equal((await call('GET', '/api/admin/stats', null, { cookie: admin.cookie })).status, 403);
+  env.DB.raw.prepare('UPDATE users SET is_admin = 1 WHERE id = ?').run(admin.id);
+  const { data } = await call('GET', '/api/admin/stats?days=7', null, { cookie: admin.cookie });
+  assert.deepEqual(data.items, [
+    { kind: 'btn', name: 'import.build', count: 4, avgMs: 500, fails: 2 },
+    { kind: 'menu', name: 'build>free', count: 1, avgMs: null, fails: 0 },
+  ]);
+  env.STATS_MAX_NAMES = '2';
+  await send([{ kind: 'btn', name: 'extra', count: 1 }, event]);
+  assert.equal(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM stats').get().n, 2);
+  later(Number(config.STATS_KEEP_SECONDS) + 172800);
+  await worker.scheduled({}, env);
+  assert.equal(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM stats').get().n, 0);
 });

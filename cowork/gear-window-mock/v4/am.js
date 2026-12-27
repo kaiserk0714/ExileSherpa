@@ -16,10 +16,12 @@ const r=await p.evaluate(()=>{
  return 'ok';});
 console.log(r);
 const el=await p.$('.gv-det .gv-card');await el.screenshot({path:S+'/am/before.png'});
-await p.evaluate(()=>{const card=document.querySelector('.gv-det .gv-card');const hs=card.querySelector('header');
+await p.evaluate(()=>{const card=document.querySelector('.gv-det .gv-card');
  const cols=['#6bd36b','#7a6bd3','#d36b6b'],names=['액체 선망','농축된 액체 고통','희석된 액체 진노'];
- hs.style.position='relative';
- const w=document.createElement('span');w.style.cssText='position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;gap:5px';
- w.innerHTML=cols.map((c,i)=>`<i title="${names[i]}" style="width:24px;height:24px;border-radius:50%;background:${c};border:1px solid #0008"></i>`).join('');hs.appendChild(w);
- const host=[...card.querySelectorAll('section.gn-s')].find(s=>s.textContent.includes('타쇄하는'));host.querySelector('div[style*="flex-direction"]').remove()});
+ const host=[...card.querySelectorAll('section.gn-s')].find(s=>s.textContent.includes('타쇄하는'));host.querySelector('div[style*="flex-direction"]').remove();
+ const ln=host.querySelector('.gv-ln');ln.style.cssText='display:grid;grid-template-columns:46px 1fr 72px;align-items:center;position:relative';
+ ln.querySelector('.gv-mt').textContent='패시브 : 타쇄하는 평결 할당';ln.querySelector('.gv-mt').style.textDecoration='none';
+ const z=ln.children[2];z.style.cssText='display:flex;gap:4px;justify-content:flex-end;padding-right:4px';
+ z.innerHTML=cols.map((c,i)=>`<i title="${names[i]}" style="width:20px;height:20px;border-radius:50%;background:${c};border:1px solid #0008;flex:none"></i>`).join('');
+ const tip=document.createElement('div');tip.textContent='액체 선망';tip.style.cssText='position:absolute;right:30px;top:26px;background:#14120e;border:1px solid #b8944f;border-radius:4px;padding:3px 8px;font-size:12px;color:#faf8f5;white-space:nowrap;z-index:5';ln.appendChild(tip)});
 await el.screenshot({path:S+'/am/after.png'});await b.close()})()

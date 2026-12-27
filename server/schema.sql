@@ -128,13 +128,13 @@ CREATE TABLE IF NOT EXISTS reports (
   created_at TEXT NOT NULL,
   UNIQUE (kind, target_id, user_id)
 );
-CREATE TABLE IF NOT EXISTS stats (
-  day TEXT NOT NULL,
+CREATE TABLE IF NOT EXISTS stats_min (
+  minute INTEGER NOT NULL,
   kind TEXT NOT NULL,
   name TEXT NOT NULL,
   count INTEGER NOT NULL,
   timed INTEGER NOT NULL,
   total_ms INTEGER NOT NULL,
   fails INTEGER NOT NULL,
-  PRIMARY KEY (day, kind, name)
+  PRIMARY KEY (minute, kind, name)
 ) WITHOUT ROWID;

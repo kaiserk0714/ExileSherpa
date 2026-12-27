@@ -745,10 +745,16 @@ test('anonymous usage totals are summed per name and only the admin can read the
     { kind: 'btn', name: 'import.build', count: 4, avgMs: 500, fails: 2 },
     { kind: 'menu', name: 'build>free', count: 1, avgMs: null, fails: 0 },
   ]);
+  const read = async (query) => (await call('GET', `/api/admin/stats?${query}`, null, { cookie: admin.cookie })).data;
+  later(120);
+  await send([{ kind: 'btn', name: 'late', count: 1 }]);
+  assert.deepEqual((await read('minutes=1')).items.map((i) => i.name), ['late']);
+  assert.equal((await read('minutes=10')).items.length, 3);
+  assert.equal((await call('GET', '/api/admin/stats?minutes=0', null, { cookie: admin.cookie })).status, 400);
   env.STATS_MAX_NAMES = '2';
   await send([{ kind: 'btn', name: 'extra', count: 1 }, event]);
-  assert.equal(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM stats').get().n, 2);
+  assert.equal(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM stats_min').get().n, 4);
   later(Number(config.STATS_KEEP_SECONDS) + 172800);
   await worker.scheduled({}, env);
-  assert.equal(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM stats').get().n, 0);
+  assert.equal(env.DB.raw.prepare('SELECT COUNT(*) AS n FROM stats_min').get().n, 0);
 });

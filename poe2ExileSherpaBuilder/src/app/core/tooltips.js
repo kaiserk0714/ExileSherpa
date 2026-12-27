@@ -290,28 +290,37 @@ GT.setAttribute('role', 'tooltip');
 GT.hidden = true;
 document.body.append(GT);
 let gtT = 0,
+  gtPin = false,
   gtA = null,
   gtL = 0;
 const gtHide = () => {
   clearTimeout(gtT);
   gtA?.removeAttribute('aria-describedby');
   gtA = null;
+  gtPin = false;
   GT.hidden = true;
+  GT.classList.remove('sp');
 };
 function gtShow(a) {
   if (!a.isConnected || !r) return;
-  const h = gemTip(a.dataset.gt);
+  const o = S.lang !== 'en' && SKD && skOf(a.dataset.gt),
+    h = o ? skPop(o) : gemTip(a.dataset.gt);
   if (!h) return;
+  GT.classList.toggle('sp', !!o);
+  GT.classList.toggle('wide', !!o && !!(o.tb || o.x));
   GT.innerHTML = h;
   GT.hidden = false;
   a.setAttribute('aria-describedby', 'gtip');
   const b = a.getBoundingClientRect(),
     w = GT.offsetWidth,
     H = GT.offsetHeight,
-    x = Math.max(8, Math.min(innerWidth - w - 8, b.left)),
+    // 설명창은 누른 곳의 왼쪽에 먼저 띄운다
+    x = o && b.left - w - 14 > 0 ? b.left - w - 14 : Math.max(8, Math.min(innerWidth - w - 8, b.left)),
     up = b.bottom + 8 + H > innerHeight && b.top - 8 - H > 0;
   GT.style.left = x + 'px';
-  GT.style.top = Math.max(8, up ? b.top - 8 - H : Math.min(b.bottom + 8, innerHeight - H - 8)) + 'px';
+  GT.style.top =
+    Math.max(8, o && x + w < b.left ? Math.min(b.top, innerHeight - H - 8) : up ? b.top - 8 - H : Math.min(b.bottom + 8, innerHeight - H - 8)) +
+    'px';
 }
 const gtArm = (a, ms) => {
     if (gtA === a) {
@@ -326,7 +335,8 @@ const gtArm = (a, ms) => {
 document.addEventListener('pointerover', e => {
   if (e.pointerType === 'touch') return;
   const a = gtOf(e);
-  if (a) gtArm(a, 1000);
+  if (gtPin) return;
+  if (a) gtArm(a, S.lang !== 'en' && SKD ? 350 : 1000);
   else if (gtA && !e.target.closest?.('#gtip')) {
     clearTimeout(gtL);
     gtL = setTimeout(gtHide, GT.hidden ? 0 : 180);
@@ -335,12 +345,12 @@ document.addEventListener('pointerover', e => {
 document.addEventListener('focusin', e => {
   const a = gtOf(e);
   if (a && a.matches(':focus-visible')) gtArm(a, 1000);
-  else if (!e.target.closest?.('#gtip')) gtHide();
+  else if (!gtPin && !e.target.closest?.('#gtip')) gtHide();
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !GT.hidden) gtHide();
 });
-addEventListener('scroll', gtHide, true);
+addEventListener('scroll', e => GT.contains(e.target) || gtHide(), true);
 addEventListener('resize', gtHide);
 let gtP = 0;
 document.addEventListener('pointerdown', e => {

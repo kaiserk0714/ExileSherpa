@@ -98,3 +98,4 @@ community/auth.js
 guide/to-pob.js
 community/board.js
 community/admin.js
+skill/gem-pop.js

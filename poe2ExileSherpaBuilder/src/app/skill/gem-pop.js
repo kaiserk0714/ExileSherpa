@@ -1,0 +1,158 @@
+// ---- 젬 설명창(poe2db 원문)과 오른쪽 칸의 룬 수호·부여 스킬 목록
+let SKD = null;
+const skKey = n => n.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, ''),
+  SKM = { G: new Map(), P: new Map() };
+fetch(AT + 'skills.json')
+  .then(x => x.json())
+  .then(x => {
+    SKD = x;
+    for (const k of ['G', 'P']) for (const [n, v] of Object.entries(x[k])) SKM[k].set(skKey(n), { ...v, en: n });
+    if (r) gems();
+  })
+  .catch(() => {});
+const skOf = n => (D.P.some(s => s.n === n) ? SKM.P : SKM.G).get(skKey(n)),
+  skImg = u => `https://cdn.poe2db.tw/image/${u}`;
+// 설명창: 왼쪽은 태그·수치·설명, 오른쪽은 인게임처럼 탭
+function skPop(o) {
+  const li = (c, L) => (L || []).map(t => `<p class="${c}">${esc(t)}</p>`).join(''),
+    kv = L =>
+      (L || [])
+        .flatMap(([k, v]) =>
+          v.split(' / ').map(x => `<div class="skk"><span>${esc(k)}:</span> <b>${esc(x)}</b></div>`)
+        )
+        .join(''),
+    qt = L => (L && L.length ? `<h5>퀄리티로 인한 추가 효과</h5>${li('skm', L)}` : ''),
+    tb = o.tb || [],
+    left = `${o.t.length ? `<div class="skt">${o.t.map(t => `<u>${esc(t)}</u>`).join(', ')}</div><hr>` : ''}${kv(o.p)}${o.d ? `<hr>${li('skd', o.d)}` : ''}${o.m ? `<hr>${li('skm', o.m)}` : ''}${qt(o.q)}`,
+    right = tb.length
+      ? `<nav>${tb.map((t, i) => `<button type="button" data-spt="${i}" aria-pressed="${!i}">${esc(t.t)}</button>`).join('')}</nav>${tb
+          .map(
+            (t, i) =>
+              `<div data-spb="${i}"${i ? ' hidden' : ''}>${(t.p || []).map(x => `<p class="skk c">${esc(x)}</p>`).join('')}${li('skd', t.d)}${li('skm', t.m)}</div>`
+          )
+          .join('')}${li('skm', o.x)}${
+          tb.some(t => t.q)
+            ? `<div class="skq"><h5>퀄리티로 인한 추가 효과</h5>${tb
+                .filter(t => t.q)
+                .map(t => `<div><span>${esc(t.t)}</span><div>${li('skm', t.q)}</div></div>`)
+                .join('')}</div>`
+            : ''
+        }`
+      : li('skm', o.x);
+  return `<div class="skh">${o.i ? `<img src="${skImg(o.i)}" alt="">` : ''}<div><b>${esc(o.n)}</b><small>${esc(o.f)}</small></div>${o.gi ? `<img class="skg" src="${skImg(o.gi)}" alt="">` : ''}</div><div class="skbody${right ? ' cols2' : ''}"><div>${left}</div>${right ? `<div>${right}</div>` : ''}</div><div class="skf">${link(o.en, o.en)}</div>`;
+}
+GT.addEventListener('click', e => {
+  const b = e.target.closest('[data-spt]');
+  if (!b) return;
+  for (const x of GT.querySelectorAll('[data-spt]')) x.setAttribute('aria-pressed', x === b);
+  for (const x of GT.querySelectorAll('[data-spb]')) x.hidden = x.dataset.spb !== b.dataset.spt;
+});
+// 스킬 화면에서는 이름과 목록의 그림을 누르면 설명창이 고정된다. poe2db는 설명창 아래 이름으로 연다
+document.addEventListener(
+  'click',
+  e => {
+    if (S.lang === 'en' || !SKD || e.target.closest('#gtip') || !e.target.closest('#t-gem')) return;
+    const a = e.target.closest('a[data-gt], [data-sp], .grc > .gic, .gsl > .gic, .ghr > .gic');
+    if (!a) return;
+    const h = a.matches('[data-gt], [data-sp]') ? a : a.parentElement.querySelector('[data-gt], [data-sp]'),
+      n = h && (h.dataset.gt || h.dataset.sp);
+    if (!n || !skOf(n)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    gtHide();
+    gtA = h;
+    h.dataset.gt = n;
+    gtShow(h);
+    gtPin = true;
+  },
+  true
+);
+
+// ---- 오른쪽 칸: 룬 수호와 부여 스킬
+const SKB = { w: '무기 기본', u: '고유 장비', b: '기본 장비', a: '전직·패시브', r: '룬 수호' },
+  SKW = {
+    bow: 'Bow Shot',
+    crossbow: 'Crossbow Shot',
+    spear: 'Spear Stab',
+    quarterstaff: 'Quarterstaff Strike',
+    sword: 'Sword Slash',
+    mace: 'Mace Strike',
+    dagger: 'Dagger Stab'
+  };
+// 지금 빌드의 장비·전직·무기가 주는 스킬
+function skHave() {
+  const have = new Set((IM?.xs || []).map(x => skKey(x.n)));
+  for (const s of r.E) {
+    const u = WU[s.id],
+      im = imOf(s, u),
+      L = im ? im.lines : u && Object.values(S.uw).includes(u.n) ? u.m.map(i => D.S[i][0]) : [];
+    for (const l of L) grSay(l) && have.add(skKey(grSay(l)));
+  }
+  for (const z of ascSk()) z.on && have.add(skKey(z.n));
+  if (SKW[r.P.weapon]) have.add(skKey(SKW[r.P.weapon]));
+  return have;
+}
+function skList() {
+  if (!SKD) return '<p class="dim gno0">스킬 자료를 불러오고 있어요.</p>';
+  const ward = GU.tab === 'ward',
+    q = nzt(GU.q),
+    f = GU.gr || '',
+    en = S.lang === 'en',
+    L = [...SKM.G.values()]
+      .filter(
+        o =>
+          (ward ? o.c === 'r' : 'wuba'.includes(o.c) && (!f || f.includes(o.c))) &&
+          (!q || nzt(`${o.n} ${o.en} ${o.t.join(' ')}`).includes(q))
+      )
+      .sort((a, b) => (en ? a.en.localeCompare(b.en) : a.n.localeCompare(b.n, 'ko')));
+  const row = (o, on) => {
+    const g = D.GR.find(x => skKey(x.n) === skKey(o.en)),
+      src = o.c === 'u' && g?.gr?.u ? g.gr.u.map(n => T(D.U.find(u => u.n === n)?.k || n, n)).join(', ') : SKB[o.c],
+      mb = on && g && mnOk(g) && g !== r.P.g ? `<button type="button" class="btn" data-gms="${esc(g.n)}">주력으로</button>` : '';
+    return `<li class="grc${on || ward ? '' : ' far'}" data-sp="${esc(o.en)}" data-gt="${esc(o.en)}" tabindex="0"><i class="gic" style="--c:#d5b16c">${o.i ? `<img src="${skImg(o.i)}" alt="" loading="lazy" class="ok">` : ''}</i><div class="gr"><b>${esc(en ? o.en : o.n)}</b><p>${en ? '' : esc(o.t.join(', '))}</p></div><div class="grb"><small class="dim">${esc(src)}</small>${mb}</div></li>`;
+  };
+  if (!L.length) return '<p class="dim gno0">맞는 스킬이 없어요. 검색어나 필터를 바꿔 보세요.</p>';
+  if (ward) return `<ul>${L.map(o => row(o)).join('')}</ul>`;
+  const have = skHave(),
+    A = L.filter(o => have.has(skKey(o.en))),
+    B = L.filter(o => !have.has(skKey(o.en)));
+  return `${A.length ? `<h4>지금 빌드에서 쓸 수 있는 스킬</h4><ul>${A.map(o => row(o, true)).join('')}</ul>` : ''}${B.length ? `<h4>다른 장비·전직이 있어야 하는 스킬</h4><ul>${B.map(o => row(o, false)).join('')}</ul>` : ''}`;
+}
+{
+  const g0 = gRight;
+  gRight = function (c) {
+    if (GU.mp || (GU.tab !== 'ward' && GU.tab !== 'gr')) return g0(c);
+    $('gfl').innerHTML = '';
+    $('gtg').hidden = true;
+    $('gtg').innerHTML = '';
+    $('gls').innerHTML = skList();
+  };
+}
+// 큰 탭 3개와 그 아래 작은 필터
+function gTabs(c) {
+  const mt = c.z && isMeta(c.g),
+    t = GU.mp ? 'skill' : GU.tab,
+    G = [
+      ['recs', '스킬젬', [['recs', '추천'], ['skill', '전체'], ['spi', '정신력'], ['ward', '룬 수호']]],
+      ['rec', '보조젬', [['rec', '추천'], ['all', '전체'], ['lin', '혈통']]],
+      ['gr', '부여 스킬', []],
+      ...(mt ? [['in', '보조 장착', []]] : [])
+    ],
+    cur = G.find(x => x[0] === t || x[2].some(y => y[0] === t)) || G[1];
+  $('gtb').className = '';
+  $('gtb').innerHTML = G.map(
+    x => `<button type="button" role="tab" data-gtab="${x[0]}" aria-selected="${x === cur}">${x[1]}</button>`
+  ).join('');
+  $('gsub').innerHTML =
+    cur[0] === 'gr'
+      ? [['', '전체'], ['w', '기본 공격'], ['ub', '장비'], ['a', '전직·패시브']]
+          .map(([k, n]) => `<button type="button" data-gsf="${k}" aria-pressed="${(GU.gr || '') === k}">${n}</button>`)
+          .join('')
+      : cur[2].map(([k, n]) => `<button type="button" data-gtab="${k}" aria-pressed="${t === k}">${n}</button>`).join('');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-gsf]');
+  if (!b) return;
+  GU.gr = b.dataset.gsf;
+  gems();
+});

@@ -271,3 +271,8 @@
 - rf.json: 영문 자료. 결과 이름 739개 중 738개가 PoB 베이스에 있음. 고유별 보충 입력(rf_uniq.json, rf_extra.json)은 출처 기록 없음
 - tips.json: 젬 쉬운 설명 937개. 외부 자료가 아니라 우리가 쓴 글로 보임(생성 스크립트는 저장소에 없음)
 - README에는 PoB, EE2, poe2db가 출처로 적혀 있습니다. 게임 자료 저작권은 Grinding Gear Games에 있습니다
+
+## 젬 설명창 자료 (2026-12-27, Agent.BD)
+- 설명창 글은 `src/data/skills.json`(poe2db 원문). 다시 만들 때는 `src/tools/patch/skpop.py`, 원본 수집 파일은 저장소에 없음
+- poe2db 목록에 없는 보조젬 16개는 예전 설명창(tips.json)이 뜬다. poe2db에만 있는 보조젬 16개는 사이트 젬 목록에 아직 없다
+- 망령 속박은 `data.json`에 직접 넣었다. `tools/update.sh`로 자료를 다시 만들면 빠지는지 확인한다

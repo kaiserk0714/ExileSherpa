@@ -3959,5 +3959,14 @@
 "제보 내용": "Report",
 "추가 문의": "Follow-up",
 "빌드 되돌리기": "Revert build",
-"처리 중…": "Working…"
+"처리 중…": "Working…",
+"다른 장비·전직이 있어야 하는 스킬": "Skills that need other gear or ascendancy",
+"무기 기본": "Weapon basic",
+"보조 장착": "Socketed gems",
+"부여 스킬": "Granted skills",
+"스킬 자료를 불러오고 있어요.": "Loading skill data.",
+"전직·패시브": "Ascendancy / passive",
+"지금 빌드에서 쓸 수 있는 스킬": "Usable with this build",
+"퀄리티로 인한 추가 효과": "Additional effects from quality",
+"혈통": "Lineage"
 }

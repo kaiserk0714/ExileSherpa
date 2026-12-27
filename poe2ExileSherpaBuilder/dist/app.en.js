@@ -255,13 +255,13 @@ const loadUR = () =>
       URP = null;
     }));
 // data.json의 압축을 푼 크기. 빌드 때 stamp.py가 채운다
-const DATA_SIZE = +'2473649';
+const DATA_SIZE = +'2474373';
 async function boot() {
   // 게임 패치·자료 날짜는 빌드 때 채워서 자료를 받기 전부터 같은 자리에 보인다
   $('ver').innerHTML = `Game patch ${'1.0.1'}<br>Data ${'2026-12-24'}`;
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]);
   try {
-    const res = await fetch(AT + 'data.json?v=72b30d39');
+    const res = await fetch(AT + 'data.json?v=651cebe0');
     if (!res.ok) throw 0;
     const rd = res.body.getReader(),
       ch = [];
@@ -4072,7 +4072,7 @@ const gKind = g => {
 };
 // 젬 그림: GGG 이미지 서버 주소를 그대로 불러오고, 거기 주소가 없는 젬만 poe2db 주소를 쓴다(파일은 저장하지 않음). 주소가 없거나 못 불러오면 위 기호가 남는다
 let ICN = null;
-fetch(AT + 'icons.json?v=0993abdc')
+fetch(AT + 'icons.json?v=09ee3f3d')
   .then(x => x.json())
   .then(x => {
     ICN = x;
@@ -4178,7 +4178,7 @@ const FLT = () => [
   ['def', 'Defence'],
   ['syn', 'Synergy']
 ];
-const gSk = () => GU.tab === 'recs' || GU.tab === 'skill' || GU.tab === 'spi';
+const gSk = () => ['recs', 'skill', 'spi', 'ward', 'gr'].includes(GU.tab);
 
 // 고른 스킬. 주력이면 z가 없다
 const gCur = () => {
@@ -4675,7 +4675,7 @@ function gRight(c) {
       A = A.filter(z => z.s !== w);
     }
     B = D.P.filter(
-      s => (s.L || s.T > 0) && !F.has(fam(s)) && !(sw && s === c.L[GU.slot].s) && E.fits(c.g, s) && lvOk(gsLv(s)) && hit(s)
+      s => (s.L || s.T > 0) && (GU.tab !== 'lin' || s.L) && !F.has(fam(s)) && !(sw && s === c.L[GU.slot].s) && E.fits(c.g, s) && lvOk(gsLv(s)) && hit(s)
     ).sort((a, b) => gn(a).localeCompare(gn(b), 'ko'));
     if (q) no = D.P.filter(s => (s.L || s.T > 0) && hit(s) && (F.has(fam(s)) || !E.fits(c.g, s))).slice(0, 8);
   }
@@ -4764,17 +4764,6 @@ function gRight(c) {
           : c.z
             ? `<b>${esc(gn(c.g))}</b>: pick a gem to add.`
             : `<b>${esc(gn(c.g))}</b>: pick a gem to add. Empty sockets: ${c.max - c.L.length}.`;
-  $('gtb').className = mt ? 'g6' : 'g5';
-  $('gtb').innerHTML = [
-    ...(mt ? [['in', 'Socketed skills']] : []),
-    ['recs', 'Best skills'],
-    ['rec', 'Best supports'],
-    ['skill', 'Skills'],
-    ['all', 'Supports'],
-    ['spi', 'Spirit']
-  ]
-    .map(([k, t]) => `<button role="tab" data-gtab="${k}" aria-selected="${GU.tab === k}">${t}</button>`)
-    .join('');
   $('gfl').innerHTML = FL.map(
     ([k, t]) =>
       `<button data-gf="${k}" class="${GU.f === k ? 'on' : ''}" aria-pressed="${GU.f === k}"${!k || GU.f === k || cnt(k) ? '' : ' disabled'}>${t}</button>`
@@ -9812,7 +9801,7 @@ function lvl() {
 }
 // ---- 젬 툴팁: 이름 위에 1초 머물면 한글 설명과 수치를 보여 준다 (클릭하면 그대로 poe2db)
 let TIPS = null;
-fetch(AT + 'tips.json?v=441b36cd')
+fetch(AT + 'tips.json?v=3168c9fc')
   .then(x => x.json())
   .then(x => {
     TIPS = x;
@@ -10102,28 +10091,37 @@ GT.setAttribute('role', 'tooltip');
 GT.hidden = true;
 document.body.append(GT);
 let gtT = 0,
+  gtPin = false,
   gtA = null,
   gtL = 0;
 const gtHide = () => {
   clearTimeout(gtT);
   gtA?.removeAttribute('aria-describedby');
   gtA = null;
+  gtPin = false;
   GT.hidden = true;
+  GT.classList.remove('sp');
 };
 function gtShow(a) {
   if (!a.isConnected || !r) return;
-  const h = gemTip(a.dataset.gt);
+  const o = S.lang !== 'en' && SKD && skOf(a.dataset.gt),
+    h = o ? skPop(o) : gemTip(a.dataset.gt);
   if (!h) return;
+  GT.classList.toggle('sp', !!o);
+  GT.classList.toggle('wide', !!o && !!(o.tb || o.x));
   GT.innerHTML = h;
   GT.hidden = false;
   a.setAttribute('aria-describedby', 'gtip');
   const b = a.getBoundingClientRect(),
     w = GT.offsetWidth,
     H = GT.offsetHeight,
-    x = Math.max(8, Math.min(innerWidth - w - 8, b.left)),
+    // 설명창은 누른 곳의 왼쪽에 먼저 띄운다
+    x = o && b.left - w - 14 > 0 ? b.left - w - 14 : Math.max(8, Math.min(innerWidth - w - 8, b.left)),
     up = b.bottom + 8 + H > innerHeight && b.top - 8 - H > 0;
   GT.style.left = x + 'px';
-  GT.style.top = Math.max(8, up ? b.top - 8 - H : Math.min(b.bottom + 8, innerHeight - H - 8)) + 'px';
+  GT.style.top =
+    Math.max(8, o && x + w < b.left ? Math.min(b.top, innerHeight - H - 8) : up ? b.top - 8 - H : Math.min(b.bottom + 8, innerHeight - H - 8)) +
+    'px';
 }
 const gtArm = (a, ms) => {
     if (gtA === a) {
@@ -10138,7 +10136,8 @@ const gtArm = (a, ms) => {
 document.addEventListener('pointerover', e => {
   if (e.pointerType === 'touch') return;
   const a = gtOf(e);
-  if (a) gtArm(a, 1000);
+  if (gtPin) return;
+  if (a) gtArm(a, S.lang !== 'en' && SKD ? 350 : 1000);
   else if (gtA && !e.target.closest?.('#gtip')) {
     clearTimeout(gtL);
     gtL = setTimeout(gtHide, GT.hidden ? 0 : 180);
@@ -10147,12 +10146,12 @@ document.addEventListener('pointerover', e => {
 document.addEventListener('focusin', e => {
   const a = gtOf(e);
   if (a && a.matches(':focus-visible')) gtArm(a, 1000);
-  else if (!e.target.closest?.('#gtip')) gtHide();
+  else if (!gtPin && !e.target.closest?.('#gtip')) gtHide();
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !GT.hidden) gtHide();
 });
-addEventListener('scroll', gtHide, true);
+addEventListener('scroll', e => GT.contains(e.target) || gtHide(), true);
 addEventListener('resize', gtHide);
 let gtP = 0;
 document.addEventListener('pointerdown', e => {
@@ -24372,19 +24371,8 @@ function cmTop(s) {
   s.cm[k] = [d, s.cm[k]].filter(Boolean).join('\n');
   delete s.cm.d;
 }
-const GWT = () =>
-  GU.mp
-    ? 'Pick a main skill'
-    : { in: 'Socketed skills', recs: 'Best skills', rec: 'Best supports', skill: 'Skills', all: 'Supports', spi: 'Spirit' }[GU.tab];
 const gFrm = () =>
-  `<div class="glt"><button type="button" class="btn" data-wsq="1" aria-haspopup="dialog">Weapon sets</button><div id="gLs"></div></div><aside id="gL" aria-label="Socketed skills"></aside><div id="gC"></div><aside id="gP" aria-label="Gem picker and comments"><div id="gtb"></div><div id="gCm"></div></aside><div id="gW" hidden><div id="gR" role="dialog" aria-modal="true" aria-labelledby="gwt"><div class="gwh"><h3 id="gwt"></h3><button type="button" class="btn" data-gwx="1" aria-label="Close">✕</button></div><div class="grh"><input type="search" id="gq" placeholder="Search name, effect, tag" aria-label="Search name, effect, tag" autocomplete="off"><div id="gfl" role="group" aria-label="Filter"></div><div id="gws"></div><div id="gtg" role="status"></div></div><div id="gls"></div><div class="gwf"><button type="button" class="btn on" data-gwx="1">Close</button></div></div></div>`;
-// 안에 스킬 젬을 못 넣는 스킬에서 눌렀을 때: 까닭과, 어떤 스킬 젬에 쓰는 기능인지 알려 준다
-function gwNo(c) {
-  const have = new Set([...r.F, ...r.S.use].map(z => z.g)),
-    L = D.G0.filter(g => isMeta(g)).sort((a, b) => gemLv(a) - gemLv(b) || gn(a).localeCompare(gn(b), 'ko'));
-  $('gls').innerHTML =
-    `<div class="gno9"><b>${esc(gn(c.g))}</b><p>This skill gem cannot hold other skill gems.</p></div><h4>Gems that hold other skill gems</h4><p class="dim">These gems work by holding other skill gems. Add one, select it, then pick what goes inside.</p><ul>${L.map(g => `<li class="grc off">${gIc(g)}<div class="gr"><b data-gt="${esc(g.n)}">${esc(gn(g))}</b><p>Holds: <strong>${esc(mtK(g)[0])}</strong></p></div><small class="dim gst0">${have.has(g) ? 'Added' : `From level ${gemLv(g)}`}</small></li>`).join('')}</ul>`;
-}
+  `<div class="glt"><button type="button" class="btn" data-wsq="1" aria-haspopup="dialog">Weapon sets</button><div id="gLs"></div></div><aside id="gL" aria-label="Socketed skills"></aside><div id="gC"></div><aside id="gP" aria-label="Gem picker and comments"><div id="gtb" role="tablist"></div><div id="gsub"></div><div id="gW"><div id="gR" aria-label="Choose gem"><div class="grh"><input type="search" id="gq" placeholder="Search name, effect, tag" aria-label="Search name, effect, tag" autocomplete="off"><div id="gfl" role="group" aria-label="Filter"></div><div id="gws"></div><div id="gtg" role="status"></div></div><div id="gls"></div></div></div><div id="gCm"></div></aside>`;
 // 창은 지금 보는 화면(스킬, 장비) 영역 안에만 띄운다. 위쪽 메뉴, 왼쪽 메뉴, 구간 줄은 가리지 않는다. 영역이 너무 낮으면 위로만 조금 넓힌다
 function wnFit() {
   const q = $(S.tab === 'gear' ? 't-gear' : 't-gem').getBoundingClientRect();
@@ -24410,14 +24398,12 @@ addEventListener('resize', wnFit);
 addEventListener(
   'scroll',
   () => {
-    if (GU.win || GU.ws || S.tab === 'gear') wnFit();
+    if (GU.ws || S.tab === 'gear') wnFit();
   },
   { passive: true }
 );
-let gwF = null;
+// 젬 고르기는 오른쪽 칸에 늘 보인다. 가운데에서 누르면 그 칸의 검색 칸으로 간다
 function gWin(on) {
-  if (on && !GU.win) gwF = gKey(document.activeElement);
-  GU.win = on ? 1 : 0;
   if (!on) {
     GU.slot = -1;
     GU.pend = '';
@@ -24427,32 +24413,21 @@ function gWin(on) {
   GU.q = '';
   if ($('gq')) $('gq').value = '';
   gems();
-  if (on) ($('gR').classList.contains('no') ? $('gR').querySelector('[data-gwx]') : $('gq')).focus({ preventScroll: true });
-  else if (gwF) $('t-gem').querySelector(gwF)?.focus({ preventScroll: true });
+  if (on && $('gq')) {
+    $('gP').scrollIntoView({ block: 'nearest' });
+    $('gq').focus({ preventScroll: true });
+  }
 }
 function gwDraw(c) {
   const vw = GM && gyV;
-  if (vw) GU.win = 0;
-  if (GU.win) wnFit();
-  $('gW').hidden = !GU.win;
+  GU.win = vw ? 0 : 1;
   $('gP').hidden = !!vw;
   if (vw) return;
   const nm = GM && S.nm && !c.z,
     mt = c.z && isMeta(c.g);
-  const no = GU.tab === 'in' && !mt && !nm;
-  $('gR').classList.toggle('no', no);
-  if (GU.win) no ? gwNo(c) : gRight(c);
-  $('gtb').className = 'g6';
-  $('gtb').innerHTML = [
-    ['skill', 'Skills'],
-    ['all', 'Supports'],
-    ['spi', 'Spirit'],
-    ['in', 'Socketed skills'],
-    ['recs', 'Best skills'],
-    ['rec', 'Best supports']
-  ]
-    .map(([k, t]) => `<button type="button" data-gtab="${k}" aria-haspopup="dialog">${t}</button>`)
-    .join('');
+  if (GU.tab === 'in' && !mt && !nm) GU.tab = 'rec';
+  gRight(c);
+  gTabs(c);
   if (!GM) {
     const own = !c.z || c.g.sp > 0 || c.z.tb,
       h = own ? advBox('gem', w => w.m[0] !== 'few' && (!c.z || w.t === 'spi')) : '';
@@ -24469,10 +24444,7 @@ function gwDraw(c) {
       b.innerHTML = `<h3>[ ${esc(gn(c.g))} ] comments</h3>${gyEdH(`data-cm="${esc(k)}" aria-label="${esc(gn(c.g))} comment"`, v, 'Write why and how you use it (type @ for the skill list)')}`;
     }
   }
-  if (!GU.win) return;
-  $('gwt').textContent = GWT();
-  if (no) return;
-  const su = !GU.mp && (GU.tab === 'rec' || GU.tab === 'all'),
+  const su = !GU.mp && ['rec', 'all', 'lin'].includes(GU.tab),
     p = GU.pend && D.P.find(s => s.n === GU.pend);
   $('gws').innerHTML = su
     ? `<b>${esc(gn(c.g))} ${c.L.length}/${c.max}</b>${c.L.map((q, i) => `<button type="button" ${p ? 'data-gpk' : 'data-gsw'}="${i}" aria-pressed="${!p && GU.slot === i}">${sIc(q.s)}${esc(gn(q.s))}</button>`).join('')}${Array.from({ length: Math.max(0, c.max - c.L.length) }, () => '<span>Empty socket</span>').join('')}`
@@ -24488,8 +24460,7 @@ function gwDraw(c) {
   }
 }
 $('t-gem').addEventListener('click', e => {
-  if (e.target.closest('[data-gwx]')) gWin(0);
-  else if (e.target.closest('[data-wsq]')) wsWin(1);
+  if (e.target.closest('[data-wsq]')) wsWin(1);
 });
 // 무기 세트 창: 원래 화면을 그대로 가운데 창으로 띄운다
 const wsHd = () =>
@@ -24558,15 +24529,15 @@ $('t-ws').addEventListener('click', e => {
 document.addEventListener(
   'keydown',
   e => {
-    if (S.tab !== 'gem' || !(GU.win || GU.ws) || document.querySelector('dialog[open]') || ($('mpop') && $('mpop').offsetWidth)) return;
+    if (S.tab !== 'gem' || !(GU.ws || GU.slot >= 0 || GU.pend || GU.mp) || document.querySelector('dialog[open]') || ($('mpop') && $('mpop').offsetWidth)) return;
     if (e.key === 'Escape') {
       if (GU.ws && (($('wsp') && !$('wsp').hidden) || !$('skp').hidden)) return;
       e.preventDefault();
       GU.ws ? wsWin(0) : gWin(0);
       return;
     }
-    if (e.key !== 'Tab') return;
-    const L = [...(GU.ws ? $('t-ws') : $('gR')).querySelectorAll('button,a[href],input,select,summary,gy-ed')].filter(
+    if (e.key !== 'Tab' || !GU.ws) return;
+    const L = [...$('t-ws').querySelectorAll('button,a[href],input,select,summary,gy-ed')].filter(
         x => !x.disabled && x.offsetWidth
       ),
       a = document.activeElement,
@@ -26702,5 +26673,163 @@ adD.addEventListener('submit', async e => {
     free();
     if (err.message !== 'cancel') f.insertAdjacentHTML('beforeend', `<p class="au-e">${bdWhy(err)}</p>`);
   }
+});
+// ---- 젬 설명창(poe2db 원문)과 오른쪽 칸의 룬 수호·부여 스킬 목록
+let SKD = null;
+const skKey = n => n.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, ''),
+  SKM = { G: new Map(), P: new Map() };
+fetch(AT + 'skills.json?v=2552c4ef')
+  .then(x => x.json())
+  .then(x => {
+    SKD = x;
+    for (const k of ['G', 'P']) for (const [n, v] of Object.entries(x[k])) SKM[k].set(skKey(n), { ...v, en: n });
+    if (r) gems();
+  })
+  .catch(() => {});
+const skOf = n => (D.P.some(s => s.n === n) ? SKM.P : SKM.G).get(skKey(n)),
+  skImg = u => `https://cdn.poe2db.tw/image/${u}`;
+// 설명창: 왼쪽은 태그·수치·설명, 오른쪽은 인게임처럼 탭
+function skPop(o) {
+  const li = (c, L) => (L || []).map(t => `<p class="${c}">${esc(t)}</p>`).join(''),
+    kv = L =>
+      (L || [])
+        .flatMap(([k, v]) =>
+          v.split(' / ').map(x => `<div class="skk"><span>${esc(k)}:</span> <b>${esc(x)}</b></div>`)
+        )
+        .join(''),
+    qt = L => (L && L.length ? `<h5>Additional effects from quality</h5>${li('skm', L)}` : ''),
+    tb = o.tb || [],
+    left = `${o.t.length ? `<div class="skt">${o.t.map(t => `<u>${esc(t)}</u>`).join(', ')}</div><hr>` : ''}${kv(o.p)}${o.d ? `<hr>${li('skd', o.d)}` : ''}${o.m ? `<hr>${li('skm', o.m)}` : ''}${qt(o.q)}`,
+    right = tb.length
+      ? `<nav>${tb.map((t, i) => `<button type="button" data-spt="${i}" aria-pressed="${!i}">${esc(t.t)}</button>`).join('')}</nav>${tb
+          .map(
+            (t, i) =>
+              `<div data-spb="${i}"${i ? ' hidden' : ''}>${(t.p || []).map(x => `<p class="skk c">${esc(x)}</p>`).join('')}${li('skd', t.d)}${li('skm', t.m)}</div>`
+          )
+          .join('')}${li('skm', o.x)}${
+          tb.some(t => t.q)
+            ? `<div class="skq"><h5>Additional effects from quality</h5>${tb
+                .filter(t => t.q)
+                .map(t => `<div><span>${esc(t.t)}</span><div>${li('skm', t.q)}</div></div>`)
+                .join('')}</div>`
+            : ''
+        }`
+      : li('skm', o.x);
+  return `<div class="skh">${o.i ? `<img src="${skImg(o.i)}" alt="">` : ''}<div><b>${esc(o.n)}</b><small>${esc(o.f)}</small></div>${o.gi ? `<img class="skg" src="${skImg(o.gi)}" alt="">` : ''}</div><div class="skbody${right ? ' cols2' : ''}"><div>${left}</div>${right ? `<div>${right}</div>` : ''}</div><div class="skf">${link(o.en, o.en)}</div>`;
+}
+GT.addEventListener('click', e => {
+  const b = e.target.closest('[data-spt]');
+  if (!b) return;
+  for (const x of GT.querySelectorAll('[data-spt]')) x.setAttribute('aria-pressed', x === b);
+  for (const x of GT.querySelectorAll('[data-spb]')) x.hidden = x.dataset.spb !== b.dataset.spt;
+});
+// 스킬 화면에서는 이름과 목록의 그림을 누르면 설명창이 고정된다. poe2db는 설명창 아래 이름으로 연다
+document.addEventListener(
+  'click',
+  e => {
+    if (S.lang === 'en' || !SKD || e.target.closest('#gtip') || !e.target.closest('#t-gem')) return;
+    const a = e.target.closest('a[data-gt], [data-sp], .grc > .gic, .gsl > .gic, .ghr > .gic');
+    if (!a) return;
+    const h = a.matches('[data-gt], [data-sp]') ? a : a.parentElement.querySelector('[data-gt], [data-sp]'),
+      n = h && (h.dataset.gt || h.dataset.sp);
+    if (!n || !skOf(n)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    gtHide();
+    gtA = h;
+    h.dataset.gt = n;
+    gtShow(h);
+    gtPin = true;
+  },
+  true
+);
+
+// ---- 오른쪽 칸: 룬 수호와 부여 스킬
+const SKB = { w: 'Weapon basic', u: 'Unique items', b: 'Main gear', a: 'Ascendancy / passive', r: 'Runic Ward' },
+  SKW = {
+    bow: 'Bow Shot',
+    crossbow: 'Crossbow Shot',
+    spear: 'Spear Stab',
+    quarterstaff: 'Quarterstaff Strike',
+    sword: 'Sword Slash',
+    mace: 'Mace Strike',
+    dagger: 'Dagger Stab'
+  };
+// 지금 빌드의 장비·전직·무기가 주는 스킬
+function skHave() {
+  const have = new Set((IM?.xs || []).map(x => skKey(x.n)));
+  for (const s of r.E) {
+    const u = WU[s.id],
+      im = imOf(s, u),
+      L = im ? im.lines : u && Object.values(S.uw).includes(u.n) ? u.m.map(i => D.S[i][0]) : [];
+    for (const l of L) grSay(l) && have.add(skKey(grSay(l)));
+  }
+  for (const z of ascSk()) z.on && have.add(skKey(z.n));
+  if (SKW[r.P.weapon]) have.add(skKey(SKW[r.P.weapon]));
+  return have;
+}
+function skList() {
+  if (!SKD) return '<p class="dim gno0">Loading skill data.</p>';
+  const ward = GU.tab === 'ward',
+    q = nzt(GU.q),
+    f = GU.gr || '',
+    en = S.lang === 'en',
+    L = [...SKM.G.values()]
+      .filter(
+        o =>
+          (ward ? o.c === 'r' : 'wuba'.includes(o.c) && (!f || f.includes(o.c))) &&
+          (!q || nzt(`${o.n} ${o.en} ${o.t.join(' ')}`).includes(q))
+      )
+      .sort((a, b) => (en ? a.en.localeCompare(b.en) : a.n.localeCompare(b.n, 'ko')));
+  const row = (o, on) => {
+    const g = D.GR.find(x => skKey(x.n) === skKey(o.en)),
+      src = o.c === 'u' && g?.gr?.u ? g.gr.u.map(n => T(D.U.find(u => u.n === n)?.k || n, n)).join(', ') : SKB[o.c],
+      mb = on && g && mnOk(g) && g !== r.P.g ? `<button type="button" class="btn" data-gms="${esc(g.n)}">Use as main</button>` : '';
+    return `<li class="grc${on || ward ? '' : ' far'}" data-sp="${esc(o.en)}" data-gt="${esc(o.en)}" tabindex="0"><i class="gic" style="--c:#d5b16c">${o.i ? `<img src="${skImg(o.i)}" alt="" loading="lazy" class="ok">` : ''}</i><div class="gr"><b>${esc(en ? o.en : o.n)}</b><p>${en ? '' : esc(o.t.join(', '))}</p></div><div class="grb"><small class="dim">${esc(src)}</small>${mb}</div></li>`;
+  };
+  if (!L.length) return '<p class="dim gno0">No matching skills. Try another search or filter.</p>';
+  if (ward) return `<ul>${L.map(o => row(o)).join('')}</ul>`;
+  const have = skHave(),
+    A = L.filter(o => have.has(skKey(o.en))),
+    B = L.filter(o => !have.has(skKey(o.en)));
+  return `${A.length ? `<h4>Usable with this build</h4><ul>${A.map(o => row(o, true)).join('')}</ul>` : ''}${B.length ? `<h4>Skills that need other gear or ascendancy</h4><ul>${B.map(o => row(o, false)).join('')}</ul>` : ''}`;
+}
+{
+  const g0 = gRight;
+  gRight = function (c) {
+    if (GU.mp || (GU.tab !== 'ward' && GU.tab !== 'gr')) return g0(c);
+    $('gfl').innerHTML = '';
+    $('gtg').hidden = true;
+    $('gtg').innerHTML = '';
+    $('gls').innerHTML = skList();
+  };
+}
+// 큰 탭 3개와 그 아래 작은 필터
+function gTabs(c) {
+  const mt = c.z && isMeta(c.g),
+    t = GU.mp ? 'skill' : GU.tab,
+    G = [
+      ['recs', 'Skills', [['recs', 'Suggested'], ['skill', 'All'], ['spi', 'Spirit'], ['ward', 'Runic Ward']]],
+      ['rec', 'Supports', [['rec', 'Suggested'], ['all', 'All'], ['lin', 'Lineage']]],
+      ['gr', 'Granted skills', []],
+      ...(mt ? [['in', 'Socketed gems', []]] : [])
+    ],
+    cur = G.find(x => x[0] === t || x[2].some(y => y[0] === t)) || G[1];
+  $('gtb').className = '';
+  $('gtb').innerHTML = G.map(
+    x => `<button type="button" role="tab" data-gtab="${x[0]}" aria-selected="${x === cur}">${x[1]}</button>`
+  ).join('');
+  $('gsub').innerHTML =
+    cur[0] === 'gr'
+      ? [['', 'All'], ['w', 'Base attack'], ['ub', 'Gear'], ['a', 'Ascendancy / passive']]
+          .map(([k, n]) => `<button type="button" data-gsf="${k}" aria-pressed="${(GU.gr || '') === k}">${n}</button>`)
+          .join('')
+      : cur[2].map(([k, n]) => `<button type="button" data-gtab="${k}" aria-pressed="${t === k}">${n}</button>`).join('');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-gsf]');
+  if (!b) return;
+  GU.gr = b.dataset.gsf;
+  gems();
 });
 }

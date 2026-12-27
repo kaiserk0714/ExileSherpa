@@ -2,7 +2,7 @@
 <html lang="ko"><head><link rel="canonical" href="https://exilesherpa.com/poe2"><meta charset="utf-8"><title>Exile Sherpa - POE2 빌드</title><link rel="icon" type="image/png" href="/poe2ExileSherpaBuilder/dist/favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="/poe2ExileSherpaBuilder/dist/boot.js?v=00811058"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/data.json?v=72b30d39"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/rf.json?v=4001fd2d"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/jewel.json?v=b6a4aea2">
+<script src="/poe2ExileSherpaBuilder/dist/boot.js?v=1c572944"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/data.json?v=651cebe0"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/rf.json?v=4001fd2d"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/jewel.json?v=b6a4aea2">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -16487,6 +16487,241 @@ div.sm {
 .ad-del tr[data-del-row] { cursor: pointer; }
 .ad-del tr.on { background: rgba(255, 255, 255, .07); }
 .ad-del td[colspan] .bd-b { white-space: pre-wrap; margin-bottom: 6px; }
+/* 스킬 화면 오른쪽 칸: 큰 탭 3개, 작은 필터, 목록 */
+#gP:not([hidden]) {
+  align-self: stretch;
+  overflow: auto;
+}
+#t-gem #gtb {
+  display: flex;
+  gap: 6px;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+#t-gem #gtb button {
+  flex: 1;
+  min-height: 46px;
+  padding: 4px;
+  border: 1px solid #3c4754;
+  border-radius: 6px;
+  font-weight: 700;
+}
+#t-gem #gtb button[aria-selected='true'] {
+  background: #f4f5f7;
+  color: #14171b;
+  border-color: #f4f5f7;
+}
+#gsub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+  flex: none;
+}
+#gsub:empty {
+  display: none;
+}
+#gsub button {
+  padding: 3px 12px;
+  border: 1px solid #3c4754;
+  border-radius: 999px;
+  background: none;
+  color: #c3cad3;
+  font-size: 13px;
+}
+#gsub button[aria-pressed='true'] {
+  background: #34465a;
+  border-color: #6d8db0;
+  color: #fff;
+  font-weight: 700;
+}
+#gP #gW {
+  position: static;
+  display: flex;
+  align-items: stretch;
+  flex: 1 0 430px;
+  min-height: 0;
+  width: auto;
+  height: auto;
+  padding: 0;
+  background: none;
+}
+#gP #gW #gR {
+  box-shadow: none;
+  flex: 1;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+#gP #gW .grh {
+  padding: 10px 0;
+}
+#gP #gfl {
+  display: none;
+}
+#gP #gW #gls {
+  padding: 10px 0 0;
+}
+#gP #gW #gls :is(ol, ul) {
+  grid-template-columns: 1fr;
+}
+#gP #gW #gls .grc {
+  min-height: 0;
+}
+#gP #gCm {
+  flex: none;
+}
+#gls .grc.far {
+  opacity: 0.6;
+}
+@media (max-width: 1180px) {
+  #gP #gW {
+    flex: none;
+    height: min(80vh, 760px);
+  }
+}
+/* 젬 설명창 */
+#gtip.sp {
+  width: min(380px, calc(100vw - 16px));
+  background: #05070a;
+  border-color: #3d4a55;
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+#gtip.sp.wide {
+  width: min(720px, calc(100vw - 16px));
+}
+.skh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: #0f2a2c;
+  border-bottom: 1px solid #2f5a5c;
+}
+.skh img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.skh .skg {
+  margin-left: auto;
+}
+.skh b {
+  display: block;
+  font-size: 18px;
+  color: #3fd0c4;
+}
+.skh small {
+  color: #8fa0a8;
+}
+.skbody > div {
+  padding: 12px 16px;
+  min-width: 0;
+}
+.skbody.cols2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.skbody.cols2 > div + div {
+  border-left: 1px solid #27313a;
+  text-align: center;
+}
+.skbody hr {
+  border: 0;
+  border-top: 1px solid #222b33;
+  margin: 8px 0;
+}
+.skbody p {
+  margin: 2px 0;
+}
+.skbody h5 {
+  margin: 12px 0 2px;
+  font-size: 14px;
+  color: #fff;
+}
+.skt u {
+  color: #a9c4d4;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.skk,
+.skk span {
+  color: #6fa5a5;
+}
+.skk b {
+  color: #fff;
+  font-weight: 500;
+}
+.skd {
+  color: #b9ab7a;
+  font-style: italic;
+  text-align: center;
+}
+.skm {
+  color: #8a96ff;
+}
+.skbody nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  border-bottom: 1px solid #2f5a5c;
+  margin-bottom: 10px;
+}
+.skbody nav button {
+  padding: 2px 14px;
+  border: 1px solid #243a3c;
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  background: none;
+  color: #8a9d9f;
+  font: inherit;
+}
+.skbody nav button[aria-pressed='true'] {
+  color: #4fe0d0;
+  background: #0f2a2c;
+  border-color: #2f5a5c;
+}
+.skf {
+  text-align: center;
+  border-top: 1px solid #222b33;
+  padding: 4px;
+  font-variant: small-caps;
+}
+.skf a {
+  color: #8d949b;
+}
+@media (max-width: 760px) {
+  .skbody.cols2 {
+    grid-template-columns: 1fr;
+  }
+}
+.skq {
+  margin-top: 14px;
+  border: 1px solid #2f5a5c;
+  border-radius: 4px;
+  padding: 6px 10px 8px;
+}
+.skq h5 {
+  margin: 0 0 6px;
+}
+.skq > div {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 8px;
+  align-items: baseline;
+  text-align: left;
+}
+.skq span {
+  color: #6fa5a5;
+}
 </style>
 </head><body>
 <div id="app"><div id="bz" role="status" hidden>계산 중…</div>

@@ -34,19 +34,8 @@ function cmTop(s) {
   s.cm[k] = [d, s.cm[k]].filter(Boolean).join('\n');
   delete s.cm.d;
 }
-const GWT = () =>
-  GU.mp
-    ? '주력 스킬 고르기'
-    : { in: '보조 장착 스킬젬', recs: '추천 스킬젬', rec: '추천 보조젬', skill: '스킬젬', all: '보조젬', spi: '정신력스킬젬' }[GU.tab];
 const gFrm = () =>
-  `<div class="glt"><button type="button" class="btn" data-wsq="1" aria-haspopup="dialog">무기 세트</button><div id="gLs"></div></div><aside id="gL" aria-label="장착 스킬"></aside><div id="gC"></div><aside id="gP" aria-label="젬 고르기와 코멘트"><div id="gtb"></div><div id="gCm"></div></aside><div id="gW" hidden><div id="gR" role="dialog" aria-modal="true" aria-labelledby="gwt"><div class="gwh"><h3 id="gwt"></h3><button type="button" class="btn" data-gwx="1" aria-label="닫기">✕</button></div><div class="grh"><input type="search" id="gq" placeholder="젬 이름, 효과, 태그 검색" aria-label="젬 이름, 효과, 태그 검색" autocomplete="off"><div id="gfl" role="group" aria-label="속성 필터"></div><div id="gws"></div><div id="gtg" role="status"></div></div><div id="gls"></div><div class="gwf"><button type="button" class="btn on" data-gwx="1">닫기</button></div></div></div>`;
-// 안에 스킬 젬을 못 넣는 스킬에서 눌렀을 때: 까닭과, 어떤 스킬 젬에 쓰는 기능인지 알려 준다
-function gwNo(c) {
-  const have = new Set([...r.F, ...r.S.use].map(z => z.g)),
-    L = D.G0.filter(g => isMeta(g)).sort((a, b) => gemLv(a) - gemLv(b) || gn(a).localeCompare(gn(b), 'ko'));
-  $('gls').innerHTML =
-    `<div class="gno9"><b>${esc(gn(c.g))}</b><p>보조 스킬젬을 장착할 수 있는 스킬젬이 아닙니다.</p></div><h4>보조 장착 스킬젬을 쓰는 스킬젬</h4><p class="dim">아래 스킬젬은 안에 다른 스킬젬을 넣어서 써요. 스킬에 추가한 다음 그 스킬을 고르고 넣으면 돼요.</p><ul>${L.map(g => `<li class="grc off">${gIc(g)}<div class="gr"><b data-gt="${esc(g.n)}">${esc(gn(g))}</b><p>안에 넣는 젬: <strong>${esc(mtK(g)[0])}</strong></p></div><small class="dim gst0">${have.has(g) ? '넣음' : `${gemLv(g)}레벨부터`}</small></li>`).join('')}</ul>`;
-}
+  `<div class="glt"><button type="button" class="btn" data-wsq="1" aria-haspopup="dialog">무기 세트</button><div id="gLs"></div></div><aside id="gL" aria-label="장착 스킬"></aside><div id="gC"></div><aside id="gP" aria-label="젬 고르기와 코멘트"><div id="gtb" role="tablist"></div><div id="gsub"></div><div id="gW"><div id="gR" aria-label="젬 고르기"><div class="grh"><input type="search" id="gq" placeholder="젬 이름, 효과, 태그 검색" aria-label="젬 이름, 효과, 태그 검색" autocomplete="off"><div id="gfl" role="group" aria-label="속성 필터"></div><div id="gws"></div><div id="gtg" role="status"></div></div><div id="gls"></div></div></div><div id="gCm"></div></aside>`;
 // 창은 지금 보는 화면(스킬, 장비) 영역 안에만 띄운다. 위쪽 메뉴, 왼쪽 메뉴, 구간 줄은 가리지 않는다. 영역이 너무 낮으면 위로만 조금 넓힌다
 function wnFit() {
   const q = $(S.tab === 'gear' ? 't-gear' : 't-gem').getBoundingClientRect();
@@ -72,14 +61,12 @@ addEventListener('resize', wnFit);
 addEventListener(
   'scroll',
   () => {
-    if (GU.win || GU.ws || S.tab === 'gear') wnFit();
+    if (GU.ws || S.tab === 'gear') wnFit();
   },
   { passive: true }
 );
-let gwF = null;
+// 젬 고르기는 오른쪽 칸에 늘 보인다. 가운데에서 누르면 그 칸의 검색 칸으로 간다
 function gWin(on) {
-  if (on && !GU.win) gwF = gKey(document.activeElement);
-  GU.win = on ? 1 : 0;
   if (!on) {
     GU.slot = -1;
     GU.pend = '';
@@ -89,32 +76,21 @@ function gWin(on) {
   GU.q = '';
   if ($('gq')) $('gq').value = '';
   gems();
-  if (on) ($('gR').classList.contains('no') ? $('gR').querySelector('[data-gwx]') : $('gq')).focus({ preventScroll: true });
-  else if (gwF) $('t-gem').querySelector(gwF)?.focus({ preventScroll: true });
+  if (on && $('gq')) {
+    $('gP').scrollIntoView({ block: 'nearest' });
+    $('gq').focus({ preventScroll: true });
+  }
 }
 function gwDraw(c) {
   const vw = GM && gyV;
-  if (vw) GU.win = 0;
-  if (GU.win) wnFit();
-  $('gW').hidden = !GU.win;
+  GU.win = vw ? 0 : 1;
   $('gP').hidden = !!vw;
   if (vw) return;
   const nm = GM && S.nm && !c.z,
     mt = c.z && isMeta(c.g);
-  const no = GU.tab === 'in' && !mt && !nm;
-  $('gR').classList.toggle('no', no);
-  if (GU.win) no ? gwNo(c) : gRight(c);
-  $('gtb').className = 'g6';
-  $('gtb').innerHTML = [
-    ['skill', '스킬젬'],
-    ['all', '보조젬'],
-    ['spi', '정신력스킬젬'],
-    ['in', '보조 장착 스킬젬'],
-    ['recs', '추천 스킬젬'],
-    ['rec', '추천 보조젬']
-  ]
-    .map(([k, t]) => `<button type="button" data-gtab="${k}" aria-haspopup="dialog">${t}</button>`)
-    .join('');
+  if (GU.tab === 'in' && !mt && !nm) GU.tab = 'rec';
+  gRight(c);
+  gTabs(c);
   if (!GM) {
     const own = !c.z || c.g.sp > 0 || c.z.tb,
       h = own ? advBox('gem', w => w.m[0] !== 'few' && (!c.z || w.t === 'spi')) : '';
@@ -131,10 +107,7 @@ function gwDraw(c) {
       b.innerHTML = `<h3>[ ${esc(gn(c.g))} ] 코멘트</h3>${gyEdH(`data-cm="${esc(k)}" aria-label="${esc(gn(c.g))} 코멘트"`, v, '왜 쓰는지, 어떻게 쓰는지 적으세요 (@를 치면 스킬 목록)')}`;
     }
   }
-  if (!GU.win) return;
-  $('gwt').textContent = GWT();
-  if (no) return;
-  const su = !GU.mp && (GU.tab === 'rec' || GU.tab === 'all'),
+  const su = !GU.mp && ['rec', 'all', 'lin'].includes(GU.tab),
     p = GU.pend && D.P.find(s => s.n === GU.pend);
   $('gws').innerHTML = su
     ? `<b>${esc(gn(c.g))} ${c.L.length}/${c.max}</b>${c.L.map((q, i) => `<button type="button" ${p ? 'data-gpk' : 'data-gsw'}="${i}" aria-pressed="${!p && GU.slot === i}">${sIc(q.s)}${esc(gn(q.s))}</button>`).join('')}${Array.from({ length: Math.max(0, c.max - c.L.length) }, () => '<span>빈 칸</span>').join('')}`
@@ -150,8 +123,7 @@ function gwDraw(c) {
   }
 }
 $('t-gem').addEventListener('click', e => {
-  if (e.target.closest('[data-gwx]')) gWin(0);
-  else if (e.target.closest('[data-wsq]')) wsWin(1);
+  if (e.target.closest('[data-wsq]')) wsWin(1);
 });
 // 무기 세트 창: 원래 화면을 그대로 가운데 창으로 띄운다
 const wsHd = () =>
@@ -220,15 +192,15 @@ $('t-ws').addEventListener('click', e => {
 document.addEventListener(
   'keydown',
   e => {
-    if (S.tab !== 'gem' || !(GU.win || GU.ws) || document.querySelector('dialog[open]') || ($('mpop') && $('mpop').offsetWidth)) return;
+    if (S.tab !== 'gem' || !(GU.ws || GU.slot >= 0 || GU.pend || GU.mp) || document.querySelector('dialog[open]') || ($('mpop') && $('mpop').offsetWidth)) return;
     if (e.key === 'Escape') {
       if (GU.ws && (($('wsp') && !$('wsp').hidden) || !$('skp').hidden)) return;
       e.preventDefault();
       GU.ws ? wsWin(0) : gWin(0);
       return;
     }
-    if (e.key !== 'Tab') return;
-    const L = [...(GU.ws ? $('t-ws') : $('gR')).querySelectorAll('button,a[href],input,select,summary,gy-ed')].filter(
+    if (e.key !== 'Tab' || !GU.ws) return;
+    const L = [...$('t-ws').querySelectorAll('button,a[href],input,select,summary,gy-ed')].filter(
         x => !x.disabled && x.offsetWidth
       ),
       a = document.activeElement,

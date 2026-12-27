@@ -1,3 +1,11 @@
+# 1.63.0 | 2026-12-27 | Fixed
+## Screen
+- The right column of the skill screen now has three tabs: Skill gems, Support gems, Granted skills, with the list always visible
+- Hover or click a gem to see an in-game style description (Korean only)
+## Data
+- Added gem and granted skill descriptions from poe2db
+- Added the missing Bind Spectre skill gem
+
 # 1.62.37 | 2026-12-27 | Fixed
 ## Screen
 - Recommend: the count changes as soon as you click

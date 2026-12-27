@@ -151,7 +151,7 @@ const FLT = () => [
   ['def', '방어'],
   ['syn', '시너지']
 ];
-const gSk = () => GU.tab === 'recs' || GU.tab === 'skill' || GU.tab === 'spi';
+const gSk = () => ['recs', 'skill', 'spi', 'ward', 'gr'].includes(GU.tab);
 
 // 고른 스킬. 주력이면 z가 없다
 const gCur = () => {
@@ -648,7 +648,7 @@ function gRight(c) {
       A = A.filter(z => z.s !== w);
     }
     B = D.P.filter(
-      s => (s.L || s.T > 0) && !F.has(fam(s)) && !(sw && s === c.L[GU.slot].s) && E.fits(c.g, s) && lvOk(gsLv(s)) && hit(s)
+      s => (s.L || s.T > 0) && (GU.tab !== 'lin' || s.L) && !F.has(fam(s)) && !(sw && s === c.L[GU.slot].s) && E.fits(c.g, s) && lvOk(gsLv(s)) && hit(s)
     ).sort((a, b) => gn(a).localeCompare(gn(b), 'ko'));
     if (q) no = D.P.filter(s => (s.L || s.T > 0) && hit(s) && (F.has(fam(s)) || !E.fits(c.g, s))).slice(0, 8);
   }
@@ -737,17 +737,6 @@ function gRight(c) {
           : c.z
             ? `<b>${esc(gn(c.g))}</b>에 넣어요.`
             : `<b>${esc(gn(c.g))}</b>에 넣어요. 빈 소켓 ${c.max - c.L.length}개.`;
-  $('gtb').className = mt ? 'g6' : 'g5';
-  $('gtb').innerHTML = [
-    ...(mt ? [['in', '장착 스킬']] : []),
-    ['recs', '추천 스킬젬'],
-    ['rec', '추천 보조젬'],
-    ['skill', '스킬젬'],
-    ['all', '보조젬'],
-    ['spi', '정신력스킬젬']
-  ]
-    .map(([k, t]) => `<button role="tab" data-gtab="${k}" aria-selected="${GU.tab === k}">${t}</button>`)
-    .join('');
   $('gfl').innerHTML = FL.map(
     ([k, t]) =>
       `<button data-gf="${k}" class="${GU.f === k ? 'on' : ''}" aria-pressed="${GU.f === k}"${!k || GU.f === k || cnt(k) ? '' : ' disabled'}>${t}</button>`

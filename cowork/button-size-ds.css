@@ -107,6 +107,10 @@ dialog .row > .btn, .bd-row > .btn, .bd-nav > .btn, .bd-act .r > .btn, .bd-h .bt
 #t-dps .dp-b button:nth-child(4), #t-gdps .dp-b button:nth-child(4) { min-width: 192px; }
 #t-dps .dp-b button:nth-child(5), #t-gdps .dp-b button:nth-child(5) { min-width: 130px; }
 #usr .usr-card.ad3 { grid-template-columns: repeat(3, 1fr); }
+/* BD: 폭 1440 영어에서 13px가 모자라 고유 아이템 칸이 둘째 줄로 내려가던 것 */
+@media (min-width: 1400px) { .dset { column-gap: 12px !important; } }
+/* BD: 영어 Delete account가 칸 밖으로 나가던 것 */
+@media (min-width: 861px) { .dl.ad .ad-u .a { width: 312px; } .dl.ad .ad-u .a .btn { text-align: center; } }
 /* 6. 휴대폰 */
 @media (max-width: 860px) {
   .dl.ad .bd-tabs { display: grid; grid-template-columns: repeat(3, 1fr); }

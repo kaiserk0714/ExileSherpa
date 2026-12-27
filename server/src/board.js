@@ -76,13 +76,15 @@ async function together(env, request, options, work) {
 async function confirmWrite(env, user, code, { always = false } = {}) {
   const interval = setting(env, 'WRITE_INTERVAL_SECONDS');
   if (interval && user.last_write_at + interval > nowSeconds(env)) fail('too_fast');
+  const marks = [];
   if (code === undefined || code === '') {
     if (always || !codeFree(env, user)) fail('code_required');
   } else {
     await useCode(env, user, code);
-    await env.DB.prepare('UPDATE sessions SET verified_at = ? WHERE token_hash = ?').bind(nowSeconds(env), user.token_hash).run();
+    marks.push(env.DB.prepare('UPDATE sessions SET verified_at = ? WHERE token_hash = ?').bind(nowSeconds(env), user.token_hash));
   }
-  await env.DB.prepare('UPDATE users SET last_write_at = ? WHERE id = ?').bind(nowSeconds(env), user.id).run();
+  marks.push(env.DB.prepare('UPDATE users SET last_write_at = ? WHERE id = ?').bind(nowSeconds(env), user.id));
+  await env.DB.batch(marks);
 }
 
 // 지우기 전에 비공개 백업으로 옮기며, 필터는 자리표시자를 받아 조건식을 돌려준다
@@ -268,13 +270,19 @@ async function nearOf(env, url, id) {
 // 같은 IP의 조회는 설정한 시간 안에 한 번만 센다. IP는 변환값만 남긴다
 async function countView(env, request, id) {
   const now = nowSeconds(env);
-  const fresh = await env.DB.prepare(
-    `INSERT INTO post_views (post_id, ip_hash, expires_at) SELECT ?1, ?2, ?3 WHERE EXISTS (SELECT 1 FROM posts WHERE id = ?1)
-     ON CONFLICT (post_id, ip_hash) DO UPDATE SET expires_at = excluded.expires_at WHERE post_views.expires_at <= ?4`
-  ).bind(id, await ipHashOf(env, request), now + setting(env, 'VIEW_KEEP_SECONDS'), now).run();
-  if (!fresh.meta.changes) return 0;
-  await env.DB.prepare('UPDATE posts SET views = views + 1 WHERE id = ?').bind(id).run();
-  return 1;
+  const hash = await ipHashOf(env, request);
+  // 조회수를 먼저 올려야 방금 남긴 기록에 막히지 않는다. 두 문장은 한 번에 보낸다
+  const [counted] = await env.DB.batch([
+    env.DB.prepare(
+      `UPDATE posts SET views = views + 1 WHERE id = ?1
+       AND NOT EXISTS (SELECT 1 FROM post_views WHERE post_id = ?1 AND ip_hash = ?2 AND expires_at > ?3)`
+    ).bind(id, hash, now),
+    env.DB.prepare(
+      `INSERT INTO post_views (post_id, ip_hash, expires_at) SELECT ?1, ?2, ?3 WHERE EXISTS (SELECT 1 FROM posts WHERE id = ?1)
+       ON CONFLICT (post_id, ip_hash) DO UPDATE SET expires_at = excluded.expires_at WHERE post_views.expires_at <= ?4`
+    ).bind(id, hash, now + setting(env, 'VIEW_KEEP_SECONDS'), now),
+  ]);
+  return counted.meta.changes ? 1 : 0;
 }
 
 async function likesOf(env, id, user) {
@@ -395,8 +403,7 @@ export async function deletePost(env, request, body, [id]) {
 }
 
 export async function createComment(env, request, body, [id]) {
-  const user = await requireUser(env, request, { write: true });
-  const post = await find(env, 'posts', id);
+  const [user, post] = await Promise.all([requireUser(env, request, { write: true }), find(env, 'posts', id)]);
   const content = text(body.body, setting(env, 'COMMENT_MAX'), { multiline: true });
   // 대댓글은 한 단계까지만 받는다
   const parent = body.parentId ?? null;

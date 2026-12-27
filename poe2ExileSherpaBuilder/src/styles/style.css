@@ -4553,7 +4553,7 @@ select:disabled,
 #sfoot #load[hidden] { display: none; }
 .nw #sfoot { display: none; }
 @media (min-width: 861px) {
-  :root { --side: 184px; --foot: 92px; }
+  :root { --side: 184px; --foot: 136px; }
   #sfoot { position: fixed; left: 0; bottom: 0; z-index: 2; box-sizing: border-box; width: var(--side); height: var(--foot); padding: 8px 10px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; background: var(--rail); border-top: 1px solid var(--line); border-right: 1px solid var(--line); }
   #tabs { margin-bottom: var(--foot); }
   .nw #tabs { margin-bottom: 0; }
@@ -16714,4 +16714,21 @@ div.sm {
 }
 .skq span {
   color: #6fa5a5;
+}
+.dblink {
+  display: block;
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border: 2px solid #ffe066;
+  border-radius: 6px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  text-align: center;
+  text-decoration: none;
+}
+@media (max-width: 860px) {
+  .dblink {
+    display: none;
+  }
 }

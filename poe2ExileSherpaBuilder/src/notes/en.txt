@@ -1,3 +1,7 @@
+# 1.63.2 | 2026-12-27 | Fixed
+## Screen
+- Added a link to PoE2DB at the bottom left
+
 # 1.63.1 | 2026-12-27 | Fixed
 ## Data
 - PoE2DB images are now stored on and served from this site

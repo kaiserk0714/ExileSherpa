@@ -1,3 +1,10 @@
+# 1.72.7 | 2026-12-28 | Fixed
+## Calculation (matching PoB)
+- Slam ancestral boost follows PoB: Fist of War uptime, plus 50% with 'every second slam is ancestrally boosted'
+- Empowered and ancestrally boosted damage increases apply scaled by uptime
+- Ancestral boost more damage is not counted in DPS, like PoB 0.28.1
+- Cradle of Blood (Bloodwell): gain 0.1% of damage as extra physical per maximum flask charge
+
 # 1.72.6 | 2026-12-28 | Fixed
 ## Calculation (matching PoB)
 - Added 'PoB enemy settings' as a target: imported builds use the PoB enemy (default Pinnacle boss: level 82, 50% elemental resistance, 3% elemental penetration, PoB average armour and evasion)

@@ -211,6 +211,11 @@ function makeCalc(D, E) {
         if (P.k.slam && P.k.attack) out.push({ k: 'binc', v: +m[1], c: 0 });
         return out;
       }
+      // PoB ModParser 2841: EmpoweredIncrease. 함성·선조의 강화 유지율만큼 공격 피해 증가로 들어간다
+      if ((m = t.match(/^empowered attacks deal ([\d.]+)% increased damage$/))) {
+        if (P.k.attack && !P.minion) out.push({ k: 'einc', v: +m[1], c: 0 });
+        return out;
+      }
     }
     if (/^(skills used|spells cast|attacks used) by totems have/.test(t)) {
       const q = t.match(/^(skills|spells|attacks) \w+ by totems have ([\d.]+)% (increased|more) (?:skill|cast|attack) speed$/);
@@ -959,6 +964,14 @@ function makeCalc(D, E) {
         // PoB ModCache: "Possessed by Spirit Of The ...", "Gain N Rage when Hit ... during effect", 맹공 부여는 읽지 않음. 격노 최대치 부여만 읽음
         const q = /^Grants up to your maximum Rage/i.test(l) ? (P.k.attack && !P.minion ? [{ k: 'rsrc', v: 1 }] : []) : [];
         M.push(...q.map(m => ({ ...m, c: 1, g: m.k === 'rsrc' ? 'rage' : z.n === 'Charm' ? 'chm' : 'flk', tx: l })));
+        // 피의 요람 Bloodwell: 최대 충전(기본 × 증가) 중 소모한 충전 × 0.1%를 추가 물리 피해로 (PoB CalcPerform 876~880, Item.lua 2887)
+        if (/grant Bloodwell/i.test(l) && D.FC?.[z.b]) {
+          const inc = z.L.reduce((a, x) => a + +((x.match(/^(\d+)% increased maximum Charges$/i) || [0, 0])[1]), 0),
+            flat = z.L.reduce((a, x) => a + +((x.match(/^\+(\d+) to maximum Charges$/i) || [0, 0])[1]), 0),
+            mx = (D.FC[z.b] + flat) * (1 + inc / 100),
+            ch = Math.min((ON.cf || {}).bloodwellChargesConsumed ?? mx, mx);
+          M.push({ k: 'gain', v: Math.floor(ch * 0.1), t: ['physical'], f: null, c: 0, tx: l });
+        }
       }
       push(z.n, z.id, M);
     }
@@ -1303,9 +1316,25 @@ function makeCalc(D, E) {
     }
     // 함성으로 강화된 공격의 평균: 유지율만큼만 반영
     let aftC = 0,
-      incC = 0;
+      incC = 0,
+      exU = 0,
+      bU = 0,
+      bEff = 1;
     const CR = M.filter(m => m.k === 'cry'),
-      GC = [];
+      GC = [],
+      WMX = !!(CF0 && CF0.warcryMode === 'MAX');
+    // 슬램 선조의 강화: PoB CalcOffence 3615~3660(calcAncestralBoost, calcCombinedAncestralBoost), 3955~3975
+    if (P.k.slam && !part.min) {
+      const bcd = M.find(m => m.k === 'bcd'),
+        ae = sum('bup') > 0,
+        sp = (c.aa ? 1 / (1 / rate + c.aa / (1 + c.as / 100)) : rate) * (1 + sum('spd') / 100) * mul('spdm'),
+        uF = bcd ? Math.min(1, 1 / Math.max(0.01, sp) / bcd.v) : 0;
+      if (ae || bcd) {
+        bU = WMX ? 1 : ae ? Math.min(1, 0.5 + uF) : uF;
+        bEff = 1 + 0.3 * (1 + sum('beff')) * bU;
+      }
+    }
+    exU = bU;
     if (CR.length && !part.min) {
       // 재사용 대기시간이 긴 공격은 그만큼 드물게 쓰므로 강화 횟수가 오래간다
       const s0 = Math.min(
@@ -1317,9 +1346,11 @@ function makeCalc(D, E) {
         const up = CF0 && CF0.warcryMode === 'MAX' ? 1 : Math.min(1, m.cnt / Math.max(0.01, s0) / m.cyc);
         if (!cond) m.up1 = up;
         if (m.gain) GC.push(['fire', m.gain * up]);
-        incC = Math.max(incC, m.inc * up);
+        exU = Math.max(exU, up);
       }
     }
+    // PoB 4015~4060: 강화 공격 피해 증가 × 강화 유지율, 선조의 강화 피해 증가 × 선조의 강화 유지율 (공격 피해 증가로 더함)
+    incC = sum('einc') * exU + sum('binc') * bU;
     const b0 = { ...dmg },
       tot = TY.reduce((a, t) => a + b0[t], 0);
     // 아탈루이의 사혈: 생명력 비용 20당 v%, 합계 최대 40% (PoB PerStat LifeCost, limitTotal)
@@ -1475,12 +1506,8 @@ function makeCalc(D, E) {
       // PoB CalcOffence 1458: 양손 무기로 적중하는 스킬(display_skill_hits_with_both_weapons_when_dual_wielding)은 DPS 2배
       dw2 = P.k.dual && P.k.attack && !part.min && W && p.k.some(z => z[0] === 'display_skill_hits_with_both_weapons_when_dual_wielding') ? 2 : 1;
     if (P.k.slam && !part.min) {
-      const bcd = M.find(m => m.k === 'bcd'),
-        up = Math.min(1, sum('bup') / 100 + (bcd ? Math.min(1, 1 / spd / bcd.v) : 0));
-      if (up) {
-        const bi = sum('binc');
-        sl *= 1 + up * ((cond ? 1 + 0.3 * (1 + sum('beff')) : 1) * (1 + bi / (100 + sum('inc', 'physical'))) - 1);
-      }
+      // PoB 0.28.1: 선조의 강화 증폭(FistOfWar·AncestralEmpowermentCombinedDamageEffect)은 적중 계산의 allMult(CalcOffence 4537)에 1로 들어가 DPS에 반영되지 않는다. 그대로 따른다
+      void bEff;
       if (g.n !== 'Earthquake' || /Aftershock/.test(p.l)) sl *= 1 + (sum('aft') + aftC) / 100;
     }
     {

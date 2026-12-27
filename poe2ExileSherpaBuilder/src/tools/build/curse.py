@@ -1,4 +1,4 @@
-# PoB 스킬 자료에서 저주·표식 젬의 레벨별 수치와 함성 고정 수치를 data.json(CL)에 굽는다
+# PoB 스킬 자료에서 저주·표식 젬의 레벨별 수치와 함성 고정 수치(CL), 플라스크 기본 최대 충전(FC)을 data.json에 굽는다
 import json, re, sys
 ROOT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/src/pob'
 G = [
@@ -30,5 +30,14 @@ for f, sid, name in [('act_str', 'InfernalCryPlayer', 'Infernal Cry'), ('act_str
         if m:
             CL.setdefault(name, {})[k] = [float(m.group(1))]
 D0[0]['CL'] = CL
+# 플라스크 기본 최대 충전 (Data/Bases/flask.lua)
+fs = open(f'{ROOT}/src/Data/Bases/flask.lua').read()
+FC = {}
+for b in fs.split('itemBases[')[1:]:
+    n, c = re.search(r'name = "([^"]+)"', b), re.search(r'flask = \{[^}]*chargesMax = (\d+)', b)
+    if n and c:
+        FC[n.group(1)] = int(c.group(1))
+D0[0]['FC'] = FC
+print('플라스크 최대 충전', len(D0[0]['FC']))
 json.dump(D0, open('data.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print('저주 레벨 표', {n: {k: len(v) for k, v in s.items()} for n, s in CL.items()})

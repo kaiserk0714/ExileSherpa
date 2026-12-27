@@ -47,6 +47,11 @@ export async function ipHash(env, ip) {
   return toHex(await crypto.subtle.sign('HMAC', key, encoder.encode(ip)));
 }
 
+export async function passMac(env, value) {
+  const key = await deriveKey(env, 'admin-pass', { name: 'HMAC', hash: 'SHA-256', length: 256 }, ['sign']);
+  return toHex(await crypto.subtle.sign('HMAC', key, encoder.encode(value)));
+}
+
 export function base32Encode(bytes) {
   let bits = 0;
   let value = 0;

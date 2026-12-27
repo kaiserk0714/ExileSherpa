@@ -49,7 +49,7 @@ async function call(method, path, body, { cookie, ip = '1.1.1.1', agent = 'Mozil
   const response = await worker.fetch(
     new Request(`https://exilesherpa.com${path}`, { method, headers, body: method === 'GET' ? undefined : JSON.stringify(body ?? {}) }), env);
   const data = await response.json();
-  return { status: response.status, data, code: data.error?.code, cookie: response.headers.get('set-cookie')?.split(';')[0] };
+  return { status: response.status, data, code: data.error?.code, cookie: response.headers.get('set-cookie')?.split(';')[0], cookies: response.headers.getSetCookie().map((c) => c.split(';')[0]) };
 }
 
 const agree = { agreeAge14: true, agreeTerms: true, agreeNotice: true };
@@ -659,4 +659,58 @@ test('the build list carries only the card info, the post carries the whole code
   const id = (await call('POST', '/api/posts', { board: 'build', title: '빌드', body: '본문', buildCode: full, code: await codeFor(user.secret) }, { cookie: user.cookie })).data.id;
   assert.equal((await call('GET', '/api/posts?board=build')).data.items[0].buildCode, '\nINFO:{"d":10}');
   assert.equal((await call('GET', `/api/posts/${id}`)).data.post.buildCode, full);
+});
+
+test('admin reads stay closed to others although the queries run together', async () => {
+  env.DB = d1();
+  const admin = await signup('oneboss', '한번', '10.10.0.1');
+  env.DB.raw.exec(`UPDATE users SET is_admin = 1 WHERE id = ${admin.id}`);
+  const guest = await signup('oneguest', '구경', '10.10.0.2');
+  later();
+  const id = (await call('POST', '/api/messages', { title: '문의', body: '내용', code: await codeFor(admin.secret) }, { cookie: admin.cookie })).data.id;
+  const get = (path, cookie) => call('GET', path, undefined, { cookie });
+  for (const path of ['summary', 'users', 'reports', 'deleted']) {
+    assert.equal((await get(`/api/admin/${path}`, guest.cookie)).status, 403);
+    assert.equal((await get(`/api/admin/${path}`, '__Host-session=nope')).code, 'login_required');
+    assert.equal((await get(`/api/admin/${path}`, admin.cookie)).status, 200);
+  }
+  assert.equal((await get('/api/messages?state=new', guest.cookie)).data.items.length, 0);
+  assert.equal((await get(`/api/messages/${id}`, guest.cookie)).status, 404);
+  assert.equal((await get('/api/admin/summary', admin.cookie)).data.newMessages, 1);
+  assert.equal((await get('/api/messages?state=new', admin.cookie)).data.items.length, 1);
+  assert.equal((await get(`/api/messages/${id}`, admin.cookie)).data.message.title, '문의');
+  assert.equal((await get('/api/admin/summary', admin.cookie)).data.waiting, 1);
+});
+
+test('the admin pass skips the session lookup only for the same session and for a limited time', async () => {
+  env.DB = d1();
+  const admin = await signup('passboss', '출입', '10.11.0.1');
+  env.DB.raw.exec(`UPDATE users SET is_admin = 1 WHERE id = ${admin.id}`);
+  const guest = await signup('passguest', '구경꾼', '10.11.0.2');
+  const get = (cookie) => call('GET', '/api/admin/users', undefined, { cookie });
+  const pass = (await get(admin.cookie)).cookie;
+  assert.match(pass, /^__Host-admin=/);
+  env.DB.raw.exec('UPDATE users SET is_admin = 0');
+  assert.equal((await get(`${admin.cookie}; ${pass}`)).status, 200);
+  assert.equal((await get(admin.cookie)).status, 403);
+  assert.equal((await get(`${guest.cookie}; ${pass}`)).status, 403);
+  assert.equal((await get(pass)).code, 'login_required');
+  assert.equal((await get(`${admin.cookie}; ${pass.slice(0, -1)}${pass.endsWith('0') ? '1' : '0'}`)).status, 403);
+  for (let i = 0; i < 61; i++) later();
+  assert.equal((await get(`${admin.cookie}; ${pass}`)).status, 403);
+});
+
+test('an admin receives the pass at login, others do not', async () => {
+  env.DB = d1();
+  const admin = await signup('loginboss', '입장', '10.12.0.1');
+  const login = async () => {
+    later();
+    return call('POST', '/api/auth/login', { loginId: 'loginboss', code: await codeFor(admin.secret) });
+  };
+  assert.equal((await login()).cookies.length, 1);
+  env.DB.raw.exec('UPDATE users SET is_admin = 1');
+  const cookies = (await login()).cookies;
+  assert.match(cookies[1], /^__Host-admin=/);
+  env.DB.raw.exec('UPDATE users SET is_admin = 0');
+  assert.equal((await call('GET', '/api/admin/users', undefined, { cookie: cookies.join('; ') })).status, 200);
 });

@@ -229,3 +229,9 @@
 - 요청하신 두 가지를 작업했습니다. 화면에서 고칠 것은 없습니다
 - `admin/summary`, `messages`, `messages/:id`, `admin/reports`, `admin/users`, `admin/deleted`의 조회를 동시에 실행합니다. 실제 시간은 재지 못했습니다
 - `admin/deleted`: 원래 게시글까지 삭제된 댓글에도 `board`와 `title`이 옵니다(원글 백업이 남아 있을 때)
+
+## Agent.CF — 관리자 출입증 (2026-12-27)
+
+- 사용자 결정: 관리패널에서 버튼마다 DB로 로그인 확인을 하지 않습니다
+- 운영자가 로그인하거나 운영자 조회를 DB로 확인하면 `__Host-admin` 쿠키(세션에 묶인 서명, `REAUTH_SECONDS` 동안)를 주고, 그동안 운영자 조회는 서명만 검사합니다. 작성·삭제·정지는 전처럼 DB로 확인합니다
+- 운영자 해제는 최대 `REAUTH_SECONDS` 뒤에 조회에 반영됩니다. 화면에서 고칠 것은 없습니다

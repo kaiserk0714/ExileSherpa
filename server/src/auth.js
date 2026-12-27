@@ -1,7 +1,8 @@
 import { fail, json, nowIso, nowSeconds, setting, text } from './http.js';
-import { ipHash, matchStep, newSecret, open, randomToken, seal, sha256 } from './crypto.js';
+import { ipHash, matchStep, newSecret, open, passMac, randomToken, seal, sha256 } from './crypto.js';
 
 const COOKIE = '__Host-session';
+const PASS = '__Host-admin';
 
 const nameKey = (value) => value.normalize('NFKC').toLowerCase();
 
@@ -38,6 +39,28 @@ export async function currentUser(env, request) {
   ).bind(await sha256(token), nowSeconds(env)).first();
 }
 
+export const hasSession = (request) => !!sessionToken(request);
+
+// 운영자 출입증: 세션에 묶인 서명이라 DB 없이 확인하며, 재인증과 같은 시간만 쓴다
+export const adminPassCookie = (env, request) => passFor(env, sessionToken(request));
+
+async function passFor(env, token) {
+  const life = setting(env, 'REAUTH_SECONDS');
+  const until = nowSeconds(env) + life;
+  const mac = await passMac(env, `${token}|${until}`);
+  return `${PASS}=${until}.${mac}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${life}`;
+}
+
+export async function hasAdminPass(env, request) {
+  const token = sessionToken(request);
+  const match = (request.headers.get('cookie') || '').match(new RegExp(`(?:^|;\\s*)${PASS}=(\\d+)\\.([0-9a-f]{64})`));
+  if (!token || !match || Number(match[1]) <= nowSeconds(env)) return false;
+  const mac = await passMac(env, `${token}|${match[1]}`);
+  let diff = 0;
+  for (let i = 0; i < mac.length; i++) diff |= mac.charCodeAt(i) ^ match[2].charCodeAt(i);
+  return diff === 0;
+}
+
 // 끝나는 시각이 지나면 정지가 풀린 것으로 본다
 export const isBanned = (env, user) => !!user.banned && (!user.banned_until || user.banned_until > nowSeconds(env));
 export const bannedUntil = (env, user) => (isBanned(env, user) && user.banned_until
@@ -60,7 +83,10 @@ async function startSession(env, user) {
     env.DB.prepare('INSERT INTO sessions (token_hash, user_id, expires_at, verified_at) VALUES (?, ?, ?, ?)')
       .bind(await sha256(token), user.id, nowSeconds(env) + lifetime, nowSeconds(env)),
   ]);
-  return json({ user: signedIn(env, { ...user, verified_at: nowSeconds(env) }) }, 200, { 'set-cookie': cookie(token, lifetime) });
+  const response = json({ user: signedIn(env, { ...user, verified_at: nowSeconds(env) }) }, 200, { 'set-cookie': cookie(token, lifetime) });
+  // 운영자는 로그인 인증 때 출입증도 함께 받는다
+  if (user.is_admin) response.headers.append('set-cookie', await passFor(env, token));
+  return response;
 }
 
 // 시도 횟수를 먼저 차감해 동시 요청으로 잠금을 피하지 못하게 한다

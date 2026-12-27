@@ -612,6 +612,7 @@ function makeDef(D, E) {
     // PoB CalcDefence: 생명력·마나는 반올림
     let life = Math.max(1, Math.floor(bL * lk * (1 + I.life / 100) * M.life + 0.5)),
       mana = Math.floor(bM * (1 + I.mana / 100) * M.mana + 0.5);
+    const lifeBC = life; // PoB LifeBeforeChaosInoculation: 기절·상태 이상 한계치 기준
     if (P.ci || K.has('Chaos Inoculation')) life = 1;
     if (K.has('Blood Magic')) mana = 0;
     if (CO.evar) ar += ((['h', 'b', 'g', 't', 's'].reduce((a, p) => a + part[p][1] * PX[p], 0) + 7 + F.ev) * CO.evar * (1 + I.ar / 100) * M.ar) / 100;
@@ -680,16 +681,17 @@ function makeDef(D, E) {
       ph = mxh(pool, 1, a, Math.min(90, CO.pdr) / 100);
     function more() {
       const rd = (v, n = 0) => Math.round(v * 10 ** n + 1e-9) / 10 ** n,
-        ls = life === 1 ? Math.floor(16 + 12 * lv + A.str * IB * (NI.str ? 0 : GB ? 1 : 2) + F.life) : life,
-        ia = ['h', 'b', 'g', 't', 's'].reduce((a, p) => a + part[p][0], 0);
+        ls = lifeBC,
+        // PoB: '장착한 방어구 아이템 방어도의 N%'는 투구·갑옷·장갑·장화만, 아이템마다 내림
+        ia = q => ['h', 'b', 'g', 't'].reduce((a, p) => a + Math.floor((part[p][0] * q) / 100), 0);
       let st = (YF.stes ? (es * YF.stes) / 100 : ls) + Y.st,
-        ai = life * 0.5 + Y.ai;
+        ai = lifeBC * 0.5 + Y.ai;
       const th = YF.thm ? mana : es;
       st += (th * Y.esS) / 100;
       ai += (th * Y.esA) / 100;
       for (const [k, q] of YF.ta || [])
-        if (k === 'stun') st += (ia * q) / 100;
-        else ai += (ia * q) / 100;
+        if (k === 'stun') st += ia(q);
+        else ai += ia(q);
       for (const [k, p] of YF.lo || []) {
         const q = Math.min(part[p][0], part[p][1]);
         if (k === 'stun') st += q;

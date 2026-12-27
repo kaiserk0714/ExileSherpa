@@ -1,10 +1,10 @@
-/* 첫 화면 링크 배너 시안 3판 (DS, 사용자 확인 전). #cp 아래. 크기는 변수: 1안 --bh:32px;--bp:12px;--bf:14px / 2안 --bh:26px;--bp:9px;--bf:12px */
+/* 첫 화면 링크 배너 시안 4판 (DS, 사용자 확인 전). #cp 아래. 크기는 변수: 1안 --bh:32px;--bp:12px;--bf:14px / 2안 --bh:26px;--bp:9px;--bf:12px. DB는 PoE2DB 원본처럼 글자와 같은 크기·굵기 700, 칸 padding 0 3px, inline */
 :root{--bh:32px;--bp:12px;--bf:14px}
 #lk{margin:12px 0 0;display:flex;flex-direction:column;align-items:center;gap:8px}
 #lk small{font-size:13px;color:#948a7b}
 #lk a{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:var(--bh);padding:0 var(--bp);color:#e9dcc6;text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap;border:1px solid #5b4a34;border-radius:6px;background:#1a1613}
 #lk a:hover,#lk a:focus-visible{border-color:#8a6f4a;background:#241d17}#lk a:focus-visible{outline:2px solid #e9dcc6;outline-offset:3px}
-.pd{font:700 var(--bf)/1 'IBM Plex Sans KR',system-ui,sans-serif;letter-spacing:.01em;color:#e9dcc6;display:inline-flex;align-items:center;gap:3px}
-.pd b{background:#fd9b0d;color:#000;border-radius:5px;padding:0 3px;font-weight:800}
+.pd{font:700 var(--bf)/normal 'IBM Plex Sans KR',system-ui,sans-serif;color:#fff;white-space:nowrap}
+.pd b{background:#fd9b0d;color:#000;border-radius:5px;padding:0 3px;font-weight:700}
 #lk a em{font-style:normal;font-size:12px;color:#948a7b;font-weight:400}
 .pi{width:32px;height:32px;image-rendering:auto;-webkit-mask-image:none;mask-image:none;aspect-ratio:auto}

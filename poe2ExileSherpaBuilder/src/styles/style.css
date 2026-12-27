@@ -16732,3 +16732,11 @@ div.sm {
     display: none;
   }
 }
+dialog.ad .ad-u.ad-st {
+  width: 100%;
+  table-layout: auto;
+}
+dialog.ad .ad-u.ad-st td:first-child {
+  width: 52%;
+  white-space: nowrap;
+}

@@ -25423,7 +25423,7 @@ const auForm = {};
 let auUser = null,
   auCfg = {},
   auReg = null;
-const auApi = async (path, body) => {
+let auApi = async (path, body) => {
   const res = await fetch('/api/' + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
   const data = await res.json();
   if (!res.ok) throw new Error(data.error?.code || 'server_error');
@@ -26466,7 +26466,7 @@ window.addEventListener('beforeunload', e => bdTyped && e.preventDefault());
 const adD = document.createElement('dialog');
 adD.className = 'dl ad';
 document.body.append(adD);
-const AD_TAB = [['msg', 'Inquiries'], ['rep', 'Report'], ['bug', 'Bugs'], ['user', 'Member'], ['del', 'Deleted posts']],
+const AD_TAB = [['msg', 'Inquiries'], ['rep', 'Report'], ['bug', 'Bugs'], ['user', 'Member'], ['del', 'Deleted posts'], ['stat', 'Statistics']],
   AD_BOARD = { notice: 'Announcements', build_notice: 'Build notices', free: 'Free board', build: 'Build showcase', qna: 'Build Q&A', bug: 'Bug reports' },
   AD_MSG = [['new', 'New'], ['waiting', 'Waiting'], ['done', 'Answered']],
   AD_REASON = { abuse: 'Abuse', ad: 'Advertising', spam: 'Spam', etc: 'Other' },
@@ -26509,7 +26509,7 @@ function adShow(html) {
 async function adDraw() {
   const seq = ++adSeq,
     { tab, sub, page } = adV;
-  const url = { msg: `messages?state=${sub}&page=${page}`, rep: `admin/reports?kind=${sub}&page=${page}`, user: `admin/users?page=${page}`, bug: `posts?board=bug&status=${sub}&page=${page}`, del: `admin/deleted?${sub ? `kind=${sub}&` : ''}page=${page}` }[tab],
+  const url = { msg: `messages?state=${sub}&page=${page}`, rep: `admin/reports?kind=${sub}&page=${page}`, user: `admin/users?page=${page}`, bug: `posts?board=bug&status=${sub}&page=${page}`, del: `admin/deleted?${sub ? `kind=${sub}&` : ''}page=${page}`, stat: `admin/stats?days=${sub}` }[tab],
     detail = id => ({ msg: 'messages/', bug: 'posts/' })[tab] + id;
   const paint = (r, n) => {
     adList = r.items;
@@ -26521,6 +26521,7 @@ async function adDraw() {
       return `<button type="button" role="tab" data-t="${k}" aria-selected="${k === tab}"><span>${t}</span>${c ? `<em>${c}</em>` : ''}</button>`;
     }).join('')}</div>`;
     const pager = `<div class="ad-pg">${adBtn(0, `data-pg="${page - 1}"${page > 1 ? '' : ' disabled'}`, '‹')}<span>${page} / ${Math.max(1, r.pageCount)}</span>${adBtn(0, `data-pg="${page + 1}"${page < r.pageCount ? '' : ' disabled'}`, '›')}</div>`;
+    if (tab === 'stat') return head + stView(adList, sub);
     if (tab === 'user') {
       return `${head}<div class="ad-main">${adBox('', `<table class="bd-t ad-u"><tr><th>Nickname</th><th>ID</th><th>Joined</th><th>Posts</th><th>Comments</th><th>Warnings</th><th>Status</th><th class="a"></th></tr>${adList
         .map(u => `<tr><td>${esc(u.nickname)}</td><td>${esc(u.loginId)}</td><td>${bdDate(u.createdAt, 1).slice(0, 10)}</td><td>${u.postCount}</td><td>${u.commentCount}</td><td>${adWarns(u.warnings || 0)}</td><td>${u.isAdmin ? 'Operator' : u.banned ? 'Suspend' : 'Member'}</td><td class="a">${u.isAdmin ? '' : adActs(u) + adBtn(0, `data-del="${u.id}"`, 'Delete account', ' bad')}</td></tr>`)
@@ -26626,7 +26627,7 @@ adD.addEventListener('click', async e => {
   if (d.it) adD.querySelectorAll('[data-it]').forEach(x => x.classList.toggle('on', x === b));
   if (d.t || d.sub !== undefined || d.it) adHtml = '';
   if (d.t) {
-    adV = { tab: d.t, sub: { msg: 'new', rep: 'post', bug: 'received', del: '' }[d.t], page: 1 };
+    adV = { tab: d.t, sub: { msg: 'new', rep: 'post', bug: 'received', del: '', stat: '7' }[d.t], page: 1 };
     return adDraw();
   }
   if (d.sub !== undefined) return (Object.assign(adV, { sub: d.sub, page: 1, id: 0 }), adDraw());
@@ -26685,6 +26686,115 @@ adD.addEventListener('submit', async e => {
     if (err.message !== 'cancel') f.insertAdjacentHTML('beforeend', `<p class="au-e">${bdWhy(err)}</p>`);
   }
 });
+// ---- 익명 사용 통계: 정해 둔 버튼·메뉴 이름만 모았다가 화면을 벗어날 때 보낸다
+const ST = new Map(),
+  stAdd = (kind, name, ms, fail) => {
+    const k = `${kind} ${name}`,
+      v = ST.get(k) || { kind, name, count: 0, timed: 0, ms: 0, fails: 0 };
+    v.count++;
+    if (ms !== undefined) {
+      v.timed++;
+      v.ms += Math.round(ms);
+    }
+    if (fail) v.fails++;
+    ST.set(k, v);
+  };
+// 누른 횟수를 세는 버튼: [기록 이름, 찾는 방법, 통계 탭에 보이는 이름]
+const ST_BTN = [
+  ['import.open', '#imp', 'Import PoB'],
+  ['import.run', '#dlgo', 'Run import'],
+  ['export.pob', '#pob', 'Export PoB'],
+  ['save.open', '#svb', 'Save PoB'],
+  ['save.slot', '#svs', 'Save current build'],
+  ['build.file', '#game', 'Build file'],
+  ['trade.open', 'a[href*="pathofexile.com/trade"], a[href*="poe.game.daum.net/trade"]', 'Trade'],
+  ['trade.settings', '#trb', 'Trade settings'],
+  ['gear.rec', '[data-gv="swap"]', 'Suggested gear'],
+  ['build.summary', '#txt', 'Copy build summary'],
+  ['guide.load', '#gyo', 'Import guide'],
+  ['build.restore', '#org', 'Revert build'],
+  ['build.reset', '#rst', 'Reset']
+];
+// 서버에 저장하는 동작: 시간과 실패까지 잰다
+const ST_API = [
+  [/^posts$/, 'post.write', 'Post'],
+  [/^posts\/\d+\/comments$/, 'comment.write', 'Post comment'],
+  [/^reports$/, 'report.send', 'Report'],
+  [/^messages$/, 'message.send', 'Send message'],
+  [/^login$/, 'login', 'Log in'],
+  [/^signup/, 'signup', 'Joined']
+];
+const stWrap = (run, path, write) => {
+  const hit = write && ST_API.find(a => a[0].test(path));
+  if (!hit) return run();
+  const t = performance.now();
+  return run().then(
+    d => (stAdd('btn', hit[1], performance.now() - t), d),
+    e => {
+      stAdd('btn', hit[1], performance.now() - t, 1);
+      throw e;
+    }
+  );
+};
+{
+  const bd0 = bdApi;
+  bdApi = (path, method, body) => stWrap(() => bd0(path, method, body), path, method && method !== 'GET');
+}
+{
+  const au0 = auApi;
+  auApi = (path, body) => stWrap(() => au0(path, body), path, !!body);
+}
+const stHere = () => (bdOn ? `b.${bdV.board}` : curT());
+let stAt = '';
+const stMove = () => {
+  const now = stHere();
+  if (stAt && now && now !== stAt) stAdd('menu', `${stAt}>${now}`);
+  stAt = now || stAt;
+};
+document.addEventListener(
+  'click',
+  e => {
+    const hit = e.target.closest && ST_BTN.find(b => e.target.closest(b[1]));
+    if (hit) stAdd('btn', hit[0]);
+    stAt ||= stHere();
+    setTimeout(stMove, 0);
+  },
+  true
+);
+addEventListener('popstate', () => setTimeout(stMove, 0));
+const stSend = () => {
+  if (!auCfg.stats || !ST.size) return;
+  const all = [...ST.values()];
+  ST.clear();
+  for (let i = 0; i < all.length; i += 50)
+    navigator.sendBeacon('/api/stats', new Blob([JSON.stringify({ events: all.slice(i, i + 50) })], { type: 'application/json' }));
+};
+document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && stSend());
+
+// ---- 서버 관리의 '통계' 탭
+const stName = n => ST_BTN.find(b => b[0] === n)?.[2] || ST_API.find(a => a[1] === n)?.[2] || n,
+  stPlace = i => TABS.find(t => t[0] === i)?.[1] || BD_NAME[i.replace(/^b\./, '')] || i;
+function stView(items, days) {
+  const table = (head, rows) =>
+      `<table class="bd-t ad-u ad-st"><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${
+        rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('') ||
+        `<tr><td colspan="${head.length}" class="e dim">Nothing yet</td></tr>`
+      }</table>`,
+    of = k => items.filter(i => i.kind === k);
+  return `<div class="ad-main two">${adBox(
+    `<div class="ad-sub">${[1, 7, 30].map(d => adBtn(d === +days, `data-sub="${d}"`, `${d} days`)).join('')}</div>`,
+    table(
+      ['Button', 'Count', 'Average time', 'Failures'],
+      of('btn').map(i => [esc(stName(i.name)), i.count, i.avgMs === null ? '–' : `${(i.avgMs / 1000).toFixed(1)} s`, i.fails])
+    )
+  )}${adBox(
+    '<b>Menu moves</b>',
+    table(
+      ['From → to', 'Count'],
+      of('menu').map(i => [esc(i.name.split('>').map(stPlace).join(' → ')), i.count])
+    )
+  )}</div>`;
+}
 // ---- 젬 설명창(poe2db 원문)과 오른쪽 칸의 룬 수호·부여 스킬 목록
 let SKD = null;
 const skKey = n => n.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, ''),

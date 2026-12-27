@@ -2,7 +2,7 @@
 const adD = document.createElement('dialog');
 adD.className = 'dl ad';
 document.body.append(adD);
-const AD_TAB = [['msg', '문의'], ['rep', '신고'], ['bug', '버그'], ['user', '회원'], ['del', '삭제 게시글']],
+const AD_TAB = [['msg', '문의'], ['rep', '신고'], ['bug', '버그'], ['user', '회원'], ['del', '삭제 게시글'], ['stat', '통계']],
   AD_BOARD = { notice: '공지사항', build_notice: '빌드 공지', free: '자유게시판', build: '빌드 소개', qna: '빌드 Q&A', bug: '버그 제보' },
   AD_MSG = [['new', '미확인'], ['waiting', '답변 대기'], ['done', '답변 완료']],
   AD_REASON = { abuse: '욕설', ad: '광고', spam: '도배', etc: '기타' },
@@ -45,7 +45,7 @@ function adShow(html) {
 async function adDraw() {
   const seq = ++adSeq,
     { tab, sub, page } = adV;
-  const url = { msg: `messages?state=${sub}&page=${page}`, rep: `admin/reports?kind=${sub}&page=${page}`, user: `admin/users?page=${page}`, bug: `posts?board=bug&status=${sub}&page=${page}`, del: `admin/deleted?${sub ? `kind=${sub}&` : ''}page=${page}` }[tab],
+  const url = { msg: `messages?state=${sub}&page=${page}`, rep: `admin/reports?kind=${sub}&page=${page}`, user: `admin/users?page=${page}`, bug: `posts?board=bug&status=${sub}&page=${page}`, del: `admin/deleted?${sub ? `kind=${sub}&` : ''}page=${page}`, stat: `admin/stats?days=${sub}` }[tab],
     detail = id => ({ msg: 'messages/', bug: 'posts/' })[tab] + id;
   const paint = (r, n) => {
     adList = r.items;
@@ -57,6 +57,7 @@ async function adDraw() {
       return `<button type="button" role="tab" data-t="${k}" aria-selected="${k === tab}"><span>${t}</span>${c ? `<em>${c}</em>` : ''}</button>`;
     }).join('')}</div>`;
     const pager = `<div class="ad-pg">${adBtn(0, `data-pg="${page - 1}"${page > 1 ? '' : ' disabled'}`, '‹')}<span>${page} / ${Math.max(1, r.pageCount)}</span>${adBtn(0, `data-pg="${page + 1}"${page < r.pageCount ? '' : ' disabled'}`, '›')}</div>`;
+    if (tab === 'stat') return head + stView(adList, sub);
     if (tab === 'user') {
       return `${head}<div class="ad-main">${adBox('', `<table class="bd-t ad-u"><tr><th>닉네임</th><th>아이디</th><th>가입일</th><th>게시글</th><th>댓글</th><th>경고</th><th>상태</th><th class="a"></th></tr>${adList
         .map(u => `<tr><td>${esc(u.nickname)}</td><td>${esc(u.loginId)}</td><td>${bdDate(u.createdAt, 1).slice(0, 10)}</td><td>${u.postCount}</td><td>${u.commentCount}</td><td>${adWarns(u.warnings || 0)}</td><td>${u.isAdmin ? '운영자' : u.banned ? '정지' : '회원'}</td><td class="a">${u.isAdmin ? '' : adActs(u) + adBtn(0, `data-del="${u.id}"`, '계정 삭제', ' bad')}</td></tr>`)
@@ -162,7 +163,7 @@ adD.addEventListener('click', async e => {
   if (d.it) adD.querySelectorAll('[data-it]').forEach(x => x.classList.toggle('on', x === b));
   if (d.t || d.sub !== undefined || d.it) adHtml = '';
   if (d.t) {
-    adV = { tab: d.t, sub: { msg: 'new', rep: 'post', bug: 'received', del: '' }[d.t], page: 1 };
+    adV = { tab: d.t, sub: { msg: 'new', rep: 'post', bug: 'received', del: '', stat: '7' }[d.t], page: 1 };
     return adDraw();
   }
   if (d.sub !== undefined) return (Object.assign(adV, { sub: d.sub, page: 1, id: 0 }), adDraw());

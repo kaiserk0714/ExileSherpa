@@ -1,3 +1,7 @@
+# 1.64.0 | 2026-12-27 | Fixed
+## Data
+- The site now collects anonymous usage statistics (button and menu use, and time taken); added to the privacy policy
+
 # 1.63.3 | 2026-12-27 | Fixed
 ## Screen
 - Gem description data is now loaded only when first needed

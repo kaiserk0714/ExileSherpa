@@ -114,3 +114,5 @@ $('txt').onclick = () =>
     '빌드 요약을 복사했어요.'
   );
 boot();
+// PoE2DB 로고는 버튼으로 두어 마우스를 올려도 링크 주소가 보이지 않게 한다
+$('dbl').onclick = () => window.open('https://poe2db.tw/kr/', '_blank', 'noopener');

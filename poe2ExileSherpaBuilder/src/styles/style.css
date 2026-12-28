@@ -16558,3 +16558,9 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
 .nw #head #big {
   visibility: hidden;
 }
+
+button.dblink {
+  cursor: pointer;
+  font-family: inherit;
+  line-height: normal;
+}

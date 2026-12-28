@@ -26959,6 +26959,8 @@ $('txt').onclick = () =>
     'Build summary copied.'
   );
 boot();
+// PoE2DB 로고는 버튼으로 두어 마우스를 올려도 링크 주소가 보이지 않게 한다
+$('dbl').onclick = () => window.open('https://poe2db.tw/kr/', '_blank', 'noopener');
 // ---- 종자(나이트 '존경받는 스승'): 장비 6칸, 젬 5칸, 능력치, 추정 DPS. 수치는 D.SQ(PoB에서 뽑음)
 // S.sq = { g: { 칸: { u: 고유 이름 } | { b: 베이스, x: [[옵션 줄]] } }, gems: [젬 이름], m: 주 공격 }
 const SQS = [

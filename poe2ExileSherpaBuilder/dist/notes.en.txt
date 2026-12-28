@@ -1,3 +1,7 @@
+# 1.73.105 | 2026-12-28 | Change
+## PoE2DB logo button
+- The PoE2DB logo is now a button, so no link address shows on hover
+
 # 1.73.104 | 2026-12-28 | Change
 ## Leveling Guide renamed to Guide Maker
 - Renamed 'Leveling Guide' to 'Guide Maker' in the left menu and Help

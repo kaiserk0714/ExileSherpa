@@ -1,3 +1,10 @@
+# 1.74.0 | 2026-12-29 | Change
+## Gear box
+- Renamed the recommended gear box to Gear box with fixed tabs: main weapon, off-hand, helmet, body, gloves, boots, amulet, ring, belt, charm, flask, jewel (no counts)
+- Main weapon holds all weapons; off-hand holds shields, quivers and foci
+- The Jewel tab shows the jewel library with insert, edit and delete
+- Guide Maker gear menus have Save to gear box (including charms, flasks and jewels); the separate library button and window are removed
+
 # 1.73.109 | 2026-12-28 | Change
 ## Charms and flasks in the recommended gear box
 - In Guide Maker, saved charms and flasks now appear in the Charm and Flask tabs of the recommended gear box instead of a separate list

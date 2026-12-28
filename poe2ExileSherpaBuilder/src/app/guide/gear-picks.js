@@ -52,17 +52,18 @@ function altGo(id, o) {
 // 담아 둔 장비를 끼지 않고 카드로 그린다: 그 부위 하나만 잠깐 바꿔 만들고 되돌린다
 let gRs = -1,
   gAT = '';
-// 추천 장비함 탭: 담을 수 있는 부위만 열리고, 호신부·주얼은 자리만 보인다
+// 장비 보관함 탭: 순서는 고정. 무기는 종류로 주 무기(무기)와 보조 무기(방패·화살통·집중구)로 나누고, 반지는 두 칸을 한 목록으로 본다
 const ALT9 = ['Weapon 1', 'Weapon 2', 'Helmet', 'Body Armour', 'Gloves', 'Boots', 'Amulet', 'Ring 1', 'Belt'],
-  altIds = id => (/^Ring/.test(id) ? ['Ring 1', 'Ring 2'] : [id]),
+  ALTN = { 'Weapon 1': '주 무기', 'Weapon 2': '보조 무기', 'Ring 1': '반지' },
+  altIds = id => (/^Ring/.test(id) ? ['Ring 1', 'Ring 2'] : /^Weapon/.test(id) ? ['Weapon 1', 'Weapon 2'] : [id]),
+  altOff = z => /^(Shield|Quiver|Focus|Buckler)/.test(KOI?.B[z.k[1]]?.[1] || ''),
   altTabs = cur =>
-    `<div class="seg altt" role="tablist">${ALT9.filter(id => r.E.some(z => z.id === id))
+    `<div class="seg altt" role="tablist">${[...ALT9, 'Charm', 'Flask', 'Jewel']
       .map(id => {
-        const n = altIds(id).reduce((a, q) => a + (gySg().alt?.[q] || []).length, 0),
-          on = altIds(id).includes(cur);
-        return `<button role="tab" data-gat="${esc(id)}" class="${on ? 'on' : ''}" aria-selected="${on}">${/^Ring/.test(id) ? '반지' : esc(gKn(id))}<b>${n}</b></button>`;
+        const on = id === cur || (id === 'Ring 1' && cur === 'Ring 2');
+        return `<button role="tab" data-gat="${esc(id)}" class="${on ? 'on' : ''}" aria-selected="${on}">${ALTN[id] || { Charm: '호신부', Flask: '플라스크', Jewel: '주얼' }[id] || esc(gKn(id))}</button>`;
       })
-      .join('')}<button role="tab" data-gat="Flask" class="${cur === 'Flask' ? 'on' : ''}" aria-selected="${cur === 'Flask'}">플라스크<b>${fcL('Flask 1').length + fcL('Flask 2').length}</b></button><button role="tab" data-gat="Charm" class="${cur === 'Charm' ? 'on' : ''}" aria-selected="${cur === 'Charm'}">호신부<b>${fcL('Charm 1').length}</b></button><button role="tab" disabled title="이 부위는 추천 장비함을 쓸 수 없어요">주얼<b>0</b></button></div>`;
+      .join('')}</div>`;
 function altCard(id, o, c = { noPin: 1 }) {
   const s0 = r.E.find(s => s.id === id),
     k = o.ri && gW(id) ? KOI.B[o.ri.b]?.[1] : '',
@@ -95,13 +96,13 @@ function altCard(id, o, c = { noPin: 1 }) {
 }
 const altN = z => T(z.k[0], z.k[1]) || '비어 있음',
   altC = (id, z) => altCard(id, z.o, z.o.uw ? {} : { trx: trxK(id) });
-// 추천 장비함 창: 담은 순서대로 번호를 붙이고, 줄을 누르면 오른쪽에 그 아이템이 나온다. 반지는 두 칸을 한 목록으로 본다
+// 장비 보관함 창: 담은 순서대로 번호를 붙이고, 줄을 누르면 오른쪽에 그 아이템이 나온다. 반지는 두 칸을 한 목록으로 본다
 // 호신부·플라스크 탭: 만들어 둔 것을 보여 주고, 지금 칸(아니면 첫 칸)에 낀다. 플라스크는 생명력·마나 두 칸을 한 목록으로 본다
 function altCh(t) {
   const f = t === 'Flask',
     K = f ? ['Flask 1', 'Flask 2'] : ['Charm 1'],
     L = K.flatMap(q => fcL(q).map(([c, i]) => ({ c, i, k: f ? q : gk.startsWith('Charm') ? gk : 'Charm 1' })));
-  return wnF('추천 장비함', f ? '플라스크' : '호신부', {
+  return wnF('장비 보관함', f ? '플라스크' : '호신부', {
     m:
       altTabs(t) +
       wnHd('', L.length ? `저장한 순서 ${L.length}개` : '', L.length ? '번호순' : '') +
@@ -117,15 +118,27 @@ function altCh(t) {
     r: ''
   });
 }
+// 주얼 탭: 주얼 보관함을 그대로 보여 준다. 넣기는 지금 고른 주얼 칸에 들어간다
+function altJw() {
+  const n = jwG().length;
+  return wnF('장비 보관함', '주얼', {
+    m: altTabs('Jewel') + wnHd('', n ? `저장한 순서 ${n}개` : '', '') + wnL(gLib()),
+    r: GP && jwG().some(z => z.id === GP) ? gLbC(GP) : ''
+  });
+}
 function altBox(s) {
   if (gAT === 'Charm' || gAT === 'Flask') return altCh(gAT);
-  const L = altIds(s.id).flatMap(q => (gySg().alt?.[q] || []).map((z, j) => ({ z, q, j, w: altKy(z.o) === altKy(altO(q)) })));
+  if (gAT === 'Jewel') return altJw();
+  const t = gAT || s.id,
+    L = altIds(t)
+      .flatMap(q => (gySg().alt?.[q] || []).map((z, j) => ({ z, q, j, w: altKy(z.o) === altKy(altO(q)) })))
+      .filter(x => !/^Weapon/.test(t) || altOff(x.z) === (t === 'Weapon 2'));
   if (!L[gRs]) gRs = Math.max(0, L.findIndex(x => x.w));
   const c = L[gRs];
-  return wnF('추천 장비함', c ? altN(c.z) : gKn(gk), {
+  return wnF('장비 보관함', c ? altN(c.z) : gKn(gk), {
     b: gyV ? '' : `<button class="btn" id="grx" data-gal="rm" data-s="${esc(c?.q || s.id)}" data-i="${c ? c.j : 0}"${c ? '' : ' disabled'}>삭제</button>`,
     m:
-      altTabs(s.id) +
+      altTabs(t) +
       wnHd('', L.length ? `저장한 순서 ${L.length}개` : '', L.length ? '번호순' : '') +
       wnL(
         L.map((x, k) =>
@@ -143,7 +156,7 @@ function altBox(s) {
           })
         ).join('') || '<p class="dim">아직 담은 장비가 없어요.</p>'
       ),
-    r: c ? altC(c.q, c.z) : ''
+    r: c && r.E.some(z => z.id === c.q) ? altC(c.q, c.z) : ''
   });
 }
 document.addEventListener('click', e => {
@@ -177,12 +190,12 @@ document.addEventListener('click', e => {
     gmn = 0;
     const e0 = r.E.find(z => z.id === d.s);
     if (!e0 || L.length >= 8) {
-      say('추천 장비함에는 부위마다 8개까지 넣을 수 있어요.');
+      say('장비 보관함에는 부위마다 8개까지 넣을 수 있어요.');
       return;
     }
     gyAll();
     if (L.some(z => altKy(z.o) === altKy(altO(d.s)))) {
-      say('이미 추천 장비함에 있어요.');
+      say('이미 장비 보관함에 있어요.');
       gear();
       return;
     }
@@ -192,7 +205,7 @@ document.addEventListener('click', e => {
     const y = $('t-gear').scrollTop;
     gear();
     $('t-gear').scrollTop = y;
-    say(`[${gKn(d.s)}] 추천 장비함에 담았어요.`);
+    say(`[${gKn(d.s)}] 장비 보관함에 담았어요.`);
     return;
   }
   const N = [...L];

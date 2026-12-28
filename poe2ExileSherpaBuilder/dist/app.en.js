@@ -7413,7 +7413,7 @@ function rbBox(s) {
           .map(k => `<option value="${esc(k)}"${k === RB.ct ? ' selected' : ''}>${CTN[k]}</option>`)
           .join('')}</select></label>`
       : ''
-  }<label>Quality<input type="number" id="rb-q" min="0" max="${mx}" value="${ql || RB.ct ? RB.q : 0}"${lk || (!ql && !RB.ct) ? ' disabled' : ''}><span>% (max ${mx})</span></label><span class="sp"></span><button class="btn" data-sm="sv" title="${GM ? 'Add it to this slot\'s recommended items without equipping' : 'Keep it in your saved items without equipping'}">Save</button><button class="btn on" data-rs="1"${RB.fk && wpNo(RB.slot, RB.kt) ? ' disabled' : ''}>Wear</button>${trBtn(s, 1)}<button class="btn" data-rc="1">Cancel</button></div><div class="sm-g"><div class="c L" data-rbl="l">${smLeft()}${wnN((SW2 ? RM(2) + ' ' : '') + (gNw ? (RB.kt ? wpNm(RB.kt) : gKn(RB.slot)) : T(KOI.B[RB.b]?.[0], RB.b)))}</div><section class="p M">${smMid()}</section><div class="c R" id="gvpv">${gPrev()}</div></div></div>`;
+  }<label>Quality<input type="number" id="rb-q" min="0" max="${mx}" value="${ql || RB.ct ? RB.q : 0}"${lk || (!ql && !RB.ct) ? ' disabled' : ''}><span>% (max ${mx})</span></label><span class="sp"></span><button class="btn" data-sm="sv" title="${GM ? 'Save to the gear box without equipping' : 'Keep it in your saved items without equipping'}">Save</button><button class="btn on" data-rs="1"${RB.fk && wpNo(RB.slot, RB.kt) ? ' disabled' : ''}>Wear</button>${trBtn(s, 1)}<button class="btn" data-rc="1">Cancel</button></div><div class="sm-g"><div class="c L" data-rbl="l">${smLeft()}${wnN((SW2 ? RM(2) + ' ' : '') + (gNw ? (RB.kt ? wpNm(RB.kt) : gKn(RB.slot)) : T(KOI.B[RB.b]?.[0], RB.b)))}</div><section class="p M">${smMid()}</section><div class="c R" id="gvpv">${gPrev()}</div></div></div>`;
 }
 const rbUp = f => {
   const s2 = SW2;
@@ -7684,7 +7684,7 @@ function smAct(v) {
       const s = gySg(),
         L = [...(s.alt?.[id] || [])];
       if (L.length >= 8) {
-        say('You can add up to 8 recommended items per slot.');
+        say('The gear box holds up to 8 items per slot.');
         return;
       }
       const o = {
@@ -7694,7 +7694,7 @@ function smAct(v) {
         fg: { k: 'ri', b: z.b, i: RB.f && foL(z.b, null).length ? 0 : -1 }
       };
       if (L.some(q => altKy(q.o) === altKy(o))) {
-        say('Already in suggested gear.');
+        say('Already in the gear box.');
         return;
       }
       const e0 = r.E.find(s => s.id === id),
@@ -7711,7 +7711,7 @@ function smAct(v) {
       s.alt = { ...s.alt, [id]: L };
       gyStore();
       smUp(f);
-      say(`Saved to [${gKn(id)}] suggested gear.`);
+      say(`[${gKn(id)}] Saved to the gear box.`);
       return;
     }
     const L = S.sv?.[id] || [],
@@ -13143,6 +13143,7 @@ function gDet() {
           gM('new', smT(f ? 'f' : 'c', 1)),
           gM('edit', `${smT(f ? 'f' : 'c', 0)}${z?.u ? '<small>Unique mods can\'t be changed</small>' : ''}`, !z || !!z.u),
           gM('uni', f ? 'Swap to a unique flask' : 'Swap to a unique charm'),
+          ...(GM ? [gM('box', 'Save to gear box', !z || !!z.u)] : []),
           gM('clr', 'Clear', !z, 'x')
         ])
       ) +
@@ -13155,8 +13156,8 @@ function gDet() {
     return (
       gHd(
         'Phylactery Jewel',
-        z ? '' : '<button class="btn on" data-gv="new">New jewel</button><button class="btn" data-gv="lib">Add from stash</button>',
-        gMenu([gM('new', 'New jewel'), gM('edit', 'Edit jewel', !z), gM('lib', 'Add from jewel stash'), gM('clr', 'Clear', !z, 'x')])
+        z ? '' : `<button class="btn on" data-gv="new">New jewel</button>${GM ? '' : '<button class="btn" data-gv="lib">Add from stash</button>'}`,
+        gMenu([gM('new', 'New jewel'), gM('edit', 'Edit jewel', !z), GM ? gM('box', 'Save to gear box', !z) : gM('lib', 'Add from jewel stash'), gM('clr', 'Clear', !z, 'x')])
       ) +
       `<div class="gv-d2">${gCard('Phyl', z)}${side('<p class="dim">This jewel goes into the Crystalline Phylactery. It must be non-unique, and its mods count twice.</p>')}</div>`
     );
@@ -13206,7 +13207,7 @@ function gDet() {
     ),
     ...(s2 || co ? [] : [gM('forge', 'Runeforging', !z || !gmn || !foRows(s))]),
     ...(co ? [] : [gM('uni', 'Swap to a unique')]),
-    ...(GM && !s2 ? [`<button role="menuitem" data-gal="add" data-s="${esc(gk)}"${z ? '' : ' disabled'}>Add to suggested gear</button>`] : []),
+    ...(GM && !s2 ? [`<button role="menuitem" data-gal="add" data-s="${esc(gk)}"${z ? '' : ' disabled'}>Save to gear box</button>`] : []),
     gM('clr', 'Clear', !z, 'x')
   ];
   return (
@@ -13236,8 +13237,8 @@ function gJtab() {
   const plus = `<span class="gv-jw c${n % 3}"><button class="gv-c plus" data-gj="${n}" aria-pressed="${gJn === n}" aria-label="Next slot">+</button>${gTip === n ? '<span class="gv-tip" role="alert">Fill the empty slot before this one first.</span>' : ''}</span>`;
   const b = z
     ? sel.J && jTr(sel.J, 0, 'Jewel ' + (gJn + 1))
-    : '<button class="btn on" data-gv="new">New jewel</button><button class="btn" data-gv="uni">Unique jewels</button><button class="btn" data-gv="lib">Add from stash</button>';
-  return `<div class="gv-eq jq"><section class="gv-inv"><div class="gv-jg">${L.map(cel).join('')}${plus}</div></section><section class="gv-det">${gHd('Jewels', b, gMenu([gM('new', 'New jewel'), gM('edit', 'Edit jewel', !z || (sel.J.u && ![HW, PB, PS].includes(sel.J.u))), gM('uni', 'Swap to a unique jewel'), gM('lib', 'Add from jewel stash'), gM('clr', 'Clear', !z, 'x')]))}<div class="gv-d2">${gCard('Jewel', z, { id: 'Jewel ' + (gJn + 1), trx: 'Jewel ' + (gJn + 1) })}<div class="gv-sd" id="gsd" data-key="Jewel ${gJn + 1}">${over ? '<p class="dn">Jewels ringed in red have no active socket, so they aren\'t counted. Allocate more jewel sockets on the tree.</p>' : ''}${sel.J?.u === PS ? jPSi(sel.J, !gyV) : ''}${sin.length ? `<div class="gv-rc"><small class="dim">Jewel sockets off the tree (imported)</small>${sin.map(q => `<b class="nl ${jcl(jJ(q))}">${esc(jnm(jJ(q)))}</b>`).join('')}</div>` : ''}</div></div></section></div>`;
+    : `<button class="btn on" data-gv="new">New jewel</button><button class="btn" data-gv="uni">Unique jewels</button>${GM ? '' : '<button class="btn" data-gv="lib">Add from stash</button>'}`;
+  return `<div class="gv-eq jq"><section class="gv-inv"><div class="gv-jg">${L.map(cel).join('')}${plus}</div></section><section class="gv-det">${gHd('Jewels', b, gMenu([gM('new', 'New jewel'), gM('edit', 'Edit jewel', !z || (sel.J.u && ![HW, PB, PS].includes(sel.J.u))), gM('uni', 'Swap to a unique jewel'), GM ? gM('box', 'Save to gear box', !z) : gM('lib', 'Add from jewel stash'), gM('clr', 'Clear', !z, 'x')]))}<div class="gv-d2">${gCard('Jewel', z, { id: 'Jewel ' + (gJn + 1), trx: 'Jewel ' + (gJn + 1) })}<div class="gv-sd" id="gsd" data-key="Jewel ${gJn + 1}">${over ? '<p class="dn">Jewels ringed in red have no active socket, so they aren\'t counted. Allocate more jewel sockets on the tree.</p>' : ''}${sel.J?.u === PS ? jPSi(sel.J, !gyV) : ''}${sin.length ? `<div class="gv-rc"><small class="dim">Jewel sockets off the tree (imported)</small>${sin.map(q => `<b class="nl ${jcl(jJ(q))}">${esc(jnm(jJ(q)))}</b>`).join('')}</div>` : ''}</div></div></section></div>`;
 }
 // 시뮬레이션 창 오른쪽: 지금 고른 대로 만든 아이템
 const gPrev = () =>
@@ -13722,6 +13723,29 @@ async function gAct(a, ri = -1) {
     return;
   }
   gmn = 0;
+  // 장비 보관함에 넣기: 호신부·플라스크는 만들어 둔 목록, 주얼은 주얼 보관함에 담는다
+  if (a === 'box') {
+    if (c || f) {
+      const z = c ? S.ch?.[n] : flAt(n),
+        k = `${f ? 'Flask' : 'Charm'} ${n}`,
+        q = fcG(),
+        y = fcK(k),
+        L = Array.isArray(q[y]) ? q[y] : [];
+      if (!z || z.u || !Array.isArray(z.m)) return say('Uniques cannot be saved to the gear box.');
+      if (L.some(o => JSON.stringify(o) === JSON.stringify(z))) return say('Already in the gear box.');
+      fcP({ ...q, [y]: [...L, JSON.parse(JSON.stringify(z))] });
+    } else {
+      const J = p ? phJ() : jCel()[gJn]?.J;
+      if (!J) return;
+      const L = jwG();
+      if (L.some(z => z.id === J.id)) return say('Already in the gear box.');
+      L.unshift(jClean({ ...J, id: J.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }));
+      if (!jwP(L)) return say('Could not save in this browser.');
+    }
+    say('Saved to the gear box.');
+    gUp();
+    return;
+  }
   if (a === 'x') {
     gShut();
     gUp();
@@ -17300,17 +17324,18 @@ function altGo(id, o) {
 // 담아 둔 장비를 끼지 않고 카드로 그린다: 그 부위 하나만 잠깐 바꿔 만들고 되돌린다
 let gRs = -1,
   gAT = '';
-// 추천 장비함 탭: 담을 수 있는 부위만 열리고, 호신부·주얼은 자리만 보인다
+// 장비 보관함 탭: 순서는 고정. 무기는 종류로 주 무기(무기)와 보조 무기(방패·화살통·집중구)로 나누고, 반지는 두 칸을 한 목록으로 본다
 const ALT9 = ['Weapon 1', 'Weapon 2', 'Helmet', 'Body Armour', 'Gloves', 'Boots', 'Amulet', 'Ring 1', 'Belt'],
-  altIds = id => (/^Ring/.test(id) ? ['Ring 1', 'Ring 2'] : [id]),
+  ALTN = { 'Weapon 1': 'Main hand', 'Weapon 2': '보조 무기', 'Ring 1': 'Ring' },
+  altIds = id => (/^Ring/.test(id) ? ['Ring 1', 'Ring 2'] : /^Weapon/.test(id) ? ['Weapon 1', 'Weapon 2'] : [id]),
+  altOff = z => /^(Shield|Quiver|Focus|Buckler)/.test(KOI?.B[z.k[1]]?.[1] || ''),
   altTabs = cur =>
-    `<div class="seg altt" role="tablist">${ALT9.filter(id => r.E.some(z => z.id === id))
+    `<div class="seg altt" role="tablist">${[...ALT9, 'Charm', 'Flask', 'Jewel']
       .map(id => {
-        const n = altIds(id).reduce((a, q) => a + (gySg().alt?.[q] || []).length, 0),
-          on = altIds(id).includes(cur);
-        return `<button role="tab" data-gat="${esc(id)}" class="${on ? 'on' : ''}" aria-selected="${on}">${/^Ring/.test(id) ? 'Ring' : esc(gKn(id))}<b>${n}</b></button>`;
+        const on = id === cur || (id === 'Ring 1' && cur === 'Ring 2');
+        return `<button role="tab" data-gat="${esc(id)}" class="${on ? 'on' : ''}" aria-selected="${on}">${ALTN[id] || { Charm: 'Charm', Flask: 'Flask', Jewel: 'Jewels' }[id] || esc(gKn(id))}</button>`;
       })
-      .join('')}<button role="tab" data-gat="Flask" class="${cur === 'Flask' ? 'on' : ''}" aria-selected="${cur === 'Flask'}">Flask<b>${fcL('Flask 1').length + fcL('Flask 2').length}</b></button><button role="tab" data-gat="Charm" class="${cur === 'Charm' ? 'on' : ''}" aria-selected="${cur === 'Charm'}">Charm<b>${fcL('Charm 1').length}</b></button><button role="tab" disabled title="This slot cannot use the recommended gear box">Jewels<b>0</b></button></div>`;
+      .join('')}</div>`;
 function altCard(id, o, c = { noPin: 1 }) {
   const s0 = r.E.find(s => s.id === id),
     k = o.ri && gW(id) ? KOI.B[o.ri.b]?.[1] : '',
@@ -17343,13 +17368,13 @@ function altCard(id, o, c = { noPin: 1 }) {
 }
 const altN = z => T(z.k[0], z.k[1]) || 'Empty',
   altC = (id, z) => altCard(id, z.o, z.o.uw ? {} : { trx: trxK(id) });
-// 추천 장비함 창: 담은 순서대로 번호를 붙이고, 줄을 누르면 오른쪽에 그 아이템이 나온다. 반지는 두 칸을 한 목록으로 본다
+// 장비 보관함 창: 담은 순서대로 번호를 붙이고, 줄을 누르면 오른쪽에 그 아이템이 나온다. 반지는 두 칸을 한 목록으로 본다
 // 호신부·플라스크 탭: 만들어 둔 것을 보여 주고, 지금 칸(아니면 첫 칸)에 낀다. 플라스크는 생명력·마나 두 칸을 한 목록으로 본다
 function altCh(t) {
   const f = t === 'Flask',
     K = f ? ['Flask 1', 'Flask 2'] : ['Charm 1'],
     L = K.flatMap(q => fcL(q).map(([c, i]) => ({ c, i, k: f ? q : gk.startsWith('Charm') ? gk : 'Charm 1' })));
-  return wnF('Suggested gear', f ? 'Flask' : 'Charm', {
+  return wnF('Gear box', f ? 'Flask' : 'Charm', {
     m:
       altTabs(t) +
       wnHd('', L.length ? `${L.length} in saved order` : '', L.length ? 'By number' : '') +
@@ -17365,15 +17390,27 @@ function altCh(t) {
     r: ''
   });
 }
+// 주얼 탭: 주얼 보관함을 그대로 보여 준다. 넣기는 지금 고른 주얼 칸에 들어간다
+function altJw() {
+  const n = jwG().length;
+  return wnF('Gear box', 'Jewels', {
+    m: altTabs('Jewel') + wnHd('', n ? `${n} in saved order` : '', '') + wnL(gLib()),
+    r: GP && jwG().some(z => z.id === GP) ? gLbC(GP) : ''
+  });
+}
 function altBox(s) {
   if (gAT === 'Charm' || gAT === 'Flask') return altCh(gAT);
-  const L = altIds(s.id).flatMap(q => (gySg().alt?.[q] || []).map((z, j) => ({ z, q, j, w: altKy(z.o) === altKy(altO(q)) })));
+  if (gAT === 'Jewel') return altJw();
+  const t = gAT || s.id,
+    L = altIds(t)
+      .flatMap(q => (gySg().alt?.[q] || []).map((z, j) => ({ z, q, j, w: altKy(z.o) === altKy(altO(q)) })))
+      .filter(x => !/^Weapon/.test(t) || altOff(x.z) === (t === 'Weapon 2'));
   if (!L[gRs]) gRs = Math.max(0, L.findIndex(x => x.w));
   const c = L[gRs];
-  return wnF('Suggested gear', c ? altN(c.z) : gKn(gk), {
+  return wnF('Gear box', c ? altN(c.z) : gKn(gk), {
     b: gyV ? '' : `<button class="btn" id="grx" data-gal="rm" data-s="${esc(c?.q || s.id)}" data-i="${c ? c.j : 0}"${c ? '' : ' disabled'}>Delete</button>`,
     m:
-      altTabs(s.id) +
+      altTabs(t) +
       wnHd('', L.length ? `${L.length} in saved order` : '', L.length ? 'By number' : '') +
       wnL(
         L.map((x, k) =>
@@ -17391,7 +17428,7 @@ function altBox(s) {
           })
         ).join('') || '<p class="dim">No items saved yet.</p>'
       ),
-    r: c ? altC(c.q, c.z) : ''
+    r: c && r.E.some(z => z.id === c.q) ? altC(c.q, c.z) : ''
   });
 }
 document.addEventListener('click', e => {
@@ -17425,12 +17462,12 @@ document.addEventListener('click', e => {
     gmn = 0;
     const e0 = r.E.find(z => z.id === d.s);
     if (!e0 || L.length >= 8) {
-      say('You can add up to 8 recommended items per slot.');
+      say('The gear box holds up to 8 items per slot.');
       return;
     }
     gyAll();
     if (L.some(z => altKy(z.o) === altKy(altO(d.s)))) {
-      say('Already in suggested gear.');
+      say('Already in the gear box.');
       gear();
       return;
     }
@@ -17440,7 +17477,7 @@ document.addEventListener('click', e => {
     const y = $('t-gear').scrollTop;
     gear();
     $('t-gear').scrollTop = y;
-    say(`Saved to [${gKn(d.s)}] suggested gear.`);
+    say(`[${gKn(d.s)}] Saved to the gear box.`);
     return;
   }
   const N = [...L];
@@ -20896,7 +20933,7 @@ function szBox() {
                 .map(k => `<option value="${esc(k)}"${k === SZ.ct ? ' selected' : ''}>${esc(CTN[k].match(/\((.+)\)/)[1])}</option>`)
                 .join('')}</select></label>`
             : ''
-        }<label>Quality<input type="number" id="sz-q" min="0" max="${mx}" value="${jw && !SZ.ct ? 0 : SZ.q}"${jw && (lk || !SZ.ct) ? ' disabled' : ''}><span>% (max ${mx})</span></label><span class="sp"></span><button class="btn" data-sz="sv" title="${jw ? 'Keep it in your jewel library without equipping' : `Keep it in your saved ${szF() ? 'Flask' : 'Charm'} without equipping`}">Save</button><button class="btn on" data-sz="wr"${jw ? ' title="Saves it to your jewel library and equips it"' : ''}>Wear</button>${jw ? jTr(szJo(), 1, szId()) : szF() ? flTr(szC(), szId()) : chTr(szC(), szId())}<button class="btn" data-sz="x">Cancel</button></div><div class="sm-g"><div class="c L" data-rbl="l">${szLeft()}${wnN(jw ? jnB(SZ.b) : gNw ? (szF() ? 'Flask' : 'Charm') : szF() ? T(KOI.B[SZ.b]?.[0], SZ.b) : chBn(SZ.b))}</div><section class="p M">${szMid()}</section><div class="c R" id="gvpv">${szPv()}</div></div></div>`;
+        }<label>Quality<input type="number" id="sz-q" min="0" max="${mx}" value="${jw && !SZ.ct ? 0 : SZ.q}"${jw && (lk || !SZ.ct) ? ' disabled' : ''}><span>% (max ${mx})</span></label><span class="sp"></span><button class="btn" data-sz="sv" title="${jw ? 'Save to the gear box without equipping' : GM ? 'Save to the gear box without equipping' : `Keep it in your saved ${szF() ? 'Flask' : 'Charm'} without equipping`}">Save</button><button class="btn on" data-sz="wr"${jw ? ' title="Saves it to your jewel library and equips it"' : ''}>Wear</button>${jw ? jTr(szJo(), 1, szId()) : szF() ? flTr(szC(), szId()) : chTr(szC(), szId())}<button class="btn" data-sz="x">Cancel</button></div><div class="sm-g"><div class="c L" data-rbl="l">${szLeft()}${wnN(jw ? jnB(SZ.b) : gNw ? (szF() ? 'Flask' : 'Charm') : szF() ? T(KOI.B[SZ.b]?.[0], SZ.b) : chBn(SZ.b))}</div><section class="p M">${szMid()}</section><div class="c R" id="gvpv">${szPv()}</div></div></div>`;
 }
 // 한도를 넘은 옵션은 뒤에서부터 뺀다
 const szTrim = () => {
@@ -21088,7 +21125,7 @@ function szAct(v) {
       L = Array.isArray(q[y]) ? q[y] : [],
       z = szC();
     if (L.some(o => JSON.stringify(o) === JSON.stringify(z))) {
-      say('Already in your saved list.');
+      say('Already in the gear box.');
       return;
     }
     if (L.length >= 12) {
@@ -21097,7 +21134,7 @@ function szAct(v) {
     }
     fcP({ ...q, [y]: [...L, z] });
     szUp(f);
-    say('Saved. You can equip it from the right side of the gear screen.');
+    say('Saved to the gear box.');
     return;
   }
   if (c === 'wr') {
@@ -26801,14 +26838,15 @@ function gHdN(t, b, m) {
     n = GM && s ? (gySg().alt?.[s.id] || []).length : 0,
     ln = /<a |class="trs/.test(b);
   gnB = ln ? '' : b;
-  return `<div class="gv-dh"><h2>[ ${gtab === 'all' ? `${gW(gk) && (WS || gset === 2) ? RM(gset) + ' ' : ''}${esc(gKn(gk))}` : t} ]</h2><span class="gr"></span>${GM ? `<button class="btn cbk" data-gv="rec" aria-haspopup="dialog">Suggested gear <b>${n}</b></button>` : ''}${GM && gyV ? '' : `${ln ? b : '<button class="btn gn-x" disabled>Trade</button>'}${m || '<button class="btn on" disabled>Gear menu ▾</button>'}`}</div>`;
+  return `<div class="gv-dh"><h2>[ ${gtab === 'all' ? `${gW(gk) && (WS || gset === 2) ? RM(gset) + ' ' : ''}${esc(gKn(gk))}` : t} ]</h2><span class="gr"></span>${GM ? `<button class="btn cbk" data-gv="rec" aria-haspopup="dialog">Gear box</button>` : ''}${GM && gyV ? '' : `${ln ? b : '<button class="btn gn-x" disabled>Trade</button>'}${m || '<button class="btn on" disabled>Gear menu ▾</button>'}`}</div>`;
 }
 function gRecW() {
   // 처음에는 지금 칸, 탭을 누르면 그 부위를 보여 준다
   if (!gAT && /^(Charm|Flask)/.test(gk)) gAT = gk.startsWith('Charm') ? 'Charm' : 'Flask';
+  if (!gAT && (gtab === 'etc' || gk === 'Phyl')) gAT = 'Jewel';
   const s = r.E.find(z => z.id === gAT) || gnRs() || r.E.find(z => ALT9.includes(z.id));
   if (!s) return null;
-  return KOI && AF ? altBox(s) : ['Suggested gear', '<p class="dim">Loading gear info.</p>'];
+  return KOI && AF ? altBox(s) : ['Gear box', '<p class="dim">Loading gear info.</p>'];
 }
 // 빌드 보기: 코멘트 자리에 고칠 점, 추천 고유, 만들어 둔 장비를 둔다
 function gnBld() {
@@ -26851,7 +26889,7 @@ function gnDeco() {
   if (!all) eq.querySelector('.gv-inv').insertAdjacentHTML('afterbegin', '<div class="gv-dh"><h2>Jewels</h2></div>');
   const c = R.querySelector('.gv-det .gv-card.g-em');
   if (c)
-    c.outerHTML = `<div class="gn-e"><b>Empty</b>${gyV ? (all && alt[id]?.length ? '<span>Press Suggested gear.</span>' : '') : gnB ? `<span>Pick an item for this slot.</span><div>${gnB}</div>` : ''}</div>`;
+    c.outerHTML = `<div class="gn-e"><b>Empty</b>${gyV ? (all && alt[id]?.length ? '<span>Open the gear box.</span>' : '') : gnB ? `<span>Pick an item for this slot.</span><div>${gnB}</div>` : ''}</div>`;
   eq.insertAdjacentHTML(
     'beforeend',
     `<aside class="gn-c"><h3>[ ${esc(nm9)} ] comments</h3>${gyV ? (v.trim() ? `<div class="gy-cm">${gyFm(v)}</div>` : '<p class="dim">No comment yet.</p>') : gyEdH(`data-cm="${esc(k)}" aria-label="${esc(nm9)} comment"`, v, 'Mods to look for, when to swap, how to get it cheap (type @ for the skill list)')}</aside>`

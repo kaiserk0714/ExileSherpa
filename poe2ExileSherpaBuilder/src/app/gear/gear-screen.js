@@ -129,6 +129,29 @@ async function gAct(a, ri = -1) {
     return;
   }
   gmn = 0;
+  // 장비 보관함에 넣기: 호신부·플라스크는 만들어 둔 목록, 주얼은 주얼 보관함에 담는다
+  if (a === 'box') {
+    if (c || f) {
+      const z = c ? S.ch?.[n] : flAt(n),
+        k = `${f ? 'Flask' : 'Charm'} ${n}`,
+        q = fcG(),
+        y = fcK(k),
+        L = Array.isArray(q[y]) ? q[y] : [];
+      if (!z || z.u || !Array.isArray(z.m)) return say('고유는 장비 보관함에 넣을 수 없어요.');
+      if (L.some(o => JSON.stringify(o) === JSON.stringify(z))) return say('이미 장비 보관함에 있어요.');
+      fcP({ ...q, [y]: [...L, JSON.parse(JSON.stringify(z))] });
+    } else {
+      const J = p ? phJ() : jCel()[gJn]?.J;
+      if (!J) return;
+      const L = jwG();
+      if (L.some(z => z.id === J.id)) return say('이미 장비 보관함에 있어요.');
+      L.unshift(jClean({ ...J, id: J.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }));
+      if (!jwP(L)) return say('이 브라우저에 저장하지 못했어요.');
+    }
+    say('장비 보관함에 넣었어요.');
+    gUp();
+    return;
+  }
   if (a === 'x') {
     gShut();
     gUp();

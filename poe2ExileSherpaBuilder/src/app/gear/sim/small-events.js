@@ -188,7 +188,7 @@ function szAct(v) {
       L = Array.isArray(q[y]) ? q[y] : [],
       z = szC();
     if (L.some(o => JSON.stringify(o) === JSON.stringify(z))) {
-      say('이미 만들어 둔 목록에 있어요.');
+      say('이미 장비 보관함에 있어요.');
       return;
     }
     if (L.length >= 12) {
@@ -197,7 +197,7 @@ function szAct(v) {
     }
     fcP({ ...q, [y]: [...L, z] });
     szUp(f);
-    say('만들어 둔 목록에 넣었어요. 장비 화면 오른쪽에서 낄 수 있어요.');
+    say('장비 보관함에 넣었어요.');
     return;
   }
   if (c === 'wr') {

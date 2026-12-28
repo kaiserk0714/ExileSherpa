@@ -222,7 +222,7 @@ function smAct(v) {
       const s = gySg(),
         L = [...(s.alt?.[id] || [])];
       if (L.length >= 8) {
-        say('추천 장비함에는 부위마다 8개까지 넣을 수 있어요.');
+        say('장비 보관함에는 부위마다 8개까지 넣을 수 있어요.');
         return;
       }
       const o = {
@@ -232,7 +232,7 @@ function smAct(v) {
         fg: { k: 'ri', b: z.b, i: RB.f && foL(z.b, null).length ? 0 : -1 }
       };
       if (L.some(q => altKy(q.o) === altKy(o))) {
-        say('이미 추천 장비함에 있어요.');
+        say('이미 장비 보관함에 있어요.');
         return;
       }
       const e0 = r.E.find(s => s.id === id),
@@ -249,7 +249,7 @@ function smAct(v) {
       s.alt = { ...s.alt, [id]: L };
       gyStore();
       smUp(f);
-      say(`[${gKn(id)}] 추천 장비함에 담았어요.`);
+      say(`[${gKn(id)}] 장비 보관함에 담았어요.`);
       return;
     }
     const L = S.sv?.[id] || [],

@@ -37,7 +37,8 @@ const ST_BTN = [
   ['build.summary', '#txt', '빌드 요약 복사'],
   ['guide.load', '#gyo', '가이드 불러오기'],
   ['build.restore', '#org', '빌드 되돌리기'],
-  ['build.reset', '#rst', '초기화']
+  ['build.reset', '#rst', '초기화'],
+  ['build.cache', '#cch', '장비 캐시 초기화']
 ];
 // 서버에 저장하는 동작: 시간과 실패까지 잰다
 const ST_API = [

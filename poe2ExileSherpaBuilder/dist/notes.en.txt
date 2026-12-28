@@ -1,3 +1,7 @@
+# 1.73.81 | 2026-12-28 | Add
+## Clear gear cache
+- Added 'Clear gear cache' to Settings: clears only gear records saved in Build View
+
 # 1.73.80 | 2026-12-28 | Fix
 ## Cleared Build View weapon-set stored gear
 - Also clears rare gear stored separately for Build View weapon sets

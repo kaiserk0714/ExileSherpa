@@ -15,6 +15,8 @@ const FOE = [
   { k: 'PoB 설정 적', e: 'PoB enemy settings', g: 1, r: [50, 50, 50, 0], a: 50, ev: 24.909090909090907, lv: 82, pen: [3, 3, 3, 0], dt: 0, pob: 1 }
 ];
 const INEV = 0.5;
+// PoB SkillStatMap 3222~3241: 시듦을 거는 스탯
+const WSTAT = /^(withered_on_hit_chance_%|apply_x_wither_on_hit|withered_on_hit_for_2_seconds_%_chance|withered_on_chaos_damage_hit_chance_%|withered_on_hit_chance_%_for_every_100%_target_ailment_threshold_dealt_as_chaos_damage|wither_on_hit_chance_rollovercapped)$/;
 function makeCalc(D, E) {
   const ELS = ['fire', 'cold', 'lightning'],
     TY = ['physical', 'fire', 'cold', 'lightning', 'chaos'];
@@ -184,6 +186,13 @@ function makeCalc(D, E) {
     } else if (/^enemies in your presence have no elemental resistances$/.test(t)) {
       out.push({ k: 'nores', v: 1, c: P.k.melee ? 0 : 1 });
       return out;
+    } else if (/^enemies you curse /.test(t)) {
+      // 저주 걸린 적 (PoB ModParser 'enemies you curse'): 저주를 걸 때만 붙는다
+      let q = t.match(/^enemies you curse have (-?[\d.]+)% to (\w+) resistance$/);
+      if (q) return [{ k: 'crs', v: -q[1], t: types(q[2]) || [q[2]], c: 1, g: 'curse', ec: 1 }];
+      q = t.match(/^enemies you curse take ([\d.]+)% (increased|reduced) damage$/);
+      if (q) return [{ k: 'etk', v: q[2] === 'reduced' ? -q[1] : +q[1], c: 1, g: 'curse', ec: 1 }];
+      return out;
     } else if (
       /^(minions|companions|allies in your presence|enemies|totems|herald skills|triggered|banner)/.test(t) &&
       !(P.k.totem && /^totems/.test(t))
@@ -273,6 +282,14 @@ function makeCalc(D, E) {
       if (q && TY.includes(q[2])) return [{ k: 'mx', v: +q[1], t: [q[2]], c: 0 }];
     }
     if (/^you deal no damage over time$/.test(t)) return [{ k: 'nodot', v: 1, c: 0 }]; // PoB DealNoDamageOverTime
+    {
+      let q;
+      // 시듦 (PoB CalcPerform 2862, 929~941)
+      q = t.match(/^([\d.]+)% (increased|reduced) (?:withered magnitude|effect of withered)$/);
+      if (q) return [{ k: 'wie', v: q[2] === 'reduced' ? -q[1] : +q[1], c: 0 }];
+      if (/inflicts? withered|are withered|withered on hit/.test(t)) return [{ k: 'canw', v: 1, c: 0 }];
+      if (/^withered you inflict also increases chaos hit damage taken$/.test(t)) out.push({ k: 'wch', v: 1, c: 0 });
+    }
     // 컬링 스트라이크 (PoB ModParser 5650~5659)
     if (/^(you have )?culling strike$/.test(t) || (/^(culling strike with melee weapons|melee weapon attacks have culling strike)$/.test(t) && P.k.melee && P.k.attack))
       return [{ k: 'cull', v: 1, c: 0 }];
@@ -341,6 +358,7 @@ function makeCalc(D, E) {
         !(P.minion && /attack|spell|melee|projectile|area/.test(key))
       )
         return out;
+    if (P.lowL) t = t.replace(/ (while|when) on low life$/, ''); // PoB: 생명력 예약으로 낮은 생명력이면 켜짐
     if (/while (surrounded|sprinting|on low life)|(?<!not )on low life|ambush/.test(t)) return out;
     const ns = /\bspell damage\b|damage with spells/.test(t) ? 1 : 0,
       add = (k, v, x = {}) =>
@@ -1090,7 +1108,7 @@ function makeCalc(D, E) {
     const lvB = g => Math.round(lvSum((cl = cl || txt(r, o, nodes, r.E, o.uni)), g));
     const ci = (z, mk) => {
       cl = cl || txt(r, o, nodes, r.E, o.uni);
-      let q = mk ? 0 : 10;
+      let q = 0;
       for (const l of cl) {
         const m = l.match(
           mk === 2
@@ -1106,16 +1124,27 @@ function makeCalc(D, E) {
         for (const w of y.s.s) if ((!mk && w[0] === 'curse_effect_+%') || (mk === 2 && /^offering_spells_effect_\+%/.test(w[0]))) q += w[1];
       return 1 + q / 100;
     };
+    // 그 젬에 연결한 보조 젬의 레벨 증가 (PoB supported_X_skill_gem_level_+)
+    const supLv = z =>
+      [...(z.sup || []), ...(z.lin || [])].reduce(
+        (a, y) =>
+          a +
+          y.s.s.reduce((b, w) => {
+            const m = w[0].match(/^supported_(\w+)_skill_gem_level_\+$/);
+            return b + (m && (m[1] === 'active' || z.g.st.some(t => t.toLowerCase() === m[1])) ? w[1] : 0);
+          }, 0),
+        0
+      );
     for (const z of [...r.S.use, ...r.F].filter(z => !z.off)) {
       const f = BUFF[z.g.n];
       if (f) {
-        z._lb = lvB(z.g);
+        z._lb = lvB(z.g) + supLv(z);
         push('버프', z.g.n, f(P, r, mana, o.boss > 0, z, ci));
       }
       if (!P.minion && [...(z.sup || []), ...(z.lin || [])].some(q => q.s.s.some(w => /^(warcry_grant_X_rage|gain_x_rage)/.test(w[0]))))
         push('버프', z.g.n, [{ k: 'rsrc', v: 1, c: 1, g: 'rage' }]);
       if (CRYS[z.g.n] && r.F.includes(z)) {
-        z._lb = lvB(z.g);
+        z._lb = lvB(z.g) + supLv(z);
         const q = cry(r, o, nodes, z);
         if (q) push('버프', z.g.n, [q]);
       }
@@ -1202,6 +1231,16 @@ function makeCalc(D, E) {
         .filter(z => !z.off)
         .map(z => z.g.n),
       CF0 = ON.cf || null,
+      // PoB CalcPerform 1951~1964: 켜 둔 플라스크가 있으면 플라스크 사용 조건이 켜진다
+      FLB = [
+        ...(r.IM && r.IM.slots ? ['Flask 1', 'Flask 2'].filter(k => r.IM.slots[k] && !(r.IM.off || []).includes(k)).map(k => r.IM.slots[k].base || '') : []),
+        ...(r.fx || []).filter(z => z.n === 'Flask').map(z => z.b || '')
+      ],
+      FLQ = {
+        conditionUsingFlask: FLB.length > 0,
+        conditionUsedLifeFlaskInPast8Sec: FLB.some(b => /Life Flask/.test(b)),
+        conditionUsedManaFlaskInPast8Sec: FLB.some(b => /Mana Flask/.test(b))
+      },
       P = r.P,
       g = P.g,
       c = part.min ? g.c.m.g : g.das && P.k.dual ? { ...g.c, as: g.das } : g.c,
@@ -1221,7 +1260,8 @@ function makeCalc(D, E) {
               (CF0 && ((m.q && CF0[m.q]) || (m.g === 'ban' && CF0.bannerPlanted) || (m.g === 'rage' && CF0.multiplierRage > 0))) ||
               (m.g === 'curse' && ON.curse === undefined) ||
               (m.g === 'boss' && o.boss > 0) ||
-              (m.q === 'conditionFullLife' && P.ci)) && // PoB CalcDefence 135: 혼돈 접종이면 늘 생명력 가득
+              (m.q === 'conditionFullLife' && P.ci) || // PoB CalcDefence 135: 혼돈 접종이면 늘 생명력 가득
+              (m.q && FLQ[m.q])) &&
             !(m.nf && PF !== null && (m.nf.length === 1 ? !PF.includes(m.nf) : [...m.nf].some(z => !PF.includes(z))))
         ),
         ...PX
@@ -1533,6 +1573,22 @@ function makeCalc(D, E) {
         }),
       lvE = !foe.g && r.o.lv < 65 ? r.o.lv : foe.lv;
     // 적출 광란 소모 증폭: PoB 스킬 증폭이라 방어도 계산과 상태 이상 원천 피해에도 들어간다 (스킬 목록 증폭 곱은 둘째 자리 반올림)
+    // 저주 걸린 적 옵션은 저주를 걸 때만 (PoB Condition:Cursed)
+    if (!M.some(m => m.g === 'curse' && !m.ec)) for (const k of ['crs', 'etk']) if (BK[k]) BK[k] = BK[k].filter(m => !m.ec);
+    // 적이 받는 피해 증가: 저주(etk), 시듦(중첩당 floor(5×(1+시듦 효과 증가)), PoB 설정 중첩 수, 최대 10)
+    const etk = sum('etk'),
+      wStk = CF0 ? Math.min(10, Math.max(0, +CF0.multiplierWitheredStackCount || 0)) : 0,
+      canW =
+        !!BK.canw ||
+        [...r.S.use, ...r.F]
+          .filter(z => !z.off)
+          .some(
+            z =>
+              (z.g.c && z.g.c.p.some(q => (q.k || []).some(w => WSTAT.test(w[0])))) ||
+              [...(z.sup || []), ...(z.lin || [])].some(y => y.s.s.some(w => WSTAT.test(w[0])))
+          ),
+      wEff = canW && wStk ? Math.floor(5 * (1 + sum('wie') / 100) + 1e-9) * wStk : 0,
+      DTK = 1 + (etk + wEff) / 100;
     const EVM = g.n === 'Eviscerate' && (cond || (CF0 && CF0.useFrenzyCharges)) ? Math.floor((1 + (12 - 1) * 0.025) * 100 + 0.5) / 100 : 1;
     let hit = 0;
     const by = {};
@@ -1559,6 +1615,13 @@ function makeCalc(D, E) {
     if (foe.dt) {
       hit *= 1 + foe.dt / 100;
       for (const t in by) by[t] *= 1 + foe.dt / 100;
+    }
+    if (etk || (BK.wch && wEff)) {
+      hit = 0;
+      for (const t in by) {
+        by[t] *= 1 + (etk + (t === 'chaos' && BK.wch ? wEff : 0)) / 100;
+        hit += by[t];
+      }
     }
     const sh = cond && by.lightning > hit * 0.3 ? 1.2 : 1;
     hit *= sh;
@@ -1672,6 +1735,7 @@ function makeCalc(D, E) {
         mm *
         fast *
         Math.min(st, n) *
+        DTK *
         (a === 'ignite' ? 1 - rs.fire / 100 : a === 'poison' ? 1 - rs.chaos / 100 : 1);
     };
     if (grd || (p.fk && !cloud && !burst)) ail('ignite', pre.fire, 0.2, 5, 1, 1, grd);
@@ -1724,6 +1788,14 @@ function makeCalc(D, E) {
           Math.max(0, ...U.map(z => ([...(z.sup || []), ...(z.lin || [])].some(q => q.s.n === 'Decaying Hex') ? lv(D.PD, z) : 0)));
       dcy = Math.min(1, (inf * (1 + sum('dcy') / 100)) / at(p.yc)) * at(p.yd);
     }
+    // 지속 피해 증폭: PoB ModList MoreInternal처럼 목록(보조 젬 / 캐릭터)마다 곱해 소수 둘째 자리 반올림
+    const dotMore = t => {
+      const G = { S: 1, O: 1 };
+      for (const m of BK.more || NO)
+        if ((!m.t || m.t.includes(t)) && !((m.nf && m.nf.includes('a')) || (m.ns && PF !== null && !PF.includes('d')))) G[m.sg ? 'S' : 'O'] *= Math.max(0.05, 1 + m.v / 100);
+      for (const m of BK.dotm || NO) G[m.sg ? 'S' : 'O'] *= Math.max(0.05, 1 + m.v / 100);
+      return (Math.floor(G.S * 100 + 0.5) / 100) * (Math.floor(G.O * 100 + 0.5) / 100);
+    };
     for (const t in p.dot)
       if (p.dot[t].length) {
         const v = (at(p.dot[t]) + (t === 'chaos' ? dcy : 0)) / 60;
@@ -1744,18 +1816,8 @@ function makeCalc(D, E) {
                   0
                 )) /
                 100) *
-            mul('more', t)) /
-            M.reduce(
-              (s, m) =>
-                s *
-                (m.k === 'more' &&
-                ((m.nf && m.nf.includes('a')) || (m.ns && PF !== null && !PF.includes('d'))) &&
-                (!m.t || m.t.includes(t))
-                  ? 1 + m.v / 100
-                  : 1),
-              1
-            )) *
-            mul('dotm') *
+            dotMore(t))) *
+            DTK *
             (t === 'chaos' ? 1 - rs.chaos / 100 : t === 'physical' ? 1 : 1 - Math.max(Math.min(0, rs[t]), rs[t] - sum('pen', t)) / 100);
       }
     if (BK.nodot) for (const k in x) delete x[k];

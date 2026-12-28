@@ -59,7 +59,7 @@ function makeDef(D, E) {
       k0 = P.k,
       gst = P.g ? P.g.st : [];
     // 전환과 감폭. les 생명력→보호막, mes 마나→보호막, mar 마나→방어도, evar 회피→방어도, lwd 생명력→룬 수호
-    const CO = { les: 0, mes: 0, mar: 0, evar: 0, lwd: 0, stes: 0, noes: 0, cae: 0, ae: [0, 0, 0], pdr: 0, adef: 0, gf: [0, 0] };
+    const CO = { les: 0, mes: 0, mar: 0, evar: 0, lwd: 0, stes: 0, noes: 0, cae: 0, ae: [0, 0, 0], pdr: 0, adef: 0, gf: [0, 0], lrv: 0, tka: [0, 1, 2, 3, 4].map(() => [0, 0, 0, 0, 0]) };
     let AM = 1,
       IB = 1;
     const tagOk = q =>
@@ -258,11 +258,13 @@ function makeDef(D, E) {
       return 0;
     }
     function line(raw, sc) {
+      if (/^Grants Skill: Demon Form$/i.test(raw)) YF.dfm = 1;
       if (P.sur) raw = String(raw).replace(/ while surrounded$/i, ''); // 포위 판정은 DPS 계산(PoB SurroundedMinimum)과 같다
       if (NOP.has(raw) || PXS.has(String(raw).toLowerCase().replace(/[+-]?\d+(?:\.\d+)?/g, '#'))) return; // PoB가 읽지 않는 문구
       const t = mid(raw)
         .toLowerCase()
-        .replace(P.ci ? / (when|while) on full life$/ : /$^/, '');
+        .replace(P.ci ? / (when|while) on full life$/ : /$^/, '')
+        .replace(P.lowL ? / (when|while) on low life$/ : /$^/, '');
       let m;
       // 마석 애호가: 끼운 보조 젬의 색깔 수로 켜진다
       if ((m = t.match(/^(.*) if you have at least (\d+) (red|green|blue) support gems socketed$/))) {
@@ -355,6 +357,18 @@ function makeDef(D, E) {
         for (const i of m[1] === 'elemental' ? [0, 1, 2] : [['fire', 'cold', 'lightning'].indexOf(m[1])]) CO.ae[i] += 100 * sc;
         return;
       }
+      // 받는 피해 전환 (PoB ModParser 'x% of y damage taken as z damage')
+      if ((m = t.match(/^([\d.]+)% of (physical|fire|cold|lightning|chaos|elemental) damage (?:from hits )?(?:is )?taken as (physical|fire|cold|lightning|chaos) damage$/))) {
+        const TI = ['physical', 'fire', 'cold', 'lightning', 'chaos'],
+          S = m[2] === 'elemental' ? [1, 2, 3] : [TI.indexOf(m[2])];
+        for (const i of S) CO.tka[i][TI.indexOf(m[3])] += v(m[1]);
+        return;
+      }
+      // 생명력 예약 (PoB ModParser 'reserves N% of life' → ExtraLifeReserved)
+      if ((m = t.match(/^reserves ([\d.]+)% of life$/))) {
+        CO.lrv += v(m[1]);
+        return;
+      }
       // 플라스크 회복량만큼 수호 (PoB CalcPerform 1870 addFlaskGuard, GuardFrom...FlaskRecovery)
       if ((m = t.match(/^using a (life|mana) flask grants guard equal to ([\d.]+)% of (?:the )?flask's recovery amount/))) {
         CO.gf[m[1] === 'life' ? 0 : 1] += v(m[2]);
@@ -387,7 +401,7 @@ function makeDef(D, E) {
       }
       if (xl(t, v, sc)) return;
       if (/^(minions|allies|totems|companions|enemies|bonded|overgrown|regenerate|recover|leech)/.test(t)) {
-        NOP.add(raw);
+        if (!/on (full|low) life/i.test(raw)) NOP.add(raw);
         return;
       }
       if ((m = t.match(/^([+-][\d.]+) to (strength|dexterity|intelligence)(?: and (strength|dexterity|intelligence))?$/))) {
@@ -450,11 +464,27 @@ function makeDef(D, E) {
       }
       if (/converts? all evasion rating to armour/.test(t)) K.add('e2a');
       if (/convert all armour to evasion rating/.test(t)) K.add('a2e');
-      if (!/convert|on full life/i.test(raw)) NOP.add(raw);
+      if (!/convert|on (full|low) life/i.test(raw)) NOP.add(raw);
     }
     const kn = n => {
       K.add(n.n);
     };
+    // 낮은 생명력: PoB CalcDefence 381처럼 예약되지 않은 생명력이 35% 이하면 켜진다 (예약 비율만으로 정해짐)
+    {
+      const RL = [
+        ...nodes.flatMap(i => (E.N.get(i)._s || E.N.get(i).s).map(s => D.S[s][0])),
+        ...Z.asc.flatMap(i => {
+          const n = E.AN[r.o.asc].get(i),
+            p = r.A.pick(i);
+          return (p !== null ? n.e.o[p][1] : n.s).map(s => D.S[s][0]);
+        }),
+        ...(r.IM ? r.IM.ql : []),
+        ...Z.jl,
+        ...Z.xl
+      ];
+      const q = RL.reduce((a, l) => a + +((String(l).match(/^Reserves ([\d.]+)% of Life$/i) || [0, 0])[1]), 0);
+      P.lowL = !P.ci && q > 0 && (100 - Math.min(100, q)) / 100 <= 0.35;
+    }
     const small = r.A.order.includes(30115);
     for (const i of nodes) {
       const n = E.N.get(i);
@@ -622,10 +652,11 @@ function makeDef(D, E) {
     if (P.ci || K.has('Chaos Inoculation')) life = 1;
     if (K.has('Blood Magic')) mana = 0;
     if (CO.evar) ar += ((['h', 'b', 'g', 't', 's'].reduce((a, p) => a + part[p][1] * PX[p], 0) + 7 + F.ev) * CO.evar * (1 + I.ar / 100) * M.ar) / 100;
-    if (CO.mar) ar += ((bM * CO.mar) / 100) * (1 + I.ar / 100) * M.ar;
-    if (CO.mes) es += ((bM * CO.mes) / 100) * (1 + I.es / 100) * M.es;
-    if (CO.lwd) ward += (bL * CO.lwd) / 100;
-    if (CO.les || YF.lx) es += bL * (1 - lk + (YF.lx || 0) / 100) * (1 + I.es / 100) * M.es;
+    // PoB CalcDefence 1456: 생명력·마나 기본값에서 옮기는 양은 반올림
+    if (CO.mar) ar += Math.floor((bM * CO.mar) / 100 + 0.5) * (1 + I.ar / 100) * M.ar;
+    if (CO.mes) es += Math.floor((bM * CO.mes) / 100 + 0.5) * (1 + I.es / 100) * M.es;
+    if (CO.lwd) ward += Math.floor((bL * CO.lwd) / 100 + 0.5);
+    if (CO.les || YF.lx) es += Math.floor(bL * (1 - lk + (YF.lx || 0) / 100) + 0.5) * (1 + I.es / 100) * M.es;
     for (const [q, n, w] of PL)
       if (w === 'maximum life') {
         const m = q.match(/^\+(\d+) to maximum (energy shield|mana)$/);
@@ -685,7 +716,9 @@ function makeDef(D, E) {
             return [0, 1].reduce((h, i) => Math.max(h, (D.FR[z.b][i] * (1 + (z.q || 0) / 100) * (1 + inc / 100) * CO.gf[i]) / 100), g);
           }, 0)
       ),
-      pool = life + es + wdV + guard,
+      // PoB CalcDefence 368~373, 2923: 맞는 피해 풀은 예약되지 않은 생명력 (예약 = 생명력 × % 올림)
+      lifeRc = Math.max(1, life - Math.min(life, Math.ceil((life * CO.lrv) / 100 - 1e-9))),
+      pool = lifeRc + es + wdV + guard,
       a = (CO.cae ? ar + ev : ar) * (1 + CO.adef / 100),
       // 최대 피해: PoB CalcDefence 3780~3880. 방어도 감소 = 방어도 / (방어도 + 10 × 피해), 고정 감소를 더하고 최대 90%
       mxh = (P0, R, A, f) => {
@@ -699,9 +732,122 @@ function makeDef(D, E) {
           no = P0 / R;
         return Math.floor(Math.max(Math.min(raw, no / (1 - 0.9)), no));
       },
-      hit = [0, 1, 2].map(i => mxh(pool, 1 - rp(i) / 100, (a * CO.ae[i]) / 100, 0));
-    const ch = life === 1 ? Infinity : Math.floor((life + es / 2 + wdV + guard) / (1 - rp(3) / 100) + 0.5),
-      ph = mxh(pool, 1, a, Math.min(90, CO.pdr) / 100);
+      // 받는 피해 전환표 (PoB damageShiftTable): 순서 물리·화염·냉기·번개·카오스
+      SH = [0, 1, 2, 3, 4].map(i => {
+        const o = [0, 1, 2, 3, 4].map(j => (j === i ? 0 : CO.tka[i][j]));
+        const t = o.reduce((x, y) => x + y, 0),
+          f = t > 100 ? 100 / t : 1;
+        o.forEach((v, j) => (o[j] = v * f));
+        o[i] = 100 - Math.min(100, t);
+        return o;
+      }),
+      chP = lifeRc + es / 2 + wdV + guard,
+      HP = [pool, pool, pool, pool, chP],
+      RM = [1, 1 - rp(0) / 100, 1 - rp(1) / 100, 1 - rp(2) / 100, 1 - rp(3) / 100],
+      AA = [a, (a * CO.ae[0]) / 100, (a * CO.ae[1]) / 100, (a * CO.ae[2]) / 100, 0],
+      FD = [Math.min(90, CO.pdr), 0, 0, 0, 0],
+      // PoB CalcDefence 472 takenHitFromDamage, 502 reducePoolsByDamage (수호 → 에너지 보호막(카오스 2배) → 생명력 → 와드)
+      taken = (raw, i) =>
+        SH[i].map((c, j) => {
+          if (!(c > 0)) return null;
+          const cv = (raw * c) / 100,
+            dr = AA[j] === 0 && cv === 0 ? 0 : (AA[j] / (AA[j] + cv * 10)) * 100;
+          return Math.floor(Math.max(cv * RM[j] * (1 - Math.max(Math.min(90, Math.min(90, dr + FD[j])), 0) / 100), 0) + 0.5);
+        }),
+      reduce = D => {
+        let gd = guard,
+          e = es,
+          lf = lifeRc,
+          wd = wdV,
+          ok = 0,
+          eR = Infinity;
+        const R = [0, 3, 2, 1, 4].map(j => {
+          let d = D[j];
+          if (d == null) return null;
+          if (gd > 0) {
+            const q = Math.min(d, gd);
+            gd -= q;
+            d -= q;
+          }
+          return d;
+        });
+        const ORD = [0, 3, 2, 1, 4];
+        for (let k = 4; k >= 0; k--) {
+          let d = R[k];
+          if (d == null) continue;
+          const m = ORD[k] === 4 ? 2 : 1;
+          if (e > 0) {
+            const q = Math.min(d, e / m);
+            eR = Math.min(eR, e - q * m);
+            e -= q * m;
+            d -= q;
+          }
+          if (lf > 0) {
+            let q = Math.min(d, lf - 1);
+            lf -= q;
+            d -= q;
+            if (wd > 0) {
+              q = Math.min(d, wd);
+              wd -= q;
+              d -= q;
+            }
+            if (d > 0) {
+              q = Math.min(d, lf);
+              lf -= q;
+              d -= q;
+            }
+          }
+          ok += d;
+        }
+        return { ok, rem: Math.floor(lf + (eR !== Infinity ? eR : 0) + wd) };
+      },
+      // PoB CalcDefence 3780~3880: 최대 피해 (전환이 있으면 8회 보정)
+      mxT = i => {
+        let pm = Infinity,
+          sm = false;
+        SH[i].forEach((c, j) => {
+          if (!(c > 0)) return;
+          const cm = c / 100;
+          let h;
+          if (AA[j] === 0 && c === 100) h = Math.max(HP[j] / cm / (RM[j] * (1 - FD[j] / 100)), 0);
+          else {
+            const o1 = 1 - FD[j] / 100,
+              H = HP[j] / (cm * RM[j]),
+              qa = 10 * cm * o1,
+              qb = AA[j] * o1 - AA[j] - H * 10 * cm,
+              qc = -H * AA[j],
+              raw = qa !== 0 ? (Math.sqrt(Math.max(qb * qb - 4 * qa * qc, 0)) - qb) / (2 * qa) : Infinity,
+              no = HP[j] / cm / RM[j];
+            h = Math.floor(Math.max(Math.min(raw, no / (1 - 0.9)), no));
+            sm = sm || c !== 100;
+          }
+          pm = Math.min(pm, h);
+        });
+        if (pm === Infinity) return Infinity;
+        if (!sm) return Math.floor(pm + 0.5);
+        let x = pm,
+          pv;
+        for (let n = 1; n <= 8; n++) {
+          const D = taken(x, i),
+            P2 = reduce(D),
+            ov = P2.ok - P2.rem;
+          let rt = 0;
+          D.forEach((d, j) => {
+            if (d != null && HP[j] > 0) rt = Math.max(rt, (ov + HP[j]) / HP[j]);
+          });
+          if (rt <= 0) rt = 1;
+          let st = 1;
+          if (n > 1 && pv && pv !== 0 && pv === pv) st = Math.min(Math.abs((ov - pv) / pv), 2);
+          const adj = st > 1 ? -ov / st : n > 1 ? -ov * st : 0;
+          pv = ov;
+          x = (x + adj) / Math.sqrt(rt);
+          if (ov < 1 && ov > -1) break;
+        }
+        return Math.floor(x + 0.5);
+      },
+      hit = [1, 2, 3].map(mxT);
+    const ch = life === 1 ? Infinity : mxT(4),
+      ph = mxT(0);
     function more() {
       const rd = (v, n = 0) => Math.round(v * 10 ** n + 1e-9) / 10 ** n,
         ls = lifeBC,
@@ -730,12 +876,24 @@ function makeDef(D, E) {
           ? 1 + Math.min(YF.mse[2], YF.mse[0] + Math.floor(ev / YF.mse[1])) / 100
           : rd((1 - (YF.nop ? 0 : pen) / 100) * (1 + Y.ms / 100), 3);
       // 활력 보조 젬: 분당 생명력 재생 % / 60 (PoB SkillStatMap support_vitality_life_regeneration_rate_per_minute_%)
-      const vit = [...r.F, ...r.S.use]
-          .filter(z => !z.off)
-          .flatMap(z => [...(z.sup || []), ...(z.lin || [])])
-          .reduce((a, z) => a + (z.s ? z.s.s.filter(w => w[0] === 'support_vitality_life_regeneration_rate_per_minute_%').reduce((b, w) => b + w[1], 0) : 0), 0) / 60;
+      // 보조 젬 버프는 같은 젬이 여러 스킬에 있어도 한 번만 (PoB 같은 이름 버프)
+      const bufS = (k, X = [...r.F, ...r.S.use]) => {
+          const B = new Map();
+          for (const z of X.filter(z => !z.off).flatMap(z => [...(z.sup || []), ...(z.lin || [])]))
+            if (z.s) for (const w of z.s.s) if (w[0] === k) B.set(z.s.n, Math.max(B.get(z.s.n) || 0, w[1]));
+          return [...B.values()].reduce((a, b) => a + b, 0);
+        },
+        vit = bufS('support_vitality_life_regeneration_rate_per_minute_%') / 60;
       const rb = Y.rg + (life * (Y.rgP + vit)) / 100 + (YF.rgE ? esR * YF.rgE : 0) + (YF.rgN ? Math.floor(A.int / YF.rgN[1]) * YF.rgN[0] : 0),
-        rg = YF.nor ? 0 : rd(rb * (1 + Y.rgI / 100), 1) - (life * (YF.dg || 0)) / 100;
+        // 악마 형상: 악마 불꽃 중첩마다 분당 생명력 손실 (PoB DemonFormPlayer demon_form_life_loss_per_minute_per_stack, 패시브가 주는 레벨 20)
+        cfD = r.IM?.cfg,
+        dfL =
+          YF.dfm && !(cfD && cfD.inDemonForm === false)
+            ? ((D.CL?.['Demon Form']?.demon_form_life_loss_per_minute_per_stack?.[19] || 0) / 60) * (cfD && cfD.demonFormStacks > 0 ? Math.min(10, cfD.demonFormStacks) : 10)
+            : 0,
+        // 광폭화: 분노당 분당 최대 생명력 6% 손실 (PoB BerserkPlayer constantStats, 분노 = PoB 설정 분노 수)
+        bzL = [...r.F, ...r.S.use].some(z => !z.off && z.g.n === 'Berserk') && cfD && cfD.multiplierRage > 0 ? (6 / 60) * cfD.multiplierRage : 0,
+        rg = YF.nor ? 0 : rd(rb * (1 + Y.rgI / 100), 1) - (life * ((YF.dg || 0) + bzL)) / 100 - dfL;
       return {
         stn: st * (1 + Y.stI / 100),
         ail: ai * (1 + Y.aiI / 100),
@@ -753,17 +911,11 @@ function makeDef(D, E) {
             Math.max(
               0,
               1 +
-                (Y.mrI +
-                  Math.max(
-                    0,
-                    ...[{ sup: r.U.main || [] }, ...r.F, ...r.S.use]
-                      .filter(z => !z.off)
-                      .flatMap(z => [...(z.sup || []), ...(z.lin || [])])
-                      .flatMap(z => (z.s ? z.s.s.filter(w => w[0] === 'support_clarity_mana_regeneration_rate_+%').map(w => w[1]) : []))
-                  )) /
+                (Y.mrI + bufS('support_clarity_mana_regeneration_rate_+%', [{ sup: r.U.main || [] }, ...r.F, ...r.S.use])) /
                   100
             ) *
-            (YF.mrM ?? 1) -
+            (YF.mrM ?? 1) *
+            (r.IM?.cfg?.buffArcaneSurge ? 1.2 : 1) - // PoB CalcDefence 1718: 비전 쇄도 마나 재생 20% 증폭
           (mana * Y.mrX) / 100,
         cost
       };

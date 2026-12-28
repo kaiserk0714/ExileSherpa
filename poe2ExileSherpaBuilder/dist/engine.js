@@ -949,7 +949,22 @@ const LEGA = {
   ]
 };
 const SPL = /^Allocates |per Socket filled$|Affinity$|^Legacy of |^Remembrancing |^Glorifying the defilement|Modifier magnitudes$/i,
-  mulL = (l, k) => l.replace(/\d+(?:\.\d+)?/g, v => String(Math.floor(v * k + 0.001)));
+  // PoB ItemTools formatValue: ModScalability 틀이 있으면 값마다 정밀도·배율 여부·표시 자릿수를 따른다
+  rSym = (x, n = 0) => (Math.sign(x) * Math.floor(Math.abs(x) * 10 ** n + 0.5)) / 10 ** n,
+  mulL = (l, k) => {
+    const E = k !== 1 && MSC ? MSC[l.toLowerCase().replace(/\+?\d+(?:\.\d+)?/g, '#')] : null;
+    if (!E) return l.replace(/\d+(?:\.\d+)?/g, v => String(Math.floor(v * k + 0.001)));
+    let i = 0;
+    return l.replace(/\d+(?:\.\d+)?/g, q => {
+      const [sc, p, dp, ir] = E[i++] || [1, 1, -1, 0];
+      if (!sc) return q;
+      let v = rSym(+q * p);
+      v = (Math.sign(v) * Math.floor(Math.abs(v * k) + 1e-9)) / p;
+      if (dp >= 0) v = rSym(v, dp);
+      return dp >= 0 && !ir ? v.toFixed(dp) : String(rSym(v, dp >= 0 ? dp : Math.min(2, Math.floor(Math.log10(p) + 0.001))));
+    });
+  };
+let MSC = null;
 // 장비가 주는 노드(목걸이 부여, 고유의 키스톤): 줄 → 노드 번호. 효과는 prep에서 찍은 노드처럼 한 번만 더한다
 let NOTA = null,
   KEYA = null;
@@ -1260,6 +1275,7 @@ function makeEngine(D, ASC, SPI) {
   for (const n of N.values())
     if (n.t === 2)
       KEYA.set(n.n.toLowerCase(), n.id);
+  MSC = D.MSC || null;
   NOTA = new Map();
   for (const n of N.values())
     if (n.t === 1)

@@ -253,13 +253,13 @@ const loadUR = () =>
       URP = null;
     }));
 // data.json의 압축을 푼 크기. 빌드 때 stamp.py가 채운다
-const DATA_SIZE = +'2621621';
+const DATA_SIZE = +'2715794';
 async function boot() {
   // 게임 패치·자료 날짜는 빌드 때 채워서 자료를 받기 전부터 같은 자리에 보인다
   $('ver').innerHTML = `게임 패치 ${'1.0.1'}<br>자료 ${'2026-12-24'}`;
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]);
   try {
-    const res = await fetch(AT + 'data.json?v=10b101c3');
+    const res = await fetch(AT + 'data.json?v=2417299a');
     if (!res.ok) throw 0;
     const rd = res.body.getReader(),
       ch = [];

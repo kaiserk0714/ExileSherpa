@@ -1,3 +1,21 @@
+# 1.72.18 | 2026-12-28 | Fixed
+## DPS (matching PoB)
+- Withered: enemy damage over time taken increase (floor(5 x (1 + Withered magnitude)) per stack, stacks from PoB config)
+- 'Enemies you Curse' modifiers (resistance and damage taken) apply when you curse
+- Curse level includes level bonuses from linked supports, and the unfounded 10% base curse effect is removed
+- Active flasks turn on flask conditions (such as used a Mana Flask in the past 8 seconds)
+- Damage over time more multipliers are multiplied per list (supports / character) and rounded to two decimals
+- Life reservation that leaves you on Low Life turns on Low Life conditions
+## Defence (matching PoB)
+- Life reservation (such as Reserves 33% of Life): the hit pool uses unreserved life
+- Damage taken as another type (such as 15% of Physical taken as Fire) is applied, with PoB's iterative max hit smoothing
+- Defences converted from life or mana (energy shield and others) are rounded
+- +1 Maximum Spirit per 25 Maximum Life is applied
+- The same support buff (Vitality, Clarity) counts once, different tiers add
+- Arcane Surge (PoB config) gives 20% more mana regeneration
+- Demon Form and Berserk life loss are subtracted from life regeneration
+- Catalyst quality uses each modifier's precision (such as life regeneration 15.7 to 18.8)
+
 # 1.72.17 | 2026-12-28 | Fixed
 ## Defence (matching PoB)
 - Maximum hit taken uses armour, evasion and energy shield rounded to whole numbers

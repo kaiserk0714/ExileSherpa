@@ -139,6 +139,8 @@ function makeSpirit(D, E) {
       else if ((m = l.match(/^(\d+)% less Spirit$/i))) less *= 1 - m[1] / 100;
       else if ((m = l.match(/^\(?(\d+)(?:-(\d+))?\)?% reduced Spirit$/i))) inc -= num(m[1], m[2]);
       else if ((m = l.match(/^-(\d+) to Spirit per (\d+) Levels$/i))) flat -= m[1] * Math.floor(r.o.lv / m[2]);
+      // PoB PerStat Life: 최대 생명력 N당 정신력
+      else if ((m = l.match(/^\+(\d+) to Maximum Spirit per (\d+) Maximum Life$/i))) flat += m[1] * Math.floor(((r.at3 && r.at3.life) || 0) / m[2] + 1e-4);
       else if ((m = l.match(/^\+\(?(\d+)(?:-(\d+))?\)? to Spirit$/i))) flat += Math.floor(num(m[1], m[2]));
       else if ((m = l.match(/^\(?(\d+)(?:-(\d+))?\)?% increased Spirit$/i))) inc += num(m[1], m[2]);
     }

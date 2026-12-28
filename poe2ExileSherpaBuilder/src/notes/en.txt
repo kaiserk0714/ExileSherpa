@@ -1,3 +1,8 @@
+# 1.74.8 | 2026-12-29 | Fix
+## Utility and conditional nodes excluded from respec suggestions
+- Final Analysis no longer suggests respeccing utility nodes or nodes with conditions (per PoB), so nodes that support a mechanic are not swapped for damage
+- Added Sherpa condition judgement to the engine (conditions the build creates, combat target, unknown); on-screen display comes next
+
 # 1.74.7 | 2026-12-29 | Add
 ## Help expanded
 - Added Gear screen, Gear box, Trade search and Settings and reset sections to Help

@@ -408,7 +408,7 @@ function makeAdvise(D, E, K, Z, RO) {
       if (tr.part)
         for (const i of tr.part.del) {
           const n = N.get(i);
-          if (n.t === 1) put('tree', 1, i, ['node', i], null);
+          if (n.t === 1 && !(D.PC?.node?.[i] || []).length && RO.role(n).ax !== 'u') put('tree', 1, i, ['node', i], null);
         }
       for (const i of nodes) {
         const n = N.get(i);
@@ -571,6 +571,43 @@ function makeAdvise(D, E, K, Z, RO) {
     }
     return { W, tr, now, b2, more };
   }
-  return { synOf, synSk, recSc, supRank, themes, nMatch, sMatch, check, checkG, plan, thirsty };
+  // 셰르파 조건 판단: 빌드가 만드는 조건은 켜고(A), 전투 대상으로 정하고(B), 알 수 없는 것은 끈다(C). PoB가 계산에서 정하는 것은 D
+  const CK = { 'enemy:Bleeding': 'bleed', 'enemy:Poisoned': 'poison', 'enemy:Ignited': 'ignite', 'enemy:Burning': 'ignite', 'enemy:Shocked': 'shock', 'enemy:Frozen': 'freeze', 'enemy:Chilled': 'freeze', 'enemy:HeavyStunned': 'stun', 'enemy:Immobilised': 'stun', Empowered: 'warcry', WarcryUsedRecently: 'warcry', RageEffect: 'rage', Rage: 'rage', RemovableFrenzyCharge: 'charge', RemovableEnduranceCharge: 'charge', RemovablePowerCharge: 'charge', CritRecently: 'crit', CritInPast8Sec: 'crit' },
+    CS = { Shapeshifted: ['Shapeshift'], ShapeshiftToAnimal: ['Shapeshift'], CompanionInPresence: ['Companion', 'CreatesCompanion', 'CreatesPackCompanion'], HaveTotem: ['SummonsTotem'], SummonedTotemRecently: ['SummonsTotem'], Channelling: ['Channel'], BannerPlanted: ['Banner'] },
+    CB = {
+      KilledRecently: (S, g) => (!S.boss ? '일반 몬스터 상대' : ''),
+      EnemyKilledRecently: (S, g) => (!S.boss ? '일반 몬스터 상대' : ''),
+      'enemy:RareOrUnique': (S, g) => (S.boss ? '보스 상대' : ''),
+      HitRecently: (S, g) => '주력 스킬로 계속 맞힘',
+      AttackedRecently: (S, g) => (g.st.includes('Attack') ? '주력 스킬이 공격' : ''),
+      CastSpellRecently: (S, g) => (g.st.includes('Spell') ? '주력 스킬이 주문' : ''),
+      HitMeleeRecently: (S, g) => (g.st.includes('Melee') ? '주력 스킬이 근접' : ''),
+      HitProjectileRecently: (S, g) => (g.st.includes('Projectile') && g.st.includes('Attack') ? '주력 스킬이 투사체 공격' : ''),
+      BeenHitRecently: (S, g) => (g.st.includes('Melee') ? '근접 빌드는 늘 맞음' : '')
+    };
+  function conds(r, nodes, WU, S) {
+    const PC = D.PC || { kind: {}, node: {} },
+      th = themes(r, nodes, WU),
+      ax = new Set([...th.near]),
+      G = [r.P.g, ...r.F.map(z => z.g), ...r.S.use.map(z => z.g)],
+      used = new Map();
+    for (const i of nodes) for (const v of PC.node[i] || []) used.set(v, (used.get(v) || 0) + 1);
+    return [...used].map(([v, n]) => {
+      const k = PC.kind[v],
+        z = { v, n, k };
+      if (CS[v]) {
+        const g = G.find(g => CS[v].some(t => g.st.includes(t)));
+        return g ? { ...z, on: 1, c: 'A', why: `${g.k || g.n} 스킬` } : { ...z, on: 0, c: 'C', why: '' };
+      }
+      if (CK[v] && ax.has(CK[v])) return { ...z, on: 1, c: 'A', why: th.L.find(q => q.k === CK[v])?.why?.[0]?.[1] || '' };
+      if (CB[v]) {
+        const w = CB[v](S, r.P.g);
+        return { ...z, on: w ? 1 : 0, c: 'B', why: w };
+      }
+      if (k === 'config' || CK[v]) return { ...z, on: 0, c: 'C', why: '' };
+      return { ...z, on: null, c: 'D', why: 'PoB가 계산에서 정함' };
+    });
+  }
+  return { synOf, synSk, recSc, supRank, themes, nMatch, sMatch, check, checkG, plan, thirsty, conds };
 }
 if (typeof module !== 'undefined') module.exports = makeAdvise;

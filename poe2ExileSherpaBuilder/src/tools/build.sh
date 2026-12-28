@@ -19,6 +19,7 @@ python3 - "$DIST" <<'P'
 import json, sys
 D = json.load(open('data.json')); w = lambda o, f: json.dump(o, open(f'{sys.argv[1]}/{f}', 'w'), ensure_ascii=False, separators=(',', ':'))
 D[0]['SQ'] = json.load(open('squire.json'))
+D[0]['PC'] = json.load(open('pob-mods/conds.json'))  # PoB 기준 노드 조건
 W = json.load(open('input/words_ko.json'))['lists']; D[0]['RW'] = {k: W[k] for k in '12'}  # 희귀 이름 앞말·뒷말
 w([u.pop('raw') for u in D[0]['U']], 'uraw.json'); w(D, 'data.json')
 P

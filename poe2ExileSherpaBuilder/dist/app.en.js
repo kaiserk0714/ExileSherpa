@@ -272,9 +272,9 @@ const loadUR = () =>
       URP = null;
     }));
 // data.json의 압축을 푼 크기. 빌드 때 stamp.py가 채운다
-const DATA_SIZE = +'2772870';
+const DATA_SIZE = +'2800207';
 // 계산해 둔 추천 빌드(made)와 점검 결과(adv)를 브라우저에 남긴다. 계산 코드나 자료가 바뀌면 sig가 달라져 버린다
-const DURL = AT + 'data.json?v=5095aba4';
+const DURL = AT + 'data.json?v=8754f7ef';
 const keepSig = all =>
   [...document.scripts]
     .map(s => s.src.split('/').pop())

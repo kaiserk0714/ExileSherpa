@@ -201,3 +201,15 @@ const pn = l => {
   const g = D.G.find(g => g.n === l);
   return PL[l] || (g ? g.k : EKK[l.toLowerCase()] || l);
 };
+{
+  const h0 = head,
+    d0 = hdDps;
+  head = function () {
+    h0();
+    hdSave();
+  };
+  hdDps = function () {
+    d0();
+    if (!bootLater) hdSave();
+  };
+}

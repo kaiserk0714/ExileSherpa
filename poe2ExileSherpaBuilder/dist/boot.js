@@ -37,7 +37,7 @@ window.AT = document.currentScript.src.replace(/[^/]*$/, '');
     if (s?.board && s.board !== 'msg' && !s.id) ask(`posts?board=${s.board}&page=${s.page || 1}`);
     else if (!s && home && !/[?&]news\b/.test(location.search)) ask('posts?board=build_notice&page=1');
   } catch (e) {}
-  const u = AT + (l === 'en' ? 'app.en.js?v=068a9e1c' : 'app.js?v=acd297d7'),
+  const u = AT + (l === 'en' ? 'app.en.js?v=22f1dc2e' : 'app.js?v=2485ff95'),
     k = document.createElement('link');
   k.rel = 'preload';
   k.as = 'script';

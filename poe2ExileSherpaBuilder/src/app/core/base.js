@@ -392,10 +392,10 @@ async function boot() {
   }
   tabs();
   form();
-  bdBoot();
+  const bootB = async () => {
   if (S.pob) {
     const c = S.pob;
-    loadPob(c, 1)
+    await loadPob(c, 1)
       .catch(() => {
         S.pob = '';
         form();
@@ -409,8 +409,41 @@ async function boot() {
     gen(1);
     gyReady();
   }
+  };
+  await bdBoot();
+  if (bdOn && hdLoad()) bootLater = bootB; // 게시판으로 시작하면 위쪽 줄은 저장된 것으로 그리고, 빌드 계산은 빌드 메뉴를 누를 때 한다
+  else await bootB();
   loadUR();
 }
+// 위쪽 캐릭터 줄을 빌드 내용과 사이트 버전으로 만든 이름표와 함께 이 PC에만 저장한다
+let bootLater = null;
+const bootRun = () => {
+  const f = bootLater;
+  bootLater = null;
+  return f ? f() : Promise.resolve();
+};
+const hdTag = () => {
+  let h = 0x811c9dc5;
+  const s = JSON.stringify(S) + (document.querySelector('script[src*="app.js"]')?.src || '');
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return (h >>> 0).toString(36);
+};
+const hdSave = () => {
+  try {
+    localStorage.setItem('poe2hd', JSON.stringify({ k: hdTag(), h: ['ttl', 'src', 'big'].map(i => $(i).innerHTML) }));
+  } catch (e) {}
+};
+const hdLoad = () => {
+  try {
+    const o = JSON.parse(localStorage.getItem('poe2hd') || 'null');
+    if (!o || o.k !== hdTag()) return false;
+    ['ttl', 'src', 'big'].forEach((i, n) => ($(i).innerHTML = o.h[n]));
+    $('big').classList.toggle('hds', !!o.h[2]);
+    return true;
+  } catch (e) {
+    return false;
+  }
+};
 const save = () => {
   if (GM) {
     gyPut();

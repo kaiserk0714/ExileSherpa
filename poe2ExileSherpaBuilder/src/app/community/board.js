@@ -95,9 +95,9 @@ function bdBoot() {
   const h = new URLSearchParams(location.hash.slice(1)),
     s = h.has('b') ? { board: h.get('b'), id: h.get('id'), page: h.get('p') } : history.state?.bd || {},
     board = s.board;
-  if (BD_NAME[board]) bdGo({ board, id: +s.id || undefined, page: +s.page || undefined });
+  if (BD_NAME[board]) return bdGo({ board, id: +s.id || undefined, page: +s.page || undefined });
   // 첫 페이지에서 들어오면 맨 위 공지사항을 연다. 패치 노트로 온 때는 그대로 둔다
-  else if (fromHome && S.tab !== 'news') bdGo({ board: 'build_notice' });
+  else if (fromHome && S.tab !== 'news') return bdGo({ board: 'build_notice' });
 }
 function bdGo(v) {
   // 게시판을 새로 열 때만 그 묶음을 펼친다. 그 뒤에는 누르는 대로 접고 편다

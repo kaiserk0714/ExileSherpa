@@ -401,9 +401,6 @@ async function swRun(id, f) {
   try {
     await f();
     while (IM && !ADV) await frame();
-    try {
-      localStorage.setItem(key, Math.round(performance.now() - t));
-    } catch (e) {}
     swDlg.querySelector('.swp').textContent = '100%';
     await frame();
     await frame();

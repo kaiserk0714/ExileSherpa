@@ -1,3 +1,10 @@
+# 1.73.62 | 2026-12-28 | Changed
+## Site speed
+- No build calculation when entering on the notice board
+- The character bar is shown from data saved on this PC
+- The build is calculated when a build menu is first opened
+- Removed the PoB import time record
+
 # 1.73.61 | 2026-12-28 | Fixed
 ## Site speed
 - Fixed news being requested twice on entry

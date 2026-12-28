@@ -1,6 +1,7 @@
 // 메뉴 이동. 가이드 탭으로 가면 구간 빌드를, 빌드 탭으로 가면 원래 빌드를 올린다
 async function tabGo(v) {
   if (gyB) return;
+  if (bootLater) await bootRun();
   const g = GTB[v] || (v === 'gin' && v);
   if (GM ? ['gin', 'gq', 'help', 'news'].includes(v) : !g) {
     S.tab = v;

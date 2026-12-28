@@ -395,10 +395,10 @@ async function boot() {
   }
   tabs();
   form();
-  bdBoot();
+  const bootB = async () => {
   if (S.pob) {
     const c = S.pob;
-    loadPob(c, 1)
+    await loadPob(c, 1)
       .catch(() => {
         S.pob = '';
         form();
@@ -412,8 +412,41 @@ async function boot() {
     gen(1);
     gyReady();
   }
+  };
+  await bdBoot();
+  if (bdOn && hdLoad()) bootLater = bootB; // 게시판으로 시작하면 위쪽 줄은 저장된 것으로 그리고, 빌드 계산은 빌드 메뉴를 누를 때 한다
+  else await bootB();
   loadUR();
 }
+// 위쪽 캐릭터 줄을 빌드 내용과 사이트 버전으로 만든 이름표와 함께 이 PC에만 저장한다
+let bootLater = null;
+const bootRun = () => {
+  const f = bootLater;
+  bootLater = null;
+  return f ? f() : Promise.resolve();
+};
+const hdTag = () => {
+  let h = 0x811c9dc5;
+  const s = JSON.stringify(S) + (document.querySelector('script[src*="app.js"]')?.src || '');
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return (h >>> 0).toString(36);
+};
+const hdSave = () => {
+  try {
+    localStorage.setItem('poe2hd', JSON.stringify({ k: hdTag(), h: ['ttl', 'src', 'big'].map(i => $(i).innerHTML) }));
+  } catch (e) {}
+};
+const hdLoad = () => {
+  try {
+    const o = JSON.parse(localStorage.getItem('poe2hd') || 'null');
+    if (!o || o.k !== hdTag()) return false;
+    ['ttl', 'src', 'big'].forEach((i, n) => ($(i).innerHTML = o.h[n]));
+    $('big').classList.toggle('hds', !!o.h[2]);
+    return true;
+  } catch (e) {
+    return false;
+  }
+};
 const save = () => {
   if (GM) {
     gyPut();
@@ -1259,6 +1292,18 @@ const pn = l => {
   const g = D.G.find(g => g.n === l);
   return PL[l] || (g ? g.k : EKK[l.toLowerCase()] || l);
 };
+{
+  const h0 = head,
+    d0 = hdDps;
+  head = function () {
+    h0();
+    hdSave();
+  };
+  hdDps = function () {
+    d0();
+    if (!bootLater) hdSave();
+  };
+}
 // 결과 탭은 보일 때만 그린다
 let rv = 0,
   inS2 = 0;
@@ -3818,9 +3863,6 @@ async function swRun(id, f) {
   try {
     await f();
     while (IM && !ADV) await frame();
-    try {
-      localStorage.setItem(key, Math.round(performance.now() - t));
-    } catch (e) {}
     swDlg.querySelector('.swp').textContent = '100%';
     await frame();
     await frame();
@@ -17069,6 +17111,7 @@ function gyNmOut() {
 // 메뉴 이동. 가이드 탭으로 가면 구간 빌드를, 빌드 탭으로 가면 원래 빌드를 올린다
 async function tabGo(v) {
   if (gyB) return;
+  if (bootLater) await bootRun();
   const g = GTB[v] || (v === 'gin' && v);
   if (GM ? ['gin', 'gq', 'help', 'news'].includes(v) : !g) {
     S.tab = v;
@@ -28035,9 +28078,9 @@ function bdBoot() {
   const h = new URLSearchParams(location.hash.slice(1)),
     s = h.has('b') ? { board: h.get('b'), id: h.get('id'), page: h.get('p') } : history.state?.bd || {},
     board = s.board;
-  if (BD_NAME[board]) bdGo({ board, id: +s.id || undefined, page: +s.page || undefined });
+  if (BD_NAME[board]) return bdGo({ board, id: +s.id || undefined, page: +s.page || undefined });
   // 첫 페이지에서 들어오면 맨 위 공지사항을 연다. 패치 노트로 온 때는 그대로 둔다
-  else if (fromHome && S.tab !== 'news') bdGo({ board: 'build_notice' });
+  else if (fromHome && S.tab !== 'news') return bdGo({ board: 'build_notice' });
 }
 function bdGo(v) {
   // 게시판을 새로 열 때만 그 묶음을 펼친다. 그 뒤에는 누르는 대로 접고 편다

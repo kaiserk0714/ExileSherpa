@@ -96,7 +96,7 @@ const anF = (t, s, v, o = {}) => ({ t, s, v, g: v ? anG(v) : '', ...o }),
         ? '비어 있음'
         : s.im && s.im.rar !== 'NONE'
           ? s.im.name && s.im.name !== 'Custom' && s.im.name !== s.im.base
-            ? s.im.name
+            ? rnm(s.im.name)
             : T(s.im.bk, s.im.base)
           : s.base
             ? bn(s.base)

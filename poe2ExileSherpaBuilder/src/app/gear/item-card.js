@@ -172,7 +172,7 @@ function gIt(k, s) {
     cur = sk ? rnCur(s) : [],
     nR = n => T(KOI?.R?.[n] || RNS?.get(n)?.[1], n);
   const rar = rqS(s, u),
-    nm1 = u ? gn(u) : /^Coin/.test(k) ? coNm(R0) : im && s.im === im && !s.cu && im.name && im.name !== 'Custom' && im.name !== im.base ? im.name : '',
+    nm1 = u ? gn(u) : /^Coin/.test(k) ? coNm(R0) : im && s.im === im && !s.cu && im.name && im.name !== 'Custom' && im.name !== im.base ? rnm(im.name) : '',
     bnm = `${(z => (z ? (/^Runem/.test(z.n) ? '룬숙련' : '룬벼림') + ' ' : ''))(rfOf(s, u))}${u ? T(u.bk, u.b) : s.base ? bn(s.base) : b}`,
     I9 = u ? (AF?.I[u.b] || []).map(tkey) : [],
     isI = o => {

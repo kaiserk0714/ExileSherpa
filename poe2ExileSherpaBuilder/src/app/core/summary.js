@@ -37,7 +37,7 @@ function hdDps() {
         .map(id => {
           const s = E0?.find(s => s.id === id),
             u = s && uni[id];
-          return u ? gn(u) : s?.im && s.im.rar !== 'NONE' && !s.im.u && s.im.name ? s.im.name : s?.base?.[0] ? bn(s.base) : '';
+          return u ? gn(u) : s?.im && s.im.rar !== 'NONE' && !s.im.u && s.im.name ? rnm(s.im.name) : s?.base?.[0] ? bn(s.base) : '';
         })
         .filter(Boolean)
         .join(', ');

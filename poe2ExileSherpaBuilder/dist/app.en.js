@@ -103,6 +103,13 @@ const T = (k, e) => (S.lang === 'en' ? e : k || e),
   },
   sn = s => T(s.name, SE[s.name]),
   bn = b => T(b[1], b[0]),
+  rnm = n => {
+    // 영어 희귀 이름 "앞말 뒷말"을 게임의 한글 낱말로 바꾼다
+    const i = n.indexOf(' '),
+      a = D.RW?.[1][n.slice(0, i)],
+      b = D.RW?.[2][n.slice(i)];
+    return S.lang !== 'en' && i > 0 && a && b ? a + b : n;
+  },
   st = i => T(D.S[i][1], D.S[i][0]);
 const db = n =>
   'https://poe2db.tw/' +
@@ -255,13 +262,13 @@ const loadUR = () =>
       URP = null;
     }));
 // data.json의 압축을 푼 크기. 빌드 때 stamp.py가 채운다
-const DATA_SIZE = +'2760113';
+const DATA_SIZE = +'2772870';
 async function boot() {
   // 게임 패치·자료 날짜는 빌드 때 채워서 자료를 받기 전부터 같은 자리에 보인다
   $('ver').innerHTML = `Game patch ${'1.0.1'}<br>Data ${'2026-12-24'}`;
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]);
   try {
-    const res = await fetch(AT + 'data.json?v=94757a25');
+    const res = await fetch(AT + 'data.json?v=5095aba4');
     if (!res.ok) throw 0;
     const rd = res.body.getReader(),
       ch = [];
@@ -1029,7 +1036,7 @@ function hdDps() {
         .map(id => {
           const s = E0?.find(s => s.id === id),
             u = s && uni[id];
-          return u ? gn(u) : s?.im && s.im.rar !== 'NONE' && !s.im.u && s.im.name ? s.im.name : s?.base?.[0] ? bn(s.base) : '';
+          return u ? gn(u) : s?.im && s.im.rar !== 'NONE' && !s.im.u && s.im.name ? rnm(s.im.name) : s?.base?.[0] ? bn(s.base) : '';
         })
         .filter(Boolean)
         .join(', ');
@@ -1211,7 +1218,7 @@ const rSw = () => {
     wm = n => {
       const s = w[n],
         u = s && (n === 1 ? WU : WS.uni)['Weapon 1'];
-      return u ? gn(u) : s && s.im && s.im.rar !== 'NONE' && !s.im.u && s.im.name ? s.im.name : s && s.base ? bn(s.base) : '';
+      return u ? gn(u) : s && s.im && s.im.rar !== 'NONE' && !s.im.u && s.im.name ? rnm(s.im.name) : s && s.base ? bn(s.base) : '';
     };
   return `<div class="zrsets" role="group" aria-label="Weapon sets">${[1, 2].map(n => `${n === 2 && S.v3 ? w3Rv() : ''}<button data-rv="${n === 2 && S.v3 ? 3 : n}" class="s${n === 2 && S.v3 ? 3 : n}${k === n ? ' on' : ''}" aria-pressed="${k === n}"><b>${RM(n)}</b><span>${esc(gn(c[n][0]))}<small>${esc(wm(n))}</small></span><b class="zrv">${c[n][1] ? fm(c[n][1]) : '-'}</b></button>`).join('')}${S.v3 ? '' : w3Rv()}</div>`;
 };
@@ -12589,7 +12596,7 @@ function gIt(k, s) {
     cur = sk ? rnCur(s) : [],
     nR = n => T(KOI?.R?.[n] || RNS?.get(n)?.[1], n);
   const rar = rqS(s, u),
-    nm1 = u ? gn(u) : /^Coin/.test(k) ? coNm(R0) : im && s.im === im && !s.cu && im.name && im.name !== 'Custom' && im.name !== im.base ? im.name : '',
+    nm1 = u ? gn(u) : /^Coin/.test(k) ? coNm(R0) : im && s.im === im && !s.cu && im.name && im.name !== 'Custom' && im.name !== im.base ? rnm(im.name) : '',
     bnm = `${(z => (z ? (/^Runem/.test(z.n) ? 'Runemastered' : 'Runeforging') + ' ' : ''))(rfOf(s, u))}${u ? T(u.bk, u.b) : s.base ? bn(s.base) : b}`,
     I9 = u ? (AF?.I[u.b] || []).map(tkey) : [],
     isI = o => {
@@ -23340,7 +23347,7 @@ const anF = (t, s, v, o = {}) => ({ t, s, v, g: v ? anG(v) : '', ...o }),
         ? 'Empty'
         : s.im && s.im.rar !== 'NONE'
           ? s.im.name && s.im.name !== 'Custom' && s.im.name !== s.im.base
-            ? s.im.name
+            ? rnm(s.im.name)
             : T(s.im.bk, s.im.base)
           : s.base
             ? bn(s.base)

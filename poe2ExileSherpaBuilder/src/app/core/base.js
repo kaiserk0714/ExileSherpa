@@ -100,6 +100,13 @@ const T = (k, e) => (S.lang === 'en' ? e : k || e),
   },
   sn = s => T(s.name, SE[s.name]),
   bn = b => T(b[1], b[0]),
+  rnm = n => {
+    // 영어 희귀 이름 "앞말 뒷말"을 게임의 한글 낱말로 바꾼다
+    const i = n.indexOf(' '),
+      a = D.RW?.[1][n.slice(0, i)],
+      b = D.RW?.[2][n.slice(i)];
+    return S.lang !== 'en' && i > 0 && a && b ? a + b : n;
+  },
   st = i => T(D.S[i][1], D.S[i][0]);
 const db = n =>
   'https://poe2db.tw/' +

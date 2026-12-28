@@ -19,6 +19,7 @@ python3 - "$DIST" <<'P'
 import json, sys
 D = json.load(open('data.json')); w = lambda o, f: json.dump(o, open(f'{sys.argv[1]}/{f}', 'w'), ensure_ascii=False, separators=(',', ':'))
 D[0]['SQ'] = json.load(open('squire.json'))
+W = json.load(open('input/words_ko.json'))['lists']; D[0]['RW'] = {k: W[k] for k in '12'}  # 희귀 이름 앞말·뒷말
 w([u.pop('raw') for u in D[0]['U']], 'uraw.json'); w(D, 'data.json')
 P
 if [ -d /home/claude/src/ee2 ]; then python3 ../tools/build/icons.py; python3 -W ignore ../tools/build/iicons.py > /dev/null; fi

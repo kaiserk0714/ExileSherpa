@@ -16606,3 +16606,13 @@ button.dblink {
 .altt button:disabled {
   opacity: 0.45;
 }
+
+/* 장비 보관함·주얼 보관함: 착용 중 버튼은 녹색 */
+.btn.wear-on,
+.btn.wear-on:disabled {
+  background: #2e8b57 !important;
+  border-color: #3fb36f !important;
+  color: #fff !important;
+  opacity: 1 !important;
+  font-weight: 700;
+}

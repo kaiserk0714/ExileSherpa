@@ -1,3 +1,8 @@
+# 1.74.2 | 2026-12-29 | Change
+## Jewel slots and gear box buttons
+- Jewel slots show only sockets allocated in the passive tree; the + slot is removed. Without a socket, jewels cannot be equipped and new jewels are saved to the gear box
+- Gear box rows now have Equip (green Equipped when worn), Edit and Delete; the jewel Insert button is now Equip
+
 # 1.74.1 | 2026-12-29 | Change
 ## Save buttons removed in Build View
 - Removed the Save button from new/edit windows for gear, flasks, charms and jewels in Build View (Guide Maker unchanged)

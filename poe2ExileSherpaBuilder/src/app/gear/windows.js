@@ -223,7 +223,7 @@ const gLib = () => {
         t: `<span class="nl ${J.u ? 'u' : ''}">${J.u ? `${T('고유 주얼', 'Unique jewel')} · ${esc(jnG(J))}` : esc(J.n && J.n !== jbn(J.b) ? `${jnB(J.b)} (${J.n})` : jnB(J.b))}</span>`,
         s: jLs(J).replace(/<br>/g, ' · '),
         d,
-        b: `<button class="btn on" data-gjl="${J.id}"${ph && J.u ? ' disabled title="고유는 못 끼워요"' : ''}>넣기</button>${J.u && ![HW, PB, PS].includes(J.u) ? '' : `<button class="btn" data-jed="${J.id}">수정</button>`}<button class="btn" data-jrm="${J.id}">삭제</button>`,
+        b: `${!ph && jWh(J.id).length ? '<button class="btn wear-on" disabled>착용 중</button>' : `<button class="btn on" data-gjl="${J.id}"${ph && J.u ? ' disabled title="고유는 못 끼워요"' : ''}>착용</button>`}${J.u && ![HW, PB, PS].includes(J.u) ? '' : `<button class="btn" data-jed="${J.id}">수정</button>`}<button class="btn" data-jrm="${J.id}">삭제</button>`,
         at: ` data-glb="${J.id}"`,
         c: GP === J.id ? 'on' : ''
       })

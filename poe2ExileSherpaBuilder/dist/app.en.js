@@ -13217,7 +13217,8 @@ function gDet() {
 }
 // ---- 주얼 탭
 function gJtab() {
-  const L = jCel(),
+  // 패시브에서 연 주얼 소켓만 칸으로 보인다. 소켓이 없으면 빈 공간
+  const L = jCel().filter(z => z.on && z.nd !== undefined),
     full = L.every(z => z.J),
     n = L.length;
   if (gJn > n || (gJn === n && !full))
@@ -13237,8 +13238,10 @@ function gJtab() {
   const plus = `<span class="gv-jw c${n % 3}"><button class="gv-c plus" data-gj="${n}" aria-pressed="${gJn === n}" aria-label="Next slot">+</button>${gTip === n ? '<span class="gv-tip" role="alert">Fill the empty slot before this one first.</span>' : ''}</span>`;
   const b = z
     ? sel.J && jTr(sel.J, 0, 'Jewel ' + (gJn + 1))
-    : `<button class="btn on" data-gv="new">New jewel</button><button class="btn" data-gv="uni">Unique jewels</button>${GM ? '' : '<button class="btn" data-gv="lib">Add from stash</button>'}`;
-  return `<div class="gv-eq jq"><section class="gv-inv"><div class="gv-jg">${L.map(cel).join('')}${plus}</div></section><section class="gv-det">${gHd('Jewels', b, gMenu([gM('new', 'New jewel'), gM('edit', 'Edit jewel', !z || (sel.J.u && ![HW, PB, PS].includes(sel.J.u))), gM('uni', 'Swap to a unique jewel'), GM ? gM('box', 'Save to gear box', !z) : gM('lib', 'Add from jewel stash'), gM('clr', 'Clear', !z, 'x')]))}<div class="gv-d2">${gCard('Jewel', z, { id: 'Jewel ' + (gJn + 1), trx: 'Jewel ' + (gJn + 1) })}<div class="gv-sd" id="gsd" data-key="Jewel ${gJn + 1}">${over ? '<p class="dn">Jewels ringed in red have no active socket, so they aren\'t counted. Allocate more jewel sockets on the tree.</p>' : ''}${sel.J?.u === PS ? jPSi(sel.J, !gyV) : ''}${sin.length ? `<div class="gv-rc"><small class="dim">Jewel sockets off the tree (imported)</small>${sin.map(q => `<b class="nl ${jcl(jJ(q))}">${esc(jnm(jJ(q)))}</b>`).join('')}</div>` : ''}</div></div></section></div>`;
+    : !n
+      ? `<p class="dim">Allocate a jewel socket in the passive tree to get a slot.</p><button class="btn on" data-gv="new">New jewel</button>`
+      : `<button class="btn on" data-gv="new">New jewel</button><button class="btn" data-gv="uni">Unique jewels</button>${GM ? '' : '<button class="btn" data-gv="lib">Add from stash</button>'}`;
+  return `<div class="gv-eq jq"><section class="gv-inv"><div class="gv-jg">${L.map(cel).join('')}</div></section><section class="gv-det">${gHd('Jewels', b, gMenu([gM('new', 'New jewel'), gM('edit', 'Edit jewel', !z || (sel.J.u && ![HW, PB, PS].includes(sel.J.u))), gM('uni', 'Swap to a unique jewel'), GM ? gM('box', 'Save to gear box', !z) : gM('lib', 'Add from jewel stash'), gM('clr', 'Clear', !z, 'x')]))}<div class="gv-d2">${gCard('Jewel', z, { id: 'Jewel ' + (gJn + 1), trx: 'Jewel ' + (gJn + 1) })}<div class="gv-sd" id="gsd" data-key="Jewel ${gJn + 1}">${over ? '<p class="dn">Jewels ringed in red have no active socket, so they aren\'t counted. Allocate more jewel sockets on the tree.</p>' : ''}${sel.J?.u === PS ? jPSi(sel.J, !gyV) : ''}${sin.length ? `<div class="gv-rc"><small class="dim">Jewel sockets off the tree (imported)</small>${sin.map(q => `<b class="nl ${jcl(jJ(q))}">${esc(jnm(jJ(q)))}</b>`).join('')}</div>` : ''}</div></div></section></div>`;
 }
 // 시뮬레이션 창 오른쪽: 지금 고른 대로 만든 아이템
 const gPrev = () =>
@@ -13507,7 +13510,7 @@ const gLib = () => {
         t: `<span class="nl ${J.u ? 'u' : ''}">${J.u ? `${T('Unique jewels', 'Unique jewel')} · ${esc(jnG(J))}` : esc(J.n && J.n !== jbn(J.b) ? `${jnB(J.b)} (${J.n})` : jnB(J.b))}</span>`,
         s: jLs(J).replace(/<br>/g, ' · '),
         d,
-        b: `<button class="btn on" data-gjl="${J.id}"${ph && J.u ? ' disabled title="Uniques can\'t go here"' : ''}>Add</button>${J.u && ![HW, PB, PS].includes(J.u) ? '' : `<button class="btn" data-jed="${J.id}">Edit</button>`}<button class="btn" data-jrm="${J.id}">Delete</button>`,
+        b: `${!ph && jWh(J.id).length ? '<button class="btn wear-on" disabled>Wearing</button>' : `<button class="btn on" data-gjl="${J.id}"${ph && J.u ? ' disabled title="Uniques can\'t go here"' : ''}>Wear</button>`}${J.u && ![HW, PB, PS].includes(J.u) ? '' : `<button class="btn" data-jed="${J.id}">Edit</button>`}<button class="btn" data-jrm="${J.id}">Delete</button>`,
         at: ` data-glb="${J.id}"`,
         c: GP === J.id ? 'on' : ''
       })
@@ -14466,7 +14469,6 @@ function jPut(J, node) {
       e = jSock().find(i => !jAt(i));
     node = w ?? e;
     if (node === undefined) {
-      if (S.tab === 'gear' && gtab === 'etc') return jPutX(J);
       say(
         jSock().length
           ? 'No empty socket. Click a jewel socket on the passive tree and choose what to replace.'
@@ -17383,7 +17385,7 @@ function altCh(t) {
           wnR({
             t: `<span class="gr-n">${n + 1}&nbsp; ${esc(f ? flNm(x.c) : chBn(x.c.b))}</span>`,
             s: x.c.m.map(m => esc(f ? flKo(m) : chKo(m))).join('<br>'),
-            b: `<button class="btn on" data-fcw="${x.i}" data-fck="${x.k}">Wear</button>${gyV ? '' : `<button class="btn" data-fcx="${x.i}" data-fck="${x.k}">Delete</button>`}`
+            b: `${JSON.stringify(f ? flAt(+x.k.slice(-1)) : S.ch?.[+x.k.slice(-1)]) === JSON.stringify(x.c) ? '<button class="btn wear-on" disabled>Wearing</button>' : `<button class="btn on" data-fcw="${x.i}" data-fck="${x.k}">Wear</button>`}${gyV ? '' : `<button class="btn" data-fce="${x.i}" data-fck="${x.k}">Edit</button><button class="btn" data-fcx="${x.i}" data-fck="${x.k}">Delete</button>`}`
           })
         ).join('') || `<p class="dim">No ${f ? 'Flask' : 'Charm'} saved yet. Items you make with New in that slot are saved here.</p>`
       ),
@@ -17416,13 +17418,13 @@ function altBox(s) {
         L.map((x, k) =>
           wnR({
             im: gTh(x.z.k[1], x.z.q),
-            t: `<span class="gr-n">${k + 1}&nbsp; ${esc(altN(x.z))}</span>${x.w ? wOn : ''}`,
+            t: `<span class="gr-n">${k + 1}&nbsp; ${esc(altN(x.z))}</span>`,
             s: gyV
               ? x.z.d
                 ? gyTx(x.z.d)
                 : ''
               : gyEdH(`data-one="1" data-ald="${esc(x.q)}" data-i="${x.j}" aria-label="Recommended item note"`, x.z.d, 'When to use it and what to look for (type @ for skills)'),
-            b: `${x.w ? '' : `<button class="btn on" data-gal="on" data-s="${esc(x.q)}" data-i="${x.j}">Wear</button>`}${gyV ? '' : `<button class="btn" data-gal="rm" data-s="${esc(x.q)}" data-i="${x.j}">Delete</button>`}`,
+            b: `${x.w ? '<button class="btn wear-on" disabled>Wearing</button>' : `<button class="btn on" data-gal="on" data-s="${esc(x.q)}" data-i="${x.j}">Wear</button>`}${gyV ? '' : `<button class="btn" data-gal="ed" data-s="${esc(x.q)}" data-i="${x.j}">Edit</button><button class="btn" data-gal="rm" data-s="${esc(x.q)}" data-i="${x.j}">Delete</button>`}`,
             at: ` data-gal="see" data-s="${esc(x.q)}" data-i="${x.j}" data-k="${k}"`,
             c: k === gRs ? 'on' : ''
           })
@@ -17456,6 +17458,15 @@ document.addEventListener('click', e => {
   }
   if (d.gal === 'on') {
     altGo(d.s, L[i].o);
+    return;
+  }
+  // 수정: 그 장비를 낀 뒤 장비 수정하기 창을 연다
+  if (d.gal === 'ed') {
+    altGo(d.s, L[i].o);
+    gk = d.s;
+    gtab = 'all';
+    gShut();
+    gAct('edit');
     return;
   }
   if (d.gal === 'add') {
@@ -21182,7 +21193,7 @@ function szAct(v) {
   }
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-sz],[data-fcw],[data-fcx]');
+  const b = e.target.closest('[data-sz],[data-fcw],[data-fcx],[data-fce]');
   if (!b || b.disabled) return;
   const d = b.dataset;
   if (d.sz !== undefined) {
@@ -21192,7 +21203,7 @@ document.addEventListener('click', e => {
   const k = d.fck || gk,
     q = fcG(),
     y = fcK(k),
-    i = +(d.fcw ?? d.fcx),
+    i = +(d.fcw ?? d.fcx ?? d.fce),
     c = q[y]?.[i],
     n = +k.slice(-1);
   if (!c) return;
@@ -21209,6 +21220,14 @@ document.addEventListener('click', e => {
     return;
   }
   (f ? flPut : chPut)(n, JSON.parse(JSON.stringify(c)));
+  // 수정: 낀 뒤 수정하기 창을 연다
+  if (d.fce !== undefined) {
+    gk = k;
+    gtab = 'all';
+    gShut();
+    gAct('edit');
+    return;
+  }
   say(`${nm}: equipped.`);
 });
 let szT = 0;

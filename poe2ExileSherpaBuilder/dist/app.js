@@ -13219,7 +13219,8 @@ function gDet() {
 }
 // ---- 주얼 탭
 function gJtab() {
-  const L = jCel(),
+  // 패시브에서 연 주얼 소켓만 칸으로 보인다. 소켓이 없으면 빈 공간
+  const L = jCel().filter(z => z.on && z.nd !== undefined),
     full = L.every(z => z.J),
     n = L.length;
   if (gJn > n || (gJn === n && !full))
@@ -13239,8 +13240,10 @@ function gJtab() {
   const plus = `<span class="gv-jw c${n % 3}"><button class="gv-c plus" data-gj="${n}" aria-pressed="${gJn === n}" aria-label="다음 칸">+</button>${gTip === n ? '<span class="gv-tip" role="alert">앞에 있는 빈칸을 먼저 채우세요.</span>' : ''}</span>`;
   const b = z
     ? sel.J && jTr(sel.J, 0, 'Jewel ' + (gJn + 1))
-    : `<button class="btn on" data-gv="new">주얼 새로만들기</button><button class="btn" data-gv="uni">고유 주얼</button>${GM ? '' : '<button class="btn" data-gv="lib">보관함에서 넣기</button>'}`;
-  return `<div class="gv-eq jq"><section class="gv-inv"><div class="gv-jg">${L.map(cel).join('')}${plus}</div></section><section class="gv-det">${gHd('주얼', b, gMenu([gM('new', '주얼 새로만들기'), gM('edit', '주얼 수정하기', !z || (sel.J.u && ![HW, PB, PS].includes(sel.J.u))), gM('uni', '고유 주얼로 변경'), GM ? gM('box', '장비 보관함에 넣기', !z) : gM('lib', '주얼 보관함에서 넣기'), gM('clr', '비우기', !z, 'x')]))}<div class="gv-d2">${gCard('Jewel', z, { id: 'Jewel ' + (gJn + 1), trx: 'Jewel ' + (gJn + 1) })}<div class="gv-sd" id="gsd" data-key="Jewel ${gJn + 1}">${over ? '<p class="dn">붉은 테두리 주얼은 활성화된 슬롯이 없어서 계산에 안 들어가요. 패시브에서 주얼 슬롯을 더 찍으세요.</p>' : ''}${sel.J?.u === PS ? jPSi(sel.J, !gyV) : ''}${sin.length ? `<div class="gv-rc"><small class="dim">트리 밖 주얼 슬롯 (불러온 장비)</small>${sin.map(q => `<b class="nl ${jcl(jJ(q))}">${esc(jnm(jJ(q)))}</b>`).join('')}</div>` : ''}</div></div></section></div>`;
+    : !n
+      ? `<p class="dim">패시브에서 주얼 슬롯을 찍으면 칸이 생겨요.</p><button class="btn on" data-gv="new">주얼 새로만들기</button>`
+      : `<button class="btn on" data-gv="new">주얼 새로만들기</button><button class="btn" data-gv="uni">고유 주얼</button>${GM ? '' : '<button class="btn" data-gv="lib">보관함에서 넣기</button>'}`;
+  return `<div class="gv-eq jq"><section class="gv-inv"><div class="gv-jg">${L.map(cel).join('')}</div></section><section class="gv-det">${gHd('주얼', b, gMenu([gM('new', '주얼 새로만들기'), gM('edit', '주얼 수정하기', !z || (sel.J.u && ![HW, PB, PS].includes(sel.J.u))), gM('uni', '고유 주얼로 변경'), GM ? gM('box', '장비 보관함에 넣기', !z) : gM('lib', '주얼 보관함에서 넣기'), gM('clr', '비우기', !z, 'x')]))}<div class="gv-d2">${gCard('Jewel', z, { id: 'Jewel ' + (gJn + 1), trx: 'Jewel ' + (gJn + 1) })}<div class="gv-sd" id="gsd" data-key="Jewel ${gJn + 1}">${over ? '<p class="dn">붉은 테두리 주얼은 활성화된 슬롯이 없어서 계산에 안 들어가요. 패시브에서 주얼 슬롯을 더 찍으세요.</p>' : ''}${sel.J?.u === PS ? jPSi(sel.J, !gyV) : ''}${sin.length ? `<div class="gv-rc"><small class="dim">트리 밖 주얼 슬롯 (불러온 장비)</small>${sin.map(q => `<b class="nl ${jcl(jJ(q))}">${esc(jnm(jJ(q)))}</b>`).join('')}</div>` : ''}</div></div></section></div>`;
 }
 // 시뮬레이션 창 오른쪽: 지금 고른 대로 만든 아이템
 const gPrev = () =>
@@ -13509,7 +13512,7 @@ const gLib = () => {
         t: `<span class="nl ${J.u ? 'u' : ''}">${J.u ? `${T('고유 주얼', 'Unique jewel')} · ${esc(jnG(J))}` : esc(J.n && J.n !== jbn(J.b) ? `${jnB(J.b)} (${J.n})` : jnB(J.b))}</span>`,
         s: jLs(J).replace(/<br>/g, ' · '),
         d,
-        b: `<button class="btn on" data-gjl="${J.id}"${ph && J.u ? ' disabled title="고유는 못 끼워요"' : ''}>넣기</button>${J.u && ![HW, PB, PS].includes(J.u) ? '' : `<button class="btn" data-jed="${J.id}">수정</button>`}<button class="btn" data-jrm="${J.id}">삭제</button>`,
+        b: `${!ph && jWh(J.id).length ? '<button class="btn wear-on" disabled>착용 중</button>' : `<button class="btn on" data-gjl="${J.id}"${ph && J.u ? ' disabled title="고유는 못 끼워요"' : ''}>착용</button>`}${J.u && ![HW, PB, PS].includes(J.u) ? '' : `<button class="btn" data-jed="${J.id}">수정</button>`}<button class="btn" data-jrm="${J.id}">삭제</button>`,
         at: ` data-glb="${J.id}"`,
         c: GP === J.id ? 'on' : ''
       })
@@ -14468,7 +14471,6 @@ function jPut(J, node) {
       e = jSock().find(i => !jAt(i));
     node = w ?? e;
     if (node === undefined) {
-      if (S.tab === 'gear' && gtab === 'etc') return jPutX(J);
       say(
         jSock().length
           ? '빈 주얼 슬롯이 없어요. 패시브에서 주얼 슬롯을 눌러 바꿀 주얼을 고르세요.'
@@ -17385,7 +17387,7 @@ function altCh(t) {
           wnR({
             t: `<span class="gr-n">${n + 1}&nbsp; ${esc(f ? flNm(x.c) : chBn(x.c.b))}</span>`,
             s: x.c.m.map(m => esc(f ? flKo(m) : chKo(m))).join('<br>'),
-            b: `<button class="btn on" data-fcw="${x.i}" data-fck="${x.k}">착용</button>${gyV ? '' : `<button class="btn" data-fcx="${x.i}" data-fck="${x.k}">삭제</button>`}`
+            b: `${JSON.stringify(f ? flAt(+x.k.slice(-1)) : S.ch?.[+x.k.slice(-1)]) === JSON.stringify(x.c) ? '<button class="btn wear-on" disabled>착용 중</button>' : `<button class="btn on" data-fcw="${x.i}" data-fck="${x.k}">착용</button>`}${gyV ? '' : `<button class="btn" data-fce="${x.i}" data-fck="${x.k}">수정</button><button class="btn" data-fcx="${x.i}" data-fck="${x.k}">삭제</button>`}`
           })
         ).join('') || `<p class="dim">아직 담은 ${f ? '플라스크' : '호신부'}가 없어요. 그 칸에서 새로만들기로 만들면 여기에 담겨요.</p>`
       ),
@@ -17418,13 +17420,13 @@ function altBox(s) {
         L.map((x, k) =>
           wnR({
             im: gTh(x.z.k[1], x.z.q),
-            t: `<span class="gr-n">${k + 1}&nbsp; ${esc(altN(x.z))}</span>${x.w ? wOn : ''}`,
+            t: `<span class="gr-n">${k + 1}&nbsp; ${esc(altN(x.z))}</span>`,
             s: gyV
               ? x.z.d
                 ? gyTx(x.z.d)
                 : ''
               : gyEdH(`data-one="1" data-ald="${esc(x.q)}" data-i="${x.j}" aria-label="추천 장비 설명"`, x.z.d, '언제 쓰는지, 무엇을 챙길지 쓰세요 (@를 치면 스킬 목록)'),
-            b: `${x.w ? '' : `<button class="btn on" data-gal="on" data-s="${esc(x.q)}" data-i="${x.j}">착용</button>`}${gyV ? '' : `<button class="btn" data-gal="rm" data-s="${esc(x.q)}" data-i="${x.j}">삭제</button>`}`,
+            b: `${x.w ? '<button class="btn wear-on" disabled>착용 중</button>' : `<button class="btn on" data-gal="on" data-s="${esc(x.q)}" data-i="${x.j}">착용</button>`}${gyV ? '' : `<button class="btn" data-gal="ed" data-s="${esc(x.q)}" data-i="${x.j}">수정</button><button class="btn" data-gal="rm" data-s="${esc(x.q)}" data-i="${x.j}">삭제</button>`}`,
             at: ` data-gal="see" data-s="${esc(x.q)}" data-i="${x.j}" data-k="${k}"`,
             c: k === gRs ? 'on' : ''
           })
@@ -17458,6 +17460,15 @@ document.addEventListener('click', e => {
   }
   if (d.gal === 'on') {
     altGo(d.s, L[i].o);
+    return;
+  }
+  // 수정: 그 장비를 낀 뒤 장비 수정하기 창을 연다
+  if (d.gal === 'ed') {
+    altGo(d.s, L[i].o);
+    gk = d.s;
+    gtab = 'all';
+    gShut();
+    gAct('edit');
     return;
   }
   if (d.gal === 'add') {
@@ -21184,7 +21195,7 @@ function szAct(v) {
   }
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-sz],[data-fcw],[data-fcx]');
+  const b = e.target.closest('[data-sz],[data-fcw],[data-fcx],[data-fce]');
   if (!b || b.disabled) return;
   const d = b.dataset;
   if (d.sz !== undefined) {
@@ -21194,7 +21205,7 @@ document.addEventListener('click', e => {
   const k = d.fck || gk,
     q = fcG(),
     y = fcK(k),
-    i = +(d.fcw ?? d.fcx),
+    i = +(d.fcw ?? d.fcx ?? d.fce),
     c = q[y]?.[i],
     n = +k.slice(-1);
   if (!c) return;
@@ -21211,6 +21222,14 @@ document.addEventListener('click', e => {
     return;
   }
   (f ? flPut : chPut)(n, JSON.parse(JSON.stringify(c)));
+  // 수정: 낀 뒤 수정하기 창을 연다
+  if (d.fce !== undefined) {
+    gk = k;
+    gtab = 'all';
+    gShut();
+    gAct('edit');
+    return;
+  }
   say(`${nm}: 착용했어요.`);
 });
 let szT = 0;

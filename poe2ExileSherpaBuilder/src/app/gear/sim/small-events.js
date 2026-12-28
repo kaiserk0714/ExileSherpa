@@ -245,7 +245,7 @@ function szAct(v) {
   }
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-sz],[data-fcw],[data-fcx]');
+  const b = e.target.closest('[data-sz],[data-fcw],[data-fcx],[data-fce]');
   if (!b || b.disabled) return;
   const d = b.dataset;
   if (d.sz !== undefined) {
@@ -255,7 +255,7 @@ document.addEventListener('click', e => {
   const k = d.fck || gk,
     q = fcG(),
     y = fcK(k),
-    i = +(d.fcw ?? d.fcx),
+    i = +(d.fcw ?? d.fcx ?? d.fce),
     c = q[y]?.[i],
     n = +k.slice(-1);
   if (!c) return;
@@ -272,6 +272,14 @@ document.addEventListener('click', e => {
     return;
   }
   (f ? flPut : chPut)(n, JSON.parse(JSON.stringify(c)));
+  // 수정: 낀 뒤 수정하기 창을 연다
+  if (d.fce !== undefined) {
+    gk = k;
+    gtab = 'all';
+    gShut();
+    gAct('edit');
+    return;
+  }
   say(`${nm}: 착용했어요.`);
 });
 let szT = 0;

@@ -444,7 +444,6 @@ function jPut(J, node) {
       e = jSock().find(i => !jAt(i));
     node = w ?? e;
     if (node === undefined) {
-      if (S.tab === 'gear' && gtab === 'etc') return jPutX(J);
       say(
         jSock().length
           ? '빈 주얼 슬롯이 없어요. 패시브에서 주얼 슬롯을 눌러 바꿀 주얼을 고르세요.'

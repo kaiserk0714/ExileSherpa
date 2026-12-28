@@ -111,7 +111,7 @@ function altCh(t) {
           wnR({
             t: `<span class="gr-n">${n + 1}&nbsp; ${esc(f ? flNm(x.c) : chBn(x.c.b))}</span>`,
             s: x.c.m.map(m => esc(f ? flKo(m) : chKo(m))).join('<br>'),
-            b: `<button class="btn on" data-fcw="${x.i}" data-fck="${x.k}">착용</button>${gyV ? '' : `<button class="btn" data-fcx="${x.i}" data-fck="${x.k}">삭제</button>`}`
+            b: `${JSON.stringify(f ? flAt(+x.k.slice(-1)) : S.ch?.[+x.k.slice(-1)]) === JSON.stringify(x.c) ? '<button class="btn wear-on" disabled>착용 중</button>' : `<button class="btn on" data-fcw="${x.i}" data-fck="${x.k}">착용</button>`}${gyV ? '' : `<button class="btn" data-fce="${x.i}" data-fck="${x.k}">수정</button><button class="btn" data-fcx="${x.i}" data-fck="${x.k}">삭제</button>`}`
           })
         ).join('') || `<p class="dim">아직 담은 ${f ? '플라스크' : '호신부'}가 없어요. 그 칸에서 새로만들기로 만들면 여기에 담겨요.</p>`
       ),
@@ -144,13 +144,13 @@ function altBox(s) {
         L.map((x, k) =>
           wnR({
             im: gTh(x.z.k[1], x.z.q),
-            t: `<span class="gr-n">${k + 1}&nbsp; ${esc(altN(x.z))}</span>${x.w ? wOn : ''}`,
+            t: `<span class="gr-n">${k + 1}&nbsp; ${esc(altN(x.z))}</span>`,
             s: gyV
               ? x.z.d
                 ? gyTx(x.z.d)
                 : ''
               : gyEdH(`data-one="1" data-ald="${esc(x.q)}" data-i="${x.j}" aria-label="추천 장비 설명"`, x.z.d, '언제 쓰는지, 무엇을 챙길지 쓰세요 (@를 치면 스킬 목록)'),
-            b: `${x.w ? '' : `<button class="btn on" data-gal="on" data-s="${esc(x.q)}" data-i="${x.j}">착용</button>`}${gyV ? '' : `<button class="btn" data-gal="rm" data-s="${esc(x.q)}" data-i="${x.j}">삭제</button>`}`,
+            b: `${x.w ? '<button class="btn wear-on" disabled>착용 중</button>' : `<button class="btn on" data-gal="on" data-s="${esc(x.q)}" data-i="${x.j}">착용</button>`}${gyV ? '' : `<button class="btn" data-gal="ed" data-s="${esc(x.q)}" data-i="${x.j}">수정</button><button class="btn" data-gal="rm" data-s="${esc(x.q)}" data-i="${x.j}">삭제</button>`}`,
             at: ` data-gal="see" data-s="${esc(x.q)}" data-i="${x.j}" data-k="${k}"`,
             c: k === gRs ? 'on' : ''
           })
@@ -184,6 +184,15 @@ document.addEventListener('click', e => {
   }
   if (d.gal === 'on') {
     altGo(d.s, L[i].o);
+    return;
+  }
+  // 수정: 그 장비를 낀 뒤 장비 수정하기 창을 연다
+  if (d.gal === 'ed') {
+    altGo(d.s, L[i].o);
+    gk = d.s;
+    gtab = 'all';
+    gShut();
+    gAct('edit');
     return;
   }
   if (d.gal === 'add') {

@@ -8881,6 +8881,8 @@ function trL(s, sim) {
     const u = uOf(s),
       im = u ? null : imOf(s, u);
     if (u) return { u };
+    // 사이트 고유 목록에 없는 고유(새로 나온 고유 등)도 불러온 이름과 베이스로 고유 검색을 한다
+    if (im && im.rar === 'UNIQUE' && im.name) return { u: { n: im.name, b: im.base } };
     if (im && im.rar !== 'NONE')
       return { base: im.base, L: im.lines.filter((l, i) => !/^[IRC]$/.test(im.inf?.[i]?.g || '')), q: rqS(s, u) };
   }

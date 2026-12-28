@@ -1,9 +1,22 @@
+# 1.73.1 | 2026-12-28 | Fixed
+## Address
+- The address stays /poe2 while viewing boards
+- Reloading keeps the board you were viewing
+
 # 1.73.0 | 2026-12-28 | New feature
 ## Passive tree (official GGG data)
 - The passive map is drawn with node frames, icons, connections, masteries and class art from the official GGG tree export (grindinggear/poe2-skilltree-export)
 - Node and group positions use the official coordinates (full decimals), and calculations such as jewel radius use the same coordinates
 - Attribute nodes show the chosen attribute art, and class-specific nodes show that class's art
 - Tree art downloads once and is kept by the browser for a year
+
+# 1.72.20 | 2026-12-28 | Fixed
+## Home
+- Removed the Thanks for line
+
+# 1.72.19 | 2026-12-28 | Fixed
+## Notice
+- Added the GGG non-affiliation notice to the bottom of the home and build screens
 
 # 1.72.18 | 2026-12-28 | Fixed
 ## DPS (matching PoB)

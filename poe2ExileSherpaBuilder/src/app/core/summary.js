@@ -10,7 +10,8 @@ const njU = () => {
   njA = () => `<a class="lk" id="njb" href="${esc(njU())}" target="_blank" rel="noopener noreferrer" title="poe.ninja">유저 통계</a>`;
 function head() {
   $('src').innerHTML = njA();
-  if (!S.nw) $('hdn').innerHTML = IM && !GM ? imNote() : '';
+  // 새로 만든 빌드는 어디서 볼 수 있는지 알림 칸에 알려 준다
+  if (!S.nw) $('hdn').innerHTML = IM && !GM ? imNote() : NWD && !GM ? esc('빌드 보기에서 전직, 패시브, 스킬, 장비, 빌드 분석을 보실 수 있어요.') : '';
   // 직업, 전직, 레벨을 세 줄로 쌓는다
   // 새로 만들기 단계에서는 빈칸으로 둔다
   $('ttl').innerHTML = S.nw ? '' : `${esc(cn(D.C[S.cls].n))}<br>${esc(cn(S.asc))}<br>LEVEL-${S.lv}`;

@@ -1,3 +1,7 @@
+# 1.73.103 | 2026-12-28 | Add
+## Notice after making a build
+- After picking class, ascendancy and main skill, the notice area tells you where to see the build under Build View
+
 # 1.73.102 | 2026-12-28 | Change
 ## Notice instead of the new build window
 - Removed the new build window that opened on entry; with no build, the notice area shows the steps

@@ -130,7 +130,8 @@ const say = m => {
 };
 const S0 = JSON.stringify(S);
 // 저장된 빌드가 없으면 샘플 빌드 없이 새로 만들기(직업 고르기)로 시작한다
-let NOB = 0;
+let NOB = 0,
+  NWD = 0;
 try {
   const q0 = JSON.parse(localStorage.getItem('poe2gen') || '{}');
   NOB = !('cls' in q0);

@@ -29,6 +29,7 @@ const qbUp = () => {
 function gen(keep) {
   if (S.nw) {
     S.nw = 0;
+    NWD = 1;
     form();
   }
   if (!keep) {

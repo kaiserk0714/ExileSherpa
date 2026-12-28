@@ -1,3 +1,7 @@
+# 1.73.38 | 2026-12-28 | Fixed
+## Suggested passives
+- Added a divider between Remove and Add in the swap window
+
 # 1.73.37 | 2026-12-28 | Added
 ## Development rules
 - Added a resolution rule (develop for FHD) to checkRule.md

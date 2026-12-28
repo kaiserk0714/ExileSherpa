@@ -17425,6 +17425,10 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
   gap: 10px;
   margin-bottom: 8px;
 }
+.rpp > .add {
+  padding-left: 12px;
+  border-left: 2px solid color-mix(in srgb, var(--gold) 60%, transparent);
+}
 .rpp .del h6 {
   color: #ff8f84;
 }

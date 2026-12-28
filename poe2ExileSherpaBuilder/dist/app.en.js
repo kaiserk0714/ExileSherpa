@@ -12189,17 +12189,18 @@ const GIMG = AT + 'img/Art/2DItems/',
     const p = ITM && ((u && ITM.I[u.n]) || ITM.I[b]);
     return p ? GIMG + p + '.webp' : '';
   };
-// 그림은 주소만 연결한다. 못 불러오면 이름을 대신 보여 준다
+// 그림은 주소만 연결한다. 못 불러오면 저장된 '없음' 응답을 건너뛰어 한 번 더 받고, 그래도 없으면 이름을 대신 보여 준다
+const gRe = "if(!this.dataset.re){this.dataset.re=1;this.src+='?re=1';return}";
 const gPic = (u, b, nm) => {
   const p = gSrc(u, b);
   return p
-    ? `<img src="${esc(p)}" alt="" referrerpolicy="no-referrer" draggable="false" onerror="this.parentNode.classList.add('nf');this.remove()"><span class="gv-nm">${esc(nm)}</span>`
+    ? `<img src="${esc(p)}" alt="" referrerpolicy="no-referrer" draggable="false" onerror="${gRe}this.parentNode.classList.add('nf');this.remove()"><span class="gv-nm">${esc(nm)}</span>`
     : `<span class="gv-nm on">${esc(nm)}</span>`;
 };
 // 목록에 쓰는 작은 그림. n: 고유나 베이스의 영어 이름
 const gTh = (n, c = 'u', b = '') => {
   const p = gSrc({ n }, b || n);
-  return `<span class="gv-th g-${c}">${p ? `<img src="${esc(p)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
+  return `<span class="gv-th g-${c}">${p ? `<img src="${esc(p)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="${gRe}this.remove()">` : ''}</span>`;
 };
 const gNone = s => !s || !!(s.im && s.im.rar === 'NONE' && !uOf(s) && !s.cu),
   gW = k => /^Weapon/.test(k),

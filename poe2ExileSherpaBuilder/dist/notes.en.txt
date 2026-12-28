@@ -1,3 +1,7 @@
+# 1.73.28 | 2026-12-28 | Fixed
+## Gear
+- Fixed newly added pictures staying blank because of a cached old response
+
 # 1.73.27 | 2026-12-28 | Changed
 ## Passive
 - Renamed the right-hand 'Change passives' tab to 'Suggested passives' with just the count

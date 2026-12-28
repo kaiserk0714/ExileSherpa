@@ -7415,7 +7415,7 @@ function rbBox(s) {
           .map(k => `<option value="${esc(k)}"${k === RB.ct ? ' selected' : ''}>${CTN[k]}</option>`)
           .join('')}</select></label>`
       : ''
-  }<label>퀄리티<input type="number" id="rb-q" min="0" max="${mx}" value="${ql || RB.ct ? RB.q : 0}"${lk || (!ql && !RB.ct) ? ' disabled' : ''}><span>% (최대 ${mx})</span></label><span class="sp"></span><button class="btn" data-sm="sv" title="${GM ? '끼지 않고 장비 보관함에 넣어요' : '끼지 않고 만들어 둔 장비에 넣어요'}">저장</button><button class="btn on" data-rs="1"${RB.fk && wpNo(RB.slot, RB.kt) ? ' disabled' : ''}>착용</button>${trBtn(s, 1)}<button class="btn" data-rc="1">취소</button></div><div class="sm-g"><div class="c L" data-rbl="l">${smLeft()}${wnN((SW2 ? RM(2) + ' ' : '') + (gNw ? (RB.kt ? wpNm(RB.kt) : gKn(RB.slot)) : T(KOI.B[RB.b]?.[0], RB.b)))}</div><section class="p M">${smMid()}</section><div class="c R" id="gvpv">${gPrev()}</div></div></div>`;
+  }<label>퀄리티<input type="number" id="rb-q" min="0" max="${mx}" value="${ql || RB.ct ? RB.q : 0}"${lk || (!ql && !RB.ct) ? ' disabled' : ''}><span>% (최대 ${mx})</span></label><span class="sp"></span>${GM ? '<button class="btn" data-sm="sv" title="끼지 않고 장비 보관함에 넣어요">저장</button>' : ''}<button class="btn on" data-rs="1"${RB.fk && wpNo(RB.slot, RB.kt) ? ' disabled' : ''}>착용</button>${trBtn(s, 1)}<button class="btn" data-rc="1">취소</button></div><div class="sm-g"><div class="c L" data-rbl="l">${smLeft()}${wnN((SW2 ? RM(2) + ' ' : '') + (gNw ? (RB.kt ? wpNm(RB.kt) : gKn(RB.slot)) : T(KOI.B[RB.b]?.[0], RB.b)))}</div><section class="p M">${smMid()}</section><div class="c R" id="gvpv">${gPrev()}</div></div></div>`;
 }
 const rbUp = f => {
   const s2 = SW2;
@@ -20935,7 +20935,7 @@ function szBox() {
                 .map(k => `<option value="${esc(k)}"${k === SZ.ct ? ' selected' : ''}>${esc(CTN[k].match(/\((.+)\)/)[1])}</option>`)
                 .join('')}</select></label>`
             : ''
-        }<label>퀄리티<input type="number" id="sz-q" min="0" max="${mx}" value="${jw && !SZ.ct ? 0 : SZ.q}"${jw && (lk || !SZ.ct) ? ' disabled' : ''}><span>% (최대 ${mx})</span></label><span class="sp"></span><button class="btn" data-sz="sv" title="${jw ? '끼지 않고 장비 보관함에 넣어요' : GM ? '끼지 않고 장비 보관함에 넣어요' : `끼지 않고 만들어 둔 ${szF() ? '플라스크' : '호신부'}에 넣어요`}">저장</button><button class="btn on" data-sz="wr"${jw ? ' title="보관함에 넣고 끼워요"' : ''}>착용</button>${jw ? jTr(szJo(), 1, szId()) : szF() ? flTr(szC(), szId()) : chTr(szC(), szId())}<button class="btn" data-sz="x">취소</button></div><div class="sm-g"><div class="c L" data-rbl="l">${szLeft()}${wnN(jw ? jnB(SZ.b) : gNw ? (szF() ? '플라스크' : '호신부') : szF() ? T(KOI.B[SZ.b]?.[0], SZ.b) : chBn(SZ.b))}</div><section class="p M">${szMid()}</section><div class="c R" id="gvpv">${szPv()}</div></div></div>`;
+        }<label>퀄리티<input type="number" id="sz-q" min="0" max="${mx}" value="${jw && !SZ.ct ? 0 : SZ.q}"${jw && (lk || !SZ.ct) ? ' disabled' : ''}><span>% (최대 ${mx})</span></label><span class="sp"></span>${GM ? '<button class="btn" data-sz="sv" title="끼지 않고 장비 보관함에 넣어요">저장</button>' : ''}<button class="btn on" data-sz="wr"${jw ? ' title="보관함에 넣고 끼워요"' : ''}>착용</button>${jw ? jTr(szJo(), 1, szId()) : szF() ? flTr(szC(), szId()) : chTr(szC(), szId())}<button class="btn" data-sz="x">취소</button></div><div class="sm-g"><div class="c L" data-rbl="l">${szLeft()}${wnN(jw ? jnB(SZ.b) : gNw ? (szF() ? '플라스크' : '호신부') : szF() ? T(KOI.B[SZ.b]?.[0], SZ.b) : chBn(SZ.b))}</div><section class="p M">${szMid()}</section><div class="c R" id="gvpv">${szPv()}</div></div></div>`;
 }
 // 한도를 넘은 옵션은 뒤에서부터 뺀다
 const szTrim = () => {

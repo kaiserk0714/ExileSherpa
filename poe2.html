@@ -17671,10 +17671,12 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
 /* 빌드 분석 탭 줄의 세트 버튼은 세트 번호만 */
 .ba-t .zrsets button > span, .ba-t .zrsets button > .zrv { display: none; }
 .ba-t .zrsets button { min-width: 96px; justify-content: center; }
-.ba-t .zrsets button, .ba-t .zrsets button:first-child, .ba-t .zrsets button + button { border: 1px solid #566274; border-radius: 6px; }
-.ba-t .zrsets .s1.on { border-color: #ff6b6b; }
-.ba-t .zrsets .s2.on { border-color: #5fe08a; }
-.ba-t .zrsets .s3.on { border-color: #6fb0ff; }
+/* 뒤에 오는 묶음 버튼 규칙(.dp-t)보다 앞서도록 id를 붙임 */
+#main .ba-t .zrsets { gap: 10px; }
+#main .ba-t .zrsets button, #main .ba-t .zrsets button:first-child, #main .ba-t .zrsets button + button { border: 1px solid #566274; border-radius: 6px; }
+#main .ba-t .zrsets .s1.on { border-color: #ff6b6b; }
+#main .ba-t .zrsets .s2.on { border-color: #5fe08a; }
+#main .ba-t .zrsets .s3.on { border-color: #6fb0ff; }
 /* ExileSherpa 골드 디자인 (Agent.CF 시안). html[data-theme=gold] 일 때만 적용 */
 :root[data-theme=gold]{--bg:#14120e;--deep:#12100d;--pan:#25211a;--line:#493f2d;--ink:#faf8f5;--dim:#d1c4ad;--ac:#e8d5c0;--on:#14120e;--df:#6fdcab}
 :root[data-theme=gold] body{background:var(--bg);color:var(--ink)}

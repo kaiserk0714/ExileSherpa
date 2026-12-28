@@ -1,3 +1,7 @@
+# 1.73.67 | 2026-12-28 | Fixed
+## Build analysis
+- Set buttons are now separate buttons
+
 # 1.73.66 | 2026-12-28 | Fixed
 ## Gear
 - Jewel prefixes and suffixes now show their tier (T1). In PoB data each jewel modifier has only one tier, so all are T1

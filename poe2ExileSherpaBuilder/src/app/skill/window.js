@@ -109,17 +109,13 @@ function gwDraw(c) {
   }
   const su = !GU.mp && ['rec', 'all', 'lin'].includes(GU.tab),
     p = GU.pend && D.P.find(s => s.n === GU.pend);
-  $('gws').innerHTML = su
-    ? `<b>${esc(gn(c.g))} ${c.L.length}/${c.max}</b>${c.L.map((q, i) => `<button type="button" ${p ? 'data-gpk' : 'data-gsw'}="${i}" aria-pressed="${!p && GU.slot === i}">${sIc(q.s)}${esc(gn(q.s))}</button>`).join('')}${Array.from({ length: Math.max(0, c.max - c.L.length) }, () => '<span>빈 칸</span>').join('')}`
-    : '';
-  $('gws').classList.toggle('pk', !!p);
   if (su) {
     $('gtg').hidden = !(p || GU.slot >= 0 || c.L.length >= c.max);
     $('gtg').innerHTML = p
-      ? `<span><b>${esc(gn(p))}</b> 대신 뺄 젬을 위에서 누르세요.</span><button class="lk" data-gpx="1">취소</button>`
+      ? `<span><b>${esc(gn(p))}</b> 대신 뺄 젬을 보조 젬 목록에서 누르세요.</span><button class="lk" data-gpx="1">취소</button>`
       : GU.slot >= 0
         ? `<span><b>${esc(gn(c.L[GU.slot].s))}</b> 대신 넣을 젬을 고르세요.</span><button class="lk" data-gpx="1">취소</button>`
-        : '<span>칸이 다 찼어요. 위에서 뺄 젬을 누르고 새 젬을 고르세요.</span>';
+        : '<span>칸이 다 찼어요. 보조 젬 목록에서 뺄 젬을 누르고 새 젬을 고르세요.</span>';
   }
 }
 $('t-gem').addEventListener('click', e => {

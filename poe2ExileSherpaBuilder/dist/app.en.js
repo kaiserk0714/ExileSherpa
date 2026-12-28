@@ -5383,7 +5383,7 @@ $('t-gem').addEventListener(
       else {
         GU.pend = d.gin;
         gems();
-        $('gws').querySelector('button')?.focus({ preventScroll: true });
+        $('gC').querySelector('[data-gpk]')?.focus({ preventScroll: true });
         return;
       }
     } else if (d.gfill && !gRecL(c).length) return;
@@ -25585,17 +25585,13 @@ function gwDraw(c) {
   }
   const su = !GU.mp && ['rec', 'all', 'lin'].includes(GU.tab),
     p = GU.pend && D.P.find(s => s.n === GU.pend);
-  $('gws').innerHTML = su
-    ? `<b>${esc(gn(c.g))} ${c.L.length}/${c.max}</b>${c.L.map((q, i) => `<button type="button" ${p ? 'data-gpk' : 'data-gsw'}="${i}" aria-pressed="${!p && GU.slot === i}">${sIc(q.s)}${esc(gn(q.s))}</button>`).join('')}${Array.from({ length: Math.max(0, c.max - c.L.length) }, () => '<span>Empty socket</span>').join('')}`
-    : '';
-  $('gws').classList.toggle('pk', !!p);
   if (su) {
     $('gtg').hidden = !(p || GU.slot >= 0 || c.L.length >= c.max);
     $('gtg').innerHTML = p
-      ? `<span><b>${esc(gn(p))}</b> goes in. Click the gem above that it replaces.</span><button class="lk" data-gpx="1">Cancel</button>`
+      ? `<span><b>${esc(gn(p))}</b> goes in. In the support gem list, click the gem it replaces.</span><button class="lk" data-gpx="1">Cancel</button>`
       : GU.slot >= 0
         ? `<span><b>${esc(gn(c.L[GU.slot].s))}</b> will be replaced. Pick the new gem.</span><button class="lk" data-gpx="1">Cancel</button>`
-        : '<span>All slots are full. Click a gem above to remove, then pick a new one.</span>';
+        : '<span>All slots are full. Click a gem to remove in the support gem list, then pick a new one.</span>';
   }
 }
 $('t-gem').addEventListener('click', e => {

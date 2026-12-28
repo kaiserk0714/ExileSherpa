@@ -961,7 +961,7 @@ $('t-gem').addEventListener(
       else {
         GU.pend = d.gin;
         gems();
-        $('gws').querySelector('button')?.focus({ preventScroll: true });
+        $('gC').querySelector('[data-gpk]')?.focus({ preventScroll: true });
         return;
       }
     } else if (d.gfill && !gRecL(c).length) return;

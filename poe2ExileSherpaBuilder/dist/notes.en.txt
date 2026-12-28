@@ -1,3 +1,8 @@
+# 1.73.33 | 2026-12-28 | Removed
+## Skills
+- Removed the repeated row of equipped support gems from the right panel (Build View and Leveling Guide)
+- The hint now points to the support gem list in the center for picking the gem to replace
+
 # 1.73.32 | 2026-12-28 | Fixed
 ## Suggested passives
 - The Suggested passives panel and node popup now fit on one screen without scrolling. Row height follows the screen height and node count

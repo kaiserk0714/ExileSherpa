@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><title>Exile Sherpa - POE2 빌드</title><link rel="icon" type="image/png" href="favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="boot.js?v=93410675"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=5095aba4"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=b6a4aea2">
+<script src="boot.js?v=ac2a467d"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=5095aba4"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=b6a4aea2">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -17503,6 +17503,27 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
   min-height: 36px;
   margin-top: 8px;
 }
+/* 스킬 화면 오른쪽 칸: 젬 목록만 스크롤하고, 아래 안내·코멘트는 제목 한 줄로 접는다 */
+@media (min-width: 1181px) {
+  #gP #gW { flex: 1 1 0; min-height: 200px; }
+  #gP #gCm { flex: 0 1 auto; max-height: 50%; }
+}
+#gP #gCm h3 { margin: 8px 0 0; padding: 0; }
+#gP #gCm:not(.cl) h3 { margin-bottom: 8px; }
+#gCm h3 > button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 2px 2px; border: 0; background: none; box-shadow: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+#gCm h3 > button > span { flex: 1; min-width: 0; }
+#gCm h3 .mw { display: flex; align-items: center; gap: 5px; font-style: normal; }
+#gCm h3 .ch { flex: none; width: 8px; height: 8px; margin: 0 6px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(135deg) translate(-2px, 2px); }
+#gCm.cl h3 .ch { transform: rotate(-45deg) translate(-2px, 2px); }
+#gCm.cl > :not(h3) { display: none; }
+#gP #gls :is(ol, ul) { gap: 6px; }
+#gP #gW #gls .grc { gap: 8px; padding: 6px 10px; }
+#gP #gls .grc > .gr { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-width: 0; }
+#gP #gls .grc > .gr > b { margin: 0; font-size: 15.5px; }
+#gP #gls .grc > .gr > p { order: 1; flex: 1 0 100%; margin: 1px 0 0; font-size: 13.5px; line-height: 1.35; }
+#gP #gls .grc .gts { margin: 0; }
+#gP #gls .grc .grb { gap: 3px; }
+#gP #gls .grc .grb .btn { min-height: 30px; padding: 3px 10px; }
 /* ExileSherpa 골드 디자인 (Agent.CF 시안). html[data-theme=gold] 일 때만 적용 */
 :root[data-theme=gold]{--bg:#14120e;--deep:#12100d;--pan:#25211a;--line:#493f2d;--ink:#faf8f5;--dim:#d1c4ad;--ac:#e8d5c0;--on:#14120e;--df:#6fdcab}
 :root[data-theme=gold] body{background:var(--bg);color:var(--ink)}

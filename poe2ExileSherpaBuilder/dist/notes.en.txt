@@ -1,3 +1,9 @@
+# 1.73.34 | 2026-12-28 | Changed
+## Skills
+- The right panel no longer scrolls twice; only the gem list scrolls
+- The notes below (comments in the Leveling Guide) fold into one line and open on click
+- Made gem cards shorter and removed the "All slots are full" message
+
 # 1.73.33 | 2026-12-28 | Removed
 ## Skills
 - Removed the repeated row of equipped support gems from the right panel (Build View and Leveling Guide)

@@ -387,8 +387,10 @@ function sqPanel() {
   const g1 = gems;
   gems = function () {
     const v = g1.apply(this, arguments);
-    if (GU.sq && !sqWhy() && $('gCm'))
+    if (GU.sq && !sqWhy() && $('gCm')) {
       $('gCm').innerHTML = '<h3 class="gr">[ 종자 ] 안내</h3><p class="dim">무기를 끼워야 공격해요. 서로 다른 스킬을 쓸수록 피해가 늘어요.</p>';
+      cmFold('');
+    }
     return v;
   };
 }

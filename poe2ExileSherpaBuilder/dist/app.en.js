@@ -25557,6 +25557,16 @@ function gWin(on) {
     $('gq').focus({ preventScroll: true });
   }
 }
+// 오른쪽 아래 안내·코멘트는 제목 한 줄로 접어 두고, 누르면 펼친다. sub: 제목 옆에 보이는 경고 개수나 작성 여부
+function cmFold(sub) {
+  const h = $('gCm').querySelector('h3');
+  if (!h) return;
+  if (!h.querySelector('[data-cmf]'))
+    h.innerHTML = `<button type="button" data-cmf="1"><span>${h.innerHTML}</span><i class="mw"></i><i class="ch" aria-hidden="true"></i></button>`;
+  h.querySelector('.mw').innerHTML = sub;
+  h.firstChild.setAttribute('aria-expanded', !!GU.cmo);
+  $('gCm').classList.toggle('cl', !GU.cmo);
+}
 function gwDraw(c) {
   const vw = GM && gyV;
   GU.win = vw ? 0 : 1;
@@ -25569,9 +25579,13 @@ function gwDraw(c) {
   gTabs(c);
   if (!GM) {
     const own = !c.z || c.g.sp > 0 || c.z.tb,
-      h = own ? advBox('gem', w => w.m[0] !== 'few' && (!c.z || w.t === 'spi')) : '';
+      f = w => w.m[0] !== 'few' && (!c.z || w.t === 'spi'),
+      h = own ? advBox('gem', f) : '',
+      W = own ? advOf('gem').filter(f) : [],
+      cnt = lv => W.filter(w => (w.lv === 2) === (lv === 2)).length;
     $('gCm').dataset.l = '';
     $('gCm').innerHTML = `<h3>[ ${esc(gn(c.g))} ] Notes</h3><div class="gn-b">${h || '<p class="dim">Nothing to fix right now.</p>'}</div>`;
+    cmFold([2, 1].map(l => (cnt(l) ? `${tri(l, `${cnt(l)} warnings`)}<small class="tc${l === 2 ? '' : ' y'}">${cnt(l)}</small>` : '')).join(''));
   } else {
     const b = $('gCm'),
       k = nm ? '' : 'sk:' + c.g.n,
@@ -25582,20 +25596,27 @@ function gwDraw(c) {
       b.dataset.l = S.lang;
       b.innerHTML = `<h3>[ ${esc(gn(c.g))} ] comments</h3>${gyEdH(`data-cm="${esc(k)}" aria-label="${esc(gn(c.g))} comment"`, v, 'Write why and how you use it (type @ for the skill list)')}`;
     }
+    cmFold(v ? '<small class="dim">Written</small>' : '');
   }
   const su = !GU.mp && ['rec', 'all', 'lin'].includes(GU.tab),
     p = GU.pend && D.P.find(s => s.n === GU.pend);
   if (su) {
-    $('gtg').hidden = !(p || GU.slot >= 0 || c.L.length >= c.max);
+    $('gtg').hidden = !(p || GU.slot >= 0);
     $('gtg').innerHTML = p
       ? `<span><b>${esc(gn(p))}</b> goes in. In the support gem list, click the gem it replaces.</span><button class="lk" data-gpx="1">Cancel</button>`
       : GU.slot >= 0
         ? `<span><b>${esc(gn(c.L[GU.slot].s))}</b> will be replaced. Pick the new gem.</span><button class="lk" data-gpx="1">Cancel</button>`
-        : '<span>All slots are full. Click a gem to remove in the support gem list, then pick a new one.</span>';
+        : '';
   }
 }
 $('t-gem').addEventListener('click', e => {
   if (e.target.closest('[data-wsq]')) wsWin(1);
+  const f = e.target.closest('[data-cmf]');
+  if (f) {
+    GU.cmo = !GU.cmo;
+    f.setAttribute('aria-expanded', GU.cmo);
+    $('gCm').classList.toggle('cl', !GU.cmo);
+  }
 });
 // 무기 세트 창: 원래 화면을 그대로 가운데 창으로 띄운다
 const wsHd = () =>
@@ -26377,8 +26398,10 @@ function sqPanel() {
   const g1 = gems;
   gems = function () {
     const v = g1.apply(this, arguments);
-    if (GU.sq && !sqWhy() && $('gCm'))
+    if (GU.sq && !sqWhy() && $('gCm')) {
       $('gCm').innerHTML = '<h3 class="gr">[ Squire ] Notes</h3><p class="dim">The Squire needs a weapon to attack. Using different skills increases its damage.</p>';
+      cmFold('');
+    }
     return v;
   };
 }

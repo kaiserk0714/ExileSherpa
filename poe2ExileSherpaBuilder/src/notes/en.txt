@@ -1,3 +1,8 @@
+# 1.73.94 | 2026-12-28 | Change
+## Fixed build title and user stats button
+- The build title area is fixed to the width of the longest English ascendancy name
+- View user stats is now a tall three-line button at a fixed position
+
 # 1.73.93 | 2026-12-28 | Change
 ## Three-line build title, build switch removed
 - The build title now shows class, ascendancy and level on three lines

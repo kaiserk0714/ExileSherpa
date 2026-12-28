@@ -12462,13 +12462,17 @@ let ITM = null,
   gJn = 0,
   gTip = -1,
   guQ = '';
-const loadIT = async () => {
-  if (!ITM) {
+// 동시에 여러 곳에서 불러도 한 번만 받는다(받는 중인 요청을 같이 기다림). 실패하면 다음에 다시 받는다
+let ITP = null;
+const loadIT = () =>
+  (ITP ||= (async () => {
     const q = await fetch(AT + 'items.json?v=a206c040');
     if (!q.ok) throw 0;
     ITM = await q.json();
-  }
-};
+  })().catch(e => {
+    ITP = null;
+    throw e;
+  }));
 const GIMG = AT + 'img/Art/2DItems/',
   gSrc = (u, b) => {
     const p = ITM && ((u && ITM.I[u.n]) || ITM.I[b]);

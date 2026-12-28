@@ -1,3 +1,9 @@
+# 1.73.59 | 2026-12-28 | Fixed
+## Ascendancy
+- Art pieces inside the ascendancy board (node icons, frames, background) could stretch to the board size and draw on top of each other in some browsers (build view and leveling guide)
+## Speed
+- The item image list (items.json) was downloaded twice on first load and is now downloaded once
+
 # 1.73.58 | 2026-12-28 | Fixed
 ## Build analysis
 - Fixed build analysis tabs missing because the file was shipped empty

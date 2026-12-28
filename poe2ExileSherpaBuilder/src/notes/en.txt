@@ -1,3 +1,8 @@
+# 1.73.93 | 2026-12-28 | Change
+## Three-line build title, build switch removed
+- The build title now shows class, ascendancy and level on three lines
+- Removed the PoB character build and recommended build buttons; only View user stats remains
+
 # 1.73.92 | 2026-12-28 | Change
 ## Load/Save and Settings stacked
 - Stacked Load/Save (top) and Settings (bottom) in the header with the same color and a fixed width

@@ -9,10 +9,10 @@ const njU = () => {
   },
   njA = () => `<a class="lk" id="njb" href="${esc(njU())}" target="_blank" rel="noopener noreferrer" title="poe.ninja">유저 통계 보기</a>`;
 function head() {
-  $('src').innerHTML = `${GM ? '' : vSw()}${njA()}`;
+  $('src').innerHTML = njA();
   $('hdn').innerHTML = IM && !GM ? imNote() : '';
-  // 레벨은 이름 아래 줄에 둔다
-  $('ttl').innerHTML = `${esc(`${cn(D.C[S.cls].n)} - ${cn(S.asc)}`)}<br>LEVEL-${S.lv}`;
+  // 직업, 전직, 레벨을 세 줄로 쌓는다
+  $('ttl').innerHTML = `${esc(cn(D.C[S.cls].n))}<br>${esc(cn(S.asc))}<br>LEVEL-${S.lv}`;
   $('sum').textContent = '';
   hdDps();
 }

@@ -1125,10 +1125,10 @@ const njU = () => {
   },
   njA = () => `<a class="lk" id="njb" href="${esc(njU())}" target="_blank" rel="noopener noreferrer" title="poe.ninja">Player stats</a>`;
 function head() {
-  $('src').innerHTML = `${GM ? '' : vSw()}${njA()}`;
+  $('src').innerHTML = njA();
   $('hdn').innerHTML = IM && !GM ? imNote() : '';
-  // 레벨은 이름 아래 줄에 둔다
-  $('ttl').innerHTML = `${esc(`${cn(D.C[S.cls].n)} - ${cn(S.asc)}`)}<br>LEVEL-${S.lv}`;
+  // 직업, 전직, 레벨을 세 줄로 쌓는다
+  $('ttl').innerHTML = `${esc(cn(D.C[S.cls].n))}<br>${esc(cn(S.asc))}<br>LEVEL-${S.lv}`;
   $('sum').textContent = '';
   hdDps();
 }
@@ -3922,7 +3922,6 @@ async function im0Go() {
     await loadPob(S.pob, 1);
     form();
     tabs();
-    $('reimp')?.focus();
   } catch (e) {
     console.error(e);
     for (const k in S) delete S[k];
@@ -3933,16 +3932,6 @@ async function im0Go() {
     say('Could not reopen the character. The current build is unchanged.');
   }
 }
-// 제목 옆의 고정 단추: 불러온 캐릭터와 추천 빌드 가운데 지금 보는 쪽이 켜진다. 자리와 글자는 바뀌지 않는다
-const vSw = () =>
-  IM || S.im0
-    ? `<span class="vsw" role="group" aria-label="Build shown">${[
-        ['reimp', 'POB build', !!IM],
-        ['unimp', 'Recommended build', !IM]
-      ]
-        .map(([i, t, on]) => `<button id="${i}" class="${on ? 'on' : ''}" aria-pressed="${on}">${t}</button>`)
-        .join('')}</span>`
-    : '';
 const imNote = () => {
   const W = IM.W,
     L = [];
@@ -3953,25 +3942,6 @@ const imNote = () => {
     .filter(Boolean)
     .join(' ');
 };
-$('src').addEventListener('click', e => {
-  if (e.target.id === 'reimp') {
-    if (!IM) swRun('reimp', im0Go);
-    return;
-  }
-  if (e.target.id === 'unimp' && IM) {
-    try {
-      localStorage.setItem('poe2im0', JSON.stringify(S));
-      S.im0 = 1;
-    } catch (x) {}
-    swRun('unimp', () => {
-      S.ws = { on: 0 };
-      S.uni = 1;
-      S.uw = {};
-      gen();
-      form();
-    });
-  }
-});
 const dlg = $('dlg');
 $('imp').onclick = () => {
   $('dlgg').hidden = !GM;

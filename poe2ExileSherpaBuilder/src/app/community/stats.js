@@ -34,7 +34,6 @@ const ST_BTN = [
   ['build.file', '#game', '빌드 파일'],
   ['trade.open', 'a[href*="pathofexile.com/trade"], a[href*="poe.game.daum.net/trade"]', '거래소'],
   ['trade.settings', '#trb', '거래소 설정'],
-  ['gear.rec', '[data-gv="swap"]', '추천 장비'],
   ['build.summary', '#txt', '빌드 요약 복사'],
   ['guide.load', '#gyo', '가이드 불러오기'],
   ['build.restore', '#org', '빌드 되돌리기'],

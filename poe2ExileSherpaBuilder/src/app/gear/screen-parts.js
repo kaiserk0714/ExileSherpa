@@ -93,7 +93,7 @@ function gHdN(t, b, m) {
     n = GM && s ? (gySg().alt?.[s.id] || []).length : 0,
     ln = /<a |class="trs/.test(b);
   gnB = ln ? '' : b;
-  return `<div class="gv-dh"><h2>[ ${gtab === 'all' ? `${gW(gk) && (WS || gset === 2) ? RM(gset) + ' ' : ''}${esc(gKn(gk))}` : t} ]</h2><span class="gr"></span>${GM ? `<button class="btn cbk" data-gv="rec" aria-haspopup="dialog"${s ? '' : ' disabled title="이 칸은 추천 장비함을 쓸 수 없어요"'}>추천 장비함 <b>${n}</b></button>` : `<button class="btn" data-gv="swap" aria-haspopup="dialog"${s || gtab === 'etc' ? '' : ' disabled title="이 칸은 추천 장비가 없어요"'}>추천 장비</button>`}${GM && gyV ? '' : `${ln ? b : '<button class="btn gn-x" disabled>거래소</button>'}${m || '<button class="btn on" disabled>장비 메뉴 ▾</button>'}`}</div>`;
+  return `<div class="gv-dh"><h2>[ ${gtab === 'all' ? `${gW(gk) && (WS || gset === 2) ? RM(gset) + ' ' : ''}${esc(gKn(gk))}` : t} ]</h2><span class="gr"></span>${GM ? `<button class="btn cbk" data-gv="rec" aria-haspopup="dialog"${s ? '' : ' disabled title="이 칸은 추천 장비함을 쓸 수 없어요"'}>추천 장비함 <b>${n}</b></button>` : ''}${GM && gyV ? '' : `${ln ? b : '<button class="btn gn-x" disabled>거래소</button>'}${m || '<button class="btn on" disabled>장비 메뉴 ▾</button>'}`}</div>`;
 }
 function gRecW() {
   const s = gnRs();

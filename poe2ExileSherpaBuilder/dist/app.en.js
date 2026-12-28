@@ -134,6 +134,8 @@ const say = m => {
 const S0 = JSON.stringify(S);
 try {
   Object.assign(S, JSON.parse(localStorage.getItem('poe2gen') || '{}'));
+  // 빌드 보기에는 추천 장비가 없으므로 끼지 않고 담아만 둔 장비는 지운다
+  if (S.ri) S.ri = Object.fromEntries(Object.entries(S.ri).filter(([, z]) => z?.on));
 } catch (e) {}
 // 레벨링 가이드 화면(GM)에서는 S가 고른 구간의 빌드다. 원래 빌드는 poe2gen에 그대로 남고, 구간은 poe2guide2에 저장한다(26c-guide.js)
 const gyUd = (d, p) => {
@@ -8891,7 +8893,7 @@ const tuq = (u, b) => {
 // 위쪽 버튼(h)은 지금 카드에 보이는 아이템을 그대로 찾는다: 고유는 이름, 나머지는 붙어 있는 옵션(고정 옵션과 룬은 뺀다)
 function trL(s, sim) {
   const z = S.ri?.[s.id];
-  if (sim === 'h' && !(RB && RB.slot === s.id) && s.cu && z && !WU[s.id]) {
+  if (sim === 'h' && !(RB && RB.slot === s.id) && s.cu && z?.on && !WU[s.id]) {
     const I = new Set((AF.I[z.b] || []).map(tkey));
     return { base: z.b, L: z.l.filter(l => !I.delete(tkey(l))), C: z.cl, q: magZ(z) ? 'mg' : 'ra' };
   }
@@ -12288,115 +12290,6 @@ const addM = (L, ls) => {
     L.length
       ? L.map(([g, w]) => `<span class="sy"><b>${esc(gn(g))}</b> ${esc(w.join(', '))}</span>`).join('')
       : '<span class="dim">Nothing here boosts a skill directly. It\'s worn for its effect or survival.</span>';
-function recRow(o) {
-  return `<article class="rc${o.on ? ' on' : ''}"><div class="rch">${o.th || ''}<span class="gr">${o.name}${o.d !== undefined && !o.on ? ' ' + dpT(o.d) : ''}${o.pct ? ` <span class="us">${o.pct}</span>` : ''}${o.tag || ''}</span>${o.btn}</div><dl><dt>Why use it</dt><dd class="w">${o.why.join('<br>')}</dd><dt>Skill synergy</dt><dd>${synH(o.syn)}</dd>${o.lose && o.lose.length ? `<dt>You lose</dt><dd>${o.lose.map(esc).join(', ')}</dd>` : ''}</dl>${o.tab || ''}</article>`;
-}
-function gRecBox(s) {
-  const og = s.og || s,
-    w = WU[s.id],
-    now = X ? X.a.dps : 0,
-    rel = v => (now ? v / now - 1 : 0),
-    L = [],
-    own0 = mineS(og) && og.im.rar !== 'NONE' && !og.im0,
-    tgt = og.im && !og.im0 ? og.rec : { base: og.base, mods: og.mods },
-    rty = 'Rare ' + (og.key || '').split('|')[0].replace(' Hand ', ' Handed '),
-    ru = s.use.find(z => z[0] === rty) || s.use.filter(z => /^Rare/.test(z[0])).sort((a, b) => b[1] - a[1])[0];
-  if (tgt && tgt.base && tgt.base[0] && tgt.mods.length) {
-    const q = rareOpt(s, tgt.base, tgt.mods),
-      Ls = tgt.mods.map(m => m[0]),
-      on = !w && !s.cu && !own0 && !(s.im && s.im.rar === 'NONE'),
-      d = rel(q.full),
-      top = q.rows.filter(z => z.d >= 0.03).slice(0, 2);
-    const why = [
-      top.length
-        ? `You choose exactly the stats you need. Biggest DPS gains: ${top.map(z => `<b>${esc(z.ko)}</b>`).join(', ')}`
-        : (L => `This slot is more for survival than DPS.${L ? ` Look for: <b>${L}</b>` : ''}`)(jo(q.rows.filter(z => z.must).map(z => z.l)))
-    ];
-    if (q.mn && !on && rel(q.mn) >= 0.01) why.push(`Even with just the ${q.nm} must-haves at the "can settle for" values, DPS is ${pcD(rel(q.mn))} vs now.`);
-    L.push({
-      sc: 100 * Math.min(1.5, d) + (ru ? ru[1] : 0) * 0.5,
-      on,
-      d,
-      th: gTh(tgt.base[0], 'ra'),
-      name: dlk(tgt.base[0], bn(tgt.base), 'ra'),
-      pct: ru ? `${ru[1]}% wear ${esc(iname(ru[0]))}` : '',
-      why,
-      syn: addM(
-        skSyn(Ls, s),
-        top.map(z => z.l)
-      ),
-      lose: on ? [] : loseL(s, Ls),
-      tab: rareTab(q),
-      btn: `${trBtn(s)}<button class="btn" data-rbs="${esc(s.id)}">Simulate</button>${on ? '<button class="btn on" aria-pressed="true">Wearing</button>' : own0 || (og.im && og.im.u) ? `<button class="btn" data-orw="${esc(s.id)}">Wear</button>` : `<button class="btn" data-w="" data-sl="${esc(s.id)}">Wear</button>`}`
-    });
-  }
-  for (const q of [...REC[s.id], ...(s === r.E[0] ? REC.Swap : [])]) {
-    const on = !q.swap && w === q.u,
-      Lu = linU(s, q.u),
-      alt = s.name === '보조 무기',
-      d = q.swap || alt ? undefined : rel(dTry(s, mkIm(s, Lu, s.base, q.u), q.u)),
-      cr = q.swap || alt ? [] : carry(s, q.u),
-      R = reason(q).filter(
-        t =>
-          !/^실제 사용률은|actually use it\.$|^Used by |명 중 [\d.]+%가 써요|유저의 [\d.]+%가 써요\.$/.test(t) &&
-          t !== 'Its stats fit this build.'
-      ),
-      df = Lu.filter(l => DEFL.test(l) && !/\b(reduced|less)\b|broken|break|threshold.*you/i.test(l)),
-      sy = addM(
-        skSyn(Lu, s),
-        cr.map(z => z.l)
-      );
-    if (cr.length) R.push(`What raises DPS: ${cr.map(z => `<b>${esc(koL(z.l))}</b> (${pcD(-z.d)} without it)`).join(', ')}`);
-    if (R.length < 2 && df.length) R.push(`Survival: ${jo(df)}`);
-    const fxL = q.F.filter(f => f.ty === 'rule').map(f => uv(s, q.u, f.i));
-    if (R.length < 2 && fxL.length) R.push(`Special effect: ${fxL.slice(0, 2).map(esc).join(', ')}`);
-    if (!R.length) R.push(`Gives: ${jo(Lu)}`);
-    L.push({
-      sc:
-        (q.tier === 1 ? 200 : 0) + 100 * Math.min(1.5, d || 0) + q.pct * 0.5 + sy.length * 4 + (q.tier === 2 ? 10 : 0) - (q.swap ? 300 : 0),
-      on,
-      d,
-      th: gTh(q.u.n, 'u', q.u.b),
-      name: dlk(q.u.n, fulN(q.u), 'u'),
-      pct: q.pct ? `${q.pct}% of players` : '',
-      tag: q.x
-        ? ` <span class="tg">Added by you</span>`
-        : q.swap
-          ? ' <span class="tg">Weapon set 2</span>'
-          : q.tier === 1
-            ? ' <span class="tg t1">Key item</span>'
-            : '',
-      why: R,
-      syn: sy,
-      lose: on || q.swap ? [] : loseL(s, Lu, q.u),
-      btn: `${q.x ? `<button class="btn" data-ur="${esc(q.u.n)}" data-us="${esc(s.id)}">Remove from list</button>` : ''}${tuA(q.u).replace('class="lk', 'class="btn')}${wbtn(q, on)}`
-    });
-  }
-  if (own0 || s.cu || s.im0) {
-    const on = own0 && !w && !s.cu;
-    if (!on) {
-      const im = og.im0 || og.im,
-        Lo = (im?.lines || []).filter((l, i) => im.inf?.[i]?.g !== 'R');
-      if (own0 || (s.im0 && !s.im0.u))
-        L.push({
-          sc: 900,
-          on,
-          th: gTh(im.base, rqI(im)),
-          name: dlk(im.base, T(im.bk, im.base), rqI(im)),
-          tag: ' <span class="tg">My imported item</span>',
-          d: rel(dTry(s, { ...og, im, im0: undefined, cu: undefined, og: undefined }, null)),
-          why: [`This is the item you had on. ${jo(Lo, 4)}`],
-          syn: skSyn(Lo, s),
-          btn:
-            s.im0 && !w
-              ? `<button class="btn" data-orr="${esc(s.id)}">Wear</button>`
-              : `<button class="btn" data-w="" data-sl="${esc(s.id)}">Wear</button>`
-        });
-    }
-  }
-  L.sort((a, b) => b.sc - a.sc);
-  return `<section class="gb"><div class="gh"><h3>Suggested gear</h3><span>DPS is compared with what you wear now.${rnCur(s).length ? '  Your runes are moved over, up to that item\'s sockets.' : ''}</span></div>${L.map(recRow).join('') || '<p class="gi dim">No gear to suggest here. Find a unique above.</p>'}</section>`;
-}
 let afT = 0;
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-orw]');
@@ -13554,13 +13447,6 @@ function gDlg() {
       const F = juF();
       return guW('Swap to a unique jewel', nJ, 'Unique jewels', '', wnQ() + wnT('Jewel slot', `Jewel ${gJn + 1}`), F, J, cd);
     }
-    if (GD === 'swap')
-      return [
-        'Suggested jewels',
-        `<section class="gb"><div class="gh"><h3>Suggested rare jewel mods</h3><label>Base <select id="j-b">${[['', 'Best'], ...JBS.map(b => [b, jbn(b)])].map(([v, t]) => `<option value="${v}"${v === JB ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label></div><div class="gi">${jRec()
-          .map(z => jRR(z, gJnd()))
-          .join('')}<p class="dim">Values are the highest rolls.</p></div></section>`
-      ];
     return null;
   }
   if (c || f) {
@@ -13621,7 +13507,6 @@ function gDlg() {
       () => (s2 ? on2(() => gCard(gk, z, { id: trxK(gk, 1) })) : card())
     );
   }
-  if (GD === 'swap' && s && !s2 && !GM) return [`Suggested gear: ${esc(nm)}`, gRecBox(s)];
   return null;
 }
 const gJnd = () => {
@@ -26892,7 +26777,7 @@ function gHdN(t, b, m) {
     n = GM && s ? (gySg().alt?.[s.id] || []).length : 0,
     ln = /<a |class="trs/.test(b);
   gnB = ln ? '' : b;
-  return `<div class="gv-dh"><h2>[ ${gtab === 'all' ? `${gW(gk) && (WS || gset === 2) ? RM(gset) + ' ' : ''}${esc(gKn(gk))}` : t} ]</h2><span class="gr"></span>${GM ? `<button class="btn cbk" data-gv="rec" aria-haspopup="dialog"${s ? '' : ' disabled title="This slot cannot have suggested gear"'}>Suggested gear <b>${n}</b></button>` : `<button class="btn" data-gv="swap" aria-haspopup="dialog"${s || gtab === 'etc' ? '' : ' disabled title="No suggested gear for this slot"'}>Suggested gear</button>`}${GM && gyV ? '' : `${ln ? b : '<button class="btn gn-x" disabled>Trade</button>'}${m || '<button class="btn on" disabled>Gear menu ▾</button>'}`}</div>`;
+  return `<div class="gv-dh"><h2>[ ${gtab === 'all' ? `${gW(gk) && (WS || gset === 2) ? RM(gset) + ' ' : ''}${esc(gKn(gk))}` : t} ]</h2><span class="gr"></span>${GM ? `<button class="btn cbk" data-gv="rec" aria-haspopup="dialog"${s ? '' : ' disabled title="This slot cannot have suggested gear"'}>Suggested gear <b>${n}</b></button>` : ''}${GM && gyV ? '' : `${ln ? b : '<button class="btn gn-x" disabled>Trade</button>'}${m || '<button class="btn on" disabled>Gear menu ▾</button>'}`}</div>`;
 }
 function gRecW() {
   const s = gnRs();
@@ -29032,7 +28917,6 @@ const ST_BTN = [
   ['build.file', '#game', 'Build file'],
   ['trade.open', 'a[href*="pathofexile.com/trade"], a[href*="poe.game.daum.net/trade"]', 'Trade'],
   ['trade.settings', '#trb', 'Trade settings'],
-  ['gear.rec', '[data-gv="swap"]', 'Suggested gear'],
   ['build.summary', '#txt', 'Copy build summary'],
   ['guide.load', '#gyo', 'Import guide'],
   ['build.restore', '#org', 'Revert build'],

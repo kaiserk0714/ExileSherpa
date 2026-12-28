@@ -1,3 +1,8 @@
+# 1.73.78 | 2026-12-28 | Change
+## Removed Build View recommended gear
+- Removed the Recommended Gear button and window (gear and jewels) from the Build View gear screen
+- Gear stored but not worn in Build View is cleared and no longer used by trade search
+
 # 1.73.77 | 2026-12-28 | Fix
 ## Duplicate Recommended Gear title
 - Removed the repeated title in the Recommended Gear list header, keeping only the saved count

@@ -132,6 +132,8 @@ const say = m => {
 const S0 = JSON.stringify(S);
 try {
   Object.assign(S, JSON.parse(localStorage.getItem('poe2gen') || '{}'));
+  // 빌드 보기에는 추천 장비가 없으므로 끼지 않고 담아만 둔 장비는 지운다
+  if (S.ri) S.ri = Object.fromEntries(Object.entries(S.ri).filter(([, z]) => z?.on));
 } catch (e) {}
 // 레벨링 가이드 화면(GM)에서는 S가 고른 구간의 빌드다. 원래 빌드는 poe2gen에 그대로 남고, 구간은 poe2guide2에 저장한다(26c-guide.js)
 const gyUd = (d, p) => {
@@ -8893,7 +8895,7 @@ const tuq = (u, b) => {
 // 위쪽 버튼(h)은 지금 카드에 보이는 아이템을 그대로 찾는다: 고유는 이름, 나머지는 붙어 있는 옵션(고정 옵션과 룬은 뺀다)
 function trL(s, sim) {
   const z = S.ri?.[s.id];
-  if (sim === 'h' && !(RB && RB.slot === s.id) && s.cu && z && !WU[s.id]) {
+  if (sim === 'h' && !(RB && RB.slot === s.id) && s.cu && z?.on && !WU[s.id]) {
     const I = new Set((AF.I[z.b] || []).map(tkey));
     return { base: z.b, L: z.l.filter(l => !I.delete(tkey(l))), C: z.cl, q: magZ(z) ? 'mg' : 'ra' };
   }
@@ -12290,115 +12292,6 @@ const addM = (L, ls) => {
     L.length
       ? L.map(([g, w]) => `<span class="sy"><b>${esc(gn(g))}</b> ${esc(w.join(', '))}</span>`).join('')
       : '<span class="dim">스킬을 직접 키우는 옵션은 없어요. 특수 효과나 생존 때문에 써요.</span>';
-function recRow(o) {
-  return `<article class="rc${o.on ? ' on' : ''}"><div class="rch">${o.th || ''}<span class="gr">${o.name}${o.d !== undefined && !o.on ? ' ' + dpT(o.d) : ''}${o.pct ? ` <span class="us">${o.pct}</span>` : ''}${o.tag || ''}</span>${o.btn}</div><dl><dt>추천 이유</dt><dd class="w">${o.why.join('<br>')}</dd><dt>시너지 스킬</dt><dd>${synH(o.syn)}</dd>${o.lose && o.lose.length ? `<dt>감소 옵션</dt><dd>${o.lose.map(esc).join(', ')}</dd>` : ''}</dl>${o.tab || ''}</article>`;
-}
-function gRecBox(s) {
-  const og = s.og || s,
-    w = WU[s.id],
-    now = X ? X.a.dps : 0,
-    rel = v => (now ? v / now - 1 : 0),
-    L = [],
-    own0 = mineS(og) && og.im.rar !== 'NONE' && !og.im0,
-    tgt = og.im && !og.im0 ? og.rec : { base: og.base, mods: og.mods },
-    rty = 'Rare ' + (og.key || '').split('|')[0].replace(' Hand ', ' Handed '),
-    ru = s.use.find(z => z[0] === rty) || s.use.filter(z => /^Rare/.test(z[0])).sort((a, b) => b[1] - a[1])[0];
-  if (tgt && tgt.base && tgt.base[0] && tgt.mods.length) {
-    const q = rareOpt(s, tgt.base, tgt.mods),
-      Ls = tgt.mods.map(m => m[0]),
-      on = !w && !s.cu && !own0 && !(s.im && s.im.rar === 'NONE'),
-      d = rel(q.full),
-      top = q.rows.filter(z => z.d >= 0.03).slice(0, 2);
-    const why = [
-      top.length
-        ? `필요한 옵션만 골라 담을 수 있어요. DPS를 가장 많이 올리는 옵션: ${top.map(z => `<b>${esc(z.ko)}</b>`).join(', ')}`
-        : (L => `DPS보다 생존용 부위예요.${L ? ` 챙길 옵션: <b>${L}</b>` : ''}`)(jo(q.rows.filter(z => z.must).map(z => z.l)))
-    ];
-    if (q.mn && !on && rel(q.mn) >= 0.01) why.push(`필수 옵션 ${q.nm}개만 타협선으로 맞춰도 지금보다 DPS가 ${pcD(rel(q.mn))}예요.`);
-    L.push({
-      sc: 100 * Math.min(1.5, d) + (ru ? ru[1] : 0) * 0.5,
-      on,
-      d,
-      th: gTh(tgt.base[0], 'ra'),
-      name: dlk(tgt.base[0], bn(tgt.base), 'ra'),
-      pct: ru ? `유저 ${ru[1]}%가 ${esc(iname(ru[0]))} 착용` : '',
-      why,
-      syn: addM(
-        skSyn(Ls, s),
-        top.map(z => z.l)
-      ),
-      lose: on ? [] : loseL(s, Ls),
-      tab: rareTab(q),
-      btn: `${trBtn(s)}<button class="btn" data-rbs="${esc(s.id)}">시뮬레이션</button>${on ? '<button class="btn on" aria-pressed="true">착용 중</button>' : own0 || (og.im && og.im.u) ? `<button class="btn" data-orw="${esc(s.id)}">착용</button>` : `<button class="btn" data-w="" data-sl="${esc(s.id)}">착용</button>`}`
-    });
-  }
-  for (const q of [...REC[s.id], ...(s === r.E[0] ? REC.Swap : [])]) {
-    const on = !q.swap && w === q.u,
-      Lu = linU(s, q.u),
-      alt = s.name === '보조 무기',
-      d = q.swap || alt ? undefined : rel(dTry(s, mkIm(s, Lu, s.base, q.u), q.u)),
-      cr = q.swap || alt ? [] : carry(s, q.u),
-      R = reason(q).filter(
-        t =>
-          !/^실제 사용률은|actually use it\.$|^Used by |명 중 [\d.]+%가 써요|유저의 [\d.]+%가 써요\.$/.test(t) &&
-          t !== '수치 옵션이 이 빌드와 맞아요.'
-      ),
-      df = Lu.filter(l => DEFL.test(l) && !/\b(reduced|less)\b|broken|break|threshold.*you/i.test(l)),
-      sy = addM(
-        skSyn(Lu, s),
-        cr.map(z => z.l)
-      );
-    if (cr.length) R.push(`DPS를 올리는 옵션: ${cr.map(z => `<b>${esc(koL(z.l))}</b> (없으면 ${pcD(-z.d)})`).join(', ')}`);
-    if (R.length < 2 && df.length) R.push(`버티는 옵션: ${jo(df)}`);
-    const fxL = q.F.filter(f => f.ty === 'rule').map(f => uv(s, q.u, f.i));
-    if (R.length < 2 && fxL.length) R.push(`특수 효과: ${fxL.slice(0, 2).map(esc).join(', ')}`);
-    if (!R.length) R.push(`주는 옵션: ${jo(Lu)}`);
-    L.push({
-      sc:
-        (q.tier === 1 ? 200 : 0) + 100 * Math.min(1.5, d || 0) + q.pct * 0.5 + sy.length * 4 + (q.tier === 2 ? 10 : 0) - (q.swap ? 300 : 0),
-      on,
-      d,
-      th: gTh(q.u.n, 'u', q.u.b),
-      name: dlk(q.u.n, fulN(q.u), 'u'),
-      pct: q.pct ? `유저 ${q.pct}%` : '',
-      tag: q.x
-        ? ` <span class="tg">직접 추가</span>`
-        : q.swap
-          ? ' <span class="tg">무기 세트 2</span>'
-          : q.tier === 1
-            ? ' <span class="tg t1">필수급</span>'
-            : '',
-      why: R,
-      syn: sy,
-      lose: on || q.swap ? [] : loseL(s, Lu, q.u),
-      btn: `${q.x ? `<button class="btn" data-ur="${esc(q.u.n)}" data-us="${esc(s.id)}">목록에서 빼기</button>` : ''}${tuA(q.u).replace('class="lk', 'class="btn')}${wbtn(q, on)}`
-    });
-  }
-  if (own0 || s.cu || s.im0) {
-    const on = own0 && !w && !s.cu;
-    if (!on) {
-      const im = og.im0 || og.im,
-        Lo = (im?.lines || []).filter((l, i) => im.inf?.[i]?.g !== 'R');
-      if (own0 || (s.im0 && !s.im0.u))
-        L.push({
-          sc: 900,
-          on,
-          th: gTh(im.base, rqI(im)),
-          name: dlk(im.base, T(im.bk, im.base), rqI(im)),
-          tag: ' <span class="tg">불러온 내 장비</span>',
-          d: rel(dTry(s, { ...og, im, im0: undefined, cu: undefined, og: undefined }, null)),
-          why: [`원래 끼고 있던 장비예요. ${jo(Lo, 4)}`],
-          syn: skSyn(Lo, s),
-          btn:
-            s.im0 && !w
-              ? `<button class="btn" data-orr="${esc(s.id)}">착용</button>`
-              : `<button class="btn" data-w="" data-sl="${esc(s.id)}">착용</button>`
-        });
-    }
-  }
-  L.sort((a, b) => b.sc - a.sc);
-  return `<section class="gb"><div class="gh"><h3>추천 장비 목록</h3><span>DPS는 지금 낀 장비와 비교한 값이에요.${rnCur(s).length ? ' 룬은 쓰던 것을 그 장비 소켓 수만큼 옮겨 끼웠어요.' : ''}</span></div>${L.map(recRow).join('') || '<p class="gi dim">이 부위는 추천할 장비가 없어요. 위에서 고유를 찾아 끼우세요.</p>'}</section>`;
-}
 let afT = 0;
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-orw]');
@@ -13556,13 +13449,6 @@ function gDlg() {
       const F = juF();
       return guW('고유 주얼로 변경', nJ, '고유 주얼', '', wnQ() + wnT('주얼 칸', `주얼 ${gJn + 1}`), F, J, cd);
     }
-    if (GD === 'swap')
-      return [
-        '추천 주얼',
-        `<section class="gb"><div class="gh"><h3>희귀 주얼 추천 옵션</h3><label>베이스 <select id="j-b">${[['', '가장 좋은 것'], ...JBS.map(b => [b, jbn(b)])].map(([v, t]) => `<option value="${v}"${v === JB ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label></div><div class="gi">${jRec()
-          .map(z => jRR(z, gJnd()))
-          .join('')}<p class="dim">수치는 가장 높은 값이에요.</p></div></section>`
-      ];
     return null;
   }
   if (c || f) {
@@ -13623,7 +13509,6 @@ function gDlg() {
       () => (s2 ? on2(() => gCard(gk, z, { id: trxK(gk, 1) })) : card())
     );
   }
-  if (GD === 'swap' && s && !s2 && !GM) return [`${esc(nm)} 추천 장비`, gRecBox(s)];
   return null;
 }
 const gJnd = () => {
@@ -26894,7 +26779,7 @@ function gHdN(t, b, m) {
     n = GM && s ? (gySg().alt?.[s.id] || []).length : 0,
     ln = /<a |class="trs/.test(b);
   gnB = ln ? '' : b;
-  return `<div class="gv-dh"><h2>[ ${gtab === 'all' ? `${gW(gk) && (WS || gset === 2) ? RM(gset) + ' ' : ''}${esc(gKn(gk))}` : t} ]</h2><span class="gr"></span>${GM ? `<button class="btn cbk" data-gv="rec" aria-haspopup="dialog"${s ? '' : ' disabled title="이 칸은 추천 장비함을 쓸 수 없어요"'}>추천 장비함 <b>${n}</b></button>` : `<button class="btn" data-gv="swap" aria-haspopup="dialog"${s || gtab === 'etc' ? '' : ' disabled title="이 칸은 추천 장비가 없어요"'}>추천 장비</button>`}${GM && gyV ? '' : `${ln ? b : '<button class="btn gn-x" disabled>거래소</button>'}${m || '<button class="btn on" disabled>장비 메뉴 ▾</button>'}`}</div>`;
+  return `<div class="gv-dh"><h2>[ ${gtab === 'all' ? `${gW(gk) && (WS || gset === 2) ? RM(gset) + ' ' : ''}${esc(gKn(gk))}` : t} ]</h2><span class="gr"></span>${GM ? `<button class="btn cbk" data-gv="rec" aria-haspopup="dialog"${s ? '' : ' disabled title="이 칸은 추천 장비함을 쓸 수 없어요"'}>추천 장비함 <b>${n}</b></button>` : ''}${GM && gyV ? '' : `${ln ? b : '<button class="btn gn-x" disabled>거래소</button>'}${m || '<button class="btn on" disabled>장비 메뉴 ▾</button>'}`}</div>`;
 }
 function gRecW() {
   const s = gnRs();
@@ -29034,7 +28919,6 @@ const ST_BTN = [
   ['build.file', '#game', '빌드 파일'],
   ['trade.open', 'a[href*="pathofexile.com/trade"], a[href*="poe.game.daum.net/trade"]', '거래소'],
   ['trade.settings', '#trb', '거래소 설정'],
-  ['gear.rec', '[data-gv="swap"]', '추천 장비'],
   ['build.summary', '#txt', '빌드 요약 복사'],
   ['guide.load', '#gyo', '가이드 불러오기'],
   ['build.restore', '#org', '빌드 되돌리기'],

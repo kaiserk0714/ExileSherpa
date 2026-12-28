@@ -144,13 +144,6 @@ function gDlg() {
       const F = juF();
       return guW('고유 주얼로 변경', nJ, '고유 주얼', '', wnQ() + wnT('주얼 칸', `주얼 ${gJn + 1}`), F, J, cd);
     }
-    if (GD === 'swap')
-      return [
-        '추천 주얼',
-        `<section class="gb"><div class="gh"><h3>희귀 주얼 추천 옵션</h3><label>베이스 <select id="j-b">${[['', '가장 좋은 것'], ...JBS.map(b => [b, jbn(b)])].map(([v, t]) => `<option value="${v}"${v === JB ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label></div><div class="gi">${jRec()
-          .map(z => jRR(z, gJnd()))
-          .join('')}<p class="dim">수치는 가장 높은 값이에요.</p></div></section>`
-      ];
     return null;
   }
   if (c || f) {
@@ -211,7 +204,6 @@ function gDlg() {
       () => (s2 ? on2(() => gCard(gk, z, { id: trxK(gk, 1) })) : card())
     );
   }
-  if (GD === 'swap' && s && !s2 && !GM) return [`${esc(nm)} 추천 장비`, gRecBox(s)];
   return null;
 }
 const gJnd = () => {

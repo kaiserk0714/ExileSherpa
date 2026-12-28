@@ -4158,9 +4158,23 @@ const adIn = z => {
   const s9 = i => r.E.find(s => s.id === i);
   return E.unpack(z, (t, i) => (t === 'E' ? s9(i) : s9(i)?.rec));
 };
+// 점검을 한 화면(16ms)보다 짧게 잘라 돌려서 그동안에도 버튼이 눌리게 한다. 새 점검이 시작되면 그만둔다
+let adRun = 0;
+async function adSlice(g, id) {
+  for (;;) {
+    const t = performance.now();
+    do {
+      const z = g.next();
+      if (z.done) return z.value;
+    } while (performance.now() - t < 12);
+    await new Promise(ok => setTimeout(ok));
+    if (id !== adRun) return null;
+  }
+}
 function advise() {
   SYN = AV.themes(r, nodes, WU, S.syn);
   ADV = null;
+  adRun++;
   clearTimeout(advT);
   if (!IM) {
     marks();
@@ -4170,7 +4184,9 @@ function advise() {
   }
   marks();
   chk();
-  advT = setTimeout(() => {
+  const r0 = r,
+    id = ++adRun;
+  advT = setTimeout(async () => {
     try {
       const k = adKey(),
         old = ADK.get(k),
@@ -4180,15 +4196,20 @@ function advise() {
         ADV = hit;
         if (!ADC.has(k)) ADC.set(k, { A: ADV, E: r.E });
       } else {
-        ADV = AV.check(r, nodes, WU, S, RSV, X, isD, WS && (WS.x || !S.ws.my) ? WS : null, SYN);
-        ADV.W.push(...plWarn());
+        const A = await adSlice(AV.checkG(r, nodes, WU, S, RSV, X, isD, WS, SYN), id);
+        if (!A) return;
+        // 도는 동안 빌드가 바뀌었으면 버리고 새로 점검한다
+        if (r !== r0 || adKey() !== k) return advise();
+        A.W.push(...plWarn());
         // 바꿔도 나아지지 않는 부위는 문제로 세지 않는다
-        ADV.W = ADV.W.filter(w => w.m[0] !== 'weak' || anRr(r.E.find(s => s.id === w.key)).length);
+        A.W = A.W.filter(w => w.m[0] !== 'weak' || anRr(r.E.find(s => s.id === w.key)).length);
+        ADV = A;
         ADC.set(k, { A: ADV, E: r.E });
         if (ADC.size > ADC_MAX) ADC.delete(ADC.keys().next().value);
         keepPut('adv', 1, adOut);
       }
     } catch (e) {
+      if (id !== adRun) return;
       console.error(e);
       ADV = { W: [], tr: null };
     }
@@ -4421,6 +4442,7 @@ document.addEventListener(
     if (b && !b.disabled) {
       e.stopPropagation();
       const d = b.dataset;
+      if (!ADV && (d.fx || d.ag !== undefined || d.ax !== undefined || +d.prc)) return say('Checking the build. Try again in a moment.');
       if (d.fx === 'part' && ADV?.tr?.part) {
         const c = setCut(ADV.tr.part.L);
         setAsk(c, new Set(), () => {

@@ -1925,12 +1925,23 @@ function makeEngine(D, ASC, SPI) {
       n._k = w ? w[2] || n.k : n.k;
     }
   }
-  function tree(P, o, dv, its = 14) {
+  // 잘라서 돌리는 계산(제너레이터)을 끝까지 한 번에 돌린다
+  const drain = g => {
+    let z;
+    do z = g.next();
+    while (!z.done);
+    return z.value;
+  };
+  const tree = (...a) => drain(treeG(...a));
+  // 추천 트리. yield마다 멈췄다 이어 갈 수 있다
+  function* treeG(P, o, dv, its = 14) {
     const C = D.C[o.cls],
       start = C.st,
       val = new Map(),
       info = n => (n.e.w && (n.e.w[C.n] || n.e.w[o.asc])) || null;
+    let cn = 0;
     for (const n of N.values()) {
+      if (dv && !(++cn % 8)) yield;
       const w = info(n);
       const st = w ? w[1] : n.s;
       n._s = st;
@@ -2033,6 +2044,7 @@ function makeEngine(D, ASC, SPI) {
     let best = new Set(S),
       bs = total(S);
     for (let it = 0; it < its; it++) {
+      yield;
       const T = new Set(best);
       let cut = 0;
       for (let r = 0; r < 6 + (it % 3) * 5; r++) {
@@ -3642,6 +3654,8 @@ function makeEngine(D, ASC, SPI) {
   const API = {
     make,
     kept,
+    drain,
+    treeG,
     pack,
     unpack,
     madeOut,

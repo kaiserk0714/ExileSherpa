@@ -462,6 +462,11 @@ function tip(n) {
     $('tip').innerHTML = '<p class="dim">트리나 목록에서 노드를 누르면 효과를 보여 줘요.</p>';
     return;
   }
+  const rp = rpHit(n);
+  if (rp) {
+    $('tip').innerHTML = rpTip(n, rp);
+    return;
+  }
   const aw = advKey('tree', n.id);
   const on = nodes.includes(n.id) || VN().includes(n.id),
     p = on ? null : path(n.id),
@@ -471,7 +476,7 @@ function tip(n) {
     sq = SETS(),
     sk = sq ? (sq[1].has(n.id) ? 1 : sq[2].has(n.id) ? 2 : 0) : 0;
   $('tip').innerHTML =
-    `${(n.t === 4 && taJwH(n.id)) || nicH(n.id)}<b class="tpn">${esc(nm(n))}</b>${n.t < 3 ? ' ' + axTag(n) : ''}${sk ? ` ${tag2(sk)}` : on && sq ? ' <span class="tg">기본</span>' : IM && ADV?.tr?.part?.add.includes(n.id) ? ' <span class="tg t2">추천 노드</span>' : ''}${gvNow().has(n.id) ? ` <span class="tg t2">장비로 활성화: ${esc(gvNow().get(n.id))}</span>` : ''} ${v > 0.001 && !on ? `<span class="up">DPS ${pct(v)}</span>` : ''}<ul>${(n._s || n.s).map(i => `<li>${line(i)}</li>`).join('') || (n.t === 4 ? '<li class="jl0"></li>' : '')}${n.t === 3 && on ? `<li>추천: ${T(['힘', '민첩', '지능'][r.at[n.id] ?? 1], ['Strength', 'Dexterity', 'Intelligence'][r.at[n.id] ?? 1])}</li>` : ''}</ul>${n.t < 3 ? tipRole(n, on, p, sel === n.id) : ''}${aw ? `<div class="twn a1"><b>${esc(advTx(aw)[0].replace(nm(n) + ': ', ''))}</b><br>${esc(advTx(aw)[1])}</div>` : ''}${n.t === 4 ? jwTip(n, sel === n.id) : ''}${rpTip(n)}${on ? `<button class="btn" data-a="del">${n.t === 4 ? '패시브 환불' : '빼기'}</button>` : sk === 2 ? '<p class="dim">무기 세트 2에서만 찍는 노드예요.</p>' : tset === 2 && SETS() ? '<p class="dim">노드 추가는 무기 세트 1 화면에서 하세요. 세트 2는 거기에 맞춰 다시 골라요.</p>' : p ? `<button class="btn" data-a="add" ${p.length > left ? 'disabled' : ''}>찍기 (${p.length}포인트${p.length > left ? ', 남은 포인트 ' + left : ''})</button>` : ''}`;
+    `${(n.t === 4 && taJwH(n.id)) || nicH(n.id)}<b class="tpn">${esc(nm(n))}</b>${n.t < 3 ? ' ' + axTag(n) : ''}${sk ? ` ${tag2(sk)}` : on && sq ? ' <span class="tg">기본</span>' : IM && ADV?.tr?.part?.add.includes(n.id) ? ' <span class="tg t2">추천 노드</span>' : ''}${gvNow().has(n.id) ? ` <span class="tg t2">장비로 활성화: ${esc(gvNow().get(n.id))}</span>` : ''} ${v > 0.001 && !on ? `<span class="up">DPS ${pct(v)}</span>` : ''}<ul>${(n._s || n.s).map(i => `<li>${line(i)}</li>`).join('') || (n.t === 4 ? '<li class="jl0"></li>' : '')}${n.t === 3 && on ? `<li>추천: ${T(['힘', '민첩', '지능'][r.at[n.id] ?? 1], ['Strength', 'Dexterity', 'Intelligence'][r.at[n.id] ?? 1])}</li>` : ''}</ul>${n.t < 3 ? tipRole(n, on, p, sel === n.id) : ''}${aw ? `<div class="twn a1"><b>${esc(advTx(aw)[0].replace(nm(n) + ': ', ''))}</b><br>${esc(advTx(aw)[1])}</div>` : ''}${n.t === 4 ? jwTip(n, sel === n.id) : ''}${on ? `<button class="btn" data-a="del">${n.t === 4 ? '패시브 환불' : '빼기'}</button>` : sk === 2 ? '<p class="dim">무기 세트 2에서만 찍는 노드예요.</p>' : tset === 2 && SETS() ? '<p class="dim">노드 추가는 무기 세트 1 화면에서 하세요. 세트 2는 거기에 맞춰 다시 골라요.</p>' : p ? `<button class="btn" data-a="add" ${p.length > left ? 'disabled' : ''}>찍기 (${p.length}포인트${p.length > left ? ', 남은 포인트 ' + left : ''})</button>` : ''}`;
 }
 function path(id) {
   const S0 = new Set([r.T.start, ...nodes]),

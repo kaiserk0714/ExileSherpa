@@ -114,7 +114,7 @@ function pFix() {
   const el = $('tfx');
   if (!IM) {
     el.hidden = false;
-    el.innerHTML = `<div class="ph"><h3>추천 패시브</h3></div><div class="pb">${leanBox()}</div>`;
+    el.innerHTML = `${rpOn() ? '' : '<div class="ph"><h3>추천 패시브</h3></div>'}<div class="pb">${leanBox()}</div>`;
     return;
   }
   el.hidden = false;
@@ -134,7 +134,7 @@ function pFix() {
     wl = W.length ? `<ul class="avl">${W.map(w => advLi(w)).join('')}</ul>` : '',
     back =
       '<div class="pop"><div class="pt"><b>추천 패시브를 쓰는 중이에요</b></div><p>장비와 스킬은 내 것 그대로예요.</p><button class="btn" data-prc="0">내 패시브로 돌아가기</button></div>';
-  if (rpOn() && ADV && tset !== 2) {
+  if (rpOn()) {
     el.innerHTML = rpView(t, on, now, back);
     return;
   }
@@ -206,28 +206,38 @@ function rpView(t, on, now, back) {
   if (!Z[rpK] && Z[1 - rpK]) rpK = 1 - rpK;
   const c = Z[rpK],
     big = L => L.map(i => E.N.get(i)).filter(n => n.t === 1 || n.t === 2 || n.t === 4),
-    col = (h, L, k) =>
-      `<div class="rpc ${k}"><h6>${h}<span class="${k === 'del' ? 'dn' : 'up'}">${L.length}</span></h6>${L.map(n => `<button class="rpr${sel === n.id ? ' on' : ''}" data-tn="${n.id}">${(n.t === 4 && taJwH(n.id)) || nicH(n.id)}<span class="nn">${esc(nm(n))}</span></button>`).join('')}</div>`;
+    col = (h, L, k, w) =>
+      `<div class="rpc ${k}"><h6>${h} <span class="${k === 'del' ? 'dn' : 'up'}">${L.length}</span><small>${w}</small></h6>${L.map(n => `<button class="rpr${sel === n.id ? ' on' : ''}" data-tn="${n.id}" title="${esc(nm(n))}">${(n.t === 4 && taJwS(n.id)) || nicH(n.id)}<span class="nn">${esc(nm(n))}</span></button>`).join('')}</div>`;
   let b = '';
-  if (on) b = back;
+  if (!ADV) b = '<p class="dim">바꿀 곳을 계산하는 중…</p>';
+  else if (tset === 2) b = `<div>${advBox('ws') || '<p class="dim">세트 2 패시브는 바꿀 곳이 없어요.</p>'}${on ? back : ''}</div>`;
+  else if (on) b = back;
   else if (!c) b = '<p class="pok">지금 노드를 그대로 두는 게 좋아요.</p>' + keptT(t);
   else {
     const z = c.z,
-      sh = rpShort(z);
-    b = `<div class="rps"><div class="a"><span>지금 DPS ${fm(now)} → ${fm(now * (1 + z.d))}</span><span class="${rCl(z.d)}">${rPc(z.d)}</span></div><div class="b"><span>생존 <b class="${rCl(z.sv)}">${rPc(z.sv)}</b></span><span>환불 ${z.del.length}점 · 새로 ${z.add.length}점</span></div>${sh > 0 ? `<p class="rpw">패시브 포인트가 ${sh}점 모자라요</p>` : ''}</div><div class="rpcs">${col('제거', big(z.del), 'del')}${col('추가', big(z.add), 'add')}</div><p class="dim">노드를 누르면 지도 오른쪽에 교체 결과와 교체 버튼이 나와요.</p>${keptT(t)}${t && t.rad ? `<p class="dim">반경 주얼 근처 노드 ${t.rad}개는 효과를 계산할 수 없어서 그대로 뒀어요.</p>` : ''}`;
+      sh = rpShort(z),
+      D0 = big(z.del),
+      A0 = big(z.add);
+    b = `<div class="rps"><span>DPS ${fm(now)} → ${fm(now * (1 + z.d))} <b class="${rCl(z.d)}">${rPc(z.d)}</b></span><span>생존 <b class="${rCl(z.sv)}">${rPc(z.sv)}</b></span></div>${sh > 0 ? `<p class="rpw">패시브 포인트가 ${sh}점 모자라요</p>` : ''}<div class="rpcs" style="--n:${Math.max(D0.length, A0.length, 1)}">${col('제거', D0, 'del', `환불 ${z.del.length}점`)}${col('추가', A0, 'add', `새로 ${z.add.length}점`)}</div>`;
   }
-  return `<div class="pb rpv"><div class="rpt"><button class="btn" data-nb="p"${nbHas('p') ? '' : ' disabled'}>뒤로가기</button></div>${leanBox()}<div class="rpk" role="tablist">${Z.map((q, i) => `<button role="tab" data-rpk="${i}" class="${q ? 'rpa' : ''}${rpK === i ? ' on' : ''}" aria-selected="${rpK === i}"${q ? '' : ' disabled'}>${['저효율 노드 교체', '추천 노드 교체'][i]}</button>`).join('')}</div>${b}</div>`;
+  return `<div class="pb rpv">${leanBox()}<div class="rpk"><div role="tablist">${(ADV && tset !== 2 ? Z : []).map((q, i) => `<button role="tab" data-rpk="${i}" class="${q ? 'rpa' : ''}${rpK === i ? ' on' : ''}" aria-selected="${rpK === i}"${q ? '' : ' disabled'}>${['저효율 노드 교체', '추천 노드 교체'][i]}</button>`).join('')}</div><button class="btn" data-un="1"${HS.length ? '' : ' disabled'}>뒤로가기</button></div>${b}</div>`;
 }
-// 팝업 아래: 고른 노드가 지금 탭의 제거·추가에 있으면 교체 결과와 [교체]
-function rpTip(n) {
-  if (!rpOn() || bvK !== 1 || !ADV || tset === 2 || S.ed?.rp) return '';
-  const c = rpZ(ADV.tr)[rpK];
-  if (!c) return '';
+// 추천 패시브 탭에서 고른 노드가 지금 탭의 제거·추가에 있으면 [교체안, '제거'|'추가'], 아니면 null
+function rpHit(n) {
+  if (!rpOn() || bvK !== 1 || !ADV || tset === 2 || S.ed?.rp) return null;
+  const c = rpZ(ADV.tr)[rpK],
+    k = c && (c.z.del.includes(n.id) ? '제거' : c.z.add.includes(n.id) ? '추가' : '');
+  return k ? [c, k] : null;
+}
+// 추천 패시브 팝업: 노드 효과, 교체 결과(DPS·생존·유틸), [교체]만 한 화면에 넣는다
+function rpTip(n, [c, k]) {
   const z = c.z,
-    k = z.del.includes(n.id) ? '제거' : z.add.includes(n.id) ? '추가' : '';
-  if (!k) return '';
-  const sh = rpShort(z);
-  return `<div class="rpx"><h5>${c.h}: 이 노드는 ${k} 대상</h5>${axRows({ d: X ? z.d : 0, s: z.sv, df: z.df })}<p class="dim">환불 ${z.del.length}점, 새로 ${z.add.length}점</p>${sh > 0 ? `<p class="rpw">패시브 포인트가 ${sh}점 모자라요. 교체할 수 없어요</p>` : ''}<button class="btn go" ${c.a}${sh > 0 ? ' disabled' : ''}>교체</button></div>`;
+    sh = rpShort(z),
+    U = z.df.filter(q => q.ax === 'u' || (q.ax === 's' && Math.abs(z.sv) < 0.0005)),
+    l = (h, L) => (L.length ? `<p class="rpo"><b>${h}</b> ${L.slice(0, 3).map(q => esc(dfT(q))).join(', ')}${L.length > 3 ? ` 외 ${L.length - 3}개` : ''}</p>` : ''),
+    box = (a, h, v) => `<div><span><i style="background:${rcol(a)}"></i>${h}</span>${v}</div>`,
+    J = n.t === 4 && k === '제거' ? jwTip(n, 0) : '';
+  return `<div class="rph">${(n.t === 4 && taJwH(n.id)) || nicH(n.id)}<b class="tpn">${esc(nm(n))}</b><span class="tg ${k === '제거' ? 'del' : 'add'}">${k}</span></div>${J || `<ul>${(n._s || n.s).map(i => `<li>${line(i)}</li>`).join('')}</ul>`}<div class="rpx"><h5>${c.h} 결과</h5><div class="rpb">${box('d', 'DPS', `<b class="${rCl(z.d)}">${rPc(z.d)}</b>`)}${box('s', '생존', `<b class="${rCl(z.sv)}">${rPc(z.sv)}</b>`)}${box('u', '유틸', `<b class="dim">${U.length ? `옵션 ${U.length}개` : '변화 없음'}</b>`)}</div>${l('잃는 옵션', U.filter(q => q.v < 0))}${l('얻는 옵션', U.filter(q => q.v > 0))}${sh > 0 ? `<p class="rpw">패시브 포인트가 ${sh}점 모자라요. 교체할 수 없어요</p>` : ''}<button class="btn go" ${c.a}${sh > 0 ? ' disabled' : ''}>교체</button></div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-rpk]');

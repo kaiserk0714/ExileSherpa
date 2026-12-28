@@ -1,3 +1,9 @@
+# 1.73.32 | 2026-12-28 | Fixed
+## Suggested passives
+- The Suggested passives panel and node popup now fit on one screen without scrolling. Row height follows the screen height and node count
+- The popup shows only the node effect, the swap result and the Replace button (removal impact and reasons stay in the node list popup)
+- Fixed Back not undoing a Replace
+
 # 1.73.31 | 2026-12-28 | Fixed
 ## Menu
 - Fixed a folded tab group still looking selected while a board is open

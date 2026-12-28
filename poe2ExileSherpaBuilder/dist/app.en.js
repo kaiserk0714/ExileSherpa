@@ -1873,6 +1873,13 @@ function taJwH(id) {
     z = TA.d.sz['jewel-art'];
   return `<span class="nic jwa" style="--rc:#ff9ac2;background:url('${AT}tree/jewel-art.webp?v=${TA.d.v['jewel-art']}') ${-f[0] * s}px ${-f[1] * s}px / ${z[0] * s}px ${z[1] * s}px no-repeat"></span>`;
 }
+// 크기가 변하는 칸(추천 패시브 목록)용 주얼 그림. 없으면 빈 문자열
+function taJwS(id) {
+  const J = taOK() && nodes.includes(id) && jAt(id),
+    A = J && TA.d.f['jewel-art'],
+    f = A && ((J.rar === 'UNIQUE' && A[J.name]) || A[J.base]);
+  return f ? `<span class="nic"><svg viewBox="0 0 40 40">${taSvF('jewel-art', f, 20, 20, 40)}</svg></span>` : '';
+}
 // ---- 전직 판
 function asc() {
   const m = E.AN[S.asc],
@@ -15688,7 +15695,7 @@ function pFix() {
   const el = $('tfx');
   if (!IM) {
     el.hidden = false;
-    el.innerHTML = `<div class="ph"><h3>Suggested passives</h3></div><div class="pb">${leanBox()}</div>`;
+    el.innerHTML = `${rpOn() ? '' : '<div class="ph"><h3>Suggested passives</h3></div>'}<div class="pb">${leanBox()}</div>`;
     return;
   }
   el.hidden = false;
@@ -15708,7 +15715,7 @@ function pFix() {
     wl = W.length ? `<ul class="avl">${W.map(w => advLi(w)).join('')}</ul>` : '',
     back =
       '<div class="pop"><div class="pt"><b>Using the suggested passives</b></div><p>Your gear and skills are unchanged.</p><button class="btn" data-prc="0">Back to my passives</button></div>';
-  if (rpOn() && ADV && tset !== 2) {
+  if (rpOn()) {
     el.innerHTML = rpView(t, on, now, back);
     return;
   }
@@ -15780,28 +15787,38 @@ function rpView(t, on, now, back) {
   if (!Z[rpK] && Z[1 - rpK]) rpK = 1 - rpK;
   const c = Z[rpK],
     big = L => L.map(i => E.N.get(i)).filter(n => n.t === 1 || n.t === 2 || n.t === 4),
-    col = (h, L, k) =>
-      `<div class="rpc ${k}"><h6>${h}<span class="${k === 'del' ? 'dn' : 'up'}">${L.length}</span></h6>${L.map(n => `<button class="rpr${sel === n.id ? ' on' : ''}" data-tn="${n.id}">${(n.t === 4 && taJwH(n.id)) || nicH(n.id)}<span class="nn">${esc(nm(n))}</span></button>`).join('')}</div>`;
+    col = (h, L, k, w) =>
+      `<div class="rpc ${k}"><h6>${h} <span class="${k === 'del' ? 'dn' : 'up'}">${L.length}</span><small>${w}</small></h6>${L.map(n => `<button class="rpr${sel === n.id ? ' on' : ''}" data-tn="${n.id}" title="${esc(nm(n))}">${(n.t === 4 && taJwS(n.id)) || nicH(n.id)}<span class="nn">${esc(nm(n))}</span></button>`).join('')}</div>`;
   let b = '';
-  if (on) b = back;
+  if (!ADV) b = '<p class="dim">Working out what to change…</p>';
+  else if (tset === 2) b = `<div>${advBox('ws') || '<p class="dim">Nothing to change in the set 2 passives.</p>'}${on ? back : ''}</div>`;
+  else if (on) b = back;
   else if (!c) b = '<p class="pok">Your current nodes are best left as they are.</p>' + keptT(t);
   else {
     const z = c.z,
-      sh = rpShort(z);
-    b = `<div class="rps"><div class="a"><span>DPS now ${fm(now)} → ${fm(now * (1 + z.d))}</span><span class="${rCl(z.d)}">${rPc(z.d)}</span></div><div class="b"><span>Defence <b class="${rCl(z.sv)}">${rPc(z.sv)}</b></span><span>Refund ${z.del.length} · New ${z.add.length}</span></div>${sh > 0 ? `<p class="rpw">${sh} more passive points needed</p>` : ''}</div><div class="rpcs">${col('Remove', big(z.del), 'del')}${col('Add', big(z.add), 'add')}</div><p class="dim">Click a node to see the result and the Replace button on the right of the map.</p>${keptT(t)}${t && t.rad ? `<p class="dim">${t.rad} passives near a radius jewel were kept, since their effect can't be calculated.</p>` : ''}`;
+      sh = rpShort(z),
+      D0 = big(z.del),
+      A0 = big(z.add);
+    b = `<div class="rps"><span>DPS ${fm(now)} → ${fm(now * (1 + z.d))} <b class="${rCl(z.d)}">${rPc(z.d)}</b></span><span>Defence <b class="${rCl(z.sv)}">${rPc(z.sv)}</b></span></div>${sh > 0 ? `<p class="rpw">${sh} more passive points needed</p>` : ''}<div class="rpcs" style="--n:${Math.max(D0.length, A0.length, 1)}">${col('Remove', D0, 'del', `${z.del.length} refunded`)}${col('Add', A0, 'add', `${z.add.length} new`)}</div>`;
   }
-  return `<div class="pb rpv"><div class="rpt"><button class="btn" data-nb="p"${nbHas('p') ? '' : ' disabled'}>Step back</button></div>${leanBox()}<div class="rpk" role="tablist">${Z.map((q, i) => `<button role="tab" data-rpk="${i}" class="${q ? 'rpa' : ''}${rpK === i ? ' on' : ''}" aria-selected="${rpK === i}"${q ? '' : ' disabled'}>${['Move only low-value nodes', 'Suggested node swap'][i]}</button>`).join('')}</div>${b}</div>`;
+  return `<div class="pb rpv">${leanBox()}<div class="rpk"><div role="tablist">${(ADV && tset !== 2 ? Z : []).map((q, i) => `<button role="tab" data-rpk="${i}" class="${q ? 'rpa' : ''}${rpK === i ? ' on' : ''}" aria-selected="${rpK === i}"${q ? '' : ' disabled'}>${['Move only low-value nodes', 'Suggested node swap'][i]}</button>`).join('')}</div><button class="btn" data-un="1"${HS.length ? '' : ' disabled'}>Step back</button></div>${b}</div>`;
 }
-// 팝업 아래: 고른 노드가 지금 탭의 제거·추가에 있으면 교체 결과와 [교체]
-function rpTip(n) {
-  if (!rpOn() || bvK !== 1 || !ADV || tset === 2 || S.ed?.rp) return '';
-  const c = rpZ(ADV.tr)[rpK];
-  if (!c) return '';
+// 추천 패시브 탭에서 고른 노드가 지금 탭의 제거·추가에 있으면 [교체안, '제거'|'추가'], 아니면 null
+function rpHit(n) {
+  if (!rpOn() || bvK !== 1 || !ADV || tset === 2 || S.ed?.rp) return null;
+  const c = rpZ(ADV.tr)[rpK],
+    k = c && (c.z.del.includes(n.id) ? 'Remove' : c.z.add.includes(n.id) ? 'Add' : '');
+  return k ? [c, k] : null;
+}
+// 추천 패시브 팝업: 노드 효과, 교체 결과(DPS·생존·유틸), [교체]만 한 화면에 넣는다
+function rpTip(n, [c, k]) {
   const z = c.z,
-    k = z.del.includes(n.id) ? 'Remove' : z.add.includes(n.id) ? 'Add' : '';
-  if (!k) return '';
-  const sh = rpShort(z);
-  return `<div class="rpx"><h5>${c.h}: this node is in ${k}</h5>${axRows({ d: X ? z.d : 0, s: z.sv, df: z.df })}<p class="dim">Refund ${z.del.length}, take ${z.add.length}</p>${sh > 0 ? `<p class="rpw">${sh} more passive points needed. Can't replace</p>` : ''}<button class="btn go" ${c.a}${sh > 0 ? ' disabled' : ''}>Swap</button></div>`;
+    sh = rpShort(z),
+    U = z.df.filter(q => q.ax === 'u' || (q.ax === 's' && Math.abs(z.sv) < 0.0005)),
+    l = (h, L) => (L.length ? `<p class="rpo"><b>${h}</b> ${L.slice(0, 3).map(q => esc(dfT(q))).join(', ')}${L.length > 3 ? `  and ${L.length - 3} more` : ''}</p>` : ''),
+    box = (a, h, v) => `<div><span><i style="background:${rcol(a)}"></i>${h}</span>${v}</div>`,
+    J = n.t === 4 && k === '제거' ? jwTip(n, 0) : '';
+  return `<div class="rph">${(n.t === 4 && taJwH(n.id)) || nicH(n.id)}<b class="tpn">${esc(nm(n))}</b><span class="tg ${k === '제거' ? 'del' : 'add'}">${k}</span></div>${J || `<ul>${(n._s || n.s).map(i => `<li>${line(i)}</li>`).join('')}</ul>`}<div class="rpx"><h5>${c.h}: result</h5><div class="rpb">${box('d', 'DPS', `<b class="${rCl(z.d)}">${rPc(z.d)}</b>`)}${box('s', 'Defence', `<b class="${rCl(z.sv)}">${rPc(z.sv)}</b>`)}${box('u', 'Utility', `<b class="dim">${U.length ? `${U.length} options` : 'no change'}</b>`)}</div>${l('Lost', U.filter(q => q.v < 0))}${l('Gained', U.filter(q => q.v > 0))}${sh > 0 ? `<p class="rpw">${sh} more passive points needed. Can't replace</p>` : ''}<button class="btn go" ${c.a}${sh > 0 ? ' disabled' : ''}>Swap</button></div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-rpk]');
@@ -21218,6 +21235,11 @@ function tip(n) {
     $('tip').innerHTML = '<p class="dim">Click a node on the tree or in the list to see its effects.</p>';
     return;
   }
+  const rp = rpHit(n);
+  if (rp) {
+    $('tip').innerHTML = rpTip(n, rp);
+    return;
+  }
   const aw = advKey('tree', n.id);
   const on = nodes.includes(n.id) || VN().includes(n.id),
     p = on ? null : path(n.id),
@@ -21227,7 +21249,7 @@ function tip(n) {
     sq = SETS(),
     sk = sq ? (sq[1].has(n.id) ? 1 : sq[2].has(n.id) ? 2 : 0) : 0;
   $('tip').innerHTML =
-    `${(n.t === 4 && taJwH(n.id)) || nicH(n.id)}<b class="tpn">${esc(nm(n))}</b>${n.t < 3 ? ' ' + axTag(n) : ''}${sk ? ` ${tag2(sk)}` : on && sq ? ' <span class="tg">Basic</span>' : IM && ADV?.tr?.part?.add.includes(n.id) ? ' <span class="tg t2">Suggested passive</span>' : ''}${gvNow().has(n.id) ? ` <span class="tg t2">Active from gear: ${esc(gvNow().get(n.id))}</span>` : ''} ${v > 0.001 && !on ? `<span class="up">DPS ${pct(v)}</span>` : ''}<ul>${(n._s || n.s).map(i => `<li>${line(i)}</li>`).join('') || (n.t === 4 ? '<li class="jl0"></li>' : '')}${n.t === 3 && on ? `<li>Pick: ${T(['Strength', 'Dexterity', 'Intelligence'][r.at[n.id] ?? 1], ['Strength', 'Dexterity', 'Intelligence'][r.at[n.id] ?? 1])}</li>` : ''}</ul>${n.t < 3 ? tipRole(n, on, p, sel === n.id) : ''}${aw ? `<div class="twn a1"><b>${esc(advTx(aw)[0].replace(nm(n) + ': ', ''))}</b><br>${esc(advTx(aw)[1])}</div>` : ''}${n.t === 4 ? jwTip(n, sel === n.id) : ''}${rpTip(n)}${on ? `<button class="btn" data-a="del">${n.t === 4 ? 'Refund passive' : 'Remove'}</button>` : sk === 2 ? '<p class="dim">Only taken in weapon set 2.</p>' : tset === 2 && SETS() ? '<p class="dim">Add passives in the weapon set 1 view. Set 2 is then picked again to match.</p>' : p ? `<button class="btn" data-a="add" ${p.length > left ? 'disabled' : ''}>Take (${p.length} points${p.length > left ? ', points left:  ' + left : ''})</button>` : ''}`;
+    `${(n.t === 4 && taJwH(n.id)) || nicH(n.id)}<b class="tpn">${esc(nm(n))}</b>${n.t < 3 ? ' ' + axTag(n) : ''}${sk ? ` ${tag2(sk)}` : on && sq ? ' <span class="tg">Basic</span>' : IM && ADV?.tr?.part?.add.includes(n.id) ? ' <span class="tg t2">Suggested passive</span>' : ''}${gvNow().has(n.id) ? ` <span class="tg t2">Active from gear: ${esc(gvNow().get(n.id))}</span>` : ''} ${v > 0.001 && !on ? `<span class="up">DPS ${pct(v)}</span>` : ''}<ul>${(n._s || n.s).map(i => `<li>${line(i)}</li>`).join('') || (n.t === 4 ? '<li class="jl0"></li>' : '')}${n.t === 3 && on ? `<li>Pick: ${T(['Strength', 'Dexterity', 'Intelligence'][r.at[n.id] ?? 1], ['Strength', 'Dexterity', 'Intelligence'][r.at[n.id] ?? 1])}</li>` : ''}</ul>${n.t < 3 ? tipRole(n, on, p, sel === n.id) : ''}${aw ? `<div class="twn a1"><b>${esc(advTx(aw)[0].replace(nm(n) + ': ', ''))}</b><br>${esc(advTx(aw)[1])}</div>` : ''}${n.t === 4 ? jwTip(n, sel === n.id) : ''}${on ? `<button class="btn" data-a="del">${n.t === 4 ? 'Refund passive' : 'Remove'}</button>` : sk === 2 ? '<p class="dim">Only taken in weapon set 2.</p>' : tset === 2 && SETS() ? '<p class="dim">Add passives in the weapon set 1 view. Set 2 is then picked again to match.</p>' : p ? `<button class="btn" data-a="add" ${p.length > left ? 'disabled' : ''}>Take (${p.length} points${p.length > left ? ', points left:  ' + left : ''})</button>` : ''}`;
 }
 function path(id) {
   const S0 = new Set([r.T.start, ...nodes]),

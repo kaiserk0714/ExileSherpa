@@ -437,7 +437,21 @@ document.addEventListener(
     const b = e.target.closest('[data-prc],[data-fx],[data-un],[data-ag],[data-ax],[data-sy]');
     if (b && !b.disabled) {
       e.stopPropagation();
-      advAct(b.dataset);
+      const d = b.dataset;
+      if (d.fx === 'part' && ADV?.tr?.part) {
+        const c = setCut(ADV.tr.part.L);
+        setAsk(c, new Set(), () => {
+          advAct(d);
+          const w = S.ws;
+          setKeep(c);
+          if (S.ws !== w) {
+            save();
+            gen(1);
+          }
+        });
+        return;
+      }
+      advAct(d);
     }
   },
   true

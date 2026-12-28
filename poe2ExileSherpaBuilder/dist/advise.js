@@ -371,7 +371,8 @@ function makeAdvise(D, E, K, Z, RO) {
     const run = q => sc(K.calc({ ...r, ...q }, o, nodes)),
       now = S.boss || !X ? sc(X) : run({});
     // 패시브
-    const tr = plan(r, nodes, o, M, S.ws.ns, on);
+    const gw = S.ws.gw,
+      tr = plan(r, nodes, o, gw ? { ...M, A: gw[0], B: gw[1] } : M, gw ? 0 : S.ws.ns, on);
     if (tr) {
       if (tr.free > 0) put('tree', endg ? 2 : 1, 'free', ['free', tr.free], null);
       const es = nodes.filter(i => N.get(i).t === 4 && !r.J.some(q => q.node === i));

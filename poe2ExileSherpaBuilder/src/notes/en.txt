@@ -1,3 +1,9 @@
+# 1.73.42 | 2026-12-28 | Fixed
+## Passive
+- Removing a node that also drops weapon set nodes behind it now asks first, showing how many are lost (Remove button, double-click on the map, Replace and Replace all in Suggested passives)
+- The swap window lists set 1 and set 2 nodes that would be lost
+- Swap points count weapon set points separately from base points, and new paths no longer run through nodes of one set only
+
 # 1.73.41 | 2026-12-28 | Changed
 ## Speed
 - Recommended builds and build checks are now kept and reused, so switching back and forth between the POB and recommended build is faster

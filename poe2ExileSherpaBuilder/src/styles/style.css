@@ -17562,3 +17562,21 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
 #swd .swp i { display: block; font-style: normal; will-change: transform; animation: swp 1s steps(99) both; }
 #swd .swp u { display: block; height: 44px; text-decoration: none; }
 @keyframes swp { to { transform: translateY(-99%); } }
+/* 세트 전용 노드가 같이 빠질 때 확인 창 */
+#setD {
+  width: min(480px, calc(100vw - 32px));
+}
+#setD .row {
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+.stw {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.stw .s1 {
+  color: #ff6b6b;
+}
+.stw .s2 {
+  color: #5fe08a;
+}

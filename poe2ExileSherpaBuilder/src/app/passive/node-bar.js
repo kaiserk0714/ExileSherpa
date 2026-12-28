@@ -31,4 +31,26 @@
     }
     info();
   };
+  // 노드를 뺄 때 뒤에 이어진 세트 전용 노드가 같이 빠지면 먼저 묻는다
+  const t1 = $('tip').onclick;
+  $('tip').onclick = e => {
+    if (e.target.dataset.a !== 'del' || GM || !SETS() || !nodes.includes(sel)) return t1(e);
+    const id = sel,
+      s = new Set(nodes);
+    s.delete(id);
+    const k = pReach(s),
+      c = setCut(nodes.filter(i => k.has(i)));
+    setAsk(c, new Set([id]), () => {
+      sel = id;
+      t1({ target: { dataset: { a: 'del' } } });
+      const w = S.ws;
+      setKeep(c);
+      if (S.ws !== w) {
+        save();
+        draw1();
+        info();
+        paint();
+      }
+    }, nodes.filter(i => !k.has(i)).length);
+  };
 }

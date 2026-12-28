@@ -4261,7 +4261,21 @@ document.addEventListener(
     const b = e.target.closest('[data-prc],[data-fx],[data-un],[data-ag],[data-ax],[data-sy]');
     if (b && !b.disabled) {
       e.stopPropagation();
-      advAct(b.dataset);
+      const d = b.dataset;
+      if (d.fx === 'part' && ADV?.tr?.part) {
+        const c = setCut(ADV.tr.part.L);
+        setAsk(c, new Set(), () => {
+          advAct(d);
+          const w = S.ws;
+          setKeep(c);
+          if (S.ws !== w) {
+            save();
+            gen(1);
+          }
+        });
+        return;
+      }
+      advAct(d);
     }
   },
   true
@@ -15856,38 +15870,108 @@ const rpZ = t => {
 const RS = { d: new Set(), a: new Set() };
 const rpAct = () => rpOn() && bvK === 1 && !!ADV && tset !== 2 && !S.ed?.rp && !!rpZ(ADV.tr)[rpK] && RS.d.size + RS.a.size > 0;
 // 고른 노드만 바꿨을 때: 딸려 빠지는 노드, 추가 노드까지 가는 길, 바뀐 뒤 노드 목록과 모자란 포인트
-const rpCalc = () => memo(`rp${rpK}|${[...RS.d].join()}|${[...RS.a].join()}`, rpRun);
+const rpCalc = () => memo(`rp${rpK}|${S.ws.on}|${[...RS.d].join()}|${[...RS.a].join()}`, rpRun);
+// 시작점에서 이어진 노드
+const pReach = S0 => {
+  const k = new Set([r.T.start]),
+    q = [r.T.start];
+  while (q.length)
+    for (const v of E.N.get(q.pop()).a)
+      if (S0.has(v) && !k.has(v)) {
+        k.add(v);
+        q.push(v);
+      }
+  return k;
+};
+// 세트 전용 노드가 정해져 있는지(PoB에서 불러왔거나 직접 정함). 아니면 바꿀 때마다 저절로 다시 나눈다
+const setFix = () => !!S.ws.gw || !!(IM && S.ws.im && !S.ws.ns);
+// 노드 목록을 L로 바꾸면 세트 1·2 전용 노드가 얼마나 빠지는지(a, b)와 포인트. 쓰는 포인트 = 공용 + 세트 1·2 가운데 많은 쪽
+function setCut(L) {
+  const Q = SETS(),
+    A = Q ? Q[1] : new Set(),
+    B = Q ? [...Q[2]] : [],
+    S1 = new Set(L),
+    com = L.filter(i => !A.has(i)),
+    c1 = new Set(com),
+    k0 = pReach(new Set([...nodes.filter(i => !A.has(i)), ...B])),
+    k1 = pReach(new Set([...com, ...B])),
+    B2 = B.filter(i => !c1.has(i) && (k1.has(i) || !k0.has(i))),
+    a = [...A].filter(i => !S1.has(i)),
+    b = B.filter(i => !c1.has(i) && !B2.includes(i)),
+    a1 = L.length - com.length,
+    fx = setFix(),
+    use0 = fx ? nodes.length - A.size + Math.max(A.size, B.length) : nodes.length,
+    pts = Math.max(r.T.pts, use0);
+  return { a, b, A1: [...A].filter(i => S1.has(i)), B2, n1: [A.size, a1], n2: [B.length, B2.length], fx, left0: pts - use0, left: pts - (fx ? com.length + Math.max(a1, B2.length) : L.length) };
+}
+// 세트 전용 노드 목록을 바꾼 뒤의 것으로 맞춘다. 저절로 나누는 세트는 다시 계산되므로 그대로 둔다
+function setKeep(c) {
+  if (S.ws.gw) S.ws = { ...S.ws, gw: [c.A1, c.B2] };
+  else if (c.fx && c.n2[0] !== c.n2[1]) S.ws = { ...S.ws, b2: c.B2 };
+}
+const setNm = L => {
+    const B = L.map(i => E.N.get(i)).filter(n => n.t === 1 || n.t === 2 || n.t === 4),
+      k = L.length - B.length;
+    return [...B.slice(0, 6).map(n => esc(nm(n))), ...(B.length > 6 ? [`주요 노드 ${B.length - 6}개 더`] : []), ...(k ? [`작은 노드 ${k}개`] : [])].join(', ');
+  },
+  setMsg = (c, by) =>
+    [
+      [1, c.a.filter(i => !by.has(i)), c.n1],
+      [2, c.b, c.n2]
+    ]
+      .filter(x => x[1].length)
+      .map(([k, L, n]) => `<li><b class="s${k}">세트 ${k} 전용 ${L.length}개</b> ${setNm(L)}${c.fx ? ` <small>(${n[0]}점 → ${n[1]}점)</small>` : ''}</li>`)
+      .join('');
+// 세트 전용 노드가 같이 빠지면 확인 창을 띄우고, 눌러야 go를 부른다. by: 직접 고른 노드
+function setAsk(c, by, go, n) {
+  const m = setMsg(c, by);
+  if (!m) return go();
+  let d = $('setD');
+  if (!d) {
+    d = document.createElement('dialog');
+    d.id = 'setD';
+    d.className = 'dl';
+    document.body.append(d);
+  }
+  d.innerHTML = `<h2>세트 전용 노드가 같이 빠져요</h2><p>빼려는 노드 뒤에 무기 세트 전용 노드가 이어져 있어요.</p>${n > 1 ? `<p>이어진 노드까지 모두 ${n}개가 빠져요.</p>` : ''}<ul class="stw">${m}</ul>${c.fx ? '' : '<p class="dim">세트 전용 노드는 바꾼 뒤 남은 노드로 다시 나눠요.</p>'}<div class="row"><button type="button" class="btn" value="0">취소</button><button type="button" class="btn go" value="1">그래도 빼기</button></div>`;
+  d.onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    d.close();
+    if (b.value === '1') go();
+  };
+  d.showModal();
+  d.querySelector('button').focus();
+}
 function rpRun() {
   const z = rpZ(ADV.tr)[rpK].z,
     D0 = RS.d,
     st0 = r.T.start,
-    reach = S0 => {
-      const k = new Set([st0]),
-        q = [st0];
-      while (q.length)
-        for (const v of E.N.get(q.pop()).a)
-          if (S0.has(v) && !k.has(v)) {
-            k.add(v);
-            q.push(v);
-          }
-      return k;
-    },
-    old = reach(new Set(nodes)),
+    Q0 = setFix() ? SETS() : null,
+    A = Q0 ? Q0[1] : new Set(),
+    B = Q0 ? Q0[2] : new Set(),
+    com = S0 => new Set([...S0].filter(i => !A.has(i))),
+    all = new Set(nodes),
+    old = pReach(all),
+    oldC = pReach(com(all)),
     left = new Set(nodes.filter(i => !D0.has(i))),
-    k1 = reach(left),
+    k1 = pReach(left),
+    kC = pReach(com(left)),
+    ok = i => (A.has(i) ? k1.has(i) || !old.has(i) : kC.has(i) || !oldC.has(i)),
     zd = new Set(z.del),
-    L = new Set([...left].filter(i => k1.has(i) || !old.has(i)));
-  // 뺀 노드로 가는 길만 남은 작은 노드(추천에서도 빼는 것)는 끝에서부터 함께 뺀다
+    L = new Set([...left].filter(ok));
+  // 뺀 노드로 가는 길만 남은 작은 노드(추천에서도 빼는 것)는 끝에서부터 함께 뺀다. 세트 2 전용 노드가 이어져 있으면 남긴다
   const q = nodes.filter(i => !L.has(i)).flatMap(i => E.N.get(i).a);
   while (q.length) {
     const i = q.pop(),
       n = E.N.get(i);
-    if (!L.has(i) || !zd.has(i) || (n.t !== 0 && n.t !== 3) || n.a.filter(v => L.has(v) || v === st0).length > 1) continue;
+    if (!L.has(i) || !zd.has(i) || (n.t !== 0 && n.t !== 3) || n.a.filter(v => L.has(v) || B.has(v) || v === st0).length > 1) continue;
     L.delete(i);
     q.push(...n.a);
   }
+  // 새 길은 공용 노드에서만 이어 간다(세트 전용 노드를 지나면 다른 세트에서 끊긴다)
   const way = (id, jw) => {
-    const pv = new Map([...L, st0].map(i => [i, 0])),
+    const pv = new Map([...com(L), st0].map(i => [i, 0])),
       Q = [...pv.keys()];
     for (let h = 0; h < Q.length; h++) {
       if (Q[h] === id || id.has?.(Q[h])) {
@@ -15897,7 +15981,7 @@ function rpRun() {
       }
       for (const v of E.N.get(Q[h]).a) {
         const n = E.N.get(v);
-        if (!n || pv.has(v) || n.t === 5 || n.hid || D0.has(v) || (n.t === 4 && !jw)) continue;
+        if (!n || pv.has(v) || n.t === 5 || n.hid || D0.has(v) || A.has(v) || (n.t === 4 && !jw)) continue;
         pv.set(v, Q[h]);
         Q.push(v);
       }
@@ -15905,7 +15989,7 @@ function rpRun() {
     return null;
   };
   // 길목을 빼서 끊어진 묶음은 다른 길로 다시 잇는다. 잇는 데 드는 점수가 묶음보다 크면 함께 뺀다
-  const cut = new Set([...left].filter(i => !L.has(i) && old.has(i) && !k1.has(i)));
+  const cut = new Set([...left].filter(i => !L.has(i) && !ok(i)));
   for (const i0 of [...cut]) {
     if (!cut.has(i0)) continue;
     const G = [i0];
@@ -15913,28 +15997,27 @@ function rpRun() {
     for (let h = 0; h < G.length; h++)
       for (const v of E.N.get(G[h]).a)
         if (cut.delete(v)) G.push(v);
-    if (G.every(i => zd.has(i) && [0, 3].includes(E.N.get(i).t))) continue;
-    const B = new Set(G),
-      w = way(B, 1);
-    if (w && w.filter(i => !B.has(i)).length < G.length) [...w, ...G].forEach(i => L.add(i));
+    if (G.every(i => A.has(i) || (zd.has(i) && [0, 3].includes(E.N.get(i).t)))) continue;
+    const H = new Set(G),
+      w = way(H, 1);
+    if (w && w.filter(i => !H.has(i)).length < G.length) [...w, ...G].forEach(i => L.add(i));
   }
   const W = new Set(RS.a),
     no = [];
   while (W.size) {
     const P = [...W].map(i => [i, L.has(i) ? [] : way(i) || way(i, 1)]),
-      ok = P.filter(x => x[1]).sort((a, b) => a[1].length - b[1].length)[0];
-    if (!ok) {
+      ok1 = P.filter(x => x[1]).sort((a, b) => a[1].length - b[1].length)[0];
+    if (!ok1) {
       no.push(...W);
       break;
     }
-    ok[1].forEach(i => L.add(i));
-    W.delete(ok[0]);
+    ok1[1].forEach(i => L.add(i));
+    W.delete(ok1[0]);
   }
-  const N0 = new Set(nodes),
+  const N1 = [...nodes.filter(i => L.has(i)), ...[...L].filter(i => !all.has(i))],
     del = nodes.filter(i => !L.has(i)),
-    add = [...L].filter(i => !N0.has(i)),
-    free = r.T.pts - nodes.length;
-  return { del, add, no, free, L: [...nodes.filter(i => L.has(i)), ...add], sh: add.length - del.length - free, ex: del.filter(i => E.N.get(i).t && E.N.get(i).t !== 3 && !D0.has(i)) };
+    c = setCut(N1);
+  return { del, add: N1.filter(i => !all.has(i)), no, L: N1, c, sh: -c.left, ex: del.filter(i => !A.has(i) && E.N.get(i).t && E.N.get(i).t !== 3 && !D0.has(i)) };
 }
 function rpView(t, on, now, back) {
   const Z = rpZ(t);
@@ -15986,20 +16069,23 @@ function rpTip() {
       : c.sh > 0
         ? `패시브 포인트가 ${c.sh}점 모자라요. 제거할 노드를 더 고르세요`
         : '';
-  return `<div class="rpx"><div class="rpp">${side('제거', 'd')}${side('추가', 'a')}</div><div class="rpb">${box('d', 'DPS', `<b class="${rCl(e.d)}">${rPc(e.d)}</b>`, `${fm(now)} → ${fm(now * (1 + e.d))}`)}${box('s', '생존', `<b class="${rCl(e.s)}">${rPc(e.s)}</b>`)}${box('u', '유틸', `<b class="dim">${U.length ? `옵션 ${U.length}개` : '변화 없음'}</b>`)}</div>${l('잃는 옵션', U.filter(q => q.v < 0))}${l('얻는 옵션', U.filter(q => q.v > 0))}${c.ex.length ? `<p class="rpo"><b class="dn">같이 빠지는 노드</b> ${c.ex.slice(0, 5).map(i => (jAt(i) ? esc(jnm(jJ(jAt(i)))) : esc(nm(E.N.get(i))))).join(', ')}${c.ex.length > 5 ? ` 외 ${c.ex.length - 5}개` : ''}</p>` : ''}<p class="rpo dim">길까지 합쳐 환불 ${c.del.length}점, 새로 ${c.add.length}점, 남은 포인트 ${c.free}점</p>${bad ? `<p class="rpw">${bad}</p>` : ''}<button class="btn go" data-rpg="1"${bad || !RS.a.size ? ' disabled' : ''}>교체</button></div>`;
+  return `<div class="rpx"><div class="rpp">${side('제거', 'd')}${side('추가', 'a')}</div><div class="rpb">${box('d', 'DPS', `<b class="${rCl(e.d)}">${rPc(e.d)}</b>`, `${fm(now)} → ${fm(now * (1 + e.d))}`)}${box('s', '생존', `<b class="${rCl(e.s)}">${rPc(e.s)}</b>`)}${box('u', '유틸', `<b class="dim">${U.length ? `옵션 ${U.length}개` : '변화 없음'}</b>`)}</div>${l('잃는 옵션', U.filter(q => q.v < 0))}${l('얻는 옵션', U.filter(q => q.v > 0))}${setMsg(c.c, RS.d) ? `<div class="rpw"><b>세트 전용 노드가 같이 빠져요</b><ul class="stw">${setMsg(c.c, RS.d)}</ul></div>` : ''}${c.ex.length ? `<p class="rpo"><b class="dn">같이 빠지는 노드</b> ${c.ex.slice(0, 5).map(i => (jAt(i) ? esc(jnm(jJ(jAt(i)))) : esc(nm(E.N.get(i))))).join(', ')}${c.ex.length > 5 ? ` 외 ${c.ex.length - 5}개` : ''}</p>` : ''}<p class="rpo dim">길까지 합쳐 ${c.del.length}개 빼고 ${c.add.length}개 찍어요. 남은 포인트 ${c.c.left0}점 → ${Math.max(0, c.c.left)}점</p>${bad ? `<p class="rpw">${bad}</p>` : ''}<button class="btn go" data-rpg="1"${bad || !RS.a.size ? ' disabled' : ''}>교체</button></div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-rps],[data-rpg]');
   if (!b || b.disabled) return;
   if (b.dataset.rpg) {
     const c = rpCalc();
-    RS.d.clear();
-    RS.a.clear();
-    sel = null;
-    redo(() => {
-      ES().nx = c.L;
-    });
-    say(`패시브를 바꿨어요. 환불 ${c.del.length}점, 새로 ${c.add.length}점.`);
+    setAsk(c.c, new Set(RS.d), () => {
+      RS.d.clear();
+      RS.a.clear();
+      sel = null;
+      redo(() => {
+        ES().nx = c.L;
+        setKeep(c.c);
+      });
+      say(`패시브를 바꿨어요. ${c.del.length}개 빼고 ${c.add.length}개 찍었어요.`);
+    }, c.del.length);
     return;
   }
   const s = RS[b.dataset.rps[0]],
@@ -21854,6 +21940,28 @@ nbFill = function (k) {
       save();
     }
     info();
+  };
+  // 노드를 뺄 때 뒤에 이어진 세트 전용 노드가 같이 빠지면 먼저 묻는다
+  const t1 = $('tip').onclick;
+  $('tip').onclick = e => {
+    if (e.target.dataset.a !== 'del' || GM || !SETS() || !nodes.includes(sel)) return t1(e);
+    const id = sel,
+      s = new Set(nodes);
+    s.delete(id);
+    const k = pReach(s),
+      c = setCut(nodes.filter(i => k.has(i)));
+    setAsk(c, new Set([id]), () => {
+      sel = id;
+      t1({ target: { dataset: { a: 'del' } } });
+      const w = S.ws;
+      setKeep(c);
+      if (S.ws !== w) {
+        save();
+        draw1();
+        info();
+        paint();
+      }
+    }, nodes.filter(i => !k.has(i)).length);
   };
 }
 // ---- 입력

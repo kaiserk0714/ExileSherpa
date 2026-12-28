@@ -1,3 +1,8 @@
+# 1.73.35 | 2026-12-28 | Changed
+## Header
+- Stacked the imported, recommended and player stats buttons in three equal rows
+- Renamed them to POB build and Recommended build
+
 # 1.73.34 | 2026-12-28 | Changed
 ## Skills
 - The right panel no longer scrolls twice; only the gem list scrolls

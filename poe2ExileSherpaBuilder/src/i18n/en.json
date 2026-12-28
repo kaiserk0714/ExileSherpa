@@ -2908,6 +2908,8 @@
 "불러온 캐릭터로 돌아왔어요.": "Back to the imported character.",
 "불러왔던 캐릭터가 이 브라우저에 없어요. PoB 불러오기로 다시 넣으세요.": "The imported character is not in this browser. Use Import PoB again.",
 "직업과 주력 스킬에 맞춰 사이트가 고른 패시브/스킬 젬/장비예요. §§": "Passives, skill gems and gear picked by the site for this class and main skill. §§",
+"POB 캐릭터 빌드": "POB build",
+"추천 캐릭터 빌드": "Recommended build",
 "추천 빌드": "Recommended",
 "추천 빌드로 바꿨어요. 불러온 캐릭터로 언제든 돌아갈 수 있어요.": "Switched to a recommended build. You can go back to the imported character anytime.",
 "캐릭터 이름 입력": "Character name",

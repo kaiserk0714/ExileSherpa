@@ -3686,8 +3686,8 @@ async function im0Go() {
 const vSw = () =>
   IM || S.im0
     ? `<span class="vsw" role="group" aria-label="Build shown">${[
-        ['reimp', 'Imported', !!IM],
-        ['unimp', 'Recommended', !IM]
+        ['reimp', 'POB build', !!IM],
+        ['unimp', 'Recommended build', !IM]
       ]
         .map(([i, t, on]) => `<button id="${i}" class="${on ? 'on' : ''}" aria-pressed="${on}">${t}</button>`)
         .join('')}</span>`

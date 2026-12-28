@@ -57,10 +57,12 @@ function taBack(on, z) {
   const c = taCls(),
     o = TA.d.ci[c],
     b = taBg(),
-    f = b && TA.d.bg[c.toLowerCase()]['class' + c + ':Class0'];
+    // PoB PassiveTreeView 701~713처럼 가운데 원(0, 0)에 맞춰 그리고, 전직을 골랐으면 그 전직 그림을 쓴다
+    a = TA.d.ab[r.o.asc],
+    f = b && TA.d.bg[c.toLowerCase()][(a && a[0] === c.toLowerCase() && a[1]) || 'class' + c + ':Class0'];
   if (f && o) {
     const w = f[2] * 2 * z;
-    cx.drawImage(b, f[0], f[1], f[2], f[3], sx({ x: o[0] }) - w / 2, sy({ y: o[1] }) - w / 2, w, w);
+    cx.drawImage(b, f[0], f[1], f[2], f[3], sx({ x: 0 }) - w / 2, sy({ y: 0 }) - w / 2, w, w);
   }
   taSpr('group-background', 'startNode:MainCircle', sx({ x: 0 }), sy({ y: 0 }), 4000 * z);
   for (const [x, y, i, g] of TA.d.m)

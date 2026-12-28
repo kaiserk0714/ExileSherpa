@@ -1,3 +1,7 @@
+# 1.73.52 | 2026-12-28 | Fixed
+## Passive
+- The class art in the centre of the map now fits inside the centre ring (same place and size as PoB) and shows the chosen ascendancy art
+
 # 1.73.51 | 2026-12-28 | Added
 ## Passive
 - Quest rewards (spirit, resistances, life and more) of a build imported from PoB are shown on the centre ring of the map with the in-game art. Received rewards are bright, missing act 1-5 rewards are dark with a warning mark

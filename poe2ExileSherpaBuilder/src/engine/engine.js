@@ -1915,6 +1915,16 @@ function makeEngine(D, ASC, SPI) {
     ['Mind Over Matter', P => !P.def.includes('es') && P.k.spell],
     ['Hollow Palm Technique', P => P.weapon === 'unarmed']
   ];
+  // 직업·전직에 따라 달라지는 노드 문구를 붙인다
+  function label(o) {
+    const C = D.C[o.cls].n;
+    for (const n of N.values()) {
+      const w = (n.e.w && (n.e.w[C] || n.e.w[o.asc])) || null;
+      n._s = w ? w[1] : n.s;
+      n._n = w && w[0] !== n.n ? w[0] : n.n;
+      n._k = w ? w[2] || n.k : n.k;
+    }
+  }
   function tree(P, o, dv, its = 14) {
     const C = D.C[o.cls],
       start = C.st,
@@ -3468,9 +3478,10 @@ function makeEngine(D, ASC, SPI) {
     }
     return R;
   }
-  // 같은 조건으로 다시 부르면 앞서 만든 결과를 복사해 준다. D의 객체는 그대로 가리킨다
+  // 최근 조건 몇 개의 결과를 남겨 두고(두 빌드를 오갈 때), 같은 조건으로 다시 부르면 앞서 만든 결과를 복사해 준다. D의 객체는 그대로 가리킨다
   const DO = new WeakSet([D.G, D.P, D.U].flat());
-  let last = null;
+  const MADE = new Map(),
+    MADE_MAX = 6;
   const cp = v => {
     if (!v || typeof v !== 'object' || DO.has(v)) return v;
     if (Array.isArray(v)) {
@@ -3531,11 +3542,19 @@ function makeEngine(D, ASC, SPI) {
       o.uni === 2 ? o.uw : 0,
       o.boost,
       o.im,
-      o.imN
+      o.imN,
+      API.sw3
     ]);
-    if (last && last.k === k) return cpR({ ...last.R, o: { ...o, keys: last.R.o.keys } });
+    const hit = MADE.get(k);
+    if (hit) {
+      MADE.delete(k);
+      MADE.set(k, hit);
+      label(o);
+      return cpR({ ...hit, o: { ...o, keys: hit.o.keys } });
+    }
     const R = !o.imN && opt.rate && /^(off|def)$/.test(o.style) ? styled(o) : generate(o);
-    last = { k, R: cpR(R) };
+    MADE.set(k, cpR(R));
+    if (MADE.size > MADE_MAX) MADE.delete(MADE.keys().next().value);
     return R;
   }
   // 전직·장비가 주는 스킬의 한국어 이름. 모르는 스킬이면 빈 글자

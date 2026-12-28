@@ -1,3 +1,8 @@
+# 1.73.41 | 2026-12-28 | Changed
+## Speed
+- Recommended builds and build checks are now kept and reused, so switching back and forth between the POB and recommended build is faster
+- Any change to the build is recalculated. DPS formulas are unchanged
+
 # 1.73.40 | 2026-12-28 | Changed
 ## Skills
 - The folded Guide bar at the bottom of the right panel is now a button at the end of the filter row. It opens right below

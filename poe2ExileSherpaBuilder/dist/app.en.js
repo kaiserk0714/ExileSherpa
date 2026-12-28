@@ -3981,6 +3981,25 @@ function marks() {
 }
 let SYN = { L: [], on: new Set(), near: new Set() };
 const SYK = ['stun', 'warcry', 'rage', 'ignite', 'freeze', 'shock', 'bleed', 'poison', 'crit', 'block', 'charge', 'minion'];
+// 점검 결과를 빌드 내용별로 남겨 두고, 내용이 하나라도 다르면 새로 계산한다
+const ADC = new Map(),
+  ADC_MAX = 6,
+  adKey = () => {
+    const { tab, lang, p0, im0, trx, ...q } = S,
+      it = s => [s.id, s.name, s.key, s.base?.[0], s.mods, s.im && [s.im.name, s.im.base, s.im.rar, s.im.lines]];
+    return JSON.stringify([
+      q,
+      nodes,
+      r.J,
+      r.E.map(it),
+      Object.keys(WU).map(i => [i, WU[i]?.n]),
+      X && [X.a.dps, X.b.dps],
+      WS?.x && [WS.x.a.dps, WS.x.b.dps],
+      RSV && RSV[0],
+      [...SYN.on],
+      [...SYN.near]
+    ]);
+  };
 function advise() {
   SYN = AV.themes(r, nodes, WU, S.syn);
   ADV = null;
@@ -3995,10 +4014,19 @@ function advise() {
   chk();
   advT = setTimeout(() => {
     try {
-      ADV = AV.check(r, nodes, WU, S, RSV, X, isD, WS, SYN);
-      ADV.W.push(...plWarn());
-      // 바꿔도 나아지지 않는 부위는 문제로 세지 않는다
-      ADV.W = ADV.W.filter(w => w.m[0] !== 'weak' || anRr(r.E.find(s => s.id === w.key)).length);
+      const k = adKey(),
+        hit = ADC.get(k);
+      if (hit) {
+        if (SYN.on.size) r.P.boost = [...new Set([...(S.boost || []), ...SYN.on])];
+        ADV = hit;
+      } else {
+        ADV = AV.check(r, nodes, WU, S, RSV, X, isD, WS, SYN);
+        ADV.W.push(...plWarn());
+        // 바꿔도 나아지지 않는 부위는 문제로 세지 않는다
+        ADV.W = ADV.W.filter(w => w.m[0] !== 'weak' || anRr(r.E.find(s => s.id === w.key)).length);
+        ADC.set(k, ADV);
+        if (ADC.size > ADC_MAX) ADC.delete(ADC.keys().next().value);
+      }
     } catch (e) {
       console.error(e);
       ADV = { W: [], tr: null };

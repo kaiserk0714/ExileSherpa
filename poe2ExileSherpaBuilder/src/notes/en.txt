@@ -1,3 +1,10 @@
+# 1.73.101 | 2026-12-28 | Change
+## New build window
+- New build now opens as a centered window where you pick class, ascendancy, main skill, style and target level (weapon uses the default)
+- During the new-build steps the build title, DPS and Build View screens stay empty
+- After Reset, the Leveling Guide build no longer shows in Build View
+- The left menu and the logo area stay in place
+
 # 1.73.100 | 2026-12-28 | Change
 ## Removed responsive layout, FHD fixed
 - Removed all width-based responsive rules; the layout is fixed to FHD (1920×1080)

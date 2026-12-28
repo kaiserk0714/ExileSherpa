@@ -210,7 +210,7 @@ if (fromHome)
   } catch (e) {}
 try {
   const q = JSON.parse(localStorage.getItem('poe2guide2') || 'null'),
-    g = q && q.on && !S.nw && gyOpen(q.L[q.i]),
+    g = q && q.on && !S.nw && !NOB && gyOpen(q.L[q.i]),
     s = g && g.sg[q.q];
   if (s) {
     GM = 1;

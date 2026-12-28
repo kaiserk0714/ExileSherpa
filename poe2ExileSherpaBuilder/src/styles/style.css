@@ -4139,7 +4139,7 @@ select:disabled,
 #sfoot p { margin: 0; }
 #sfoot #load { font-size: 12px; line-height: 1.5; padding: 0 8px 4px; }
 #sfoot #load[hidden] { display: none; }
-.nw #sfoot { display: none; }
+
 
   :root { --side: 184px; --foot: 136px; }
   #sfoot { position: fixed; left: 0; bottom: 0; z-index: 2; box-sizing: border-box; width: var(--side); height: var(--foot); padding: 8px 10px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; background: var(--rail); border-top: 1px solid var(--line); border-right: 1px solid var(--line); }
@@ -16547,4 +16547,40 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
   flex-direction: column;
   width: 180px;
   margin-left: 0;
+}
+
+/* 새 빌드 만들기: 화면 아래 박스 대신 가운데 창으로 띄운다. 왼쪽 메뉴와 아래 로고 칸은 그대로 둔다 */
+#nwb {
+  display: none !important;
+}
+#nwd[open] {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  z-index: 30;
+  width: 760px;
+}
+#nwf {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+}
+#nwf label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+#nwf select,
+#nwf .btn {
+  width: 100%;
+  min-height: 40px;
+}
+/* 새로 만들기 단계의 빌드 보기 화면과 DPS 칸은 자리만 남기고 비워 둔다 */
+.nw .tp,
+.nw #head #big {
+  visibility: hidden;
 }

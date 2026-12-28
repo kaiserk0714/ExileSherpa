@@ -211,7 +211,7 @@ if (fromHome)
   } catch (e) {}
 try {
   const q = JSON.parse(localStorage.getItem('poe2guide2') || 'null'),
-    g = q && q.on && !S.nw && gyOpen(q.L[q.i]),
+    g = q && q.on && !S.nw && !NOB && gyOpen(q.L[q.i]),
     s = g && g.sg[q.q];
   if (s) {
     GM = 1;
@@ -748,10 +748,14 @@ function nwUp() {
   const n = S.nw || 0;
   document.body.classList.toggle('nw', !!n);
   $('nwb').hidden = !n;
-  for (const i of ['wep', 'sty', 'lv']) $(i).disabled = !!n;
+  $('wep').disabled = !!n;
   $('asc').disabled = n === 1;
   $('skb').disabled = n === 1 || n === 2;
-  if (!n) return;
+  const d = $('nwd');
+  if (!n) {
+    if (d.open) d.close();
+    return;
+  }
   const ph = (id, t) => {
     $(id).querySelector('option[value=""]')?.remove();
     $(id).insertAdjacentHTML('afterbegin', `<option value="" selected disabled>${t}</option>`);
@@ -769,6 +773,16 @@ function nwUp() {
     ([t, v], i) =>
       `<li class="${i + 1 < n ? 'dn1' : i + 1 === n ? 'now' : ''}"${i + 1 === n ? ' aria-current="step"' : ''}><b>${t}</b><span>${i + 1 < n ? esc(v) : i + 1 === n ? '위에서 고르세요' : ''}</span></li>`
   ).join('');
+  // 새 빌드 만들기 창: 직업·전직·주력 스킬·성향·목표 레벨을 이 창에서 고른다. 무기는 기본값이 들어간다
+  const sel = (k, t, off) => `<label>${t}<select data-nw="${k}"${off ? ' disabled' : ''}>${$(k).innerHTML}</select></label>`;
+  $('nwf').innerHTML =
+    sel('cls', '직업') +
+    sel('asc', '전직', n === 1) +
+    `<label>주력 스킬<button type="button" class="btn${n === 3 ? ' on' : ''}" data-nw="skb"${n < 3 ? ' disabled' : ''}>${n === 3 ? '주력 스킬 고르기' : '전직부터 고르세요'}</button></label>` +
+    sel('sty', '성향') +
+    sel('lv', '목표 레벨');
+  for (const k of ['cls', 'asc', 'sty', 'lv']) $('nwf').querySelector(`[data-nw="${k}"]`).value = $(k).value;
+  if (!d.open) d.show();
 }
 function nwGo() {
   GM = gyE = 0;
@@ -801,6 +815,22 @@ function nwGo() {
   scrollTo(0, 0);
   $('cls').focus();
 }
+
+document.addEventListener('change', e => {
+  const k = e.target.dataset?.nw;
+  if (!k || !S.nw) return;
+  const v = e.target.value;
+  $(k).value = v;
+  if (k === 'cls' || k === 'asc') $(k).dispatchEvent(new Event('change'));
+  else {
+    if (k === 'sty') S.style = v;
+    else S.lv = +v;
+    save();
+  }
+});
+document.addEventListener('click', e => {
+  if (e.target.closest?.('[data-nw="skb"]') && S.nw) $('skb').click();
+});
 // 젬 퀄리티: 직접 바꾼 값, 불러온 값, 기본값(65레벨부터 20%) 순서
 let QB = 0,
   QM = {};
@@ -1127,7 +1157,8 @@ function head() {
   $('src').innerHTML = njA();
   $('hdn').innerHTML = IM && !GM ? imNote() : '';
   // 직업, 전직, 레벨을 세 줄로 쌓는다
-  $('ttl').innerHTML = `${esc(cn(D.C[S.cls].n))}<br>${esc(cn(S.asc))}<br>LEVEL-${S.lv}`;
+  // 새로 만들기 단계에서는 빈칸으로 둔다
+  $('ttl').innerHTML = S.nw ? '' : `${esc(cn(D.C[S.cls].n))}<br>${esc(cn(S.asc))}<br>LEVEL-${S.lv}`;
   $('sum').textContent = '';
   hdDps();
 }

@@ -1,6 +1,6 @@
 {
 "POE2 빌드 생성기": "POE2 Build Maker",
-  "Exile Sherpa - POE2 빌드": "Exile Sherpa - POE2 Builds",
+"Exile Sherpa - POE2 빌드": "Exile Sherpa - POE2 Builds",
 "데이터 로딩 중…": "Loading data…",
 "직업": "Class",
 "전직": "Ascendancy",
@@ -265,5 +265,11 @@
 "격노나 강력 기절처럼 실전에서 늘 켜져 있는 조건은 DPS 분석에서 켜세요.": "Conditions that are always up in play, such as rage or heavy stun, on the DPS Analysis screen.",
 "장비가 주는 스킬은 DPS 분석 아래에 1회 피해로 보여요.": "Skills granted by gear, as damage per use at the bottom of the DPS Analysis screen.",
 "최종 분석 열기": "Open Final Analysis",
-"최종 분석은 고칠 곳을 심한 순서로 보여 주고, 어느 부위를 어떻게 바꾸면 얼마나 좋아지는지 알려 줘요. 바꾸는 건 장비, 스킬, 패시브 화면에서 하세요.": "The Final Analysis screen lists what to fix, worst first, and shows which part to change and how much it helps. Make the change on the Gear, Skills or Passives screen."
+"최종 분석은 고칠 곳을 심한 순서로 보여 주고, 어느 부위를 어떻게 바꾸면 얼마나 좋아지는지 알려 줘요. 바꾸는 건 장비, 스킬, 패시브 화면에서 하세요.": "The Final Analysis screen lists what to fix, worst first, and shows which part to change and how much it helps. Make the change on the Gear, Skills or Passives screen.",
+"장비 캐시 초기화": "Clear gear cache",
+"직업, 전직, 주력 스킬을 차례로 고르면 빌드가 만들어져요. 무기는 고른 직업과 스킬에 맞는 기본값이 들어가요.": "Pick a class, ascendancy and main skill in order to build. The weapon is set to the default for your class and skill.",
+"지금 보는 빌드를 비우고 직업, 전직, 주력 스킬부터 다시 골라요. 언어와 거래소 설정은 그대로 남아요.": "Clears the current build so you pick class, ascendancy and main skill again. Language and trade settings stay.",
+"장비 캐시를 지울까요?": "Clear the gear cache?",
+"이 사이트가 브라우저에 저장한 자료를 모두 지우고 페이지를 다시 열어요. 빌드, 가이드 리스트, 저장함, 로그인도 같이 지워져요.": "Clears everything this site saved in your browser and reloads. Builds, the guide list, saved builds and login are cleared too.",
+"다른 유저들이 무엇을 쓰는지는 맨 위의 유저 통계(poe.ninja)로 확인하세요.": "To see what other players use, open the poe.ninja statistics link at the top."
 }

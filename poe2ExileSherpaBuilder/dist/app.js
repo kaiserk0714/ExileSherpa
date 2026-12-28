@@ -13099,6 +13099,8 @@ function gJw(J) {
             return {
               t: l.map(q => jko(jmL(q, k))).join(', '),
               p: o ? (o.p ? 1 : 0) : undefined,
+              // 주얼 옵션은 PoB(ModJewel)에서 옵션마다 티어가 하나뿐이라 T1이다
+              ...(o ? { n: 1, of: 1 } : {}),
               x: J.x?.[i] || '',
               bo: k > 1 ? 1 : 0,
               w: o ? gRoll({ l: l[0] }, toks(o.l[0])) : 0,

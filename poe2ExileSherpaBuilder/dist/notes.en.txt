@@ -1,3 +1,7 @@
+# 1.73.74 | 2026-12-28 | Fixed
+## Build analysis
+- Fixed the calculation target selector still showing (calculation unchanged)
+
 # 1.73.73 | 2026-12-28 | Fix
 ## Separate trade search, full unique names
 - Trade buttons in Build View search only Build View gear; those in the Leveling Guide search only guide gear

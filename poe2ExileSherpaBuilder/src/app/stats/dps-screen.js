@@ -303,14 +303,7 @@ function dps0() {
     mx2 = Math.max(0.01, ...[...SK, ...GE].filter(z => z.k !== 'P').map(z => Math.min(z.v, 1))),
     dead = r.U.main.filter(z => supC(z.s.n) || !Object.values(src).some(q => q.t === '보조 젬' && q.n === gn(z.s) && Math.max(q.g[0], q.g[1]) > 0.005));
   // 위: 무기 세트와 계산 조건 한 줄(빌드에 해당하는 것만). 왼쪽: 늘 보이는 결과. 오른쪽: 탭
-  const ctl = `<div class="dset"><label>전투 대상<select id="d-boss"><optgroup label="${S.lv < 65 ? '지금 레벨 지역' : '15티어 맵'}">${opts(grp(0), S.boss)}</optgroup><optgroup label="피나클 보스">${opts(grp(1), S.boss)}</optgroup></select></label>${
-      X.R.length > 1 && !inS2
-        ? `<label>계산 대상<select id="d-part">${opts(
-            X.R.map(p => [p.i, `${pn(p.l)} (${fm(p.a.dps)})`]),
-            X.m
-          )}</select></label>`
-        : ''
-    }${phBox()}${
+  const ctl = `<div class="dset"><label>전투 대상<select id="d-boss"><optgroup label="${S.lv < 65 ? '지금 레벨 지역' : '15티어 맵'}">${opts(grp(0), S.boss)}</optgroup><optgroup label="피나클 보스">${opts(grp(1), S.boss)}</optgroup></select></label>${phBox()}${
       sgW()
         ? `<label>힘의 부적<select id="d-sg">${opts(
             [0, 1, 2, 3, 4].map(n => [n, n ? `${n}단계` : '안 깖']),

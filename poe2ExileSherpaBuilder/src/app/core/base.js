@@ -174,6 +174,7 @@ function gyOpen(o) {
   };
 }
 let BVM = null,
+  BVX = 0,
   GM = 0,
   gyE = 0,
   gyV = 0,
@@ -460,6 +461,7 @@ const hdLoad = () => {
   }
 };
 const save = () => {
+  if (BVX) return;
   if (GM) {
     gyPut();
     return;

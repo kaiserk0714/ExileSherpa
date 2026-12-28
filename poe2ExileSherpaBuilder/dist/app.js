@@ -175,6 +175,7 @@ function gyOpen(o) {
   };
 }
 let BVM = null,
+  BVX = 0,
   GM = 0,
   gyE = 0,
   gyV = 0,
@@ -461,6 +462,7 @@ const hdLoad = () => {
   }
 };
 const save = () => {
+  if (BVX) return;
   if (GM) {
     gyPut();
     return;
@@ -3762,6 +3764,8 @@ async function loadPob(code, boot) {
     weapon: kbt(M.slots['Weapon 1']),
     uni: 2,
     uw: {},
+    // 새 빌드를 불러오면 예전 빌드에서 만든 장비를 비운다
+    ri: {},
     boost: [],
     ed: {},
     xu: {},
@@ -17182,18 +17186,20 @@ async function tabGo(v) {
     return;
   }
   gyFlush();
+  // 가이드 장비가 빌드 보기 저장 칸에 덮이지 않게, 빌드 보기 장비를 다 불러올 때까지 저장을 막는다
+  const b = gyBase();
+  BVX = 1;
   GM = 0;
   gyE = 0;
   mine = true;
   $('mine').classList.add('on');
   $('mine').setAttribute('aria-pressed', true);
-  S.tab = v;
-  tabs();
-  const b = gyBase();
   try {
     await gyState(b);
   } catch (e) {
     console.error(e);
+  } finally {
+    BVX = 0;
   }
   S.tab = v;
   save();

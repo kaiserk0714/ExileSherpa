@@ -284,6 +284,8 @@ async function loadPob(code, boot) {
     weapon: kbt(M.slots['Weapon 1']),
     uni: 2,
     uw: {},
+    // 새 빌드를 불러오면 예전 빌드에서 만든 장비를 비운다
+    ri: {},
     boost: [],
     ed: {},
     xu: {},

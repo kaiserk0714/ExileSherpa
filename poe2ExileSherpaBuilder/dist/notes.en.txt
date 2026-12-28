@@ -1,3 +1,8 @@
+# 1.73.75 | 2026-12-28 | Fix
+## Separate Build View and Leveling Guide gear
+- Guide gear no longer overwrites saved Build View gear when returning from the Leveling Guide
+- Loading a new build clears gear made for the previous build
+
 # 1.73.74 | 2026-12-28 | Fixed
 ## Build analysis
 - Fixed the calculation target selector still showing (calculation unchanged)

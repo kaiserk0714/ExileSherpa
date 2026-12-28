@@ -1,3 +1,7 @@
+# 1.73.87 | 2026-12-28 | Fix
+## Keep menus while making a new build
+- The left menu and Settings menu now stay visible during the new-build steps after Reset
+
 # 1.73.86 | 2026-12-28 | Fix
 ## Reset confirm not opening
 - Fixed the Reset confirm dialog not opening because its id clashed with the resistance panel

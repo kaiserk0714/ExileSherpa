@@ -1,3 +1,7 @@
+# 1.73.24 | 2026-12-28 | Changed
+## Header DPS
+- Weapons without an imported name now show the weapon type after the base name
+
 # 1.73.23 | 2026-12-28 | Changed
 ## Gear
 - Cards for items without an imported name now show only the base name

@@ -1025,7 +1025,7 @@ function hdDps() {
     el = $('big');
   el.classList.toggle('hds', !!x);
   if (!x) return (el.innerHTML = '');
-  if (!hPic) hPic = setTimeout(() => loadIT().then(() => hdDps(), () => {})); // 무기 그림 목록을 받은 뒤 다시 그린다
+  if (!hPic) hPic = setTimeout(() => Promise.allSettled([loadIT(), loadKO()]).then(() => hdDps())); // 무기 그림과 종류 목록을 받은 뒤 다시 그린다
   const k = r.pk && r.pk.g === r.P.g.n ? r.pk : null,
     same = k && Math.abs(x.a.dps / k.v - 1) < 5e-4,
     cur = hSet && (hSet < 3 || w3On()) ? hSet : pk2() ? 2 : 1,
@@ -1042,7 +1042,9 @@ function hdDps() {
             base = u ? T(u.bk, u.b) : s?.base?.[0] ? bn(s.base) : '';
           const t = nm.includes(base) ? nm : `${nm} ${base}`.trim(),
             rar = u || s?.im?.u ? 'u' : { MAGIC: 'mg', NORMAL: 'no' }[s?.im?.rar] || 'ra';
-          return t && `<span class="g-${rar}" title="${esc(t)}"><i>${gPic(u, u ? u.b : s.base?.[0], '')}</i>${esc(t)}</span>`;
+          const kind = !u && !nm && s?.base?.[0] ? gKT(s.base[0]) : '',
+            tail = kind && !base.endsWith(kind) ? kind : ''; // 가져온 이름이 없으면 종류를 붙인다
+          return t && `<span class="g-${rar}" title="${esc(`${t} ${tail}`.trim())}"><i>${gPic(u, u ? u.b : s.base?.[0], '')}</i>${esc(t)}${tail ? `<small>${esc(tail)}</small>` : ''}</span>`;
         })
         .filter(Boolean);
     },

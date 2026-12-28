@@ -1,3 +1,12 @@
+# 1.72.15 | 2026-12-28 | Fixed
+## DPS (matching PoB)
+- Dual wielding is calculated per hand and combined (average damage averaged, attack speed by harmonic mean)
+- A weapon's Critical Damage Bonus only applies to attacks with that weapon
+- Weapon attack speed and critical hit chance round to two decimals, physical min and max damage round to whole numbers
+- Speed increases times more multipliers (including Eviscerate frenzy consumption) round to two decimals
+- Critical hit chance rounds to two decimals and is multiplied by hit chance (crits make a second accuracy check)
+- Eviscerate's frenzy consumption multiplier applies before enemy armour
+
 # 1.72.14 | 2026-12-28 | Fixed
 ## DPS (matching PoB)
 - Jewel radius uses the same distance multiplier as PoB (0.84), so Time-Lost and Timeless jewels no longer count passives outside the radius

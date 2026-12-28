@@ -878,14 +878,23 @@ function makeCalc(D, E) {
         w.cc *= 1 + m[1] / 100;
         return false;
       }
+      // 무기의 치명타 피해 보너스는 그 손으로 공격할 때만 (PoB Item.lua MainHandAttack/OffHandAttack). 쌍수일 때 run()에서 손마다 더한다
+      if ((m = t.match(/^\+([\d.]+)% to critical damage bonus$/))) w.cdb = (w.cdb || 0) + m[1] * q;
       return true;
     });
-    w.d.physical *= (1 + w.ip / 100) * (im ? 1 + im.qual / 100 : 1.2);
+    // PoB Item.lua: 무기 공격 속도·치명타 확률은 소수 둘째 자리 반올림
+    w.r = Math.floor(w.r * (1 + w.is / 100) * 100 + 0.5) / 100;
+    w.is = 0;
+    w.cc = Math.floor(w.cc * 100 + 0.5) / 100;
+    // PoB Item.lua: 물리 최소·최대에 증가·퀄리티를 곱해 각각 반올림
+    const pq = (1 + w.ip / 100) * (im ? 1 + im.qual / 100 : 1.2);
+    w.rg.physical = w.rg.physical.map(v => Math.floor(v * pq + 0.5));
+    w.d.physical = (w.rg.physical[0] + w.rg.physical[1]) / 2;
     return [w, L];
   }
   const twoW = (a, b) => {
     const R = w => w.r * (1 + w.is / 100),
-      o = { ...a, d: {}, rg: {}, ip: (a.ip + b.ip) / 2, is: 0, r: 2 / (1 / R(a) + 1 / R(b)), cc: (a.cc + b.cc) / 2, lo: (a.lo + b.lo) / 2, acc: ((a.acc || 0) + (b.acc || 0)) / 2 };
+      o = { ...a, d: {}, rg: {}, ip: (a.ip + b.ip) / 2, is: 0, r: 2 / (1 / R(a) + 1 / R(b)), cc: (a.cc + b.cc) / 2, lo: (a.lo + b.lo) / 2, acc: ((a.acc || 0) + (b.acc || 0)) / 2 , h: [{ ...a, hh: 1 }, { ...b, hh: 1 }] };
     for (const t in a.d) {
       o.d[t] = (a.d[t] + b.d[t]) / 2;
       o.rg[t] = [0, 1].map(i => (a.rg[t][i] + b.rg[t][i]) / 2);
@@ -1018,7 +1027,8 @@ function makeCalc(D, E) {
             b2
           )[0];
         const M2 = [...L2, ...(rnOf(s, i2, u2) || [])]
-          .map(x => (/^\+[\d.()-]+% to Critical Damage Bonus$|^(Hits|Attacks) with this Weapon Penetrate [\d(]/i.test(x) ? x.replace(/[\d.]+/g, v => String(v / 2)) : x))
+          .filter(x => !(W2 && /^\+[\d.()-]+% to Critical Damage Bonus$/i.test(x)))
+          .map(x => (/^(Hits|Attacks) with this Weapon Penetrate [\d(]/i.test(x) ? x.replace(/[\d.]+/g, v => String(v / 2)) : x))
           .filter(
             x =>
               !/^(adds [\d(].* damage$|[\d.()-]+% increased (physical damage|attack speed|critical hit chance)$|\+[\d.()-]+% to critical hit chance$|\+[\d.()-]+ to accuracy rating$)/i.test(
@@ -1050,7 +1060,7 @@ function makeCalc(D, E) {
         [W, L] = weap(s, u, im, L, q, wb);
       }
       if (wpn && P.k.dual)
-        L = L.map(x => (/^\+[\d.()-]+% to Critical Damage Bonus$|^(Hits|Attacks) with this Weapon Penetrate [\d(]/i.test(x) ? x.replace(/[\d.]+/g, v => String(v / 2)) : x));
+        L = L.filter(x => !(W && /^\+[\d.()-]+% to Critical Damage Bonus$/i.test(x))).map(x => (/^(Hits|Attacks) with this Weapon Penetrate [\d(]/i.test(x) ? x.replace(/[\d.]+/g, v => String(v / 2)) : x));
       const hv =
           s.id === 'Weapon 2' && nodes.includes(55208) && P.k.bow && /wand/i.test(im ? im.base || '' : u ? u.ty : s.base ? s.base[0] : '')
             ? 0.5
@@ -1063,6 +1073,7 @@ function makeCalc(D, E) {
       );
     }
     if (W && W2 && P.k.dual) W = twoW(W, W2);
+    else if (W && P.k.dual) W = { ...W, hh: 1 };
     if (P.k.attack && !P.minion && !W) W = { d: { physical: r.o.lv >= 60 ? 60 : 4 + r.o.lv }, r: 1.65, cc: 5, is: 0, lo: 0.4, n: '맨손' };
     r.U.main.forEach(z => push('보조 젬', z.s.n, supMods(z.s, P, r.U.main.length - 1).map(m => ({ ...m, sg: 1 }))));
     const mana = (34 + 4 * r.o.lv + 2 * (D.C[r.o.cls].at[2] + 5 * r.cnt[2] + 40) + 220 * o.q) * 1.3;
@@ -1346,13 +1357,13 @@ function makeCalc(D, E) {
     // 최종 공격 속도(PoB globalOutput.Speed). 아래 공격 속도 계산과 같은 순서
     const rFin = () => {
       let x = rate;
-      if (g.n === 'Eviscerate' && (cond || (CF0 && CF0.useFrenzyCharges))) x *= 12 / (1 + 12 / 5.8);
+      const eR = g.n === 'Eviscerate' && (cond || (CF0 && CF0.useFrenzyCharges)) ? 12 / (1 + 12 / 5.8) : 1;
       if (g.n === 'Infernal Step') {
         const n = 2 + 3 * ((CF0 && CF0.multiplierSacrificialFlame) || 3);
         x *= n / (1 + (n - 1) / 2.13);
       }
       if (c.aa) x = 1 / (1 / x + c.aa / (1 + c.as / 100));
-      x *= (1 + sum('spd') / 100) * mul('spdm');
+      x *= Math.floor((1 + sum('spd') / 100) * mul('spdm') * eR * 100 + 0.5) / 100;
       if (sum('tct')) x = 1 / (1 / x + sum('tct'));
       if (wpn && W.rl && (D.BC[g.n] || g.n === 'Crossbow Shot')) {
         const L0 = D.BC[g.n] || D.BC['Basic Bolt'],
@@ -1439,9 +1450,18 @@ function makeCalc(D, E) {
       for (const k in BK) if (BK[k].some(m => m.ag)) BK[k] = BK[k].map(m => (m.ag ? { ...m, v: m.v * Math.floor(ac / m.ag + 1e-4) } : m));
     }
     if (!!BK.ccset && P.k.spell) cc = Math.max(cc, 15);
+    let hc = 1;
+    if (wpn) {
+      // PoB: 명중 = 6×(레벨-1) + 민첩×6 + 추가 명중, 증가·정밀(보조 젬 버프) 적용 후 내림. 명중률은 % 단위 반올림(CalcDefence.lua 33)
+      const fo = FOE[o.boss] || FOE[1],
+        acc = accOf(),
+        ev = fo.EV ?? Math.round(D.ME[(!fo.g && r.o.lv < 65 ? r.o.lv : fo.lv) - 1] * (1 + fo.ev / 100));
+      hc = !!BK.hit ? 1 : Math.max(5, Math.min(100, Math.floor(((acc * 1.25) / (acc + ev * 0.3)) * 100 + 0.5))) / 100;
+    }
     const no = !!BK.nocrit || !!r.nocrit;
-    let cch = no ? 0 : Math.min(100, (cc + sum('ccb')) * (1 + sum('cc') / 100) * mul('ccm')) / 100,
-      cb = ((100 + sum('cdb')) * (1 + sum('cd') / 100) * mul('cdm')) / 100 + sum('cdx') / 100;
+    // PoB CalcOffence 4152~4163: 치명타 확률은 둘째 자리 반올림 후 상한, 치명타도 명중 판정을 한 번 더 하므로 명중률을 곱한다
+    let cch = no ? 0 : (Math.min(100, Math.floor((cc + sum('ccb')) * (1 + sum('cc') / 100) * mul('ccm') * 100 + 0.5) / 100) / 100) * hc,
+      cb = ((100 + sum('cdb') + (W && W.hh ? W.cdb || 0 : 0)) * (1 + sum('cd') / 100) * mul('cdm')) / 100 + sum('cdx') / 100;
     if (cch > 0 && !!BK.inev) {
       let q = 0;
       for (let i = 0; i < 100; i++) {
@@ -1472,8 +1492,10 @@ function makeCalc(D, E) {
       if (t === 'physical') {
         const A = Math.max(0, (foe.A ?? Math.round(D.MA[lvE - 1] * (1 + foe.a / 100))) - sum('ignA')); // PoB: 적 방어도 기본값은 반올림
         // 방어도는 한 방이 클수록 덜 막으므로 치명타를 따로 계산한다
-        const red = q => (q > 0 ? q * (1 - A / (A + 10 * q)) : 0);
-        by[t] = red(pre[t]) * (1 - cch) + red(pre[t] * (1 + cb)) * cch;
+        const red = q => (q > 0 ? q * (1 - A / (A + 10 * q)) : 0),
+          // PoB: 스킬 증폭(적출의 광란 소모 등)까지 붙은 한 방 크기로 방어도를 계산한다
+          E = g.n === 'Eviscerate' && (cond || (CF0 && CF0.useFrenzyCharges)) ? Math.floor((1 + (12 - 1) * 0.025) * 100 + 0.5) / 100 : 1;
+        by[t] = (red(pre[t] * E) * (1 - cch) + red(pre[t] * E * (1 + cb)) * cch) / E;
         f = pre[t] ? by[t] / pre[t] / cm : 1;
       } else {
         const R = rs[t],
@@ -1491,9 +1513,10 @@ function makeCalc(D, E) {
     }
     const sh = cond && by.lightning > hit * 0.3 ? 1.2 : 1;
     hit *= sh;
+    let evR = 1;
     if (g.n === 'Eviscerate' && (cond || (CF0 && CF0.useFrenzyCharges))) {
       const n = 12;
-      rate *= n / (1 + n / 5.8);
+      evR = n / (1 + n / 5.8);
       const ev = Math.floor((1 + (n - 1) * 0.025) * 100 + 0.5) / 100; // PoB: 스킬 목록의 증폭 곱도 둘째 자리 반올림
       hit *= ev;
       for (const t in by) by[t] *= ev;
@@ -1505,7 +1528,7 @@ function makeCalc(D, E) {
       rate *= n / (1 + (n - 1) / 2.13);
     }
     if (c.aa) rate = 1 / (1 / rate + c.aa / (1 + c.as / 100));
-    rate *= (1 + sum('spd') / 100) * mul('spdm');
+    rate *= Math.floor((1 + sum('spd') / 100) * mul('spdm') * evR * 100 + 0.5) / 100; // PoB CalcOffence 3171: 속도 증가×증폭(광란 소모 포함)은 둘째 자리 반올림
     if (sum('tct')) rate = 1 / (1 / rate + sum('tct'));
     let lim = '';
     if (wpn && W.rl && (D.BC[g.n] || g.n === 'Crossbow Shot')) {
@@ -1539,13 +1562,6 @@ function makeCalc(D, E) {
       // 최소 집중 시간이 있는 스킬은 그보다 빨라지지 않을 뿐, 느린 무기로는 느려진다
       rate = p.hm ? Math.min(rate, p.hf) : p.hf;
       lim = '';
-    }
-    let hc = 1;
-    if (wpn) {
-      // PoB: 명중 = 6×(레벨-1) + 민첩×6 + 추가 명중, 증가·정밀(보조 젬 버프) 적용 후 내림. 명중률은 % 단위 반올림(CalcDefence.lua 33)
-      const acc = accOf(),
-        ev = foe.EV ?? Math.round(D.ME[lvE - 1] * (1 + foe.ev / 100));
-      hc = !!BK.hit ? 1 : Math.max(5, Math.min(100, Math.floor(((acc * 1.25) / (acc + ev * 0.3)) * 100 + 0.5))) / 100;
     }
     // 여진과 선조의 강화(강타 전용): 기본 30% 증폭, 전쟁의 주먹 III은 효과 2배, 발동 주기만큼만 반영
     let sl = 1,
@@ -1700,6 +1716,17 @@ function makeCalc(D, E) {
     if (g.c.m) return g.c.m.g.p.map(p => ({ min: 1, p, l: g.c.m.n }));
     return g.c.p.filter(p => p.bm || Object.keys(p.d).some(t => p.d[t][0].length) || Object.keys(p.dot).length).map(p => ({ p, l: p.l }));
   }
+  // 쌍수: PoB처럼 손마다 따로 계산해 평균 피해는 평균, 속도는 조화 평균으로 합친다 (CalcOffence combineStat)
+  const cmb = (a, b) => {
+    const A = a.rate,
+      B = b.rate,
+      w = (u, v) => (A + B > 0 ? (u * B + v * A) / (A + B) : (u + v) / 2),
+      mn = (u, v) => (u + v) / 2,
+      hm = (u, v) => (u > 0 && v > 0 ? 2 / (1 / u + 1 / v) : mn(u, v)),
+      ob = (f, X, Y) => Object.fromEntries([...new Set([...Object.keys(X), ...Object.keys(Y)])].map(k => [k, f(X[k] || 0, Y[k] || 0)]));
+    return { ...a, hit: mn(a.hit, b.hit), dps: w(a.dps, b.dps), hd: w(a.hd, b.hd), x: ob(w, a.x, b.x), cch: mn(a.cch, b.cch), cb: mn(a.cb, b.cb), rate: hm(A, B), spd: hm(a.spd, b.spd), hc: mn(a.hc, b.hc), by: ob(mn, a.by, b.by) };
+  };
+  const runW = (r, o, L, W, p, c) => (W && W.h && !p.min ? cmb(run(r, o, L, W.h[0], p, c), run(r, o, L, W.h[1], p, c)) : run(r, o, L, W, p, c));
   let CN = null; // 지금 계산 중인 노드 (생명력 비용 계산용)
   function calc(r, o, nodes) {
     CN = nodes;
@@ -1723,13 +1750,13 @@ function makeCalc(D, E) {
       },
       c0 = !!(Q0 && Q0.c),
       k0 = Q0 ? Q0.k : 1;
-    const R = ps.map((p, i) => ({ i, l: p.l, a: kx(run(r, o, L, W, p, c0)), b: kx(run(r, o, L, W, p, true)) }));
+    const R = ps.map((p, i) => ({ i, l: p.l, a: kx(runW(r, o, L, W, p, c0)), b: kx(runW(r, o, L, W, p, true)) }));
     let m = o.part != null && R[o.part] ? o.part : R.reduce((b, x) => (x.a.dps > R[b].a.dps && !VAR.test(x.l) ? x.i : b), 0);
     const X = R[m];
     let TG = null;
     const wo = f => {
       const Q = S.filter(s => !f(s)).flatMap(s => s.L);
-      return [run(r, o, Q, W, ps[m], c0).dps * k0, run(r, o, Q, W, ps[m], true).dps * k0];
+      return [runW(r, o, Q, W, ps[m], c0).dps * k0, runW(r, o, Q, W, ps[m], true).dps * k0];
     };
     return {
       R,
@@ -1747,10 +1774,10 @@ function makeCalc(D, E) {
         if (!TG) {
           TG = sources(r, { ...o, tg: 1 }, nodes);
           TG.v = TG.S.flatMap(s => s.L);
-          TG.b = [run(r, o, TG.v, W, ps[m], c0).dps, run(r, o, TG.v, W, ps[m], true).dps];
+          TG.b = [runW(r, o, TG.v, W, ps[m], c0).dps, runW(r, o, TG.v, W, ps[m], true).dps];
         }
         const Q = TG.S.flatMap(s => (s.n === '패시브' || s.n === '전직' ? s.L.filter(m => !f(m)) : s.L));
-        return [(TG.b[0] - run(r, o, Q, W, ps[m], c0).dps) * k0, (TG.b[1] - run(r, o, Q, W, ps[m], true).dps) * k0];
+        return [(TG.b[0] - runW(r, o, Q, W, ps[m], c0).dps) * k0, (TG.b[1] - runW(r, o, Q, W, ps[m], true).dps) * k0];
       }
     };
   }

@@ -1,3 +1,7 @@
+# 1.73.8 | 2026-12-28 | Added
+## Repository
+- Added a file that shows the last patch number, and its numbering rule
+
 # 1.73.7 | 2026-12-28 | Changed
 ## Passive
 - Clicking a node shows its details in a popup on the right of the map instead of expanding the list

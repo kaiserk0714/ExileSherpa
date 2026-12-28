@@ -43,6 +43,8 @@ const thn = t => THN[t][0],
   rcol = ax => (ax === 'd' ? EC[r.P.mainEl] : RCO[ax]),
   rolOf = n => RO_.role(n);
 const isD = n => rolOf(n).ax === 's';
+// 목록·번호표 색: 주얼 슬롯은 범례의 주얼 색
+const pCol = n => (n.t === 4 ? '#ff9ac2' : rcol(rolOf(n).ax));
 const rCtx = () => (tset === 2 && WS && WS.x ? { q: WS.q, L: WS.L, u: WS.uni, x: WS.x } : { q: r, L: nodes, u: WU, x: X });
 // 노드를 빼거나 찍었을 때 DPS와 생존력이 얼마나 바뀌는지
 function nEff(del, add) {

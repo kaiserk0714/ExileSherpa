@@ -315,7 +315,7 @@ function render() {
         cx.arc(b.x, b.y, b.R * 1.6, 0, 7);
         cx.stroke();
       }
-      cx.fillStyle = o ? rcol(rolOf(b.n).ax) : '#5d6b7e';
+      cx.fillStyle = o ? pCol(b.n) : '#5d6b7e';
       cx.strokeStyle = '#000';
       cx.lineWidth = Math.max(1, q * 0.17);
       cx.beginPath();
@@ -331,7 +331,7 @@ function render() {
     if (!pc) continue;
     const o = on.has(b.n.id),
       R = b.R,
-      k = rcol(rolOf(b.n).ax),
+      k = pCol(b.n),
       sc = sOf(b.n.id);
     cx.fillStyle = '#000';
     cx.beginPath();
@@ -385,7 +385,7 @@ function render() {
     if (rad >= 5 && nicC(b.n.id)) continue;
     const o = on.has(b.n.id),
       s = sel === b.n.id;
-    cx.fillStyle = !o ? '#5d6b7e' : s ? '#fff6ee' : rcol(rolOf(b.n).ax);
+    cx.fillStyle = !o ? '#5d6b7e' : s ? '#fff6ee' : pCol(b.n);
     cx.strokeStyle = sOf(b.n.id) ? SETC[sOf(b.n.id)] : '#0f1216';
     cx.lineWidth = Math.max(0.8, rad * (sOf(b.n.id) ? 0.35 : 0.15));
     cx.beginPath();

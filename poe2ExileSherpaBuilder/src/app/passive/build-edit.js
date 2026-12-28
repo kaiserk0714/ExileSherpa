@@ -58,7 +58,7 @@ $('bvT').addEventListener('click', e => {
     $('bvT').querySelector('.on')?.focus();
   }
 });
-// 고른 노드의 효과는 목록의 그 줄 아래에 펼친다. 목록에 없는 노드는 목록 위에 보여 준다
+// 고른 노드의 효과는 지도 오른쪽 위 팝업으로 보여 준다(목록 칸이 늘어나지 않게)
 {
   const t0 = tip;
   tip = function (n) {
@@ -70,18 +70,10 @@ $('bvT').addEventListener('click', e => {
       return;
     }
     const w = $('nl').querySelector(`.n[data-n="${n.id}"]`);
-    if (w) {
-      w.after(t);
-      $('gpS').hidden = true;
-      if (bvK === 0) {
-        t.scrollIntoView({ block: 'nearest' });
-        w.scrollIntoView({ block: 'nearest' });
-      }
-    } else {
-      $('gpS').replaceChildren(t);
-      $('gpS').hidden = false;
-    }
-    t.className = 'bvt';
+    $('t-tree').querySelector('.cvb').append(t);
+    $('gpS').hidden = true;
+    if (w && bvK === 0) w.scrollIntoView({ block: 'nearest' });
+    t.className = 'bvt cvpop';
   };
   const i0 = info;
   info = function () {

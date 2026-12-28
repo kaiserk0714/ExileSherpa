@@ -15358,6 +15358,8 @@ const thn = t => THN[t][0],
   rcol = ax => (ax === 'd' ? EC[r.P.mainEl] : RCO[ax]),
   rolOf = n => RO_.role(n);
 const isD = n => rolOf(n).ax === 's';
+// 목록·번호표 색: 주얼 슬롯은 범례의 주얼 색
+const pCol = n => (n.t === 4 ? '#ff9ac2' : rcol(rolOf(n).ax));
 const rCtx = () => (tset === 2 && WS && WS.x ? { q: WS.q, L: WS.L, u: WS.uni, x: WS.x } : { q: r, L: nodes, u: WU, x: X });
 // 노드를 빼거나 찍었을 때 DPS와 생존력이 얼마나 바뀌는지
 function nEff(del, add) {
@@ -15487,12 +15489,19 @@ document.addEventListener('click', e => {
 const pBig = () =>
     VN()
       .map(i => E.N.get(i))
-      .filter(n => n.t === 1 || n.t === 2),
+      .filter(n => n.t === 1 || n.t === 2 || n.t === 4),
   pSet = i => {
     const Q = SETS();
     return Q ? (Q[1].has(i) ? 1 : Q[2].has(i) ? 2 : 0) : 0;
   };
+// 주얼 슬롯 줄: 끼운 주얼 이름(비었으면 칸 이름)과 '주얼'
+const pJw = n => {
+  const q = jAt(n.id),
+    J = q && jJ(q);
+  return J ? `<span class="nn ${jcl(J)}">${esc(jnm(J))}</span>` : `<span class="nn">${esc(nm(n))}</span>`;
+};
 function pRow(n, no, x, ds) {
+  if (n.t === 4) return `<button class="n${sel === n.id ? ' on' : ''}" data-n="${n.id}" style="--rc:#ff9ac2" aria-pressed="${sel === n.id}">${nicH(n.id, no, '#ff9ac2')}${pJw(n)}<span class="z">주얼</span></button>`;
   const w = advKey('tree', n.id),
     g = (tset === 2 && WS && WS.x ? NG2 : NG)[n.id],
     v = g ? Math.max(...g) : 0,
@@ -15512,9 +15521,10 @@ function info() {
     own = n => Q && Q[tset].has(n.id),
     F = [
       [0, '전체', () => true],
-      [1, 'DPS', n => rolOf(n).ax === 'd'],
-      [2, '생존', isD],
-      [5, '유틸', n => rolOf(n).ax === 'u'],
+      [1, 'DPS', n => n.t !== 4 && rolOf(n).ax === 'd'],
+      [2, '생존', n => n.t !== 4 && isD(n)],
+      [5, '유틸', n => n.t !== 4 && rolOf(n).ax === 'u'],
+      [8, '주얼', n => n.t === 4],
       ...(Q ? [[3, `${RM(tset)} 전용`, own]] : []),
       ...(big.some(bad) ? [[4, '교체 후보', bad]] : []),
       ...(GM ? [[6, '코멘트 있음', gpCmt]] : []),
@@ -20917,7 +20927,7 @@ function render() {
         cx.arc(b.x, b.y, b.R * 1.6, 0, 7);
         cx.stroke();
       }
-      cx.fillStyle = o ? rcol(rolOf(b.n).ax) : '#5d6b7e';
+      cx.fillStyle = o ? pCol(b.n) : '#5d6b7e';
       cx.strokeStyle = '#000';
       cx.lineWidth = Math.max(1, q * 0.17);
       cx.beginPath();
@@ -20933,7 +20943,7 @@ function render() {
     if (!pc) continue;
     const o = on.has(b.n.id),
       R = b.R,
-      k = rcol(rolOf(b.n).ax),
+      k = pCol(b.n),
       sc = sOf(b.n.id);
     cx.fillStyle = '#000';
     cx.beginPath();
@@ -20987,7 +20997,7 @@ function render() {
     if (rad >= 5 && nicC(b.n.id)) continue;
     const o = on.has(b.n.id),
       s = sel === b.n.id;
-    cx.fillStyle = !o ? '#5d6b7e' : s ? '#fff6ee' : rcol(rolOf(b.n).ax);
+    cx.fillStyle = !o ? '#5d6b7e' : s ? '#fff6ee' : pCol(b.n);
     cx.strokeStyle = sOf(b.n.id) ? SETC[sOf(b.n.id)] : '#0f1216';
     cx.lineWidth = Math.max(0.8, rad * (sOf(b.n.id) ? 0.35 : 0.15));
     cx.beginPath();
@@ -24223,7 +24233,7 @@ $('bvT').addEventListener('click', e => {
     $('bvT').querySelector('.on')?.focus();
   }
 });
-// 고른 노드의 효과는 목록의 그 줄 아래에 펼친다. 목록에 없는 노드는 목록 위에 보여 준다
+// 고른 노드의 효과는 지도 오른쪽 위 팝업으로 보여 준다(목록 칸이 늘어나지 않게)
 {
   const t0 = tip;
   tip = function (n) {
@@ -24235,18 +24245,10 @@ $('bvT').addEventListener('click', e => {
       return;
     }
     const w = $('nl').querySelector(`.n[data-n="${n.id}"]`);
-    if (w) {
-      w.after(t);
-      $('gpS').hidden = true;
-      if (bvK === 0) {
-        t.scrollIntoView({ block: 'nearest' });
-        w.scrollIntoView({ block: 'nearest' });
-      }
-    } else {
-      $('gpS').replaceChildren(t);
-      $('gpS').hidden = false;
-    }
-    t.className = 'bvt';
+    $('t-tree').querySelector('.cvb').append(t);
+    $('gpS').hidden = true;
+    if (w && bvK === 0) w.scrollIntoView({ block: 'nearest' });
+    t.className = 'bvt cvpop';
   };
   const i0 = info;
   info = function () {

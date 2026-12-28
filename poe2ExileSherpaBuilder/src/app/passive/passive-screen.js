@@ -2,12 +2,19 @@
 const pBig = () =>
     VN()
       .map(i => E.N.get(i))
-      .filter(n => n.t === 1 || n.t === 2),
+      .filter(n => n.t === 1 || n.t === 2 || n.t === 4),
   pSet = i => {
     const Q = SETS();
     return Q ? (Q[1].has(i) ? 1 : Q[2].has(i) ? 2 : 0) : 0;
   };
+// 주얼 슬롯 줄: 끼운 주얼 이름(비었으면 칸 이름)과 '주얼'
+const pJw = n => {
+  const q = jAt(n.id),
+    J = q && jJ(q);
+  return J ? `<span class="nn ${jcl(J)}">${esc(jnm(J))}</span>` : `<span class="nn">${esc(nm(n))}</span>`;
+};
 function pRow(n, no, x, ds) {
+  if (n.t === 4) return `<button class="n${sel === n.id ? ' on' : ''}" data-n="${n.id}" style="--rc:#ff9ac2" aria-pressed="${sel === n.id}">${nicH(n.id, no, '#ff9ac2')}${pJw(n)}<span class="z">주얼</span></button>`;
   const w = advKey('tree', n.id),
     g = (tset === 2 && WS && WS.x ? NG2 : NG)[n.id],
     v = g ? Math.max(...g) : 0,
@@ -27,9 +34,10 @@ function info() {
     own = n => Q && Q[tset].has(n.id),
     F = [
       [0, '전체', () => true],
-      [1, 'DPS', n => rolOf(n).ax === 'd'],
-      [2, '생존', isD],
-      [5, '유틸', n => rolOf(n).ax === 'u'],
+      [1, 'DPS', n => n.t !== 4 && rolOf(n).ax === 'd'],
+      [2, '생존', n => n.t !== 4 && isD(n)],
+      [5, '유틸', n => n.t !== 4 && rolOf(n).ax === 'u'],
+      [8, '주얼', n => n.t === 4],
       ...(Q ? [[3, `${RM(tset)} 전용`, own]] : []),
       ...(big.some(bad) ? [[4, '교체 후보', bad]] : []),
       ...(GM ? [[6, '코멘트 있음', gpCmt]] : []),

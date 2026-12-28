@@ -1,3 +1,9 @@
+# 1.73.7 | 2026-12-28 | Changed
+## Passive
+- Clicking a node shows its details in a popup on the right of the map instead of expanding the list
+- The node list now includes jewel sockets with the socketed jewel name, counted in All
+- Added a Jewel filter to the node list. DPS, Defence and Utility do not include jewel sockets
+
 # 1.73.6 | 2026-12-28 | Fixed
 ## Repository
 - Removed the server code and server settings from the public repository

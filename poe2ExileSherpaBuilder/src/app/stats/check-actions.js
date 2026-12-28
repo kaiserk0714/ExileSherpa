@@ -215,7 +215,7 @@ function advise() {
         ADV = hit;
         if (!ADC.has(k)) ADC.set(k, { A: ADV, E: r.E });
       } else {
-        ADV = AV.check(r, nodes, WU, S, RSV, X, isD, WS, SYN);
+        ADV = AV.check(r, nodes, WU, S, RSV, X, isD, WS && (WS.x || !S.ws.my) ? WS : null, SYN);
         ADV.W.push(...plWarn());
         // 바꿔도 나아지지 않는 부위는 문제로 세지 않는다
         ADV.W = ADV.W.filter(w => w.m[0] !== 'weak' || anRr(r.E.find(s => s.id === w.key)).length);
@@ -285,7 +285,7 @@ const actRun = a =>
       delete S.uw[a.rr];
     }
     if (a.gx) ES().gx = a.gx;
-    if (a.b2) S.ws = { ...S.ws, b2: a.b2 };
+    if (a.b2) S.ws = { ...S.ws, b2: a.b2, ...(S.ws.gw ? { gw: [S.ws.gw[0], a.b2] } : {}) };
     if (a.sx) {
       S.dk = (S.dk || []).filter(n => n !== a.sx);
       S.ak = [...(S.ak || []).filter(n => n !== a.sx), a.sx];

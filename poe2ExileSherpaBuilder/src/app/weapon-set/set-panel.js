@@ -8,11 +8,19 @@ const RM = n => (S.lang === 'en' ? 'Set ' + n : '세트 ' + n),
     }
     return S.ws.on && WS && (WS.B.length || (S.ws.gw && WS.A.length)) ? { 1: new Set(WS.A), 2: new Set(WS.B) } : null;
   };
+// 화면에 쓰는 세트 2. 꺼져 있으면 빈 세트 2를 만들어 고를 수 있는 스킬과 무기 종류만 쓴다
+let wsE = { r: null, z: null };
+function wsZ() {
+  if (WS) return WS;
+  if (wsE.r !== r) wsE = { r, z: ZZ.build(r, nodes, { ...WS0(), w: r.P.weapon }, WU, { boss: S.boss, q: S.q }) };
+  return wsE.z;
+}
 function wsList() {
   const q = $('wsq').value.trim().toLowerCase().replace(/\s/g, ''),
-    O = WS.c.O,
+    Z0 = wsZ(),
+    O = Z0.c.O,
     row = g =>
-      `<button data-wk="${esc(g.n)}" class="${g === WS.c.g && !WS.sg ? 'on' : ''}"><span class="gr">${esc(gn(g))}</span><small class="el" style="--e:${EC[elOf(g)]}">${ek(elOf(g))}</small><small class="dim wp">${g === r.P.g ? '주력 스킬' : users(g.n) >= E.MINN ? `${users(g.n).toLocaleString()}명 사용` : r.F.find(z => z.g === g)?.pct ? `유저 ${r.F.find(z => z.g === g).pct}%` : ''}</small></button>`,
+      `<button data-wk="${esc(g.n)}" class="${g === Z0.c.g && !Z0.sg && wsSk() && S.ws.on ? 'on' : ''}"><span class="gr">${esc(gn(g))}</span><small class="el" style="--e:${EC[elOf(g)]}">${ek(elOf(g))}</small><small class="dim wp">${g === r.P.g ? '주력 스킬' : users(g.n) >= E.MINN ? `${users(g.n).toLocaleString()}명 사용` : r.F.find(z => z.g === g)?.pct ? `유저 ${r.F.find(z => z.g === g).pct}%` : ''}</small></button>`,
     f = L =>
       L.filter(g => !q || (g.k.replace(/\s/g, '') + ' ' + g.n.toLowerCase().replace(/\s/g, '') + ' ' + EKK[elOf(g)]).includes(q))
         .map(row)
@@ -21,7 +29,7 @@ function wsList() {
     b = f(O.B),
     c = f(O.C);
   const s0 = sgW()
-    ? `<p>무기가 주는 스킬</p><button data-wk="@sig" class="${WS.sg ? 'on' : ''}"><span class="gr">힘의 부적</span><small class="dim wp">부적만 깔고 세트 1로 공격</small></button>`
+    ? `<p>무기가 주는 스킬</p><button data-wk="@sig" class="${Z0.sg ? 'on' : ''}"><span class="gr">힘의 부적</span><small class="dim wp">부적만 깔고 세트 1로 공격</small></button>`
     : '';
   $('wsl').innerHTML =
     s0 +
@@ -67,7 +75,7 @@ function ws2Sel(Z, id) {
     im = own && IM?.slots[id + ' Swap'],
     cur = v === '=' || v === '-' ? '' : z.u ? z.u.n : '',
     def = v === undefined;
-  return `<label>${HN(id)}<select data-w2="${esc(id)}" aria-label="${RM(2)} ${HN(id)}">${eq ? wOp('=', `세트 1과 같음: ${nm1}`, v === '=', rqS(s1, WU[id])) : ''}${im && !im.u ? wOp('@', `${T(im.bk, im.base)} (불러온 내 장비)`, def, rqI(im)) : ''}${S.ws.r?.[id] ? wOp('@r', `${T(KOI?.B[S.ws.r[id].b]?.[0], S.ws.r[id].b)} (${magZ(S.ws.r[id]) ? '마법' : '희귀'})`, v === '@r', magZ(S.ws.r[id]) ? 'mg' : 'ra') : ''}${GM && S.hand ? wOp('', '비어 있음', v !== '=' && v !== '-' && v !== '@r' && !z.u) : wOp('', `${z.s.rec && z.s.im ? bn(z.s.rec.base) : z.s.base ? bn(z.s.base) : ''} (추천 희귀)`, v !== '=' && v !== '-' && !z.u && !(def && im), 'ra')}${wUni(z.s, GM && S.hand ? [] : z.L, cur)}${id === 'Weapon 2' && !(GM && S.hand) ? wOp('-', '비워 두기', v === '-') : ''}</select></label>`;
+  return `<label>${HN(id)}<select data-w2="${esc(id)}" aria-label="${RM(2)} ${HN(id)}">${v === '-' ? wOp('-', '비어 있음', true) : ''}${eq ? wOp('=', `세트 1과 같음: ${nm1}`, v === '=', rqS(s1, WU[id])) : ''}${im && !im.u ? wOp('@', `${T(im.bk, im.base)} (불러온 내 장비)`, def, rqI(im)) : ''}${S.ws.r?.[id] ? wOp('@r', `${T(KOI?.B[S.ws.r[id].b]?.[0], S.ws.r[id].b)} (${magZ(S.ws.r[id]) ? '마법' : '희귀'})`, v === '@r', magZ(S.ws.r[id]) ? 'mg' : 'ra') : ''}${GM && S.hand ? wOp('', '비어 있음', v !== '=' && v !== '-' && v !== '@r' && !z.u) : wOp('', `${z.s.rec && z.s.im ? bn(z.s.rec.base) : z.s.base ? bn(z.s.base) : ''} (추천 희귀)`, v !== '=' && v !== '-' && !z.u && !(def && im), 'ra')}${wUni(z.s, GM && S.hand ? [] : z.L, cur)}${id === 'Weapon 2' && !(GM && S.hand) ? wOp('-', '비워 두기', v === '-') : ''}</select></label>`;
 }
 const ws2Gap = Z => {
   const s = r.E.find(s => s.id === 'Weapon 2'),
@@ -149,6 +157,7 @@ const WSY = {
   on: '한번 켜 두면 계속 유지돼요',
   auto: '직접 쓰지 않아도 저절로 나가요',
   any: '어느 무기로 써도 비슷해요',
+  my: '아직 세트를 고르지 않았어요',
   spi: '정신력이 한 세트에 다 안 들어가서 나눴어요',
   sig: '힘의 부적 위에서 세트 1 무기로 써요',
   in: '다른 스킬에 장착된 젬이라 같이 움직여요'
@@ -222,7 +231,7 @@ function wsCols(rows, sw) {
         }${why(z)}</div>${seg(z)}</div>`
     ).join('')}${L.length || W.length ? '' : '<p class="dim">없어요.</p>'}</div>`;
   };
-  return `<section class="wsb"><h3>스킬별 무기 세트</h3><p class="dim">주력은 세트 1, 버프·디버프는 세트 2로 나눴어요. 게임과 다르면 버튼으로 옮기세요.</p>${IM && S.ws.im ? wsSrc() : ''}<div class="wcols">${col(1, tag2(1), '주력 공격')}${col(2, tag2(2), '버프·보조')}${col(3, '공용', '상시 유지·자동 발동')}</div></section>`;
+  return `<section class="wsb"><h3>스킬별 무기 세트</h3><p class="dim">${S.ws.my ? '세트를 고르지 않은 스킬은 공용이에요. 버튼으로 옮기세요.' : '주력은 세트 1, 버프·디버프는 세트 2로 나눴어요. 게임과 다르면 버튼으로 옮기세요.'}</p>${IM && S.ws.im ? wsSrc() : ''}<div class="wcols">${col(1, tag2(1), '주력 공격')}${col(2, tag2(2), '버프·보조')}${col(3, '공용', '상시 유지·자동 발동')}</div></section>`;
 }
 // 무기는 장비 화면에서 고른다
 const wsGl = n =>
@@ -235,7 +244,7 @@ const wsGl = n =>
             const u = uOf(s);
             return `<b class="q-${rqS(s, u)}">${esc(u ? fulN(u) : s.base ? bn(s.base) : '')}</b>`;
           };
-          return n === 2 ? (gS2e(gS2(id)) ? '' : on2(f)) : f();
+          return n === 2 ? (!WS || gS2e(gS2(id)) ? '' : on2(f)) : f();
         })
         .filter(Boolean)
         .join('<br>') || '<span class="dim">비어 있음</span>'
@@ -257,10 +266,11 @@ function sets() {
   ws1Back();
   const el = $('t-ws'),
     ws = S.ws,
-    Z = WS,
+    off = !ws.on && !GM,
+    Z = off ? wsZ() : WS,
     hol = `<ol class="mods"><li>인벤토리 무기 칸의 I, II를 눌러 세트마다 무기를 껴요.</li><li>스킬 창에서 스킬을 고르고 무기 세트 I, II를 위 표대로 체크해요. 하나만 체크하면 스킬을 쓸 때 그 세트로 알아서 바뀌어요.</li><li>공용 패시브를 먼저 찍고, 패시브 창 오른쪽 위에서 세트를 고른 뒤 그 세트 노드를 찍어요.</li><li>세트 포인트는 전문화의 서로 얻고 일반 포인트에서 함께 빠져요.</li></ol>`,
     how = `<details class="how"><summary>게임 적용 방법</summary>${hol}</details>`;
-  if (!ws.on) {
+  if (!ws.on && GM) {
     el.innerHTML = `${w3Bar()}<div class="wsoff"><h2>무기 세트 1·2 나누기</h2><p>주력 스킬은 세트 1, 보조 공격은 세트 2로 나눠요. 세트마다 무기와 패시브 최대 24점을 따로 써요. 세트 1은 지금 빌드 그대로라 주력 DPS는 줄지 않아요.</p><button class="btn on" data-wo="1">무기 세트 2 켜기</button></div>${how}`;
     return;
   }
@@ -269,6 +279,9 @@ function sets() {
     return;
   }
   const O = Z.c.O,
+    emw = off || (!GM && !!ws.my && !wsArm(ws)), // 세트 2 무기가 비었는지
+    nsk = off || !wsSk(),
+    nw = emw && (off || !ws.w),
     d = Z.x && Z.x0 ? Z.x.a.dps / Math.max(1, Z.x0.a.dps) - 1 : 0;
   const rows = [...new Map([r.P.g, Z.c.g, ...r.F.map(z => z.g)].map(g => [g.n, g])).values()],
     sw = [r.P.weapon, Z.c.w];
@@ -276,13 +289,13 @@ function sets() {
     const big = L.map(i => E.N.get(i)).filter(x => x.t === 1);
     return `<div><h4>${tag2(n)} 전용 패시브 <span class="dim">${L.length}점</span></h4>${big.length ? `<ul>${big.map(x => `<li><b>${esc(nm(x))}</b><span>${(x._s || x.s).map(line).join(', ')}</span></li>`).join('')}</ul>` : '<p class="dim">주요 노드 없이 작은 노드만 있어요.</p>'}</div>`;
   };
-  el.innerHTML = `${w3Bar()}${IM ? advBox('ws') : ''}<div class="two wst"><div class="wsc s1"><div class="row"><h2 class="gr">${tag2(1)} ${esc(gn(r.P.g))}</h2><b class="wsd">${X ? fm(X.a.dps) : '-'}</b></div><div class="wsf"><div class="wsp" id="ws1p"><span class="lab" id="ws1n">스킬</span><button id="ws1-sk" class="skb" aria-labelledby="ws1n ws1-sk" aria-expanded="false" aria-controls="skp"><span class="gr">${esc(gn(r.P.g))}</span><small style="color:${EC[elOf(r.P.g)]}">${ek(elOf(r.P.g))}</small></button></div><label>무기 종류<select id="ws1-w">${$('wep').innerHTML}</select></label>${wsGl(1)}</div>
+  el.innerHTML = `${w3Bar()}${IM && !off ? advBox('ws') : ''}<div class="two wst"><div class="wsc s1"><div class="row"><h2 class="gr">${tag2(1)} ${esc(gn(r.P.g))}</h2><b class="wsd">${X ? fm(X.a.dps) : '-'}</b></div><div class="wsf"><div class="wsp" id="ws1p"><span class="lab" id="ws1n">스킬</span><button id="ws1-sk" class="skb" aria-labelledby="ws1n ws1-sk" aria-expanded="false" aria-controls="skp"><span class="gr">${esc(gn(r.P.g))}</span><small style="color:${EC[elOf(r.P.g)]}">${ek(elOf(r.P.g))}</small></button></div><label>무기 종류<select id="ws1-w">${$('wep').innerHTML}</select></label>${wsGl(1)}</div>
   ${X ? `<div class="cry c1"><b>${esc(foeN(S.boss))} 상대 DPS <span class="up">${fm(X.a.dps)}</span></b><span>조건을 다 채우면 ${fm(X.b.dps)}이에요.</span></div>` : ''}</div>
-  <div class="wsc s2"><div class="row"><h2 class="gr">${tag2(2)} ${Z.sg ? '힘의 부적' : esc(gn(Z.c.g))}</h2><b class="wsd">${Z.x ? fm(Z.x.a.dps) : Z.ut ? '보조' : '-'}</b></div><div class="wsf"><div class="wsp"><span class="lab" id="wsn">스킬</span><button id="ws-sk" class="skb" aria-labelledby="wsn ws-sk" aria-expanded="false" aria-controls="wsp"><span class="gr">${Z.sg ? '힘의 부적' : esc(gn(Z.c.g))}</span>${Z.sg ? '<small class="dim">무기 스킬</small>' : `<small style="color:${EC[elOf(Z.c.g)]}">${ek(elOf(Z.c.g))}</small>`}</button><div id="wsp" hidden><input id="wsq" aria-label="세트 2 스킬 검색" placeholder="스킬·속성 검색" autocomplete="off"><div id="wsl"></div></div></div><label>무기 종류<select id="ws-w">${wOpts(Z.c.g, Z.c.W, Z.c.w, Z.r2.P, S.ws.im)}</select></label>${wsGl(2)}</div>${Z.emp && Z.SL.some(z => z.v === '=') ? '<p class="dim">불러온 정보에 세트 2 무기가 비어 있어서 세트 1과 같은 걸로 넣었어요. 게임과 다르면 바꾸세요.</p>' : ''}${ws2Gap(Z)}${ws2Up(Z)}
-  ${Z.sg ? sgTx() : Z.ut ? cryTx() || `<p class="dim">직접 피해가 목적이 아니라서 DPS 대신 재사용 대기시간, 지속시간, 효과를 봐요.</p>` : Z.B.length && Z.x && Z.x0 ? `<div class="cry"><b>패시브를 나눠서 DPS <span class="up">${spc(d)}</span></b><span>${fm(Z.x0.a.dps)}에서 ${fm(Z.x.a.dps)}이 돼요.</span></div>` : `<p class="dim">${Z.max ? (IM && S.ws.im ? '세트마다 따로 찍은 패시브가 없어요. 두 세트가 같은 패시브를 써요.' : '두 스킬이 거의 같은 패시브를 써서 나눠도 이득이 없어요. 전부 공용으로 두세요.') : '무기 세트 포인트를 아직 얻지 못한 레벨이에요.'}</p>`}</div></div>
-  ${wsCols(rows, sw)}
-  ${Z.B.length ? `<section class="wsb"><div class="row"><h3 class="gr">패시브 나누기 <span class="dim">공용 ${nodes.length - Z.A.length}점 + 세트마다 최대 ${Z.max}점</span></h3><button class="btn" data-wt="1">트리에서 보기</button></div><div class="wsq">${nl(Z.A, 1)}${nl(Z.B, 2)}</div></section>` : ''}
-  <div class="row"><button class="btn" data-wo="0">무기 세트 2 끄기</button><button class="btn" data-wh="1" aria-expanded="false" aria-controls="wsh">게임 적용 방법</button></div><div id="wsh" class="wsb" hidden>${hol}</div>`;
+  <div class="wsc s2"><div class="row"><h2 class="gr">${tag2(2)} ${nsk ? '<span class="dim">비어 있음</span>' : Z.sg ? '힘의 부적' : esc(gn(Z.c.g))}</h2><b class="wsd">${off ? '-' : Z.x ? fm(Z.x.a.dps) : Z.ut && !nsk ? '보조' : '-'}</b></div><div class="wsf"><div class="wsp"><span class="lab" id="wsn">스킬</span><button id="ws-sk" class="skb" aria-labelledby="wsn ws-sk" aria-expanded="false" aria-controls="wsp"><span class="gr">${nsk ? '비어 있음' : Z.sg ? '힘의 부적' : esc(gn(Z.c.g))}</span>${nsk ? '' : Z.sg ? '<small class="dim">무기 스킬</small>' : `<small style="color:${EC[elOf(Z.c.g)]}">${ek(elOf(Z.c.g))}</small>`}</button><div id="wsp" hidden><input id="wsq" aria-label="세트 2 스킬 검색" placeholder="스킬·속성 검색" autocomplete="off"><div id="wsl"></div></div></div><label>무기 종류<select id="ws-w">${nw ? '<option value="" selected>비어 있음</option>' : ''}${nw ? wsWs(Z, nsk) : wOpts(Z.c.g, Z.c.W, Z.c.w, Z.r2.P, S.ws.im)}</select></label>${wsGl(2)}</div>${Z.emp && Z.SL.some(z => z.v === '=') ? '<p class="dim">불러온 정보에 세트 2 무기가 비어 있어서 세트 1과 같은 걸로 넣었어요. 게임과 다르면 바꾸세요.</p>' : ''}${emw ? '' : ws2Gap(Z) + ws2Up(Z)}
+  ${emw ? `<p class="dim">${off && (ws.im || ws.im0) ? '세트 2를 껐어요. PoB에서 불러온 세트 2를 다시 쓸 수 있어요.' : '세트 2에 낀 무기가 없어요. 스킬과 무기를 고르면 저장돼요.'}</p>${off && (ws.im || ws.im0) ? '<button class="btn" data-wo="1">PoB 세트 2 다시 쓰기</button>' : ''}` : Z.sg ? sgTx() : Z.ut ? cryTx() || `<p class="dim">직접 피해가 목적이 아니라서 DPS 대신 재사용 대기시간, 지속시간, 효과를 봐요.</p>` : Z.B.length && Z.x && Z.x0 ? `<div class="cry"><b>패시브를 나눠서 DPS <span class="up">${spc(d)}</span></b><span>${fm(Z.x0.a.dps)}에서 ${fm(Z.x.a.dps)}이 돼요.</span></div>` : `<p class="dim">${S.ws.my ? '두 세트가 같은 패시브를 써요.' : Z.max ? (IM && S.ws.im ? '세트마다 따로 찍은 패시브가 없어요. 두 세트가 같은 패시브를 써요.' : '두 스킬이 거의 같은 패시브를 써서 나눠도 이득이 없어요. 전부 공용으로 두세요.') : '무기 세트 포인트를 아직 얻지 못한 레벨이에요.'}</p>`}</div></div>
+  ${off ? '' : wsCols(rows, sw)}
+  ${!off && Z.B.length ? `<section class="wsb"><div class="row"><h3 class="gr">패시브 나누기 <span class="dim">공용 ${nodes.length - Z.A.length}점 + 세트마다 최대 ${Z.max}점</span></h3><button class="btn" data-wt="1">트리에서 보기</button></div><div class="wsq">${nl(Z.A, 1)}${nl(Z.B, 2)}</div></section>` : ''}
+  <div class="row">${off ? '' : `<button class="btn" data-wo="0">${GM ? '무기 세트 2 끄기' : '세트 2 비우기'}</button>`}<button class="btn" data-wh="1" aria-expanded="false" aria-controls="wsh">게임 적용 방법</button></div><div id="wsh" class="wsb" hidden>${hol}</div>`;
 }
 // 함성이 세트 1 주력 스킬에 주는 효과
 function cryTx() {
@@ -294,6 +307,25 @@ function cryTx() {
     d = f ? X.a.dps / Math.max(1, f.a.dps) - 1 : 0;
   return `<div class="cry"><b>${esc(gn(WS.c.g))} 덕분에 세트 1 ${esc(gn(r.P.g))} DPS <span class="up">${spc(g[0])}</span></b><span>한 번에 ${m.cnt.toFixed(1).replace('.0', '')}회 강화, 재사용 ${m.cd.toFixed(1)}초, 시전 ${m.cast.toFixed(1)}초. 공격의 ${Math.round(m.up1 * 100)}%가 강화돼요.</span><span>${Math.abs(d) > 0.002 ? `그중 세트 2 전용 패시브가 올려 주는 몫은 ${spc(d)}예요.` : '세트 2 전용 패시브는 이 수치를 거의 바꾸지 않아요.'}</span>${m.by ? '<span>격노로 재사용 대기시간을 건너뛰면 "조건 충족 시" 값에 가까워져요.</span>' : ''}</div>`;
 }
+// 무기가 빈 세트 2의 무기 종류. 스킬을 안 골랐으면 쓸 수 있는 종류를 모두 보여 준다
+const wsWs = (Z, all) => {
+  const L = all ? [...Z.c.O.A, ...Z.c.O.B, ...Z.c.O.C] : [Z.c.g],
+    W = all ? Object.keys(E.W).filter(w => w !== 'unarmed').map(w => [w, L.find(g => wCan(g, w))]).filter(q => q[1]) : Z.c.W.map(w => [w, Z.c.g]);
+  return opts(
+    W.flatMap(([w, g]) => {
+      const H = E.hands(g, w);
+      return H.length ? H.map(h => [`${w}:${h}`, wnH(w, h)]) : [[w, wn(w)]];
+    }),
+    ''
+  );
+};
+// 직접 고친 세트 2. PoB에서 불러온 세트였으면 스킬과 패시브를 그대로 옮겨 온다
+const wsMy = () => {
+  const w = S.ws;
+  if (!w.on) return { ...WS0(), im0: w.im ? w : w.im0 };
+  if (w.my) return { ...w };
+  return { ...w, im0: w.im ? w : w.im0, im: 0, my: 1, sk2: w.sk2 || WS?.c.g.n, gw: w.gw || [[...(WS?.A || [])], [...(WS?.B || [])]] };
+};
 const wsGo = q => {
   const y = $('t-ws').scrollTop,
     w = scrollY;
@@ -308,6 +340,14 @@ $('t-ws').addEventListener('change', e => {
   const t = e.target,
     ws = S.ws;
   if (t.id === 'ws-w') {
+    if (!GM) {
+      // 종류를 바꾸면 전에 낀 무기는 못 끼므로 비운다. 패시브는 그대로 둔다
+      const [w, du] = wVal(t.value);
+      if (!w) return;
+      S.ws = { ...wsMy(), w, du, u: WS0().u, r: undefined };
+      wsGo('#ws-w');
+      return;
+    }
     ws.sk2 = WS.c.g.n;
     [ws.w, ws.du] = wVal(t.value);
     ws.u = {};
@@ -338,6 +378,22 @@ $('t-ws').addEventListener('click', e => {
   if (!d) return;
   if (bt.id === 'ws-sk') return wsPop($('wsp').hidden);
   if (d.wk) {
+    if (!GM && !S.ws.im) {
+      const w0 = S.ws.on ? WS.c.w : '',
+        em = !S.ws.on || !wsArm(S.ws);
+      S.ws = { ...wsMy(), sk2: d.wk };
+      wsGo('#ws-sk');
+      if (em && S.ws.w && WS && WS.c.w !== S.ws.w) {
+        S.ws = { ...S.ws, w: '', du: undefined };
+        wsGo('#ws-sk');
+      }
+      if (!em && WS && WS.c.w !== w0) {
+        S.ws = { ...S.ws, w: '', u: WS0().u, r: undefined };
+        wsGo('#ws-sk');
+        say('이 스킬은 세트 2 무기로 쓸 수 없어서 무기를 비웠어요.');
+      }
+      return;
+    }
     const w = S.ws;
     if (d.wk === '@sig') {
       delete w.skm;
@@ -360,7 +416,9 @@ $('t-ws').addEventListener('click', e => {
     return;
   }
   if (d.wo) {
-    S.ws.on = +d.wo;
+    if (!GM && !+d.wo && !S.ws.im) S.ws = { on: 0, im0: S.ws.im0 };
+    else if (!GM && +d.wo && S.ws.im0) S.ws = { ...S.ws.im0, on: 1 };
+    else S.ws.on = +d.wo;
     wsGo(+d.wo ? '#ws-sk' : '[data-wo]');
   } else if (d.ss) {
     S.ws.set = { ...S.ws.set, [d.sg]: +d.ss };

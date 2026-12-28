@@ -6,10 +6,15 @@ function tsw() {
   if (plE()) return plTs();
   const Q = SETS(),
     n = k => (Q ? `<br><small>전용 ${Q[k].size}점</small>` : '');
-  if (!Q) tgen = 0;
+  if (!wsHas(S.v3 ? 3 : 2)) {
+    tgen = 0;
+    tset = 1;
+  }
+  const two = [2, 3].some(wsHas) && (!GM || !!Q);
   $('tsw').innerHTML =
-    (Q ? `<button data-ts="0" data-l3="1" class="s0${tgen ? ' on' : ''}" aria-pressed="${!!tgen}">일반<br><small>${nodes.length - Q[1].size}점</small></button>` : '') +
+    (two ? `<button data-ts="0" data-l3="1" class="s0${tgen ? ' on' : ''}" aria-pressed="${!!tgen}">일반<br><small>${nodes.length - (Q ? Q[1].size : 0)}점</small></button>` : '') +
     wsNs()
+      .filter(wsHas)
       .map(
         k =>
           `<button data-ts="${k}" data-l3="1" class="s${k}${!tgen && wsIs(tset, k) ? ' on' : ''}" aria-pressed="${!tgen && wsIs(tset, k)}">무기 ${W3N(k)}${k === 1 || wsIs(2, k) ? n(Math.min(k, 2)) : ''}</button>`

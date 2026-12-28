@@ -125,6 +125,9 @@ const sw2On = () => {
     S.uw = Object.fromEntries(Object.entries(WS.uni).map(([k, u]) => [k, u.n]));
     [r, X, WU, nodes] = [WS.q, WS.x, WS.uni, WS.L];
     S.ri = S.ws.r || {};
+    // 비어 있는 세트 2 칸도 무기를 고를 수 있게 빈 칸을 넣어 둔다
+    const e = !GM && gW(gk) && !r.E.some(s => s.id === gk) && WS.SL.find(z => z.id === gk);
+    if (e) r = { ...r, E: [{ ...e.s, base: null, mods: [], im: undefined, imu: undefined, cu: undefined }, ...r.E] };
     return 1;
   },
   sw2Off = () => {

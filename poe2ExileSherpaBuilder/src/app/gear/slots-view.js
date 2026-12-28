@@ -83,8 +83,8 @@ function gDet() {
     tl = `${gW(gk) && (WS || s2) ? RM(gset) + ' ' : ''}`;
   if (s2 && !WS)
     return (
-      gHd(`${tl}${gKn(gk)}`, '', '') +
-      `<div class="gv-d2">${gCard(gk, null)}${side(`<p>${GM ? '이 구간은 세트 2를 안 써요. 스킬 화면의 무기 세트에서 세트 2로 쓸 스킬을 고르면 켜져요.' : '무기 세트 2가 꺼져 있어요. 켜면 세트 2 무기를 따로 고를 수 있어요.'}</p>${gyV ? '' : `<button class="btn on" data-gv="s2on">${GM ? '세트 2 스킬 고르기' : '무기 세트 2 켜기'}</button>`}`)}</div>`
+      gHd(`${tl}${gKn(gk)}`, GM || gyV ? '' : gNew, '') +
+      `<div class="gv-d2">${gCard(gk, null)}${side(`<p>${GM ? '이 구간은 세트 2를 안 써요. 스킬 화면의 무기 세트에서 세트 2로 쓸 스킬을 고르면 켜져요.' : '세트 2 무기가 비어 있어요.'}</p>${gyV || !GM ? '' : '<button class="btn on" data-gv="s2on">세트 2 스킬 고르기</button>'}`)}</div>`
     );
   const e2 = s2 && gS2e(z2),
     f = () => {
@@ -124,7 +124,7 @@ function gDet() {
     ...(s2 || co ? [] : [gM('forge', '장비 룬벼림', !z || !gmn || !foRows(s))]),
     ...(co ? [] : [gM('uni', '고유 아이템으로 변경')]),
     ...(GM && !s2 ? [`<button role="menuitem" data-gal="add" data-s="${esc(gk)}"${z ? '' : ' disabled'}>추천 장비함에 추가</button>`] : []),
-    gM('clr', '비우기', !z || (s2 && !GM && gk === 'Weapon 1'), 'x')
+    gM('clr', '비우기', !z, 'x')
   ];
   return (
     gHd(`${tl}${esc(o.nm)}`, (z ? o.h : co ? gNew.replace(/<button class="btn" data-gv="uni">.*/, '') : gNew) + un, gMenu(M)) +

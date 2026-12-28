@@ -152,17 +152,16 @@ async function gAct(a, ri = -1) {
     say(`노란 테두리가 활성화된 주얼 슬롯 ${K9.length}개예요.`);
     return;
   }
+  // 비어 있던 세트 2에 처음 무기를 넣을 때
+  if (!GM && gset === 2 && gW(gk) && gtab === 'all' && !WS && (a === 'new' || a === 'uni')) {
+    S.ws = { ...wsMy(), w: r.P.weapon };
+    save();
+    draw1();
+  }
   if (a === 's2on') {
-    if (GM) {
-      S.tab = 'ws';
-      save();
-      tabs();
-    } else {
-      S.ws.on = 1;
-      save();
-      draw1();
-      paint();
-    }
+    S.tab = 'ws';
+    save();
+    tabs();
     return;
   }
   if (a === 'res' || a === 'rec') {

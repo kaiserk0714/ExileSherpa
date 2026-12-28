@@ -112,6 +112,22 @@ function w3Nat(f) {
     w3S();
   }
 }
+// 세트 2(와 3)는 PoB에 있거나 직접 고른 것만 쓴다. 저절로 채우거나 패시브를 나누지 않는다. my: 직접 만든 세트
+const WS0 = () => ({ on: 1, my: 1, gw: [[], []], u: { 'Weapon 1': '-', 'Weapon 2': '-' } });
+function wsFix() {
+  const w = S.ws;
+  if (GM || !w.on || w.im || w.gw) return;
+  const B = (IM && (w.b2 || IM.B)) || [];
+  S.ws = w.sk2 || w.w || w.u || B.length ? { ...w, my: 1, u: { ...WS0().u, ...w.u }, gw: [IM && B.length ? [...IM.A] : [], [...B]] } : { on: 0 };
+}
+// 세트 n에 무기나 전용 패시브가 있는지
+const wsArm = w => Object.entries(w.u || {}).some(([k, v]) => /^Weapon /.test(k) && v !== '-') || !w.my,
+  wsHas = n => {
+    if (n === 1) return true;
+    const w = (n === 3) === !!S.v3 ? S.ws : S.w3;
+    return !!(w?.on && (GM || w.im || wsArm(w) || w.gw?.[1].length));
+  },
+  wsSk = () => GM || !S.ws.my || !!S.ws.sk2;
 const W3N = n => (S.lang === 'en' ? 'Set ' + n : '세트 ' + n),
   wsNs = () => (w3On() ? [1, 2, 3] : [1, 2]),
   // k: 지금 고른 자리(1이나 2), n: 단추의 세트 번호

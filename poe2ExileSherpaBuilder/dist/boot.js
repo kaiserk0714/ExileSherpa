@@ -21,7 +21,7 @@ window.AT = document.currentScript.src.replace(/[^/]*$/, '');
     if (localStorage.getItem('poe2theme') === 'gold') document.documentElement.dataset.theme = 'gold';
   } catch (e) {}
   document.documentElement.lang = l;
-  const u = AT + (l === 'en' ? 'app.en.js?v=f10920cf' : 'app.js?v=a0187308'),
+  const u = AT + (l === 'en' ? 'app.en.js?v=403d1160' : 'app.js?v=ff057206'),
     k = document.createElement('link');
   k.rel = 'preload';
   k.as = 'script';

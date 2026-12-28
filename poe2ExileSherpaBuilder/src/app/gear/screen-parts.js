@@ -79,7 +79,7 @@ function gDollN() {
     const s = r.E.find(s => s.id === 'Coin ' + n);
     return s ? gCell(s.id, gIt(s.id, s), { c: ' b-c' }) : '<span></span>';
   };
-  const hd = s2 ? (WS ? (WS.sg ? '힘의 부적' : gn(WS.c.g)) : `${RM(2)} 꺼짐`) : GM && S.nm ? '주력 스킬 없음' : gn(r.P.g);
+  const hd = s2 ? (WS && wsSk() ? (WS.sg ? '힘의 부적' : gn(WS.c.g)) : `${RM(2)} 비어 있음`) : GM && S.nm ? '주력 스킬 없음' : gn(r.P.g);
   return `<section class="gv-inv"><div class="gv-dh"><h2>장비</h2><span class="gr"></span><small>${esc(hd)}</small><div class="gv-seg" role="group" aria-label="무기 세트">${wsNs().map(n => `<button data-gs2="${n}" data-l3="1" class="s${n}" aria-pressed="${wsIs(gset, n)}">${W3N(n)}</button>`).join('')}</div></div><div class="gn-i"><div class="gv-grid">${cs}<div class="gv-bt">${gCell('Flask 1', gFl(1), { c: ' b-f' })}${coC(1)}<div class="gv-chr">${Array.from({ length: mC }, (_, i) => {
     const z = gCh(i + 1);
     return gCell('Charm ' + (i + 1), z, { lk: i + 1 > nC && !z ? '호신부 칸 없음' : '', w: i + 1 > nC && !!z });

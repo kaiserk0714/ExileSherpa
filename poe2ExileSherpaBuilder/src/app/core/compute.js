@@ -280,7 +280,9 @@ function draw1() {
   }
   r.wmax = GM && !IM ? lvW(S.lv) : undefined;
   r.mk2 = mk2S;
+  wsFix();
   WS = S.ws.on ? ZZ.build(r, nodes, S.ws, WU, { boss: S.boss, q: S.q }) : null;
+  if (WS && S.ws.my && !(S.ws.sk2 && wsArm(S.ws))) WS.x = null;
   {
     const c =
       WS && WS.ut && /^(Infernal|Seismic) Cry$/.test(WS.c.g.n) && ZZ.setOf(WS.c.g, r, WS, S.ws) === 2

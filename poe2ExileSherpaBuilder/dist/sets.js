@@ -549,6 +549,8 @@ function makeSets(D, E, K) {
     if (v) return [v, 'set'];
     const a = fit(g, r, r.P.weapon),
       b = fit(g, r, Z.c.w);
+    // 직접 만든 세트: 고른 세트 2 스킬만 세트 2, 나머지는 직접 옮기기 전까지 둘 다
+    if (ws.my) return g === r.P.g ? [1, 'main'] : g === Z.c.g && ws.sk2 ? [2, 'sub'] : [3, 'my'];
     const sg = sig(r, ws);
     if (g === r.P.g) return g === Z.c.g && !sg ? [3, 'main'] : [1, 'main'];
     if (ws.sp && ws.sp[g.n] && ws.sp[g.n] !== 3) return [ws.sp[g.n], 'spi'];

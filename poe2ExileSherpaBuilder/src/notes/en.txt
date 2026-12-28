@@ -1,3 +1,15 @@
+# 1.73.44 | 2026-12-28 | Changed
+## Weapon sets
+- Weapon sets opens the set 1 and set 2 window directly, without the turn-on page
+- A build with no set 2 shows it empty. Pick a skill, weapon type and weapon yourself and they are saved
+- Set 2 is no longer created by itself, and passives and skills are no longer split by themselves. In a set 2 you made, skills without a chosen set are used in both
+- Set 2 imported from PoB is kept. Changing the set 2 weapon type no longer changes the passives of each set
+- 'Turn off set 2' is now 'Clear set 2'. A PoB set 2 can be brought back after clearing
+## Passive
+- With one weapon set, only Weapon set 1 is shown. With set 2 equipped, Normal, set 1 and set 2 are shown together
+## Gear
+- An empty set 2 weapon slot lets you create an item or pick a unique right away
+
 # 1.73.43 | 2026-12-28 | Changed
 ## Speed
 - The page freezes much less when it opens. The default build is precomputed, and recommended builds and build checks you have seen are stored in the browser for the next visit

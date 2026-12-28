@@ -4128,5 +4128,15 @@
 "켜 둔 정신력 젬을 빼고 그 자리에 넣었을 때 DPS가 더 오르는 젬이에요.": "Gems that raise DPS more when swapped in for one you have on.",
 "퀘스트 § + 장비·패시브 §": "Quests § + gear and passives §",
 "DPS 미반영": "Not in DPS",
-"DPS 계산에 넣지 않는 효과예요": "This effect is not counted in DPS"
+"DPS 계산에 넣지 않는 효과예요": "This effect is not counted in DPS",
+"PoB 세트 2 다시 쓰기": "Use PoB set 2 again",
+"§ 비어 있음": "\u00a7 empty",
+"세트 2 무기가 비어 있어요.": "Set 2 has no weapon.",
+"세트 2 비우기": "Clear set 2",
+"세트 2를 껐어요. PoB에서 불러온 세트 2를 다시 쓸 수 있어요.": "Set 2 is off. You can use the set 2 imported from PoB again.",
+"세트 2에 낀 무기가 없어요. 스킬과 무기를 고르면 저장돼요.": "Set 2 has no weapon. Pick a skill and a weapon and they are saved.",
+"세트를 고르지 않은 스킬은 공용이에요. 버튼으로 옮기세요.": "Skills without a chosen set are used in both. Move them with the buttons.",
+"아직 세트를 고르지 않았어요": "No set chosen yet",
+"이 스킬은 세트 2 무기로 쓸 수 없어서 무기를 비웠어요.": "This skill cannot use the set 2 weapon, so the weapon was cleared.",
+"두 세트가 같은 패시브를 써요.": "Both sets use the same passives."
 }

@@ -148,7 +148,7 @@ function wp2Go(id, z) {
   const w = WKC[k],
     put = x =>
       rbGo(() => {
-        S.ws = { ...S.ws, ...x, r: { ...(x ? {} : S.ws.r), [id]: z }, u: { ...(x ? {} : S.ws.u), [id]: '@r' } };
+        S.ws = { ...S.ws, ...x, r: { ...(x ? {} : S.ws.r), [id]: z }, u: { ...(x ? (GM ? {} : WS0().u) : S.ws.u), [id]: '@r' } };
       });
   if (id !== 'Weapon 1' || !WS || w === WS.c.w) {
     put();
@@ -161,7 +161,8 @@ function wp2Go(id, z) {
     say(`${wpNm(k)}${roj(wpNm(k))} 쓰는 스킬이 빌드에 없어서 세트 2에는 못 껴요. 스킬 화면에서 스킬을 먼저 넣으세요.`);
     return 0;
   }
-  put({ w, du: false, sk2: g.n, im: 0 });
+  if (GM) put({ w, du: false, sk2: g.n, im: 0 });
+  else put({ ...wsMy(), w, du: false, sk2: wsSk() ? g.n : undefined });
   return 1;
 }
 // 불러온 캐릭터가 다른 종류의 고유 무기를 꼈을 때 그 칸을 새 무기에 맞춘다

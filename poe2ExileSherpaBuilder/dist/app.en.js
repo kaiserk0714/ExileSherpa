@@ -1026,7 +1026,9 @@ function draw1() {
   }
   r.wmax = GM && !IM ? lvW(S.lv) : undefined;
   r.mk2 = mk2S;
+  wsFix();
   WS = S.ws.on ? ZZ.build(r, nodes, S.ws, WU, { boss: S.boss, q: S.q }) : null;
+  if (WS && S.ws.my && !(S.ws.sk2 && wsArm(S.ws))) WS.x = null;
   {
     const c =
       WS && WS.ut && /^(Infernal|Seismic) Cry$/.test(WS.c.g.n) && ZZ.setOf(WS.c.g, r, WS, S.ws) === 2
@@ -2656,11 +2658,19 @@ const RM = n => (S.lang === 'en' ? 'Set ' + n : 'Set  ' + n),
     }
     return S.ws.on && WS && (WS.B.length || (S.ws.gw && WS.A.length)) ? { 1: new Set(WS.A), 2: new Set(WS.B) } : null;
   };
+// 화면에 쓰는 세트 2. 꺼져 있으면 빈 세트 2를 만들어 고를 수 있는 스킬과 무기 종류만 쓴다
+let wsE = { r: null, z: null };
+function wsZ() {
+  if (WS) return WS;
+  if (wsE.r !== r) wsE = { r, z: ZZ.build(r, nodes, { ...WS0(), w: r.P.weapon }, WU, { boss: S.boss, q: S.q }) };
+  return wsE.z;
+}
 function wsList() {
   const q = $('wsq').value.trim().toLowerCase().replace(/\s/g, ''),
-    O = WS.c.O,
+    Z0 = wsZ(),
+    O = Z0.c.O,
     row = g =>
-      `<button data-wk="${esc(g.n)}" class="${g === WS.c.g && !WS.sg ? 'on' : ''}"><span class="gr">${esc(gn(g))}</span><small class="el" style="--e:${EC[elOf(g)]}">${ek(elOf(g))}</small><small class="dim wp">${g === r.P.g ? 'Main skill' : users(g.n) >= E.MINN ? `${users(g.n).toLocaleString()} users` : r.F.find(z => z.g === g)?.pct ? `${r.F.find(z => z.g === g).pct}% of players` : ''}</small></button>`,
+      `<button data-wk="${esc(g.n)}" class="${g === Z0.c.g && !Z0.sg && wsSk() && S.ws.on ? 'on' : ''}"><span class="gr">${esc(gn(g))}</span><small class="el" style="--e:${EC[elOf(g)]}">${ek(elOf(g))}</small><small class="dim wp">${g === r.P.g ? 'Main skill' : users(g.n) >= E.MINN ? `${users(g.n).toLocaleString()} users` : r.F.find(z => z.g === g)?.pct ? `${r.F.find(z => z.g === g).pct}% of players` : ''}</small></button>`,
     f = L =>
       L.filter(g => !q || (g.k.replace(/\s/g, '') + ' ' + g.n.toLowerCase().replace(/\s/g, '') + ' ' + EKK[elOf(g)]).includes(q))
         .map(row)
@@ -2669,7 +2679,7 @@ function wsList() {
     b = f(O.B),
     c = f(O.C);
   const s0 = sgW()
-    ? `<p>Granted by the weapon</p><button data-wk="@sig" class="${WS.sg ? 'on' : ''}"><span class="gr">Sigil of Power</span><small class="dim wp">Place the Sigil, attack with Set 1</small></button>`
+    ? `<p>Granted by the weapon</p><button data-wk="@sig" class="${Z0.sg ? 'on' : ''}"><span class="gr">Sigil of Power</span><small class="dim wp">Place the Sigil, attack with Set 1</small></button>`
     : '';
   $('wsl').innerHTML =
     s0 +
@@ -2715,7 +2725,7 @@ function ws2Sel(Z, id) {
     im = own && IM?.slots[id + ' Swap'],
     cur = v === '=' || v === '-' ? '' : z.u ? z.u.n : '',
     def = v === undefined;
-  return `<label>${HN(id)}<select data-w2="${esc(id)}" aria-label="${RM(2)} ${HN(id)}">${eq ? wOp('=', `Same as set 1: ${nm1}`, v === '=', rqS(s1, WU[id])) : ''}${im && !im.u ? wOp('@', `${T(im.bk, im.base)} (my imported gear)`, def, rqI(im)) : ''}${S.ws.r?.[id] ? wOp('@r', `${T(KOI?.B[S.ws.r[id].b]?.[0], S.ws.r[id].b)} (${magZ(S.ws.r[id]) ? 'Magic' : 'Rare'})`, v === '@r', magZ(S.ws.r[id]) ? 'mg' : 'ra') : ''}${GM && S.hand ? wOp('', 'Empty', v !== '=' && v !== '-' && v !== '@r' && !z.u) : wOp('', `${z.s.rec && z.s.im ? bn(z.s.rec.base) : z.s.base ? bn(z.s.base) : ''} (suggested rare)`, v !== '=' && v !== '-' && !z.u && !(def && im), 'ra')}${wUni(z.s, GM && S.hand ? [] : z.L, cur)}${id === 'Weapon 2' && !(GM && S.hand) ? wOp('-', 'Leave empty', v === '-') : ''}</select></label>`;
+  return `<label>${HN(id)}<select data-w2="${esc(id)}" aria-label="${RM(2)} ${HN(id)}">${v === '-' ? wOp('-', 'Empty', true) : ''}${eq ? wOp('=', `Same as set 1: ${nm1}`, v === '=', rqS(s1, WU[id])) : ''}${im && !im.u ? wOp('@', `${T(im.bk, im.base)} (my imported gear)`, def, rqI(im)) : ''}${S.ws.r?.[id] ? wOp('@r', `${T(KOI?.B[S.ws.r[id].b]?.[0], S.ws.r[id].b)} (${magZ(S.ws.r[id]) ? 'Magic' : 'Rare'})`, v === '@r', magZ(S.ws.r[id]) ? 'mg' : 'ra') : ''}${GM && S.hand ? wOp('', 'Empty', v !== '=' && v !== '-' && v !== '@r' && !z.u) : wOp('', `${z.s.rec && z.s.im ? bn(z.s.rec.base) : z.s.base ? bn(z.s.base) : ''} (suggested rare)`, v !== '=' && v !== '-' && !z.u && !(def && im), 'ra')}${wUni(z.s, GM && S.hand ? [] : z.L, cur)}${id === 'Weapon 2' && !(GM && S.hand) ? wOp('-', 'Leave empty', v === '-') : ''}</select></label>`;
 }
 const ws2Gap = Z => {
   const s = r.E.find(s => s.id === 'Weapon 2'),
@@ -2797,6 +2807,7 @@ const WSY = {
   on: 'Stays on once activated',
   auto: 'Triggers on its own, no casting needed',
   any: 'About the same with either weapon',
+  my: 'No set chosen yet',
   spi: 'Split because one set cannot hold all of it',
   sig: 'Used with the Set 1 weapon on the Sigil of Power',
   in: 'Socketed in another skill, so it moves with it'
@@ -2870,7 +2881,7 @@ function wsCols(rows, sw) {
         }${why(z)}</div>${seg(z)}</div>`
     ).join('')}${L.length || W.length ? '' : '<p class="dim">None.</p>'}</div>`;
   };
-  return `<section class="wsb"><h3>Set for each skill</h3><p class="dim">Main skill on set 1, buffs and debuffs on set 2. Use the buttons if your game differs.</p>${IM && S.ws.im ? wsSrc() : ''}<div class="wcols">${col(1, tag2(1), 'dealing damage')}${col(2, tag2(2), 'buffs and support')}${col(3, 'Both', 'always on or automatic')}</div></section>`;
+  return `<section class="wsb"><h3>Set for each skill</h3><p class="dim">${S.ws.my ? 'Skills without a chosen set are used in both. Move them with the buttons.' : 'Main skill on set 1, buffs and debuffs on set 2. Use the buttons if your game differs.'}</p>${IM && S.ws.im ? wsSrc() : ''}<div class="wcols">${col(1, tag2(1), 'dealing damage')}${col(2, tag2(2), 'buffs and support')}${col(3, 'Both', 'always on or automatic')}</div></section>`;
 }
 // 무기는 장비 화면에서 고른다
 const wsGl = n =>
@@ -2883,7 +2894,7 @@ const wsGl = n =>
             const u = uOf(s);
             return `<b class="q-${rqS(s, u)}">${esc(u ? fulN(u) : s.base ? bn(s.base) : '')}</b>`;
           };
-          return n === 2 ? (gS2e(gS2(id)) ? '' : on2(f)) : f();
+          return n === 2 ? (!WS || gS2e(gS2(id)) ? '' : on2(f)) : f();
         })
         .filter(Boolean)
         .join('<br>') || '<span class="dim">Empty</span>'
@@ -2905,10 +2916,11 @@ function sets() {
   ws1Back();
   const el = $('t-ws'),
     ws = S.ws,
-    Z = WS,
+    off = !ws.on && !GM,
+    Z = off ? wsZ() : WS,
     hol = `<ol class="mods"><li>Click I and II on the weapon slot in your inventory and equip a weapon in each set.</li><li>In the skill window, pick a skill and tick weapon set I or II as in the table above. If you tick only one, the game swaps to that set when you use the skill.</li><li>Take the shared passives first, then choose a set at the top right of the passive tree and take that set's passives.</li><li>Set points come from Books of Specialisation and use up normal points too.</li></ol>`,
     how = `<details class="how"><summary>How to set this up in game</summary>${hol}</details>`;
-  if (!ws.on) {
+  if (!ws.on && GM) {
     el.innerHTML = `${w3Bar()}<div class="wsoff"><h2>Split into weapon sets 1 and 2</h2><p>Your main skill uses set 1 and a second attack uses set 2. Each set has its own weapon and up to 24 passive points. Set 1 stays as it is now, so your main DPS doesn't drop.</p><button class="btn on" data-wo="1">Turn on weapon set 2</button></div>${how}`;
     return;
   }
@@ -2917,6 +2929,9 @@ function sets() {
     return;
   }
   const O = Z.c.O,
+    emw = off || (!GM && !!ws.my && !wsArm(ws)), // 세트 2 무기가 비었는지
+    nsk = off || !wsSk(),
+    nw = emw && (off || !ws.w),
     d = Z.x && Z.x0 ? Z.x.a.dps / Math.max(1, Z.x0.a.dps) - 1 : 0;
   const rows = [...new Map([r.P.g, Z.c.g, ...r.F.map(z => z.g)].map(g => [g.n, g])).values()],
     sw = [r.P.weapon, Z.c.w];
@@ -2924,13 +2939,13 @@ function sets() {
     const big = L.map(i => E.N.get(i)).filter(x => x.t === 1);
     return `<div><h4>${tag2(n)}-only passives <span class="dim">${L.length} points</span></h4>${big.length ? `<ul>${big.map(x => `<li><b>${esc(nm(x))}</b><span>${(x._s || x.s).map(line).join(', ')}</span></li>`).join('')}</ul>` : '<p class="dim">Only small passives, no notables.</p>'}</div>`;
   };
-  el.innerHTML = `${w3Bar()}${IM ? advBox('ws') : ''}<div class="two wst"><div class="wsc s1"><div class="row"><h2 class="gr">${tag2(1)} ${esc(gn(r.P.g))}</h2><b class="wsd">${X ? fm(X.a.dps) : '-'}</b></div><div class="wsf"><div class="wsp" id="ws1p"><span class="lab" id="ws1n">Skills</span><button id="ws1-sk" class="skb" aria-labelledby="ws1n ws1-sk" aria-expanded="false" aria-controls="skp"><span class="gr">${esc(gn(r.P.g))}</span><small style="color:${EC[elOf(r.P.g)]}">${ek(elOf(r.P.g))}</small></button></div><label>Weapon type<select id="ws1-w">${$('wep').innerHTML}</select></label>${wsGl(1)}</div>
+  el.innerHTML = `${w3Bar()}${IM && !off ? advBox('ws') : ''}<div class="two wst"><div class="wsc s1"><div class="row"><h2 class="gr">${tag2(1)} ${esc(gn(r.P.g))}</h2><b class="wsd">${X ? fm(X.a.dps) : '-'}</b></div><div class="wsf"><div class="wsp" id="ws1p"><span class="lab" id="ws1n">Skills</span><button id="ws1-sk" class="skb" aria-labelledby="ws1n ws1-sk" aria-expanded="false" aria-controls="skp"><span class="gr">${esc(gn(r.P.g))}</span><small style="color:${EC[elOf(r.P.g)]}">${ek(elOf(r.P.g))}</small></button></div><label>Weapon type<select id="ws1-w">${$('wep').innerHTML}</select></label>${wsGl(1)}</div>
   ${X ? `<div class="cry c1"><b>DPS vs ${esc(foeN(S.boss))} <span class="up">${fm(X.a.dps)}</span></b><span>${fm(X.b.dps)} with all conditions met.</span></div>` : ''}</div>
-  <div class="wsc s2"><div class="row"><h2 class="gr">${tag2(2)} ${Z.sg ? 'Sigil of Power' : esc(gn(Z.c.g))}</h2><b class="wsd">${Z.x ? fm(Z.x.a.dps) : Z.ut ? 'Utility' : '-'}</b></div><div class="wsf"><div class="wsp"><span class="lab" id="wsn">Skills</span><button id="ws-sk" class="skb" aria-labelledby="wsn ws-sk" aria-expanded="false" aria-controls="wsp"><span class="gr">${Z.sg ? 'Sigil of Power' : esc(gn(Z.c.g))}</span>${Z.sg ? '<small class="dim">Weapon skill</small>' : `<small style="color:${EC[elOf(Z.c.g)]}">${ek(elOf(Z.c.g))}</small>`}</button><div id="wsp" hidden><input id="wsq" aria-label="Search set 2 skills" placeholder="Search by skill name or element" autocomplete="off"><div id="wsl"></div></div></div><label>Weapon type<select id="ws-w">${wOpts(Z.c.g, Z.c.W, Z.c.w, Z.r2.P, S.ws.im)}</select></label>${wsGl(2)}</div>${Z.emp && Z.SL.some(z => z.v === '=') ? '<p class="dim">The imported data has no set 2 weapons, so the set 1 weapons are used. Change them if your game differs.</p>' : ''}${ws2Gap(Z)}${ws2Up(Z)}
-  ${Z.sg ? sgTx() : Z.ut ? cryTx() || `<p class="dim">This skill is not about direct damage, so cooldown, duration and effect matter instead of DPS.</p>` : Z.B.length && Z.x && Z.x0 ? `<div class="cry"><b>DPS from splitting passives <span class="up">${spc(d)}</span></b><span>${fm(Z.x0.a.dps)} becomes ${fm(Z.x.a.dps)}.</span></div>` : `<p class="dim">${Z.max ? (IM && S.ws.im ? 'You have no set-specific passives. Both sets use the same ones.' : 'Both skills want nearly the same passives, so splitting gains nothing. Share them all.') : 'You don\'t have weapon set points at this level yet.'}</p>`}</div></div>
-  ${wsCols(rows, sw)}
-  ${Z.B.length ? `<section class="wsb"><div class="row"><h3 class="gr">Splitting passives <span class="dim">${nodes.length - Z.A.length} shared points + up to ${Z.max} per set</span></h3><button class="btn" data-wt="1">Show on the tree</button></div><div class="wsq">${nl(Z.A, 1)}${nl(Z.B, 2)}</div></section>` : ''}
-  <div class="row"><button class="btn" data-wo="0">Turn off weapon set 2</button><button class="btn" data-wh="1" aria-expanded="false" aria-controls="wsh">How to set this up in game</button></div><div id="wsh" class="wsb" hidden>${hol}</div>`;
+  <div class="wsc s2"><div class="row"><h2 class="gr">${tag2(2)} ${nsk ? '<span class="dim">Empty</span>' : Z.sg ? 'Sigil of Power' : esc(gn(Z.c.g))}</h2><b class="wsd">${off ? '-' : Z.x ? fm(Z.x.a.dps) : Z.ut && !nsk ? 'Utility' : '-'}</b></div><div class="wsf"><div class="wsp"><span class="lab" id="wsn">Skills</span><button id="ws-sk" class="skb" aria-labelledby="wsn ws-sk" aria-expanded="false" aria-controls="wsp"><span class="gr">${nsk ? 'Empty' : Z.sg ? 'Sigil of Power' : esc(gn(Z.c.g))}</span>${nsk ? '' : Z.sg ? '<small class="dim">Weapon skill</small>' : `<small style="color:${EC[elOf(Z.c.g)]}">${ek(elOf(Z.c.g))}</small>`}</button><div id="wsp" hidden><input id="wsq" aria-label="Search set 2 skills" placeholder="Search by skill name or element" autocomplete="off"><div id="wsl"></div></div></div><label>Weapon type<select id="ws-w">${nw ? '<option value="" selected>Empty</option>' : ''}${nw ? wsWs(Z, nsk) : wOpts(Z.c.g, Z.c.W, Z.c.w, Z.r2.P, S.ws.im)}</select></label>${wsGl(2)}</div>${Z.emp && Z.SL.some(z => z.v === '=') ? '<p class="dim">The imported data has no set 2 weapons, so the set 1 weapons are used. Change them if your game differs.</p>' : ''}${emw ? '' : ws2Gap(Z) + ws2Up(Z)}
+  ${emw ? `<p class="dim">${off && (ws.im || ws.im0) ? 'Set 2 is off. You can use the set 2 imported from PoB again.' : 'Set 2 has no weapon. Pick a skill and a weapon and they are saved.'}</p>${off && (ws.im || ws.im0) ? '<button class="btn" data-wo="1">Use PoB set 2 again</button>' : ''}` : Z.sg ? sgTx() : Z.ut ? cryTx() || `<p class="dim">This skill is not about direct damage, so cooldown, duration and effect matter instead of DPS.</p>` : Z.B.length && Z.x && Z.x0 ? `<div class="cry"><b>DPS from splitting passives <span class="up">${spc(d)}</span></b><span>${fm(Z.x0.a.dps)} becomes ${fm(Z.x.a.dps)}.</span></div>` : `<p class="dim">${S.ws.my ? 'Both sets use the same passives.' : Z.max ? (IM && S.ws.im ? 'You have no set-specific passives. Both sets use the same ones.' : 'Both skills want nearly the same passives, so splitting gains nothing. Share them all.') : 'You don\'t have weapon set points at this level yet.'}</p>`}</div></div>
+  ${off ? '' : wsCols(rows, sw)}
+  ${!off && Z.B.length ? `<section class="wsb"><div class="row"><h3 class="gr">Splitting passives <span class="dim">${nodes.length - Z.A.length} shared points + up to ${Z.max} per set</span></h3><button class="btn" data-wt="1">Show on the tree</button></div><div class="wsq">${nl(Z.A, 1)}${nl(Z.B, 2)}</div></section>` : ''}
+  <div class="row">${off ? '' : `<button class="btn" data-wo="0">${GM ? 'Turn off weapon set 2' : 'Clear set 2'}</button>`}<button class="btn" data-wh="1" aria-expanded="false" aria-controls="wsh">How to set this up in game</button></div><div id="wsh" class="wsb" hidden>${hol}</div>`;
 }
 // 함성이 세트 1 주력 스킬에 주는 효과
 function cryTx() {
@@ -2942,6 +2957,25 @@ function cryTx() {
     d = f ? X.a.dps / Math.max(1, f.a.dps) - 1 : 0;
   return `<div class="cry"><b>${esc(gn(WS.c.g))} changes set 1 ${esc(gn(r.P.g))} DPS by <span class="up">${spc(g[0])}</span></b><span>Empowers ${m.cnt.toFixed(1).replace('.0', '')} attacks each time, cooldown ${m.cd.toFixed(1)} s, cast ${m.cast.toFixed(1)} s. ${Math.round(m.up1 * 100)}% of attacks are empowered.</span><span>${Math.abs(d) > 0.002 ? `Of that, passives only in set 2 add ${spc(d)}.` : 'Set 2-only passives barely change this number.'}</span>${m.by ? '<span>With rage skipping the cooldown "With conditions met" you get close to that value.</span>' : ''}</div>`;
 }
+// 무기가 빈 세트 2의 무기 종류. 스킬을 안 골랐으면 쓸 수 있는 종류를 모두 보여 준다
+const wsWs = (Z, all) => {
+  const L = all ? [...Z.c.O.A, ...Z.c.O.B, ...Z.c.O.C] : [Z.c.g],
+    W = all ? Object.keys(E.W).filter(w => w !== 'unarmed').map(w => [w, L.find(g => wCan(g, w))]).filter(q => q[1]) : Z.c.W.map(w => [w, Z.c.g]);
+  return opts(
+    W.flatMap(([w, g]) => {
+      const H = E.hands(g, w);
+      return H.length ? H.map(h => [`${w}:${h}`, wnH(w, h)]) : [[w, wn(w)]];
+    }),
+    ''
+  );
+};
+// 직접 고친 세트 2. PoB에서 불러온 세트였으면 스킬과 패시브를 그대로 옮겨 온다
+const wsMy = () => {
+  const w = S.ws;
+  if (!w.on) return { ...WS0(), im0: w.im ? w : w.im0 };
+  if (w.my) return { ...w };
+  return { ...w, im0: w.im ? w : w.im0, im: 0, my: 1, sk2: w.sk2 || WS?.c.g.n, gw: w.gw || [[...(WS?.A || [])], [...(WS?.B || [])]] };
+};
 const wsGo = q => {
   const y = $('t-ws').scrollTop,
     w = scrollY;
@@ -2956,6 +2990,14 @@ $('t-ws').addEventListener('change', e => {
   const t = e.target,
     ws = S.ws;
   if (t.id === 'ws-w') {
+    if (!GM) {
+      // 종류를 바꾸면 전에 낀 무기는 못 끼므로 비운다. 패시브는 그대로 둔다
+      const [w, du] = wVal(t.value);
+      if (!w) return;
+      S.ws = { ...wsMy(), w, du, u: WS0().u, r: undefined };
+      wsGo('#ws-w');
+      return;
+    }
     ws.sk2 = WS.c.g.n;
     [ws.w, ws.du] = wVal(t.value);
     ws.u = {};
@@ -2986,6 +3028,22 @@ $('t-ws').addEventListener('click', e => {
   if (!d) return;
   if (bt.id === 'ws-sk') return wsPop($('wsp').hidden);
   if (d.wk) {
+    if (!GM && !S.ws.im) {
+      const w0 = S.ws.on ? WS.c.w : '',
+        em = !S.ws.on || !wsArm(S.ws);
+      S.ws = { ...wsMy(), sk2: d.wk };
+      wsGo('#ws-sk');
+      if (em && S.ws.w && WS && WS.c.w !== S.ws.w) {
+        S.ws = { ...S.ws, w: '', du: undefined };
+        wsGo('#ws-sk');
+      }
+      if (!em && WS && WS.c.w !== w0) {
+        S.ws = { ...S.ws, w: '', u: WS0().u, r: undefined };
+        wsGo('#ws-sk');
+        say('This skill cannot use the set 2 weapon, so the weapon was cleared.');
+      }
+      return;
+    }
     const w = S.ws;
     if (d.wk === '@sig') {
       delete w.skm;
@@ -3008,7 +3066,9 @@ $('t-ws').addEventListener('click', e => {
     return;
   }
   if (d.wo) {
-    S.ws.on = +d.wo;
+    if (!GM && !+d.wo && !S.ws.im) S.ws = { on: 0, im0: S.ws.im0 };
+    else if (!GM && +d.wo && S.ws.im0) S.ws = { ...S.ws.im0, on: 1 };
+    else S.ws.on = +d.wo;
     wsGo(+d.wo ? '#ws-sk' : '[data-wo]');
   } else if (d.ss) {
     S.ws.set = { ...S.ws.set, [d.sg]: +d.ss };
@@ -3107,10 +3167,15 @@ function tsw() {
   if (plE()) return plTs();
   const Q = SETS(),
     n = k => (Q ? `<br><small>${Q[k].size} own points</small>` : '');
-  if (!Q) tgen = 0;
+  if (!wsHas(S.v3 ? 3 : 2)) {
+    tgen = 0;
+    tset = 1;
+  }
+  const two = [2, 3].some(wsHas) && (!GM || !!Q);
   $('tsw').innerHTML =
-    (Q ? `<button data-ts="0" data-l3="1" class="s0${tgen ? ' on' : ''}" aria-pressed="${!!tgen}">Normal<br><small>${nodes.length - Q[1].size} points</small></button>` : '') +
+    (two ? `<button data-ts="0" data-l3="1" class="s0${tgen ? ' on' : ''}" aria-pressed="${!!tgen}">Normal<br><small>${nodes.length - (Q ? Q[1].size : 0)} points</small></button>` : '') +
     wsNs()
+      .filter(wsHas)
       .map(
         k =>
           `<button data-ts="${k}" data-l3="1" class="s${k}${!tgen && wsIs(tset, k) ? ' on' : ''}" aria-pressed="${!tgen && wsIs(tset, k)}">Weapon ${W3N(k)}${k === 1 || wsIs(2, k) ? n(Math.min(k, 2)) : ''}</button>`
@@ -3255,6 +3320,22 @@ function w3Nat(f) {
     w3S();
   }
 }
+// 세트 2(와 3)는 PoB에 있거나 직접 고른 것만 쓴다. 저절로 채우거나 패시브를 나누지 않는다. my: 직접 만든 세트
+const WS0 = () => ({ on: 1, my: 1, gw: [[], []], u: { 'Weapon 1': '-', 'Weapon 2': '-' } });
+function wsFix() {
+  const w = S.ws;
+  if (GM || !w.on || w.im || w.gw) return;
+  const B = (IM && (w.b2 || IM.B)) || [];
+  S.ws = w.sk2 || w.w || w.u || B.length ? { ...w, my: 1, u: { ...WS0().u, ...w.u }, gw: [IM && B.length ? [...IM.A] : [], [...B]] } : { on: 0 };
+}
+// 세트 n에 무기나 전용 패시브가 있는지
+const wsArm = w => Object.entries(w.u || {}).some(([k, v]) => /^Weapon /.test(k) && v !== '-') || !w.my,
+  wsHas = n => {
+    if (n === 1) return true;
+    const w = (n === 3) === !!S.v3 ? S.ws : S.w3;
+    return !!(w?.on && (GM || w.im || wsArm(w) || w.gw?.[1].length));
+  },
+  wsSk = () => GM || !S.ws.my || !!S.ws.sk2;
 const W3N = n => (S.lang === 'en' ? 'Set ' + n : 'Set  ' + n),
   wsNs = () => (w3On() ? [1, 2, 3] : [1, 2]),
   // k: 지금 고른 자리(1이나 2), n: 단추의 세트 번호
@@ -4094,7 +4175,7 @@ function advise() {
         ADV = hit;
         if (!ADC.has(k)) ADC.set(k, { A: ADV, E: r.E });
       } else {
-        ADV = AV.check(r, nodes, WU, S, RSV, X, isD, WS, SYN);
+        ADV = AV.check(r, nodes, WU, S, RSV, X, isD, WS && (WS.x || !S.ws.my) ? WS : null, SYN);
         ADV.W.push(...plWarn());
         // 바꿔도 나아지지 않는 부위는 문제로 세지 않는다
         ADV.W = ADV.W.filter(w => w.m[0] !== 'weak' || anRr(r.E.find(s => s.id === w.key)).length);
@@ -4164,7 +4245,7 @@ const actRun = a =>
       delete S.uw[a.rr];
     }
     if (a.gx) ES().gx = a.gx;
-    if (a.b2) S.ws = { ...S.ws, b2: a.b2 };
+    if (a.b2) S.ws = { ...S.ws, b2: a.b2, ...(S.ws.gw ? { gw: [S.ws.gw[0], a.b2] } : {}) };
     if (a.sx) {
       S.dk = (S.dk || []).filter(n => n !== a.sx);
       S.ak = [...(S.ak || []).filter(n => n !== a.sx), a.sx];
@@ -6690,6 +6771,9 @@ const sw2On = () => {
     S.uw = Object.fromEntries(Object.entries(WS.uni).map(([k, u]) => [k, u.n]));
     [r, X, WU, nodes] = [WS.q, WS.x, WS.uni, WS.L];
     S.ri = S.ws.r || {};
+    // 비어 있는 세트 2 칸도 무기를 고를 수 있게 빈 칸을 넣어 둔다
+    const e = !GM && gW(gk) && !r.E.some(s => s.id === gk) && WS.SL.find(z => z.id === gk);
+    if (e) r = { ...r, E: [{ ...e.s, base: null, mods: [], im: undefined, imu: undefined, cu: undefined }, ...r.E] };
     return 1;
   },
   sw2Off = () => {
@@ -7905,7 +7989,7 @@ function wp2Go(id, z) {
   const w = WKC[k],
     put = x =>
       rbGo(() => {
-        S.ws = { ...S.ws, ...x, r: { ...(x ? {} : S.ws.r), [id]: z }, u: { ...(x ? {} : S.ws.u), [id]: '@r' } };
+        S.ws = { ...S.ws, ...x, r: { ...(x ? {} : S.ws.r), [id]: z }, u: { ...(x ? (GM ? {} : WS0().u) : S.ws.u), [id]: '@r' } };
       });
   if (id !== 'Weapon 1' || !WS || w === WS.c.w) {
     put();
@@ -7918,7 +8002,8 @@ function wp2Go(id, z) {
     say(`No skill in this build uses a ${wpNm(k)}${roj(wpNm(k))}, so it can't go in set 2. Add a skill on the Skills screen first.`);
     return 0;
   }
-  put({ w, du: false, sk2: g.n, im: 0 });
+  if (GM) put({ w, du: false, sk2: g.n, im: 0 });
+  else put({ ...wsMy(), w, du: false, sk2: wsSk() ? g.n : undefined });
   return 1;
 }
 // 불러온 캐릭터가 다른 종류의 고유 무기를 꼈을 때 그 칸을 새 무기에 맞춘다
@@ -13082,8 +13167,8 @@ function gDet() {
     tl = `${gW(gk) && (WS || s2) ? RM(gset) + ' ' : ''}`;
   if (s2 && !WS)
     return (
-      gHd(`${tl}${gKn(gk)}`, '', '') +
-      `<div class="gv-d2">${gCard(gk, null)}${side(`<p>${GM ? 'This range does not use Set 2. Pick a Set 2 skill in Skills, Weapon Sets to turn it on.' : 'Weapon Set 2 is off. Turn it on to pick separate Set 2 weapons.'}</p>${gyV ? '' : `<button class="btn on" data-gv="s2on">${GM ? 'Pick the Set 2 skill' : 'Turn on weapon set 2'}</button>`}`)}</div>`
+      gHd(`${tl}${gKn(gk)}`, GM || gyV ? '' : gNew, '') +
+      `<div class="gv-d2">${gCard(gk, null)}${side(`<p>${GM ? 'This range does not use Set 2. Pick a Set 2 skill in Skills, Weapon Sets to turn it on.' : 'Set 2 has no weapon.'}</p>${gyV || !GM ? '' : '<button class="btn on" data-gv="s2on">Pick the Set 2 skill</button>'}`)}</div>`
     );
   const e2 = s2 && gS2e(z2),
     f = () => {
@@ -13123,7 +13208,7 @@ function gDet() {
     ...(s2 || co ? [] : [gM('forge', 'Runeforging', !z || !gmn || !foRows(s))]),
     ...(co ? [] : [gM('uni', 'Swap to a unique')]),
     ...(GM && !s2 ? [`<button role="menuitem" data-gal="add" data-s="${esc(gk)}"${z ? '' : ' disabled'}>Add to suggested gear</button>`] : []),
-    gM('clr', 'Clear', !z || (s2 && !GM && gk === 'Weapon 1'), 'x')
+    gM('clr', 'Clear', !z, 'x')
   ];
   return (
     gHd(`${tl}${esc(o.nm)}`, (z ? o.h : co ? gNew.replace(/<button class="btn" data-gv="uni">.*/, '') : gNew) + un, gMenu(M)) +
@@ -13669,17 +13754,16 @@ async function gAct(a, ri = -1) {
     say(`Your ${K9.length} active jewel sockets are ringed in yellow.`);
     return;
   }
+  // 비어 있던 세트 2에 처음 무기를 넣을 때
+  if (!GM && gset === 2 && gW(gk) && gtab === 'all' && !WS && (a === 'new' || a === 'uni')) {
+    S.ws = { ...wsMy(), w: r.P.weapon };
+    save();
+    draw1();
+  }
   if (a === 's2on') {
-    if (GM) {
-      S.tab = 'ws';
-      save();
-      tabs();
-    } else {
-      S.ws.on = 1;
-      save();
-      draw1();
-      paint();
-    }
+    S.tab = 'ws';
+    save();
+    tabs();
     return;
   }
   if (a === 'res' || a === 'rec') {
@@ -26192,7 +26276,7 @@ function gDollN() {
     const s = r.E.find(s => s.id === 'Coin ' + n);
     return s ? gCell(s.id, gIt(s.id, s), { c: ' b-c' }) : '<span></span>';
   };
-  const hd = s2 ? (WS ? (WS.sg ? 'Sigil of Power' : gn(WS.c.g)) : `${RM(2)} is off`) : GM && S.nm ? 'No main skill' : gn(r.P.g);
+  const hd = s2 ? (WS && wsSk() ? (WS.sg ? 'Sigil of Power' : gn(WS.c.g)) : `${RM(2)} empty`) : GM && S.nm ? 'No main skill' : gn(r.P.g);
   return `<section class="gv-inv"><div class="gv-dh"><h2>Gear</h2><span class="gr"></span><small>${esc(hd)}</small><div class="gv-seg" role="group" aria-label="Weapon sets">${wsNs().map(n => `<button data-gs2="${n}" data-l3="1" class="s${n}" aria-pressed="${wsIs(gset, n)}">${W3N(n)}</button>`).join('')}</div></div><div class="gn-i"><div class="gv-grid">${cs}<div class="gv-bt">${gCell('Flask 1', gFl(1), { c: ' b-f' })}${coC(1)}<div class="gv-chr">${Array.from({ length: mC }, (_, i) => {
     const z = gCh(i + 1);
     return gCell('Charm ' + (i + 1), z, { lk: i + 1 > nC && !z ? 'no charm slot' : '', w: i + 1 > nC && !!z });

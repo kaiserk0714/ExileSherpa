@@ -44,6 +44,7 @@ function szAct(v) {
     jw = szJw();
   if (c === 'x') {
     SZ = null;
+    if (jw && jRet()) return;
     gUp();
     return;
   }
@@ -215,9 +216,11 @@ function szAct(v) {
           S.sj = jClean(J);
         });
         say(`${jnm(J)}: 성구함에 끼웠어요.`);
+        jRet();
         return;
       }
       if (!jPut(J, nd ?? jWh(J.id)[0])) gUp();
+      else jRet();
       return;
     }
     const z = szC(),

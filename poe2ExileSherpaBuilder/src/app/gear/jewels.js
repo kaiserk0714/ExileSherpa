@@ -349,6 +349,23 @@ function jHW() {
 }
 // 시뮬레이션
 const jFind = (l, h, b) => jPool(h).find(m => tkey(m[1][0]) === tkey(l) && (h || m[2] & JMK[b]));
+// 다른 화면(패시브 등)에서 주얼 창을 열었으면, 착용·닫기 뒤 그 화면으로 돌아간다
+let jBack = null;
+function jRet() {
+  if (!jBack) return 0;
+  const b = jBack;
+  jBack = null;
+  S.tab = b.t;
+  save();
+  tabs();
+  if (b.t === 'tree') {
+    sel = b.sel;
+    info();
+    if (sel) tip(E.N.get(sel));
+    paint();
+  }
+  return 1;
+}
 const jSim = (J, o = {}) => {
   SZ = null;
   szQ = '';
@@ -535,6 +552,7 @@ const jNeed = async () => {
     }
   },
   jTabGo = () => {
+    jBack = S.tab !== 'gear' ? { t: S.tab, sel } : null;
     S.tab = 'gear';
     GD = '';
     if (!(gtab === 'all' && gk === 'Phyl' && SZ)) gtab = 'etc';

@@ -1,3 +1,9 @@
+# 1.73.85 | 2026-12-28 | Fix
+## Rebuilt Reset, hidden dialogs
+- Rebuilt Reset: keeps language and trade settings, clears Build View and starts again from class select
+- Fixed confirm dialogs staying invisible and blocking the page on board screens
+- Clear gear cache now goes to the index page and clears Local Storage there
+
 # 1.73.84 | 2026-12-28 | Changed
 ## Essential quests
 - Moved essential quests from the leveling guide to the Community menu

@@ -38,36 +38,26 @@ $('thm').onclick = () => {
   thmName();
 };
 thmName();
-// 사이트 Local Storage를 통째로 비우고 다시 연다(F12의 Clear와 같다)
+// 확인 창이 숨겨진 본문 안에 있으면 보이지 않은 채 화면만 막히므로 본문 밖으로 옮긴다
+document.querySelectorAll('#main > dialog').forEach(d => document.body.append(d));
+// 장비 캐시 초기화: 인덱스로 보낸 뒤 인덱스에서 Local Storage를 통째로 비운다
 $('cch').onclick = () => $('ccd').showModal();
 $('ccx').onclick = () => $('ccd').close();
 $('ccg').onclick = () => {
   $('ccd').close();
+  location.replace('/?clear');
+};
+// 초기화: 언어와 거래소 설정만 남기고 빌드 보기를 비운 뒤 직업 고르기부터 다시 연다
+$('rst').onclick = () => $('rsd').showModal();
+$('rsx').onclick = () => $('rsd').close();
+$('rsg').onclick = () => {
+  $('rsd').close();
   try {
-    localStorage.clear();
+    const q = JSON.parse(localStorage.getItem('poe2gen') || '{}');
+    localStorage.setItem('poe2gen', JSON.stringify({ lang: q.lang || S.lang, tr: q.tr || S.tr }));
+    localStorage.removeItem('poe2im0');
   } catch (e) {}
-  location.reload();
-};
-$('rst').onclick = () => {
-  $('rze').textContent = '';
-  $('rzd').showModal();
-};
-$('rzx').onclick = () => $('rzd').close();
-$('rzg').onclick = () => {
-  $('rzd').close();
-  nwGo();
-};
-$('rzs').onclick = () => {
-  const n = svG().length;
-  $('svn').value = '';
-  $('svs').click();
-  if (svG().length === n) {
-    $('rze').textContent = $('sve').textContent || '저장하지 못했어요.';
-    return;
-  }
-  $('rzd').close();
-  nwGo();
-  say('지금 빌드를 저장함에 넣었어요. 직업부터 고르세요.');
+  location.replace('/poe2');
 };
 $('game').onclick = () => $('gmd').showModal();
 $('gmx').onclick = () => $('gmd').close();

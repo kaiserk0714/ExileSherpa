@@ -4232,5 +4232,6 @@
 "지역 §레벨 퀘스트라 이 구간에서는 아직 못 받아요.": "An area level § quest, not reached in this segment yet.",
 "장비 캐시 초기화": "Clear gear cache",
 "장비 캐시를 지울까요?": "Clear the gear cache?",
-"이 사이트가 브라우저에 저장한 자료를 모두 지우고 페이지를 다시 열어요. 빌드, 가이드 리스트, 저장함, 로그인도 같이 지워져요.": "Clears everything this site saved in your browser and reloads. Builds, the guide list, saved builds and login are cleared too."
+"이 사이트가 브라우저에 저장한 자료를 모두 지우고 페이지를 다시 열어요. 빌드, 가이드 리스트, 저장함, 로그인도 같이 지워져요.": "Clears everything this site saved in your browser and reloads. Builds, the guide list, saved builds and login are cleared too.",
+"지금 보는 빌드를 비우고 직업, 전직, 주력 스킬부터 다시 골라요. 언어와 거래소 설정은 그대로 남아요.": "Clears the current build so you pick class, ascendancy and main skill again. Language and trade settings stay."
 }

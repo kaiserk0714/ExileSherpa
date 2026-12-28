@@ -86,7 +86,7 @@ function render() {
     all = new Set([r.T.start, ...V0]),
     z = vw.z,
     Q = SETS();
-  if (Q) for (const i of Q[tset === 2 ? 1 : 2]) all.add(i);
+  if (Q) for (const i of tgen ? [...Q[1], ...Q[2]] : Q[tset === 2 ? 1 : 2]) all.add(i);
   const PA = new Set(IM && tset === 1 && ADV?.tr?.part ? ADV.tr.part.add : []);
   for (const i of PA) all.add(i);
   const GV = gvNow();

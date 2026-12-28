@@ -36,7 +36,7 @@ function info() {
       [2, '생존', n => n.t !== 4 && isD(n)],
       [5, '유틸', n => n.t !== 4 && rolOf(n).ax === 'u'],
       [8, '주얼', n => n.t === 4],
-      ...(Q ? [[3, RM(tset), own]] : []),
+      ...(Q && !tgen ? [[3, RM(tset), own]] : []),
       ...(big.some(bad) ? [[4, '교체 후보', bad]] : []),
       ...(GM ? [[6, '코멘트 있음', gpCmt]] : []),
       ...(pe ? [[7, '작은 노드까지', () => true]] : [])
@@ -57,7 +57,9 @@ function info() {
     FQ || pe
       ? ''
       : Q
-        ? `${esc(gn(S2 ? WS.c.g : r.P.g))}${S2 && !WS.x ? '' : ` DPS <b>${S2 ? fm(WS.x.a.dps) : X ? fm(X.a.dps) : '-'}</b>`}. 기본 ${nodes.length - WS.A.length}점, ${RM(tset)} 전용 ${(S2 ? WS.B : WS.A).length}점`
+        ? tgen
+          ? `두 세트가 함께 쓰는 기본 노드 ${nodes.length - WS.A.length}점`
+          : `${esc(gn(S2 ? WS.c.g : r.P.g))}${S2 && !WS.x ? '' : ` DPS <b>${S2 ? fm(WS.x.a.dps) : X ? fm(X.a.dps) : '-'}</b>`}. 기본 ${nodes.length - WS.A.length}점, ${RM(tset)} 전용 ${(S2 ? WS.B : WS.A).length}점`
         : S.ws.on && WS
           ? `${WS.x ? `${esc(gn(tset === 2 ? WS.c.g : r.P.g))} DPS <b>${fm((tset === 2 ? WS.x : X)?.a.dps || 0)}</b> 기준이에요. ` : ''}두 세트가 같은 패시브를 써요.`
           : '';

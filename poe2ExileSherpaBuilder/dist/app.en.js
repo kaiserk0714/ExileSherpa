@@ -3043,23 +3043,29 @@ document.addEventListener('change', e => {
   if (e.target.id === 'd-sg') sgSet(+e.target.value);
 });
 // ---- 무기 세트 전환(패시브 탭)
-const VN = () => (plE() ? plVN() : tset === 2 && SETS() ? WS.L : nodes);
+// tgen: 빌드 보기의 '일반' 보기(두 세트가 함께 쓰는 노드만)
+let tgen = 0;
+const VN = () => (plE() ? plVN() : tgen && SETS() ? nodes.filter(i => !SETS()[1].has(i)) : tset === 2 && SETS() ? WS.L : nodes);
 function tsw() {
   if (plE()) return plTs();
   const Q = SETS(),
     n = k => (Q ? `<br><small>${Q[k].size} own points</small>` : '');
-  $('tsw').innerHTML = wsNs()
-    .map(
-      k =>
-        `<button data-ts="${k}" data-l3="1" class="s${k}${wsIs(tset, k) ? ' on' : ''}" aria-pressed="${wsIs(tset, k)}">Weapon ${W3N(k)}${k === 1 || wsIs(2, k) ? n(Math.min(k, 2)) : ''}</button>`
-    )
-    .join('');
+  if (!Q) tgen = 0;
+  $('tsw').innerHTML =
+    (Q ? `<button data-ts="0" data-l3="1" class="s0${tgen ? ' on' : ''}" aria-pressed="${!!tgen}">Normal<br><small>${nodes.length - Q[1].size} points</small></button>` : '') +
+    wsNs()
+      .map(
+        k =>
+          `<button data-ts="${k}" data-l3="1" class="s${k}${!tgen && wsIs(tset, k) ? ' on' : ''}" aria-pressed="${!tgen && wsIs(tset, k)}">Weapon ${W3N(k)}${k === 1 || wsIs(2, k) ? n(Math.min(k, 2)) : ''}</button>`
+      )
+      .join('');
 }
 $('tsw').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.p9) return plTg(+b.dataset.p9);
-  tset = +b.dataset.ts;
+  tgen = b.dataset.ts === '0' ? 1 : 0;
+  tset = tgen ? 1 : +b.dataset.ts;
   if (tset === 2 && !S.ws.on) {
     S.ws.on = 1;
     save();
@@ -3076,7 +3082,7 @@ $('tsw').addEventListener('click', e => {
   shown = VN().length;
   info();
   paint();
-  $('tsw').querySelector(`[data-ts="${tset}"]`).focus();
+  $('tsw').querySelector(`[data-ts="${tgen ? 0 : tset}"]`).focus();
 });
 // ---- 무기 세트 3: 마스터 앳 암즈의 다재다능한 대가를 찍었을 때만 보인다
 // 화면의 두 번째 자리에 세트 2나 세트 3 가운데 하나를 올려서 같은 화면을 쓴다. S.v3이면 세트 3이 올라온 상태, S.w3은 내려 둔 쪽
@@ -15603,7 +15609,7 @@ function info() {
       [2, 'Defence', n => n.t !== 4 && isD(n)],
       [5, 'Utility', n => n.t !== 4 && rolOf(n).ax === 'u'],
       [8, 'Jewels', n => n.t === 4],
-      ...(Q ? [[3, RM(tset), own]] : []),
+      ...(Q && !tgen ? [[3, RM(tset), own]] : []),
       ...(big.some(bad) ? [[4, 'Could move', bad]] : []),
       ...(GM ? [[6, 'Has a comment', gpCmt]] : []),
       ...(pe ? [[7, 'With small nodes', () => true]] : [])
@@ -15624,7 +15630,9 @@ function info() {
     FQ || pe
       ? ''
       : Q
-        ? `${esc(gn(S2 ? WS.c.g : r.P.g))}${S2 && !WS.x ? '' : ` DPS <b>${S2 ? fm(WS.x.a.dps) : X ? fm(X.a.dps) : '-'}</b>`}. Main ${nodes.length - WS.A.length} pts, ${RM(tset)} only ${(S2 ? WS.B : WS.A).length} pts`
+        ? tgen
+          ? `Base nodes shared by both sets: ${nodes.length - WS.A.length}`
+          : `${esc(gn(S2 ? WS.c.g : r.P.g))}${S2 && !WS.x ? '' : ` DPS <b>${S2 ? fm(WS.x.a.dps) : X ? fm(X.a.dps) : '-'}</b>`}. Main ${nodes.length - WS.A.length} pts, ${RM(tset)} only ${(S2 ? WS.B : WS.A).length} pts`
         : S.ws.on && WS
           ? `${WS.x ? `${esc(gn(tset === 2 ? WS.c.g : r.P.g))} DPS <b>${fm((tset === 2 ? WS.x : X)?.a.dps || 0)}</b> . ` : ''}Both sets use the same passives.`
           : '';
@@ -20786,7 +20794,7 @@ function render() {
     all = new Set([r.T.start, ...V0]),
     z = vw.z,
     Q = SETS();
-  if (Q) for (const i of Q[tset === 2 ? 1 : 2]) all.add(i);
+  if (Q) for (const i of tgen ? [...Q[1], ...Q[2]] : Q[tset === 2 ? 1 : 2]) all.add(i);
   const PA = new Set(IM && tset === 1 && ADV?.tr?.part ? ADV.tr.part.add : []);
   for (const i of PA) all.add(i);
   const GV = gvNow();

@@ -1,3 +1,8 @@
+# 1.73.25 | 2026-12-28 | Changed
+## Passive
+- Added Normal to the build view weapon set switch. It shows only the base nodes shared by both sets (Normal / Weapon Set 1 / Weapon Set 2)
+- Removed the DPS, Defence, Utility, attribute and jewel socket colour dots and the number note from the map legend
+
 # 1.73.24 | 2026-12-28 | Changed
 ## Header DPS
 - Weapons without an imported name now show the weapon type after the base name

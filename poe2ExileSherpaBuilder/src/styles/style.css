@@ -17208,3 +17208,9 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
 .ord.ac2l .aop {
   padding: 0 12px 10px;
 }
+/* 빌드 보기 일반(두 세트 공통) 보기: 레벨링 가이드의 기본과 같은 색 */
+#tsw .s0.on {
+  background: #f4f6f9;
+  border-color: #f4f6f9;
+  color: #14181d;
+}

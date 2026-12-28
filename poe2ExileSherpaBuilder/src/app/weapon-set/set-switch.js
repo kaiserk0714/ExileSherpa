@@ -1,21 +1,27 @@
 // ---- 무기 세트 전환(패시브 탭)
-const VN = () => (plE() ? plVN() : tset === 2 && SETS() ? WS.L : nodes);
+// tgen: 빌드 보기의 '일반' 보기(두 세트가 함께 쓰는 노드만)
+let tgen = 0;
+const VN = () => (plE() ? plVN() : tgen && SETS() ? nodes.filter(i => !SETS()[1].has(i)) : tset === 2 && SETS() ? WS.L : nodes);
 function tsw() {
   if (plE()) return plTs();
   const Q = SETS(),
     n = k => (Q ? `<br><small>전용 ${Q[k].size}점</small>` : '');
-  $('tsw').innerHTML = wsNs()
-    .map(
-      k =>
-        `<button data-ts="${k}" data-l3="1" class="s${k}${wsIs(tset, k) ? ' on' : ''}" aria-pressed="${wsIs(tset, k)}">무기 ${W3N(k)}${k === 1 || wsIs(2, k) ? n(Math.min(k, 2)) : ''}</button>`
-    )
-    .join('');
+  if (!Q) tgen = 0;
+  $('tsw').innerHTML =
+    (Q ? `<button data-ts="0" data-l3="1" class="s0${tgen ? ' on' : ''}" aria-pressed="${!!tgen}">일반<br><small>${nodes.length - Q[1].size}점</small></button>` : '') +
+    wsNs()
+      .map(
+        k =>
+          `<button data-ts="${k}" data-l3="1" class="s${k}${!tgen && wsIs(tset, k) ? ' on' : ''}" aria-pressed="${!tgen && wsIs(tset, k)}">무기 ${W3N(k)}${k === 1 || wsIs(2, k) ? n(Math.min(k, 2)) : ''}</button>`
+      )
+      .join('');
 }
 $('tsw').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.p9) return plTg(+b.dataset.p9);
-  tset = +b.dataset.ts;
+  tgen = b.dataset.ts === '0' ? 1 : 0;
+  tset = tgen ? 1 : +b.dataset.ts;
   if (tset === 2 && !S.ws.on) {
     S.ws.on = 1;
     save();
@@ -32,5 +38,5 @@ $('tsw').addEventListener('click', e => {
   shown = VN().length;
   info();
   paint();
-  $('tsw').querySelector(`[data-ts="${tset}"]`).focus();
+  $('tsw').querySelector(`[data-ts="${tgen ? 0 : tset}"]`).focus();
 });

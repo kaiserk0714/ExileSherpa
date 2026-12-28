@@ -17475,7 +17475,7 @@ function altBox(s) {
   return wnF('Suggested gear', L.length ? altN(L[gRs]) : gKn(gk), {
     b: gyV ? '' : `<button class="btn" id="grx" data-gal="rm" data-s="${id}" data-i="${gRs}"${L.length ? '' : ' disabled'}>Delete</button>`,
     m:
-      wnHd('Suggested gear', L.length ? `${L.length} in saved order` : '', L.length ? 'By number' : '') +
+      wnHd('', L.length ? `${L.length} in saved order` : '', L.length ? 'By number' : '') +
       wnL(
         L.map((z, i) =>
           wnR({

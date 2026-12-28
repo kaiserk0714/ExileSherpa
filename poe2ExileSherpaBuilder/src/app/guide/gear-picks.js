@@ -93,7 +93,7 @@ function altBox(s) {
   return wnF('추천 장비함', L.length ? altN(L[gRs]) : gKn(gk), {
     b: gyV ? '' : `<button class="btn" id="grx" data-gal="rm" data-s="${id}" data-i="${gRs}"${L.length ? '' : ' disabled'}>삭제</button>`,
     m:
-      wnHd('추천 장비함', L.length ? `저장한 순서 ${L.length}개` : '', L.length ? '번호순' : '') +
+      wnHd('', L.length ? `저장한 순서 ${L.length}개` : '', L.length ? '번호순' : '') +
       wnL(
         L.map((z, i) =>
           wnR({

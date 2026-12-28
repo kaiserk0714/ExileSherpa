@@ -1,3 +1,7 @@
+# 1.73.9 | 2026-12-28 | Fixed
+## Passive
+- Renamed the node list filter 'Set 1 only n' to 'Set 1 : n' so it is as wide as the other buttons
+
 # 1.73.8 | 2026-12-28 | Added
 ## Repository
 - Added a file that shows the last patch number, and its numbering rule

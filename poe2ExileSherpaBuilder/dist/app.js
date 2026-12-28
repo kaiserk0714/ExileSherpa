@@ -15525,7 +15525,7 @@ function info() {
       [2, '생존', n => n.t !== 4 && isD(n)],
       [5, '유틸', n => n.t !== 4 && rolOf(n).ax === 'u'],
       [8, '주얼', n => n.t === 4],
-      ...(Q ? [[3, `${RM(tset)} 전용`, own]] : []),
+      ...(Q ? [[3, RM(tset), own]] : []),
       ...(big.some(bad) ? [[4, '교체 후보', bad]] : []),
       ...(GM ? [[6, '코멘트 있음', gpCmt]] : []),
       ...(pe ? [[7, '작은 노드까지', () => true]] : [])
@@ -15539,7 +15539,7 @@ function info() {
     : F.filter(z => !pe || ![3, 6].includes(z[0]))
         .map(z => {
           const c = (z[0] === 7 ? VN().map(i => E.N.get(i)) : z[0] === 6 ? cl : big).filter(z[2]).length;
-          return `<button data-v="${z[0]}" class="${nf === z[0] ? 'on' : ''}" aria-pressed="${nf === z[0]}"${c ? '' : ' disabled'}>${z[1]} ${c}</button>`;
+          return `<button data-v="${z[0]}" class="${nf === z[0] ? 'on' : ''}" aria-pressed="${nf === z[0]}"${c ? '' : ' disabled'}>${z[1]}${z[0] === 3 ? ' :' : ''} ${c}</button>`;
         })
         .join('');
   $('tsn').innerHTML =

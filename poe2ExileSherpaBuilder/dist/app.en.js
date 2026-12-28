@@ -14468,6 +14468,7 @@ const jClean = J => {
   return o;
 };
 function jPut(J, node) {
+  J = jC7(J);
   if (node === undefined) {
     const w = J.id ? jWh(J.id)[0] : undefined,
       e = jSock().find(i => !jAt(i));
@@ -14504,7 +14505,8 @@ const jUse = () =>
         return { u, d: J.l.length ? jDps(jEff(J)) : 0 };
       })
       .sort((a, b) => Math.round((b.d - a.d) * 1e3) || gn(a.u).localeCompare(gn(b.u), 'ko')),
-  jUnD = u =>
+  jUnD = u => jC7({ ...jUnD0(u) }),
+  jUnD0 = u =>
     u.n === HW
       ? { b: u.b, u: u.n, n: '', l: jHW()[0].l }
       : u.n === PB
@@ -14512,6 +14514,9 @@ const jUse = () =>
         : u.n === PS
           ? { b: u.b, u: u.n, n: '', l: psB() }
           : { b: u.b, u: u.n, n: '', l: u.m.map(i => midl(D.S[i][0])) };
+// PoB 기준 처음부터 타락으로 나오는 고유 주얼
+const JC7 = new Set(['Prism of Belief', 'Megalomaniac', 'From Nothing', 'Flesh Crucible', 'Split Personality', 'Voices', "Pale Sovereign's Demand"]),
+  jC7 = J => (J && JC7.has(J.u) && !J.c ? { ...J, c: 1 } : J);
 const jUR = (z, node) => {
   const u = z.u,
     J = jUnD(u),
@@ -20456,7 +20461,7 @@ const szU = u => SZ.u === u,
   pbG = l => (l || '').match(/^\+\d to Level of all (.+) Skills$/)?.[1];
 function szUq(J, o = {}) {
   const cl = J.cl?.length ? { l: J.cl.slice(0, 1), o: jAll().find(o => o.c && tkey(o.l[0]) === tkey(J.cl[0])) || null } : null;
-  SZ = { k: 'jw', u: J.u, b: J.b, q: 0, ct: '', c: J.c ? 'o' : 0, cl, L: [], n0: '', id: o.id, node: o.node, pk: {}, cat: 1, at: 'jw' };
+  SZ = { k: 'jw', u: J.u, b: J.b, q: 0, ct: '', c: J.c && !JC7.has(J.u) ? 'o' : 0, cl, L: [], n0: '', id: o.id, node: o.node, pk: {}, cat: 1, at: 'jw' };
   if (szU(HW)) SZ.L = jSeg(J).map(z => ({ o: z.o ? hwO(z.o.m) : null, l: z.ix.map(i => J.l[i]) }));
   else if (szU(PB)) {
     const g = pbG(J.l[0]);
@@ -20551,7 +20556,7 @@ function szJo(L0 = SZ.L, o = {}) {
       b: SZ.b,
       u: SZ.u,
       l: o.af ? afL(o.af) : SZ.af ? afL() : [...L0].sort((a, b) => (b.o?.p ? 1 : 0) - (a.o?.p ? 1 : 0)).flatMap(z => z.l),
-      ...(SZ.c ? { c: SZ.c } : {}),
+      ...(SZ.c ? { c: SZ.c } : JC7.has(SZ.u) ? { c: 1 } : {}),
       ...(cl ? { cl } : {})
     };
   }
@@ -20698,7 +20703,7 @@ function szLeft() {
           ]
             .map(([k, t]) => `<button data-sz="cm:${k}" aria-pressed="${SZ.c === k}">${t}</button>`)
             .join('')}</div>${SZ.c === 'o' ? (SZ.cl ? szSl(SZ.cl, 'c') : szAd(2, 'Pick an enchant')) : ''}`;
-  return `<section class="p st"><div class="h"><b>${jw ? 'My stats when equipped' : szF() ? 'Flask stats' : 'Charm stats'}</b></div><div id="rbh">${szHead()}</div></section>${box(1)}${box(0)}${ot.length ? `<section class="p"><div class="h"><b>Other modifiers</b></div>${ot.map(([z, i]) => szSl(z, i)).join('')}</section>` : ''}${sec(2, `<div class="hd"><div class="h"><b class="ccx">Corruption</b>${on ? COR : ''}</div><button class="btn sw" data-sz="cor" aria-pressed="${on}">${on ? 'Uncorrupt' : 'Corrupt'}</button></div>${body}`)}`;
+  return `<section class="p st"><div class="h"><b>${jw ? 'My stats when equipped' : szF() ? 'Flask stats' : 'Charm stats'}</b></div><div id="rbh">${szHead()}</div></section>${box(1)}${box(0)}${ot.length ? `<section class="p"><div class="h"><b>Other modifiers</b></div>${ot.map(([z, i]) => szSl(z, i)).join('')}</section>` : ''}${sec(2, `<div class="hd"><div class="h"><b class="ccx">Corruption</b>${on ? COR : ''}</div>${SZ.u && JC7.has(SZ.u) ? '<span class="dim">Corrupted by default</span>' : `<button class="btn sw" data-sz="cor" aria-pressed="${on}">${on ? 'Uncorrupt' : 'Corrupt'}</button>`}</div>${body}`)}`;
 }
 let szG = [];
 const szLs = (G, n, hint, o) => {

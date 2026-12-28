@@ -169,7 +169,7 @@ const szU = u => SZ.u === u,
   pbG = l => (l || '').match(/^\+\d to Level of all (.+) Skills$/)?.[1];
 function szUq(J, o = {}) {
   const cl = J.cl?.length ? { l: J.cl.slice(0, 1), o: jAll().find(o => o.c && tkey(o.l[0]) === tkey(J.cl[0])) || null } : null;
-  SZ = { k: 'jw', u: J.u, b: J.b, q: 0, ct: '', c: J.c ? 'o' : 0, cl, L: [], n0: '', id: o.id, node: o.node, pk: {}, cat: 1, at: 'jw' };
+  SZ = { k: 'jw', u: J.u, b: J.b, q: 0, ct: '', c: J.c && !JC7.has(J.u) ? 'o' : 0, cl, L: [], n0: '', id: o.id, node: o.node, pk: {}, cat: 1, at: 'jw' };
   if (szU(HW)) SZ.L = jSeg(J).map(z => ({ o: z.o ? hwO(z.o.m) : null, l: z.ix.map(i => J.l[i]) }));
   else if (szU(PB)) {
     const g = pbG(J.l[0]);
@@ -264,7 +264,7 @@ function szJo(L0 = SZ.L, o = {}) {
       b: SZ.b,
       u: SZ.u,
       l: o.af ? afL(o.af) : SZ.af ? afL() : [...L0].sort((a, b) => (b.o?.p ? 1 : 0) - (a.o?.p ? 1 : 0)).flatMap(z => z.l),
-      ...(SZ.c ? { c: SZ.c } : {}),
+      ...(SZ.c ? { c: SZ.c } : JC7.has(SZ.u) ? { c: 1 } : {}),
       ...(cl ? { cl } : {})
     };
   }
@@ -411,7 +411,7 @@ function szLeft() {
           ]
             .map(([k, t]) => `<button data-sz="cm:${k}" aria-pressed="${SZ.c === k}">${t}</button>`)
             .join('')}</div>${SZ.c === 'o' ? (SZ.cl ? szSl(SZ.cl, 'c') : szAd(2, '고정 옵션 고르기')) : ''}`;
-  return `<section class="p st"><div class="h"><b>${jw ? '착용 후 스탯' : szF() ? '플라스크 수치' : '호신부 수치'}</b></div><div id="rbh">${szHead()}</div></section>${box(1)}${box(0)}${ot.length ? `<section class="p"><div class="h"><b>기타 옵션</b></div>${ot.map(([z, i]) => szSl(z, i)).join('')}</section>` : ''}${sec(2, `<div class="hd"><div class="h"><b class="ccx">타락 부여</b>${on ? COR : ''}</div><button class="btn sw" data-sz="cor" aria-pressed="${on}">${on ? '타락 해제' : '타락시키기'}</button></div>${body}`)}`;
+  return `<section class="p st"><div class="h"><b>${jw ? '착용 후 스탯' : szF() ? '플라스크 수치' : '호신부 수치'}</b></div><div id="rbh">${szHead()}</div></section>${box(1)}${box(0)}${ot.length ? `<section class="p"><div class="h"><b>기타 옵션</b></div>${ot.map(([z, i]) => szSl(z, i)).join('')}</section>` : ''}${sec(2, `<div class="hd"><div class="h"><b class="ccx">타락 부여</b>${on ? COR : ''}</div>${SZ.u && JC7.has(SZ.u) ? '<span class="dim">처음부터 타락</span>' : `<button class="btn sw" data-sz="cor" aria-pressed="${on}">${on ? '타락 해제' : '타락시키기'}</button>`}</div>${body}`)}`;
 }
 let szG = [];
 const szLs = (G, n, hint, o) => {

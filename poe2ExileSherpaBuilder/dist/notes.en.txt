@@ -1,3 +1,8 @@
+# 1.74.6 | 2026-12-29 | Fix
+## Uniques that are always corrupted
+- Following PoB, 7 unique jewels (Prism of Belief, Megalomaniac, From Nothing, Flesh Crucible, Split Personality, Voices, Pale Sovereign's Demand) are corrupted from the start
+- Their option window shows 'Corrupted by default' instead of the Corrupt button
+
 # 1.74.5 | 2026-12-29 | Fix
 ## Socketed jewel in the node list
 - Jewel socket rows in the passive node list now show the socketed jewel's name and mods (or Empty)

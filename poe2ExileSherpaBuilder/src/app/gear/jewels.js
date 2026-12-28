@@ -439,6 +439,7 @@ const jClean = J => {
   return o;
 };
 function jPut(J, node) {
+  J = jC7(J);
   if (node === undefined) {
     const w = J.id ? jWh(J.id)[0] : undefined,
       e = jSock().find(i => !jAt(i));
@@ -475,7 +476,8 @@ const jUse = () =>
         return { u, d: J.l.length ? jDps(jEff(J)) : 0 };
       })
       .sort((a, b) => Math.round((b.d - a.d) * 1e3) || gn(a.u).localeCompare(gn(b.u), 'ko')),
-  jUnD = u =>
+  jUnD = u => jC7({ ...jUnD0(u) }),
+  jUnD0 = u =>
     u.n === HW
       ? { b: u.b, u: u.n, n: '', l: jHW()[0].l }
       : u.n === PB
@@ -483,6 +485,9 @@ const jUse = () =>
         : u.n === PS
           ? { b: u.b, u: u.n, n: '', l: psB() }
           : { b: u.b, u: u.n, n: '', l: u.m.map(i => midl(D.S[i][0])) };
+// PoB 기준 처음부터 타락으로 나오는 고유 주얼
+const JC7 = new Set(['Prism of Belief', 'Megalomaniac', 'From Nothing', 'Flesh Crucible', 'Split Personality', 'Voices', "Pale Sovereign's Demand"]),
+  jC7 = J => (J && JC7.has(J.u) && !J.c ? { ...J, c: 1 } : J);
 const jUR = (z, node) => {
   const u = z.u,
     J = jUnD(u),

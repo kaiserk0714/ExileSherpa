@@ -921,7 +921,9 @@ const CONQ = {
       'Cannot collide with targets'
     ]
   },
-  JRAD = { small: 1000, medium: 1150, large: 1300, 'very large': 1500 };
+  // 주얼 반경 (PoB Data.lua jewelRadii × Misc.lua PassiveTreeJewelDistanceMultiplier 0.84)
+  JRAD = { small: 1000, medium: 1150, large: 1300, 'very large': 1500 },
+  JDM = 0.84;
 const LEGA = {
   amethyst: [['+#% to Chaos Resistance', 45]],
   basalt: [['#% increased Armour', 150]],
@@ -1035,7 +1037,7 @@ function radJ(q, E, nodes, D) {
   if (!q.lines.some(l => RADG.test(l) || RADE.test(l))) return q;
   const a = E.N.get(q.node),
     up = q.lines.map(l => l.match(/^Upgrades Radius to (Medium|Large|Very Large)$/i)).find(Boolean),
-    R = 1.2 * (JRAD[(up ? up[1] : ((q.raw || '').match(/^Radius: (.+)$/m) || [0, 'small'])[1]).trim().toLowerCase()] || 1000);
+    R = JDM * (JRAD[(up ? up[1] : ((q.raw || '').match(/^Radius: (.+)$/m) || [0, 'small'])[1]).trim().toLowerCase()] || 1000);
   const H = a ? nodes.map(i => E.N.get(i)).filter(n => n && n.t < 2 && (n.x - a.x) ** 2 + (n.y - a.y) ** 2 <= R * R) : [],
     C = [H.filter(n => n.t === 0), H.filter(n => n.t === 1)],
     out = [],
@@ -1197,7 +1199,7 @@ function prep(D, E, r, nodes, E0, uni0) {
     );
     if (c && E.N.get(q.node) && CONQ[c[1].toLowerCase()]) {
       const a = E.N.get(q.node),
-        R = 1.2 * (JRAD[((q.raw || '').match(/^Radius: (.+)$/m) || [0, 'very large'])[1].trim().toLowerCase()] || 1500),
+        R = JDM * (JRAD[((q.raw || '').match(/^Radius: (.+)$/m) || [0, 'very large'])[1].trim().toLowerCase()] || 1500),
         H = nodes.filter(i => {
           const n = E.N.get(i);
           return n.t === 2 && (n.x - a.x) ** 2 + (n.y - a.y) ** 2 <= R * R;

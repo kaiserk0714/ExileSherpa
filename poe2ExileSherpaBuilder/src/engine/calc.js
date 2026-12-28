@@ -924,6 +924,9 @@ function makeCalc(D, E) {
           const q = MPL(t);
           if (q) return q;
         }
+        // 명중에 비례하는 옵션은 ag(명중 몇 당)로 남겨 run()에서 실제 명중으로 계산 (PoB PerStat Accuracy)
+        const qa = t.match(/^(.*?) per (\d+) accuracy rating$/i);
+        if (qa) return P1(qa[1], P).map(x => ({ ...x, ag: +qa[2] }));
         return P1(/ per /i.test(t) ? perStat(t, r) : t, P);
       },
       S = [],
@@ -1426,6 +1429,15 @@ function makeCalc(D, E) {
         pre[t] *= (a + b) * (1 - lk / 100) + (2 * (a / 3 + (2 * b) / 3) * lk) / 100;
       }
     }
+    const accOf = () => {
+      const prc = r.S.use.filter(z => !z.off).reduce((a, z) => a + [...(z.sup || []), ...(z.lin || [])].reduce((b, q) => b + q.s.s.filter(w => w[0] === 'support_precision_accuracy_rating_+%').reduce((c, w) => c + w[1], 0), 0), 0),
+        dex = r.dex ?? D.C[r.o.cls].at[1] + 5 * r.cnt[1] + 20;
+      return Math.floor((6 * (r.o.lv - 1) + 6 * dex + sum('acc') + ((W && W.acc) || 0)) * (1 + (sum('acci') + prc) / 100));
+    };
+    if (M.some(m => m.ag)) {
+      const ac = accOf();
+      for (const k in BK) if (BK[k].some(m => m.ag)) BK[k] = BK[k].map(m => (m.ag ? { ...m, v: m.v * Math.floor(ac / m.ag + 1e-4) } : m));
+    }
     if (!!BK.ccset && P.k.spell) cc = Math.max(cc, 15);
     const no = !!BK.nocrit || !!r.nocrit;
     let cch = no ? 0 : Math.min(100, (cc + sum('ccb')) * (1 + sum('cc') / 100) * mul('ccm')) / 100,
@@ -1531,9 +1543,7 @@ function makeCalc(D, E) {
     let hc = 1;
     if (wpn) {
       // PoB: 명중 = 6×(레벨-1) + 민첩×6 + 추가 명중, 증가·정밀(보조 젬 버프) 적용 후 내림. 명중률은 % 단위 반올림(CalcDefence.lua 33)
-      const prc = r.S.use.filter(z => !z.off).reduce((a, z) => a + [...(z.sup || []), ...(z.lin || [])].reduce((b, q) => b + q.s.s.filter(w => w[0] === 'support_precision_accuracy_rating_+%').reduce((c, w) => c + w[1], 0), 0), 0),
-        dex = r.dex ?? D.C[r.o.cls].at[1] + 5 * r.cnt[1] + 20,
-        acc = Math.floor((6 * (r.o.lv - 1) + 6 * dex + sum('acc') + ((W && W.acc) || 0)) * (1 + (sum('acci') + prc) / 100)),
+      const acc = accOf(),
         ev = foe.EV ?? Math.round(D.ME[lvE - 1] * (1 + foe.ev / 100));
       hc = !!BK.hit ? 1 : Math.max(5, Math.min(100, Math.floor(((acc * 1.25) / (acc + ev * 0.3)) * 100 + 0.5))) / 100;
     }

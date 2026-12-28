@@ -1,3 +1,8 @@
+# 1.72.14 | 2026-12-28 | Fixed
+## DPS (matching PoB)
+- Jewel radius uses the same distance multiplier as PoB (0.84), so Time-Lost and Timeless jewels no longer count passives outside the radius
+- 'Per N Accuracy Rating' modifiers (such as 1% increased Critical Damage Bonus per 333 Accuracy) use your actual accuracy
+
 # 1.72.13 | 2026-12-28 | Fixed
 ## Defence (matching PoB)
 - Guard from flask recovery (such as the Karui ascendancy node) now counts for maximum hit taken (capped at twice maximum life)

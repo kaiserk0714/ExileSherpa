@@ -3,8 +3,11 @@ import json, os, re, socket, subprocess, tempfile
 
 s = socket.create_connection(('patch.pathofexile2.com', 13060), timeout=30)
 s.sendall(bytes([1, 7]))
-raw = s.recv(1024).decode('utf-16-le', 'ignore')
+got = s.recv(1024)
 s.close()
+# 앞머리 길이에 따라 UTF-16 자리가 어긋나므로 0 바이트를 빼고 읽는다
+raw = got.replace(b'\0', b'').decode('latin-1')
+print(repr(raw))
 ver = re.search(r'patch-poe2\.poecdn\.com/([\d.]+)/', raw).group(1)
 print('patch', ver)
 

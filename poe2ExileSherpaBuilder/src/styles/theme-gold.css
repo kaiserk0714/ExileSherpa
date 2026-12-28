@@ -35,12 +35,8 @@
 :root[data-theme=gold] #tabs button{border:0;border-bottom:3px solid transparent;background:none;color:var(--dim)}
 :root[data-theme=gold] #tabs button[aria-selected='true']{color:var(--ink);border-color:var(--hl)}
 :root[data-theme=gold] #msg{background:var(--pan)}
-@media (max-width: 860px){
-:root[data-theme=gold] #tabs{background:var(--bg)}
-}
-@media (max-width: 600px){
-:root[data-theme=gold] #more{border:0;background:none;color:var(--dim)}
-}
+
+
 :root[data-theme=gold] .ws1,
 :root[data-theme=gold] .ws2{border-radius:4px;color:#14120e}
 :root[data-theme=gold] .ws1{background:#ff6b6b}
@@ -159,9 +155,7 @@
 :root[data-theme=gold] .ord button.on{background:var(--pan)}
 :root[data-theme=gold] .ord .no{border-radius:50%;background:var(--ac);color:var(--on)}
 :root[data-theme=gold] .ord .ds{color:#ebe5db}
-@media (max-width: 860px){
-:root[data-theme=gold] .asl{border-left:0;border-top:1px solid var(--line)}
-}
+
 :root[data-theme=gold] .sk{background:var(--hl);color:var(--on);border-radius:8px}
 :root[data-theme=gold] .sk a,
 :root[data-theme=gold] .sk a:hover{color:inherit}
@@ -199,9 +193,7 @@
 :root[data-theme=gold] .ui{border:1px solid var(--line);border-radius:8px}
 :root[data-theme=gold] .ui.wear{border-color:var(--hl)}
 :root[data-theme=gold] .lk{border:0;background:none}
-@media (max-width: 700px){
-:root[data-theme=gold] #gs button{border:1px solid var(--line);border-radius:6px}
-}
+
 :root[data-theme=gold]{--bg:#171510;--rail:#0f0d0b;--pan:#25211a;--band:#3b3324;--in:#1b1813;--deep:#12100d;--line:#493f2d;--soft:#383023;--ink:#faf8f5;--dim:#d1c4ad;--txt:#ebe5db;--hl:#faf8f5;--on:#14120e;--uq:#f29d5c;--ra:#f2dc6b;--df:#6fdcab;--bad:#ff7b7b}
 :root[data-theme=gold] .btn,
 :root[data-theme=gold] select,
@@ -447,13 +439,8 @@
 :root[data-theme=gold] .rks0{scrollbar-color:#988462 #171510}
 :root[data-theme=gold] .rkx{border-bottom:1px solid var(--line)}
 :root[data-theme=gold] .rkx .rkr{border:0}
-@media (max-width: 860px){
-:root[data-theme=gold] #tabs{background:var(--rail);border:0;border-bottom:1px solid var(--line)}
-:root[data-theme=gold] #big{border:0}
-}
-@media (max-width: 600px){
-:root[data-theme=gold] #gs button{border:0;border-right:1px solid var(--soft);border-radius:0}
-}
+
+
 :root[data-theme=gold] .chp.fg{background:#27231c;border-color:#6c5d42;color:#a5e8ec}
 :root[data-theme=gold] .rbk .fgb.on{background:#27231c;border-color:#6c5d42;color:#a5e8ec}
 :root[data-theme=gold] .acs li{border-bottom:1px solid var(--line)}
@@ -509,13 +496,13 @@
 :root[data-theme=gold] .jhw{border:1px solid var(--line);border-radius:8px}
 :root[data-theme=gold] .jhw .opt:last-child{border-bottom:0}
 :root[data-theme=gold] .jhw .nl{color:#fff}
-@media (min-width: 861px){
+
 :root[data-theme=gold] .ng{border:1px solid var(--line);border-radius:8px;background:var(--pan)}
 :root[data-theme=gold] .ng .tgp,
 :root[data-theme=gold] .ng .tgp:first-child{background:#3c3425;border-bottom:1px solid var(--line);color:#fff}
 :root[data-theme=gold] #tabs button:hover{background:#362f21}
 :root[data-theme=gold] #tabs button[aria-selected='true']:hover{background:var(--hl)}
-}
+
 :root[data-theme=gold] .nw #head{border-left:0}
 :root[data-theme=gold] #nwb{border:1px solid var(--line);border-radius:10px;background:var(--pan)}
 :root[data-theme=gold] #nwl li{border:1px solid var(--line);border-radius:8px;color:var(--dim)}
@@ -526,16 +513,12 @@
 :root[data-theme=gold] #skel i{border-radius:6px;background:linear-gradient(90deg, #211d17 25%, #2e2920 50%, #211d17 75%);background-size:300% 100%}
 :root[data-theme=gold] .sk1{background:var(--pan);border-bottom:1px solid var(--line)}
 :root[data-theme=gold] .ver{color:var(--dim)}
-@media (min-width: 861px){
+
 :root[data-theme=gold]{--side:184px;--foot:136px}
 :root[data-theme=gold] #sfoot{background:var(--rail);border-top:1px solid var(--line);border-right:1px solid var(--line)}
-}
-@media (min-width: 861px) and (max-width: 1080px){
-:root[data-theme=gold]{--side:152px}
-}
-@media (max-width: 860px){
-:root[data-theme=gold] #sfoot #load{background:var(--rail);border-top:1px solid var(--line)}
-}
+
+
+
 :root[data-theme=gold] .wsb{border:1px solid var(--line);border-radius:6px;background:var(--pan)}
 :root[data-theme=gold] #t-ws .wsk .opt{border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 :root[data-theme=gold] .wsq li{border-top:1px solid var(--soft)}
@@ -809,18 +792,18 @@
 :root[data-theme=gold] .hp-d dd{border-top:1px solid var(--line)}
 :root[data-theme=gold] .gy .up{color:#5fe08a}
 :root[data-theme=gold] .gy .dn{color:#ff9a9a}
-@media (min-width: 861px){
+
 :root[data-theme=gold] #tabs .ng > .tgp,
 :root[data-theme=gold] #tabs .ng > .tgp:first-child{border:0;border-bottom:1px solid var(--line);border-radius:0;background:#3c3425;color:#fff}
 :root[data-theme=gold] #tabs .ng > .tgp:hover{background:#4a402d}
 :root[data-theme=gold] .tgp .ch{border:solid #e3dacc;border-width:0 2px 2px 0}
 :root[data-theme=gold] #tabs .ng.cl > .tgp{border-bottom:0}
 :root[data-theme=gold] #tabs .ng.cl > .tgp.cur{box-shadow:inset 4px 0 #ffd36a}
-}
-@media (min-width: 861px){
+
+
 :root[data-theme=gold] #tabs > button.solo{border:1px solid var(--line);border-radius:8px}
 :root[data-theme=gold] #tabs > button.solo:not([aria-selected='true']){background:#3c3425;color:#fff}
-}
+
 :root[data-theme=gold] .nw-n,
 :root[data-theme=gold] .nw-b{background:#211e17;border:1px solid var(--line);border-radius:8px}
 :root[data-theme=gold] .nw-n button{border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink)}
@@ -1050,9 +1033,7 @@
 :root[data-theme=gold] .gv-ov{background:#000a}
 :root[data-theme=gold] .gv-dl{border:1px solid #746447;border-radius:8px;background:var(--bg);box-shadow:0 20px 60px #000c}
 :root[data-theme=gold] .gv-ph{background:var(--band);border-bottom:1px solid var(--line)}
-@media (max-width: 700px){
-:root[data-theme=gold] .gv-inv{--u:calc((100vw - 92px) / 8)}
-}
+
 :root[data-theme=gold] .gv-sk .skc.on{background:#4a1f24;border-color:#c2494f;color:#ffb3b3}
 :root[data-theme=gold] .gv-skw{border-bottom:1px solid var(--line)}
 :root[data-theme=gold] .gv-af{border:1px solid #453b2a;border-left:4px solid #927f5e;background:#15120f}
@@ -1132,15 +1113,11 @@
 :root[data-theme=gold] #src .vsw .on{background:#f9f7f4 !important;color:#181511}
 :root[data-theme=gold] .bell{fill:#e0b354}
 :root[data-theme=gold] #msg{background:none;border:0;color:#f3e3bd}
-@media (min-width: 1400px){
+
 :root[data-theme=gold] #ntc{border-left:1px solid #584c36}
-}
-@media (max-width: 1399px){
-:root[data-theme=gold] #ntc{border-left:1px solid #584c36}
-}
-@media (max-width: 860px){
-:root[data-theme=gold] #ntc{border:0}
-}
+
+
+
 :root[data-theme=gold] .gynw #head:has(#msg:not(:empty)){border:1px solid #6d5a26;border-radius:8px}
 :root[data-theme=gold] .gynw #ntc{border:0}
 :root[data-theme=gold] .hmu{background:#1b1813;border:1px solid #746447;border-radius:6px;box-shadow:0 10px 28px #000a}
@@ -1158,9 +1135,9 @@
 :root[data-theme=gold] #jcl small{color:var(--dim)}
 :root[data-theme=gold] #jcl em{color:#ffd36a}
 :root[data-theme=gold] #jcl .nw9 em{color:var(--dim)}
-@media (min-width: 1400px){
+
 :root[data-theme=gold] .nw #ntc{border:0}
-}
+
 :root[data-theme=gold] #gyt9{border:1px solid #ad9c7e;border-radius:6px;background:var(--deep);color:var(--ink)}
 :root[data-theme=gold] .gl-r i.q{color:#ff9b94}
 :root[data-theme=gold] #glq button{background:none;border:0;color:#d4c7b2;border-radius:4px}
@@ -1168,13 +1145,13 @@
 :root[data-theme=gold] #glq button.on{color:#ffd36a}
 :root[data-theme=gold] .lg .at9 i{box-shadow:0 0 0 1.5px #fff}
 :root[data-theme=gold] #plB{background:var(--pan);border-top:1px solid var(--line)}
-@media (min-width: 1181px){
+
 :root[data-theme=gold] .gypl #t-tree .tbar{background:none;border:0}
 :root[data-theme=gold] .gypl #tsw{background:#211e17;border-radius:6px}
 :root[data-theme=gold] .gypl #plS{background:#211e17e6;border:1px solid var(--line);border-radius:6px}
 :root[data-theme=gold] .gypl #t-tree .lg{background:#211e17e0;border:1px solid var(--line);border-radius:6px}
-}
-@media (min-width: 1181px){
+
+
 :root[data-theme=gold] #bvT button{border:1px solid var(--line);border-radius:6px;background:var(--pan);color:var(--ink)}
 :root[data-theme=gold] #bvT button:hover{background:#3e3526}
 :root[data-theme=gold] #bvT button.on{background:#f9f7f4;color:#181511}
@@ -1186,10 +1163,10 @@
 :root[data-theme=gold] .bvp #t-tree .lg{background:#211e17e0;border:1px solid var(--line);border-radius:6px}
 :root[data-theme=gold] .bvp #nl #tip.bvt{border:1px solid var(--gold);border-top:0;border-radius:0 0 6px 6px;background:var(--sel)}
 :root[data-theme=gold] .bvp #nl .n.on{border-bottom-color:transparent;border-radius:6px 6px 0 0}
-}
-@media (min-width: 1700px){
+
+
 :root[data-theme=gold] #head #big > .big2{border-left:1px solid var(--line)}
-}
+
 :root[data-theme=gold] #t-tree .cbt.has,
 :root[data-theme=gold] #t-asc .ord .cbt.has{background:#ffd36a;border-color:#ffd36a;color:#17130a}
 :root[data-theme=gold] #cbp{background:#211e17;color:#f0ebe3;border:1px solid #d5b16c;border-radius:8px;box-shadow:0 12px 36px #000c}
@@ -1258,10 +1235,7 @@
 :root[data-theme=gold] #gtb.g5{background:none}
 :root[data-theme=gold] #gtb.g6 button:nth-child(4){border-left:0}
 :root[data-theme=gold] #gtb.g6 button:nth-child(n + 4){border-top:1px solid #67583f}
-@media (max-width: 1500px){
-:root[data-theme=gold] #gtb.g5 button:nth-child(n + 4){border-top:1px solid #67583f}
-:root[data-theme=gold] #gtb.g5 button:nth-child(4){border-left:0}
-}
+
 :root[data-theme=gold] .gty{border-radius:4px}
 :root[data-theme=gold] .gty.t0{background:#3e3526;color:#e4ddd0}
 :root[data-theme=gold] .gty.t1{background:#4e4330;color:#ece6dc}
@@ -1309,10 +1283,10 @@
 :root[data-theme=gold] .gv-db > .gy-al{border:0;background:none}
 :root[data-theme=gold] .cbk b{background:#d5b16c;color:#17130a;border-radius:10px}
 :root[data-theme=gold] .gn-rd .resw{border:0;background:none}
-@media (min-width: 1181px){
+
 :root[data-theme=gold] #t-gear[data-m='1'] .gn-i .gv-grid{--u:min(60px, calc((100cqh - 73px) / 8), calc((100cqw - 69px) / 8))}
 :root[data-theme=gold] #t-gear[data-m='1'] .gv-d2{scrollbar-color:#67583f transparent}
-}
+
 :root[data-theme=gold] .gn-k dl:before{border-left:1px solid #443a2a}
 :root[data-theme=gold] .gn-k dt{color:var(--dim)}
 :root[data-theme=gold] .gn-k dd small{color:var(--dim)}
@@ -1324,13 +1298,13 @@
 :root[data-theme=gold] .gn-s.s{--c:#8ec5ff}
 :root[data-theme=gold] .gn-s .gv-ln{border:0}
 :root[data-theme=gold] .gn-s.r .gv-mt:not(.no){color:#b8daf1}
-@media (min-width: 1181px){
+
 :root[data-theme=gold] .gn-g{scrollbar-color:#67583f transparent}
-}
+
 :root[data-theme=gold] .gn-g .gv-sd{border:0;background:none}
-@media (min-width: 1181px){
+
 :root[data-theme=gold] #t-gear .gv-inv .gv-jg{scrollbar-color:#67583f transparent}
-}
+
 :root[data-theme=gold] .gn-j{border-left:1px solid var(--line)}
 :root[data-theme=gold] .ls-l .ks{color:#ffd36a;border-bottom:2px solid #ff8a80}
 :root[data-theme=gold] .dp-t .zrsets button{border-color:#67583f;border-radius:0}
@@ -1377,12 +1351,8 @@
 :root[data-theme=gold] .dp-g > div{border-left:1px solid var(--line)}
 :root[data-theme=gold] .dp-g > div:first-child{border-left:0}
 :root[data-theme=gold] .dp-q{scrollbar-color:#67583f transparent}
-@media (max-width: 1180px){
-:root[data-theme=gold] .dp-g > div:nth-child(odd){border-left:0}
-}
-@media (max-width: 860px){
-:root[data-theme=gold] .dp-g > div{border-left:0}
-}
+
+
 :root[data-theme=gold] .asT{color:var(--gold)}
 :root[data-theme=gold] .cst .mn{color:#8fbcff}
 :root[data-theme=gold] .cst .lf{color:#ff9b94}

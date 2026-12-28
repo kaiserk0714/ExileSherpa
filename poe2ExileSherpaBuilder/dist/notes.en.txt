@@ -1,3 +1,7 @@
+# 1.73.100 | 2026-12-28 | Change
+## Removed responsive layout, FHD fixed
+- Removed all width-based responsive rules; the layout is fixed to FHD (1920×1080)
+
 # 1.73.99 | 2026-12-28 | Fix
 ## Fixed header positions
 - Header areas (class/ascendancy/level with user stats, notices, DPS and weapon names, Load/Save and Settings) now stay in the same place at any width

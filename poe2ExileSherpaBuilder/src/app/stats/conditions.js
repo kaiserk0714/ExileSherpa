@@ -234,7 +234,7 @@ const fxUp = () => {
   for (const k of [1, 2]) {
     const u = fxFu(k),
       c = S.fl?.[k];
-    if (u && !IM?.off?.includes('Flask ' + k)) L.push({ n: 'Flask', id: k, L: ln(c ? c.im : IM?.slots?.['Flask ' + k], u), b: u.b });
+    if (u && !IM?.off?.includes('Flask ' + k)) L.push({ n: 'Flask', id: k, L: ln(c ? c.im : IM?.slots?.['Flask ' + k], u), b: u.b, q: (c ? c.im : IM?.slots?.['Flask ' + k])?.qual || 0 });
   }
   r.fx = L;
   r.nch = !n;

@@ -59,7 +59,7 @@ function makeDef(D, E) {
       k0 = P.k,
       gst = P.g ? P.g.st : [];
     // 전환과 감폭. les 생명력→보호막, mes 마나→보호막, mar 마나→방어도, evar 회피→방어도, lwd 생명력→룬 수호
-    const CO = { les: 0, mes: 0, mar: 0, evar: 0, lwd: 0, stes: 0, noes: 0, cae: 0, ae: [0, 0, 0], pdr: 0, adef: 0 };
+    const CO = { les: 0, mes: 0, mar: 0, evar: 0, lwd: 0, stes: 0, noes: 0, cae: 0, ae: [0, 0, 0], pdr: 0, adef: 0, gf: [0, 0] };
     let AM = 1,
       IB = 1;
     const tagOk = q =>
@@ -355,6 +355,11 @@ function makeDef(D, E) {
         for (const i of m[1] === 'elemental' ? [0, 1, 2] : [['fire', 'cold', 'lightning'].indexOf(m[1])]) CO.ae[i] += 100 * sc;
         return;
       }
+      // 플라스크 회복량만큼 수호 (PoB CalcPerform 1870 addFlaskGuard, GuardFrom...FlaskRecovery)
+      if ((m = t.match(/^using a (life|mana) flask grants guard equal to ([\d.]+)% of (?:the )?flask's recovery amount/))) {
+        CO.gf[m[1] === 'life' ? 0 : 1] += v(m[2]);
+        return;
+      }
       // 방어도의 N%로 방어 (PoB ModParser 2802~2816, ArmourDefense MAX). 확률형은 PoB 기본(최소) 계산처럼 100% 이상일 때만
       if ((m = t.match(/^defend with ([\d.]+)% of armour(?: during effect)?$/))) {
         CO.adef = Math.max(CO.adef, +m[1] - 100);
@@ -597,8 +602,9 @@ function makeDef(D, E) {
     let ar = (S0(0) + (F.ar + (SL.str ? A.str : 0)) * (1 + I.ar / 100)) * M.ar,
       ev = (S0(1) + (7 + F.ev) * (1 + I.ev / 100)) * M.ev,
       es = (S0(2) + F.es * (1 + I.es / 100)) * M.es;
+    // PoB EvasionConvertToArmour: 회피 기본값을 방어도로 옮기고 방어도 증가를 붙인다
     if (K.has('e2a')) {
-      ar += ev;
+      ar += (['h', 'b', 'g', 't', 's'].reduce((a, p) => a + part[p][1] * PX[p], 0) + 7 + F.ev) * (1 + I.ar / 100) * M.ar;
       ev = 0;
     }
     if (K.has('a2e')) {
@@ -662,7 +668,20 @@ function makeDef(D, E) {
       res = RS ? RS.v : [0, 0, 0, 0],
       fPen = r.fpen || [0, 0, 0, 0],
       rp = i => (res[i] > 0 ? Math.max(Math.min(90, res[i]) - fPen[i], 0) : res[i]),
-      pool = life + es + wdV,
+      // 수호: 플라스크 총 회복량(기본 × 퀄리티 × 회복량 증가) × %, 최대 생명력의 2배 (PoB CalcDefence 3100~3112)
+      guard = Math.min(
+        2 * life,
+        (r.fx || [])
+          .filter(z => z.n === 'Flask' && D.FR?.[z.b])
+          .reduce((g, z) => {
+            const inc = z.L.reduce((a, x) => {
+              const q = x.match(/^(\d+)% (increased|reduced) amount recovered$/i);
+              return a + (q ? (q[2].toLowerCase() === 'reduced' ? -q[1] : +q[1]) : 0);
+            }, 0);
+            return [0, 1].reduce((h, i) => Math.max(h, (D.FR[z.b][i] * (1 + (z.q || 0) / 100) * (1 + inc / 100) * CO.gf[i]) / 100), g);
+          }, 0)
+      ),
+      pool = life + es + wdV + guard,
       a = (CO.cae ? ar + ev : ar) * (1 + CO.adef / 100),
       // 최대 피해: PoB CalcDefence 3780~3880. 방어도 감소 = 방어도 / (방어도 + 10 × 피해), 고정 감소를 더하고 최대 90%
       mxh = (P0, R, A, f) => {
@@ -677,7 +696,7 @@ function makeDef(D, E) {
         return Math.floor(Math.max(Math.min(raw, no / (1 - 0.9)), no));
       },
       hit = [0, 1, 2].map(i => mxh(pool, 1 - rp(i) / 100, (a * CO.ae[i]) / 100, 0));
-    const ch = life === 1 ? Infinity : Math.floor((life + es / 2 + wdV) / (1 - rp(3) / 100) + 0.5),
+    const ch = life === 1 ? Infinity : Math.floor((life + es / 2 + wdV + guard) / (1 - rp(3) / 100) + 0.5),
       ph = mxh(pool, 1, a, Math.min(90, CO.pdr) / 100);
     function more() {
       const rd = (v, n = 0) => Math.round(v * 10 ** n + 1e-9) / 10 ** n,

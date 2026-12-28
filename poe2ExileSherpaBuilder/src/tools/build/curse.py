@@ -32,12 +32,16 @@ for f, sid, name in [('act_str', 'InfernalCryPlayer', 'Infernal Cry'), ('act_str
 D0[0]['CL'] = CL
 # 플라스크 기본 최대 충전 (Data/Bases/flask.lua)
 fs = open(f'{ROOT}/src/Data/Bases/flask.lua').read()
-FC = {}
+FC, FR = {}, {}
 for b in fs.split('itemBases[')[1:]:
     n, c = re.search(r'name = "([^"]+)"', b), re.search(r'flask = \{[^}]*chargesMax = (\d+)', b)
     if n and c:
         FC[n.group(1)] = int(c.group(1))
+    lf, mn = re.search(r'flask = \{[^}]*\blife = ([\d.]+)', b), re.search(r'flask = \{[^}]*\bmana = ([\d.]+)', b)
+    if n and (lf or mn):
+        FR[n.group(1)] = [float(lf.group(1)) if lf else 0, float(mn.group(1)) if mn else 0]
 D0[0]['FC'] = FC
+D0[0]['FR'] = FR  # 플라스크 기본 회복량 [생명력, 마나]
 # PoB ModCache: 결과가 nil이거나 빈 목록인 문구 틀(숫자는 #). 같은 틀이 하나라도 읽히면 넣지 않는다. PoB가 따로 처리하는 문구는 뺀다
 mc = open(f'{ROOT}/src/Data/ModCache.lua').read()
 SKIP = re.compile(r'^(grants |trigger |used when|socketed |allocates )', re.I)

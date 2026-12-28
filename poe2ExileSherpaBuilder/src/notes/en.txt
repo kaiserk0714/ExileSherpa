@@ -1,3 +1,8 @@
+# 1.72.13 | 2026-12-28 | Fixed
+## Defence (matching PoB)
+- Guard from flask recovery (such as the Karui ascendancy node) now counts for maximum hit taken (capped at twice maximum life)
+- Evasion converted to armour now gets armour increases
+
 # 1.72.12 | 2026-12-28 | Fixed
 ## Defence (matching PoB)
 - With Chaos Inoculation, stun and ailment thresholds use life before Chaos Inoculation (including increases)

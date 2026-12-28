@@ -261,12 +261,61 @@ const loadUR = () =>
     }));
 // data.json의 압축을 푼 크기. 빌드 때 stamp.py가 채운다
 const DATA_SIZE = +'2772870';
+// 계산해 둔 추천 빌드(made)와 점검 결과(adv)를 브라우저에 남긴다. 계산 코드나 자료가 바뀌면 sig가 달라져 버린다
+const DURL = AT + 'data.json?v=5095aba4';
+const keepSig = all =>
+  [...document.scripts]
+    .map(s => s.src.split('/').pop())
+    .filter(s => /^(engine|calc|sets|resist|roles|advise|spirit|def)\.js/.test(s) || (all && /^(app|import)/.test(s)))
+    .join() +
+  DURL +
+  E.opt.rate;
+const keepDb = () =>
+  new Promise((ok, no) => {
+    const q = indexedDB.open('poe2keep', 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('kv');
+    q.onsuccess = () => ok(q.result);
+    q.onerror = q.onblocked = no;
+  });
+const keepGet = async (id, all) => {
+  try {
+    const db = await keepDb(),
+      v = await new Promise((ok, no) => {
+        const q = db.transaction('kv').objectStore('kv').get(id);
+        q.onsuccess = () => ok(q.result);
+        q.onerror = no;
+      });
+    db.close();
+    return v?.sig === keepSig(all) ? JSON.parse(v.v) : [];
+  } catch (e) {
+    return [];
+  }
+};
+const keepT = {};
+const keepPut = (id, all, f) => {
+  clearTimeout(keepT[id]);
+  keepT[id] = setTimeout(
+    () =>
+      (window.requestIdleCallback || setTimeout)(async () => {
+        try {
+          const v = JSON.stringify(f()),
+            db = await keepDb();
+          db.transaction('kv', 'readwrite').objectStore('kv').put({ sig: keepSig(all), v }, id);
+          db.close();
+        } catch (e) {}
+      }),
+    1500
+  );
+};
 async function boot() {
   // 게임 패치·자료 날짜는 빌드 때 채워서 자료를 받기 전부터 같은 자리에 보인다
   $('ver').innerHTML = `게임 패치 ${'1.0.1'}<br>자료 ${'2026-12-24'}`;
-  const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]);
+  const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]),
+    pre = fetch(AT + 'made.json?v=533cf15f')
+      .then(q => q.json())
+      .catch(() => []);
   try {
-    const res = await fetch(AT + 'data.json?v=5095aba4');
+    const res = await fetch(DURL);
     if (!res.ok) throw 0;
     const rd = res.body.getReader(),
       ch = [];
@@ -328,6 +377,14 @@ async function boot() {
   AV = makeAdvise(D, E, K, ZZ, RO_);
   SPR = makeSpirit(D, E);
   await early;
+  for (const L of [await pre, await keepGet('made')])
+    try {
+      E.madeIn(L);
+    } catch (e) {
+      console.warn(e);
+    }
+  E.onMade = () => keepPut('made', 0, E.madeOut);
+  if (S.pob) ADK = new Map(await keepGet('adv', 1));
   if (Object.keys(S.iv || {}).length || S.pob) await loadUR();
   if (Object.keys(S.rn || {}).length) await loadRN().catch(() => {});
   if (/[?&]news\b/.test(location.search)) {
@@ -3984,6 +4041,8 @@ function marks() {
 let SYN = { L: [], on: new Set(), near: new Set() };
 const SYK = ['stun', 'warcry', 'rage', 'ignite', 'freeze', 'shock', 'bleed', 'poison', 'crit', 'block', 'charge', 'minion'];
 // 점검 결과를 빌드 내용별로 남겨 두고, 내용이 하나라도 다르면 새로 계산한다
+// ADK: 지난번 방문 때 저장한 결과(아직 풀지 않은 것)
+let ADK = new Map();
 const ADC = new Map(),
   ADC_MAX = 6,
   adKey = () => {
@@ -4002,6 +4061,19 @@ const ADC = new Map(),
       [...SYN.near]
     ]);
   };
+// 화면에서 쓰지 않는 계산 중간값(x, x0, val)은 빼고 저장한다
+const adOut = () =>
+  [...ADC].map(([k, v]) => {
+    const X = new Map(v.E.flatMap(s => [[s, ['E', s.id]], ...(s.rec ? [[s.rec, ['R', s.id]]] : [])])),
+      cut = z => z && Object.fromEntries(Object.entries(z).filter(q => !['x', 'x0', 'val'].includes(q[0]))),
+      tr = cut(v.A.tr);
+    if (tr) for (const q of ['part', 'rec', 'full']) tr[q] = cut(tr[q]);
+    return [k, E.pack({ ...v.A, tr }, X)];
+  });
+const adIn = z => {
+  const s9 = i => r.E.find(s => s.id === i);
+  return E.unpack(z, (t, i) => (t === 'E' ? s9(i) : s9(i)?.rec));
+};
 function advise() {
   SYN = AV.themes(r, nodes, WU, S.syn);
   ADV = null;
@@ -4017,17 +4089,20 @@ function advise() {
   advT = setTimeout(() => {
     try {
       const k = adKey(),
-        hit = ADC.get(k);
+        old = ADK.get(k),
+        hit = ADC.get(k)?.A || (old && adIn(old));
       if (hit) {
         if (SYN.on.size) r.P.boost = [...new Set([...(S.boost || []), ...SYN.on])];
         ADV = hit;
+        if (!ADC.has(k)) ADC.set(k, { A: ADV, E: r.E });
       } else {
         ADV = AV.check(r, nodes, WU, S, RSV, X, isD, WS, SYN);
         ADV.W.push(...plWarn());
         // 바꿔도 나아지지 않는 부위는 문제로 세지 않는다
         ADV.W = ADV.W.filter(w => w.m[0] !== 'weak' || anRr(r.E.find(s => s.id === w.key)).length);
-        ADC.set(k, ADV);
+        ADC.set(k, { A: ADV, E: r.E });
         if (ADC.size > ADC_MAX) ADC.delete(ADC.keys().next().value);
+        keepPut('adv', 1, adOut);
       }
     } catch (e) {
       console.error(e);

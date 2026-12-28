@@ -1,3 +1,8 @@
+# 1.73.43 | 2026-12-28 | Changed
+## Speed
+- The page freezes much less when it opens. The default build is precomputed, and recommended builds and build checks you have seen are stored in the browser for the next visit
+- Stored results are dropped when the calculation code or data changes. DPS formulas are unchanged
+
 # 1.73.42 | 2026-12-28 | Fixed
 ## Passive
 - Removing a node that also drops weapon set nodes behind it now asks first, showing how many are lost (Remove button, double-click on the map, Replace and Replace all in Suggested passives)

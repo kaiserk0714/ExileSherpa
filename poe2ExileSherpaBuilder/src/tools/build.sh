@@ -39,5 +39,7 @@ open(sys.argv[1] + '/index.html', 'w').write(h.replace('/*CSS*/', '\n'.join(open
 P
 node --check "$DIST/app.js"; python3 ../tools/build/english.py; node --check "$DIST/app.en.js"
 
+node ../tools/build/made.js "$DIST" # 기본 빌드 미리 계산
+
 # 3) 파일마다 내용 표시(?v=)를 붙이고, 주소(poe2.html)와 첫 화면 버전을 맞춘다
 python3 ../tools/build/stamp.py

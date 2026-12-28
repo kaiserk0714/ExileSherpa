@@ -3554,9 +3554,74 @@ function makeEngine(D, ASC, SPI) {
     }
     const R = !o.imN && opt.rate && /^(off|def)$/.test(o.style) ? styled(o) : generate(o);
     MADE.set(k, cpR(R));
+    API.onMade?.();
     if (MADE.size > MADE_MAX) MADE.delete(MADE.keys().next().value);
     return R;
   }
+  // 계산 결과를 저장할 수 있는 모양으로 바꾼다. 자료(D)의 객체는 번호로 적고, 함수가 섞여 있으면 저장하지 않는다. X: 따로 번호를 붙일 객체
+  let IDX = null;
+  const pack = (v, X) => {
+    if (!IDX) {
+      IDX = new Map();
+      for (const k of ['G', 'P', 'U']) D[k].forEach((x, i) => IDX.set(x, [k, i]));
+      for (const [i, n] of N) IDX.set(n, ['N', i]);
+    }
+    if (v === undefined) return { $: 'u' };
+    if (typeof v === 'number' && !Number.isFinite(v)) return { $: 'n', v: String(v) };
+    if (typeof v === 'function') throw new Error('pack: function');
+    if (!v || typeof v !== 'object') return v;
+    const q = X?.get(v) || IDX.get(v);
+    if (q) return { $: q[0], v: q[1] };
+    const f = z => pack(z, X);
+    if (v instanceof Map) return { $: 'M', v: [...v].map(([a, b]) => [f(a), f(b)]) };
+    if (v instanceof Set) return { $: 'S', v: [...v].map(f) };
+    if (Array.isArray(v)) return v.swap ? { $: 'A', v: v.map(f), w: f(v.swap) } : v.map(f);
+    if (Object.getPrototypeOf(v) !== Object.prototype || '$' in v) throw new Error('pack: object');
+    return Object.fromEntries(Object.entries(v).map(([k, z]) => [k, f(z)]));
+  };
+  const unpack = (v, X) => {
+    if (!v || typeof v !== 'object') return v;
+    const f = z => unpack(z, X);
+    if (Array.isArray(v)) return v.map(f);
+    if (!v.$) return Object.fromEntries(Object.entries(v).map(([k, z]) => [k, f(z)]));
+    if (v.$ === 'u') return undefined;
+    if (v.$ === 'n') return Number(v.v);
+    if (v.$ === 'N') return N.get(v.v);
+    if (v.$ === 'M') return new Map(v.v.map(([a, b]) => [f(a), f(b)]));
+    if (v.$ === 'S') return new Set(v.v.map(f));
+    if (v.$ === 'A') return Object.assign(v.v.map(f), { swap: f(v.w) });
+    const o = D[v.$]?.[v.v] || X?.(v.$, v.v);
+    if (!o) throw new Error('unpack: ' + v.$);
+    return o;
+  };
+  // 만들어 둔 추천 빌드를 꺼내고 넣는다. 전직 선택 함수는 고른 값을 표로 바꿔 적는다
+  const madeOut = () =>
+    [...MADE].flatMap(([k, R]) => {
+      try {
+        const P = { ...R.P },
+          A = { ...R.A },
+          ids = [...AN[R.o.asc].keys()],
+          val = [...N.keys()].map(i => R.T.val.get(i));
+        for (const x of ['_c', '_m', '_sv']) delete P[x];
+        delete A.note;
+        delete A.pick;
+        return [[k, { R: pack({ ...R, P, A, T: { ...R.T, val } }), ap: pack(ids.map(i => [i, R.A.pick(i), R.A.note(i)])) }]];
+      } catch (e) {
+        return [];
+      }
+    });
+  const madeIn = L => {
+    for (const [k, z] of L) {
+      if (MADE.has(k)) continue;
+      const R = unpack(z.R),
+        ap = new Map(unpack(z.ap).map(([i, a, b]) => [i, [a, b]]));
+      R.P._c = new Map();
+      R.A.pick = i => ap.get(i)[0];
+      R.A.note = i => ap.get(i)?.[1];
+      R.T.val = new Map([...N.keys()].map((i, j) => [i, R.T.val[j]]));
+      MADE.set(k, R);
+    }
+  };
   // 전직·장비가 주는 스킬의 한국어 이름. 모르는 스킬이면 빈 글자
   let GSK = null;
   const gsk = n => {
@@ -3572,6 +3637,10 @@ function makeEngine(D, ASC, SPI) {
   };
   const API = {
     make,
+    pack,
+    unpack,
+    madeOut,
+    madeIn,
     sw3: false,
     WMN,
     wmOf,

@@ -160,6 +160,8 @@ function marks() {
 let SYN = { L: [], on: new Set(), near: new Set() };
 const SYK = ['stun', 'warcry', 'rage', 'ignite', 'freeze', 'shock', 'bleed', 'poison', 'crit', 'block', 'charge', 'minion'];
 // 점검 결과를 빌드 내용별로 남겨 두고, 내용이 하나라도 다르면 새로 계산한다
+// ADK: 지난번 방문 때 저장한 결과(아직 풀지 않은 것)
+let ADK = new Map();
 const ADC = new Map(),
   ADC_MAX = 6,
   adKey = () => {
@@ -178,6 +180,19 @@ const ADC = new Map(),
       [...SYN.near]
     ]);
   };
+// 화면에서 쓰지 않는 계산 중간값(x, x0, val)은 빼고 저장한다
+const adOut = () =>
+  [...ADC].map(([k, v]) => {
+    const X = new Map(v.E.flatMap(s => [[s, ['E', s.id]], ...(s.rec ? [[s.rec, ['R', s.id]]] : [])])),
+      cut = z => z && Object.fromEntries(Object.entries(z).filter(q => !['x', 'x0', 'val'].includes(q[0]))),
+      tr = cut(v.A.tr);
+    if (tr) for (const q of ['part', 'rec', 'full']) tr[q] = cut(tr[q]);
+    return [k, E.pack({ ...v.A, tr }, X)];
+  });
+const adIn = z => {
+  const s9 = i => r.E.find(s => s.id === i);
+  return E.unpack(z, (t, i) => (t === 'E' ? s9(i) : s9(i)?.rec));
+};
 function advise() {
   SYN = AV.themes(r, nodes, WU, S.syn);
   ADV = null;
@@ -193,17 +208,20 @@ function advise() {
   advT = setTimeout(() => {
     try {
       const k = adKey(),
-        hit = ADC.get(k);
+        old = ADK.get(k),
+        hit = ADC.get(k)?.A || (old && adIn(old));
       if (hit) {
         if (SYN.on.size) r.P.boost = [...new Set([...(S.boost || []), ...SYN.on])];
         ADV = hit;
+        if (!ADC.has(k)) ADC.set(k, { A: ADV, E: r.E });
       } else {
         ADV = AV.check(r, nodes, WU, S, RSV, X, isD, WS, SYN);
         ADV.W.push(...plWarn());
         // 바꿔도 나아지지 않는 부위는 문제로 세지 않는다
         ADV.W = ADV.W.filter(w => w.m[0] !== 'weak' || anRr(r.E.find(s => s.id === w.key)).length);
-        ADC.set(k, ADV);
+        ADC.set(k, { A: ADV, E: r.E });
         if (ADC.size > ADC_MAX) ADC.delete(ADC.keys().next().value);
+        keepPut('adv', 1, adOut);
       }
     } catch (e) {
       console.error(e);

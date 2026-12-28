@@ -260,12 +260,61 @@ const loadUR = () =>
     }));
 // data.json의 압축을 푼 크기. 빌드 때 stamp.py가 채운다
 const DATA_SIZE = +'__DATA_SIZE__';
+// 계산해 둔 추천 빌드(made)와 점검 결과(adv)를 브라우저에 남긴다. 계산 코드나 자료가 바뀌면 sig가 달라져 버린다
+const DURL = AT + 'data.json';
+const keepSig = all =>
+  [...document.scripts]
+    .map(s => s.src.split('/').pop())
+    .filter(s => /^(engine|calc|sets|resist|roles|advise|spirit|def)\.js/.test(s) || (all && /^(app|import)/.test(s)))
+    .join() +
+  DURL +
+  E.opt.rate;
+const keepDb = () =>
+  new Promise((ok, no) => {
+    const q = indexedDB.open('poe2keep', 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('kv');
+    q.onsuccess = () => ok(q.result);
+    q.onerror = q.onblocked = no;
+  });
+const keepGet = async (id, all) => {
+  try {
+    const db = await keepDb(),
+      v = await new Promise((ok, no) => {
+        const q = db.transaction('kv').objectStore('kv').get(id);
+        q.onsuccess = () => ok(q.result);
+        q.onerror = no;
+      });
+    db.close();
+    return v?.sig === keepSig(all) ? JSON.parse(v.v) : [];
+  } catch (e) {
+    return [];
+  }
+};
+const keepT = {};
+const keepPut = (id, all, f) => {
+  clearTimeout(keepT[id]);
+  keepT[id] = setTimeout(
+    () =>
+      (window.requestIdleCallback || setTimeout)(async () => {
+        try {
+          const v = JSON.stringify(f()),
+            db = await keepDb();
+          db.transaction('kv', 'readwrite').objectStore('kv').put({ sig: keepSig(all), v }, id);
+          db.close();
+        } catch (e) {}
+      }),
+    1500
+  );
+};
 async function boot() {
   // 게임 패치·자료 날짜는 빌드 때 채워서 자료를 받기 전부터 같은 자리에 보인다
   $('ver').innerHTML = `게임 패치 ${'__PATCH__'}<br>자료 ${'__DATE__'}`;
-  const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]);
+  const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]),
+    pre = fetch(AT + 'made.json')
+      .then(q => q.json())
+      .catch(() => []);
   try {
-    const res = await fetch(AT + 'data.json');
+    const res = await fetch(DURL);
     if (!res.ok) throw 0;
     const rd = res.body.getReader(),
       ch = [];
@@ -327,6 +376,14 @@ async function boot() {
   AV = makeAdvise(D, E, K, ZZ, RO_);
   SPR = makeSpirit(D, E);
   await early;
+  for (const L of [await pre, await keepGet('made')])
+    try {
+      E.madeIn(L);
+    } catch (e) {
+      console.warn(e);
+    }
+  E.onMade = () => keepPut('made', 0, E.madeOut);
+  if (S.pob) ADK = new Map(await keepGet('adv', 1));
   if (Object.keys(S.iv || {}).length || S.pob) await loadUR();
   if (Object.keys(S.rn || {}).length) await loadRN().catch(() => {});
   if (/[?&]news\b/.test(location.search)) {

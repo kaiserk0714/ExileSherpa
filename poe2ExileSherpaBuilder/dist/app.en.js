@@ -16939,7 +16939,7 @@ async function gyState(q0) {
   const lang = S.lang,
     tab = S.tab,
     // 빌드 보기로 돌아올 때는 가이드 장비가 아니라 빌드 보기에서 쓰던 장비를 다시 쓴다
-    V = !GM && BVM ? BVM : [IM, PK, S.pob, S.p0],
+    V = !GM && BVM ? [BVM.im, BVM.pk, q0.pob, q0.p0] : [IM, PK, S.pob, S.p0],
     M = V[0] && q0.pob && V[2] === q0.pob && V[3] === q0.p0 ? [V[0], V[1]] : null,
     bz = $('bz');
   gyB = 1;
@@ -17172,7 +17172,8 @@ async function tabGo(v) {
       save();
       S.tab = t;
     }
-    BVM = [IM, PK, S.pob, S.p0];
+    // 빌드 보기 장비 자료는 빌드 보기 전용 칸에 따로 보관한다
+    BVM = { s: JSON.stringify(S), im: IM, pk: PK };
     GM = 1;
     gyLoad();
     if (!gyV) {
@@ -17185,7 +17186,7 @@ async function tabGo(v) {
   }
   gyFlush();
   // 가이드 장비가 빌드 보기 저장 칸에 덮이지 않게, 빌드 보기 장비를 다 불러올 때까지 저장을 막는다
-  const b = gyBase();
+  const b = BVM ? { ...JSON.parse(BVM.s), tab: v } : gyBase();
   BVX = 1;
   GM = 0;
   gyE = 0;

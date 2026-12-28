@@ -17706,3 +17706,13 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
 #head #hmn {
   margin-left: auto;
 }
+/* 직업·전직·레벨 칸은 비어 있어도 세 줄 크기로 자리를 잡아 고정한다 */
+#head > div:first-child #ttl {
+  display: block;
+  box-sizing: border-box;
+  width: 260px;
+  height: 75px;
+  font-size: 20px;
+  line-height: 25px;
+  overflow: hidden;
+}

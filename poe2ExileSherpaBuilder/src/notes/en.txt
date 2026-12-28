@@ -1,3 +1,7 @@
+# 1.73.97 | 2026-12-28 | Change
+## Fixed class/ascendancy/level box
+- The class, ascendancy and level box in the header keeps a fixed size even when empty
+
 # 1.73.96 | 2026-12-28 | Fix
 ## Load/Save and Settings pinned right
 - Kept the header on one line so Load/Save and Settings stay pinned to the right edge

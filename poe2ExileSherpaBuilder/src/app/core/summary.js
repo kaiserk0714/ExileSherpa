@@ -7,7 +7,7 @@ const njU = () => {
       .toLowerCase()
       .replace(/[^a-z0-9]/g, '')}${hc ? 'hc' : ''}?class=${encodeURIComponent(S.asc)}&skills=${encodeURIComponent(r.P.g.n)}`;
   },
-  njA = () => `<a class="lk" id="njb" href="${esc(njU())}" target="_blank" rel="noopener noreferrer" title="poe.ninja">유저 통계 보기</a>`;
+  njA = () => `<a class="lk" id="njb" href="${esc(njU())}" target="_blank" rel="noopener noreferrer" title="poe.ninja">유저 통계</a>`;
 function head() {
   $('src').innerHTML = njA();
   $('hdn').innerHTML = IM && !GM ? imNote() : '';

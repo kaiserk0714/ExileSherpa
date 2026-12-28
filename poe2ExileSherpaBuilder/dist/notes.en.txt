@@ -1,3 +1,7 @@
+# 1.73.95 | 2026-12-28 | Change
+## User stats button label
+- Shortened the Korean label of the user stats button
+
 # 1.73.94 | 2026-12-28 | Change
 ## Fixed build title and user stats button
 - The build title area is fixed to the width of the longest English ascendancy name

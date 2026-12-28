@@ -114,7 +114,7 @@ function render() {
         for (const j of n.a)
           if (j > n.id) {
             const m = E.N.get(j);
-            if (m && !m.hid && f(n, m) && (vis(n) || vis(m))) edge(n, m);
+            if (m && !m.hid && n.t !== 5 && m.t !== 5 && f(n, m) && (vis(n) || vis(m))) edge(n, m);
           }
     cx.stroke();
   };
@@ -133,7 +133,7 @@ function render() {
           for (const j of n.a)
             if (j > n.id) {
               const m = E.N.get(j);
-              if (!m || m.hid || !(vis(n) || vis(m)) || st(n, m) !== s || (s === 'Normal' && (mine || n.t === 5 || m.t === 5))) continue;
+              if (!m || m.hid || !(vis(n) || vis(m)) || st(n, m) !== s || n.t === 5 || m.t === 5 || (s === 'Normal' && mine)) continue;
               if (far) edge(n, m);
               else taEdge(n, m, s, z);
             }

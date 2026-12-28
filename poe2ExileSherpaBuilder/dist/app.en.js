@@ -1743,11 +1743,11 @@ function arc(a, b) {
 }
 // ---- 패시브 지도 그림: GGG 공식 트리 export(treeart.json, tree/*.webp)의 노드 테두리·아이콘·연결선·마스터리·직업 그림으로 그린다. 다 받기 전에는 예전 그림으로 그린다
 const TA = { d: null, im: {}, bg: {}, st: 0 };
-const TAS = ['frame', 'line', 'skills', 'skills-disabled', 'group-background', 'mastery-effect-active', 'background', 'jewel-art'];
+const TAS = ['frame', 'line', 'skills', 'skills-disabled', 'group-background', 'mastery-effect-active', 'background', 'jewel-art', 'quest-art'];
 function taLoad() {
   if (TA.st) return;
   TA.st = 1;
-  fetch(AT + 'treeart.json?v=1c46c8b4')
+  fetch(AT + 'treeart.json?v=e891170b')
     .then(x => x.json())
     .then(d => {
       TA.d = d;
@@ -21375,7 +21375,7 @@ function render() {
         for (const j of n.a)
           if (j > n.id) {
             const m = E.N.get(j);
-            if (m && !m.hid && f(n, m) && (vis(n) || vis(m))) edge(n, m);
+            if (m && !m.hid && n.t !== 5 && m.t !== 5 && f(n, m) && (vis(n) || vis(m))) edge(n, m);
           }
     cx.stroke();
   };
@@ -21394,7 +21394,7 @@ function render() {
           for (const j of n.a)
             if (j > n.id) {
               const m = E.N.get(j);
-              if (!m || m.hid || !(vis(n) || vis(m)) || st(n, m) !== s || (s === 'Normal' && (mine || n.t === 5 || m.t === 5))) continue;
+              if (!m || m.hid || !(vis(n) || vis(m)) || st(n, m) !== s || n.t === 5 || m.t === 5 || (s === 'Normal' && mine)) continue;
               if (far) edge(n, m);
               else taEdge(n, m, s, z);
             }
@@ -24982,6 +24982,238 @@ addEventListener('resize', () => {
       if (sel) tip(E.N.get(sel));
     }
   }
+});
+// ---- 퀘스트 보상: 불러온 PoB 빌드가 받은 퀘스트 보상을 지도 가운데 원(공식 좌표)과 빌드 보기 오른쪽 '퀘스트 보상' 탭에 보여 준다
+// 노드 번호 → [장(6은 탐험 일지), 이름, 할 일, 지역, {고른 효과 번호: 이름}]
+const QRW = {
+  34570: [1, 'Head of the Winter Wolf', 'Defeat Beira of the Rotten Pack', 'Clearfell'],
+  46213: [1, 'Gembloom Skull', 'Defeat The King in the Mists', 'Freythorn'],
+  17386: [1, 'Candlemass\' Essence', 'Defeat Candlemass, the Living Rite', 'Ogham Manor'],
+  22820: [2, 'Clan Relics', 'Place the relics on the altar', 'Valley of the Titans', { 59392: 'Kabala Clan Relic', 53229: 'Sun Clan Relic' }],
+  49308: [2, 'Sisters of Garukhan', 'Activate the Sisters of Garukhan shrine', 'The Spires of Deshar'],
+  52660: [3, 'Venom Draught', 'Bring the venom to Servi', 'The Venom Crypts', { 51539: 'Venom Draught of Stone', 1322: 'Venom Draught of the Veil', 23584: 'Venom Draught of Clarity' }],
+  49123: [3, 'The Flame Core', 'Defeat Blackjaw, the Remnant', 'Jiquani\'s Machinarium'],
+  14354: [3, 'Gemrot Skull', 'Defeat Ignagduk, the Bog Witch', 'The Azak Bog'],
+  61963: [4, 'Ancestral boon', 'Bring the Shark Fin to Kaimana', 'Whakapanu Island'],
+  64768: [4, 'Goddess of Justice', 'Activate the Goddess of Justice in the Chapel', 'Abandoned Prison'],
+  9654: [4, 'Eye of Hinekora', 'Pay respects in the Silent Hall', 'Eye of Hinekora'],
+  30762: [4, 'Tattoo of Tawhoa', 'Pass the 3 trials', 'Halls of the Dead', { 27836: 'Dexterity Tattoo of Tawhoa', 24890: 'Lightning Tattoo of Tawhoa' }],
+  61559: [4, 'Tattoo of Tasalio', 'Pass the 3 trials', 'Halls of the Dead', { 29191: 'Intelligence Tattoo of Tasalio', 37405: 'Cold Tattoo of Tasalio' }],
+  7855: [4, 'Tattoo of Ngamahu', 'Pass the 3 trials', 'Halls of the Dead', { 28411: 'Strength Tattoo of Ngamahu', 47471: 'Fire Tattoo of Ngamahu' }],
+  48343: [5, 'Mysterious Vial', 'Destroy the Roach Nests, then talk to Elwynian', 'The Cisterns'],
+  55625: [5, 'Gemcrust Skull', 'Destroy the Heart of the Blight', 'Blighted Crypt'],
+  57906: [6, 'Medved\'s Boon', 'Exploration log', ''],
+  44745: [6, 'Vorana\'s Boon', 'Exploration log', ''],
+  7753: [6, 'Uhtred\'s Boon', 'Exploration log', '']
+};
+let qSel = null,
+  qHov = null;
+const qOn = () => !!(IM && !GM && !plE() && KOI?.Q && taOK() && TA.d.qn),
+  qHas = i => IM.q.includes(i),
+  qKo = l => (/^\+\d+ to Spirit$/.test(l) ? T(`Spirit +${parseInt(l.slice(1))}`, l) : koL(l)).replace(/^(.*?) (\d+)%$/, (m, a, b) => (/저항$/.test(a) ? `${a} +${b}%` : m)),
+  // 받은 보상은 고른 효과까지, 안 받았으면 고정 효과만(고르는 보상은 null)
+  qEf = i => (qHas(i) ? [...KOI.Q[i][0], ...(KOI.Q[i][1][IM.pick[i]] || [])] : KOI.Q[i][0].length ? KOI.Q[i][0] : null),
+  qOpt = i => Object.values(KOI.Q[i][1]).map(L => L.map(qKo).join(', ')),
+  qPic = i => {
+    const z = TA.d.qn[i],
+      p = qHas(i) && z[3][IM.pick[i]];
+    return p || z[2];
+  },
+  qNm = i => (qHas(i) && QRW[i][4]?.[IM.pick[i]]) || QRW[i][1],
+  qN = () => Object.keys(QRW).filter(i => QRW[i][0] < 6 && qHas(+i)).length,
+  qIcH = (i, w) => {
+    const f = TA.d.f['quest-art'][(qHas(i) ? 'on:' : 'off:') + qPic(i)],
+      s = w / f[2],
+      z = TA.d.sz['quest-art'];
+    return `<span class="qic" style="width:${w}px;height:${w}px;background:url('${AT}tree/quest-art.webp?v=${TA.d.v['quest-art']}') ${-f[0] * s}px ${-f[1] * s}px / ${z[0] * s}px ${z[1] * s}px no-repeat"></span>`;
+  };
+// 지도: PoB처럼 바탕 원 위에 그림. 안 받은 1~5장 보상은 노란 느낌표
+function qDraw() {
+  if (!qOn()) return;
+  const z = vw.z;
+  for (const k in QRW) {
+    const i = +k,
+      [x0, y0] = TA.d.qn[i],
+      x = sx({ x: x0 }),
+      y = sy({ y: y0 }),
+      o = qHas(i),
+      w = 228 * z;
+    taSpr('quest-art', o ? 'bg:bonusbgbuttonhover' : 'bg:bonusbg', x, y, w);
+    taSpr('quest-art', (o ? 'on:' : 'off:') + qPic(i), x, y, 202 * z);
+    if (!o && QRW[i][0] < 6) {
+      const s = Math.max(7, 36 * z),
+        X = x + w * 0.33,
+        Y = y - w * 0.33;
+      cx.fillStyle = '#ffd36a';
+      cx.strokeStyle = '#111';
+      cx.lineWidth = 1.5;
+      cx.beginPath();
+      cx.moveTo(X, Y - s);
+      cx.lineTo(X + s, Y + s * 0.8);
+      cx.lineTo(X - s, Y + s * 0.8);
+      cx.closePath();
+      cx.fill();
+      cx.stroke();
+      cx.fillStyle = '#111';
+      cx.font = `700 ${Math.round(s * 1.3)}px sans-serif`;
+      cx.textAlign = 'center';
+      cx.textBaseline = 'middle';
+      cx.fillText('!', X, Y + s * 0.15);
+    }
+    if (qSel === i) {
+      cx.strokeStyle = '#fff';
+      cx.lineWidth = 3;
+      cx.beginPath();
+      cx.arc(x, y, w / 2 + 3, 0, 7);
+      cx.stroke();
+    }
+  }
+}
+const qHit = (x, y) => {
+  if (!qOn()) return null;
+  for (const k in QRW) {
+    const [x0, y0] = TA.d.qn[k];
+    if (Math.hypot(sx({ x: x0 }) - x, sy({ y: y0 }) - y) < Math.max(10, 114 * vw.z)) return +k;
+  }
+  return null;
+};
+// 지도 위 설명창
+function qPop() {
+  $('qpop')?.remove();
+  const i = qSel ?? qHov;
+  if (i == null || !qOn() || S.tab !== 'tree') return;
+  const a = QRW[i],
+    o = qHas(i),
+    e = qEf(i),
+    t = document.createElement('div'),
+    [x0, y0] = TA.d.qn[i],
+    nk = Object.keys(KOI.Q[i][1]).length;
+  t.id = 'qpop';
+  t.className = 'qpop';
+  t.innerHTML = `<div class="qph">${qIcH(i, 52)}<b>${esc(qNm(i))}</b> <span class="tg${o ? ' t2' : ''}">${o ? 'Received' : 'Missing'}</span></div><ul>${(e ? e.map(qKo) : qOpt(i)).map(l => `<li>${esc(l)}</li>`).join('')}</ul>${e ? '' : `<p class="qw">A reward where you pick one of ${nk}.</p>`}<h4>From</h4><p>${a[0] < 6 ? `Act ${a[0]} ${esc(a[3])}<br>` : ''}${esc(a[2])}</p>${o && nk > 1 ? `<h4>Rewards not picked</h4><p class="dim">${Object.entries(KOI.Q[i][1])
+    .filter(q => +q[0] !== IM.pick[i])
+    .map(q => esc(q[1].map(qKo).join(', ')))
+    .join('<br>')}</p>` : ''}`;
+  $('t-tree').querySelector('.cvb').append(t);
+  const X = sx({ x: x0 }),
+    Y = sy({ y: y0 }),
+    w = 130 * vw.z;
+  t.style.left = (X < cv.clientWidth / 2 ? Math.max(12, X - w - t.offsetWidth - 4) : Math.min(cv.clientWidth - t.offsetWidth - 12, X + w + 16)) + 'px';
+  t.style.top = Math.max(60, Math.min(cv.clientHeight - t.offsetHeight - 12, Y - 60)) + 'px';
+}
+// 오른쪽 목록
+function qList() {
+  const P = $('nl').parentNode;
+  P.classList.add('qpar');
+  let d = $('qlst');
+  if (!d) {
+    d = document.createElement('div');
+    d.id = 'qlst';
+    P.append(d);
+  }
+  const n = qN();
+  let h = `<div class="qh"><b class="gr">${n} rewards received</b>${n < 16 ? `<span class="qw">${16 - n} rewards missing</span>` : '<span class="up">All received</span>'}</div>`;
+  for (let k = 1; k <= 6; k++) {
+    const R = Object.keys(QRW)
+      .map(Number)
+      .filter(i => QRW[i][0] === k);
+    h += `<div class="qa"><span>${k < 6 ? `Act ${k}` : 'Exploration log'}</span><small>${R.filter(qHas).length}/${R.length}</small></div>`;
+    for (const i of R) {
+      const o = qHas(i),
+        e = qEf(i),
+        t = e ? e.map(qKo).join(', ') : `Pick one of ${qOpt(i).length}`;
+      h += `<button class="qr${o ? '' : ' no'}" data-qr="${i}" aria-pressed="${qSel === i}" title="${esc(t)}">${qIcH(i, 29)}<b>${esc(t)}</b><small class="${o || k > 5 ? '' : 'qw'}">${o ? (k < 6 ? esc(QRW[i][3]) : esc(QRW[i][1])) : k < 6 ? 'Missing' : esc(QRW[i][1])}</small></button>`;
+    }
+  }
+  d.innerHTML = h;
+}
+function qGo(i) {
+  qSel = qSel === i ? null : i;
+  if (qSel != null) {
+    sel = null;
+    tip(null);
+  }
+  if (bvK === 2) qList();
+  qPop();
+  paint();
+}
+// 탭을 누르면 지도 가운데 원으로 옮긴다
+function qFit() {
+  vw = { x: 0, y: 0, z: Math.min(W, H) / 4200, ok: 1 };
+  paint();
+}
+{
+  const r0 = render;
+  render = function () {
+    const v = r0.apply(this, arguments);
+    qDraw();
+    return v;
+  };
+  const u0 = bvUp;
+  bvUp = function () {
+    const v = u0.apply(this, arguments);
+    const q = bvOn() && qOn();
+    if (!q && bvK === 2) bvK = 0;
+    document.body.classList.toggle('bvq', q && bvK === 2);
+    if (q) {
+      $('bvT').classList.add('q3');
+      $('bvT').querySelectorAll('[data-bv]').forEach(b => {
+        b.classList.toggle('on', +b.dataset.bv === bvK);
+        b.setAttribute('aria-selected', +b.dataset.bv === bvK);
+      });
+      $('bvT').insertAdjacentHTML('beforeend', `<button role="tab" data-bv="2" class="${bvK === 2 ? 'on' : ''}" aria-selected="${bvK === 2}">Quest rewards <small>${qN()}/16</small></button>`);
+      if (bvK === 2) qList();
+    } else $('bvT').classList.remove('q3');
+    return v;
+  };
+  const g0 = bvGo;
+  bvGo = function (k) {
+    const w = bvK;
+    const v = g0.apply(this, arguments);
+    if (k === 2 && w !== 2) qFit();
+    if (k !== 2) {
+      qSel = null;
+      qPop();
+    }
+    return v;
+  };
+  const t0 = tip;
+  tip = function (n) {
+    const v = t0.apply(this, arguments);
+    if (n) {
+      qSel = qHov = null;
+      $('qpop')?.remove();
+    }
+    return v;
+  };
+}
+$('t-tree').addEventListener('click', e => {
+  const b = e.target.closest('[data-qr]');
+  if (b) qGo(+b.dataset.qr);
+});
+cv.addEventListener('pointermove', e => {
+  if (pts.size || qSel != null) return;
+  const h = qHit(...at(e));
+  if (h !== qHov) {
+    qHov = h;
+    if (h != null) cv.style.cursor = 'pointer';
+    qPop();
+  }
+});
+cv.addEventListener('pointerup', e => {
+  if (mv >= 6) return;
+  const h = qHit(...at(e));
+  if (h != null) qGo(h);
+  else if (qSel != null) {
+    qSel = null;
+    qPop();
+    if (bvK === 2) qList();
+    paint();
+  }
+});
+cv.addEventListener('pointerleave', () => {
+  qHov = null;
+  if (qSel == null) qPop();
 });
 // ---- 패시브 노드 코멘트: 목록에는 단추만 두고, 누르면 지도 쪽에 작은 창을 띄워 쓰고 본다
 function gyCb(id) {

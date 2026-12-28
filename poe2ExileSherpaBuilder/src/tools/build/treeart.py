@@ -63,7 +63,14 @@ shutil.copyfile('pob-jewel/jewel-art.webp', f'{DIST}/tree/jewel-art.webp')
 ver['jewel-art'] = hashlib.md5(open('pob-jewel/jewel-art.webp', 'rb').read()).hexdigest()[:10]
 F['jewel-art'] = JA['frames']
 SZ['jewel-art'] = JA['size']
-out = {'v': ver, 'f': F, 'bg': BGF, 'ic': IC, 'n': N, 'm': M, 'ov': OV, 'co': CO, 'at': ATT, 'ci': CI, 'sz': SZ, 'an': AN, 'ab': AB}
+# 퀘스트 보상: PoB(MIT) 그림(data/pob-quest, tools/patch/pobquest.py로 만듦)과 공식 좌표. 노드 번호 → [x, y, 그림, {고른 효과 번호: 그림}]
+QA = json.load(open('pob-quest/quest-art.json'))
+shutil.copyfile('pob-quest/quest-art.webp', f'{DIST}/tree/quest-art.webp')
+ver['quest-art'] = hashlib.md5(open('pob-quest/quest-art.webp', 'rb').read()).hexdigest()[:10]
+F['quest-art'] = QA['frames']
+SZ['quest-art'] = QA['size']
+QN = {k: [T['nodes'][k]['x'], T['nodes'][k]['y'], *v] for k, v in QA['nodes'].items() if k in T['nodes']}
+out = {'v': ver, 'f': F, 'bg': BGF, 'ic': IC, 'n': N, 'm': M, 'ov': OV, 'co': CO, 'at': ATT, 'ci': CI, 'sz': SZ, 'an': AN, 'ab': AB, 'qn': QN}
 json.dump(out, open(f'{DIST}/treeart.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print('공식 트리 그림', len(N), '노드', len(M), '마스터리', len(IC), '아이콘', os.path.getsize(f'{DIST}/treeart.json') // 1024, 'KB')
 # 사이트 자료의 노드·그룹 중심 좌표를 공식 좌표(소수점 그대로)로 바꾼다. 지도와 계산(주얼 반경 등)이 같은 위치를 쓴다

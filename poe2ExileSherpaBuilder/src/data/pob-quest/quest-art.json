@@ -1,0 +1,415 @@
+{
+"frames": {
+"on:a1candlemass": [
+0,
+0,
+159,
+159
+],
+"on:a1skull": [
+180,
+0,
+159,
+159
+],
+"on:a1wolfhead": [
+360,
+0,
+159,
+159
+],
+"on:a2altar": [
+540,
+0,
+159,
+159
+],
+"on:a2altarleft": [
+720,
+0,
+159,
+159
+],
+"on:a2altarright": [
+900,
+0,
+159,
+159
+],
+"on:a2shrine": [
+1080,
+0,
+159,
+159
+],
+"on:a3flamecore": [
+1260,
+0,
+159,
+159
+],
+"on:a3potion": [
+0,
+180,
+159,
+159
+],
+"on:a3potionblue": [
+180,
+180,
+159,
+159
+],
+"on:a3potiongreen": [
+360,
+180,
+159,
+159
+],
+"on:a3potionred": [
+540,
+180,
+159,
+159
+],
+"on:a3skull": [
+720,
+180,
+159,
+159
+],
+"on:a4goddess": [
+900,
+180,
+159,
+159
+],
+"on:a4goddessleft": [
+1080,
+180,
+159,
+159
+],
+"on:a4goddessright": [
+1260,
+180,
+159,
+159
+],
+"on:a4hinekora": [
+0,
+360,
+159,
+159
+],
+"on:a4sharkfin": [
+180,
+360,
+159,
+159
+],
+"on:a4tattoodex": [
+360,
+360,
+159,
+159
+],
+"on:a4tattooint": [
+540,
+360,
+159,
+159
+],
+"on:a4tattoostr": [
+720,
+360,
+159,
+159
+],
+"on:a5skull": [
+900,
+360,
+159,
+159
+],
+"on:a5vial": [
+1080,
+360,
+159,
+159
+],
+"on:unknown": [
+1260,
+360,
+159,
+159
+],
+"off:a1candlemass": [
+0,
+540,
+159,
+159
+],
+"off:a1skull": [
+180,
+540,
+159,
+159
+],
+"off:a1wolfhead": [
+360,
+540,
+159,
+159
+],
+"off:a2altar": [
+540,
+540,
+159,
+159
+],
+"off:a2altarleft": [
+720,
+540,
+159,
+159
+],
+"off:a2altarright": [
+900,
+540,
+159,
+159
+],
+"off:a2shrine": [
+1080,
+540,
+159,
+159
+],
+"off:a3flamecore": [
+1260,
+540,
+159,
+159
+],
+"off:a3potion": [
+0,
+720,
+159,
+159
+],
+"off:a3potionblue": [
+180,
+720,
+159,
+159
+],
+"off:a3potiongreen": [
+360,
+720,
+159,
+159
+],
+"off:a3potionred": [
+540,
+720,
+159,
+159
+],
+"off:a3skull": [
+720,
+720,
+159,
+159
+],
+"off:a4goddess": [
+900,
+720,
+159,
+159
+],
+"off:a4goddessleft": [
+1080,
+720,
+159,
+159
+],
+"off:a4goddessright": [
+1260,
+720,
+159,
+159
+],
+"off:a4hinekora": [
+0,
+900,
+159,
+159
+],
+"off:a4sharkfin": [
+180,
+900,
+159,
+159
+],
+"off:a4tattoodex": [
+360,
+900,
+159,
+159
+],
+"off:a4tattooint": [
+540,
+900,
+159,
+159
+],
+"off:a4tattoostr": [
+720,
+900,
+159,
+159
+],
+"off:a5skull": [
+900,
+900,
+159,
+159
+],
+"off:a5vial": [
+1080,
+900,
+159,
+159
+],
+"off:unknown": [
+1260,
+900,
+159,
+159
+],
+"bg:bonusbg": [
+0,
+1080,
+179,
+179
+],
+"bg:bonusbgbuttonhover": [
+180,
+1080,
+179,
+179
+],
+"bg:bonusbgbuttonnormal": [
+360,
+1080,
+179,
+179
+]
+},
+"size": [
+1440,
+1260
+],
+"nodes": {
+"7753": [
+"unknown",
+{}
+],
+"7855": [
+"a4tattoostr",
+{
+"28411": "a4tattoostr",
+"47471": "a4tattoostr"
+}
+],
+"9654": [
+"a4hinekora",
+{}
+],
+"14354": [
+"a3skull",
+{}
+],
+"17386": [
+"a1candlemass",
+{}
+],
+"22820": [
+"a2altar",
+{
+"59392": "a2altarleft",
+"53229": "a2altarright"
+}
+],
+"30762": [
+"a4tattoodex",
+{
+"27836": "a4tattoodex",
+"24890": "a4tattoodex"
+}
+],
+"34570": [
+"a1wolfhead",
+{}
+],
+"44745": [
+"unknown",
+{}
+],
+"46213": [
+"a1skull",
+{}
+],
+"48343": [
+"a5vial",
+{}
+],
+"49123": [
+"a3flamecore",
+{}
+],
+"49308": [
+"a2shrine",
+{}
+],
+"52660": [
+"a3potion",
+{
+"51539": "a3potionred",
+"1322": "a3potiongreen",
+"23584": "a3potionblue"
+}
+],
+"55625": [
+"a5skull",
+{}
+],
+"57906": [
+"unknown",
+{}
+],
+"61559": [
+"a4tattooint",
+{
+"29191": "a4tattooint",
+"37405": "a4tattooint"
+}
+],
+"61963": [
+"a4sharkfin",
+{
+"53541": "a4sharkfin",
+"28333": "a4sharkfin"
+}
+],
+"64768": [
+"a4goddess",
+{
+"37114": "a4goddessright",
+"57480": "a4goddessleft"
+}
+]
+},
+"from": "PathOfBuilding-PoE2 src/TreeData/1_0 skills·group-background dds + tree.json (MIT)"
+}

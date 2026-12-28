@@ -1,3 +1,9 @@
+# 1.73.51 | 2026-12-28 | Added
+## Passive
+- Quest rewards (spirit, resistances, life and more) of a build imported from PoB are shown on the centre ring of the map with the in-game art. Received rewards are bright, missing act 1-5 rewards are dark with a warning mark
+- Added a Quest rewards tab to the right side of the build view, listing rewards by act with counts. Clicking one shows its effect, where to get it and the options not picked
+- Removed the stray line sticking out from the class start into the ring
+
 # 1.73.50 | 2026-12-28 | Fixed
 ## Passive
 - Nodes granted by gear or jewels (such as Blood Magic) now show their details on hover and click in My nodes only, with the item they come from and a note that they use no points

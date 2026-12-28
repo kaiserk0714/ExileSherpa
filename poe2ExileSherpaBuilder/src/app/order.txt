@@ -92,6 +92,7 @@ guide/passive-stages.js
 stats/analysis-screen.js
 guide/class-pick.js
 passive/build-edit.js
+passive/quest-rewards.js
 guide/node-comments.js
 guide/ai-make.js
 skill/window.js

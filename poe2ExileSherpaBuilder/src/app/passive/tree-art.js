@@ -1,6 +1,6 @@
 // ---- 패시브 지도 그림: GGG 공식 트리 export(treeart.json, tree/*.webp)의 노드 테두리·아이콘·연결선·마스터리·직업 그림으로 그린다. 다 받기 전에는 예전 그림으로 그린다
 const TA = { d: null, im: {}, bg: {}, st: 0 };
-const TAS = ['frame', 'line', 'skills', 'skills-disabled', 'group-background', 'mastery-effect-active', 'background', 'jewel-art'];
+const TAS = ['frame', 'line', 'skills', 'skills-disabled', 'group-background', 'mastery-effect-active', 'background', 'jewel-art', 'quest-art'];
 function taLoad() {
   if (TA.st) return;
   TA.st = 1;

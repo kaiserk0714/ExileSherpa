@@ -23,7 +23,7 @@ function bvUp() {
     }, 0);
   }
   if (!on) return;
-  const n = $('tfx').querySelectorAll('.pop [data-fx],.pop [data-prc="1"]').length;
+  const n = $('tfx').querySelectorAll('.pop [data-fx],.pop [data-prc="1"],.rpk .rpa').length;
   $('bvT').innerHTML = [
     ['노드 목록', pBig().length],
     ['추천 패시브', n]

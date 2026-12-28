@@ -17251,3 +17251,129 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
 .tnr .nn {
   min-width: 0;
 }
+/* 빌드 보기 추천 패시브 */
+.bvp #tfx .pb.rpv > * {
+  order: 0;
+}
+.rpv {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rpt {
+  display: flex;
+  justify-content: flex-end;
+}
+.rpk {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.rpk button {
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: none;
+  font-weight: 600;
+}
+.rpk button.on {
+  background: var(--sel);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.rpk button:disabled {
+  opacity: 0.4;
+}
+.rps {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.rps .a {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+}
+.rps .b {
+  display: flex;
+  gap: 16px;
+  margin-top: 6px;
+  font-size: 14px;
+}
+.rpw {
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border: 1px solid #a33;
+  border-radius: 5px;
+  background: #3a1a16;
+  color: #ffb3a8;
+  font-size: 14px;
+}
+.rpcs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-items: start;
+}
+.rpc h6 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.rpc h6 span {
+  margin-left: 4px;
+}
+.rpr {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 0;
+  margin-bottom: 4px;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: none;
+  text-align: left;
+  font-size: 14px;
+}
+.rpr .nic {
+  width: 30px;
+  height: 30px;
+}
+.rpr .nic.jwa {
+  width: 40px;
+  height: 40px;
+  margin: -5px;
+  transform: scale(0.75);
+}
+.rpr .nn {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rpr:hover,
+.rpr.on {
+  background: var(--sel);
+  border-color: var(--gold);
+}
+.rpc.del .nic img {
+  border-color: #c0574a;
+}
+.rpc.add .nic img {
+  border-color: #4aa86a;
+}
+.rpx {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.rpx h5 {
+  margin: 0 0 8px;
+  color: var(--gold);
+  font-size: 14px;
+}
+.rpx .btn.go {
+  width: 100%;
+  margin-top: 10px;
+}

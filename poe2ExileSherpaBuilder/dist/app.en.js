@@ -15708,6 +15708,10 @@ function pFix() {
     wl = W.length ? `<ul class="avl">${W.map(w => advLi(w)).join('')}</ul>` : '',
     back =
       '<div class="pop"><div class="pt"><b>Using the suggested passives</b></div><p>Your gear and skills are unchanged.</p><button class="btn" data-prc="0">Back to my passives</button></div>';
+  if (rpOn() && ADV && tset !== 2) {
+    el.innerHTML = rpView(t, on, now, back);
+    return;
+  }
   if (!ADV) h = '<p class="dim">Working out what to change…</p>';
   else if (tset === 2) h = (advBox('ws') || '<p class="dim">Nothing to change in the set 2 passives.</p>') + (on ? back : '');
   else {
@@ -15758,6 +15762,54 @@ function pFix() {
 $('t-tree').addEventListener('click', e => {
   const b = e.target.closest('[data-tn]');
   if (b) pGo(+b.dataset.tn, 1);
+});
+// ---- 빌드 보기 추천 패시브: 뒤로가기, 트리 성향, [저효율 노드 교체 | 추천 노드 교체] 탭, 제거·추가 노드 두 줄 목록. 노드를 누르면 지도 오른쪽 팝업에 교체 결과와 [교체]
+let rpK = 0;
+// 빌드 보기 넓은 화면(bvOn과 같되, 탭을 바꾸는 중에도 맞게 S.tab은 보지 않는다)
+const rpOn = () => !GM && !!r && !S.nw && innerWidth > 1180;
+const rpZ = t => {
+  const p = t && t.part,
+    f = t && t.rec,
+    fOk = f && (f.del.length || f.add.length) && !(f.d <= 0.005 && f.sv <= 0.01);
+  return [p ? { z: p, h: 'Move only low-value nodes', a: 'data-fx="part"' } : null, fOk ? { z: f, h: 'Suggested node swap', a: 'data-prc="1"' } : null];
+};
+// 교체에 더 필요한 패시브 포인트(모자라면 양수)
+const rpShort = z => z.add.length - z.del.length - (r.T.pts - nodes.length);
+function rpView(t, on, now, back) {
+  const Z = rpZ(t);
+  if (!Z[rpK] && Z[1 - rpK]) rpK = 1 - rpK;
+  const c = Z[rpK],
+    big = L => L.map(i => E.N.get(i)).filter(n => n.t === 1 || n.t === 2 || n.t === 4),
+    col = (h, L, k) =>
+      `<div class="rpc ${k}"><h6>${h}<span class="${k === 'del' ? 'dn' : 'up'}">${L.length}</span></h6>${L.map(n => `<button class="rpr${sel === n.id ? ' on' : ''}" data-tn="${n.id}">${(n.t === 4 && taJwH(n.id)) || nicH(n.id)}<span class="nn">${esc(nm(n))}</span></button>`).join('')}</div>`;
+  let b = '';
+  if (on) b = back;
+  else if (!c) b = '<p class="pok">Your current nodes are best left as they are.</p>' + keptT(t);
+  else {
+    const z = c.z,
+      sh = rpShort(z);
+    b = `<div class="rps"><div class="a"><span>DPS now ${fm(now)} → ${fm(now * (1 + z.d))}</span><span class="${rCl(z.d)}">${rPc(z.d)}</span></div><div class="b"><span>Defence <b class="${rCl(z.sv)}">${rPc(z.sv)}</b></span><span>Refund ${z.del.length} · New ${z.add.length}</span></div>${sh > 0 ? `<p class="rpw">${sh} more passive points needed</p>` : ''}</div><div class="rpcs">${col('Remove', big(z.del), 'del')}${col('Add', big(z.add), 'add')}</div><p class="dim">Click a node to see the result and the Replace button on the right of the map.</p>${keptT(t)}${t && t.rad ? `<p class="dim">${t.rad} passives near a radius jewel were kept, since their effect can't be calculated.</p>` : ''}`;
+  }
+  return `<div class="pb rpv"><div class="rpt"><button class="btn" data-nb="p"${nbHas('p') ? '' : ' disabled'}>Step back</button></div>${leanBox()}<div class="rpk" role="tablist">${Z.map((q, i) => `<button role="tab" data-rpk="${i}" class="${q ? 'rpa' : ''}${rpK === i ? ' on' : ''}" aria-selected="${rpK === i}"${q ? '' : ' disabled'}>${['Move only low-value nodes', 'Suggested node swap'][i]}</button>`).join('')}</div>${b}</div>`;
+}
+// 팝업 아래: 고른 노드가 지금 탭의 제거·추가에 있으면 교체 결과와 [교체]
+function rpTip(n) {
+  if (!rpOn() || bvK !== 1 || !ADV || tset === 2 || S.ed?.rp) return '';
+  const c = rpZ(ADV.tr)[rpK];
+  if (!c) return '';
+  const z = c.z,
+    k = z.del.includes(n.id) ? 'Remove' : z.add.includes(n.id) ? 'Add' : '';
+  if (!k) return '';
+  const sh = rpShort(z);
+  return `<div class="rpx"><h5>${c.h}: this node is in ${k}</h5>${axRows({ d: X ? z.d : 0, s: z.sv, df: z.df })}<p class="dim">Refund ${z.del.length}, take ${z.add.length}</p>${sh > 0 ? `<p class="rpw">${sh} more passive points needed. Can't replace</p>` : ''}<button class="btn go" ${c.a}${sh > 0 ? ' disabled' : ''}>Swap</button></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-rpk]');
+  if (b && !b.disabled) {
+    rpK = +b.dataset.rpk;
+    pFix();
+    if (sel) tip(E.N.get(sel));
+  }
 });
 // ---- 레벨링 가이드. 구간 하나가 빌드 하나다. 화면은 빌드 구성 탭을 그대로 쓰고, 위에 구간 줄, 항목마다 작성자 코멘트를 얹는다
 // 저장: localStorage poe2guide2 = { on: 보고 있는 탭, i: 가이드, q: 구간, v: 가이드 보기, L: 가이드 리스트 }
@@ -21175,7 +21227,7 @@ function tip(n) {
     sq = SETS(),
     sk = sq ? (sq[1].has(n.id) ? 1 : sq[2].has(n.id) ? 2 : 0) : 0;
   $('tip').innerHTML =
-    `${(n.t === 4 && taJwH(n.id)) || nicH(n.id)}<b class="tpn">${esc(nm(n))}</b>${n.t < 3 ? ' ' + axTag(n) : ''}${sk ? ` ${tag2(sk)}` : on && sq ? ' <span class="tg">Basic</span>' : IM && ADV?.tr?.part?.add.includes(n.id) ? ' <span class="tg t2">Suggested passive</span>' : ''}${gvNow().has(n.id) ? ` <span class="tg t2">Active from gear: ${esc(gvNow().get(n.id))}</span>` : ''} ${v > 0.001 && !on ? `<span class="up">DPS ${pct(v)}</span>` : ''}<ul>${(n._s || n.s).map(i => `<li>${line(i)}</li>`).join('') || (n.t === 4 ? '<li class="jl0"></li>' : '')}${n.t === 3 && on ? `<li>Pick: ${T(['Strength', 'Dexterity', 'Intelligence'][r.at[n.id] ?? 1], ['Strength', 'Dexterity', 'Intelligence'][r.at[n.id] ?? 1])}</li>` : ''}</ul>${n.t < 3 ? tipRole(n, on, p, sel === n.id) : ''}${aw ? `<div class="twn a1"><b>${esc(advTx(aw)[0].replace(nm(n) + ': ', ''))}</b><br>${esc(advTx(aw)[1])}</div>` : ''}${n.t === 4 ? jwTip(n, sel === n.id) : ''}${on ? `<button class="btn" data-a="del">${n.t === 4 ? 'Refund passive' : 'Remove'}</button>` : sk === 2 ? '<p class="dim">Only taken in weapon set 2.</p>' : tset === 2 && SETS() ? '<p class="dim">Add passives in the weapon set 1 view. Set 2 is then picked again to match.</p>' : p ? `<button class="btn" data-a="add" ${p.length > left ? 'disabled' : ''}>Take (${p.length} points${p.length > left ? ', points left:  ' + left : ''})</button>` : ''}`;
+    `${(n.t === 4 && taJwH(n.id)) || nicH(n.id)}<b class="tpn">${esc(nm(n))}</b>${n.t < 3 ? ' ' + axTag(n) : ''}${sk ? ` ${tag2(sk)}` : on && sq ? ' <span class="tg">Basic</span>' : IM && ADV?.tr?.part?.add.includes(n.id) ? ' <span class="tg t2">Suggested passive</span>' : ''}${gvNow().has(n.id) ? ` <span class="tg t2">Active from gear: ${esc(gvNow().get(n.id))}</span>` : ''} ${v > 0.001 && !on ? `<span class="up">DPS ${pct(v)}</span>` : ''}<ul>${(n._s || n.s).map(i => `<li>${line(i)}</li>`).join('') || (n.t === 4 ? '<li class="jl0"></li>' : '')}${n.t === 3 && on ? `<li>Pick: ${T(['Strength', 'Dexterity', 'Intelligence'][r.at[n.id] ?? 1], ['Strength', 'Dexterity', 'Intelligence'][r.at[n.id] ?? 1])}</li>` : ''}</ul>${n.t < 3 ? tipRole(n, on, p, sel === n.id) : ''}${aw ? `<div class="twn a1"><b>${esc(advTx(aw)[0].replace(nm(n) + ': ', ''))}</b><br>${esc(advTx(aw)[1])}</div>` : ''}${n.t === 4 ? jwTip(n, sel === n.id) : ''}${rpTip(n)}${on ? `<button class="btn" data-a="del">${n.t === 4 ? 'Refund passive' : 'Remove'}</button>` : sk === 2 ? '<p class="dim">Only taken in weapon set 2.</p>' : tset === 2 && SETS() ? '<p class="dim">Add passives in the weapon set 1 view. Set 2 is then picked again to match.</p>' : p ? `<button class="btn" data-a="add" ${p.length > left ? 'disabled' : ''}>Take (${p.length} points${p.length > left ? ', points left:  ' + left : ''})</button>` : ''}`;
 }
 function path(id) {
   const S0 = new Set([r.T.start, ...nodes]),
@@ -21545,7 +21597,7 @@ nbFill = function (k) {
       full = (g ? g.C.length + Math.max(g.A.length, g.B.length) : nodes.length) >= lvP(S.lv);
     const nb = `<div class="nbar"><button class="btn" data-nf="p"${full || (GM && S.nm) ? ' disabled' : ''}>Fill recommended</button>${g && !IM && !S.nm && S.lv >= SPL9 ? (g.A.length || g.B.length ? '<button class="btn" data-nf="j">Merge sets</button>' : '<button class="btn" data-nf="s">Split into sets 1 and 2</button>') : ''}${GM && gyG().op && !IM ? '<button class="btn" data-nf="m">Merge into stages</button>' : ''}<button class="btn" data-nb="p"${nbHas('p') ? '' : ' disabled'}>Step back</button></div>`;
     if (GM) $('gpH').innerHTML = nb;
-    else $('tfx').querySelector('.pb')?.insertAdjacentHTML('afterbegin', nb);
+    else if (!$('tfx').querySelector('.rpv')) $('tfx').querySelector('.pb')?.insertAdjacentHTML('afterbegin', nb);
   };
   const t0 = $('tip').onclick;
   $('tip').onclick = e => {
@@ -24294,7 +24346,7 @@ function bvUp() {
     }, 0);
   }
   if (!on) return;
-  const n = $('tfx').querySelectorAll('.pop [data-fx],.pop [data-prc="1"]').length;
+  const n = $('tfx').querySelectorAll('.pop [data-fx],.pop [data-prc="1"],.rpk .rpa').length;
   $('bvT').innerHTML = [
     ['Node list', pBig().length],
     ['Suggested passives', n]

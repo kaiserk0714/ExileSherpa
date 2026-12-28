@@ -1,3 +1,10 @@
+# 1.73.30 | 2026-12-28 | Changed
+## Suggested passives
+- Rebuilt the build view Suggested passives panel: one Back button, Tree lean, [low-value swap | suggested swap] tabs, a DPS and Defence summary, and remove/add node lists side by side
+- Removed the panel title, Undo and Fill suggested passives buttons from this panel
+- Clicking a node shows that tab's result (DPS, Defence, Utility, lost and gained options) and a Replace button in the popup on the right of the map
+- Warns and disables Replace when there are not enough passive points
+
 # 1.73.29 | 2026-12-28 | Changed
 ## Patch notes
 - Show only the 10 most recent entries

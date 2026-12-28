@@ -134,6 +134,10 @@ function pFix() {
     wl = W.length ? `<ul class="avl">${W.map(w => advLi(w)).join('')}</ul>` : '',
     back =
       '<div class="pop"><div class="pt"><b>추천 패시브를 쓰는 중이에요</b></div><p>장비와 스킬은 내 것 그대로예요.</p><button class="btn" data-prc="0">내 패시브로 돌아가기</button></div>';
+  if (rpOn() && ADV && tset !== 2) {
+    el.innerHTML = rpView(t, on, now, back);
+    return;
+  }
   if (!ADV) h = '<p class="dim">바꿀 곳을 계산하는 중…</p>';
   else if (tset === 2) h = (advBox('ws') || '<p class="dim">세트 2 패시브는 바꿀 곳이 없어요.</p>') + (on ? back : '');
   else {
@@ -184,4 +188,52 @@ function pFix() {
 $('t-tree').addEventListener('click', e => {
   const b = e.target.closest('[data-tn]');
   if (b) pGo(+b.dataset.tn, 1);
+});
+// ---- 빌드 보기 추천 패시브: 뒤로가기, 트리 성향, [저효율 노드 교체 | 추천 노드 교체] 탭, 제거·추가 노드 두 줄 목록. 노드를 누르면 지도 오른쪽 팝업에 교체 결과와 [교체]
+let rpK = 0;
+// 빌드 보기 넓은 화면(bvOn과 같되, 탭을 바꾸는 중에도 맞게 S.tab은 보지 않는다)
+const rpOn = () => !GM && !!r && !S.nw && innerWidth > 1180;
+const rpZ = t => {
+  const p = t && t.part,
+    f = t && t.rec,
+    fOk = f && (f.del.length || f.add.length) && !(f.d <= 0.005 && f.sv <= 0.01);
+  return [p ? { z: p, h: '저효율 노드 교체', a: 'data-fx="part"' } : null, fOk ? { z: f, h: '추천 노드 교체', a: 'data-prc="1"' } : null];
+};
+// 교체에 더 필요한 패시브 포인트(모자라면 양수)
+const rpShort = z => z.add.length - z.del.length - (r.T.pts - nodes.length);
+function rpView(t, on, now, back) {
+  const Z = rpZ(t);
+  if (!Z[rpK] && Z[1 - rpK]) rpK = 1 - rpK;
+  const c = Z[rpK],
+    big = L => L.map(i => E.N.get(i)).filter(n => n.t === 1 || n.t === 2 || n.t === 4),
+    col = (h, L, k) =>
+      `<div class="rpc ${k}"><h6>${h}<span class="${k === 'del' ? 'dn' : 'up'}">${L.length}</span></h6>${L.map(n => `<button class="rpr${sel === n.id ? ' on' : ''}" data-tn="${n.id}">${(n.t === 4 && taJwH(n.id)) || nicH(n.id)}<span class="nn">${esc(nm(n))}</span></button>`).join('')}</div>`;
+  let b = '';
+  if (on) b = back;
+  else if (!c) b = '<p class="pok">지금 노드를 그대로 두는 게 좋아요.</p>' + keptT(t);
+  else {
+    const z = c.z,
+      sh = rpShort(z);
+    b = `<div class="rps"><div class="a"><span>지금 DPS ${fm(now)} → ${fm(now * (1 + z.d))}</span><span class="${rCl(z.d)}">${rPc(z.d)}</span></div><div class="b"><span>생존 <b class="${rCl(z.sv)}">${rPc(z.sv)}</b></span><span>환불 ${z.del.length}점 · 새로 ${z.add.length}점</span></div>${sh > 0 ? `<p class="rpw">패시브 포인트가 ${sh}점 모자라요</p>` : ''}</div><div class="rpcs">${col('제거', big(z.del), 'del')}${col('추가', big(z.add), 'add')}</div><p class="dim">노드를 누르면 지도 오른쪽에 교체 결과와 교체 버튼이 나와요.</p>${keptT(t)}${t && t.rad ? `<p class="dim">반경 주얼 근처 노드 ${t.rad}개는 효과를 계산할 수 없어서 그대로 뒀어요.</p>` : ''}`;
+  }
+  return `<div class="pb rpv"><div class="rpt"><button class="btn" data-nb="p"${nbHas('p') ? '' : ' disabled'}>뒤로가기</button></div>${leanBox()}<div class="rpk" role="tablist">${Z.map((q, i) => `<button role="tab" data-rpk="${i}" class="${q ? 'rpa' : ''}${rpK === i ? ' on' : ''}" aria-selected="${rpK === i}"${q ? '' : ' disabled'}>${['저효율 노드 교체', '추천 노드 교체'][i]}</button>`).join('')}</div>${b}</div>`;
+}
+// 팝업 아래: 고른 노드가 지금 탭의 제거·추가에 있으면 교체 결과와 [교체]
+function rpTip(n) {
+  if (!rpOn() || bvK !== 1 || !ADV || tset === 2 || S.ed?.rp) return '';
+  const c = rpZ(ADV.tr)[rpK];
+  if (!c) return '';
+  const z = c.z,
+    k = z.del.includes(n.id) ? '제거' : z.add.includes(n.id) ? '추가' : '';
+  if (!k) return '';
+  const sh = rpShort(z);
+  return `<div class="rpx"><h5>${c.h}: 이 노드는 ${k} 대상</h5>${axRows({ d: X ? z.d : 0, s: z.sv, df: z.df })}<p class="dim">환불 ${z.del.length}점, 새로 ${z.add.length}점</p>${sh > 0 ? `<p class="rpw">패시브 포인트가 ${sh}점 모자라요. 교체할 수 없어요</p>` : ''}<button class="btn go" ${c.a}${sh > 0 ? ' disabled' : ''}>교체</button></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-rpk]');
+  if (b && !b.disabled) {
+    rpK = +b.dataset.rpk;
+    pFix();
+    if (sel) tip(E.N.get(sel));
+  }
 });

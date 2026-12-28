@@ -1,3 +1,7 @@
+# 1.74.4 | 2026-12-29 | Fix
+## Gear menu stayed open
+- The gear menu and windows are redrawn closed after leaving and returning to the Gear screen
+
 # 1.74.3 | 2026-12-29 | Fix
 ## Unique jewel option picker not working
 - Opening the option picker from a passive jewel socket no longer clears it; windows close only when leaving the Gear screen

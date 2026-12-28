@@ -652,7 +652,9 @@ $('zi').onclick = () => zoom(1.4);
 $('zo').onclick = () => zoom(0.7);
 $('zf').onclick = fit;
 new ResizeObserver(() => {
-  if (r && S.tab === 'tree') {
+  const b = cv.getBoundingClientRect();
+  // 이미 그 크기로 맞춰 그렸으면 다시 그리지 않는다(탭을 열 때 한 번만 그리게)
+  if (r && S.tab === 'tree' && (b.width !== W || b.height !== H)) {
     size();
     if (!vw.ok) fit();
     paint();

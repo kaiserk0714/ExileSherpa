@@ -1,3 +1,7 @@
+# 1.73.60 | 2026-12-28 | Fixed
+## Speed
+- Opening the passive tab fitted and redrew the map twice and now does it once
+
 # 1.73.59 | 2026-12-28 | Fixed
 ## Ascendancy
 - Art pieces inside the ascendancy board (node icons, frames, background) could stretch to the board size and draw on top of each other in some browsers (build view and leveling guide)

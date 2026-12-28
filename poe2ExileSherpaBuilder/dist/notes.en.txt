@@ -1,3 +1,7 @@
+# 1.73.29 | 2026-12-28 | Changed
+## Patch notes
+- Show only the 10 most recent entries
+
 # 1.73.28 | 2026-12-28 | Fixed
 ## Gear
 - Fixed newly added pictures staying blank because of a cached old response

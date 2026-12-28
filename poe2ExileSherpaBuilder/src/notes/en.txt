@@ -1,3 +1,7 @@
+# 1.73.15 | 2026-12-28 | Changed
+## Repository
+- Shortened the patch number rule in checkRule.md to two lines
+
 # 1.73.14 | 2026-12-28 | Changed
 ## Repository
 - Updated the patch number rule in checkRule.md. ship.sh changes the version and the LastPatchNumber file name, so no manual rename is needed

@@ -17723,6 +17723,26 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
   line-height: 25px;
   overflow: hidden;
 }
+/* 알림 칸은 왼쪽 정렬로 남는 자리를 채우고, DPS·무기 이름은 불러오기·저장 왼쪽 선에 붙여 왼쪽으로 늘어나게 한다 */
+#head #ntc {
+  order: 1;
+  justify-content: flex-start;
+}
+#head #big {
+  order: 2;
+  flex: 0 0 auto;
+  margin-left: auto;
+  justify-content: end;
+  text-align: right;
+}
+#head #big > .big2 {
+  justify-self: end;
+  text-align: right;
+}
+#head #hmn {
+  order: 3;
+  margin-left: 0;
+}
 /* ExileSherpa 골드 디자인 (Agent.CF 시안). html[data-theme=gold] 일 때만 적용 */
 :root[data-theme=gold]{--bg:#14120e;--deep:#12100d;--pan:#25211a;--line:#493f2d;--ink:#faf8f5;--dim:#d1c4ad;--ac:#e8d5c0;--on:#14120e;--df:#6fdcab}
 :root[data-theme=gold] body{background:var(--bg);color:var(--ink)}

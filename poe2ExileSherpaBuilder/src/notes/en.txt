@@ -1,3 +1,7 @@
+# 1.73.98 | 2026-12-28 | Change
+## Fixed notice, DPS and weapon name positions
+- The notice area is left-aligned; DPS and weapon names are pinned to the left edge of Load/Save and grow leftward
+
 # 1.73.97 | 2026-12-28 | Change
 ## Fixed class/ascendancy/level box
 - The class, ascendancy and level box in the header keeps a fixed size even when empty

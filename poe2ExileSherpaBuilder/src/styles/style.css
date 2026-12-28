@@ -17716,3 +17716,23 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
   line-height: 25px;
   overflow: hidden;
 }
+/* 알림 칸은 왼쪽 정렬로 남는 자리를 채우고, DPS·무기 이름은 불러오기·저장 왼쪽 선에 붙여 왼쪽으로 늘어나게 한다 */
+#head #ntc {
+  order: 1;
+  justify-content: flex-start;
+}
+#head #big {
+  order: 2;
+  flex: 0 0 auto;
+  margin-left: auto;
+  justify-content: end;
+  text-align: right;
+}
+#head #big > .big2 {
+  justify-self: end;
+  text-align: right;
+}
+#head #hmn {
+  order: 3;
+  margin-left: 0;
+}

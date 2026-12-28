@@ -1,3 +1,7 @@
+# 1.73.99 | 2026-12-28 | Fix
+## Fixed header positions
+- Header areas (class/ascendancy/level with user stats, notices, DPS and weapon names, Load/Save and Settings) now stay in the same place at any width
+
 # 1.73.98 | 2026-12-28 | Change
 ## Fixed notice, DPS and weapon name positions
 - The notice area is left-aligned; DPS and weapon names are pinned to the left edge of Load/Save and grow leftward

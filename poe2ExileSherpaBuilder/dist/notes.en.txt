@@ -1,3 +1,9 @@
+# 1.73.108 | 2026-12-28 | Fix
+## Gear menu, closing windows, gear box tabs
+- Edit gear is always available; removed its hint
+- Open gear windows (new, edit, recommended gear box, etc.) close when you switch menus or tabs
+- Recommended gear box tabs: the selected tab is highlighted in yellow, tabs are even width, and Ring 1/2 are merged into one Ring tab
+
 # 1.73.107 | 2026-12-28 | Add
 ## Slot tabs in the recommended gear box
 - Added slot tabs with counts to the recommended gear box, so items saved for any slot can be viewed from any slot

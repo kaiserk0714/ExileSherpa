@@ -109,7 +109,7 @@ function gDet() {
     );
   const A = GM || s2 ? [] : advOf('gear').filter(q => q.key === gk),
     rc = !GM && !s2 && !u ? REC[gk]?.[0] : null,
-    ed = !!z && (s.cu || (!s2 && (!!u || own))),
+    ed = !!z,
     eq = s2 && z2?.v === '=',
     B = S.ri?.[gk],
     co = /^Coin/.test(gk), // 동전은 고유와 룬벼림이 없다
@@ -118,7 +118,7 @@ function gDet() {
     gM('new', '장비 새로만들기'),
     gM(
       'edit',
-      `장비 수정하기${z && !ed ? (u ? '<small>세트 2 고유는 수치를 못 바꿔요</small>' : `<small>${s2 ? '세트 2는' : '추천 장비는'} 장비 새로만들기로 바꿔요</small>`) : ''}`,
+      '장비 수정하기',
       !ed
     ),
     ...(s2 || co ? [] : [gM('forge', '장비 룬벼림', !z || !gmn || !foRows(s))]),

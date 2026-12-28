@@ -53,12 +53,14 @@ function altGo(id, o) {
 let gRs = -1,
   gAT = '';
 // 추천 장비함 탭: 담을 수 있는 부위만 열리고, 호신부·주얼은 자리만 보인다
-const ALT9 = ['Weapon 1', 'Weapon 2', 'Helmet', 'Body Armour', 'Gloves', 'Boots', 'Amulet', 'Ring 1', 'Ring 2', 'Belt'],
+const ALT9 = ['Weapon 1', 'Weapon 2', 'Helmet', 'Body Armour', 'Gloves', 'Boots', 'Amulet', 'Ring 1', 'Belt'],
+  altIds = id => (/^Ring/.test(id) ? ['Ring 1', 'Ring 2'] : [id]),
   altTabs = cur =>
     `<div class="seg altt" role="tablist">${ALT9.filter(id => r.E.some(z => z.id === id))
       .map(id => {
-        const n = (gySg().alt?.[id] || []).length;
-        return `<button role="tab" data-gat="${esc(id)}" class="${id === cur ? 'on' : ''}" aria-selected="${id === cur}">${esc(gKn(id))}<b>${n}</b></button>`;
+        const n = altIds(id).reduce((a, q) => a + (gySg().alt?.[q] || []).length, 0),
+          on = altIds(id).includes(cur);
+        return `<button role="tab" data-gat="${esc(id)}" class="${on ? 'on' : ''}" aria-selected="${on}">${/^Ring/.test(id) ? '반지' : esc(gKn(id))}<b>${n}</b></button>`;
       })
       .join('')}${['호신부', '주얼'].map(t => `<button role="tab" disabled title="이 부위는 추천 장비함을 쓸 수 없어요">${t}<b>0</b></button>`).join('')}</div>`;
 function altCard(id, o, c = { noPin: 1 }) {
@@ -93,35 +95,33 @@ function altCard(id, o, c = { noPin: 1 }) {
 }
 const altN = z => T(z.k[0], z.k[1]) || '비어 있음',
   altC = (id, z) => altCard(id, z.o, z.o.uw ? {} : { trx: trxK(id) });
-// 추천 장비함 창: 담은 순서대로 번호를 붙이고, 줄을 누르면 오른쪽에 그 아이템이 나온다
+// 추천 장비함 창: 담은 순서대로 번호를 붙이고, 줄을 누르면 오른쪽에 그 아이템이 나온다. 반지는 두 칸을 한 목록으로 본다
 function altBox(s) {
-  const L = gySg().alt?.[s.id] || [],
-    now = altKy(altO(s.id)),
-    i0 = L.findIndex(z => altKy(z.o) === now),
-    id = esc(s.id);
-  if (!L[gRs]) gRs = Math.max(0, i0);
-  return wnF('추천 장비함', L.length ? altN(L[gRs]) : gKn(gk), {
-    b: gyV ? '' : `<button class="btn" id="grx" data-gal="rm" data-s="${id}" data-i="${gRs}"${L.length ? '' : ' disabled'}>삭제</button>`,
+  const L = altIds(s.id).flatMap(q => (gySg().alt?.[q] || []).map((z, j) => ({ z, q, j, w: altKy(z.o) === altKy(altO(q)) })));
+  if (!L[gRs]) gRs = Math.max(0, L.findIndex(x => x.w));
+  const c = L[gRs];
+  return wnF('추천 장비함', c ? altN(c.z) : gKn(gk), {
+    b: gyV ? '' : `<button class="btn" id="grx" data-gal="rm" data-s="${esc(c?.q || s.id)}" data-i="${c ? c.j : 0}"${c ? '' : ' disabled'}>삭제</button>`,
     m:
       altTabs(s.id) +
       wnHd('', L.length ? `저장한 순서 ${L.length}개` : '', L.length ? '번호순' : '') +
       wnL(
-        L.map((z, i) =>
+        L.map((x, k) =>
           wnR({
-            im: gTh(z.k[1], z.q),
-            t: `<span class="gr-n">${i + 1}&nbsp; ${esc(altN(z))}</span>${i === i0 ? wOn : ''}`,
+            im: gTh(x.z.k[1], x.z.q),
+            t: `<span class="gr-n">${k + 1}&nbsp; ${esc(altN(x.z))}</span>${x.w ? wOn : ''}`,
             s: gyV
-              ? z.d
-                ? gyTx(z.d)
+              ? x.z.d
+                ? gyTx(x.z.d)
                 : ''
-              : gyEdH(`data-one="1" data-ald="${id}" data-i="${i}" aria-label="추천 장비 설명"`, z.d, '언제 쓰는지, 무엇을 챙길지 쓰세요 (@를 치면 스킬 목록)'),
-            b: `${i === i0 ? '' : `<button class="btn on" data-gal="on" data-s="${id}" data-i="${i}">착용</button>`}${gyV ? '' : `<button class="btn" data-gal="rm" data-s="${id}" data-i="${i}">삭제</button>`}`,
-            at: ` data-gal="see" data-s="${id}" data-i="${i}"`,
-            c: i === gRs ? 'on' : ''
+              : gyEdH(`data-one="1" data-ald="${esc(x.q)}" data-i="${x.j}" aria-label="추천 장비 설명"`, x.z.d, '언제 쓰는지, 무엇을 챙길지 쓰세요 (@를 치면 스킬 목록)'),
+            b: `${x.w ? '' : `<button class="btn on" data-gal="on" data-s="${esc(x.q)}" data-i="${x.j}">착용</button>`}${gyV ? '' : `<button class="btn" data-gal="rm" data-s="${esc(x.q)}" data-i="${x.j}">삭제</button>`}`,
+            at: ` data-gal="see" data-s="${esc(x.q)}" data-i="${x.j}" data-k="${k}"`,
+            c: k === gRs ? 'on' : ''
           })
         ).join('') || '<p class="dim">아직 담은 장비가 없어요.</p>'
       ),
-    r: L.length ? altC(s.id, L[gRs]) : ''
+    r: c ? altC(c.q, c.z) : ''
   });
 }
 document.addEventListener('click', e => {
@@ -140,10 +140,10 @@ document.addEventListener('click', e => {
       $('t-gear').scrollTop = y;
     };
   if (d.gal === 'see') {
-    gRs = i;
-    for (const [n, e] of [...b.parentNode.children].entries()) e.classList.toggle('on', n === i);
+    gRs = +d.k;
+    for (const e of b.parentNode.children) e.classList.toggle('on', e === b);
     $('gvpv').innerHTML = altC(d.s, L[i]);
-    if ($('grx')) $('grx').dataset.i = i;
+    if ($('grx')) Object.assign($('grx').dataset, { s: d.s, i });
     b.closest('.M').querySelector('.sm-n').textContent = altN(L[i]);
     return;
   }

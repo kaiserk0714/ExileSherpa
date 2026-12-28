@@ -17121,3 +17121,16 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
   .nw #ggg { margin-left: 0; }
   .nw #tabs { margin-bottom: 0; }
 }
+/* 공식 그림 전직 판: 잘라 쓰는 그림은 동그랗게 자르지 않고, 고른 노드는 흰 고리만 */
+.board svg svg {
+  pointer-events: none;
+}
+.board .an.ta image {
+  clip-path: none;
+  opacity: 1;
+}
+.board .an.ta .sl {
+  fill: none !important;
+  stroke: #fff !important;
+  stroke-width: 3 !important;
+}

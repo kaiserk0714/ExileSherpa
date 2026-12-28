@@ -16,4 +16,4 @@ print(f"{a}.{b}.{c}")' "$V" "$1" "$D" "$TD"; }
 N=$(nx "${3:-auto}"); echo "$N" > "$V"
 bash "$T/build.sh" > /tmp/poe2build.log 2>&1 || { tail -20 /tmp/poe2build.log; exit 1; }
 grep "빠" /tmp/poe2build.log; bash "$T/lint/lint.sh" || { echo '올리기 중단'; exit 1; }
-cd "$ROOT"; N=$(cat "$V"); git add -A; git commit -qm "$1 ($N)" -m "$2 ($N)"; git pull -q --rebase; git push -q origin HEAD:main; git log -1 --format='%h %s'
+cd "$ROOT"; N=$(cat "$V"); git add -A; git commit -qm "$1 ($N)" -m "$2 ($N)"; git pull -q --rebase origin main; git push -q origin HEAD:main; git log -1 --format='%h %s'

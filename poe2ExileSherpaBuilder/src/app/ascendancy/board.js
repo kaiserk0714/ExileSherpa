@@ -13,7 +13,8 @@ function asc() {
     if (!m.get(i).e.f) c++;
     ptAt[i] = c;
   }
-  // 게임 좌표를 그대로 쓰고(가로세로 같은 비율), 이름표만 빈 곳을 찾아 놓는다
+  // 게임 좌표를 그대로 쓰고(가로세로 같은 비율), 이름표만 빈 곳을 찾아 놓는다. 공식 그림을 받았으면 공식 배경·테두리·연결선으로 그리고 이름은 마우스를 올렸을 때만 보인다
+  taLoad();
   const mob = innerWidth <= 860,
     W0 = mob ? 460 : 820,
     H0 = mob ? 540 : 570,
@@ -103,7 +104,7 @@ function asc() {
   const c0 = m.get(asel),
     cur = c0 && c0.t !== 5 && !pickd.has(asel) && aCost(aAdd(r.A.order, asel) || []) > aMax() ? c0 : null; // 포인트가 모자라서 못 찍은 노드
   $('t-asc').innerHTML =
-    `<div class="board"><svg viewBox="0 0 ${W0} ${H0}" role="group" aria-label="${esc(cn(S.asc))} 전직 판"><circle cx="${RC[0]}" cy="${RC[1]}" r="${1490 * k}" class="plate"/><circle cx="${RC[0]}" cy="${RC[1]}" r="${1455 * k}" class="plate2"/>${ln}${nd}${tx}</svg><div class="zoom"><button class="btn" data-az="1.4" aria-label="확대">+</button><button class="btn" data-az=".7" aria-label="축소">−</button><button class="btn" data-az="0" aria-label="전체 보기">⤢</button></div></div>
+    `<div class="board"><svg viewBox="0 0 ${W0} ${H0}" role="group" aria-label="${esc(cn(S.asc))} 전직 판">${taOK() ? ascTA(m, vis, pickd, st0, big, W0, H0) : `<circle cx="${RC[0]}" cy="${RC[1]}" r="${1490 * k}" class="plate"/><circle cx="${RC[0]}" cy="${RC[1]}" r="${1455 * k}" class="plate2"/>${ln}${nd}`}</svg><div class="zoom"><button class="btn" data-az="1.4" aria-label="확대">+</button><button class="btn" data-az=".7" aria-label="축소">−</button><button class="btn" data-az="0" aria-label="전체 보기">⤢</button></div></div>
   <div class="asl"><div class="row ash"><h2 class="gr">${esc(cn(S.asc))} <small><b>${aCost(r.A.order)}/${aMax()}</b>포인트</small></h2>${r.A.man && IM ? '<button class="lk" data-xr="1">불러온 대로 되돌리기</button>' : ''}${GM && gyV ? '' : `<button class="btn" data-nf="a"${aCost(r.A.order) >= aMax() ? ' disabled' : ''}>추천 전직 채우기</button><button class="btn" data-nb="a"${nbHas('a') ? '' : ' disabled'}>뒤로가기</button>`}</div>${advBox('asc')}<p class="dim">${aMax() ? '왼쪽에서 노드를 누르면 찍히고, 한 번 더 누르면 빠져요. 마우스를 올리면 효과가 보여요.' : '전직 포인트는 레벨 24부터 반영돼요.'}</p>${cur ? `<div class="ui wear"><b>${esc(nm(cur))}</b>${aAct(cur)}</div>` : ''}<ol class="ord">${big
     .map((n, i) => {
       const p = r.A.pick(n.id);
@@ -111,4 +112,47 @@ function asc() {
     })
     .join('')}</ol></div>`;
   avInit(W0, H0);
+}
+// 공식 그림 전직 판: 전직 배경(직업 그림의 ClassN), 공식 좌표, 전직 테두리·아이콘, 공식 연결선. 이름은 그리지 않는다(마우스를 올리면 설명창)
+function ascTA(m, vis, pickd, st0, big, W0, H0) {
+  const c = TA.d.ab[S.asc],
+    bf = c && TA.d.bg[c[0]][c[1]],
+    BW = bf ? bf[2] * 2 : 3000,
+    C = c ? [c[2], c[3]] : D.BG[S.asc] || [0, 0],
+    k = Math.min(W0, H0) / BW,
+    P = n => [W0 / 2 + (n.x - C[0]) * k, H0 / 2 + (n.y - C[1]) * k],
+    ok = n => pickd.has(n.id) || n === st0,
+    V = new Set(vis.map(n => n.id)),
+    seen = new Set(),
+    ST = ['Normal', 'Intermediate', 'Active'],
+    L = [[], [], []];
+  let o = bf ? taSvF('background-' + c[0], bf, W0 / 2, H0 / 2, BW * k) : '',
+    q = 0;
+  for (const n of vis)
+    for (const j of n.a)
+      if (V.has(j) && !seen.has(j + '_' + n.id)) {
+        seen.add(n.id + '_' + j);
+        const e = m.get(j),
+          s = ok(n) + ok(e);
+        L[s].push(taSvEdge(n, e, ST[s], k, P, 'ae' + q++));
+      }
+  o += L.flat().join('');
+  for (const n of [...vis].sort((a, b) => pickd.has(a.id) - pickd.has(b.id))) {
+    const on = ok(n),
+      h = !on && n.a.some(j => m.get(j) && ok(m.get(j))),
+      [x, y] = P(n),
+      a = TA.d.an[n.id],
+      st = on ? 'Allocated' : h ? 'CanAllocate' : 'Unallocated',
+      nb = n.t === 1,
+      fk = n === st0 ? 'frame:AscendancyStartNode' : a && a[1] & 2 ? `frame:OracleFrame${nb ? 'Notable' : ''}${st}` : `frame:AscendancyFrame${a && a[1] & 1 ? 'Multichoice' : nb ? 'Notable' : 'Normal'}${st}`,
+      ff = TA.d.f.frame[fk],
+      ic = a && n !== st0 ? TA.d.ic[a[0]] : '',
+      ik = (nb ? 'notable' : 'normal') + (on ? 'Active:' : 'Inactive:') + ic,
+      is = on ? 'skills' : 'skills-disabled',
+      fi = ic && (TA.d.f[is][ik] || TA.d.f.skills[(nb ? 'notable' : 'normal') + 'Active:' + ic]),
+      R = (ff ? ff[2] : 51) * k,
+      IR = fi ? fi[2] * k : 0;
+    o += `<g class="an ta${on ? ' on' : ''}${asel === n.id ? ' sel' : ''}${n === st0 ? ' st' : ''}" data-a="${n.id}" ${n !== st0 ? `tabindex="0" role="button" aria-label="${esc(nm(n))}"` : ''}><circle cx="${x}" cy="${y}" r="${R}" class="hit"/>${fi ? taSvF(TA.d.f[is][ik] ? is : 'skills', fi, x, y, IR * 2) : ''}${ff ? taSvF('frame', ff, x, y, R * 2) : ''}${asel === n.id ? `<circle cx="${x}" cy="${y}" r="${R}" class="sl"/>` : ''}${nb && on ? `<circle cx="${x + IR * 0.9}" cy="${y + IR * 0.9}" r="9.5" class="nb"/><text x="${x + IR * 0.9}" y="${y + IR * 0.9 + 4.5}" class="no nbt">${big.indexOf(n) + 1}</text>` : ''}</g>`;
+  }
+  return o;
 }

@@ -1,3 +1,11 @@
+# 1.73.5 | 2026-12-28 | Changed
+## Ascendancy board (official GGG data)
+- The ascendancy board is drawn with the official ascendancy background art, node frames, icons and connections
+- Ascendancy node positions use the official coordinates
+- Removed node name labels; names show only in the tooltip on hover
+## Repository
+- The ship script now pulls main before pushing
+
 # 1.73.4 | 2026-12-28 | Fixed
 ## Repository
 - Moved the design CSS and generator into the src folder

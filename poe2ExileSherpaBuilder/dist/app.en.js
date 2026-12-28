@@ -255,13 +255,13 @@ const loadUR = () =>
       URP = null;
     }));
 // data.json의 압축을 푼 크기. 빌드 때 stamp.py가 채운다
-const DATA_SIZE = +'2750380';
+const DATA_SIZE = +'2760113';
 async function boot() {
   // 게임 패치·자료 날짜는 빌드 때 채워서 자료를 받기 전부터 같은 자리에 보인다
   $('ver').innerHTML = `Game patch ${'1.0.1'}<br>Data ${'2026-12-24'}`;
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]);
   try {
-    const res = await fetch(AT + 'data.json?v=73197779');
+    const res = await fetch(AT + 'data.json?v=94757a25');
     if (!res.ok) throw 0;
     const rd = res.body.getReader(),
       ch = [];
@@ -1642,7 +1642,7 @@ const TAS = ['frame', 'line', 'skills', 'skills-disabled', 'group-background', '
 function taLoad() {
   if (TA.st) return;
   TA.st = 1;
-  fetch(AT + 'treeart.json?v=8fff0b6f')
+  fetch(AT + 'treeart.json?v=99796e82')
     .then(x => x.json())
     .then(d => {
       TA.d = d;
@@ -1769,6 +1769,46 @@ function taNode(n, x, y, q, o, h, at) {
   if (p === 'normal') taSpr('frame', 'frame:' + (o ? 'PSSkillFrameActive' : h ? 'PSSkillFrameHighlighted' : 'PSSkillFrame'), x, y, q * 2 * k);
   else taSpr('frame', 'frame:' + fr + (o ? 'Allocated' : h ? 'CanAllocate' : 'Unallocated'), x, y, q * 2 * k);
 }
+// ---- 전직 판(SVG)용: 그림 조각을 잘라 SVG 문자열로 만든다. 그림 파일 s의 조각 f를 (x, y) 가운데에 폭 w로
+function taSvF(s, f, x, y, w, u) {
+  const h = (w * f[3]) / f[2],
+    z = TA.d.sz[s];
+  return `<svg x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" viewBox="${f.join(' ')}" preserveAspectRatio="none"><image href="${u || `${AT}tree/${s}.webp?v=${TA.d.v[s]}`}" width="${z[0]}" height="${z[1]}"/></svg>`;
+}
+const taSv = (s, k, x, y, w) => (TA.d.f[s][k] ? taSvF(s, TA.d.f[s][k], x, y, w) : '');
+// 전직 연결선: 지도와 같은 방법(직선 띠, 궤도 조각을 각도·반지름 띠로 자름). k는 지도 좌표 1당 판 크기, P는 좌표를 판 위치로 바꾸는 함수, id는 자르기 이름
+function taSvEdge(n, m, s, k, P, id) {
+  const A = arc(n, m),
+    a = P(n);
+  if (!A) {
+    const f = TA.d.f.line['line:LineConnector' + s],
+      b = P(m),
+      d = Math.hypot(b[0] - a[0], b[1] - a[1]),
+      h = f[3] * 2 * k,
+      L = f[2] * 2 * k;
+    let o = `<g transform="translate(${a}) rotate(${(Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI})">`;
+    for (let x = 0; x < d; x += L) {
+      const q = Math.min(L, d - x);
+      o += taSvF('line', [f[0], f[1], (f[2] * q) / L, f[3]], x + q / 2, 0, q);
+    }
+    return o + '</g>';
+  }
+  let j = 1;
+  for (let i = 1; i < D.OR.length; i++) if (Math.abs(D.OR[i] - A.r) < Math.abs(D.OR[j] - A.r)) j = i;
+  const f = TA.d.f.line['line:Orbit' + j + s];
+  if (!f) return '';
+  const [X, Y] = P(A),
+    R = A.r * k,
+    t = 14 * k,
+    S = f[2] * 2 * k,
+    e = A.p + A.d,
+    w = A.d > 0 ? 1 : 0,
+    pt = (r, g) => `${X + r * Math.cos(g)} ${Y + r * Math.sin(g)}`,
+    r0 = Math.max(0, R - t);
+  let o = `<clipPath id="${id}"><path d="M${pt(R + t, A.p)} A${R + t} ${R + t} 0 0 ${w} ${pt(R + t, e)} L${pt(r0, e)} A${r0} ${r0} 0 0 ${1 - w} ${pt(r0, A.p)} Z"/></clipPath><g clip-path="url(#${id})">`;
+  for (let i = 0; i < 4; i++) o += `<g transform="translate(${X} ${Y}) rotate(${i * 90})">${taSvF('line', f, -S / 2, -S / 2, S)}</g>`;
+  return o + '</g>';
+}
 // ---- 전직 판
 function asc() {
   const m = E.AN[S.asc],
@@ -1784,7 +1824,8 @@ function asc() {
     if (!m.get(i).e.f) c++;
     ptAt[i] = c;
   }
-  // 게임 좌표를 그대로 쓰고(가로세로 같은 비율), 이름표만 빈 곳을 찾아 놓는다
+  // 게임 좌표를 그대로 쓰고(가로세로 같은 비율), 이름표만 빈 곳을 찾아 놓는다. 공식 그림을 받았으면 공식 배경·테두리·연결선으로 그리고 이름은 마우스를 올렸을 때만 보인다
+  taLoad();
   const mob = innerWidth <= 860,
     W0 = mob ? 460 : 820,
     H0 = mob ? 540 : 570,
@@ -1874,7 +1915,7 @@ function asc() {
   const c0 = m.get(asel),
     cur = c0 && c0.t !== 5 && !pickd.has(asel) && aCost(aAdd(r.A.order, asel) || []) > aMax() ? c0 : null; // 포인트가 모자라서 못 찍은 노드
   $('t-asc').innerHTML =
-    `<div class="board"><svg viewBox="0 0 ${W0} ${H0}" role="group" aria-label="${esc(cn(S.asc))} ascendancy tree"><circle cx="${RC[0]}" cy="${RC[1]}" r="${1490 * k}" class="plate"/><circle cx="${RC[0]}" cy="${RC[1]}" r="${1455 * k}" class="plate2"/>${ln}${nd}${tx}</svg><div class="zoom"><button class="btn" data-az="1.4" aria-label="Zoom in">+</button><button class="btn" data-az=".7" aria-label="Zoom out">−</button><button class="btn" data-az="0" aria-label="Fit">⤢</button></div></div>
+    `<div class="board"><svg viewBox="0 0 ${W0} ${H0}" role="group" aria-label="${esc(cn(S.asc))} ascendancy tree">${taOK() ? ascTA(m, vis, pickd, st0, big, W0, H0) : `<circle cx="${RC[0]}" cy="${RC[1]}" r="${1490 * k}" class="plate"/><circle cx="${RC[0]}" cy="${RC[1]}" r="${1455 * k}" class="plate2"/>${ln}${nd}`}</svg><div class="zoom"><button class="btn" data-az="1.4" aria-label="Zoom in">+</button><button class="btn" data-az=".7" aria-label="Zoom out">−</button><button class="btn" data-az="0" aria-label="Fit">⤢</button></div></div>
   <div class="asl"><div class="row ash"><h2 class="gr">${esc(cn(S.asc))} <small><b>${aCost(r.A.order)}/${aMax()}</b> points</small></h2>${r.A.man && IM ? '<button class="lk" data-xr="1">Back to imported</button>' : ''}${GM && gyV ? '' : `<button class="btn" data-nf="a"${aCost(r.A.order) >= aMax() ? ' disabled' : ''}>Fill recommended</button><button class="btn" data-nb="a"${nbHas('a') ? '' : ' disabled'}>Step back</button>`}</div>${advBox('asc')}<p class="dim">${aMax() ? 'Click a node on the left to take it, click again to remove it. Hover to see its effect.' : 'Ascendancy points count from level 24.'}</p>${cur ? `<div class="ui wear"><b>${esc(nm(cur))}</b>${aAct(cur)}</div>` : ''}<ol class="ord">${big
     .map((n, i) => {
       const p = r.A.pick(n.id);
@@ -1882,6 +1923,49 @@ function asc() {
     })
     .join('')}</ol></div>`;
   avInit(W0, H0);
+}
+// 공식 그림 전직 판: 전직 배경(직업 그림의 ClassN), 공식 좌표, 전직 테두리·아이콘, 공식 연결선. 이름은 그리지 않는다(마우스를 올리면 설명창)
+function ascTA(m, vis, pickd, st0, big, W0, H0) {
+  const c = TA.d.ab[S.asc],
+    bf = c && TA.d.bg[c[0]][c[1]],
+    BW = bf ? bf[2] * 2 : 3000,
+    C = c ? [c[2], c[3]] : D.BG[S.asc] || [0, 0],
+    k = Math.min(W0, H0) / BW,
+    P = n => [W0 / 2 + (n.x - C[0]) * k, H0 / 2 + (n.y - C[1]) * k],
+    ok = n => pickd.has(n.id) || n === st0,
+    V = new Set(vis.map(n => n.id)),
+    seen = new Set(),
+    ST = ['Normal', 'Intermediate', 'Active'],
+    L = [[], [], []];
+  let o = bf ? taSvF('background-' + c[0], bf, W0 / 2, H0 / 2, BW * k) : '',
+    q = 0;
+  for (const n of vis)
+    for (const j of n.a)
+      if (V.has(j) && !seen.has(j + '_' + n.id)) {
+        seen.add(n.id + '_' + j);
+        const e = m.get(j),
+          s = ok(n) + ok(e);
+        L[s].push(taSvEdge(n, e, ST[s], k, P, 'ae' + q++));
+      }
+  o += L.flat().join('');
+  for (const n of [...vis].sort((a, b) => pickd.has(a.id) - pickd.has(b.id))) {
+    const on = ok(n),
+      h = !on && n.a.some(j => m.get(j) && ok(m.get(j))),
+      [x, y] = P(n),
+      a = TA.d.an[n.id],
+      st = on ? 'Allocated' : h ? 'CanAllocate' : 'Unallocated',
+      nb = n.t === 1,
+      fk = n === st0 ? 'frame:AscendancyStartNode' : a && a[1] & 2 ? `frame:OracleFrame${nb ? 'Notable' : ''}${st}` : `frame:AscendancyFrame${a && a[1] & 1 ? 'Multichoice' : nb ? 'Notable' : 'Normal'}${st}`,
+      ff = TA.d.f.frame[fk],
+      ic = a && n !== st0 ? TA.d.ic[a[0]] : '',
+      ik = (nb ? 'notable' : 'normal') + (on ? 'Active:' : 'Inactive:') + ic,
+      is = on ? 'skills' : 'skills-disabled',
+      fi = ic && (TA.d.f[is][ik] || TA.d.f.skills[(nb ? 'notable' : 'normal') + 'Active:' + ic]),
+      R = (ff ? ff[2] : 51) * k,
+      IR = fi ? fi[2] * k : 0;
+    o += `<g class="an ta${on ? ' on' : ''}${asel === n.id ? ' sel' : ''}${n === st0 ? ' st' : ''}" data-a="${n.id}" ${n !== st0 ? `tabindex="0" role="button" aria-label="${esc(nm(n))}"` : ''}><circle cx="${x}" cy="${y}" r="${R}" class="hit"/>${fi ? taSvF(TA.d.f[is][ik] ? is : 'skills', fi, x, y, IR * 2) : ''}${ff ? taSvF('frame', ff, x, y, R * 2) : ''}${asel === n.id ? `<circle cx="${x}" cy="${y}" r="${R}" class="sl"/>` : ''}${nb && on ? `<circle cx="${x + IR * 0.9}" cy="${y + IR * 0.9}" r="9.5" class="nb"/><text x="${x + IR * 0.9}" y="${y + IR * 0.9 + 4.5}" class="no nbt">${big.indexOf(n) + 1}</text>` : ''}</g>`;
+  }
+  return o;
 }
 // ---- 패시브·전직 노드 그림: 노드 번호에 맞는 그림 이름만 들고 있고(nicons.json), 그림은 dist/img/(PoE2DB에서 받은 것)에서 불러온다. 못 불러오면 원래 동그라미로 둔다
 let NIC = null;

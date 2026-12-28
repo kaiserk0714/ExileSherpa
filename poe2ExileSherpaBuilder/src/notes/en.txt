@@ -1,3 +1,7 @@
+# 1.73.46 | 2026-12-28 | Fixed
+## Passive
+- When removing or swapping nodes leaves points unspent, the allocated points bar keeps the full total (for example 119/121 instead of 119/119)
+
 # 1.73.45 | 2026-12-28 | Fixed
 ## Speed
 - Fixed Announcements appearing late when opening the page. The closed weapon set window is no longer calculated in advance

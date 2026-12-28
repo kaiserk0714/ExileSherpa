@@ -657,7 +657,7 @@ new ResizeObserver(() => {
 }).observe(cv);
 document.fonts?.ready.then(paint);
 $('ord').oninput = e => {
-  shown = +e.target.value;
-  $('ordv').textContent = `${shown}/${VN().length}`;
+  shown = Math.min(+e.target.value, VN().length);
+  ordUp();
   paint();
 };

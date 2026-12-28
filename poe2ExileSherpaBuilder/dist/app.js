@@ -15906,9 +15906,8 @@ function info() {
   $('nl').scrollTop = st;
   $('lga').hidden = !(IM && ADV?.tr?.part);
   shown = Math.min(shown, V0.length);
-  $('ord').max = V0.length;
-  $('ord').value = shown;
-  $('ordv').textContent = `${shown}/${V0.length}`;
+  $('ord').max = ordMx();
+  ordUp();
   $('lgs').hidden = !Q;
   badges(big);
   pFix();
@@ -16049,6 +16048,12 @@ const pReach = S0 => {
 };
 // 세트 전용 노드가 정해져 있는지(PoB에서 불러왔거나 직접 정함). 아니면 바꿀 때마다 저절로 다시 나눈다
 const setFix = () => !!S.ws.gw || !!(IM && S.ws.im && !S.ws.ns);
+// 할당 포인트 막대의 전체 길이: 지금 보는 노드 + 아직 안 쓴 포인트
+const ordMx = () => VN().length + (GM ? 0 : setCut(nodes).left0),
+  ordUp = () => {
+    $('ord').value = shown;
+    $('ordv').textContent = `${shown}/${$('ord').max}`;
+  };
 // 노드 목록을 L로 바꾸면 세트 1·2 전용 노드가 얼마나 빠지는지(a, b)와 포인트. 쓰는 포인트 = 공용 + 세트 1·2 가운데 많은 쪽
 function setCut(L) {
   const Q = SETS(),
@@ -21884,8 +21889,8 @@ new ResizeObserver(() => {
 }).observe(cv);
 document.fonts?.ready.then(paint);
 $('ord').oninput = e => {
-  shown = +e.target.value;
-  $('ordv').textContent = `${shown}/${VN().length}`;
+  shown = Math.min(+e.target.value, VN().length);
+  ordUp();
   paint();
 };
 // ---- 가이드: 22레벨(4구간)부터 패시브를 공용, 세트 1, 세트 2로 나눠 찍는다

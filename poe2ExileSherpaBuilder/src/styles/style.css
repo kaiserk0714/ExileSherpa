@@ -4303,16 +4303,6 @@ select optgroup {
     display: contents;
   }
 }
-.nw #head > div:first-child,
-.nw #big,
-.nw #pob,
-.nw #game,
-.nw #rst,
-.nw .tp,
-.nw #svn,
-.nw #svs {
-  display: none !important;
-}
 .nw #head {
   justify-content: flex-end;
   border-left: 0;

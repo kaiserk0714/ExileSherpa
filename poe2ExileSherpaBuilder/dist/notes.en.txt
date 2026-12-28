@@ -1,3 +1,7 @@
+# 1.73.88 | 2026-12-28 | Fix
+## Nothing hidden during new-build steps
+- The header, DPS, buttons and tab screens stay visible during the new-build steps
+
 # 1.73.87 | 2026-12-28 | Fix
 ## Keep menus while making a new build
 - The left menu and Settings menu now stay visible during the new-build steps after Reset

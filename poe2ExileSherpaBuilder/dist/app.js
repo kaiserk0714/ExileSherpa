@@ -25751,15 +25751,18 @@ function gWin(on) {
     $('gq').focus({ preventScroll: true });
   }
 }
-// 오른쪽 아래 안내·코멘트는 제목 한 줄로 접어 두고, 누르면 펼친다. sub: 제목 옆에 보이는 경고 개수나 작성 여부
+// 안내·코멘트는 작은 필터 줄 오른쪽 끝의 버튼으로 열고, 내용은 그 줄 바로 아래에 펼친다. sub: 버튼에 보이는 경고 개수나 작성 여부
 function cmFold(sub) {
-  const h = $('gCm').querySelector('h3');
-  if (!h) return;
-  if (!h.querySelector('[data-cmf]'))
-    h.innerHTML = `<button type="button" data-cmf="1"><span>${h.innerHTML}</span><i class="mw"></i><i class="ch" aria-hidden="true"></i></button>`;
-  h.querySelector('.mw').innerHTML = sub;
-  h.firstChild.setAttribute('aria-expanded', !!GU.cmo);
-  $('gCm').classList.toggle('cl', !GU.cmo);
+  const g = $('gCm'),
+    s = $('gsub');
+  s.querySelector('[data-cmf]')?.remove();
+  g.classList.toggle('cl', !GU.cmo);
+  if (!g.querySelector('h3')) return;
+  if (s.nextElementSibling !== g) s.after(g);
+  s.insertAdjacentHTML(
+    'beforeend',
+    `<button type="button" class="btn cmf" data-cmf="1" aria-expanded="${!!GU.cmo}" aria-controls="gCm">${GM ? '코멘트' : '안내'}<i class="mw">${sub}</i></button>`
+  );
 }
 function gwDraw(c) {
   const vw = GM && gyV;

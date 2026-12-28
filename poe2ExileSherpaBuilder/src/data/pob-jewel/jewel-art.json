@@ -1,0 +1,135 @@
+{
+"frames": {
+"Against the Darkness": [
+0,
+456,
+151,
+152
+],
+"Controlled Metamorphosis": [
+453,
+0,
+151,
+152
+],
+"Diamond": [
+0,
+152,
+151,
+152
+],
+"Emerald": [
+302,
+152,
+151,
+152
+],
+"Flesh Crucible": [
+453,
+456,
+151,
+152
+],
+"From Nothing": [
+0,
+304,
+151,
+152
+],
+"Heart of the Well": [
+302,
+0,
+151,
+152
+],
+"Heroic Tragedy": [
+453,
+152,
+151,
+152
+],
+"Megalomaniac": [
+604,
+0,
+151,
+152
+],
+"Pale Sovereign's Demand": [
+604,
+152,
+151,
+152
+],
+"Prism of Belief": [
+302,
+304,
+151,
+152
+],
+"Ruby": [
+151,
+304,
+151,
+152
+],
+"Sapphire": [
+0,
+0,
+151,
+152
+],
+"The Adorned": [
+302,
+456,
+151,
+152
+],
+"Time-Lost Diamond": [
+151,
+152,
+151,
+152
+],
+"Time-Lost Emerald": [
+453,
+304,
+151,
+152
+],
+"Time-Lost Ruby": [
+604,
+304,
+151,
+152
+],
+"Time-Lost Sapphire": [
+151,
+456,
+151,
+152
+],
+"Timeless Jewel": [
+0,
+456,
+151,
+152
+],
+"Undying Hate": [
+151,
+0,
+151,
+152
+],
+"Voices": [
+604,
+0,
+151,
+152
+]
+},
+"size": [
+755,
+608
+],
+"from": "PathOfBuilding-PoE2 src/TreeData/1_0/jewel-sockets_160_164_BC7.dds.zst + tree.lua (MIT)"
+}

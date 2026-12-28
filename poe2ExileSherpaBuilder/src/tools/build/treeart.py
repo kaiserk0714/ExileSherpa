@@ -57,6 +57,12 @@ OV = {k: ic(v['icon']) for k, v in T['skillOverrides'].items() if v.get('icon')}
 CO = {c['name']: {a: b for a, b in (c.get('overridePairs') or {}).items()} for c in T['classes']}
 ATT = {'str': ic(T['skillOverrides']['26297']['icon']), 'dex': ic(T['skillOverrides']['14927']['icon']), 'int': ic(T['skillOverrides']['57022']['icon'])}
 CI = {c['name']: [c.get('image_offset_x', 0), c.get('image_offset_y', 0)] for c in T['classes']}
+# 주얼 슬롯에 끼운 주얼 그림: PoB(MIT)가 쓰는 그림과 이름표(data/pob-jewel, tools/patch/pobjewel.py로 만듦). 고유는 이름, 그 밖은 베이스 이름으로 찾는다
+JA = json.load(open('pob-jewel/jewel-art.json'))
+shutil.copyfile('pob-jewel/jewel-art.webp', f'{DIST}/tree/jewel-art.webp')
+ver['jewel-art'] = hashlib.md5(open('pob-jewel/jewel-art.webp', 'rb').read()).hexdigest()[:10]
+F['jewel-art'] = JA['frames']
+SZ['jewel-art'] = JA['size']
 out = {'v': ver, 'f': F, 'bg': BGF, 'ic': IC, 'n': N, 'm': M, 'ov': OV, 'co': CO, 'at': ATT, 'ci': CI, 'sz': SZ, 'an': AN, 'ab': AB}
 json.dump(out, open(f'{DIST}/treeart.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print('공식 트리 그림', len(N), '노드', len(M), '마스터리', len(IC), '아이콘', os.path.getsize(f'{DIST}/treeart.json') // 1024, 'KB')

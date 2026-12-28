@@ -17149,3 +17149,10 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
   background: var(--sel);
   box-shadow: 0 6px 18px #000a;
 }
+/* 노드 목록 번호 [n] */
+#nl .pno {
+  flex: none;
+  min-width: 34px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}

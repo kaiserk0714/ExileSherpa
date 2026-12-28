@@ -137,6 +137,11 @@ function render() {
             }
       if (far) cx.stroke();
     }
+    // 무기 세트 전용 노드에 닿는 찍은 선은 세트 색으로 덧칠한다(노드 테두리와 같은 색)
+    if (Q) {
+      const lw = Math.max(1.5, (TA.d.f.line['line:LineConnectorActive']?.[3] || 8) * z);
+      for (const k of [1, 2]) edges((a, b) => on.has(a.id) && on.has(b.id) && (sOf(a.id) === k || sOf(b.id) === k), SETC[k], lw);
+    }
   } else {
   if (!mine) edges((a, b) => a.t !== 5 && b.t !== 5 && !(on.has(a.id) && on.has(b.id)), '#2c343f', Math.max(0.6, 8 * z));
   edges(
@@ -256,11 +261,17 @@ function render() {
       cx.globalAlpha = 1;
     }
     if (sel === n.id) {
-      cx.strokeStyle = '#fff';
+      // 고른 노드: 공식 그림이면 테두리 바깥에 밝은 고리 하나만
+      cx.strokeStyle = TO ? '#fff3c4' : '#fff';
       cx.lineWidth = 3;
+      if (TO) {
+        cx.shadowColor = '#ffd76a';
+        cx.shadowBlur = 10;
+      }
       cx.beginPath();
-      cx.arc(x, y, q + 5, 0, 7);
+      cx.arc(x, y, TO ? q * (n.t === 4 ? 1.25 : 1.6) + 3 : q + 5, 0, 7);
       cx.stroke();
+      cx.shadowBlur = 0;
     }
   }
   if (plE()) {
@@ -300,21 +311,14 @@ function render() {
   }
   cx.textAlign = 'center';
   cx.textBaseline = 'middle';
-  // 공식 그림일 때 번호표는 노드 오른쪽 아래에 번호만 붙인다
-  if (TO)
+  // 공식 그림일 때 번호표는 노드 오른쪽 아래에 번호만 붙인다. 빌드 보기 패시브에서는 번호를 지도에 넣지 않는다(목록에 [번호])
+  if (TO && GM)
     for (const b of B) {
       if (b.R < 5) continue;
       const o = on.has(b.n.id),
         q = Math.max(5.5, Math.min(12, b.R * 0.42)),
         X1 = b.x + b.R * 0.9,
         Y1 = b.y + b.R * 0.9;
-      if (sel === b.n.id) {
-        cx.strokeStyle = '#fff';
-        cx.lineWidth = 3;
-        cx.beginPath();
-        cx.arc(b.x, b.y, b.R * 1.6, 0, 7);
-        cx.stroke();
-      }
       cx.fillStyle = o ? pCol(b.n) : '#5d6b7e';
       cx.strokeStyle = '#000';
       cx.lineWidth = Math.max(1, q * 0.17);

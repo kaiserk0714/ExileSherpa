@@ -1637,11 +1637,11 @@ function arc(a, b) {
 }
 // ---- 패시브 지도 그림: GGG 공식 트리 export(treeart.json, tree/*.webp)의 노드 테두리·아이콘·연결선·마스터리·직업 그림으로 그린다. 다 받기 전에는 예전 그림으로 그린다
 const TA = { d: null, im: {}, bg: {}, st: 0 };
-const TAS = ['frame', 'line', 'skills', 'skills-disabled', 'group-background', 'mastery-effect-active', 'background'];
+const TAS = ['frame', 'line', 'skills', 'skills-disabled', 'group-background', 'mastery-effect-active', 'background', 'jewel-art'];
 function taLoad() {
   if (TA.st) return;
   TA.st = 1;
-  fetch(AT + 'treeart.json?v=99796e82')
+  fetch(AT + 'treeart.json?v=1c46c8b4')
     .then(x => x.json())
     .then(d => {
       TA.d = d;
@@ -1758,6 +1758,11 @@ function taNode(n, x, y, q, o, h, at) {
   if (n.t === 5) return;
   if (n.t === 4) {
     taSpr('frame', 'frame:JewelFrame' + (o ? 'Allocated' : h ? 'CanAllocate' : 'Unallocated'), x, y, q * 2.5);
+    // 끼운 주얼 그림(PoB와 같은 규칙: 고유는 이름, 그 밖은 베이스 이름)
+    const J = o && jAt(n.id),
+      A = TA.d.f['jewel-art'],
+      k = J && ((J.rar === 'UNIQUE' && A[J.name] && J.name) || J.base);
+    if (k && A[k]) taSpr('jewel-art', k, x, y, q * 2.5);
     return;
   }
   const [p, fr, k] = TAK[n.t === 1 || n.t === 2 ? n.t : 0],
@@ -15501,12 +15506,12 @@ const pJw = n => {
   return J ? `<span class="nn ${jcl(J)}">${esc(jnm(J))}</span>` : `<span class="nn">${esc(nm(n))}</span>`;
 };
 function pRow(n, no, x, ds) {
-  if (n.t === 4) return `<button class="n${sel === n.id ? ' on' : ''}" data-n="${n.id}" style="--rc:#ff9ac2" aria-pressed="${sel === n.id}">${nicH(n.id, no, '#ff9ac2')}${pJw(n)}<span class="z">주얼</span></button>`;
+  if (n.t === 4) return `<button class="n${sel === n.id ? ' on' : ''}" data-n="${n.id}" style="--rc:#ff9ac2" aria-pressed="${sel === n.id}">${GM ? nicH(n.id, no, '#ff9ac2') : `${no ? `<span class="pno">[${no}]</span>` : ''}${nicH(n.id)}`}${pJw(n)}<span class="z">주얼</span></button>`;
   const w = advKey('tree', n.id),
     g = (tset === 2 && WS && WS.x ? NG2 : NG)[n.id],
     v = g ? Math.max(...g) : 0,
     k = pSet(n.id);
-  return `<button class="n${sel === n.id ? ' on' : ''}" data-n="${n.id}" style="--rc:${rcol(rolOf(n).ax)}" aria-pressed="${sel === n.id}">${nicH(n.id, no, rcol(rolOf(n).ax))}<span class="nn">${esc(nm(n))}</span>${w ? tri(w.lv) : ''}${k ? tag2(k) : ''}<span class="${v > 0.001 ? 'g' : 'z'}">${x ?? (v > 0.001 ? pct(v) : RAX[rolOf(n).ax][0])}</span>${ds ? `<span class="ds">${(n._s || n.s).map(line).join('<br>')}</span>` : ''}</button>`;
+  return `<button class="n${sel === n.id ? ' on' : ''}" data-n="${n.id}" style="--rc:${rcol(rolOf(n).ax)}" aria-pressed="${sel === n.id}">${GM ? nicH(n.id, no, rcol(rolOf(n).ax)) : `${no ? `<span class="pno">[${no}]</span>` : ''}${nicH(n.id)}`}<span class="nn">${esc(nm(n))}</span>${w ? tri(w.lv) : ''}${k ? tag2(k) : ''}<span class="${!GM ? 'z' : v > 0.001 ? 'g' : 'z'}">${x ?? (!GM ? RAX[rolOf(n).ax][0] : v > 0.001 ? pct(v) : RAX[rolOf(n).ax][0])}</span>${ds ? `<span class="ds">${(n._s || n.s).map(line).join('<br>')}</span>` : ''}</button>`;
 }
 function info() {
   gpPark();
@@ -20749,6 +20754,11 @@ function render() {
             }
       if (far) cx.stroke();
     }
+    // 무기 세트 전용 노드에 닿는 찍은 선은 세트 색으로 덧칠한다(노드 테두리와 같은 색)
+    if (Q) {
+      const lw = Math.max(1.5, (TA.d.f.line['line:LineConnectorActive']?.[3] || 8) * z);
+      for (const k of [1, 2]) edges((a, b) => on.has(a.id) && on.has(b.id) && (sOf(a.id) === k || sOf(b.id) === k), SETC[k], lw);
+    }
   } else {
   if (!mine) edges((a, b) => a.t !== 5 && b.t !== 5 && !(on.has(a.id) && on.has(b.id)), '#2c343f', Math.max(0.6, 8 * z));
   edges(
@@ -20868,11 +20878,17 @@ function render() {
       cx.globalAlpha = 1;
     }
     if (sel === n.id) {
-      cx.strokeStyle = '#fff';
+      // 고른 노드: 공식 그림이면 테두리 바깥에 밝은 고리 하나만
+      cx.strokeStyle = TO ? '#fff3c4' : '#fff';
       cx.lineWidth = 3;
+      if (TO) {
+        cx.shadowColor = '#ffd76a';
+        cx.shadowBlur = 10;
+      }
       cx.beginPath();
-      cx.arc(x, y, q + 5, 0, 7);
+      cx.arc(x, y, TO ? q * (n.t === 4 ? 1.25 : 1.6) + 3 : q + 5, 0, 7);
       cx.stroke();
+      cx.shadowBlur = 0;
     }
   }
   if (plE()) {
@@ -20912,21 +20928,14 @@ function render() {
   }
   cx.textAlign = 'center';
   cx.textBaseline = 'middle';
-  // 공식 그림일 때 번호표는 노드 오른쪽 아래에 번호만 붙인다
-  if (TO)
+  // 공식 그림일 때 번호표는 노드 오른쪽 아래에 번호만 붙인다. 빌드 보기 패시브에서는 번호를 지도에 넣지 않는다(목록에 [번호])
+  if (TO && GM)
     for (const b of B) {
       if (b.R < 5) continue;
       const o = on.has(b.n.id),
         q = Math.max(5.5, Math.min(12, b.R * 0.42)),
         X1 = b.x + b.R * 0.9,
         Y1 = b.y + b.R * 0.9;
-      if (sel === b.n.id) {
-        cx.strokeStyle = '#fff';
-        cx.lineWidth = 3;
-        cx.beginPath();
-        cx.arc(b.x, b.y, b.R * 1.6, 0, 7);
-        cx.stroke();
-      }
       cx.fillStyle = o ? pCol(b.n) : '#5d6b7e';
       cx.strokeStyle = '#000';
       cx.lineWidth = Math.max(1, q * 0.17);

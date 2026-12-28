@@ -1,3 +1,10 @@
+# 1.73.12 | 2026-12-28 | Changed
+## Passive
+- Socketed jewels show the same art as PoB (uniques by name, others by base name)
+- Removed node number badges from the build view passive map. The node list now reads [number] icon name, with DPS, Defence or Utility on the right
+- The selected node shows one bright ring outside its frame (fixed two overlapping white rings)
+- Lines touching weapon set nodes use the set colour
+
 # 1.73.11 | 2026-12-28 | Fixed
 ## Repository
 - Removed the old gear screen mockup and its note

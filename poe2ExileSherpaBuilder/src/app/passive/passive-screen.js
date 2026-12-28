@@ -14,12 +14,12 @@ const pJw = n => {
   return J ? `<span class="nn ${jcl(J)}">${esc(jnm(J))}</span>` : `<span class="nn">${esc(nm(n))}</span>`;
 };
 function pRow(n, no, x, ds) {
-  if (n.t === 4) return `<button class="n${sel === n.id ? ' on' : ''}" data-n="${n.id}" style="--rc:#ff9ac2" aria-pressed="${sel === n.id}">${nicH(n.id, no, '#ff9ac2')}${pJw(n)}<span class="z">주얼</span></button>`;
+  if (n.t === 4) return `<button class="n${sel === n.id ? ' on' : ''}" data-n="${n.id}" style="--rc:#ff9ac2" aria-pressed="${sel === n.id}">${GM ? nicH(n.id, no, '#ff9ac2') : `${no ? `<span class="pno">[${no}]</span>` : ''}${nicH(n.id)}`}${pJw(n)}<span class="z">주얼</span></button>`;
   const w = advKey('tree', n.id),
     g = (tset === 2 && WS && WS.x ? NG2 : NG)[n.id],
     v = g ? Math.max(...g) : 0,
     k = pSet(n.id);
-  return `<button class="n${sel === n.id ? ' on' : ''}" data-n="${n.id}" style="--rc:${rcol(rolOf(n).ax)}" aria-pressed="${sel === n.id}">${nicH(n.id, no, rcol(rolOf(n).ax))}<span class="nn">${esc(nm(n))}</span>${w ? tri(w.lv) : ''}${k ? tag2(k) : ''}<span class="${v > 0.001 ? 'g' : 'z'}">${x ?? (v > 0.001 ? pct(v) : RAX[rolOf(n).ax][0])}</span>${ds ? `<span class="ds">${(n._s || n.s).map(line).join('<br>')}</span>` : ''}</button>`;
+  return `<button class="n${sel === n.id ? ' on' : ''}" data-n="${n.id}" style="--rc:${rcol(rolOf(n).ax)}" aria-pressed="${sel === n.id}">${GM ? nicH(n.id, no, rcol(rolOf(n).ax)) : `${no ? `<span class="pno">[${no}]</span>` : ''}${nicH(n.id)}`}<span class="nn">${esc(nm(n))}</span>${w ? tri(w.lv) : ''}${k ? tag2(k) : ''}<span class="${!GM ? 'z' : v > 0.001 ? 'g' : 'z'}">${x ?? (!GM ? RAX[rolOf(n).ax][0] : v > 0.001 ? pct(v) : RAX[rolOf(n).ax][0])}</span>${ds ? `<span class="ds">${(n._s || n.s).map(line).join('<br>')}</span>` : ''}</button>`;
 }
 function info() {
   gpPark();

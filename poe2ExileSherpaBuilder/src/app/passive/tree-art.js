@@ -1,6 +1,6 @@
 // ---- 패시브 지도 그림: GGG 공식 트리 export(treeart.json, tree/*.webp)의 노드 테두리·아이콘·연결선·마스터리·직업 그림으로 그린다. 다 받기 전에는 예전 그림으로 그린다
 const TA = { d: null, im: {}, bg: {}, st: 0 };
-const TAS = ['frame', 'line', 'skills', 'skills-disabled', 'group-background', 'mastery-effect-active', 'background'];
+const TAS = ['frame', 'line', 'skills', 'skills-disabled', 'group-background', 'mastery-effect-active', 'background', 'jewel-art'];
 function taLoad() {
   if (TA.st) return;
   TA.st = 1;
@@ -121,6 +121,11 @@ function taNode(n, x, y, q, o, h, at) {
   if (n.t === 5) return;
   if (n.t === 4) {
     taSpr('frame', 'frame:JewelFrame' + (o ? 'Allocated' : h ? 'CanAllocate' : 'Unallocated'), x, y, q * 2.5);
+    // 끼운 주얼 그림(PoB와 같은 규칙: 고유는 이름, 그 밖은 베이스 이름)
+    const J = o && jAt(n.id),
+      A = TA.d.f['jewel-art'],
+      k = J && ((J.rar === 'UNIQUE' && A[J.name] && J.name) || J.base);
+    if (k && A[k]) taSpr('jewel-art', k, x, y, q * 2.5);
     return;
   }
   const [p, fr, k] = TAK[n.t === 1 || n.t === 2 ? n.t : 0],

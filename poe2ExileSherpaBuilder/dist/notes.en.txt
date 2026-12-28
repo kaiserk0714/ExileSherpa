@@ -1,3 +1,9 @@
+# 1.73.18 | 2026-12-28 | Changed
+## Ascendancy and passive
+- The ascendancy node list reads [number] icon name with the details below, each node in its own box
+- The node popup shows the socketed jewel art for jewel sockets
+- Renamed 'Unallocate socket (refund)' to 'Refund passive'
+
 # 1.73.17 | 2026-12-28 | Fixed
 ## Ascendancy and passive
 - Fixed the build view ascendancy board staying on the old drawing until reopened. It redraws once the official art loads

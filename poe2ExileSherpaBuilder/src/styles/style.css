@@ -17169,3 +17169,36 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
   width: 40px;
   height: 40px;
 }
+/* 전직 노드 목록: [번호] 그림 이름 / 아래에 내용, 노드마다 칸을 나눈다 */
+.ord.ac2l li {
+  margin: 0 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #171b21;
+  overflow: hidden;
+}
+.ord.ac2l li > button:first-child {
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 0;
+}
+.ord.ac2l .ac2h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ord.ac2l .pno {
+  flex: none;
+  min-width: 30px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.ord.ac2l .ds {
+  padding: 8px 0 0;
+  border-top: 1px solid var(--line);
+}
+.ord.ac2l .aop {
+  padding: 0 12px 10px;
+}

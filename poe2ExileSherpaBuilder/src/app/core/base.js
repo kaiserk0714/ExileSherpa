@@ -376,14 +376,19 @@ async function boot() {
   AV = makeAdvise(D, E, K, ZZ, RO_);
   SPR = makeSpirit(D, E);
   await early;
-  for (const L of [await pre, await keepGet('made')])
-    try {
-      E.madeIn(L);
-    } catch (e) {
-      console.warn(e);
-    }
-  E.onMade = () => keepPut('made', 0, E.madeOut);
-  if (S.pob) ADK = new Map(await keepGet('adv', 1));
+  // 저장해 둔 빌드 변환 결과는 풀어 넣는 데 시간이 걸려서, 빌드를 계산할 때 넣는다
+  const madeP = Promise.all([pre, keepGet('made'), S.pob ? keepGet('adv', 1) : null]);
+  const madeGo = async () => {
+    const [p0, m0, a0] = await madeP;
+    for (const L of [p0, m0])
+      try {
+        E.madeIn(L);
+      } catch (e) {
+        console.warn(e);
+      }
+    E.onMade = () => keepPut('made', 0, E.madeOut);
+    if (a0) ADK = new Map(a0);
+  };
   if (Object.keys(S.iv || {}).length || S.pob) await loadUR();
   if (Object.keys(S.rn || {}).length) await loadRN().catch(() => {});
   if (/[?&]news\b/.test(location.search)) {
@@ -393,6 +398,7 @@ async function boot() {
   tabs();
   form();
   const bootB = async () => {
+  await madeGo();
   if (S.pob) {
     const c = S.pob;
     await loadPob(c, 1)
@@ -411,7 +417,10 @@ async function boot() {
   }
   };
   await bdBoot();
-  if (bdOn && hdLoad()) bootLater = bootB; // 게시판으로 시작하면 위쪽 줄은 저장된 것으로 그리고, 빌드 계산은 빌드 메뉴를 누를 때 한다
+  if (bdOn && hdLoad()) {
+    bootLater = bootB;
+    scLoad();
+  } // 게시판으로 시작하면 위쪽 줄은 저장된 것으로 그리고, 빌드 계산은 빌드 메뉴를 누를 때 한다
   else await bootB();
   loadUR();
 }
@@ -424,7 +433,12 @@ const bootRun = () => {
 };
 const hdTag = () => {
   let h = 0x811c9dc5;
-  const s = JSON.stringify(S) + (document.querySelector('script[src*="app.js"]')?.src || '');
+  // 들어올 때 읽는 것과 같은 값(저장된 빌드)으로 만든다
+  let g = {};
+  try {
+    g = JSON.parse(localStorage.getItem(GM ? 'poe2guide2' : 'poe2gen') || '{}');
+  } catch (e) {}
+  const s = JSON.stringify({ ...g, tab: 0, dm: 0, spf: 0 }) + (document.querySelector('script[src*="app.js"]')?.src || '');
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   return (h >>> 0).toString(36);
 };

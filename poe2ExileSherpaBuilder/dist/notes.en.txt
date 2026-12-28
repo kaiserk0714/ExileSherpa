@@ -1,3 +1,9 @@
+# 1.73.71 | 2026-12-28 | Added
+## Site speed
+- Build view screens are saved on this PC and shown without calculation when the build is unchanged
+- Calculation runs when you click or change something on a saved screen
+- Saved build results are loaded only when the build is calculated
+
 # 1.73.70 | 2026-12-28 | Fixed
 ## Gear
 - Unique trade search now uses the two name lines (name + base) combined as one name

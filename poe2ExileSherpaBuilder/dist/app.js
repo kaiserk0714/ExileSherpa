@@ -377,14 +377,19 @@ async function boot() {
   AV = makeAdvise(D, E, K, ZZ, RO_);
   SPR = makeSpirit(D, E);
   await early;
-  for (const L of [await pre, await keepGet('made')])
-    try {
-      E.madeIn(L);
-    } catch (e) {
-      console.warn(e);
-    }
-  E.onMade = () => keepPut('made', 0, E.madeOut);
-  if (S.pob) ADK = new Map(await keepGet('adv', 1));
+  // 저장해 둔 빌드 변환 결과는 풀어 넣는 데 시간이 걸려서, 빌드를 계산할 때 넣는다
+  const madeP = Promise.all([pre, keepGet('made'), S.pob ? keepGet('adv', 1) : null]);
+  const madeGo = async () => {
+    const [p0, m0, a0] = await madeP;
+    for (const L of [p0, m0])
+      try {
+        E.madeIn(L);
+      } catch (e) {
+        console.warn(e);
+      }
+    E.onMade = () => keepPut('made', 0, E.madeOut);
+    if (a0) ADK = new Map(a0);
+  };
   if (Object.keys(S.iv || {}).length || S.pob) await loadUR();
   if (Object.keys(S.rn || {}).length) await loadRN().catch(() => {});
   if (/[?&]news\b/.test(location.search)) {
@@ -394,6 +399,7 @@ async function boot() {
   tabs();
   form();
   const bootB = async () => {
+  await madeGo();
   if (S.pob) {
     const c = S.pob;
     await loadPob(c, 1)
@@ -412,7 +418,10 @@ async function boot() {
   }
   };
   await bdBoot();
-  if (bdOn && hdLoad()) bootLater = bootB; // 게시판으로 시작하면 위쪽 줄은 저장된 것으로 그리고, 빌드 계산은 빌드 메뉴를 누를 때 한다
+  if (bdOn && hdLoad()) {
+    bootLater = bootB;
+    scLoad();
+  } // 게시판으로 시작하면 위쪽 줄은 저장된 것으로 그리고, 빌드 계산은 빌드 메뉴를 누를 때 한다
   else await bootB();
   loadUR();
 }
@@ -425,7 +434,12 @@ const bootRun = () => {
 };
 const hdTag = () => {
   let h = 0x811c9dc5;
-  const s = JSON.stringify(S) + (document.querySelector('script[src*="app.js"]')?.src || '');
+  // 들어올 때 읽는 것과 같은 값(저장된 빌드)으로 만든다
+  let g = {};
+  try {
+    g = JSON.parse(localStorage.getItem(GM ? 'poe2guide2' : 'poe2gen') || '{}');
+  } catch (e) {}
+  const s = JSON.stringify({ ...g, tab: 0, dm: 0, spf: 0 }) + (document.querySelector('script[src*="app.js"]')?.src || '');
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   return (h >>> 0).toString(36);
 };
@@ -17123,7 +17137,11 @@ function gyNmOut() {
 // 메뉴 이동. 가이드 탭으로 가면 구간 빌드를, 빌드 탭으로 가면 원래 빌드를 올린다
 async function tabGo(v) {
   if (gyB) return;
-  if (bootLater) await bootRun();
+  if (bootLater) {
+    if (!GM && scView(v)) return;
+    await bootRun();
+  }
+  scShow = '';
   const g = GTB[v] || (v === 'gin' && v);
   if (GM ? ['gin', 'gq', 'help', 'news'].includes(v) : !g) {
     S.tab = v;
@@ -29306,4 +29324,86 @@ document.addEventListener('click', e => {
   GU.gr = b.dataset.gsf;
   gems();
 });
+// 빌드 보기 화면을 빌드 내용·사이트 버전 해시와 함께 이 PC(IndexedDB poe2keep, 키 build)에 저장한다. 해시가 같으면 계산 없이 저장된 화면을 보여 준다
+let scRec = null,
+  scShow = '',
+  scT = 0;
+const scId = t => t + (t === 'dps' ? ':' + (S.dm || 'dps') : '');
+const scDb = (w, v) =>
+  keepDb()
+    .then(
+      db =>
+        new Promise((ok, no) => {
+          const st = db.transaction('kv', w ? 'readwrite' : 'readonly').objectStore('kv'),
+            q = w ? st.put(v, 'build') : st.get('build');
+          q.onsuccess = () => (db.close(), ok(q.result));
+          q.onerror = no;
+        })
+    )
+    .catch(() => null);
+const scLoad = async () => {
+  const o = await scDb(0);
+  scRec = o && o.k === hdTag() ? o : { k: hdTag(), tabs: {} };
+  if (bootLater) scMenu();
+};
+// 왼쪽 메뉴의 경고 숫자는 계산해야 나와서, 저장해 둔 숫자를 붙인다
+const scMenu = () => {
+  for (const [v, h] of Object.entries(scRec?.menu || {})) {
+    const b = $('b-' + v);
+    if (b && !b.querySelector('.mw')) b.insertAdjacentHTML('beforeend', h);
+  }
+};
+const scSave = () => {
+  if (GM || bootLater || scShow || !r) return;
+  clearTimeout(scT);
+  scT = setTimeout(() =>
+    (window.requestIdleCallback || setTimeout)(() => {
+      const t = curT(),
+        el = $('t-' + t),
+        k = hdTag();
+      if (GM || bootLater || scShow || !el || el.hidden || t === 'tree' || !/^(asc|gem|gear|ws|chk|dps|def)$/.test(t)) return;
+      if (!scRec || scRec.k !== k) scRec = { k, tabs: {} };
+      scRec.tabs[scId(t)] = el.innerHTML;
+      scRec.menu = Object.fromEntries([...$('tabs').querySelectorAll('button[data-v]')].map(b => [b.dataset.v, [...b.children].map(c => c.outerHTML).join('')]).filter(z => z[1]));
+      scDb(1, scRec);
+    })
+  );
+};
+// 저장된 화면이 있으면 그것을 보여 주고 true. 패시브 트리는 캔버스라 저장하지 않는다
+const scView = v => {
+  const t = v === 'chk' ? (/^(chk|dps|def)$/.test(S.tab) ? S.tab : 'chk') : v,
+    h = scRec?.k === hdTag() && scRec.tabs[scId(t)];
+  if (!h) return false;
+  S.tab = t;
+  tabs();
+  scMenu();
+  $('t-' + t).innerHTML = h;
+  scShow = t;
+  return true;
+};
+// 저장된 화면이나 미뤄 둔 화면에서 무언가를 누르거나 바꾸면, 먼저 빌드를 계산하고 실제 화면으로 바꾼다
+for (const ev of ['click', 'input', 'change'])
+  document.addEventListener(
+    ev,
+    e => {
+      if (!bootLater || !e.target.closest || e.target.closest('#tabs, #bd, #usr, #lang, dialog')) return;
+      if (!e.target.closest('#main, #top, #head')) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      bootRun().then(() => {
+        scShow = '';
+        tabs();
+      });
+    },
+    true
+  );
+{
+  const t0 = tabs;
+  tabs = function () {
+    t0();
+    scSave();
+  };
+}
+// 화면이 바뀌면 다 그린 뒤 저장한다
+new MutationObserver(scSave).observe($('main'), { childList: true, subtree: true });
 }

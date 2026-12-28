@@ -1,3 +1,7 @@
+# 1.73.92 | 2026-12-28 | Change
+## Load/Save and Settings stacked
+- Stacked Load/Save (top) and Settings (bottom) in the header with the same color and a fixed width
+
 # 1.73.91 | 2026-12-28 | Fix
 ## Trade search used a different item
 - Removed the code that rebuilt the trade link on click; the search now uses the item shown on the card

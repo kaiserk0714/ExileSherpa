@@ -11342,6 +11342,21 @@ body.v3 .gv-c.k2 {
     width: 180px;
   }
 }
+/* 불러오기·저장(위)과 설정(아래)을 두 줄로 쌓고, 폭은 영문 기준으로 고정한다 */
+#head #hmn {
+  flex: 0 0 180px;
+  width: 180px;
+  flex-direction: column;
+  gap: 4px;
+}
+#head #hmn .hmw {
+  width: 180px;
+}
+#head #hmn .hmw > .btn {
+  min-height: 34px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
 @media (max-width: 600px) {
   #head #hmn {
     overflow: visible;

@@ -1,3 +1,7 @@
+# 1.73.57 | 2026-12-28 | Fixed
+## Build analysis
+- Fixed build analysis tabs not showing
+
 # 1.73.56 | 2026-12-28 | Fixed
 ## Ascendancy
 - Clicking an ascendancy node no longer flashes a large square outline

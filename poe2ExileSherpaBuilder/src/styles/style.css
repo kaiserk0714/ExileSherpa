@@ -17338,6 +17338,7 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
 }
 .rps {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
   font-size: 14px;
@@ -17400,11 +17401,6 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
 .rpr .nic img {
   border-width: 1.5px;
 }
-.rpr .nic svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
 .rpr .nn {
   min-width: 0;
   overflow: hidden;
@@ -17423,44 +17419,73 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
 .rpc.add .nic img {
   border-color: #4aa86a;
 }
-.rph {
+.rpp {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.rpp .del h6 {
+  color: #ff8f84;
+}
+.rpp .add h6 {
+  color: #7fe0a0;
+}
+.rpp .mn {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 6px;
+  align-content: start;
+}
+.rpp .mn h6,
+.rpp .mn > p {
+  grid-column: 1/-1;
+}
+.rpp .mn .rpn {
+  font-size: 13px;
+}
+.rpp ul {
+  padding-left: 16px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.rpn {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
+  margin-top: 3px;
+  font-size: 14px;
 }
-.rph .nic {
-  width: 36px;
-  height: 36px;
+.rpn .nic {
+  width: 26px;
+  height: 26px;
 }
-.rph .nic.jwa {
-  width: 40px;
-  height: 40px;
+.rpc.del .rpr.on {
+  background: #4a2320;
+  border-color: #ff8f84;
 }
-.rph .tg.del {
-  background: #5a2a2a;
-  color: #ffb3a8;
+.rpc.add .rpr.on {
+  background: #1f4029;
+  border-color: #7fe0a0;
 }
-.rph .tg.add {
-  background: #24452f;
-  color: #9fe8b5;
+.bvp #tfx .rps .btn {
+  min-height: 0;
+  height: 26px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+.rpj {
+  font-size: 12.5px;
 }
 .cvb > #tip.cvpop:has(.rpx) {
   top: 66px;
   right: 64px;
+  width: min(640px, calc(100% - 84px));
   max-height: calc(100% - 72px);
   padding: 8px 14px;
 }
-#tip:has(.rpx) ul {
+#tip .rpx ul {
   margin: 4px 0;
-}
-.rpx {
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-}
-.rpx h5 {
-  margin: 0 0 6px;
-  color: var(--gold);
-  font-size: 14px;
 }
 .rpb {
   display: grid;
@@ -17469,7 +17494,9 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
 }
 .rpb > div {
   display: flex;
-  flex-direction: column;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 8px;
   padding: 5px 8px;
   border: 1px solid var(--line);
   border-radius: 5px;

@@ -1,3 +1,13 @@
+# 1.73.36 | 2026-12-28 | Changed
+## Suggested passives
+- Pick nodes to remove and add, and the window over the map shows what that swap changes (DPS, Defence, Utility, points needed, nodes lost with it). You can pick several
+- Replace swaps only the picked nodes and is blocked with a warning when points are short. Swapping everything is now 'Replace all'
+- The picked swap is marked on the map (red for removed, green for new)
+- Widened the window and removed jewel sockets from the lists
+## Calculation
+- Fixed predicted DPS and Defence ignoring Dexterity (accuracy), Chaos Inoculation and lost jewels when adding or removing nodes
+- Fixed values being written over the wrong number in option change text
+
 # 1.73.35 | 2026-12-28 | Changed
 ## Header
 - Stacked the imported, recommended and player stats buttons in three equal rows

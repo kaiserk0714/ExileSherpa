@@ -1872,13 +1872,6 @@ function taJwH(id) {
     z = TA.d.sz['jewel-art'];
   return `<span class="nic jwa" style="--rc:#ff9ac2;background:url('${AT}tree/jewel-art.webp?v=${TA.d.v['jewel-art']}') ${-f[0] * s}px ${-f[1] * s}px / ${z[0] * s}px ${z[1] * s}px no-repeat"></span>`;
 }
-// 크기가 변하는 칸(추천 패시브 목록)용 주얼 그림. 없으면 빈 문자열
-function taJwS(id) {
-  const J = taOK() && nodes.includes(id) && jAt(id),
-    A = J && TA.d.f['jewel-art'],
-    f = A && ((J.rar === 'UNIQUE' && A[J.name]) || A[J.base]);
-  return f ? `<span class="nic"><svg viewBox="0 0 40 40">${taSvF('jewel-art', f, 20, 20, 40)}</svg></span>` : '';
-}
 // ---- 전직 판
 function asc() {
   const m = E.AN[S.asc],
@@ -15470,7 +15463,16 @@ function nEff(del, add) {
     ])
       for (const i of Q) if (E.N.get(i).t === 3) cnt[c.q.at[i] ?? r.P.g.r.indexOf(Math.max(...r.P.g.r))] += k;
     const q = { ...c.q, cnt, T: { ...c.q.T, order: L } };
+    const ci = L0 => L0.some(i => E.N.get(i).n === 'Chaos Inoculation');
+    if (ci(del) || ci(add)) q.P = { ...c.q.P, ci: ci(add), _c: undefined, _m: undefined };
+    // 주얼 슬롯이 빠지면 그 주얼은 빈 슬롯으로 옮기고, 자리가 없으면 뺀다(실제로 바꿀 때와 같게)
+    if (c.q.J && del.some(i => E.N.get(i).t === 4)) {
+      const has = new Set(L),
+        fr = L.filter(i => E.N.get(i).t === 4 && !c.q.J.some(j => j.node === i));
+      q.J = c.q.J.map(j => (!D0.has(j.node) || has.has(j.node) ? j : fr.length ? { ...j, node: fr.shift(), mv: 1 } : null)).filter(Boolean);
+    }
     q.at3 = DFN(q, L, c.u, null);
+    if (tset !== 2) q.dex = K.dfn ? K.dfn(q, L, c.u, null).dex : undefined;
     const x = c.x && K.calc(q, { boss: S.boss, q: S.q, uni: c.u, part: tset === 2 ? null : part }, L),
       d = x ? [x.a.dps / Math.max(1, c.x.a.dps) - 1, x.b.dps / Math.max(1, c.x.b.dps) - 1] : [0, 0];
     return { d: d[0], c: d[1], s: K.surv.run(q, L, c.u) / K.surv.run(c.q, c.L, c.u) - 1, df: RO_.diff(del, add) };
@@ -15478,7 +15480,13 @@ function nEff(del, add) {
 }
 const dfT = z => {
   const t = st(z.s);
-  return z.num ? t.replace(/\d+(?:\.\d+)?/, String(Math.abs(z.v))) : t;
+  if (!z.num) return t;
+  // 값은 영어 문구의 첫 숫자다. 한글은 숫자 순서가 다를 수 있어 같은 숫자 자리를 찾아 바꾼다
+  const m = D.S[z.s][0].match(/\d+(?:\.\d+)?/)[0],
+    v = String(Math.abs(z.v));
+  let hit = 0;
+  const o = t.replace(/\d+(?:\.\d+)?/g, x => (!hit && x === m ? ((hit = 1), v) : x));
+  return hit ? o : t.replace(/\d+(?:\.\d+)?/, v);
 };
 const rPc = v =>
     Math.abs(v) < 0.0005 ? '변화 없음' : (v > 0 ? '+' : '−') + (Math.abs(v) * 100).toFixed(Math.abs(v) < 0.0995 ? 1 : 0) + '%',
@@ -15782,15 +15790,98 @@ const rpZ = t => {
     fOk = f && (f.del.length || f.add.length) && !(f.d <= 0.005 && f.sv <= 0.01);
   return [p ? { z: p, h: '저효율 노드 교체', a: 'data-fx="part"' } : null, fOk ? { z: f, h: '추천 노드 교체', a: 'data-prc="1"' } : null];
 };
-// 교체에 더 필요한 패시브 포인트(모자라면 양수)
-const rpShort = z => z.add.length - z.del.length - (r.T.pts - nodes.length);
+// 고른 노드: 제거(d)와 추가(a). 목록의 노드를 누를 때마다 고르거나 푼다
+const RS = { d: new Set(), a: new Set() };
+const rpAct = () => rpOn() && bvK === 1 && !!ADV && tset !== 2 && !S.ed?.rp && !!rpZ(ADV.tr)[rpK] && RS.d.size + RS.a.size > 0;
+// 고른 노드만 바꿨을 때: 딸려 빠지는 노드, 추가 노드까지 가는 길, 바뀐 뒤 노드 목록과 모자란 포인트
+const rpCalc = () => memo(`rp${rpK}|${[...RS.d].join()}|${[...RS.a].join()}`, rpRun);
+function rpRun() {
+  const z = rpZ(ADV.tr)[rpK].z,
+    D0 = RS.d,
+    st0 = r.T.start,
+    reach = S0 => {
+      const k = new Set([st0]),
+        q = [st0];
+      while (q.length)
+        for (const v of E.N.get(q.pop()).a)
+          if (S0.has(v) && !k.has(v)) {
+            k.add(v);
+            q.push(v);
+          }
+      return k;
+    },
+    old = reach(new Set(nodes)),
+    left = new Set(nodes.filter(i => !D0.has(i))),
+    k1 = reach(left),
+    zd = new Set(z.del),
+    L = new Set([...left].filter(i => k1.has(i) || !old.has(i)));
+  // 뺀 노드로 가는 길만 남은 작은 노드(추천에서도 빼는 것)는 끝에서부터 함께 뺀다
+  const q = nodes.filter(i => !L.has(i)).flatMap(i => E.N.get(i).a);
+  while (q.length) {
+    const i = q.pop(),
+      n = E.N.get(i);
+    if (!L.has(i) || !zd.has(i) || (n.t !== 0 && n.t !== 3) || n.a.filter(v => L.has(v) || v === st0).length > 1) continue;
+    L.delete(i);
+    q.push(...n.a);
+  }
+  const way = (id, jw) => {
+    const pv = new Map([...L, st0].map(i => [i, 0])),
+      Q = [...pv.keys()];
+    for (let h = 0; h < Q.length; h++) {
+      if (Q[h] === id || id.has?.(Q[h])) {
+        const o = [];
+        for (let v = Q[h]; pv.get(v); v = pv.get(v)) o.push(v);
+        return o;
+      }
+      for (const v of E.N.get(Q[h]).a) {
+        const n = E.N.get(v);
+        if (!n || pv.has(v) || n.t === 5 || n.hid || D0.has(v) || (n.t === 4 && !jw)) continue;
+        pv.set(v, Q[h]);
+        Q.push(v);
+      }
+    }
+    return null;
+  };
+  // 길목을 빼서 끊어진 묶음은 다른 길로 다시 잇는다. 잇는 데 드는 점수가 묶음보다 크면 함께 뺀다
+  const cut = new Set([...left].filter(i => !L.has(i) && old.has(i) && !k1.has(i)));
+  for (const i0 of [...cut]) {
+    if (!cut.has(i0)) continue;
+    const G = [i0];
+    cut.delete(i0);
+    for (let h = 0; h < G.length; h++)
+      for (const v of E.N.get(G[h]).a)
+        if (cut.delete(v)) G.push(v);
+    if (G.every(i => zd.has(i) && [0, 3].includes(E.N.get(i).t))) continue;
+    const B = new Set(G),
+      w = way(B, 1);
+    if (w && w.filter(i => !B.has(i)).length < G.length) [...w, ...G].forEach(i => L.add(i));
+  }
+  const W = new Set(RS.a),
+    no = [];
+  while (W.size) {
+    const P = [...W].map(i => [i, L.has(i) ? [] : way(i) || way(i, 1)]),
+      ok = P.filter(x => x[1]).sort((a, b) => a[1].length - b[1].length)[0];
+    if (!ok) {
+      no.push(...W);
+      break;
+    }
+    ok[1].forEach(i => L.add(i));
+    W.delete(ok[0]);
+  }
+  const N0 = new Set(nodes),
+    del = nodes.filter(i => !L.has(i)),
+    add = [...L].filter(i => !N0.has(i)),
+    free = r.T.pts - nodes.length;
+  return { del, add, no, free, L: [...nodes.filter(i => L.has(i)), ...add], sh: add.length - del.length - free, ex: del.filter(i => E.N.get(i).t && E.N.get(i).t !== 3 && !D0.has(i)) };
+}
 function rpView(t, on, now, back) {
   const Z = rpZ(t);
   if (!Z[rpK] && Z[1 - rpK]) rpK = 1 - rpK;
   const c = Z[rpK],
-    big = L => L.map(i => E.N.get(i)).filter(n => n.t === 1 || n.t === 2 || n.t === 4),
-    col = (h, L, k, w) =>
-      `<div class="rpc ${k}"><h6>${h} <span class="${k === 'del' ? 'dn' : 'up'}">${L.length}</span><small>${w}</small></h6>${L.map(n => `<button class="rpr${sel === n.id ? ' on' : ''}" data-tn="${n.id}" title="${esc(nm(n))}">${(n.t === 4 && taJwS(n.id)) || nicH(n.id)}<span class="nn">${esc(nm(n))}</span></button>`).join('')}</div>`;
+    big = L => L.map(i => E.N.get(i)).filter(n => n.t === 1 || n.t === 2),
+    jw = L => L.filter(i => E.N.get(i).t === 4).length,
+    col = (h, L, k) =>
+      `<div class="rpc ${k === 'd' ? 'del' : 'add'}"><h6>${h} <span class="${k === 'd' ? 'dn' : 'up'}">${L.length}</span><small>${RS[k].size ? `${RS[k].size}개 고름` : ''}</small></h6>${L.map(n => `<button class="rpr${RS[k].has(n.id) ? ' on' : ''}" data-rps="${k}${n.id}" aria-pressed="${RS[k].has(n.id)}" title="${esc(nm(n))}">${nicH(n.id)}<span class="nn">${esc(nm(n))}</span></button>`).join('')}</div>`;
   let b = '';
   if (!ADV) b = '<p class="dim">바꿀 곳을 계산하는 중…</p>';
   else if (tset === 2) b = `<div>${advBox('ws') || '<p class="dim">세트 2 패시브는 바꿀 곳이 없어요.</p>'}${on ? back : ''}</div>`;
@@ -15798,36 +15889,85 @@ function rpView(t, on, now, back) {
   else if (!c) b = '<p class="pok">지금 노드를 그대로 두는 게 좋아요.</p>' + keptT(t);
   else {
     const z = c.z,
-      sh = rpShort(z),
       D0 = big(z.del),
-      A0 = big(z.add);
-    b = `<div class="rps"><span>DPS ${fm(now)} → ${fm(now * (1 + z.d))} <b class="${rCl(z.d)}">${rPc(z.d)}</b></span><span>생존 <b class="${rCl(z.sv)}">${rPc(z.sv)}</b></span></div>${sh > 0 ? `<p class="rpw">패시브 포인트가 ${sh}점 모자라요</p>` : ''}<div class="rpcs" style="--n:${Math.max(D0.length, A0.length, 1)}">${col('제거', D0, 'del', `환불 ${z.del.length}점`)}${col('추가', A0, 'add', `새로 ${z.add.length}점`)}</div>`;
+      A0 = big(z.add),
+      j0 = jw(z.del),
+      j1 = jw(z.add);
+    for (const [k, L] of [
+      ['d', D0],
+      ['a', A0]
+    ])
+      for (const i of [...RS[k]]) if (!L.some(n => n.id === i)) RS[k].delete(i);
+    b = `<div class="rps"><span>모두 바꾸면 DPS <b class="${rCl(z.d)}">${rPc(z.d)}</b> · 생존 <b class="${rCl(z.sv)}">${rPc(z.sv)}</b></span><button class="btn" ${c.a}${z.add.length - z.del.length > r.T.pts - nodes.length ? ' disabled' : ''} title="${`환불 ${z.del.length}점, 새로 ${z.add.length}점`}">모두 교체</button></div>${j0 || j1 ? `<p class="dim rpj">모두 교체하면 주얼 슬롯도 ${j0}개 빠지고 ${j1}개 생겨요</p>` : ''}<div class="rpcs" style="--n:${Math.max(D0.length, A0.length, 1)}">${col('제거', D0, 'd')}${col('추가', A0, 'a')}</div>`;
   }
   return `<div class="pb rpv">${leanBox()}<div class="rpk"><div role="tablist">${(ADV && tset !== 2 ? Z : []).map((q, i) => `<button role="tab" data-rpk="${i}" class="${q ? 'rpa' : ''}${rpK === i ? ' on' : ''}" aria-selected="${rpK === i}"${q ? '' : ' disabled'}>${['저효율 노드 교체', '추천 노드 교체'][i]}</button>`).join('')}</div><button class="btn" data-un="1"${HS.length ? '' : ' disabled'}>뒤로가기</button></div>${b}</div>`;
 }
-// 추천 패시브 탭에서 고른 노드가 지금 탭의 제거·추가에 있으면 [교체안, '제거'|'추가'], 아니면 null
-function rpHit(n) {
-  if (!rpOn() || bvK !== 1 || !ADV || tset === 2 || S.ed?.rp) return null;
-  const c = rpZ(ADV.tr)[rpK],
-    k = c && (c.z.del.includes(n.id) ? '제거' : c.z.add.includes(n.id) ? '추가' : '');
-  return k ? [c, k] : null;
-}
-// 추천 패시브 팝업: 노드 효과, 교체 결과(DPS·생존·유틸), [교체]만 한 화면에 넣는다
-function rpTip(n, [c, k]) {
-  const z = c.z,
-    sh = rpShort(z),
-    U = z.df.filter(q => q.ax === 'u' || (q.ax === 's' && Math.abs(z.sv) < 0.0005)),
+// 추천 패시브 팝업: 고른 제거·추가 노드와 그것만 바꿨을 때의 변경점, [교체]
+function rpTip() {
+  const c = rpCalc(),
+    e = nEff(c.del, c.add),
+    now = X ? X.a.dps : 0,
+    one = Math.max(RS.d.size, RS.a.size) <= 2,
+    U = e.df.filter(q => q.ax === 'u' || (q.ax === 's' && Math.abs(e.s) < 0.0005)),
     l = (h, L) => (L.length ? `<p class="rpo"><b>${h}</b> ${L.slice(0, 3).map(q => esc(dfT(q))).join(', ')}${L.length > 3 ? ` 외 ${L.length - 3}개` : ''}</p>` : ''),
-    box = (a, h, v) => `<div><span><i style="background:${rcol(a)}"></i>${h}</span>${v}</div>`,
-    J = n.t === 4 && k === '제거' ? jwTip(n, 0) : '';
-  return `<div class="rph">${(n.t === 4 && taJwH(n.id)) || nicH(n.id)}<b class="tpn">${esc(nm(n))}</b><span class="tg ${k === '제거' ? 'del' : 'add'}">${k}</span></div>${J || `<ul>${(n._s || n.s).map(i => `<li>${line(i)}</li>`).join('')}</ul>`}<div class="rpx"><h5>${c.h} 결과</h5><div class="rpb">${box('d', 'DPS', `<b class="${rCl(z.d)}">${rPc(z.d)}</b>`)}${box('s', '생존', `<b class="${rCl(z.sv)}">${rPc(z.sv)}</b>`)}${box('u', '유틸', `<b class="dim">${U.length ? `옵션 ${U.length}개` : '변화 없음'}</b>`)}</div>${l('잃는 옵션', U.filter(q => q.v < 0))}${l('얻는 옵션', U.filter(q => q.v > 0))}${sh > 0 ? `<p class="rpw">패시브 포인트가 ${sh}점 모자라요. 교체할 수 없어요</p>` : ''}<button class="btn go" ${c.a}${sh > 0 ? ' disabled' : ''}>교체</button></div>`;
+    box = (a, h, v, x) => `<div><span><i style="background:${rcol(a)}"></i>${h}</span>${v}${x ? `<small>${x}</small>` : ''}</div>`,
+    side = (h, k) =>
+      `<div class="rpc ${k === 'd' ? 'del' : 'add'}${one ? '' : ' mn'}"><h6>${h} ${RS[k].size || ''}</h6>${
+        [...RS[k]]
+          .slice(-8)
+          .map(i => E.N.get(i))
+          .map(n => `<div class="rpn">${nicH(n.id)}<b>${esc(nm(n))}</b></div>${one ? `<ul>${(n._s || n.s).map(q => `<li>${line(q)}</li>`).join('')}</ul>` : ''}`)
+          .join('') + (RS[k].size > 8 ? `<p class="dim">외 ${RS[k].size - 8}개</p>` : '') || `<p class="dim">${k === 'd' ? '제거할 노드를 고르세요' : '추가할 노드를 고르세요'}</p>`
+      }</div>`,
+    bad = c.no.length
+      ? `${c.no.map(i => esc(nm(E.N.get(i)))).join(', ')}: 이어지는 길이 없어요`
+      : c.sh > 0
+        ? `패시브 포인트가 ${c.sh}점 모자라요. 제거할 노드를 더 고르세요`
+        : '';
+  return `<div class="rpx"><div class="rpp">${side('제거', 'd')}${side('추가', 'a')}</div><div class="rpb">${box('d', 'DPS', `<b class="${rCl(e.d)}">${rPc(e.d)}</b>`, `${fm(now)} → ${fm(now * (1 + e.d))}`)}${box('s', '생존', `<b class="${rCl(e.s)}">${rPc(e.s)}</b>`)}${box('u', '유틸', `<b class="dim">${U.length ? `옵션 ${U.length}개` : '변화 없음'}</b>`)}</div>${l('잃는 옵션', U.filter(q => q.v < 0))}${l('얻는 옵션', U.filter(q => q.v > 0))}${c.ex.length ? `<p class="rpo"><b class="dn">같이 빠지는 노드</b> ${c.ex.slice(0, 5).map(i => (jAt(i) ? esc(jnm(jJ(jAt(i)))) : esc(nm(E.N.get(i))))).join(', ')}${c.ex.length > 5 ? ` 외 ${c.ex.length - 5}개` : ''}</p>` : ''}<p class="rpo dim">길까지 합쳐 환불 ${c.del.length}점, 새로 ${c.add.length}점, 남은 포인트 ${c.free}점</p>${bad ? `<p class="rpw">${bad}</p>` : ''}<button class="btn go" data-rpg="1"${bad || !RS.a.size ? ' disabled' : ''}>교체</button></div>`;
 }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-rps],[data-rpg]');
+  if (!b || b.disabled) return;
+  if (b.dataset.rpg) {
+    const c = rpCalc();
+    RS.d.clear();
+    RS.a.clear();
+    sel = null;
+    redo(() => {
+      ES().nx = c.L;
+    });
+    say(`패시브를 바꿨어요. 환불 ${c.del.length}점, 새로 ${c.add.length}점.`);
+    return;
+  }
+  const s = RS[b.dataset.rps[0]],
+    id = +b.dataset.rps.slice(1),
+    on = !s.has(id);
+  on ? s.add(id) : s.delete(id);
+  sel = on ? id : ([...RS.a, ...RS.d].pop() ?? null);
+  pFix();
+  if (on) {
+    pGo(id, 1);
+    // 고른 노드가 팝업에 가리지 않게 지도를 왼쪽으로 비켜 놓는다
+    vw.x += ($('tip').offsetWidth + W - cv.parentNode.clientWidth) / 2 / vw.z;
+    paint();
+  }
+  else {
+    tip(sel ? E.N.get(sel) : null);
+    paint();
+  }
+  $('tfx').querySelector(`[data-rps="${b.dataset.rps}"]`)?.focus({ preventScroll: true });
+});
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-rpk]');
   if (b && !b.disabled) {
     rpK = +b.dataset.rpk;
+    RS.d.clear();
+    RS.a.clear();
+    sel = null;
     pFix();
-    if (sel) tip(E.N.get(sel));
+    tip(null);
+    paint();
   }
 });
 // ---- 레벨링 가이드. 구간 하나가 빌드 하나다. 화면은 빌드 구성 탭을 그대로 쓰고, 위에 구간 줄, 항목마다 작성자 코멘트를 얹는다
@@ -20864,6 +21004,8 @@ function render() {
   if (Q) for (const i of tgen ? [...Q[1], ...Q[2]] : Q[tset === 2 ? 1 : 2]) all.add(i);
   const PA = new Set(IM && tset === 1 && ADV?.tr?.part ? ADV.tr.part.add : []);
   for (const i of PA) all.add(i);
+  const RP = rpAct() ? rpCalc() : null;
+  if (RP) for (const i of RP.add) all.add(i);
   const GV = gvNow();
   const sOf = i => (Q ? (Q[1].has(i) ? 1 : Q[2].has(i) ? 2 : 0) : 0),
     cross = (p, q) => sOf(p) && sOf(q) && sOf(p) !== sOf(q);
@@ -21049,6 +21191,22 @@ function render() {
       cx.shadowBlur = 0;
     }
   }
+  // 추천 패시브에서 고른 교체: 빠지는 노드는 빨강, 새로 찍는 노드는 초록 고리
+  if (RP)
+    for (const [L, c] of [
+      [RP.del, '#ff6b5e'],
+      [RP.add, '#5fe08a']
+    ]) {
+      cx.strokeStyle = c;
+      cx.lineWidth = 2.5;
+      for (const i of L) {
+        const n = E.N.get(i);
+        if (!vis(n)) continue;
+        cx.beginPath();
+        cx.arc(sx(n), sy(n), nR(n, z, 1) * 1.6 + 1, 0, 7);
+        cx.stroke();
+      }
+    }
   if (plE()) {
     const v = plLv(),
       { f } = plR();
@@ -21237,9 +21395,8 @@ function tip(n) {
     $('tip').innerHTML = '<p class="dim">트리나 목록에서 노드를 누르면 효과를 보여 줘요.</p>';
     return;
   }
-  const rp = rpHit(n);
-  if (rp) {
-    $('tip').innerHTML = rpTip(n, rp);
+  if (rpAct()) {
+    $('tip').innerHTML = rpTip();
     return;
   }
   const aw = advKey('tree', n.id);
@@ -24396,7 +24553,8 @@ function bvUp() {
 function bvGo(k) {
   bvK = k;
   bvUp();
-  if (!k && sel) tip(E.N.get(sel));
+  if (sel) tip(E.N.get(sel));
+  paint();
 }
 $('bvT').addEventListener('click', e => {
   const b = e.target.closest('[data-bv]');

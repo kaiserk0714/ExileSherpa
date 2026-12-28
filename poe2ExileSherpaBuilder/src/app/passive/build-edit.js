@@ -49,7 +49,8 @@ function bvUp() {
 function bvGo(k) {
   bvK = k;
   bvUp();
-  if (!k && sel) tip(E.N.get(sel));
+  if (sel) tip(E.N.get(sel));
+  paint();
 }
 $('bvT').addEventListener('click', e => {
   const b = e.target.closest('[data-bv]');

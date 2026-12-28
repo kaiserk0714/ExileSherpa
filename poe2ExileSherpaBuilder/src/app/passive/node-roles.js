@@ -59,7 +59,16 @@ function nEff(del, add) {
     ])
       for (const i of Q) if (E.N.get(i).t === 3) cnt[c.q.at[i] ?? r.P.g.r.indexOf(Math.max(...r.P.g.r))] += k;
     const q = { ...c.q, cnt, T: { ...c.q.T, order: L } };
+    const ci = L0 => L0.some(i => E.N.get(i).n === 'Chaos Inoculation');
+    if (ci(del) || ci(add)) q.P = { ...c.q.P, ci: ci(add), _c: undefined, _m: undefined };
+    // 주얼 슬롯이 빠지면 그 주얼은 빈 슬롯으로 옮기고, 자리가 없으면 뺀다(실제로 바꿀 때와 같게)
+    if (c.q.J && del.some(i => E.N.get(i).t === 4)) {
+      const has = new Set(L),
+        fr = L.filter(i => E.N.get(i).t === 4 && !c.q.J.some(j => j.node === i));
+      q.J = c.q.J.map(j => (!D0.has(j.node) || has.has(j.node) ? j : fr.length ? { ...j, node: fr.shift(), mv: 1 } : null)).filter(Boolean);
+    }
     q.at3 = DFN(q, L, c.u, null);
+    if (tset !== 2) q.dex = K.dfn ? K.dfn(q, L, c.u, null).dex : undefined;
     const x = c.x && K.calc(q, { boss: S.boss, q: S.q, uni: c.u, part: tset === 2 ? null : part }, L),
       d = x ? [x.a.dps / Math.max(1, c.x.a.dps) - 1, x.b.dps / Math.max(1, c.x.b.dps) - 1] : [0, 0];
     return { d: d[0], c: d[1], s: K.surv.run(q, L, c.u) / K.surv.run(c.q, c.L, c.u) - 1, df: RO_.diff(del, add) };
@@ -67,7 +76,13 @@ function nEff(del, add) {
 }
 const dfT = z => {
   const t = st(z.s);
-  return z.num ? t.replace(/\d+(?:\.\d+)?/, String(Math.abs(z.v))) : t;
+  if (!z.num) return t;
+  // 값은 영어 문구의 첫 숫자다. 한글은 숫자 순서가 다를 수 있어 같은 숫자 자리를 찾아 바꾼다
+  const m = D.S[z.s][0].match(/\d+(?:\.\d+)?/)[0],
+    v = String(Math.abs(z.v));
+  let hit = 0;
+  const o = t.replace(/\d+(?:\.\d+)?/g, x => (!hit && x === m ? ((hit = 1), v) : x));
+  return hit ? o : t.replace(/\d+(?:\.\d+)?/, v);
 };
 const rPc = v =>
     Math.abs(v) < 0.0005 ? '변화 없음' : (v > 0 ? '+' : '−') + (Math.abs(v) * 100).toFixed(Math.abs(v) < 0.0995 ? 1 : 0) + '%',

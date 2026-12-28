@@ -189,10 +189,3 @@ function taJwH(id) {
     z = TA.d.sz['jewel-art'];
   return `<span class="nic jwa" style="--rc:#ff9ac2;background:url('${AT}tree/jewel-art.webp?v=${TA.d.v['jewel-art']}') ${-f[0] * s}px ${-f[1] * s}px / ${z[0] * s}px ${z[1] * s}px no-repeat"></span>`;
 }
-// 크기가 변하는 칸(추천 패시브 목록)용 주얼 그림. 없으면 빈 문자열
-function taJwS(id) {
-  const J = taOK() && nodes.includes(id) && jAt(id),
-    A = J && TA.d.f['jewel-art'],
-    f = A && ((J.rar === 'UNIQUE' && A[J.name]) || A[J.base]);
-  return f ? `<span class="nic"><svg viewBox="0 0 40 40">${taSvF('jewel-art', f, 20, 20, 40)}</svg></span>` : '';
-}

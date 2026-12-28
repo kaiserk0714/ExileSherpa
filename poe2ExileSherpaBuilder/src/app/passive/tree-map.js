@@ -89,6 +89,8 @@ function render() {
   if (Q) for (const i of tgen ? [...Q[1], ...Q[2]] : Q[tset === 2 ? 1 : 2]) all.add(i);
   const PA = new Set(IM && tset === 1 && ADV?.tr?.part ? ADV.tr.part.add : []);
   for (const i of PA) all.add(i);
+  const RP = rpAct() ? rpCalc() : null;
+  if (RP) for (const i of RP.add) all.add(i);
   const GV = gvNow();
   const sOf = i => (Q ? (Q[1].has(i) ? 1 : Q[2].has(i) ? 2 : 0) : 0),
     cross = (p, q) => sOf(p) && sOf(q) && sOf(p) !== sOf(q);
@@ -274,6 +276,22 @@ function render() {
       cx.shadowBlur = 0;
     }
   }
+  // 추천 패시브에서 고른 교체: 빠지는 노드는 빨강, 새로 찍는 노드는 초록 고리
+  if (RP)
+    for (const [L, c] of [
+      [RP.del, '#ff6b5e'],
+      [RP.add, '#5fe08a']
+    ]) {
+      cx.strokeStyle = c;
+      cx.lineWidth = 2.5;
+      for (const i of L) {
+        const n = E.N.get(i);
+        if (!vis(n)) continue;
+        cx.beginPath();
+        cx.arc(sx(n), sy(n), nR(n, z, 1) * 1.6 + 1, 0, 7);
+        cx.stroke();
+      }
+    }
   if (plE()) {
     const v = plLv(),
       { f } = plR();
@@ -462,9 +480,8 @@ function tip(n) {
     $('tip').innerHTML = '<p class="dim">트리나 목록에서 노드를 누르면 효과를 보여 줘요.</p>';
     return;
   }
-  const rp = rpHit(n);
-  if (rp) {
-    $('tip').innerHTML = rpTip(n, rp);
+  if (rpAct()) {
+    $('tip').innerHTML = rpTip();
     return;
   }
   const aw = advKey('tree', n.id);

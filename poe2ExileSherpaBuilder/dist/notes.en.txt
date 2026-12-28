@@ -1,3 +1,7 @@
+# 1.73.69 | 2026-12-28 | Fixed
+## Gear
+- Imported uniques the site did not recognise now also search the Korean trade server by Korean name (top line) and Korean base (bottom line)
+
 # 1.73.68 | 2026-12-28 | Fixed
 ## Gear
 - A unique imported from PoB that is not in the site unique list searched the trade site as rare. It now searches as unique by its imported name and base

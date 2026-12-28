@@ -133,6 +133,7 @@ try {
   Object.assign(S, JSON.parse(localStorage.getItem('poe2gen') || '{}'));
   // 빌드 보기에는 추천 장비가 없으므로 저장된 장비 기록을 모두 지운다
   S.ri = {};
+  if (S.ws?.r) S.ws = { ...S.ws, r: {}, u: Object.fromEntries(Object.entries(S.ws.u || {}).filter(([, v]) => v !== '@r')) };
 } catch (e) {}
 // 레벨링 가이드 화면(GM)에서는 S가 고른 구간의 빌드다. 원래 빌드는 poe2gen에 그대로 남고, 구간은 poe2guide2에 저장한다(26c-guide.js)
 const gyUd = (d, p) => {

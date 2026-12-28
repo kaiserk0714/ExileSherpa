@@ -1,3 +1,7 @@
+# 1.73.80 | 2026-12-28 | Fix
+## Cleared Build View weapon-set stored gear
+- Also clears rare gear stored separately for Build View weapon sets
+
 # 1.73.79 | 2026-12-28 | Fix
 ## Cleared Build View stored gear
 - Cleared all stored gear records left in Build View

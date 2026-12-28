@@ -1,3 +1,7 @@
+# 1.73.3 | 2026-12-28 | Added
+## Repository
+- Added cowork/checkRule.md for project rules
+
 # 1.73.2 | 2026-12-28 | Changed
 ## Version rule
 - Version numbers now follow the date. Same-day releases raise the last number, and the first release of a new day raises the middle number

@@ -1788,6 +1788,7 @@ function arc(a, b) {
 }
 // ---- 패시브 지도 그림: GGG 공식 트리 export(treeart.json, tree/*.webp)의 노드 테두리·아이콘·연결선·마스터리·직업 그림으로 그린다. 다 받기 전에는 예전 그림으로 그린다
 const TA = { d: null, im: {}, bg: {}, st: 0 };
+const TAC0 = ['frame', 'line', 'skills', 'skills-disabled', 'group-background', 'background'];
 const TAS = ['frame', 'line', 'skills', 'skills-disabled', 'group-background', 'mastery-effect-active', 'background', 'jewel-art', 'quest-art'];
 function taLoad() {
   if (TA.st) return;
@@ -1796,18 +1797,23 @@ function taLoad() {
     .then(x => x.json())
     .then(d => {
       TA.d = d;
+      // 지도와 전직 판에 꼭 필요한 그림이 오면 바로 그린다. 나머지(마스터리 무늬·주얼·퀘스트 보상)는 오는 대로 덧그린다
       let n = 0;
+      const go = () => {
+        TA.st = 2;
+        paint();
+        if (r && S.tab === 'asc') asc();
+        if (r && S.tab === 'tree') info();
+      };
+      const c = r && D.C[r.o.cls]?.n.toLowerCase();
+      if (c && d.v['background-' + c]) new Image().src = `${AT}tree/background-${c}.webp?v=${d.v['background-' + c]}`; // 전직 판 배경을 같이 받아 둔다
       for (const k of TAS) {
         const i = new Image();
         i.decoding = 'async';
         i.onload = () => {
           TA.im[k] = i;
-          if (++n === TAS.length) {
-            TA.st = 2;
-            paint();
-            if (r && S.tab === 'asc') asc();
-            if (r && S.tab === 'tree') info();
-          }
+          if (TAC0.includes(k) && ++n === TAC0.length) go();
+          else if (TA.st === 2) paint();
         };
         i.src = `${AT}tree/${k}.webp?v=${d.v[k]}`;
       }
@@ -1818,7 +1824,7 @@ const taOK = () => TA.st === 2;
 // 그림 조각을 지도 좌표 (x, y) 가운데에 화면 크기 w(px)로 그린다
 function taSpr(s, k, x, y, w) {
   const f = TA.d.f[s][k];
-  if (!f) return 0;
+  if (!f || !TA.im[s]) return 0;
   cx.drawImage(TA.im[s], f[0], f[1], f[2], f[3], x - w / 2, y - (w * f[3]) / f[2] / 2, w, (w * f[3]) / f[2]);
   return 1;
 }

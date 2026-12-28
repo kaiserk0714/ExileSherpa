@@ -1,3 +1,8 @@
+# 1.73.63 | 2026-12-28 | Fixed
+## Ascendancy and passive
+- Right after an update the ascendancy background showed late. It waited for all 9 art files (about 3 MB); now it draws as soon as the 6 needed ones arrive and adds the rest as they come
+- The ascendancy background (class art) is now fetched from the start
+
 # 1.73.62 | 2026-12-28 | Changed
 ## Site speed
 - No build calculation when entering on the notice board

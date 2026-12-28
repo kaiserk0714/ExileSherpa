@@ -1,3 +1,8 @@
+# 1.73.48 | 2026-12-28 | Changed
+## Speed
+- Account info and Announcements appear sooner after a refresh. Server requests are sent together, and the last seen content shows first until the new one arrives
+- Board lists are now requested once instead of twice
+
 # 1.73.47 | 2026-12-28 | Fixed
 ## Speed
 - Fixed buttons not responding for a few seconds after the page opens with an imported character. The build check now runs in small slices, so you can click while it runs

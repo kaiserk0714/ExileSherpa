@@ -27109,8 +27109,14 @@ const auForm = {};
 let auUser = null,
   auCfg = {},
   auReg = null;
+// boot.js가 먼저 보낸 요청이 있으면 그 답을 한 번만 쓰고, 없으면 새로 부른다
+const apiGet = path => {
+  const q = window.API1?.[path];
+  if (q) delete window.API1[path];
+  return q || fetch('/api/' + path);
+};
 let auApi = async (path, body) => {
-  const res = await fetch('/api/' + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const res = await (body ? fetch('/api/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }) : apiGet(path));
   const data = await res.json();
   if (!res.ok) throw new Error(data.error?.code || 'server_error');
   return data;
@@ -27143,8 +27149,18 @@ const auErr = e => {
   const p = auD.querySelector('.au-e');
   if (p) p.textContent = auMsg[e.message] || '서버에 연결하지 못했습니다. 잠시 뒤에 다시 시도해 주십시오';
 };
+// 닉네임 칸을 바로 보여 주려고 지난번 값을 남긴다. 서버 답이 오기 전(auWait)에는 화면에만 쓰고, 로그아웃하면 지운다
+let auWait = 1;
+const AU_KEEP = 'poe2me';
+function auKeep() {
+  try {
+    if (auUser) localStorage.setItem(AU_KEEP, JSON.stringify({ user: { id: auUser.id, nickname: auUser.nickname, isAdmin: auUser.isAdmin }, cfg: { adminPanel: auCfg.adminPanel } }));
+    else localStorage.removeItem(AU_KEEP);
+  } catch (e) {}
+}
 // 상단 오른쪽: 로그인 전에는 로그인 버튼, 로그인 뒤에는 닉네임과 로그아웃
 function auTop() {
+  if (!auWait) auKeep();
   $('usr').hidden = false;
   $('usr').onclick = e => e.target.id === 'auad' && adOpen();
   $('usr').innerHTML = auUser
@@ -27167,7 +27183,7 @@ function auFit() {
 // 내 앞으로 온 새 소식이 있으면 내정보에 표시한다. 서버가 news를 줄 때만 묻는다
 let auUnread = 0;
 async function auNews(ask) {
-  if (!auUser || !auCfg.news) return;
+  if (auWait || !auUser || !auCfg.news) return;
   if (ask !== false) {
     try {
       auUnread = (await auApi('me/news')).unread;
@@ -27296,16 +27312,27 @@ $('usr').addEventListener('click', e => {
 // 서버가 있을 때만 상단에 로그인 자리를 보여 준다. 규칙 값(/api/config)은 서버에 있으면 쓴다
 (async () => {
   try {
-    auUser = (await auApi('me')).user;
+    const k = JSON.parse(localStorage.getItem(AU_KEEP) || 'null');
+    if (k?.user) {
+      auUser = k.user;
+      auCfg = k.cfg || {};
+      auTop();
+    }
+  } catch (e) {}
+  try {
+    const [me, cfg] = await Promise.all([auApi('me'), auApi('config').catch(() => ({}))]);
+    auUser = me.user;
+    auCfg = cfg;
   } catch (e) {
+    auUser = null;
+    auCfg = {};
+    $('usr').hidden = true;
     return;
+  } finally {
+    auWait = 0;
   }
   auTop();
-  try {
-    auCfg = await auApi('config');
-  } catch (e) {}
-  auTop();
-  if (bdOn && !bdTyped) bdDraw();
+  bdAgain();
 })();
 // ---- 가이드 코드 → 구간을 모두 담은 PoB 코드 하나 (PoB의 Loadouts)
 function gyMergePob(xml, names) {
@@ -27440,7 +27467,12 @@ let bdOn = 0,
   bdV = null,
   bdTyped = 0,
   bdSeq = 0;
-const BD_LC = new Map();
+const BD_LC = new Map(),
+  BD_LK = 'posts?board=build_notice&page=1'; // 첫 화면이라 브라우저에도 남겨 두는 목록
+try {
+  const q = localStorage.getItem('poe2notice');
+  if (q && JSON.parse(q).items) BD_LC.set(BD_LK, q);
+} catch (e) {}
 bdEl.id = 'bd';
 bdEl.hidden = true;
 $('main').append(bdEl);
@@ -27448,7 +27480,7 @@ bdD.className = 'dl au';
 document.body.append(bdD);
 
 async function bdApi(path, method, body) {
-  const res = await fetch('/api/' + path, method ? { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) } : {});
+  const res = await (method ? fetch('/api/' + path, { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) }) : apiGet(path));
   const data = await res.json();
   if (!res.ok) throw new Error(data.error?.code || 'server_error');
   return data;
@@ -27585,15 +27617,27 @@ const bdBand = (name, extra, write) => `<div class="bd-h bd-bar"><h2>${name}</h2
     return g ? gn(g) : n;
   },
   bdKind = x => (x ? `${esc(cn(x.c))} · ${esc(cn(x.a))} · ${esc(bdSkill(x.k))}` : '직업 · 전직 · 스킬');
+const bdPath = v => `posts?board=${v.board}&page=${v.page || 1}${bdQuery(v)}`;
+// 로그인 여부를 알게 된 뒤 글쓰기 버튼을 맞춘다. 목록은 이미 받은 것으로 다시 그린다
+function bdAgain() {
+  if (!bdOn || bdTyped) return;
+  const v = bdV,
+    old = BD_LC.get(bdPath(v));
+  if (v.board === 'msg' || v.form || v.id) bdDraw();
+  else if (old) bdRows(v, JSON.parse(old), html => (bdEl.innerHTML = `<div class="bd-w">${html}</div>`));
+}
 // 받은 목록은 기억해 두고 먼저 보여 준 뒤, 새로 받은 것이 다르면 바꾼다
 async function bdList(v, put) {
-  const path = `posts?board=${v.board}&page=${v.page || 1}${bdQuery(v)}`,
+  const path = bdPath(v),
     old = BD_LC.get(path);
   if (old) bdRows(v, JSON.parse(old), put);
   const r = await bdApi(path),
     now = JSON.stringify(r);
   if (now === old) return;
   BD_LC.set(path, now);
+  try {
+    if (path === BD_LK) localStorage.setItem('poe2notice', now);
+  } catch (e) {}
   bdRows(v, r, put);
 }
 function bdRows(v, r, put) {

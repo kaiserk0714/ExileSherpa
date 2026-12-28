@@ -15,7 +15,12 @@ let bdOn = 0,
   bdV = null,
   bdTyped = 0,
   bdSeq = 0;
-const BD_LC = new Map();
+const BD_LC = new Map(),
+  BD_LK = 'posts?board=build_notice&page=1'; // 첫 화면이라 브라우저에도 남겨 두는 목록
+try {
+  const q = localStorage.getItem('poe2notice');
+  if (q && JSON.parse(q).items) BD_LC.set(BD_LK, q);
+} catch (e) {}
 bdEl.id = 'bd';
 bdEl.hidden = true;
 $('main').append(bdEl);
@@ -23,7 +28,7 @@ bdD.className = 'dl au';
 document.body.append(bdD);
 
 async function bdApi(path, method, body) {
-  const res = await fetch('/api/' + path, method ? { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) } : {});
+  const res = await (method ? fetch('/api/' + path, { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) }) : apiGet(path));
   const data = await res.json();
   if (!res.ok) throw new Error(data.error?.code || 'server_error');
   return data;
@@ -160,15 +165,27 @@ const bdBand = (name, extra, write) => `<div class="bd-h bd-bar"><h2>${name}</h2
     return g ? gn(g) : n;
   },
   bdKind = x => (x ? `${esc(cn(x.c))} · ${esc(cn(x.a))} · ${esc(bdSkill(x.k))}` : '직업 · 전직 · 스킬');
+const bdPath = v => `posts?board=${v.board}&page=${v.page || 1}${bdQuery(v)}`;
+// 로그인 여부를 알게 된 뒤 글쓰기 버튼을 맞춘다. 목록은 이미 받은 것으로 다시 그린다
+function bdAgain() {
+  if (!bdOn || bdTyped) return;
+  const v = bdV,
+    old = BD_LC.get(bdPath(v));
+  if (v.board === 'msg' || v.form || v.id) bdDraw();
+  else if (old) bdRows(v, JSON.parse(old), html => (bdEl.innerHTML = `<div class="bd-w">${html}</div>`));
+}
 // 받은 목록은 기억해 두고 먼저 보여 준 뒤, 새로 받은 것이 다르면 바꾼다
 async function bdList(v, put) {
-  const path = `posts?board=${v.board}&page=${v.page || 1}${bdQuery(v)}`,
+  const path = bdPath(v),
     old = BD_LC.get(path);
   if (old) bdRows(v, JSON.parse(old), put);
   const r = await bdApi(path),
     now = JSON.stringify(r);
   if (now === old) return;
   BD_LC.set(path, now);
+  try {
+    if (path === BD_LK) localStorage.setItem('poe2notice', now);
+  } catch (e) {}
   bdRows(v, r, put);
 }
 function bdRows(v, r, put) {

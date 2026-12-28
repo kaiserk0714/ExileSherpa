@@ -7,8 +7,14 @@ const auForm = {};
 let auUser = null,
   auCfg = {},
   auReg = null;
+// boot.js가 먼저 보낸 요청이 있으면 그 답을 한 번만 쓰고, 없으면 새로 부른다
+const apiGet = path => {
+  const q = window.API1?.[path];
+  if (q) delete window.API1[path];
+  return q || fetch('/api/' + path);
+};
 let auApi = async (path, body) => {
-  const res = await fetch('/api/' + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const res = await (body ? fetch('/api/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }) : apiGet(path));
   const data = await res.json();
   if (!res.ok) throw new Error(data.error?.code || 'server_error');
   return data;
@@ -41,8 +47,18 @@ const auErr = e => {
   const p = auD.querySelector('.au-e');
   if (p) p.textContent = auMsg[e.message] || '서버에 연결하지 못했습니다. 잠시 뒤에 다시 시도해 주십시오';
 };
+// 닉네임 칸을 바로 보여 주려고 지난번 값을 남긴다. 서버 답이 오기 전(auWait)에는 화면에만 쓰고, 로그아웃하면 지운다
+let auWait = 1;
+const AU_KEEP = 'poe2me';
+function auKeep() {
+  try {
+    if (auUser) localStorage.setItem(AU_KEEP, JSON.stringify({ user: { id: auUser.id, nickname: auUser.nickname, isAdmin: auUser.isAdmin }, cfg: { adminPanel: auCfg.adminPanel } }));
+    else localStorage.removeItem(AU_KEEP);
+  } catch (e) {}
+}
 // 상단 오른쪽: 로그인 전에는 로그인 버튼, 로그인 뒤에는 닉네임과 로그아웃
 function auTop() {
+  if (!auWait) auKeep();
   $('usr').hidden = false;
   $('usr').onclick = e => e.target.id === 'auad' && adOpen();
   $('usr').innerHTML = auUser
@@ -65,7 +81,7 @@ function auFit() {
 // 내 앞으로 온 새 소식이 있으면 내정보에 표시한다. 서버가 news를 줄 때만 묻는다
 let auUnread = 0;
 async function auNews(ask) {
-  if (!auUser || !auCfg.news) return;
+  if (auWait || !auUser || !auCfg.news) return;
   if (ask !== false) {
     try {
       auUnread = (await auApi('me/news')).unread;
@@ -194,14 +210,25 @@ $('usr').addEventListener('click', e => {
 // 서버가 있을 때만 상단에 로그인 자리를 보여 준다. 규칙 값(/api/config)은 서버에 있으면 쓴다
 (async () => {
   try {
-    auUser = (await auApi('me')).user;
+    const k = JSON.parse(localStorage.getItem(AU_KEEP) || 'null');
+    if (k?.user) {
+      auUser = k.user;
+      auCfg = k.cfg || {};
+      auTop();
+    }
+  } catch (e) {}
+  try {
+    const [me, cfg] = await Promise.all([auApi('me'), auApi('config').catch(() => ({}))]);
+    auUser = me.user;
+    auCfg = cfg;
   } catch (e) {
+    auUser = null;
+    auCfg = {};
+    $('usr').hidden = true;
     return;
+  } finally {
+    auWait = 0;
   }
   auTop();
-  try {
-    auCfg = await auApi('config');
-  } catch (e) {}
-  auTop();
-  if (bdOn && !bdTyped) bdDraw();
+  bdAgain();
 })();

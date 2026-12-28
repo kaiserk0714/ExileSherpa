@@ -21,6 +21,22 @@ window.AT = document.currentScript.src.replace(/[^/]*$/, '');
     if (localStorage.getItem('poe2theme') === 'gold') document.documentElement.dataset.theme = 'gold';
   } catch (e) {}
   document.documentElement.lang = l;
+  // 화면 코드를 기다리지 않고 가입자 정보, 설정, 처음 열릴 게시판 목록을 한꺼번에 부른다. 받는 쪽은 community/auth.js의 apiGet
+  const ask = p => {
+    const q = fetch('/api/' + p);
+    q.catch(() => {});
+    window.API1[p] = q;
+  };
+  window.API1 = {};
+  ask('me');
+  ask('config');
+  try {
+    const s = history.state?.bd,
+      ref = document.referrer && new URL(document.referrer),
+      home = ref && ref.host === location.host && /^\/(index\.html)?$/.test(ref.pathname) && performance.getEntriesByType('navigation')[0].type === 'navigate';
+    if (s?.board && s.board !== 'msg' && !s.id) ask(`posts?board=${s.board}&page=${s.page || 1}`);
+    else if (!s && home && !/[?&]news\b/.test(location.search)) ask('posts?board=build_notice&page=1');
+  } catch (e) {}
   const u = AT + (l === 'en' ? 'app.en.js' : 'app.js'),
     k = document.createElement('link');
   k.rel = 'preload';

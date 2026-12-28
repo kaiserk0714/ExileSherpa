@@ -27665,12 +27665,16 @@ function auFit() {
   b.style.fontSize = `${Math.floor(((parseFloat(c.fontSize) * (b.clientWidth - pad - 1)) / (b.scrollWidth - pad)) * 10) / 10}px`;
 }
 // 내 앞으로 온 새 소식이 있으면 내정보에 표시한다. 서버가 news를 줄 때만 묻는다
-let auUnread = 0;
-async function auNews(ask) {
+let auUnread = 0,
+  auNP = null, // 받는 중인 새 소식 요청. 겹쳐 부르면 이것을 같이 기다린다
+  auN1 = 1; // 처음 들어올 때 상단에서 받은 결과는 첫 게시판 열기에서 다시 묻지 않는다
+async function auNews(ask, bd) {
   if (auWait || !auUser || !auCfg.news) return;
+  if (bd && auN1) ask = auNP ? undefined : false;
+  if (bd) auN1 = 0;
   if (ask !== false) {
     try {
-      auUnread = (await auApi('me/news')).unread;
+      auUnread = (await (auNP ||= auApi('me/news').finally(() => (auNP = null)))).unread;
     } catch (e) {
       return;
     }
@@ -28052,7 +28056,7 @@ function bdGo(v) {
   history.replaceState({ bd: { board: v.board, id: v.form ? 0 : v.id, page: v.page } }, '', location.pathname + location.search);
   $('main').classList.add('bdm');
   bdMenu();
-  auNews();
+  auNews(undefined, 1);
   return bdDraw();
 }
 const bdCode = '<label class="bd-cd"><span>6-digit code from your app</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required></label>';

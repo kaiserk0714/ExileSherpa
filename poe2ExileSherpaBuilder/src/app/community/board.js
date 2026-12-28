@@ -116,7 +116,7 @@ function bdGo(v) {
   history.replaceState({ bd: { board: v.board, id: v.form ? 0 : v.id, page: v.page } }, '', location.pathname + location.search);
   $('main').classList.add('bdm');
   bdMenu();
-  auNews();
+  auNews(undefined, 1);
   return bdDraw();
 }
 const bdCode = '<label class="bd-cd"><span>인증 앱 6자리</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required></label>';

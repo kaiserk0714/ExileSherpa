@@ -1,3 +1,7 @@
+# 1.73.90 | 2026-12-28 | Change
+## Level position in build title
+- Moved LEVEL below the class and ascendancy in the build title
+
 # 1.73.89 | 2026-12-28 | Fix
 ## New-build layout
 - Fixed the left menu stretching across the top during the new-build steps; the normal FHD layout is kept

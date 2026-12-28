@@ -11,7 +11,8 @@ const njU = () => {
 function head() {
   $('src').innerHTML = `${GM ? '' : vSw()}${njA()}`;
   $('hdn').innerHTML = IM && !GM ? imNote() : '';
-  $('ttl').textContent = `${cn(D.C[S.cls].n)} - ${cn(S.asc)} : LEVEL-${S.lv}`;
+  // 레벨은 이름 아래 줄에 둔다
+  $('ttl').innerHTML = `${esc(`${cn(D.C[S.cls].n)} - ${cn(S.asc)}`)}<br>LEVEL-${S.lv}`;
   $('sum').textContent = '';
   hdDps();
 }

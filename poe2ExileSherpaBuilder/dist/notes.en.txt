@@ -1,3 +1,7 @@
+# 1.73.6 | 2026-12-28 | Fixed
+## Repository
+- Removed the server code and server settings from the public repository
+
 # 1.73.5 | 2026-12-28 | Changed
 ## Ascendancy board (official GGG data)
 - The ascendancy board is drawn with the official ascendancy background art, node frames, icons and connections

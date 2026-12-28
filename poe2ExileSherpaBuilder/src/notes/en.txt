@@ -1,3 +1,7 @@
+# 1.73.96 | 2026-12-28 | Fix
+## Load/Save and Settings pinned right
+- Kept the header on one line so Load/Save and Settings stay pinned to the right edge
+
 # 1.73.95 | 2026-12-28 | Change
 ## User stats button label
 - Shortened the Korean label of the user stats button

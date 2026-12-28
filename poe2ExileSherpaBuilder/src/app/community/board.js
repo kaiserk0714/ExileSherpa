@@ -66,6 +66,7 @@ function bdMenu() {
   }
   box.insertAdjacentHTML('afterbegin', `<button type="button" role="tab" class="solo bd-ng" data-bd="build_notice" aria-selected="${!!bdOn && bdV.board === 'build_notice'}">${BD_NAME.build_notice}</button>`);
   if (bdOn) box.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-selected', 'false'));
+  if (bdOn) box.querySelectorAll('.tgp[data-mg]').forEach(h => h.classList.remove('cur')); // 게시판을 볼 때는 탭 묶음에 현재 표시를 두지 않는다
 }
 // 쓰던 내용이 있으면 화면을 옮기기 전에 묻는다
 function bdLeave() {

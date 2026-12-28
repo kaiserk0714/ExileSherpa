@@ -42,7 +42,7 @@ function mgUp() {
       red = n.filter(w => w.lv === 2).length;
     h.setAttribute('aria-expanded', !!MG[k]);
     h.parentNode.classList.toggle('cl', !MG[k]);
-    h.classList.toggle('cur', k === c);
+    h.classList.toggle('cur', k === c && !document.querySelector('#tabs .bd-ng[aria-selected="true"], #tabs .bd-ng [aria-selected="true"]'));
     h.querySelector('.mw').innerHTML =
       !MG[k] && n.length
         ? `${tri(red ? 2 : 1, `경고 ${red || n.length}개`)}<small class="tc${red ? '' : ' y'}">${red || n.length}</small>`

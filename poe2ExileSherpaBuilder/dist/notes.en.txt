@@ -1,3 +1,7 @@
+# 1.73.72 | 2026-12-28 | Removed
+## Build analysis
+- Removed the calculation target selector from the DPS screen
+
 # 1.73.71 | 2026-12-28 | Added
 ## Site speed
 - Build view screens are saved on this PC and shown without calculation when the build is unchanged

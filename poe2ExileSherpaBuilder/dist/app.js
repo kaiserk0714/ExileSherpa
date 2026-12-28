@@ -580,7 +580,7 @@ function tabs() {
           s,
           e
         )
-          .filter(([i]) => !['ws', 'gws', 'dps', 'def', 'gdps', 'gdef'].includes(i))
+          .filter(([i]) => !['ws', 'gws', 'dps', 'def', 'gdps', 'gdef', 'gq'].includes(i))
           .map(t => tb(t))
           .join('')}</div>`;
       })
@@ -10775,7 +10775,9 @@ document.addEventListener('click', e => {
 });
 // ---- 육성 탭: 레벨 순서대로 할 일
 // 가이드에서는 구간 끝 레벨까지 나오는 필수 퀘스트를 모두 끝낸 것으로 센다
-const gqW = L => GQ.reduce((a, [, Q]) => a + Q.reduce((b, q) => b + (q[3] === 'pt' && q[4] <= L ? 2 : 0), 0), 0),
+// 패시브 +2를 주는 필수 퀘스트의 지역 레벨(게임에 정해진 값, 패치로 바뀔 때만 고침)
+const QPT = [10, 12, 21, 28, 34, 44, 47, 47, 56, 59, 63, 65],
+  gqW = L => QPT.filter(x => x <= L).length * 2,
   lvW = L => (GM ? gqW(L) : ZZ.avail(L)),
   lvP = L => (GM ? Math.min(123, L - 1 + gqW(L)) : Math.min(123, L - 1 + Math.round(24 * Math.min(1, L / 65)))),
   lvAt = k => {
@@ -18014,7 +18016,7 @@ function gyDraw() {
     ]
       .map(([k, t]) => `<button role="menuitem" class="btn" data-gd="${k}">${t}</button>`)
       .join('')}</div></div></div>
-  <div class="gy-r">${gyV ? `<b class="gy-lv">레벨 ${gyNm(s)}${s.n ? ` :: ${esc(s.n)}` : ''}</b>` : `<label>레벨 <input type="number" class="gy-n" data-gl="f" min="1" max="100" value="${s.f}" aria-label="시작 레벨"> ~ <input type="number" class="gy-n" data-gl="t" min="1" max="100" value="${s.t}" aria-label="끝 레벨"></label><b class="gy-cc" aria-hidden="true">::</b><input class="gy-sn" aria-label="구간 이름" data-gf="sn" value="${esc(s.n)}" maxlength="40">`}<b class="gy-cc" aria-hidden="true">::</b><div class="gy-sg" role="group" aria-label="레벨 구간">${g.sg.map((z, i) => `<button data-gd="seg" data-v="${i}" class="${i === gyQ ? 'on' : ''}" aria-pressed="${i === gyQ}" title="${gyNm(z)}레벨${z.n ? `, ${esc(z.n)}` : ''}"><b>${i + 1}구간</b>${gyHas(z) ? '<i class="gy-dot" title="작성함"></i>' : ''}${S.tab === 'chk' && z.st && z.sm?.pb ? `<i class="an-n r" title="꼭 고칠 부위 ${z.sm.pb}개">${z.sm.pb}</i>` : ''}</button>`).join('')}</div>${gyV ? '' : `<button class="gy-pm" data-gd="split" aria-label="구간 추가" title="구간 추가">+</button><button class="gy-pm" data-gd="join" aria-label="구간 빼기" title="구간 빼기"${g.sg.length > 1 ? '' : ' disabled'}>−</button>`}${q.length ? `<b class="gy-cc" aria-hidden="true">::</b><button class="lk" data-gd="quest">필수 퀘스트 ${q.length}개 완료</button>` : ''}</div>`;
+  <div class="gy-r">${gyV ? `<b class="gy-lv">레벨 ${gyNm(s)}${s.n ? ` :: ${esc(s.n)}` : ''}</b>` : `<label>레벨 <input type="number" class="gy-n" data-gl="f" min="1" max="100" value="${s.f}" aria-label="시작 레벨"> ~ <input type="number" class="gy-n" data-gl="t" min="1" max="100" value="${s.t}" aria-label="끝 레벨"></label><b class="gy-cc" aria-hidden="true">::</b><input class="gy-sn" aria-label="구간 이름" data-gf="sn" value="${esc(s.n)}" maxlength="40">`}<b class="gy-cc" aria-hidden="true">::</b><div class="gy-sg" role="group" aria-label="레벨 구간">${g.sg.map((z, i) => `<button data-gd="seg" data-v="${i}" class="${i === gyQ ? 'on' : ''}" aria-pressed="${i === gyQ}" title="${gyNm(z)}레벨${z.n ? `, ${esc(z.n)}` : ''}"><b>${i + 1}구간</b>${gyHas(z) ? '<i class="gy-dot" title="작성함"></i>' : ''}${S.tab === 'chk' && z.st && z.sm?.pb ? `<i class="an-n r" title="꼭 고칠 부위 ${z.sm.pb}개">${z.sm.pb}</i>` : ''}</button>`).join('')}</div>${gyV ? '' : `<button class="gy-pm" data-gd="split" aria-label="구간 추가" title="구간 추가">+</button><button class="gy-pm" data-gd="join" aria-label="구간 빼기" title="구간 빼기"${g.sg.length > 1 ? '' : ' disabled'}>−</button>`}</div>`;
   if (S.tab === 'gin') $('gyb').querySelector('.gy-r')?.remove();
   if (fk) {
     const f = $('gyb').querySelector(`[data-gf="${fk}"],[data-gl="${fk}"],[data-cm="${fk}"]`);
@@ -27927,7 +27929,7 @@ async function gyCopyPob(code, say2) {
 }
 // ---- 게시판·문의·내정보. 남이 쓴 글자는 모두 esc로 막고 넣는다
 const BD_MENU = [
-  ['cm', '커뮤니티', [['notice', '공지사항'], ['free', '자유게시판'], ['build', '빌드 소개'], ['qna', '빌드 Q&A']]],
+  ['cm', '커뮤니티', [['notice', '공지사항'], ['free', '자유게시판'], ['quest', '필수 퀘스트'], ['build', '빌드 소개'], ['qna', '빌드 Q&A']]],
   ['sp', '지원', [['bug', '버그 제보'], ['msg', '문의하기']]]
 ];
 // 빌드 공지는 묶음 밖 맨 위의 단독 메뉴다
@@ -28068,7 +28070,8 @@ async function bdDraw() {
   // 새 화면을 받을 때까지 이전 화면을 두되 누를 수는 없게 한다
   bdEl.inert = true;
   try {
-    if (v.board === 'msg') await bdMsg(v, put);
+    if (v.board === 'quest') put(bdQuest(v));
+    else if (v.board === 'msg') await bdMsg(v, put);
     else if (v.form) await bdForm(v, put);
     else if (v.id) await bdPost(v, put);
     else await bdList(v, put);
@@ -28675,6 +28678,20 @@ $('tabs').addEventListener(
   true
 );
 window.addEventListener('beforeunload', e => bdTyped && e.preventDefault());
+// 필수 퀘스트: 보기만 하는 페이지. 장 버튼을 누르면 그 장만 보인다
+const bdQuest = v => {
+  const n = Math.min(GQ.length - 1, Math.max(0, +v.ch || 0)),
+    [t, Q] = GQ[n],
+    pt = Q.filter(q => q[3] === 'pt').length * 2,
+    etc = Q.filter(q => q[3] !== 'pt').map(q => q[2]);
+  return `${bdBand('필수 퀘스트', '<span class="dim bd-qn">캐릭터에 영구로 남는 보상만 모음. 레벨링 가이드는 구간 끝 레벨까지 받은 것으로 계산함</span>', '')}<div class="ba-t bd-qt" role="tablist" aria-label="장">${GQ.map(([c], i) => `<button type="button" role="tab" data-qc="${i}" aria-selected="${i === n}">${c}</button>`).join('')}</div><section class="bd-card bd-qd"><h3>${t} 진행</h3><p>${Q.map(q => q[0]).filter((z, i, A) => A.indexOf(z) === i).join(' → ')} 순서로 진행함.</p><p>${[pt ? `패시브 +${pt}` : '', ...etc].filter(Boolean).join(', ')} 획득.${Q.filter(q => q[5]).map(q => ` ${q[0]}: ${q[5]}.`).join('')}</p></section><section class="bd-card bd-ql"><table class="spu"><tr><th>지역</th><th>할 일</th><th>보상</th><th>지역 레벨</th><th>고를 것</th></tr>${Q.map(q => `<tr><td><b>${q[0]}</b></td><td>${q[1]}</td><td><b class="w ${q[3]}">${q[2]}</b></td><td>${q[4]}</td><td class="dim">${q[5] || '-'}</td></tr>`).join('')}</table></section>`;
+};
+bdEl.addEventListener('click', e => {
+  const b = e.target.closest('[data-qc]');
+  if (!b || bdV?.board !== 'quest') return;
+  bdV.ch = +b.dataset.qc;
+  bdDraw();
+});
 // ---- 서버 관리 패널 (운영자): 문의 · 신고 · 회원 · 버그 · 삭제 글
 const adD = document.createElement('dialog');
 adD.className = 'dl ad';

@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><title>Exile Sherpa - POE2 빌드</title><link rel="icon" type="image/png" href="favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="boot.js?v=f429fcb0"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=5095aba4"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=b6a4aea2">
+<script src="boot.js?v=d0137192"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=5095aba4"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=b6a4aea2">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -17677,6 +17677,15 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
 #main .ba-t .zrsets .s1.on { border-color: #ff6b6b; }
 #main .ba-t .zrsets .s2.on { border-color: #5fe08a; }
 #main .ba-t .zrsets .s3.on { border-color: #6fb0ff; }
+/* 커뮤니티 필수 퀘스트 */
+.bd-qn { margin-left: 16px; }
+.bd-qt { margin: 14px 0; }
+.bd-qd { padding: 16px 20px; margin-bottom: 14px; }
+.bd-qd h3 { margin: 0 0 8px; color: var(--gold); }
+.bd-qd p { margin: 4px 0; }
+.bd-ql { padding: 8px 20px; }
+.bd-ql table { width: 100%; }
+.bd-ql tr + tr { height: 52px; }
 /* ExileSherpa 골드 디자인 (Agent.CF 시안). html[data-theme=gold] 일 때만 적용 */
 :root[data-theme=gold]{--bg:#14120e;--deep:#12100d;--pan:#25211a;--line:#493f2d;--ink:#faf8f5;--dim:#d1c4ad;--ac:#e8d5c0;--on:#14120e;--df:#6fdcab}
 :root[data-theme=gold] body{background:var(--bg);color:var(--ink)}

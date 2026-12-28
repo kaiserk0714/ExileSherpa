@@ -17670,3 +17670,12 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
 #main .ba-t .zrsets .s1.on { border-color: #ff6b6b; }
 #main .ba-t .zrsets .s2.on { border-color: #5fe08a; }
 #main .ba-t .zrsets .s3.on { border-color: #6fb0ff; }
+/* 커뮤니티 필수 퀘스트 */
+.bd-qn { margin-left: 16px; }
+.bd-qt { margin: 14px 0; }
+.bd-qd { padding: 16px 20px; margin-bottom: 14px; }
+.bd-qd h3 { margin: 0 0 8px; color: var(--gold); }
+.bd-qd p { margin: 4px 0; }
+.bd-ql { padding: 8px 20px; }
+.bd-ql table { width: 100%; }
+.bd-ql tr + tr { height: 52px; }

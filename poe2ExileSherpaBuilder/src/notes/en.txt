@@ -1,3 +1,12 @@
+# 1.73.84 | 2026-12-28 | Changed
+## Essential quests
+- Moved essential quests from the leveling guide to the Community menu
+- View only, no checkmarks
+- Act 1–6 buttons show each act's list and route
+- Removed the quest link at the top of the leveling guide
+## Leveling guide
+- Passive points use a fixed quest level list (same values)
+
 # 1.73.83 | 2026-12-28 | Change
 ## Clear gear cache clears Local Storage
 - Clear gear cache now clears the site's entire Local Storage (same as F12 Clear) and reloads

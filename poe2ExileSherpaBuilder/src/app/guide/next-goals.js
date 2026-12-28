@@ -1,6 +1,8 @@
 // ---- 육성 탭: 레벨 순서대로 할 일
 // 가이드에서는 구간 끝 레벨까지 나오는 필수 퀘스트를 모두 끝낸 것으로 센다
-const gqW = L => GQ.reduce((a, [, Q]) => a + Q.reduce((b, q) => b + (q[3] === 'pt' && q[4] <= L ? 2 : 0), 0), 0),
+// 패시브 +2를 주는 필수 퀘스트의 지역 레벨(게임에 정해진 값, 패치로 바뀔 때만 고침)
+const QPT = [10, 12, 21, 28, 34, 44, 47, 47, 56, 59, 63, 65],
+  gqW = L => QPT.filter(x => x <= L).length * 2,
   lvW = L => (GM ? gqW(L) : ZZ.avail(L)),
   lvP = L => (GM ? Math.min(123, L - 1 + gqW(L)) : Math.min(123, L - 1 + Math.round(24 * Math.min(1, L / 65)))),
   lvAt = k => {

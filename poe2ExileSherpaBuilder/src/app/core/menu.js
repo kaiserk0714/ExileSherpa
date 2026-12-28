@@ -75,7 +75,7 @@ function tabs() {
           s,
           e
         )
-          .filter(([i]) => !['ws', 'gws', 'dps', 'def', 'gdps', 'gdef'].includes(i))
+          .filter(([i]) => !['ws', 'gws', 'dps', 'def', 'gdps', 'gdef', 'gq'].includes(i))
           .map(t => tb(t))
           .join('')}</div>`;
       })

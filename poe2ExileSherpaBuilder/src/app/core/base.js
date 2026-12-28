@@ -324,7 +324,7 @@ async function boot() {
   if (Object.keys(S.rn || {}).length) await loadRN().catch(() => {});
   if (/[?&]news\b/.test(location.search)) {
     S.tab = 'news';
-    history.replaceState(null, '', location.pathname + location.hash);
+    history.replaceState(history.state, '', location.pathname + location.hash);
   }
   tabs();
   form();

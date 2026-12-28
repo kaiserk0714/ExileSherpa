@@ -13,7 +13,7 @@ window.AT = document.currentScript.src.replace(/[^/]*$/, '');
     try {
       localStorage.setItem('poe2gen', JSON.stringify({ ...g, lang: h }));
     } catch (e) {}
-    history.replaceState(null, '', location.pathname + location.search);
+    history.replaceState(history.state, '', location.pathname + location.search);
   }
   window.LG = l;
   // 고른 디자인은 그리기 전에 붙여 깜빡임을 막는다

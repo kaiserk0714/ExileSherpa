@@ -327,7 +327,7 @@ async function boot() {
   if (Object.keys(S.rn || {}).length) await loadRN().catch(() => {});
   if (/[?&]news\b/.test(location.search)) {
     S.tab = 'news';
-    history.replaceState(null, '', location.pathname + location.hash);
+    history.replaceState(history.state, '', location.pathname + location.hash);
   }
   tabs();
   form();
@@ -412,7 +412,7 @@ function mgUp() {
   const c = mgOf(curT());
   if (c !== mgL) {
     // 게시판에서 새로고침한 때는 접어 둔 묶음을 펼치지 않는다
-    const open = mgL || !/^#b=/.test(location.hash);
+    const open = mgL || !(history.state?.bd || /^#b=/.test(location.hash));
     mgL = c;
     if (open) {
       MG = { [c]: 1 };
@@ -26704,13 +26704,14 @@ function bdClose() {
   bdEl.inert = false;
   $('main').classList.remove('bdm');
   bdMenu();
-  if (/^#b=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  if (history.state?.bd || /^#b=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
 }
-// 새로고침하면 주소에 적힌 게시판으로 돌아온다
+// 새로고침하면 보던 게시판으로 돌아온다. 예전의 #b= 주소도 받는다
 function bdBoot() {
   const h = new URLSearchParams(location.hash.slice(1)),
-    board = h.get('b');
-  if (BD_NAME[board]) bdGo({ board, id: +h.get('id') || undefined, page: +h.get('p') || undefined });
+    s = h.has('b') ? { board: h.get('b'), id: h.get('id'), page: h.get('p') } : history.state?.bd || {},
+    board = s.board;
+  if (BD_NAME[board]) bdGo({ board, id: +s.id || undefined, page: +s.page || undefined });
   // 첫 페이지에서 들어오면 맨 위 공지사항을 연다. 패치 노트로 온 때는 그대로 둔다
   else if (fromHome && S.tab !== 'news') bdGo({ board: 'build_notice' });
 }
@@ -26728,7 +26729,7 @@ function bdGo(v) {
   bdV = v;
   bdTyped = 0;
   bdEl.hidden = false;
-  history.replaceState(null, '', `${location.pathname}${location.search}#b=${v.board}${v.id && !v.form ? `&id=${v.id}` : ''}${v.page > 1 ? `&p=${v.page}` : ''}`);
+  history.replaceState({ bd: { board: v.board, id: v.form ? 0 : v.id, page: v.page } }, '', location.pathname + location.search);
   $('main').classList.add('bdm');
   bdMenu();
   auNews();

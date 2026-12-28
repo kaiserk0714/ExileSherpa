@@ -13,7 +13,7 @@ window.AT = document.currentScript.src.replace(/[^/]*$/, '');
     try {
       localStorage.setItem('poe2gen', JSON.stringify({ ...g, lang: h }));
     } catch (e) {}
-    history.replaceState(null, '', location.pathname + location.search);
+    history.replaceState(history.state, '', location.pathname + location.search);
   }
   window.LG = l;
   // 고른 디자인은 그리기 전에 붙여 깜빡임을 막는다
@@ -21,7 +21,7 @@ window.AT = document.currentScript.src.replace(/[^/]*$/, '');
     if (localStorage.getItem('poe2theme') === 'gold') document.documentElement.dataset.theme = 'gold';
   } catch (e) {}
   document.documentElement.lang = l;
-  const u = AT + (l === 'en' ? 'app.en.js?v=8a88aaa9' : 'app.js?v=52d3d986'),
+  const u = AT + (l === 'en' ? 'app.en.js?v=c5cb90f9' : 'app.js?v=67231059'),
     k = document.createElement('link');
   k.rel = 'preload';
   k.as = 'script';

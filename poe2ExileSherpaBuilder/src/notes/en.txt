@@ -1,3 +1,7 @@
+# 1.73.37 | 2026-12-28 | Added
+## Development rules
+- Added a resolution rule (develop for FHD) to checkRule.md
+
 # 1.73.36 | 2026-12-28 | Changed
 ## Suggested passives
 - Pick nodes to remove and add, and the window over the map shows what that swap changes (DPS, Defence, Utility, points needed, nodes lost with it). You can pick several

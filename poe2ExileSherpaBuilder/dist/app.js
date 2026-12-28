@@ -431,7 +431,7 @@ const TGP = { asc: '빌드 보기', gin: '레벨링 가이드', help: '도움말
     ['ws', '무기 세트'],
     ['dps', 'DPS 분석'],
     ['def', '생존 분석'],
-    ['chk', '최종 분석'],
+    ['chk', '빌드 분석'],
     ['gin', '가이드 설명'],
     ['gasc', '전직'],
     ['gtree', '패시브'],
@@ -441,7 +441,7 @@ const TGP = { asc: '빌드 보기', gin: '레벨링 가이드', help: '도움말
     ['gq', '필수 퀘스트'],
     ['gdps', 'DPS 분석'],
     ['gdef', '생존 분석'],
-    ['gchk', '최종 분석'],
+    ['gchk', '빌드 분석'],
     ['lvl', '다음 목표'],
     ['help', '사용방법']
   ];
@@ -511,7 +511,7 @@ function tabs() {
   if (GM && !GTI[S.tab] && !['gin', 'gq', 'help', 'news'].includes(S.tab)) S.tab = 'asc';
   if (!TABS.some(t => t[0] === S.tab)) S.tab = 'asc';
   const tb = ([i, t], c = '') =>
-    `<button role="tab"${c} id="b-${i}" aria-controls="t-${i}" aria-selected="${curT() === i || curT() === { gem: 'ws', ggem: 'gws' }[i]}" data-v="${i}">${t}</button>`;
+    `<button role="tab"${c} id="b-${i}" aria-controls="t-${i}" aria-selected="${curT() === i || curT() === { gem: 'ws', ggem: 'gws' }[i] || (i === 'chk' && /^(dps|def)$/.test(curT())) || (i === 'gchk' && /^g(dps|def)$/.test(curT()))}" data-v="${i}">${t}</button>`;
   $('tabs').innerHTML =
     tb(TABS[0], ' class="solo"') +
     Object.keys(TGP)
@@ -522,7 +522,7 @@ function tabs() {
           s,
           e
         )
-          .filter(([i]) => i !== 'ws' && i !== 'gws')
+          .filter(([i]) => !['ws', 'gws', 'dps', 'def', 'gdps', 'gdef'].includes(i))
           .map(t => tb(t))
           .join('')}</div>`;
       })

@@ -64,7 +64,7 @@ function tabs() {
   if (GM && !GTI[S.tab] && !['gin', 'gq', 'help', 'news'].includes(S.tab)) S.tab = 'asc';
   if (!TABS.some(t => t[0] === S.tab)) S.tab = 'asc';
   const tb = ([i, t], c = '') =>
-    `<button role="tab"${c} id="b-${i}" aria-controls="t-${i}" aria-selected="${curT() === i || curT() === { gem: 'ws', ggem: 'gws' }[i]}" data-v="${i}">${t}</button>`;
+    `<button role="tab"${c} id="b-${i}" aria-controls="t-${i}" aria-selected="${curT() === i || curT() === { gem: 'ws', ggem: 'gws' }[i] || (i === 'chk' && /^(dps|def)$/.test(curT())) || (i === 'gchk' && /^g(dps|def)$/.test(curT()))}" data-v="${i}">${t}</button>`;
   $('tabs').innerHTML =
     tb(TABS[0], ' class="solo"') +
     Object.keys(TGP)
@@ -75,7 +75,7 @@ function tabs() {
           s,
           e
         )
-          .filter(([i]) => i !== 'ws' && i !== 'gws')
+          .filter(([i]) => !['ws', 'gws', 'dps', 'def', 'gdps', 'gdef'].includes(i))
           .map(t => tb(t))
           .join('')}</div>`;
       })

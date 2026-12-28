@@ -1,3 +1,12 @@
+# 1.73.55 | 2026-12-28 | Changed
+## Build analysis
+- Merged DPS, survival and final analysis into one Build analysis menu
+- Split it into 6 tabs: Overview, DPS, Conditional DPS, Survival, Resources, Spirit gems
+- Added formulas to max hit
+- Added sustainable damage over time
+- Added preview and apply buttons to spirit gems
+- Applied the same to the leveling guide
+
 # 1.73.54 | 2026-12-28 | Added
 ## Leveling guide
 - The guide passive map also shows quest rewards on the centre ring. Rewards from required quests up to the segment end level are bright, the rest dark. Hover shows the effect and where to get it

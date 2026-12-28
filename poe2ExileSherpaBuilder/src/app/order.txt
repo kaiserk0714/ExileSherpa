@@ -90,6 +90,7 @@ guide/level-steps.js
 passive/double-click.js
 guide/passive-stages.js
 stats/analysis-screen.js
+stats/build-analysis.js
 guide/class-pick.js
 passive/build-edit.js
 passive/quest-rewards.js

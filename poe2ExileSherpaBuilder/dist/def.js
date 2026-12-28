@@ -988,6 +988,7 @@ function makeDef(D, E) {
     ward = wdV;
     return {
       ...A,
+      hx: { pool, chP, ar: a, ae: CO.ae, pdr: Math.min(90, CO.pdr), rp: [0, 1, 2, 3].map(rp) }, // 최대 피격 한계 계산 근거
       ward,
       life,
       mana,

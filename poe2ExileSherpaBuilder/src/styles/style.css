@@ -17111,3 +17111,13 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
 .noxv > small {
   margin-top: 4px;
 }
+
+/* GGG 비공식 고지: PC는 화면 맨 아래(왼쪽 고정 자리 오른쪽), 휴대폰은 내용 끝 */
+#ggg { flex: none; margin: 0; padding: 4px 12px; font-size: 12px; line-height: 1.5; text-align: center; color: var(--dim); background: var(--rail); border-top: 1px solid var(--line); }
+@media (min-width: 861px) {
+  :root { --ggg: 27px; }
+  #ggg { height: var(--ggg); box-sizing: border-box; margin-left: var(--side); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #tabs { margin-bottom: calc(var(--foot) - var(--ggg)); }
+  .nw #ggg { margin-left: 0; }
+  .nw #tabs { margin-bottom: 0; }
+}

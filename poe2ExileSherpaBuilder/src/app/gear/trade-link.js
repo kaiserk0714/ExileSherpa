@@ -80,8 +80,8 @@ const tuq = u => {
     return turl({
       status: { option: trS().st },
       filters: { ...trRty('u'), ...P },
-      name: (k && u.k) || u.n,
-      type: (k && u.bk) || u.b,
+      // 고유는 두 줄(이름 + 베이스)을 합친 것이 이름이다
+      name: `${(k && u.k) || u.n} ${(k && u.bk) || u.b}`,
       stats: [{ type: 'and', filters: [] }]
     });
   },

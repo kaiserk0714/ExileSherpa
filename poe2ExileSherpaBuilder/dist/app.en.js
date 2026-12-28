@@ -25014,20 +25014,23 @@ const QRW = {
   44745: [6, 'Vorana\'s Boon', 'Exploration log', ''],
   7753: [6, 'Uhtred\'s Boon', 'Exploration log', '']
 };
+// 레벨링 가이드: 구간 끝 레벨까지의 필수 퀘스트를 다 깬 것으로 본다(필수 퀘스트 화면과 같은 지역 레벨)
+const QLV = { 34570: 2, 46213: 11, 17386: 15, 22820: 21, 49308: 30, 52660: 35, 49123: 37, 14354: 40, 61963: 46, 64768: 46, 9654: 46, 30762: 47, 61559: 47, 7855: 47, 48343: 55, 55625: 58 };
 let qSel = null,
   qHov = null;
-const qOn = () => !!(IM && !GM && !plE() && KOI?.Q && taOK() && TA.d.qn),
-  qHas = i => IM.q.includes(i),
+const qOn = () => !!((IM || GM) && KOI?.Q && taOK() && TA.d.qn),
+  qPk = i => (IM ? IM.pick[i] : undefined),
+  qHas = i => (IM ? IM.q.includes(i) : QLV[i] !== undefined && QLV[i] <= S.lv),
   qKo = l => (/^\+\d+ to Spirit$/.test(l) ? T(`Spirit +${parseInt(l.slice(1))}`, l) : koL(l)).replace(/^(.*?) (\d+)%$/, (m, a, b) => (/저항$/.test(a) ? `${a} +${b}%` : m)),
   // 받은 보상은 고른 효과까지, 안 받았으면 고정 효과만(고르는 보상은 null)
-  qEf = i => (qHas(i) ? [...KOI.Q[i][0], ...(KOI.Q[i][1][IM.pick[i]] || [])] : KOI.Q[i][0].length ? KOI.Q[i][0] : null),
+  qEf = i => (qHas(i) && (qPk(i) !== undefined || !Object.keys(KOI.Q[i][1]).length) ? [...KOI.Q[i][0], ...(KOI.Q[i][1][qPk(i)] || [])] : KOI.Q[i][0].length ? KOI.Q[i][0] : null),
   qOpt = i => Object.values(KOI.Q[i][1]).map(L => L.map(qKo).join(', ')),
   qPic = i => {
     const z = TA.d.qn[i],
-      p = qHas(i) && z[3][IM.pick[i]];
+      p = qHas(i) && z[3][qPk(i)];
     return p || z[2];
   },
-  qNm = i => (qHas(i) && QRW[i][4]?.[IM.pick[i]]) || QRW[i][1],
+  qNm = i => (qHas(i) && QRW[i][4]?.[qPk(i)]) || QRW[i][1],
   qN = () => Object.keys(QRW).filter(i => QRW[i][0] < 6 && qHas(+i)).length,
   qIcH = (i, w) => {
     const f = TA.d.f['quest-art'][(qHas(i) ? 'on:' : 'off:') + qPic(i)],
@@ -25098,8 +25101,8 @@ function qPop() {
     nk = Object.keys(KOI.Q[i][1]).length;
   t.id = 'qpop';
   t.className = 'qpop';
-  t.innerHTML = `<div class="qph">${qIcH(i, 52)}<b>${esc(qNm(i))}</b> <span class="tg${o ? ' t2' : ''}">${o ? 'Received' : 'Missing'}</span></div><ul>${(e ? e.map(qKo) : qOpt(i)).map(l => `<li>${esc(l)}</li>`).join('')}</ul>${e ? '' : `<p class="qw">A reward where you pick one of ${nk}.</p>`}<h4>From</h4><p>${a[0] < 6 ? `Act ${a[0]} ${esc(a[3])}<br>` : ''}${esc(a[2])}</p>${o && nk > 1 ? `<h4>Rewards not picked</h4><p class="dim">${Object.entries(KOI.Q[i][1])
-    .filter(q => +q[0] !== IM.pick[i])
+  t.innerHTML = `<div class="qph">${qIcH(i, 52)}<b>${esc(qNm(i))}</b> <span class="tg${o ? ' t2' : ''}">${o ? 'Received' : 'Missing'}</span></div><ul>${(e ? e.map(qKo) : qOpt(i)).map(l => `<li>${esc(l)}</li>`).join('')}</ul>${e ? '' : `<p class="qw">A reward where you pick one of ${nk}.</p>`}${GM ? `<p class="dim">${o ? `A reward received by the level ${S.lv} segment.` : `An area level ${QLV[i] ?? '-'} quest, not reached in this segment yet.`}</p>` : ''}<h4>From</h4><p>${a[0] < 6 ? `Act ${a[0]} ${esc(a[3])}<br>` : ''}${esc(a[2])}</p>${o && nk > 1 && qPk(i) !== undefined ? `<h4>Rewards not picked</h4><p class="dim">${Object.entries(KOI.Q[i][1])
+    .filter(q => +q[0] !== qPk(i))
     .map(q => esc(q[1].map(qKo).join(', ')))
     .join('<br>')}</p>` : ''}`;
   $('t-tree').querySelector('.cvb').append(t);

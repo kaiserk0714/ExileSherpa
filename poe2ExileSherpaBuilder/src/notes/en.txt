@@ -1,3 +1,7 @@
+# 1.73.54 | 2026-12-28 | Added
+## Leveling guide
+- The guide passive map also shows quest rewards on the centre ring. Rewards from required quests up to the segment end level are bright, the rest dark. Hover shows the effect and where to get it
+
 # 1.73.53 | 2026-12-28 | Changed
 ## Ascendancy
 - The ascendancy art now has the official ring frame, and the board is square so the art shows larger

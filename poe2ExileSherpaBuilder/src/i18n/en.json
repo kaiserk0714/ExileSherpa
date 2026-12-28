@@ -4180,5 +4180,7 @@
 "혈족 유물": "Clan Relics",
 "화염 핵": "The Flame Core",
 "퀘스트 보상 §": "Quest rewards \u00a7",
-"§에서 고름": "Picked for §"
+"§에서 고름": "Picked for §",
+"§레벨 구간까지 받는 보상이에요.": "A reward received by the level § segment.",
+"지역 §레벨 퀘스트라 이 구간에서는 아직 못 받아요.": "An area level § quest, not reached in this segment yet."
 }

@@ -1320,7 +1320,14 @@ function makeCalc(D, E) {
       K = n => p.k.filter(z => z[0] === n).reduce((a, z) => a + z[1], 0);
     // 생명력 비용에 따라 붙는 피해: 주력 스킬 한 번의 생명력 비용 (생존 계산과 같은 값)
     let lc = null;
-    const lcOf = () => (lc ??= (api.dfn && CN ? api.dfn(r, CN, o.uni || {}, null).cost(glv)?.life : 0) || 0);
+    const lcOf = () => {
+      if (lc === null) lc = LC?.get(glv) ?? null;
+      if (lc === null) {
+        lc = (api.dfn && CN ? api.dfn(r, CN, o.uni || {}, null).cost(glv)?.life : 0) || 0;
+        LC?.set(glv, lc);
+      }
+      return lc;
+    };
     for (const m of BK.flatLC || NO) {
       const f = { k: 'flat', v: Math.floor((lcOf() * m.v) / 100 + 1e-6), t: m.t, c: 0 };
       M.push(f);
@@ -1856,8 +1863,26 @@ function makeCalc(D, E) {
   };
   const runW = (r, o, L, W, p, c) => (W && W.h && !p.min ? cmb(run(r, o, L, W.h[0], p, c), run(r, o, L, W.h[1], p, c)) : run(r, o, L, W, p, c));
   let CN = null; // 지금 계산 중인 노드 (생명력 비용 계산용)
+  // 같은 빌드로 여러 번 계산할 때 생명력 비용(젬 레벨마다 하나)을 한 번만 구한다
+  let LC = null;
+  const lcKeep = nodes => {
+    const m = new Map();
+    return f => {
+      const a = CN,
+        b = LC;
+      CN = nodes;
+      LC = m;
+      try {
+        return f();
+      } finally {
+        CN = a;
+        LC = b;
+      }
+    };
+  };
   function calc(r, o, nodes) {
     CN = nodes;
+    const kp = lcKeep(nodes);
     r.nocrit = hasN(r, o, nodes, 'Resolute Technique');
     r.nomin = /^Skeletal/.test(r.P.g.n) && hasN(r, o, nodes, 'Umbral Well');
     const { S, W } = sources(r, o, nodes),
@@ -1878,13 +1903,13 @@ function makeCalc(D, E) {
       },
       c0 = !!(Q0 && Q0.c),
       k0 = Q0 ? Q0.k : 1;
-    const R = ps.map((p, i) => ({ i, l: p.l, a: kx(runW(r, o, L, W, p, c0)), b: kx(runW(r, o, L, W, p, true)) }));
+    const R = kp(() => ps.map((p, i) => ({ i, l: p.l, a: kx(runW(r, o, L, W, p, c0)), b: kx(runW(r, o, L, W, p, true)) })));
     let m = o.part != null && R[o.part] ? o.part : R.reduce((b, x) => (x.a.dps > R[b].a.dps && !VAR.test(x.l) ? x.i : b), 0);
     const X = R[m];
     let TG = null;
     const wo = f => {
       const Q = S.filter(s => !f(s)).flatMap(s => s.L);
-      return [runW(r, o, Q, W, ps[m], c0).dps * k0, runW(r, o, Q, W, ps[m], true).dps * k0];
+      return kp(() => [runW(r, o, Q, W, ps[m], c0).dps * k0, runW(r, o, Q, W, ps[m], true).dps * k0]);
     };
     return {
       R,
@@ -2091,13 +2116,13 @@ function makeCalc(D, E) {
       nodes = r.T.order;
     r.nocrit = hasN(r, o, nodes, 'Resolute Technique');
     const { S, W } = sources(r, o, nodes),
-      base = S.flatMap(s => s.L);
-    const m = ps
-        .map((p, i) => [run(r, o, base, W, p, false).dps, i])
+      base = S.flatMap(s => s.L),
+      kp = lcKeep(nodes);
+    const m = kp(() => ps.map((p, i) => [run(r, o, base, W, p, false).dps, i]))
         .filter(z => !VAR.test(ps[z[1]].l))
         .sort((a, b) => b[0] - a[0])[0],
       p = ps[m ? m[1] : 0],
-      f = L => mix(run(r, o, L, W, p, false).dps, run(r, o, L, W, p, true).dps, 0.4),
+      f = L => kp(() => mix(run(r, o, L, W, p, false).dps, run(r, o, L, W, p, true).dps, 0.4)),
       cur = f(base);
     if (!(cur > 0)) return null;
     const sv = svOf(r, nodes),
@@ -2183,9 +2208,11 @@ function makeCalc(D, E) {
     const { S, W } = sources(r, o, nodes),
       L = S.flatMap(s => s.L);
     let b = 0;
-    ps.forEach(p => {
-      if (!VAR.test(p.l) || ps.length === 1) b = Math.max(b, mix(run(r, o, L, W, p, false).dps, run(r, o, L, W, p, true).dps, 0.4));
-    });
+    lcKeep(nodes)(() =>
+      ps.forEach(p => {
+        if (!VAR.test(p.l) || ps.length === 1) b = Math.max(b, mix(run(r, o, L, W, p, false).dps, run(r, o, L, W, p, true).dps, 0.4));
+      })
+    );
     if (!(b > 0)) return null;
     let d = 0;
     const sv = svOf(r, nodes);

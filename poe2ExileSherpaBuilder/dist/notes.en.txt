@@ -1,3 +1,8 @@
+# 1.73.49 | 2026-12-28 | Fixed
+## Speed
+- Suggestions refill faster after swapping, adding or removing nodes and after gear changes (about 6 s to 1.7 s on a Titan build)
+- The same life cost was recalculated for every candidate node and is now worked out once. DPS and suggestions stay the same
+
 # 1.73.48 | 2026-12-28 | Changed
 ## Speed
 - Account info and Announcements appear sooner after a refresh. Server requests are sent together, and the last seen content shows first until the new one arrives

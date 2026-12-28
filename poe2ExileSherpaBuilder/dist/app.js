@@ -4162,6 +4162,15 @@ const adIn = z => {
 };
 // 점검을 한 화면(16ms)보다 짧게 잘라 돌려서 그동안에도 버튼이 눌리게 한다. 새 점검이 시작되면 그만둔다
 let adRun = 0;
+// setTimeout은 되풀이하면 브라우저가 한 번에 4ms씩 더 기다리게 해서 메시지로 쉰다
+const adCh = new MessageChannel(),
+  adQ = [];
+adCh.port1.onmessage = () => adQ.shift()?.();
+const adGap = () =>
+  new Promise(ok => {
+    adQ.push(ok);
+    adCh.port2.postMessage(0);
+  });
 async function adSlice(g, id) {
   for (;;) {
     const t = performance.now();
@@ -4169,7 +4178,7 @@ async function adSlice(g, id) {
       const z = g.next();
       if (z.done) return z.value;
     } while (performance.now() - t < 12);
-    await new Promise(ok => setTimeout(ok));
+    await adGap();
     if (id !== adRun) return null;
   }
 }

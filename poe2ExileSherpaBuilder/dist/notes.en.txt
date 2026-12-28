@@ -1,3 +1,7 @@
+# 1.73.14 | 2026-12-28 | Changed
+## Repository
+- Updated the patch number rule in checkRule.md. ship.sh changes the version and the LastPatchNumber file name, so no manual rename is needed
+
 # 1.73.13 | 2026-12-28 | Changed
 ## Repository
 - The ship script now renames cowork/LastPatchNumber to the new version too

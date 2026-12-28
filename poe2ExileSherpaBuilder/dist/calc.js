@@ -272,6 +272,15 @@ function makeCalc(D, E) {
       const q = t.match(/^([\d.]+)% more maximum (\w+) damage$/);
       if (q && TY.includes(q[2])) return [{ k: 'mx', v: +q[1], t: [q[2]], c: 0 }];
     }
+    if (/^you deal no damage over time$/.test(t)) return [{ k: 'nodot', v: 1, c: 0 }]; // PoB DealNoDamageOverTime
+    // 컬링 스트라이크 (PoB ModParser 5650~5659)
+    if (/^(you have )?culling strike$/.test(t) || (/^(culling strike with melee weapons|melee weapon attacks have culling strike)$/.test(t) && P.k.melee && P.k.attack))
+      return [{ k: 'cull', v: 1, c: 0 }];
+    if (/^(your )?critical (hits|strikes) have culling strike$/.test(t)) return /strikes/.test(t) && !P.k.strike ? [] : [{ k: 'ccull', v: 1, c: 0 }];
+    {
+      const q = t.match(/^([\d.]+)% (increased|reduced) culling strike threshold$/);
+      if (q) return [{ k: 'culli', v: q[2] === 'reduced' ? -q[1] : +q[1], c: 0 }];
+    }
     if (/^(you have )?no critical damage bonus|critical hits deal no|have no critical damage bonus$/.test(t) && !/against you|enem/.test(t))
       return [{ k: 'cdm', v: -100, c: 0 }];
     if (/\brage\b/.test(t) && !P.minion) {
@@ -353,7 +362,7 @@ function makeCalc(D, E) {
     }
     if (P.minion && (m = t.match(/^([\d.]+) to ([\d.]+) (?:added |additional )attack (\w+) damage$/)))
       add('flat', (+m[1] + +m[2]) / 2, { t: [m[3]] });
-    else if ((m = t.match(/adds ([\d.]+) to ([\d.]+) (\w+) damage/))) add('flat', (+m[1] + +m[2]) / 2, { t: [m[3]] });
+    else if ((m = t.match(/adds ([\d.]+) to ([\d.]+) (\w+) damage/))) add('flat', (+m[1] + +m[2]) / 2, { t: [m[3]], lo: +m[1], hi: +m[2] });
     // 전직 노드(카루이 유물): 생명력 비용의 N%만큼 공격에 추가 물리 피해. PoB PercentStat LifeCost, 내림
     else if ((m = t.match(/^attacks gain added physical damage equal to ([\d.]+)% of their life cost$/))) {
       if (P.k.attack && !P.minion) add('flatLC', +m[1], { t: ['physical'] });
@@ -1317,6 +1326,17 @@ function makeCalc(D, E) {
       rate = 1 / (c.ct || 1);
       cc = p.cc || 0;
     }
+    // 최소·최대 피해 (PoB처럼 따로 계산해 상태 이상 굴림에 쓴다). 무기 공격과 스킬 기본 피해만
+    const fl = (t, i) => (BK.flat || NO).reduce((a, m) => a + (m.t && m.t.includes(t) ? (i ? m.hi ?? m.v : m.lo ?? m.v) : 0), 0);
+    let dMM = null;
+    if (!part.min && !p.wt && p.bm && W && W.rg)
+      dMM = [0, 1].map(i => {
+        const d = {};
+        for (const t of TY) d[t] = ((W.rg[t] ? W.rg[t][i] : 0) + fl(t, i)) * at(p.bm);
+        for (const t in p.d) if (p.d[t][0].length) d[t] += at(p.d[t][i]);
+        return d;
+      });
+    else if (!part.min && !p.wt && !p.bm && !p.cl) dMM = [0, 1].map(i => Object.fromEntries(TY.map(t => [t, p.d[t] && p.d[t][0].length ? at(p.d[t][i]) : 0])));
     const cv = {};
     let ct = 0;
     for (const t of [...ELS, 'chaos']) {
@@ -1330,6 +1350,12 @@ function makeCalc(D, E) {
         dmg[t] += (ph * cv[t] * f) / 100;
       }
       dmg.physical = ph * (1 - Math.min(100, ct) / 100);
+      if (dMM)
+        for (const d of dMM) {
+          const q = d.physical;
+          for (const t in cv) d[t] += (q * cv[t] * f) / 100;
+          d.physical = q * (1 - Math.min(100, ct) / 100);
+        }
     }
     const CV = M.filter(m => m.k === 'conv' && TY.includes(m.t[0]));
     if (CV.length) {
@@ -1344,6 +1370,20 @@ function makeCalc(D, E) {
           dmg[m.t[0]] += (s0[f] * m.v * z) / 100;
         }
       }
+      if (dMM)
+        for (const d of dMM) {
+          const s1 = { ...d };
+          for (const f of TY) {
+            const L = CV.filter(m => m.f === f || (m.f === 'elemental' && ELS.includes(f))),
+              q = L.reduce((a, m) => a + m.v, 0);
+            if (!q || !s1[f]) continue;
+            const z = q > 100 ? 100 / q : 1;
+            for (const m of L) {
+              d[f] -= (s1[f] * m.v * z) / 100;
+              d[m.t[0]] += (s1[f] * m.v * z) / 100;
+            }
+          }
+        }
     }
     // 함성으로 강화된 공격의 평균: 유지율만큼만 반영
     let aftC = 0,
@@ -1411,6 +1451,14 @@ function makeCalc(D, E) {
       if (v) GC.push(['fire', v]);
     }
     for (const [t, v] of GC) dmg[t] += (tot * v) / 100;
+    if (dMM)
+      for (const d of dMM) {
+        const c0 = { ...d },
+          t0 = TY.reduce((a, t) => a + c0[t], 0);
+        for (const m of M) if (m.k === 'gainLC') d[m.t[0]] += (t0 * Math.min(40, m.v * Math.floor(lcOf() / 20 + 0.0001))) / 100;
+        for (const m of M) if (m.k === 'gain') d[m.t[0]] += ((m.f ? c0[m.f] : t0) * m.v) / 100;
+        for (const [t, v] of GC) d[t] += (t0 * v) / 100;
+      }
     let fin = 1;
     if (!p.px) for (const [k, v] of p.k) if (/^(active_skill_damage|support_\w+_damage)_\+%_final$/.test(k)) fin *= 1 + v / 100;
     if (!p.px && P.k.dual && K('active_skill_damage_+%_final_while_dual_wielding'))
@@ -1484,6 +1532,8 @@ function makeCalc(D, E) {
           rs[t] = Math.min(0, rs[t]);
         }),
       lvE = !foe.g && r.o.lv < 65 ? r.o.lv : foe.lv;
+    // 적출 광란 소모 증폭: PoB 스킬 증폭이라 방어도 계산과 상태 이상 원천 피해에도 들어간다 (스킬 목록 증폭 곱은 둘째 자리 반올림)
+    const EVM = g.n === 'Eviscerate' && (cond || (CF0 && CF0.useFrenzyCharges)) ? Math.floor((1 + (12 - 1) * 0.025) * 100 + 0.5) / 100 : 1;
     let hit = 0;
     const by = {};
     const cr = !!BK.critres;
@@ -1493,8 +1543,7 @@ function makeCalc(D, E) {
         const A = Math.max(0, (foe.A ?? Math.round(D.MA[lvE - 1] * (1 + foe.a / 100))) - sum('ignA')); // PoB: 적 방어도 기본값은 반올림
         // 방어도는 한 방이 클수록 덜 막으므로 치명타를 따로 계산한다
         const red = q => (q > 0 ? q * (1 - A / (A + 10 * q)) : 0),
-          // PoB: 스킬 증폭(적출의 광란 소모 등)까지 붙은 한 방 크기로 방어도를 계산한다
-          E = g.n === 'Eviscerate' && (cond || (CF0 && CF0.useFrenzyCharges)) ? Math.floor((1 + (12 - 1) * 0.025) * 100 + 0.5) / 100 : 1;
+          E = EVM;
         by[t] = (red(pre[t] * E) * (1 - cch) + red(pre[t] * E * (1 + cb)) * cch) / E;
         f = pre[t] ? by[t] / pre[t] / cm : 1;
       } else {
@@ -1517,7 +1566,7 @@ function makeCalc(D, E) {
     if (g.n === 'Eviscerate' && (cond || (CF0 && CF0.useFrenzyCharges))) {
       const n = 12;
       evR = n / (1 + n / 5.8);
-      const ev = Math.floor((1 + (n - 1) * 0.025) * 100 + 0.5) / 100; // PoB: 스킬 목록의 증폭 곱도 둘째 자리 반올림
+      const ev = EVM;
       hit *= ev;
       for (const t in by) by[t] *= ev;
     }
@@ -1593,6 +1642,7 @@ function makeCalc(D, E) {
     const av = { p: (pre.physical + pre.chaos) * cm, b: pre.physical * cm, i: pre.fire * cm };
     // PoB와 같은 순서: 확률 x 지속시간 x 명중 횟수로 평균 중첩을 구하고, 겹칠수록 큰 피해와 치명타 쪽으로 당긴다
     const lot = t => {
+        if (dMM && dMM[1][t] > 0) return dMM[0][t] / (dMM[0][t] + dMM[1][t]);
         const q = wpn && W.rg && W.rg[t];
         return q && q[1] > 0 ? q[0] / (q[0] + q[1]) : wpn ? W.lo : 0.4;
       },
@@ -1614,6 +1664,7 @@ function makeCalc(D, E) {
       xi[a] = { dur, st: Math.min(st, n), n, per: (rate * hc * both * (mult || sl) * ch) };
       x[a] =
         base *
+        EVM *
         rg *
         (1 + cc2 * cb) *
         per *
@@ -1707,9 +1758,15 @@ function makeCalc(D, E) {
             mul('dotm') *
             (t === 'chaos' ? 1 - rs.chaos / 100 : t === 'physical' ? 1 : 1 - Math.max(Math.min(0, rs[t]), rs[t] - sum('pen', t)) / 100);
       }
+    if (BK.nodot) for (const k in x) delete x[k];
     const cnt = g.n === 'Wolf Pack' ? 3 + Math.floor((glv - 1) / 6) : part.min && r.S.main ? r.S.main.n : 1,
       ex = Object.values(x).reduce((a, b) => a + b, 0);
-    return { sg, sl, hit, dps: (dps + ex) * cnt, hd: dps * cnt, x, xi, cch, cb, rate, spd, hc, glv, lim, by, sh, cnt, both };
+    // 컬링 DPS: PoB CalcOffence 4363~4376, 6983 (적 등급 기준치 gameConstants CullingStrike*Threshold: 일반 35, 고유 5)
+    const cuT = o.boss > 0 ? 5 : 35,
+      cuC = BK.ccull ? Math.min(cuT, cuT * (1 - Math.pow(1 - cch, hc * rate * both * mult))) : 0,
+      cu = mult > 0 ? Math.max(cuC, BK.cull ? cuT : 0) * (1 + sum('culli') / 100) : 0,
+      cuM = 100 / (100 - cu);
+    return { cu, sg, sl, hit, dps: (dps + ex) * cnt * cuM, hd: dps * cnt, x, xi, cch, cb, rate, spd, hc, glv, lim, by, sh, cnt, both };
   }
   const mix = (a, b, w) => (a > 0 && b > 0 ? Math.pow(a, 1 - w) * Math.pow(b, w) : a * (1 - w) + b * w);
   function parts(g) {
@@ -1724,7 +1781,16 @@ function makeCalc(D, E) {
       mn = (u, v) => (u + v) / 2,
       hm = (u, v) => (u > 0 && v > 0 ? 2 / (1 / u + 1 / v) : mn(u, v)),
       ob = (f, X, Y) => Object.fromEntries([...new Set([...Object.keys(X), ...Object.keys(Y)])].map(k => [k, f(X[k] || 0, Y[k] || 0)]));
-    return { ...a, hit: mn(a.hit, b.hit), dps: w(a.dps, b.dps), hd: w(a.hd, b.hd), x: ob(w, a.x, b.x), cch: mn(a.cch, b.cch), cb: mn(a.cb, b.cb), rate: hm(A, B), spd: hm(a.spd, b.spd), hc: mn(a.hc, b.hc), by: ob(mn, a.by, b.by) };
+    // 상태 이상: PoB CHANCE_AILMENT — 중첩이 가득 차는 비율만큼 센 손의 피해를 쓴다
+    const x = ob(w, a.x, b.x);
+    for (const k in a.xi || {})
+      if (k in a.x && k in b.x) {
+        const q = Math.min(1, a.xi[k].st / a.xi[k].n);
+        x[k] = Math.max(a.x[k], b.x[k]) * q + Math.min(a.x[k], b.x[k]) * (1 - q);
+      }
+    const hd = w(a.hd, b.hd),
+      cu = Math.max(a.cu || 0, b.cu || 0);
+    return { ...a, cu, hit: mn(a.hit, b.hit), dps: (hd + Object.values(x).reduce((s, v) => s + v, 0) * a.cnt) * (100 / (100 - cu)), hd, x, cch: mn(a.cch, b.cch), cb: mn(a.cb, b.cb), rate: hm(A, B), spd: hm(a.spd, b.spd), hc: mn(a.hc, b.hc), by: ob(mn, a.by, b.by) };
   };
   const runW = (r, o, L, W, p, c) => (W && W.h && !p.min ? cmb(run(r, o, L, W.h[0], p, c), run(r, o, L, W.h[1], p, c)) : run(r, o, L, W, p, c));
   let CN = null; // 지금 계산 중인 노드 (생명력 비용 계산용)

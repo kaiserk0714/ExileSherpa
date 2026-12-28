@@ -1,3 +1,11 @@
+# 1.72.16 | 2026-12-28 | Fixed
+## DPS (matching PoB)
+- Culling Strike counts toward DPS (thresholds by enemy rarity: normal 35%, boss 5%; critical culling uses crit chance per second)
+- 'You deal no Damage over Time' (such as Withering Disintegration) sets ailment and DoT damage to 0
+- Ailment source damage (ignite and others) includes Eviscerate's frenzy consumption multiplier
+- Ailment rolls use min and max damage calculated separately (with conversion and gain as extra)
+- Dual wield ailments use the stronger hand for the share of stacks that are full
+
 # 1.72.15 | 2026-12-28 | Fixed
 ## DPS (matching PoB)
 - Dual wielding is calculated per hand and combined (average damage averaged, attack speed by harmonic mean)

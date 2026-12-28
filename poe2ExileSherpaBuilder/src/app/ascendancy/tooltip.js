@@ -19,7 +19,7 @@ function aTip(g) {
           : c
             ? `누르면 찍혀요. ${c}점 들어요`
             : '누르면 찍혀요. 무료예요';
-  GT.innerHTML = `<div class="atp">${nicH(n.id)}<b class="${on ? 'up' : ''}">${esc(nm(n))}</b>${n.s.length ? `<ul>${n.s.map(i => `<li>${line(i)}</li>`).join('')}</ul>` : ''}${n.e.o ? `<p><b>하나를 골라요</b></p><ul>${n.e.o.map(q => `<li><b>${esc(T(q[3], q[0]))}</b> ${q[1].map(line).join(', ')}</li>`).join('')}</ul>` : ''}${how ? `<p class="dim">${how}</p>` : ''}${N && !ro && n.t === 1 ? addD(aDps(N)) : ''}</div>`;
+  GT.innerHTML = `<div class="atp">${nicH(n.id)}<b class="${on ? 'up' : ''}">${esc(nm(n))}</b>${n.e.wm && on && wmSet(n.id) ? ` <span class="tg" style="color:${SC[wmSet(n.id)]}">${RM(wmSet(n.id))}에서 고름</span>` : ''}${n.s.length ? `<ul>${n.s.map(i => `<li>${line(i)}</li>`).join('')}</ul>` : ''}${n.e.o ? `<p><b>하나를 골라요</b></p><ul>${n.e.o.map(q => `<li><b>${esc(T(q[3], q[0]))}</b> ${q[1].map(line).join(', ')}</li>`).join('')}</ul>` : ''}${how ? `<p class="dim">${how}</p>` : ''}${N && !ro && n.t === 1 ? addD(aDps(N)) : ''}</div>`;
   GT.hidden = false;
   const b = g.getBoundingClientRect(),
     w = GT.offsetWidth,

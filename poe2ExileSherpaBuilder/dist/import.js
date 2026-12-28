@@ -345,6 +345,8 @@ function makeImport(D, E, KO) {
         }
       } else if (AM.has(i)) {
         if (an && AM.get(i).t !== 5) M.an.push(i);
+        // 마스터 앳 암즈 무기 숙련: 고른 무기 세트(PoB WeaponSet1~3)
+        if (AM.get(i).e.wm) (M.wa ||= {})[i] = w1.has(i) ? 1 : w2.has(i) ? 2 : w3.has(i) ? 3 : 0;
       } else if (KO.Q[i]) M.q.push(i);
       else W.nodes++;
     }

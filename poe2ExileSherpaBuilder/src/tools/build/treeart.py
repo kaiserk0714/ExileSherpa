@@ -37,7 +37,7 @@ for k, v in T['nodes'].items():
         continue
     if v.get('icon'):
         N[k] = ic(v['icon'])
-# 전직: 노드 아이콘·테두리 종류(1 = 여러 개 중 고르는 노드, 2 = 오라클 테두리), 전직 이름별 배경 그림과 그 가운데(시작 노드 + 공식 offset)
+# 전직: 노드 아이콘·테두리 종류(1 = 여러 개 중 고르는 노드, 2 = 오라클 테두리, 4 = 고르는 노드의 선택지), 전직 이름별 배경 그림과 그 가운데(시작 노드 + 공식 offset)
 AN, AB = {}, {}
 AC = {a['id']: (c['name'], i + 1, a) for c in T['classes'] for i, a in enumerate(c['ascendancies'])}
 for k, v in T['nodes'].items():
@@ -45,7 +45,7 @@ for k, v in T['nodes'].items():
     if not a or 'x' not in v:
         continue
     if v.get('icon'):
-        AN[k] = [ic(v['icon']), (1 if v.get('isMultipleChoice') else 0) | (2 if a == 'Druid1' else 0)]
+        AN[k] = [ic(v['icon']), (1 if v.get('isMultipleChoice') else 0) | (2 if a == 'Druid1' else 0) | (4 if v.get('isMultipleChoiceOption') else 0)]
 ST = {v['ascendancyId']: v for v in T['nodes'].values() if v.get('isAscendancyStart')}
 # 전직 이름별 배경. 시작 노드가 없는 전직(Witch3b)은 같은 번호 전직(Witch3)의 시작 노드를 쓴다
 for a, (c, i, q) in AC.items():

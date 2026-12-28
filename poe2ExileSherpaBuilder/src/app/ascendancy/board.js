@@ -17,7 +17,7 @@ function asc() {
   taLoad();
   const mob = innerWidth <= 860,
     W0 = mob ? 460 : 820,
-    H0 = mob ? 540 : 570,
+    H0 = mob ? 540 : taOK() ? 820 : 570, // 공식 그림은 테두리까지 정사각형으로 크게
     vis = M.filter(n => !n.e.v),
     xs = vis.map(n => n.x),
     ys = vis.map(n => n.y),
@@ -114,19 +114,23 @@ function asc() {
   avInit(W0, H0);
 }
 // 공식 그림 전직 판: 전직 배경(직업 그림의 ClassN), 공식 좌표, 전직 테두리·아이콘, 공식 연결선. 이름은 그리지 않는다(마우스를 올리면 설명창)
+// 무기 숙련을 고른 세트: 불러온 빌드는 PoB 세트, 아니면 고른 순서(세트 1, 2, 3)
+// 고르는 노드의 선택지(유물 등): 길로 잇지 않고 고른 것만 밝게
+const aOpt = n => !!(TA.d.an[n.id]?.[1] & 4);
+const wmSet = i => IM?.wa?.[i] || aWm(r.A.order).indexOf(i) + 1;
 function ascTA(m, vis, pickd, st0, big, W0, H0) {
   const c = TA.d.ab[S.asc],
     bf = c && TA.d.bg[c[0]][c[1]],
     BW = bf ? bf[2] * 2 : 3000,
     C = c ? [c[2], c[3]] : D.BG[S.asc] || [0, 0],
-    k = Math.min(W0, H0) / BW,
+    k = Math.min(W0, H0) / (BW * (4 / 3)), // 가운데 원 테두리(지도와 같은 공식 그림, 그림의 4/3 크기)까지 들어가게
     P = n => [W0 / 2 + (n.x - C[0]) * k, H0 / 2 + (n.y - C[1]) * k],
     ok = n => pickd.has(n.id) || n === st0,
     V = new Set(vis.map(n => n.id)),
     seen = new Set(),
     ST = ['Normal', 'Intermediate', 'Active'],
     L = [[], [], []];
-  let o = bf ? taSvF('background-' + c[0], bf, W0 / 2, H0 / 2, BW * k) : '',
+  let o = (bf ? taSvF('background-' + c[0], bf, W0 / 2, H0 / 2, BW * k) : '') + taSv('group-background', 'startNode:MainCircle', W0 / 2, H0 / 2, BW * (4 / 3) * k),
     q = 0;
   for (const n of vis)
     for (const j of n.a)
@@ -134,6 +138,8 @@ function ascTA(m, vis, pickd, st0, big, W0, H0) {
         seen.add(n.id + '_' + j);
         const e = m.get(j),
           s = ok(n) + ok(e);
+        // 무기 숙련은 길로 잇지 않고 세트 색 테두리로만 보여 준다(게임·PoB와 같음)
+        if (n.e.wm || e.e.wm || aOpt(n) || aOpt(e)) continue;
         L[s].push(taSvEdge(n, e, ST[s], k, P, 'ae' + q++));
       }
   o += L.flat().join('');
@@ -152,7 +158,7 @@ function ascTA(m, vis, pickd, st0, big, W0, H0) {
       fi = ic && (TA.d.f[is][ik] || TA.d.f.skills[(nb ? 'notable' : 'normal') + 'Active:' + ic]),
       R = (ff ? ff[2] : 51) * k,
       IR = fi ? fi[2] * k : 0;
-    o += `<g class="an ta${on ? ' on' : ''}${asel === n.id ? ' sel' : ''}${n === st0 ? ' st' : ''}" data-a="${n.id}" ${n !== st0 ? `tabindex="0" role="button" aria-label="${esc(nm(n))}"` : ''}><circle cx="${x}" cy="${y}" r="${R}" class="hit"/>${fi ? taSvF(TA.d.f[is][ik] ? is : 'skills', fi, x, y, IR * 2) : ''}${ff ? taSvF('frame', ff, x, y, R * 2) : ''}${asel === n.id ? `<circle cx="${x}" cy="${y}" r="${R}" class="sl"/>` : ''}</g>`;
+    o += `<g class="an ta${on ? ' on' : ''}${asel === n.id ? ' sel' : ''}${n === st0 ? ' st' : ''}" data-a="${n.id}" ${n !== st0 ? `tabindex="0" role="button" aria-label="${esc(nm(n))}"` : ''}><circle cx="${x}" cy="${y}" r="${R}" class="hit"/>${fi ? taSvF(TA.d.f[is][ik] ? is : 'skills', fi, x, y, IR * 2) : ''}${ff ? taSvF('frame', ff, x, y, R * 2) : ''}${aOpt(n) && on ? `<circle cx="${x}" cy="${y}" r="${R * 0.93}" class="wms" style="fill:none;stroke:#ffd36a;stroke-width:${Math.max(2.5, R * 0.16)}px"/>` : ''}${n.e.wm && on ? `<circle cx="${x}" cy="${y}" r="${R * 0.93}" class="wms" style="fill:none;stroke:${SC[wmSet(n.id)] || SC[1]};stroke-width:${Math.max(2.5, R * 0.16)}px"/>` : ''}${asel === n.id ? `<circle cx="${x}" cy="${y}" r="${R}" class="sl"/>` : ''}</g>`;
   }
   return o;
 }

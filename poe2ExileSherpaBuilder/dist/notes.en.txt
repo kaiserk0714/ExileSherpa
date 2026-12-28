@@ -1,3 +1,9 @@
+# 1.73.53 | 2026-12-28 | Changed
+## Ascendancy
+- The ascendancy art now has the official ring frame, and the board is square so the art shows larger
+- Master at Arms weapon mastery and artefact nodes are no longer fanned out and use the official GGG positions
+- Weapon masteries and choice options are drawn without lines, with only the picked ones highlighted. Weapon masteries show the set colour (set 1 red, 2 green, 3 blue) and the set in the tooltip
+
 # 1.73.52 | 2026-12-28 | Fixed
 ## Passive
 - The class art in the centre of the map now fits inside the centre ring (same place and size as PoB) and shows the chosen ascendancy art

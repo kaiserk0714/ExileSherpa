@@ -1,3 +1,9 @@
+# 1.73.16 | 2026-12-28 | Changed
+## Top DPS
+- Shows the DPS of the selected weapon set
+- Added the weapon names of sets 1, 2 and 3
+- Widened the DPS area and made the number bold
+
 # 1.73.15 | 2026-12-28 | Changed
 ## Repository
 - Shortened the patch number rule in checkRule.md to two lines

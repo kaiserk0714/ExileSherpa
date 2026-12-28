@@ -162,7 +162,7 @@ function gen(keep) {
 }
 const nm = n => T(n._k || n.k, n._n || n.n);
 const fm = n =>
-    n >= 1e8 ? (n / 1e8).toFixed(1) + '억' : n >= 1e4 ? (n / 1e4).toFixed(n >= 1e6 ? 0 : 1) + '만' : Math.round(n).toLocaleString(),
+    n >= 99995e3 ? (n / 1e8).toFixed(1) + '억' : n >= 1e4 ? (n >= 1e6 ? Math.round(n / 1e4).toLocaleString('en-US') : (n / 1e4).toFixed(1)) + '만' : Math.round(n).toLocaleString(),
   pct = v => (v > 0.0005 ? '+' + (v * 100).toFixed(v < 0.0995 ? 1 : 0) + '%' : '');
 const spc = v => (Math.abs(v) < 0.005 ? '변화 없음' : (v > 0 ? '+' : '−') + Math.abs(v * 100).toFixed(Math.abs(v) < 0.0995 ? 1 : 0) + '%');
 // 고유 추천: 고정 효과가 맞물리는지와 희귀 대비 DPS로 정한다(1 핵심, 2 시너지, 3 선택)

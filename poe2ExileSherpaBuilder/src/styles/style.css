@@ -17156,3 +17156,11 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
   color: var(--dim);
   font-variant-numeric: tabular-nums;
 }
+/* 위쪽 DPS: 숫자 옆에 세트별 무기 */
+#head #big.hds:not(:empty) { display: flex; align-items: center; gap: 22px; }
+@media (min-width: 861px) { #head #big.hds:not(:empty) { min-width: 360px; } #head #big.hds .hdv { min-width: 120px; text-align: center; } }
+@media (min-width: 1500px) { #head #big.hds:not(:empty) { min-width: 460px; } }
+#head #big.hds .hdv { font-size: 30px; font-weight: 700; line-height: 1; white-space: nowrap; }
+#head #big.hds .hdw { flex: 1; display: flex; flex-direction: column; font-size: 13px; line-height: 1.3; color: var(--dim); min-width: 0; }
+#head #big.hds .hdw span { padding: 0 6px; border: 1px solid transparent; border-radius: 4px; }
+#head #big.hds .hdw span.on { border-color: var(--ac); color: var(--ink); }

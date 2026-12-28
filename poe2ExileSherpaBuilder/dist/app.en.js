@@ -1005,28 +1005,60 @@ function head() {
   $('hdn').innerHTML = IM && !GM ? imNote() : '';
   $('ttl').textContent = `${cn(D.C[S.cls].n)} - ${cn(S.asc)} : LEVEL-${S.lv}`;
   $('sum').textContent = '';
-  {
-    const x = hX(),
-      k = x && r.pk && r.pk.g === r.P.g.n ? r.pk : null,
-      same = k && Math.abs(x.a.dps / k.v - 1) < 5e-4;
-    $('big').innerHTML = !x
+  hdDps();
+}
+// 위쪽 DPS: 마지막에 고른 무기 세트(0이면 저장된 DPS가 있는 세트)의 값과 세트별 무기
+let hSet = 0,
+  hKey = '';
+function hdDps() {
+  const key = [S.cls, S.asc, S.main].join();
+  if (key !== hKey) [hKey, hSet] = [key, 0];
+  const x = hX(),
+    el = $('big');
+  el.classList.toggle('hds', !!x);
+  if (!x) return (el.innerHTML = '');
+  const k = r.pk && r.pk.g === r.P.g.n ? r.pk : null,
+    same = k && Math.abs(x.a.dps / k.v - 1) < 5e-4,
+    cur = hSet && (hSet < 3 || w3On()) ? hSet : pk2() ? 2 : 1,
+    set = n => (n === 1 ? null : (n === 3) === !!S.v3 ? WS : w3Ot()),
+    wp = n => {
+      const z = n > 1 ? set(n) : null,
+        E0 = n === 1 ? r.E : z?.q.E,
+        uni = n === 1 ? WU : z?.uni;
+      return ['Weapon 1', 'Weapon 2']
+        .map(id => {
+          const s = E0?.find(s => s.id === id),
+            u = s && uni[id];
+          return u ? gn(u) : s?.im && s.im.rar !== 'NONE' && !s.im.u && s.im.name ? s.im.name : s?.base?.[0] ? bn(s.base) : '';
+        })
+        .filter(Boolean)
+        .join(', ');
+    },
+    z = set(cur),
+    sg = cur > 1 && z?.sg,
+    v = cur === 1 ? X?.a.dps : z?.x ? z.x.a.dps : sg ? sgX(sgN() < 4 ? 4 : sgN()) : 0,
+    tip = cur !== (pk2() ? 2 : 1)
       ? ''
       : k
-        ? `<small class="dim">${same ? (k.own ? 'PoB-based DPS' : 'DPS saved in PoB') : 'PoB-based DPS with your changes'}${WS ? `, ${RM(pk2() ? 2 : 1)}` : ''}</small><br><b>${fm(x.a.dps)}</b>${same ? '' : ` <span class="dim">was ${fm(k.v)}</span>`}`
-        : `<small class="dim">Expected DPS vs ${esc(foeN(S.boss))}${pk2() ? `, ${RM(2)}` : ''}</small><br><b>${fm(x.a.dps)}</b> <span class="dim">${fm(x.b.dps)} with conditions met</span>`;
-    const o2 = x && WS && WS.x && (pk2() ? [1, r.P.g, X] : [2, WS.c.g, WS.x]);
-    if (WS && WS.sg && x && sgN() < 4)
-      $('big').insertAdjacentHTML(
-        'beforeend',
-        `<small class="big2"><span class="ws2">${RM(2)}</span> Sigil of Power stage 4: <b>${fm(sgX(4))}</b></small>`
-      );
-    if (o2 && o2[2])
-      $('big').insertAdjacentHTML(
-        'beforeend',
-        `<small class="big2"><span class="ws${o2[0]}">${RM(o2[0])}</span> ${esc(gn(o2[1]))} <b>${fm(o2[2].a.dps)}</b></small>`
-      );
-  }
+        ? `${k.own || !same ? 'PoB-based DPS' : 'DPS saved in PoB'}${same ? '' : `, was ${fm(k.v)}`}`
+        : `Expected DPS vs ${foeN(S.boss)}, ${fm(x.b.dps)} with conditions met`;
+  el.innerHTML = `<b class="hdv" title="${esc(tip)}">${v ? fm(v) : '-'}</b><div class="hdw">${[1, 2, 3].map(n => `<span class="s${n}${n === cur ? ' on' : ''}">${RM(n)} : ${esc((n < 3 || w3On() ? wp(n) : '') || 'none')}</span>`).join('')}</div>`;
 }
+// 어느 화면에서든 세트를 고르면 위쪽 DPS도 따라간다
+window.addEventListener(
+  'click',
+  e => {
+    const b = e.target.closest('button[data-gs2],button[data-rv],button[data-ts],button[data-p9],button[data-v3],button[data-gsee],button[data-gwp]');
+    if (!b) return;
+    const k = ['gs2', 'rv', 'ts', 'p9', 'v3', 'gsee', 'gwp'].find(k => b.dataset[k] !== undefined),
+      v = +b.dataset[k],
+      n = k === 'p9' ? { 1: 1, 2: 2, 3: 1, 4: 3 }[v] : v;
+    if (!(n >= 1 && n <= 3)) return;
+    hSet = n;
+    setTimeout(() => !document.querySelector('.gye') && hdDps());
+  },
+  true
+);
 // 한 스킬이 따로 맞는 공격들
 const PL = {
   Aftershock: 'Aftershock',

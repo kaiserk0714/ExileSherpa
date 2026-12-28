@@ -17661,3 +17661,6 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
   outline: none !important;
   -webkit-tap-highlight-color: transparent;
 }
+/* 빌드 분석 탭 줄의 세트 버튼은 세트 번호만 */
+.ba-t .zrsets button > span, .ba-t .zrsets button > .zrv { display: none; }
+.ba-t .zrsets button { min-width: 96px; justify-content: center; }

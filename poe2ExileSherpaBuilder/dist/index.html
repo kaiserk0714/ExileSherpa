@@ -17668,6 +17668,9 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
   outline: none !important;
   -webkit-tap-highlight-color: transparent;
 }
+/* 빌드 분석 탭 줄의 세트 버튼은 세트 번호만 */
+.ba-t .zrsets button > span, .ba-t .zrsets button > .zrv { display: none; }
+.ba-t .zrsets button { min-width: 96px; justify-content: center; }
 /* ExileSherpa 골드 디자인 (Agent.CF 시안). html[data-theme=gold] 일 때만 적용 */
 :root[data-theme=gold]{--bg:#14120e;--deep:#12100d;--pan:#25211a;--line:#493f2d;--ink:#faf8f5;--dim:#d1c4ad;--ac:#e8d5c0;--on:#14120e;--df:#6fdcab}
 :root[data-theme=gold] body{background:var(--bg);color:var(--ink)}

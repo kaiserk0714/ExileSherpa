@@ -1,3 +1,7 @@
+# 1.73.64 | 2026-12-28 | Changed
+## Build analysis
+- Set buttons on the tab bar show only the set number
+
 # 1.73.63 | 2026-12-28 | Fixed
 ## Ascendancy and passive
 - Right after an update the ascendancy background showed late. It waited for all 9 art files (about 3 MB); now it draws as soon as the 6 needed ones arrive and adds the rest as they come

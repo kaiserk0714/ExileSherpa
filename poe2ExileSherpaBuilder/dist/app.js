@@ -13757,6 +13757,7 @@ async function gAct(a, ri = -1) {
   }
   if (a === 'res' || a === 'rec') {
     gShut();
+    gAT = '';
     GD = a;
     gUp('[data-gv="x"]');
     return;
@@ -17295,7 +17296,17 @@ function altGo(id, o) {
   });
 }
 // 담아 둔 장비를 끼지 않고 카드로 그린다: 그 부위 하나만 잠깐 바꿔 만들고 되돌린다
-let gRs = -1;
+let gRs = -1,
+  gAT = '';
+// 추천 장비함 탭: 담을 수 있는 부위만 열리고, 호신부·주얼은 자리만 보인다
+const ALT9 = ['Weapon 1', 'Weapon 2', 'Helmet', 'Body Armour', 'Gloves', 'Boots', 'Amulet', 'Ring 1', 'Ring 2', 'Belt'],
+  altTabs = cur =>
+    `<div class="seg altt" role="tablist">${ALT9.filter(id => r.E.some(z => z.id === id))
+      .map(id => {
+        const n = (gySg().alt?.[id] || []).length;
+        return `<button role="tab" data-gat="${esc(id)}" class="${id === cur ? 'on' : ''}" aria-selected="${id === cur}">${esc(gKn(id))}<b>${n}</b></button>`;
+      })
+      .join('')}${['호신부', '주얼'].map(t => `<button role="tab" disabled title="이 부위는 추천 장비함을 쓸 수 없어요">${t}<b>0</b></button>`).join('')}</div>`;
 function altCard(id, o, c = { noPin: 1 }) {
   const s0 = r.E.find(s => s.id === id),
     k = o.ri && gW(id) ? KOI.B[o.ri.b]?.[1] : '',
@@ -17338,6 +17349,7 @@ function altBox(s) {
   return wnF('추천 장비함', L.length ? altN(L[gRs]) : gKn(gk), {
     b: gyV ? '' : `<button class="btn" id="grx" data-gal="rm" data-s="${id}" data-i="${gRs}"${L.length ? '' : ' disabled'}>삭제</button>`,
     m:
+      altTabs(s.id) +
       wnHd('', L.length ? `저장한 순서 ${L.length}개` : '', L.length ? '번호순' : '') +
       wnL(
         L.map((z, i) =>
@@ -17414,6 +17426,13 @@ document.addEventListener('click', e => {
   }
   L.splice(0, 99, ...N);
   sv();
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-gat]');
+  if (!b || !GM) return;
+  gAT = b.dataset.gat;
+  gRs = -1;
+  gUp();
 });
 // ---- 코멘트
 const gyFm = t => {
@@ -26757,10 +26776,11 @@ function gHdN(t, b, m) {
     n = GM && s ? (gySg().alt?.[s.id] || []).length : 0,
     ln = /<a |class="trs/.test(b);
   gnB = ln ? '' : b;
-  return `<div class="gv-dh"><h2>[ ${gtab === 'all' ? `${gW(gk) && (WS || gset === 2) ? RM(gset) + ' ' : ''}${esc(gKn(gk))}` : t} ]</h2><span class="gr"></span>${GM ? `<button class="btn cbk" data-gv="rec" aria-haspopup="dialog"${s ? '' : ' disabled title="이 칸은 추천 장비함을 쓸 수 없어요"'}>추천 장비함 <b>${n}</b></button>` : ''}${GM && gyV ? '' : `${ln ? b : '<button class="btn gn-x" disabled>거래소</button>'}${m || '<button class="btn on" disabled>장비 메뉴 ▾</button>'}`}</div>`;
+  return `<div class="gv-dh"><h2>[ ${gtab === 'all' ? `${gW(gk) && (WS || gset === 2) ? RM(gset) + ' ' : ''}${esc(gKn(gk))}` : t} ]</h2><span class="gr"></span>${GM ? `<button class="btn cbk" data-gv="rec" aria-haspopup="dialog">추천 장비함 <b>${n}</b></button>` : ''}${GM && gyV ? '' : `${ln ? b : '<button class="btn gn-x" disabled>거래소</button>'}${m || '<button class="btn on" disabled>장비 메뉴 ▾</button>'}`}</div>`;
 }
 function gRecW() {
-  const s = gnRs();
+  // 처음에는 지금 칸, 탭을 누르면 그 부위를 보여 준다
+  const s = r.E.find(z => z.id === gAT) || gnRs() || r.E.find(z => ALT9.includes(z.id));
   if (!s) return null;
   return KOI && AF ? altBox(s) : ['추천 장비함', '<p class="dim">장비 정보를 불러오는 중이에요.</p>'];
 }

@@ -1,3 +1,8 @@
+# 1.73.107 | 2026-12-28 | Add
+## Slot tabs in the recommended gear box
+- Added slot tabs with counts to the recommended gear box, so items saved for any slot can be viewed from any slot
+- Charm and Jewel tabs are shown but not usable yet
+
 # 1.73.106 | 2026-12-28 | Change
 ## Highlighted start notices
 - The new-build and Build View notices are now larger and glow so they stand out

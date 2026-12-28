@@ -166,6 +166,7 @@ async function gAct(a, ri = -1) {
   }
   if (a === 'res' || a === 'rec') {
     gShut();
+    gAT = '';
     GD = a;
     gUp('[data-gv="x"]');
     return;

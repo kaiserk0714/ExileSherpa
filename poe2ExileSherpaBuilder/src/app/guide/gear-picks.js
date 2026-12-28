@@ -50,7 +50,17 @@ function altGo(id, o) {
   });
 }
 // 담아 둔 장비를 끼지 않고 카드로 그린다: 그 부위 하나만 잠깐 바꿔 만들고 되돌린다
-let gRs = -1;
+let gRs = -1,
+  gAT = '';
+// 추천 장비함 탭: 담을 수 있는 부위만 열리고, 호신부·주얼은 자리만 보인다
+const ALT9 = ['Weapon 1', 'Weapon 2', 'Helmet', 'Body Armour', 'Gloves', 'Boots', 'Amulet', 'Ring 1', 'Ring 2', 'Belt'],
+  altTabs = cur =>
+    `<div class="seg altt" role="tablist">${ALT9.filter(id => r.E.some(z => z.id === id))
+      .map(id => {
+        const n = (gySg().alt?.[id] || []).length;
+        return `<button role="tab" data-gat="${esc(id)}" class="${id === cur ? 'on' : ''}" aria-selected="${id === cur}">${esc(gKn(id))}<b>${n}</b></button>`;
+      })
+      .join('')}${['호신부', '주얼'].map(t => `<button role="tab" disabled title="이 부위는 추천 장비함을 쓸 수 없어요">${t}<b>0</b></button>`).join('')}</div>`;
 function altCard(id, o, c = { noPin: 1 }) {
   const s0 = r.E.find(s => s.id === id),
     k = o.ri && gW(id) ? KOI.B[o.ri.b]?.[1] : '',
@@ -93,6 +103,7 @@ function altBox(s) {
   return wnF('추천 장비함', L.length ? altN(L[gRs]) : gKn(gk), {
     b: gyV ? '' : `<button class="btn" id="grx" data-gal="rm" data-s="${id}" data-i="${gRs}"${L.length ? '' : ' disabled'}>삭제</button>`,
     m:
+      altTabs(s.id) +
       wnHd('', L.length ? `저장한 순서 ${L.length}개` : '', L.length ? '번호순' : '') +
       wnL(
         L.map((z, i) =>
@@ -169,4 +180,11 @@ document.addEventListener('click', e => {
   }
   L.splice(0, 99, ...N);
   sv();
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-gat]');
+  if (!b || !GM) return;
+  gAT = b.dataset.gat;
+  gRs = -1;
+  gUp();
 });

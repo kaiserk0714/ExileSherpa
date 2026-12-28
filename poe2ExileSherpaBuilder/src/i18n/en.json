@@ -4139,5 +4139,6 @@
 "세트를 고르지 않은 스킬은 공용이에요. 버튼으로 옮기세요.": "Skills without a chosen set are used in both. Move them with the buttons.",
 "아직 세트를 고르지 않았어요": "No set chosen yet",
 "이 스킬은 세트 2 무기로 쓸 수 없어서 무기를 비웠어요.": "This skill cannot use the set 2 weapon, so the weapon was cleared.",
-"두 세트가 같은 패시브를 써요.": "Both sets use the same passives."
+"두 세트가 같은 패시브를 써요.": "Both sets use the same passives.",
+"장비가 켜 준 노드라 패시브 포인트를 쓰지 않아요.": "This node comes from your gear and uses no passive points."
 }

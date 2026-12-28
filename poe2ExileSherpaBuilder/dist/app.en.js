@@ -21708,6 +21708,7 @@ const hit = (x, y) => {
   for (const q of BD) if (q.x !== undefined && VN().includes(q.n.id) && Math.hypot(q.x - x, q.y - y) < Math.max(14, q.R || 0)) return q.n;
   let b = null,
     d = 16;
+  const GV = gvNow();
   for (const n of E.N.values()) {
     if (
       n.hid ||
@@ -21716,6 +21717,7 @@ const hit = (x, y) => {
         !nodes.includes(n.id) &&
         !(plE() && VN().includes(n.id)) &&
         !SETS()?.[2].has(n.id) &&
+        !GV.has(n.id) &&
         !(IM && ADV?.tr?.part?.add.includes(n.id)))
     )
       continue;
@@ -21747,6 +21749,7 @@ function tip(n) {
   }
   const aw = advKey('tree', n.id);
   const on = nodes.includes(n.id) || VN().includes(n.id),
+    gv = on ? undefined : gvNow().get(n.id), // 장비·주얼이 켜 준 노드
     p = on ? null : path(n.id),
     left = r.T.pts - nodes.length,
     g = (tset === 2 && WS && WS.x ? NG2 : NG)[n.id],
@@ -21754,7 +21757,7 @@ function tip(n) {
     sq = SETS(),
     sk = sq ? (sq[1].has(n.id) ? 1 : sq[2].has(n.id) ? 2 : 0) : 0;
   $('tip').innerHTML =
-    `${(n.t === 4 && taJwH(n.id)) || nicH(n.id)}<b class="tpn">${esc(nm(n))}</b>${n.t < 3 ? ' ' + axTag(n) : ''}${sk ? ` ${tag2(sk)}` : on && sq ? ' <span class="tg">Basic</span>' : IM && ADV?.tr?.part?.add.includes(n.id) ? ' <span class="tg t2">Suggested passive</span>' : ''}${gvNow().has(n.id) ? ` <span class="tg t2">Active from gear: ${esc(gvNow().get(n.id))}</span>` : ''} ${v > 0.001 && !on ? `<span class="up">DPS ${pct(v)}</span>` : ''}<ul>${(n._s || n.s).map(i => `<li>${line(i)}</li>`).join('') || (n.t === 4 ? '<li class="jl0"></li>' : '')}${n.t === 3 && on ? `<li>Pick: ${T(['Strength', 'Dexterity', 'Intelligence'][r.at[n.id] ?? 1], ['Strength', 'Dexterity', 'Intelligence'][r.at[n.id] ?? 1])}</li>` : ''}</ul>${n.t < 3 ? tipRole(n, on, p, sel === n.id) : ''}${aw ? `<div class="twn a1"><b>${esc(advTx(aw)[0].replace(nm(n) + ': ', ''))}</b><br>${esc(advTx(aw)[1])}</div>` : ''}${n.t === 4 ? jwTip(n, sel === n.id) : ''}${on ? `<button class="btn" data-a="del">${n.t === 4 ? 'Refund passive' : 'Remove'}</button>` : sk === 2 ? '<p class="dim">Only taken in weapon set 2.</p>' : tset === 2 && SETS() ? '<p class="dim">Add passives in the weapon set 1 view. Set 2 is then picked again to match.</p>' : p ? `<button class="btn" data-a="add" ${p.length > left ? 'disabled' : ''}>Take (${p.length} points${p.length > left ? ', points left:  ' + left : ''})</button>` : ''}`;
+    `${(n.t === 4 && taJwH(n.id)) || nicH(n.id)}<b class="tpn">${esc(nm(n))}</b>${n.t < 3 ? ' ' + axTag(n) : ''}${sk ? ` ${tag2(sk)}` : on && sq ? ' <span class="tg">Basic</span>' : IM && ADV?.tr?.part?.add.includes(n.id) ? ' <span class="tg t2">Suggested passive</span>' : ''}${gvNow().has(n.id) ? ` <span class="tg t2">Active from gear: ${esc(gvNow().get(n.id))}</span>` : ''} ${v > 0.001 && !on ? `<span class="up">DPS ${pct(v)}</span>` : ''}<ul>${(n._s || n.s).map(i => `<li>${line(i)}</li>`).join('') || (n.t === 4 ? '<li class="jl0"></li>' : '')}${n.t === 3 && on ? `<li>Pick: ${T(['Strength', 'Dexterity', 'Intelligence'][r.at[n.id] ?? 1], ['Strength', 'Dexterity', 'Intelligence'][r.at[n.id] ?? 1])}</li>` : ''}</ul>${n.t < 3 ? tipRole(n, on, p, sel === n.id && gv === undefined) : ''}${aw ? `<div class="twn a1"><b>${esc(advTx(aw)[0].replace(nm(n) + ': ', ''))}</b><br>${esc(advTx(aw)[1])}</div>` : ''}${n.t === 4 ? jwTip(n, sel === n.id) : ''}${gv !== undefined && !GM ? '<p class="dim">This node comes from your gear and uses no passive points.</p>' : on ? `<button class="btn" data-a="del">${n.t === 4 ? 'Refund passive' : 'Remove'}</button>` : sk === 2 ? '<p class="dim">Only taken in weapon set 2.</p>' : tset === 2 && SETS() ? '<p class="dim">Add passives in the weapon set 1 view. Set 2 is then picked again to match.</p>' : p ? `<button class="btn" data-a="add" ${p.length > left ? 'disabled' : ''}>Take (${p.length} points${p.length > left ? ', points left:  ' + left : ''})</button>` : ''}`;
 }
 function path(id) {
   const S0 = new Set([r.T.start, ...nodes]),

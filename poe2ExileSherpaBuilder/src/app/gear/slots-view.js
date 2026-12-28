@@ -63,7 +63,7 @@ function gDet() {
           gM('clr', '비우기', !z, 'x')
         ])
       ) +
-      `<div class="gv-d2">${gCard(gk, z, { trx: z && !c.u && !c.rec ? gk : '' })}${side((lk ? `<p class="${z ? 'dn' : 'dim'}">이 호신부 칸은 아직 안 열렸어요. 지금 낄 수 있는 호신부는 ${chN()}개예요. 허리띠의 호신부 칸 옵션으로 늘어나요.</p>` : f ? '' : '<p class="dim">호신부 효과는 DPS와 저항 계산에 안 들어가요.</p>') + (gyV ? '' : fcH(gk)))}</div>`
+      `<div class="gv-d2">${gCard(gk, z, { trx: z && !c.u && !c.rec ? gk : '' })}${side((lk ? `<p class="${z ? 'dn' : 'dim'}">이 호신부 칸은 아직 안 열렸어요. 지금 낄 수 있는 호신부는 ${chN()}개예요. 허리띠의 호신부 칸 옵션으로 늘어나요.</p>` : f ? '' : '<p class="dim">호신부 효과는 DPS와 저항 계산에 안 들어가요.</p>') + (gyV ? '' : (GM ? '' : fcH(gk))))}</div>`
     );
   }
   if (gk.startsWith('Tat')) return ttDet();

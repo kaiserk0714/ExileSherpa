@@ -13146,7 +13146,7 @@ function gDet() {
           gM('clr', 'Clear', !z, 'x')
         ])
       ) +
-      `<div class="gv-d2">${gCard(gk, z, { trx: z && !c.u && !c.rec ? gk : '' })}${side((lk ? `<p class="${z ? 'dn' : 'dim'}">This charm slot is not open yet. You can equip ${chN()} charms now. The belt charm slot mod adds more.</p>` : f ? '' : '<p class="dim">Charm effects are not counted in DPS or resistances.</p>') + (gyV ? '' : fcH(gk)))}</div>`
+      `<div class="gv-d2">${gCard(gk, z, { trx: z && !c.u && !c.rec ? gk : '' })}${side((lk ? `<p class="${z ? 'dn' : 'dim'}">This charm slot is not open yet. You can equip ${chN()} charms now. The belt charm slot mod adds more.</p>` : f ? '' : '<p class="dim">Charm effects are not counted in DPS or resistances.</p>') + (gyV ? '' : (GM ? '' : fcH(gk))))}</div>`
     );
   }
   if (gk.startsWith('Tat')) return ttDet();
@@ -17310,7 +17310,7 @@ const ALT9 = ['Weapon 1', 'Weapon 2', 'Helmet', 'Body Armour', 'Gloves', 'Boots'
           on = altIds(id).includes(cur);
         return `<button role="tab" data-gat="${esc(id)}" class="${on ? 'on' : ''}" aria-selected="${on}">${/^Ring/.test(id) ? 'Ring' : esc(gKn(id))}<b>${n}</b></button>`;
       })
-      .join('')}${['Charm', 'Jewels'].map(t => `<button role="tab" disabled title="This slot cannot use the recommended gear box">${t}<b>0</b></button>`).join('')}</div>`;
+      .join('')}<button role="tab" data-gat="Flask" class="${cur === 'Flask' ? 'on' : ''}" aria-selected="${cur === 'Flask'}">Flask<b>${fcL('Flask 1').length + fcL('Flask 2').length}</b></button><button role="tab" data-gat="Charm" class="${cur === 'Charm' ? 'on' : ''}" aria-selected="${cur === 'Charm'}">Charm<b>${fcL('Charm 1').length}</b></button><button role="tab" disabled title="This slot cannot use the recommended gear box">Jewels<b>0</b></button></div>`;
 function altCard(id, o, c = { noPin: 1 }) {
   const s0 = r.E.find(s => s.id === id),
     k = o.ri && gW(id) ? KOI.B[o.ri.b]?.[1] : '',
@@ -17344,7 +17344,29 @@ function altCard(id, o, c = { noPin: 1 }) {
 const altN = z => T(z.k[0], z.k[1]) || 'Empty',
   altC = (id, z) => altCard(id, z.o, z.o.uw ? {} : { trx: trxK(id) });
 // 추천 장비함 창: 담은 순서대로 번호를 붙이고, 줄을 누르면 오른쪽에 그 아이템이 나온다. 반지는 두 칸을 한 목록으로 본다
+// 호신부·플라스크 탭: 만들어 둔 것을 보여 주고, 지금 칸(아니면 첫 칸)에 낀다. 플라스크는 생명력·마나 두 칸을 한 목록으로 본다
+function altCh(t) {
+  const f = t === 'Flask',
+    K = f ? ['Flask 1', 'Flask 2'] : ['Charm 1'],
+    L = K.flatMap(q => fcL(q).map(([c, i]) => ({ c, i, k: f ? q : gk.startsWith('Charm') ? gk : 'Charm 1' })));
+  return wnF('Suggested gear', f ? 'Flask' : 'Charm', {
+    m:
+      altTabs(t) +
+      wnHd('', L.length ? `${L.length} in saved order` : '', L.length ? 'By number' : '') +
+      wnL(
+        L.map((x, n) =>
+          wnR({
+            t: `<span class="gr-n">${n + 1}&nbsp; ${esc(f ? flNm(x.c) : chBn(x.c.b))}</span>`,
+            s: x.c.m.map(m => esc(f ? flKo(m) : chKo(m))).join('<br>'),
+            b: `<button class="btn on" data-fcw="${x.i}" data-fck="${x.k}">Wear</button>${gyV ? '' : `<button class="btn" data-fcx="${x.i}" data-fck="${x.k}">Delete</button>`}`
+          })
+        ).join('') || `<p class="dim">No ${f ? 'Flask' : 'Charm'} saved yet. Items you make with New in that slot are saved here.</p>`
+      ),
+    r: ''
+  });
+}
 function altBox(s) {
+  if (gAT === 'Charm' || gAT === 'Flask') return altCh(gAT);
   const L = altIds(s.id).flatMap(q => (gySg().alt?.[q] || []).map((z, j) => ({ z, q, j, w: altKy(z.o) === altKy(altO(q)) })));
   if (!L[gRs]) gRs = Math.max(0, L.findIndex(x => x.w));
   const c = L[gRs];
@@ -21130,11 +21152,12 @@ document.addEventListener('click', e => {
     if (SZ) szAct(d.sz);
     return;
   }
-  const q = fcG(),
-    y = fcK(gk),
+  const k = d.fck || gk,
+    q = fcG(),
+    y = fcK(k),
     i = +(d.fcw ?? d.fcx),
     c = q[y]?.[i],
-    n = +gk.slice(-1);
+    n = +k.slice(-1);
   if (!c) return;
   if (d.fcx !== undefined) {
     fcP({ ...q, [y]: q[y].filter((_, j) => j !== i) });
@@ -26782,6 +26805,7 @@ function gHdN(t, b, m) {
 }
 function gRecW() {
   // 처음에는 지금 칸, 탭을 누르면 그 부위를 보여 준다
+  if (!gAT && /^(Charm|Flask)/.test(gk)) gAT = gk.startsWith('Charm') ? 'Charm' : 'Flask';
   const s = r.E.find(z => z.id === gAT) || gnRs() || r.E.find(z => ALT9.includes(z.id));
   if (!s) return null;
   return KOI && AF ? altBox(s) : ['Suggested gear', '<p class="dim">Loading gear info.</p>'];

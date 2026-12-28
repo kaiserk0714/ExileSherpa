@@ -62,7 +62,7 @@ const ALT9 = ['Weapon 1', 'Weapon 2', 'Helmet', 'Body Armour', 'Gloves', 'Boots'
           on = altIds(id).includes(cur);
         return `<button role="tab" data-gat="${esc(id)}" class="${on ? 'on' : ''}" aria-selected="${on}">${/^Ring/.test(id) ? '반지' : esc(gKn(id))}<b>${n}</b></button>`;
       })
-      .join('')}${['호신부', '주얼'].map(t => `<button role="tab" disabled title="이 부위는 추천 장비함을 쓸 수 없어요">${t}<b>0</b></button>`).join('')}</div>`;
+      .join('')}<button role="tab" data-gat="Flask" class="${cur === 'Flask' ? 'on' : ''}" aria-selected="${cur === 'Flask'}">플라스크<b>${fcL('Flask 1').length + fcL('Flask 2').length}</b></button><button role="tab" data-gat="Charm" class="${cur === 'Charm' ? 'on' : ''}" aria-selected="${cur === 'Charm'}">호신부<b>${fcL('Charm 1').length}</b></button><button role="tab" disabled title="이 부위는 추천 장비함을 쓸 수 없어요">주얼<b>0</b></button></div>`;
 function altCard(id, o, c = { noPin: 1 }) {
   const s0 = r.E.find(s => s.id === id),
     k = o.ri && gW(id) ? KOI.B[o.ri.b]?.[1] : '',
@@ -96,7 +96,29 @@ function altCard(id, o, c = { noPin: 1 }) {
 const altN = z => T(z.k[0], z.k[1]) || '비어 있음',
   altC = (id, z) => altCard(id, z.o, z.o.uw ? {} : { trx: trxK(id) });
 // 추천 장비함 창: 담은 순서대로 번호를 붙이고, 줄을 누르면 오른쪽에 그 아이템이 나온다. 반지는 두 칸을 한 목록으로 본다
+// 호신부·플라스크 탭: 만들어 둔 것을 보여 주고, 지금 칸(아니면 첫 칸)에 낀다. 플라스크는 생명력·마나 두 칸을 한 목록으로 본다
+function altCh(t) {
+  const f = t === 'Flask',
+    K = f ? ['Flask 1', 'Flask 2'] : ['Charm 1'],
+    L = K.flatMap(q => fcL(q).map(([c, i]) => ({ c, i, k: f ? q : gk.startsWith('Charm') ? gk : 'Charm 1' })));
+  return wnF('추천 장비함', f ? '플라스크' : '호신부', {
+    m:
+      altTabs(t) +
+      wnHd('', L.length ? `저장한 순서 ${L.length}개` : '', L.length ? '번호순' : '') +
+      wnL(
+        L.map((x, n) =>
+          wnR({
+            t: `<span class="gr-n">${n + 1}&nbsp; ${esc(f ? flNm(x.c) : chBn(x.c.b))}</span>`,
+            s: x.c.m.map(m => esc(f ? flKo(m) : chKo(m))).join('<br>'),
+            b: `<button class="btn on" data-fcw="${x.i}" data-fck="${x.k}">착용</button>${gyV ? '' : `<button class="btn" data-fcx="${x.i}" data-fck="${x.k}">삭제</button>`}`
+          })
+        ).join('') || `<p class="dim">아직 담은 ${f ? '플라스크' : '호신부'}가 없어요. 그 칸에서 새로만들기로 만들면 여기에 담겨요.</p>`
+      ),
+    r: ''
+  });
+}
 function altBox(s) {
+  if (gAT === 'Charm' || gAT === 'Flask') return altCh(gAT);
   const L = altIds(s.id).flatMap(q => (gySg().alt?.[q] || []).map((z, j) => ({ z, q, j, w: altKy(z.o) === altKy(altO(q)) })));
   if (!L[gRs]) gRs = Math.max(0, L.findIndex(x => x.w));
   const c = L[gRs];

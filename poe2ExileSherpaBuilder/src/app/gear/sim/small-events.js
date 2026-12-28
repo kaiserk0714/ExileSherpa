@@ -252,11 +252,12 @@ document.addEventListener('click', e => {
     if (SZ) szAct(d.sz);
     return;
   }
-  const q = fcG(),
-    y = fcK(gk),
+  const k = d.fck || gk,
+    q = fcG(),
+    y = fcK(k),
     i = +(d.fcw ?? d.fcx),
     c = q[y]?.[i],
-    n = +gk.slice(-1);
+    n = +k.slice(-1);
   if (!c) return;
   if (d.fcx !== undefined) {
     fcP({ ...q, [y]: q[y].filter((_, j) => j !== i) });

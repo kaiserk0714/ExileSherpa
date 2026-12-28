@@ -97,6 +97,7 @@ function gHdN(t, b, m) {
 }
 function gRecW() {
   // 처음에는 지금 칸, 탭을 누르면 그 부위를 보여 준다
+  if (!gAT && /^(Charm|Flask)/.test(gk)) gAT = gk.startsWith('Charm') ? 'Charm' : 'Flask';
   const s = r.E.find(z => z.id === gAT) || gnRs() || r.E.find(z => ALT9.includes(z.id));
   if (!s) return null;
   return KOI && AF ? altBox(s) : ['추천 장비함', '<p class="dim">장비 정보를 불러오는 중이에요.</p>'];

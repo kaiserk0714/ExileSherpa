@@ -1,3 +1,7 @@
+# 1.73.109 | 2026-12-28 | Change
+## Charms and flasks in the recommended gear box
+- In Guide Maker, saved charms and flasks now appear in the Charm and Flask tabs of the recommended gear box instead of a separate list
+
 # 1.73.108 | 2026-12-28 | Fix
 ## Gear menu, closing windows, gear box tabs
 - Edit gear is always available; removed its hint

@@ -13,11 +13,17 @@ const pJw = n => {
     J = q && jJ(q);
   return J ? `<span class="nn ${jcl(J)}">${esc(jnm(J))}</span>` : `<span class="nn">${esc(nm(n))}</span>`;
 };
+// 주얼 홈 줄: 끼운 주얼의 이름과 옵션을 보여 준다
+const jwDs = id => {
+  const q = jAt(id),
+    J = q && jJ(q);
+  return J ? `<b>${esc(jnm(J))}</b><br>${jLs(J)}` : '비어 있음';
+};
 function pRow(n, no, x, ds) {
   if (n.t === 4) return `<button class="n${sel === n.id ? ' on' : ''}" data-n="${n.id}" style="--rc:#ff9ac2" aria-pressed="${sel === n.id}">${no ? `<span class="pno">[${no}]</span>` : ''}${taJwH(n.id) || nicH(n.id)}${pJw(n)}<span class="z">주얼</span></button>`;
   const w = advKey('tree', n.id),
     k = pSet(n.id);
-  return `<button class="n${sel === n.id ? ' on' : ''}" data-n="${n.id}" style="--rc:${rcol(rolOf(n).ax)}" aria-pressed="${sel === n.id}">${no ? `<span class="pno">[${no}]</span>` : ''}${nicH(n.id)}<span class="nn">${esc(nm(n))}</span>${w ? tri(w.lv) : ''}${k ? tag2(k) : ''}<span class="z">${x ?? RAX[rolOf(n).ax][0]}</span>${ds ? `<span class="ds">${(n._s || n.s).map(line).join('<br>')}</span>` : ''}</button>`;
+  return `<button class="n${sel === n.id ? ' on' : ''}" data-n="${n.id}" style="--rc:${rcol(rolOf(n).ax)}" aria-pressed="${sel === n.id}">${no ? `<span class="pno">[${no}]</span>` : ''}${nicH(n.id)}<span class="nn">${esc(nm(n))}</span>${w ? tri(w.lv) : ''}${k ? tag2(k) : ''}<span class="z">${x ?? RAX[rolOf(n).ax][0]}</span>${ds ? `<span class="ds">${n.t === 4 ? jwDs(n.id) : (n._s || n.s).map(line).join('<br>')}</span>` : ''}</button>`;
 }
 function info() {
   gpPark();

@@ -1,3 +1,7 @@
+# 1.74.5 | 2026-12-29 | Fix
+## Socketed jewel in the node list
+- Jewel socket rows in the passive node list now show the socketed jewel's name and mods (or Empty)
+
 # 1.74.4 | 2026-12-29 | Fix
 ## Gear menu stayed open
 - The gear menu and windows are redrawn closed after leaving and returning to the Gear screen

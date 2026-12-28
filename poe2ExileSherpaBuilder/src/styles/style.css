@@ -16553,32 +16553,6 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
 #nwb {
   display: none !important;
 }
-#nwd[open] {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  margin: 0;
-  z-index: 30;
-  width: 760px;
-}
-#nwf {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 12px;
-  margin-top: 16px;
-}
-#nwf label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 14px;
-}
-#nwf select,
-#nwf .btn {
-  width: 100%;
-  min-height: 40px;
-}
 /* 새로 만들기 단계의 빌드 보기 화면과 DPS 칸은 자리만 남기고 비워 둔다 */
 .nw .tp,
 .nw #head #big {

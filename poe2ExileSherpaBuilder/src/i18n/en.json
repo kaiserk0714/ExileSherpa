@@ -4237,5 +4237,6 @@
 "유저 통계": "Player stats",
 "직업, 전직, 주력 스킬을 차례로 고르면 빌드가 만들어져요. 무기는 고른 직업과 스킬에 맞는 기본값이 들어가요.": "Pick a class, ascendancy and main skill in order to build. The weapon is set to the default for your class and skill.",
 "목표 레벨": "Target level",
-"성향": "Style"
+"성향": "Style",
+"직업, 전직, 주력 스킬을 차례로 고르면 빌드가 만들어져요.": "Pick a class, ascendancy and main skill in order to make a build."
 }

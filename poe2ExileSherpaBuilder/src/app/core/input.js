@@ -162,6 +162,7 @@ chg('asc', v => {
 });
 chg('sty', v => {
   S.style = v;
+  if (S.nw) return save();
   later(() => (IM ? gen(1) : gyGen('sty')));
 });
 chg('lang', v => {
@@ -219,5 +220,6 @@ function lvSet() {
 }
 $('lv').onchange = e => {
   S.lv = +e.target.value;
+  if (S.nw) return save();
   later(() => gen(IM ? 1 : 0));
 };

@@ -751,11 +751,7 @@ function nwUp() {
   $('wep').disabled = !!n;
   $('asc').disabled = n === 1;
   $('skb').disabled = n === 1 || n === 2;
-  const d = $('nwd');
-  if (!n) {
-    if (d.open) d.close();
-    return;
-  }
+  if (!n) return;
   const ph = (id, t) => {
     $(id).querySelector('option[value=""]')?.remove();
     $(id).insertAdjacentHTML('afterbegin', `<option value="" selected disabled>${t}</option>`);
@@ -773,16 +769,8 @@ function nwUp() {
     ([t, v], i) =>
       `<li class="${i + 1 < n ? 'dn1' : i + 1 === n ? 'now' : ''}"${i + 1 === n ? ' aria-current="step"' : ''}><b>${t}</b><span>${i + 1 < n ? esc(v) : i + 1 === n ? '위에서 고르세요' : ''}</span></li>`
   ).join('');
-  // 새 빌드 만들기 창: 직업·전직·주력 스킬·성향·목표 레벨을 이 창에서 고른다. 무기는 기본값이 들어간다
-  const sel = (k, t, off) => `<label>${t}<select data-nw="${k}"${off ? ' disabled' : ''}>${$(k).innerHTML}</select></label>`;
-  $('nwf').innerHTML =
-    sel('cls', '직업') +
-    sel('asc', '전직', n === 1) +
-    `<label>주력 스킬<button type="button" class="btn${n === 3 ? ' on' : ''}" data-nw="skb"${n < 3 ? ' disabled' : ''}>${n === 3 ? '주력 스킬 고르기' : '전직부터 고르세요'}</button></label>` +
-    sel('sty', '성향') +
-    sel('lv', '목표 레벨');
-  for (const k of ['cls', 'asc', 'sty', 'lv']) $('nwf').querySelector(`[data-nw="${k}"]`).value = $(k).value;
-  if (!d.open) d.show();
+  // 빌드가 비어 있을 때는 위쪽 알림 칸에 고르는 순서를 띄운다
+  $('hdn').textContent = '직업, 전직, 주력 스킬을 차례로 고르면 빌드가 만들어져요.';
 }
 function nwGo() {
   GM = gyE = 0;
@@ -816,21 +804,6 @@ function nwGo() {
   $('cls').focus();
 }
 
-document.addEventListener('change', e => {
-  const k = e.target.dataset?.nw;
-  if (!k || !S.nw) return;
-  const v = e.target.value;
-  $(k).value = v;
-  if (k === 'cls' || k === 'asc') $(k).dispatchEvent(new Event('change'));
-  else {
-    if (k === 'sty') S.style = v;
-    else S.lv = +v;
-    save();
-  }
-});
-document.addEventListener('click', e => {
-  if (e.target.closest?.('[data-nw="skb"]') && S.nw) $('skb').click();
-});
 // 젬 퀄리티: 직접 바꾼 값, 불러온 값, 기본값(65레벨부터 20%) 순서
 let QB = 0,
   QM = {};
@@ -1155,7 +1128,7 @@ const njU = () => {
   njA = () => `<a class="lk" id="njb" href="${esc(njU())}" target="_blank" rel="noopener noreferrer" title="poe.ninja">유저 통계</a>`;
 function head() {
   $('src').innerHTML = njA();
-  $('hdn').innerHTML = IM && !GM ? imNote() : '';
+  if (!S.nw) $('hdn').innerHTML = IM && !GM ? imNote() : '';
   // 직업, 전직, 레벨을 세 줄로 쌓는다
   // 새로 만들기 단계에서는 빈칸으로 둔다
   $('ttl').innerHTML = S.nw ? '' : `${esc(cn(D.C[S.cls].n))}<br>${esc(cn(S.asc))}<br>LEVEL-${S.lv}`;
@@ -22314,6 +22287,7 @@ chg('asc', v => {
 });
 chg('sty', v => {
   S.style = v;
+  if (S.nw) return save();
   later(() => (IM ? gen(1) : gyGen('sty')));
 });
 chg('lang', v => {
@@ -22371,6 +22345,7 @@ function lvSet() {
 }
 $('lv').onchange = e => {
   S.lv = +e.target.value;
+  if (S.nw) return save();
   later(() => gen(IM ? 1 : 0));
 };
 // ---- 레벨링 가이드 스킬 화면: 구간 안을 1레벨씩 보면서 그 레벨에 바뀌는 스킬 젬과 보조 젬을 확인한다. 막대를 움직여도 빌드는 안 바뀐다

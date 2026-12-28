@@ -10,7 +10,7 @@ const njU = () => {
   njA = () => `<a class="lk" id="njb" href="${esc(njU())}" target="_blank" rel="noopener noreferrer" title="poe.ninja">유저 통계</a>`;
 function head() {
   $('src').innerHTML = njA();
-  $('hdn').innerHTML = IM && !GM ? imNote() : '';
+  if (!S.nw) $('hdn').innerHTML = IM && !GM ? imNote() : '';
   // 직업, 전직, 레벨을 세 줄로 쌓는다
   // 새로 만들기 단계에서는 빈칸으로 둔다
   $('ttl').innerHTML = S.nw ? '' : `${esc(cn(D.C[S.cls].n))}<br>${esc(cn(S.asc))}<br>LEVEL-${S.lv}`;

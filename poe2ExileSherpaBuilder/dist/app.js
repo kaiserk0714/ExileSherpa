@@ -1686,6 +1686,8 @@ function taLoad() {
           if (++n === TAS.length) {
             TA.st = 2;
             paint();
+            if (r && S.tab === 'asc') asc();
+            if (r && S.tab === 'tree') info();
           }
         };
         i.src = `${AT}tree/${k}.webp?v=${d.v[k]}`;
@@ -1845,6 +1847,17 @@ function taSvEdge(n, m, s, k, P, id) {
   for (let i = 0; i < 4; i++) o += `<g transform="translate(${X} ${Y}) rotate(${i * 90})">${taSvF('line', f, -S / 2, -S / 2, S)}</g>`;
   return o + '</g>';
 }
+// 목록용 주얼 그림: 끼운 주얼의 그림 조각을 40px 칸에 넣는다(지도와 같은 그림). 없으면 빈 문자열
+function taJwH(id) {
+  const J = taOK() && nodes.includes(id) && jAt(id),
+    A = J && TA.d.f['jewel-art'],
+    k = A && ((J.rar === 'UNIQUE' && A[J.name] && J.name) || J.base),
+    f = k && A[k];
+  if (!f) return '';
+  const s = 40 / f[2],
+    z = TA.d.sz['jewel-art'];
+  return `<span class="nic jwa" style="--rc:#ff9ac2;background:url('${AT}tree/jewel-art.webp?v=${TA.d.v['jewel-art']}') ${-f[0] * s}px ${-f[1] * s}px / ${z[0] * s}px ${z[1] * s}px no-repeat"></span>`;
+}
 // ---- 전직 판
 function asc() {
   const m = E.AN[S.asc],
@@ -1999,7 +2012,7 @@ function ascTA(m, vis, pickd, st0, big, W0, H0) {
       fi = ic && (TA.d.f[is][ik] || TA.d.f.skills[(nb ? 'notable' : 'normal') + 'Active:' + ic]),
       R = (ff ? ff[2] : 51) * k,
       IR = fi ? fi[2] * k : 0;
-    o += `<g class="an ta${on ? ' on' : ''}${asel === n.id ? ' sel' : ''}${n === st0 ? ' st' : ''}" data-a="${n.id}" ${n !== st0 ? `tabindex="0" role="button" aria-label="${esc(nm(n))}"` : ''}><circle cx="${x}" cy="${y}" r="${R}" class="hit"/>${fi ? taSvF(TA.d.f[is][ik] ? is : 'skills', fi, x, y, IR * 2) : ''}${ff ? taSvF('frame', ff, x, y, R * 2) : ''}${asel === n.id ? `<circle cx="${x}" cy="${y}" r="${R}" class="sl"/>` : ''}${nb && on ? `<circle cx="${x + IR * 0.9}" cy="${y + IR * 0.9}" r="9.5" class="nb"/><text x="${x + IR * 0.9}" y="${y + IR * 0.9 + 4.5}" class="no nbt">${big.indexOf(n) + 1}</text>` : ''}</g>`;
+    o += `<g class="an ta${on ? ' on' : ''}${asel === n.id ? ' sel' : ''}${n === st0 ? ' st' : ''}" data-a="${n.id}" ${n !== st0 ? `tabindex="0" role="button" aria-label="${esc(nm(n))}"` : ''}><circle cx="${x}" cy="${y}" r="${R}" class="hit"/>${fi ? taSvF(TA.d.f[is][ik] ? is : 'skills', fi, x, y, IR * 2) : ''}${ff ? taSvF('frame', ff, x, y, R * 2) : ''}${asel === n.id ? `<circle cx="${x}" cy="${y}" r="${R}" class="sl"/>` : ''}</g>`;
   }
   return o;
 }
@@ -15538,12 +15551,10 @@ const pJw = n => {
   return J ? `<span class="nn ${jcl(J)}">${esc(jnm(J))}</span>` : `<span class="nn">${esc(nm(n))}</span>`;
 };
 function pRow(n, no, x, ds) {
-  if (n.t === 4) return `<button class="n${sel === n.id ? ' on' : ''}" data-n="${n.id}" style="--rc:#ff9ac2" aria-pressed="${sel === n.id}">${GM ? nicH(n.id, no, '#ff9ac2') : `${no ? `<span class="pno">[${no}]</span>` : ''}${nicH(n.id)}`}${pJw(n)}<span class="z">주얼</span></button>`;
+  if (n.t === 4) return `<button class="n${sel === n.id ? ' on' : ''}" data-n="${n.id}" style="--rc:#ff9ac2" aria-pressed="${sel === n.id}">${no ? `<span class="pno">[${no}]</span>` : ''}${taJwH(n.id) || nicH(n.id)}${pJw(n)}<span class="z">주얼</span></button>`;
   const w = advKey('tree', n.id),
-    g = (tset === 2 && WS && WS.x ? NG2 : NG)[n.id],
-    v = g ? Math.max(...g) : 0,
     k = pSet(n.id);
-  return `<button class="n${sel === n.id ? ' on' : ''}" data-n="${n.id}" style="--rc:${rcol(rolOf(n).ax)}" aria-pressed="${sel === n.id}">${GM ? nicH(n.id, no, rcol(rolOf(n).ax)) : `${no ? `<span class="pno">[${no}]</span>` : ''}${nicH(n.id)}`}<span class="nn">${esc(nm(n))}</span>${w ? tri(w.lv) : ''}${k ? tag2(k) : ''}<span class="${!GM ? 'z' : v > 0.001 ? 'g' : 'z'}">${x ?? (!GM ? RAX[rolOf(n).ax][0] : v > 0.001 ? pct(v) : RAX[rolOf(n).ax][0])}</span>${ds ? `<span class="ds">${(n._s || n.s).map(line).join('<br>')}</span>` : ''}</button>`;
+  return `<button class="n${sel === n.id ? ' on' : ''}" data-n="${n.id}" style="--rc:${rcol(rolOf(n).ax)}" aria-pressed="${sel === n.id}">${no ? `<span class="pno">[${no}]</span>` : ''}${nicH(n.id)}<span class="nn">${esc(nm(n))}</span>${w ? tri(w.lv) : ''}${k ? tag2(k) : ''}<span class="z">${x ?? RAX[rolOf(n).ax][0]}</span>${ds ? `<span class="ds">${(n._s || n.s).map(line).join('<br>')}</span>` : ''}</button>`;
 }
 function info() {
   gpPark();
@@ -18547,14 +18558,12 @@ function gpList(L, big) {
   return (
     (pe ? plCard() : '') +
     (L.map(n => {
-      const c = rcol(rolOf(n).ax),
-        g = (tset === 2 && WS && WS.x ? NG2 : NG)[n.id],
-        v = g ? Math.max(...g) : 0,
+      const c = pCol(n),
         k = pSet(n.id),
         on = sel === n.id,
         N = no.get(n.id),
         cm = gyCb(n.id);
-      return `<div class="gpr nc${cm ? ' hc' : ''}${lv.get(n.id) > v9 ? ' pl-f' : ''}" data-r="${n.id}"><div class="gpl"><button class="n${on ? ' on' : ''}" data-n="${n.id}" style="--rc:${c}" aria-pressed="${on}">${nicH(n.id, N, c) || '<span class="no"></span>'}<span class="nn">${lv.has(n.id) ? (P.has(n.id) && lv.get(n.id) === plR().f ? '<i class="pl-n k">유지</i>' : `<i class="pl-n">${lv.get(n.id)}레벨</i>`) : ''}${esc(nm(n))}${k ? ' ' + tag2(k) : ''} <span class="${v > 0.001 ? 'g' : 'z'}">${v > 0.001 ? pct(v) : n.t < 3 ? RAX[rolOf(n).ax][0] : ''}</span>${p && !pe && !P.has(n.id) && gpOf(n.id) ? gyTag('a') : ''}<span class="ds">${(n._s || n.s).map(line).join('<br>')}</span></span></button><div class="gps"></div></div>${cm}</div>`;
+      return `<div class="gpr nc${cm ? ' hc' : ''}${lv.get(n.id) > v9 ? ' pl-f' : ''}" data-r="${n.id}"><div class="gpl"><button class="n${on ? ' on' : ''}" data-n="${n.id}" style="--rc:${c}" aria-pressed="${on}">${N ? `<span class="pno">[${N}]</span>` : ''}${(n.t === 4 && taJwH(n.id)) || nicH(n.id) || '<span class="no"></span>'}<span class="nn">${lv.has(n.id) ? (P.has(n.id) && lv.get(n.id) === plR().f ? '<i class="pl-n k">유지</i>' : `<i class="pl-n">${lv.get(n.id)}레벨</i>`) : ''}${esc(nm(n))}${k ? ' ' + tag2(k) : ''} <span class="z">${n.t < 3 ? RAX[rolOf(n).ax][0] : n.t === 4 ? '주얼' : ''}</span>${p && !pe && !P.has(n.id) && gpOf(n.id) ? gyTag('a') : ''}<span class="ds">${(n._s || n.s).map(line).join('<br>')}</span></span></button><div class="gps"></div></div>${cm}</div>`;
     }).join('') ||
       `<p class="dim">${gyV ? '이 구간에서 찍은 주요 노드가 없어요.' : '아직 찍은 주요 노드가 없어요. 왼쪽 트리에서 노드를 누르세요.'}</p>`)
   );
@@ -18567,6 +18576,15 @@ function gpPut(row, ul) {
   if (sel === null || sel === undefined || (!row && plE() && !gyV && E.N.get(sel)?.t === 3)) {
     gpPark();
     gpL = '';
+    return;
+  }
+  // 넓은 화면: 지도 오른쪽 팝업 (빌드 보기와 같게)
+  if (innerWidth > 1180 && $('t-tree').querySelector('.cvb')) {
+    $('t-tree').querySelector('.cvb').append(t);
+    $('gpS').hidden = true;
+    if (row && gpL !== k) row.scrollIntoView({ block: 'nearest' });
+    t.className = 'bvt cvpop';
+    gpL = k;
     return;
   }
   if (row) {
@@ -20961,7 +20979,7 @@ function render() {
   cx.textAlign = 'center';
   cx.textBaseline = 'middle';
   // 공식 그림일 때 번호표는 노드 오른쪽 아래에 번호만 붙인다. 빌드 보기 패시브에서는 번호를 지도에 넣지 않는다(목록에 [번호])
-  if (TO && GM)
+  if (false)
     for (const b of B) {
       if (b.R < 5) continue;
       const o = on.has(b.n.id),

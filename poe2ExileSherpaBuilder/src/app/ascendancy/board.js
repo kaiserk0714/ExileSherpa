@@ -152,7 +152,7 @@ function ascTA(m, vis, pickd, st0, big, W0, H0) {
       fi = ic && (TA.d.f[is][ik] || TA.d.f.skills[(nb ? 'notable' : 'normal') + 'Active:' + ic]),
       R = (ff ? ff[2] : 51) * k,
       IR = fi ? fi[2] * k : 0;
-    o += `<g class="an ta${on ? ' on' : ''}${asel === n.id ? ' sel' : ''}${n === st0 ? ' st' : ''}" data-a="${n.id}" ${n !== st0 ? `tabindex="0" role="button" aria-label="${esc(nm(n))}"` : ''}><circle cx="${x}" cy="${y}" r="${R}" class="hit"/>${fi ? taSvF(TA.d.f[is][ik] ? is : 'skills', fi, x, y, IR * 2) : ''}${ff ? taSvF('frame', ff, x, y, R * 2) : ''}${asel === n.id ? `<circle cx="${x}" cy="${y}" r="${R}" class="sl"/>` : ''}${nb && on ? `<circle cx="${x + IR * 0.9}" cy="${y + IR * 0.9}" r="9.5" class="nb"/><text x="${x + IR * 0.9}" y="${y + IR * 0.9 + 4.5}" class="no nbt">${big.indexOf(n) + 1}</text>` : ''}</g>`;
+    o += `<g class="an ta${on ? ' on' : ''}${asel === n.id ? ' sel' : ''}${n === st0 ? ' st' : ''}" data-a="${n.id}" ${n !== st0 ? `tabindex="0" role="button" aria-label="${esc(nm(n))}"` : ''}><circle cx="${x}" cy="${y}" r="${R}" class="hit"/>${fi ? taSvF(TA.d.f[is][ik] ? is : 'skills', fi, x, y, IR * 2) : ''}${ff ? taSvF('frame', ff, x, y, R * 2) : ''}${asel === n.id ? `<circle cx="${x}" cy="${y}" r="${R}" class="sl"/>` : ''}</g>`;
   }
   return o;
 }

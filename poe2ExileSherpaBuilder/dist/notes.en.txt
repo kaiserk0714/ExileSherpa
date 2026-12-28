@@ -1,3 +1,10 @@
+# 1.73.17 | 2026-12-28 | Fixed
+## Ascendancy and passive
+- Fixed the build view ascendancy board staying on the old drawing until reopened. It redraws once the official art loads
+- Removed number badges from ascendancy board nodes
+- Jewel rows in the node list show the socketed jewel art instead of the empty socket
+- The leveling guide passive now matches the build view: no map number badges, list rows read [number] icon name with DPS, Defence or Utility, and node details open in a popup on the right of the map
+
 # 1.73.16 | 2026-12-28 | Changed
 ## Top DPS
 - Shows the DPS of the selected weapon set

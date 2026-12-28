@@ -312,7 +312,7 @@ function render() {
   cx.textAlign = 'center';
   cx.textBaseline = 'middle';
   // 공식 그림일 때 번호표는 노드 오른쪽 아래에 번호만 붙인다. 빌드 보기 패시브에서는 번호를 지도에 넣지 않는다(목록에 [번호])
-  if (TO && GM)
+  if (false)
     for (const b of B) {
       if (b.R < 5) continue;
       const o = on.has(b.n.id),

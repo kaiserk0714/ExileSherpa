@@ -17,6 +17,8 @@ function taLoad() {
           if (++n === TAS.length) {
             TA.st = 2;
             paint();
+            if (r && S.tab === 'asc') asc();
+            if (r && S.tab === 'tree') info();
           }
         };
         i.src = `${AT}tree/${k}.webp?v=${d.v[k]}`;
@@ -175,4 +177,15 @@ function taSvEdge(n, m, s, k, P, id) {
   let o = `<clipPath id="${id}"><path d="M${pt(R + t, A.p)} A${R + t} ${R + t} 0 0 ${w} ${pt(R + t, e)} L${pt(r0, e)} A${r0} ${r0} 0 0 ${1 - w} ${pt(r0, A.p)} Z"/></clipPath><g clip-path="url(#${id})">`;
   for (let i = 0; i < 4; i++) o += `<g transform="translate(${X} ${Y}) rotate(${i * 90})">${taSvF('line', f, -S / 2, -S / 2, S)}</g>`;
   return o + '</g>';
+}
+// 목록용 주얼 그림: 끼운 주얼의 그림 조각을 40px 칸에 넣는다(지도와 같은 그림). 없으면 빈 문자열
+function taJwH(id) {
+  const J = taOK() && nodes.includes(id) && jAt(id),
+    A = J && TA.d.f['jewel-art'],
+    k = A && ((J.rar === 'UNIQUE' && A[J.name] && J.name) || J.base),
+    f = k && A[k];
+  if (!f) return '';
+  const s = 40 / f[2],
+    z = TA.d.sz['jewel-art'];
+  return `<span class="nic jwa" style="--rc:#ff9ac2;background:url('${AT}tree/jewel-art.webp?v=${TA.d.v['jewel-art']}') ${-f[0] * s}px ${-f[1] * s}px / ${z[0] * s}px ${z[1] * s}px no-repeat"></span>`;
 }

@@ -1,3 +1,9 @@
+# 1.72.17 | 2026-12-28 | Fixed
+## Defence (matching PoB)
+- Maximum hit taken uses armour, evasion and energy shield rounded to whole numbers
+- 'N% of item armour on equipped armour items' thresholds now round up per item (rounding down in 1.72.12 was wrong)
+- The base ailment threshold (50% of life) rounds up, and the energy shield share rounds down
+
 # 1.72.16 | 2026-12-28 | Fixed
 ## DPS (matching PoB)
 - Culling Strike counts toward DPS (thresholds by enemy rarity: normal 35%, boss 5%; critical culling uses crit chance per second)

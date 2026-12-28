@@ -653,6 +653,10 @@ function makeDef(D, E) {
       }
       if (C.windDancerStacks && on('Wind Dancer')) ev *= 1 + Math.min(3, C.windDancerStacks) * 0.1;
     }
+    // PoB CalcDefence 1489~1498: 에너지 보호막·방어도·회피는 반올림
+    ar = Math.max(0, Math.floor(ar + 0.5));
+    ev = Math.max(0, Math.floor(ev + 0.5));
+    es = Math.max(0, Math.floor(es + 0.5));
     if (CO.stes) es = Math.floor((A.str * CO.stes) / 100);
     const esR = es;
     if (CO.noes) es = 0;
@@ -701,13 +705,14 @@ function makeDef(D, E) {
     function more() {
       const rd = (v, n = 0) => Math.round(v * 10 ** n + 1e-9) / 10 ** n,
         ls = lifeBC,
-        // PoB: '장착한 방어구 아이템 방어도의 N%'는 투구·갑옷·장갑·장화만, 아이템마다 내림
-        ia = q => ['h', 'b', 'g', 't'].reduce((a, p) => a + Math.floor((part[p][0] * q) / 100), 0);
+        // PoB ModStore PercentStat: '장착한 방어구 아이템 방어도의 N%'는 투구·갑옷·장갑·장화만, 아이템마다 올림
+        ia = q => ['h', 'b', 'g', 't'].reduce((a, p) => a + Math.ceil((part[p][0] * q) / 100 - 1e-9), 0);
+      // PoB CalcSetup 70: 상태 이상 한계치 기본값은 생명력의 50% 올림, 에너지 보호막 비례분은 내림 (CalcDefence 2027, 2822)
       let st = (YF.stes ? (es * YF.stes) / 100 : ls) + Y.st,
-        ai = lifeBC * 0.5 + Y.ai;
+        ai = Math.ceil(lifeBC * 0.5 - 1e-9) + Y.ai;
       const th = YF.thm ? mana : es;
-      st += (th * Y.esS) / 100;
-      ai += (th * Y.esA) / 100;
+      st += Math.floor((th * Y.esS) / 100 + 1e-9);
+      ai += Math.floor((th * Y.esA) / 100 + 1e-9);
       for (const [k, q] of YF.ta || [])
         if (k === 'stun') st += ia(q);
         else ai += ia(q);

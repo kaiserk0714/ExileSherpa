@@ -29,6 +29,7 @@ async function tabGo(v) {
       save();
       S.tab = t;
     }
+    BVM = [IM, PK, S.pob, S.p0];
     GM = 1;
     gyLoad();
     if (!gyV) {

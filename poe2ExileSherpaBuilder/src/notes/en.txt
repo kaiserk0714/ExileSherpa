@@ -1,3 +1,8 @@
+# 1.73.73 | 2026-12-28 | Fix
+## Separate trade search, full unique names
+- Trade buttons in Build View search only Build View gear; those in the Leveling Guide search only guide gear
+- Uniques are searched by unique name plus actual base (including Runemastered)
+
 # 1.73.72 | 2026-12-28 | Removed
 ## Build analysis
 - Removed the calculation target selector from the DPS screen

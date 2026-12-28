@@ -174,7 +174,8 @@ function gyOpen(o) {
     })
   };
 }
-let GM = 0,
+let BVM = null,
+  GM = 0,
   gyE = 0,
   gyV = 0,
   gyB = 0;
@@ -8870,14 +8871,22 @@ const TRQ = { u: 'unique', ra: 'rare', mg: 'magic', no: 'normal' },
   trRty = (q, c) => ({
     type_filters: { filters: { ...(c ? { category: { option: c } } : {}), rarity: { option: TRQ[q] || 'nonunique' } } }
   });
-const tuq = u => {
+// 룬숙련·룬벼림으로 베이스가 바뀐 아이템은 바뀐 베이스 이름을 쓴다
+const trBk = (b, k) => {
+  const m = b.match(/^(Runemastered|Runeforged) (.+)$/);
+  if (!k) return b;
+  if (KOI?.B[b]?.[0]) return KOI.B[b][0];
+  return m ? `${m[1] === 'Runemastered' ? '룬숙련' : '룬벼림'} ${KOI?.B[m[2]]?.[0] || m[2]}` : b;
+};
+const tuq = (u, b) => {
     const k = trS().s === 'kr',
       P = trPr();
     return turl({
       status: { option: trS().st },
       filters: { ...trRty('u'), ...P },
-      // 고유는 두 줄(이름 + 베이스)을 합친 것이 이름이다
-      name: `${(k && u.k) || u.n} ${(k && u.bk) || u.b}`,
+      // 고유는 이름 칸에 고유 이름, 베이스 칸에 실제 베이스(룬숙련 포함)를 넣어 전체 이름으로 찾는다
+      name: (k && u.k) || u.n,
+      type: b && b !== u.b ? trBk(b, k) : (k && u.bk) || u.b,
       stats: [{ type: 'and', filters: [] }]
     });
   },
@@ -8896,9 +8905,9 @@ function trL(s, sim) {
   if (sim === 'h') {
     const u = uOf(s),
       im = u ? null : imOf(s, u);
-    if (u) return { u };
+    if (u) return { u, b: rfOf(s, u)?.n || imOf(s, u)?.base };
     // 사이트 고유 목록에 없는 고유(새로 나온 고유 등)도 불러온 이름과 베이스로 고유 검색을 한다
-    if (im && im.rar === 'UNIQUE' && im.name) return { u: D.U.find(q => q.n === im.name && !q.alt) || D.U.find(q => q.n === im.name) || { n: im.name, b: im.base, bk: KOI?.B[im.base]?.[0] } };
+    if (im && im.rar === 'UNIQUE' && im.name) return { u: D.U.find(q => q.n === im.name && !q.alt) || D.U.find(q => q.n === im.name) || { n: im.name, b: im.base, bk: KOI?.B[im.base]?.[0] }, b: im.base };
     if (im && im.rar !== 'NONE')
       return { base: im.base, L: im.lines.filter((l, i) => !/^[IRC]$/.test(im.inf?.[i]?.g || '')), q: rqS(s, u) };
   }
@@ -8907,8 +8916,8 @@ function trL(s, sim) {
   return { base: c.base?.[0], L: (o.im && !o.im0 ? c.mods : o.mods).map(m => m[0]), q: 'ra' };
 }
 function trRare(s, sim, s2) {
-  const { base, L, C, u, q } = trL(s, sim);
-  if (u) return tuq(u);
+  const { base, L, C, u, q, b } = trL(s, sim);
+  if (u) return tuq(u, b);
   const H = new Map(),
     put = gs => {
       for (const g of gs)
@@ -8976,7 +8985,7 @@ function trRare(s, sim, s2) {
 const trxK = (id, s2) => (s2 ? `${id}#2` : id);
 // s2: 세트 2 무기는 누를 때 다시 만들지 않고 그릴 때의 주소를 쓴다
 const trBtn = (s, sim, s2) =>
-  `<a class="btn" target="_blank" rel="noopener noreferrer"${s2 ? '' : ` data-tg="${esc(s.id)}"`}${sim ? ` data-ts="${sim}"` : ''} href="${esc(trRare(s, sim, s2))}">거래소</a>`;
+  `<a class="btn" target="_blank" rel="noopener noreferrer"${s2 ? '' : ` data-tg="${esc(s.id)}" data-tm="${GM ? 'g' : 'b'}"`}${sim ? ` data-ts="${sim}"` : ''} href="${esc(trRare(s, sim, s2))}">거래소</a>`;
 const trOpt = (L, v) =>
   L.map(([a, b]) => `<option value="${esc(a)}"${String(a) === String(v) ? ' selected' : ''}>${esc(b)}</option>`).join('');
 // 거래소 설정 창
@@ -9044,7 +9053,8 @@ for (const t of ['pointerdown', 'focusin', 'click'])
     t,
     e => {
       const a = e.target.closest?.('[data-tg]');
-      if (a && AF)
+      // 빌드 보기 버튼은 빌드 보기 장비만, 레벨링 가이드 버튼은 가이드 장비만 찾는다
+      if (a && AF && a.dataset.tm === (GM ? 'g' : 'b'))
         a.href = trRare(
           r.E.find(s => s.id === a.dataset.tg),
           a.dataset.ts
@@ -16933,7 +16943,9 @@ function gyReady() {
 async function gyState(q0) {
   const lang = S.lang,
     tab = S.tab,
-    M = IM && q0.pob && S.pob === q0.pob && S.p0 === q0.p0 ? [IM, PK] : null,
+    // 빌드 보기로 돌아올 때는 가이드 장비가 아니라 빌드 보기에서 쓰던 장비를 다시 쓴다
+    V = !GM && BVM ? BVM : [IM, PK, S.pob, S.p0],
+    M = V[0] && q0.pob && V[2] === q0.pob && V[3] === q0.p0 ? [V[0], V[1]] : null,
     bz = $('bz');
   gyB = 1;
   bz.hidden = false;
@@ -17165,6 +17177,7 @@ async function tabGo(v) {
       save();
       S.tab = t;
     }
+    BVM = [IM, PK, S.pob, S.p0];
     GM = 1;
     gyLoad();
     if (!gyV) {

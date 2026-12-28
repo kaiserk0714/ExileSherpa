@@ -173,7 +173,8 @@ function gyOpen(o) {
     })
   };
 }
-let GM = 0,
+let BVM = null,
+  GM = 0,
   gyE = 0,
   gyV = 0,
   gyB = 0;

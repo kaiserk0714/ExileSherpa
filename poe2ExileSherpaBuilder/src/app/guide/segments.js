@@ -277,7 +277,9 @@ function gyReady() {
 async function gyState(q0) {
   const lang = S.lang,
     tab = S.tab,
-    M = IM && q0.pob && S.pob === q0.pob && S.p0 === q0.p0 ? [IM, PK] : null,
+    // 빌드 보기로 돌아올 때는 가이드 장비가 아니라 빌드 보기에서 쓰던 장비를 다시 쓴다
+    V = !GM && BVM ? BVM : [IM, PK, S.pob, S.p0],
+    M = V[0] && q0.pob && V[2] === q0.pob && V[3] === q0.p0 ? [V[0], V[1]] : null,
     bz = $('bz');
   gyB = 1;
   bz.hidden = false;

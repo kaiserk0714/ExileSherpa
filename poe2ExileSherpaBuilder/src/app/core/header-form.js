@@ -107,6 +107,7 @@ function nwUp() {
   ).join('');
   // 빌드가 비어 있을 때는 위쪽 알림 칸에 고르는 순서를 띄운다
   $('hdn').textContent = '직업, 전직, 주력 스킬을 차례로 고르면 빌드가 만들어져요.';
+  $('hdn').classList.add('hl');
 }
 function nwGo() {
   GM = gyE = 0;

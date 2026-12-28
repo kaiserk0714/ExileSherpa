@@ -1,3 +1,7 @@
+# 1.73.106 | 2026-12-28 | Change
+## Highlighted start notices
+- The new-build and Build View notices are now larger and glow so they stand out
+
 # 1.73.105 | 2026-12-28 | Change
 ## PoE2DB logo button
 - The PoE2DB logo is now a button, so no link address shows on hover

@@ -772,6 +772,7 @@ function nwUp() {
   ).join('');
   // 빌드가 비어 있을 때는 위쪽 알림 칸에 고르는 순서를 띄운다
   $('hdn').textContent = '직업, 전직, 주력 스킬을 차례로 고르면 빌드가 만들어져요.';
+  $('hdn').classList.add('hl');
 }
 function nwGo() {
   GM = gyE = 0;
@@ -1131,7 +1132,11 @@ const njU = () => {
 function head() {
   $('src').innerHTML = njA();
   // 새로 만든 빌드는 어디서 볼 수 있는지 알림 칸에 알려 준다
-  if (!S.nw) $('hdn').innerHTML = IM && !GM ? imNote() : NWD && !GM ? esc('빌드 보기에서 전직, 패시브, 스킬, 장비, 빌드 분석을 보실 수 있어요.') : '';
+  if (!S.nw) {
+    const hl = !IM && NWD && !GM;
+    $('hdn').innerHTML = IM && !GM ? imNote() : hl ? esc('빌드 보기에서 전직, 패시브, 스킬, 장비, 빌드 분석을 보실 수 있어요.') : '';
+    $('hdn').classList.toggle('hl', hl);
+  }
   // 직업, 전직, 레벨을 세 줄로 쌓는다
   // 새로 만들기 단계에서는 빈칸으로 둔다
   $('ttl').innerHTML = S.nw ? '' : `${esc(cn(D.C[S.cls].n))}<br>${esc(cn(S.asc))}<br>LEVEL-${S.lv}`;

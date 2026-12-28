@@ -774,6 +774,7 @@ function nwUp() {
   ).join('');
   // 빌드가 비어 있을 때는 위쪽 알림 칸에 고르는 순서를 띄운다
   $('hdn').textContent = 'Pick a class, ascendancy and main skill in order to make a build.';
+  $('hdn').classList.add('hl');
 }
 function nwGo() {
   GM = gyE = 0;
@@ -1132,7 +1133,11 @@ const njU = () => {
 function head() {
   $('src').innerHTML = njA();
   // 새로 만든 빌드는 어디서 볼 수 있는지 알림 칸에 알려 준다
-  if (!S.nw) $('hdn').innerHTML = IM && !GM ? imNote() : NWD && !GM ? esc('See Ascendancy, Passives, Skills, Gear and Build Analysis under Build View.') : '';
+  if (!S.nw) {
+    const hl = !IM && NWD && !GM;
+    $('hdn').innerHTML = IM && !GM ? imNote() : hl ? esc('See Ascendancy, Passives, Skills, Gear and Build Analysis under Build View.') : '';
+    $('hdn').classList.toggle('hl', hl);
+  }
   // 직업, 전직, 레벨을 세 줄로 쌓는다
   // 새로 만들기 단계에서는 빈칸으로 둔다
   $('ttl').innerHTML = S.nw ? '' : `${esc(cn(D.C[S.cls].n))}<br>${esc(cn(S.asc))}<br>LEVEL-${S.lv}`;

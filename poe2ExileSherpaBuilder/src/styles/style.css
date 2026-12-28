@@ -16564,3 +16564,15 @@ button.dblink {
   font-family: inherit;
   line-height: normal;
 }
+
+/* 처음 안내 문구: 크게, 반짝이게 */
+#hdn.hl {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffd56b;
+  animation: hdnGlow 1.6s ease-in-out infinite;
+}
+@keyframes hdnGlow {
+  0%, 100% { text-shadow: 0 0 4px rgba(255, 213, 107, 0.35); opacity: 1; }
+  50% { text-shadow: 0 0 14px rgba(255, 213, 107, 0.95), 0 0 24px rgba(255, 170, 60, 0.6); opacity: 0.8; }
+}

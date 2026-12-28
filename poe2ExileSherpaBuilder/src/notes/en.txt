@@ -1,3 +1,7 @@
+# 1.73.91 | 2026-12-28 | Fix
+## Trade search used a different item
+- Removed the code that rebuilt the trade link on click; the search now uses the item shown on the card
+
 # 1.73.90 | 2026-12-28 | Change
 ## Level position in build title
 - Moved LEVEL below the class and ascendancy in the build title

@@ -9053,21 +9053,6 @@ $('tsr').onclick = () => {
   trDlg();
   if (r) rbUp();
 };
-// 누르는 순간의 수치로 주소를 새로 만든다
-for (const t of ['pointerdown', 'focusin', 'click'])
-  document.addEventListener(
-    t,
-    e => {
-      const a = e.target.closest?.('[data-tg]');
-      // 빌드 보기 버튼은 빌드 보기 장비만, 레벨링 가이드 버튼은 가이드 장비만 찾는다
-      if (a && AF && a.dataset.tm === (GM ? 'g' : 'b'))
-        a.href = trRare(
-          r.E.find(s => s.id === a.dataset.tg),
-          a.dataset.ts
-        );
-    },
-    true
-  );
 document.addEventListener('change', e => {
   const t = e.target,
     f = t.dataset?.tf;

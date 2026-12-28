@@ -48,10 +48,10 @@ $('ccg').onclick = () => {
   location.replace('/?clear');
 };
 // 초기화: 언어와 거래소 설정만 남기고 빌드 보기를 비운 뒤 직업 고르기부터 다시 연다
-$('rst').onclick = () => $('rsd').showModal();
-$('rsx').onclick = () => $('rsd').close();
-$('rsg').onclick = () => {
-  $('rsd').close();
+$('rst').onclick = () => $('rstd').showModal();
+$('rstx').onclick = () => $('rstd').close();
+$('rstg').onclick = () => {
+  $('rstd').close();
   try {
     const q = JSON.parse(localStorage.getItem('poe2gen') || '{}');
     localStorage.setItem('poe2gen', JSON.stringify({ lang: q.lang || S.lang, tr: q.tr || S.tr }));

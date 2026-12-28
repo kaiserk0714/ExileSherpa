@@ -1,3 +1,7 @@
+# 1.73.86 | 2026-12-28 | Fix
+## Reset confirm not opening
+- Fixed the Reset confirm dialog not opening because its id clashed with the resistance panel
+
 # 1.73.85 | 2026-12-28 | Fix
 ## Rebuilt Reset, hidden dialogs
 - Rebuilt Reset: keeps language and trade settings, clears Build View and starts again from class select

@@ -1,8 +1,6 @@
 .git
 .gitignore
-.nojekyll
 .assetsignore
-CNAME
 README.md
 Old_Files
 cowork

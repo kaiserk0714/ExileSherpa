@@ -1,3 +1,7 @@
+# 1.73.10 | 2026-12-28 | Fixed
+## Repository
+- Removed CNAME and .nojekyll, which only GitHub Pages used
+
 # 1.73.9 | 2026-12-28 | Fixed
 ## Passive
 - Renamed the node list filter 'Set 1 only n' to 'Set 1 : n' so it is as wide as the other buttons

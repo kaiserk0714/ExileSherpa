@@ -1,3 +1,7 @@
+# 1.74.3 | 2026-12-29 | Fix
+## Unique jewel option picker not working
+- Opening the option picker from a passive jewel socket no longer clears it; windows close only when leaving the Gear screen
+
 # 1.74.2 | 2026-12-29 | Change
 ## Jewel slots and gear box buttons
 - Jewel slots show only sockets allocated in the passive tree; the + slot is removed. Without a socket, jewels cannot be equipped and new jewels are saved to the gear box

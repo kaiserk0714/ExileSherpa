@@ -570,8 +570,8 @@ $('tabs').addEventListener('click', e => {
 let TBP = '';
 function tabs() {
   if (S.tab === 'spi') S.tab = 'gem';
-  // 다른 메뉴나 탭으로 옮기면 열려 있던 창은 닫는다(내용은 지우지 않는다)
-  if (TBP && TBP !== S.tab + GM) gShut();
+  // 장비 화면을 떠나면 열려 있던 창은 닫는다. 다른 화면에서 장비로 넘어오며 연 창은 그대로 둔다
+  if (TBP && TBP !== S.tab + GM && /^g?gear/.test(TBP)) gShut();
   TBP = S.tab + GM;
   if (GM && !GTI[S.tab] && !['gin', 'gq', 'help', 'news'].includes(S.tab)) S.tab = 'asc';
   if (!TABS.some(t => t[0] === S.tab)) S.tab = 'asc';

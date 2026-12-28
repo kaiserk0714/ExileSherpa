@@ -11,6 +11,7 @@ for u in load('dist/icons.json')['u'] + list(load('src/data/input/icons_poe2db.j
         want.add(u[len(BASE):])
 want |= {f'Art/2DArt/SkillIcons/{p}.webp' for p in load('dist/nicons.json')['u']}
 want |= {f'Art/2DItems/{p}.webp' for p in load('src/data/input/item_icons.json').values()}
+want |= {f'Art/2DItems/{p}.webp' for p in load('dist/items.json')['I'].values()}  # 방패처럼 item_icons에 없는 그림
 for group in load('src/data/skills.json').values():
     for o in group.values():
         want |= {o[k] for k in ('i', 'gi') if o.get(k)}

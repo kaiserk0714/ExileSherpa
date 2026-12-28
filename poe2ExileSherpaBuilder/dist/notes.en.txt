@@ -1,3 +1,7 @@
+# 1.73.26 | 2026-12-28 | Fixed
+## Gear
+- Fixed missing shield pictures
+
 # 1.73.25 | 2026-12-28 | Changed
 ## Passive
 - Added Normal to the build view weapon set switch. It shows only the base nodes shared by both sets (Normal / Weapon Set 1 / Weapon Set 2)

@@ -1,3 +1,7 @@
+# 1.73.83 | 2026-12-28 | Change
+## Clear gear cache clears Local Storage
+- Clear gear cache now clears the site's entire Local Storage (same as F12 Clear) and reloads
+
 # 1.73.82 | 2026-12-28 | Change
 ## Start without a sample build
 - With no saved build, the site opens the new-build (class select) screen instead of a sample Deadeye level 90 build

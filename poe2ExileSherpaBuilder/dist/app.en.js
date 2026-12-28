@@ -134,8 +134,8 @@ const say = m => {
 const S0 = JSON.stringify(S);
 try {
   Object.assign(S, JSON.parse(localStorage.getItem('poe2gen') || '{}'));
-  // 빌드 보기에는 추천 장비가 없으므로 끼지 않고 담아만 둔 장비는 지운다
-  if (S.ri) S.ri = Object.fromEntries(Object.entries(S.ri).filter(([, z]) => z?.on));
+  // 빌드 보기에는 추천 장비가 없으므로 저장된 장비 기록을 모두 지운다
+  S.ri = {};
 } catch (e) {}
 // 레벨링 가이드 화면(GM)에서는 S가 고른 구간의 빌드다. 원래 빌드는 poe2gen에 그대로 남고, 구간은 poe2guide2에 저장한다(26c-guide.js)
 const gyUd = (d, p) => {
@@ -8893,7 +8893,7 @@ const tuq = (u, b) => {
 // 위쪽 버튼(h)은 지금 카드에 보이는 아이템을 그대로 찾는다: 고유는 이름, 나머지는 붙어 있는 옵션(고정 옵션과 룬은 뺀다)
 function trL(s, sim) {
   const z = S.ri?.[s.id];
-  if (sim === 'h' && !(RB && RB.slot === s.id) && s.cu && z?.on && !WU[s.id]) {
+  if (GM && sim === 'h' && !(RB && RB.slot === s.id) && s.cu && z?.on && !WU[s.id]) {
     const I = new Set((AF.I[z.b] || []).map(tkey));
     return { base: z.b, L: z.l.filter(l => !I.delete(tkey(l))), C: z.cl, q: magZ(z) ? 'mg' : 'ra' };
   }

@@ -99,7 +99,7 @@ const tuq = (u, b) => {
 // 위쪽 버튼(h)은 지금 카드에 보이는 아이템을 그대로 찾는다: 고유는 이름, 나머지는 붙어 있는 옵션(고정 옵션과 룬은 뺀다)
 function trL(s, sim) {
   const z = S.ri?.[s.id];
-  if (sim === 'h' && !(RB && RB.slot === s.id) && s.cu && z?.on && !WU[s.id]) {
+  if (GM && sim === 'h' && !(RB && RB.slot === s.id) && s.cu && z?.on && !WU[s.id]) {
     const I = new Set((AF.I[z.b] || []).map(tkey));
     return { base: z.b, L: z.l.filter(l => !I.delete(tkey(l))), C: z.cl, q: magZ(z) ? 'mg' : 'ra' };
   }

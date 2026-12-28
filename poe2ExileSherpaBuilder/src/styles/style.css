@@ -11906,7 +11906,8 @@ body.v3 .gv-c.k2 {
     order: 3;
     flex: none;
   }
-  .bvp #tfx .pb > .nbar {
+  .bvp #tfx .pb > .nbar,
+  .bvp #tfx .pb > .ln {
     order: 0;
   }
   .bvp #tfx .pb > .pnw,
@@ -17213,4 +17214,40 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
   background: #f4f6f9;
   border-color: #f4f6f9;
   color: #14181d;
+}
+/* 추천 패시브의 제거·추가 노드 목록: [번호] 그림 이름 */
+.tnh {
+  margin: 10px 0 4px;
+  font-weight: 600;
+}
+.tnl {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.tnr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+}
+.tnr:hover,
+.tnr.on {
+  background: var(--sel);
+  border-color: var(--gold);
+}
+.tnr .pno {
+  flex: none;
+  min-width: 30px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.tnr .nn {
+  min-width: 0;
 }

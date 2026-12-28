@@ -15687,7 +15687,7 @@ function pFix() {
   const el = $('tfx');
   if (!IM) {
     el.hidden = false;
-    el.innerHTML = `<div class="ph"><h3>Change passives</h3></div><div class="pb">${leanBox()}</div>`;
+    el.innerHTML = `<div class="ph"><h3>Suggested passives</h3></div><div class="pb">${leanBox()}</div>`;
     return;
   }
   el.hidden = false;
@@ -15697,7 +15697,7 @@ function pFix() {
     big = L => L.map(i => E.N.get(i)).filter(n => n.t === 1 || n.t === 2),
     nl = (h, L) => {
       const B = big(L);
-      return B.length ? `<p>${h}: ${B.map(n => `<button class="tn" data-tn="${n.id}">${esc(nm(n))}</button>`).join(', ')}</p>` : '';
+      return B.length ? `<p class="tnh">${h} ${B.length}</p><div class="tnl">${B.map((n, i) => `<button class="tnr${sel === n.id ? ' on' : ''}" data-tn="${n.id}"><span class="pno">[${i + 1}]</span>${nicH(n.id)}<span class="nn">${esc(nm(n))}</span></button>`).join('')}</div>` : '';
     };
   const op = (h, z, b, p) => {
     return `<div class="pop"><div class="pt"><b>${h}</b><span>${fm(now * (1 + z.d))}</span></div><p>Refund ${z.del.length}, take ${z.add.length}</p>${axRows({ d: now ? z.d : 0, s: z.sv, df: z.df })}${b}<button class="btn${p}</div>`;
@@ -15741,7 +15741,9 @@ function pFix() {
               : op(
                   'Switch to the suggested tree',
                   f,
-                  '<p>Gear and skills stay the same.</p>' +
+                  nl('Remove', f.del) +
+                    nl('Add', f.add) +
+                    '<p>Gear and skills stay the same.</p>' +
                     (f.df.reduce((a, z) => a + (z.t === 'mana' ? z.v : 0), 0) < -20 && AV.thirsty(r)
                       ? '<p class="dn">Mana recovery drops a lot, so you may not be able to keep casting.</p>'
                       : '') +
@@ -15750,7 +15752,7 @@ function pFix() {
                 )) +
       (t && t.rad ? `<p class="dim">${t.rad} passives near a radius jewel were kept, since their effect can't be calculated.</p>` : '');
   }
-  el.innerHTML = `<div class="ph"><h3>Change passives</h3><button class="btn" data-un="1"${HS.length ? '' : ' disabled'}>Undo</button></div><div class="pb">${h}</div>`;
+  el.innerHTML = `<div class="ph"><h3>Suggested passives</h3><button class="btn" data-un="1"${HS.length ? '' : ' disabled'}>Undo</button></div><div class="pb">${h}</div>`;
 }
 $('t-tree').addEventListener('click', e => {
   const b = e.target.closest('[data-tn]');
@@ -24273,7 +24275,7 @@ function jcShow(g, keep, now, L) {
     if (!e.target.closest('.hmw')) cl();
   });
 }
-// ---- 빌드 보기의 패시브: 왼쪽에 큰 지도, 오른쪽 칸은 [노드 목록]과 [패시브 변경] 가운데 하나를 보여 준다
+// ---- 빌드 보기의 패시브: 왼쪽에 큰 지도, 오른쪽 칸은 [노드 목록]과 [추천 패시브] 가운데 하나를 보여 준다
 let bvK = 0;
 function bvOn() {
   return !GM && !!r && !S.nw && S.tab === 'tree' && innerWidth > 1180;
@@ -24301,11 +24303,11 @@ function bvUp() {
   const n = $('tfx').querySelectorAll('.pop [data-fx],.pop [data-prc="1"]').length;
   $('bvT').innerHTML = [
     ['Node list', pBig().length],
-    ['Change passives', n]
+    ['Suggested passives', n]
   ]
     .map(
       ([x, c], i) =>
-        `<button role="tab" data-bv="${i}" class="${bvK === i ? 'on' : ''}" aria-selected="${bvK === i}">${x}${c ? ` <small>${i ? `${c} suggested` : c}</small>` : ''}</button>`
+        `<button role="tab" data-bv="${i}" class="${bvK === i ? 'on' : ''}" aria-selected="${bvK === i}">${x}${c ? ` <small>${c}</small>` : ''}</button>`
     )
     .join('');
   let b = $('plS');

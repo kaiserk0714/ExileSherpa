@@ -1,3 +1,9 @@
+# 1.73.27 | 2026-12-28 | Changed
+## Passive
+- Renamed the right-hand 'Change passives' tab to 'Suggested passives' with just the count
+- Nodes to remove and add are listed as [number] icon name. Clicking one opens its details in the popup on the right of the map. The full suggested tree card has the same lists
+- Moved Tree lean to the top of the Suggested passives panel
+
 # 1.73.26 | 2026-12-28 | Fixed
 ## Gear
 - Fixed missing shield pictures

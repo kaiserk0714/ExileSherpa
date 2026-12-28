@@ -1,4 +1,4 @@
-// ---- 빌드 보기의 패시브: 왼쪽에 큰 지도, 오른쪽 칸은 [노드 목록]과 [패시브 변경] 가운데 하나를 보여 준다
+// ---- 빌드 보기의 패시브: 왼쪽에 큰 지도, 오른쪽 칸은 [노드 목록]과 [추천 패시브] 가운데 하나를 보여 준다
 let bvK = 0;
 function bvOn() {
   return !GM && !!r && !S.nw && S.tab === 'tree' && innerWidth > 1180;
@@ -26,11 +26,11 @@ function bvUp() {
   const n = $('tfx').querySelectorAll('.pop [data-fx],.pop [data-prc="1"]').length;
   $('bvT').innerHTML = [
     ['노드 목록', pBig().length],
-    ['패시브 변경', n]
+    ['추천 패시브', n]
   ]
     .map(
       ([x, c], i) =>
-        `<button role="tab" data-bv="${i}" class="${bvK === i ? 'on' : ''}" aria-selected="${bvK === i}">${x}${c ? ` <small>${i ? `추천 ${c}` : c}</small>` : ''}</button>`
+        `<button role="tab" data-bv="${i}" class="${bvK === i ? 'on' : ''}" aria-selected="${bvK === i}">${x}${c ? ` <small>${c}</small>` : ''}</button>`
     )
     .join('');
   let b = $('plS');

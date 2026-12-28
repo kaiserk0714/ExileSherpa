@@ -15689,7 +15689,7 @@ function pFix() {
   const el = $('tfx');
   if (!IM) {
     el.hidden = false;
-    el.innerHTML = `<div class="ph"><h3>패시브 변경</h3></div><div class="pb">${leanBox()}</div>`;
+    el.innerHTML = `<div class="ph"><h3>추천 패시브</h3></div><div class="pb">${leanBox()}</div>`;
     return;
   }
   el.hidden = false;
@@ -15699,7 +15699,7 @@ function pFix() {
     big = L => L.map(i => E.N.get(i)).filter(n => n.t === 1 || n.t === 2),
     nl = (h, L) => {
       const B = big(L);
-      return B.length ? `<p>${h}: ${B.map(n => `<button class="tn" data-tn="${n.id}">${esc(nm(n))}</button>`).join(', ')}</p>` : '';
+      return B.length ? `<p class="tnh">${h} ${B.length}</p><div class="tnl">${B.map((n, i) => `<button class="tnr${sel === n.id ? ' on' : ''}" data-tn="${n.id}"><span class="pno">[${i + 1}]</span>${nicH(n.id)}<span class="nn">${esc(nm(n))}</span></button>`).join('')}</div>` : '';
     };
   const op = (h, z, b, p) => {
     return `<div class="pop"><div class="pt"><b>${h}</b><span>${fm(now * (1 + z.d))}</span></div><p>환불 ${z.del.length}점, 새로 ${z.add.length}점</p>${axRows({ d: now ? z.d : 0, s: z.sv, df: z.df })}${b}<button class="btn${p}</div>`;
@@ -15743,7 +15743,9 @@ function pFix() {
               : op(
                   '추천 트리로 교체',
                   f,
-                  '<p>장비와 스킬은 그대로예요.</p>' +
+                  nl('제거', f.del) +
+                    nl('추가', f.add) +
+                    '<p>장비와 스킬은 그대로예요.</p>' +
                     (f.df.reduce((a, z) => a + (z.t === 'mana' ? z.v : 0), 0) < -20 && AV.thirsty(r)
                       ? '<p class="dn">마나 회복이 크게 줄어서 스킬을 계속 못 쓸 수 있어요.</p>'
                       : '') +
@@ -15752,7 +15754,7 @@ function pFix() {
                 )) +
       (t && t.rad ? `<p class="dim">반경 주얼 근처 노드 ${t.rad}개는 효과를 계산할 수 없어서 그대로 뒀어요.</p>` : '');
   }
-  el.innerHTML = `<div class="ph"><h3>패시브 변경</h3><button class="btn" data-un="1"${HS.length ? '' : ' disabled'}>되돌리기</button></div><div class="pb">${h}</div>`;
+  el.innerHTML = `<div class="ph"><h3>추천 패시브</h3><button class="btn" data-un="1"${HS.length ? '' : ' disabled'}>되돌리기</button></div><div class="pb">${h}</div>`;
 }
 $('t-tree').addEventListener('click', e => {
   const b = e.target.closest('[data-tn]');
@@ -24275,7 +24277,7 @@ function jcShow(g, keep, now, L) {
     if (!e.target.closest('.hmw')) cl();
   });
 }
-// ---- 빌드 보기의 패시브: 왼쪽에 큰 지도, 오른쪽 칸은 [노드 목록]과 [패시브 변경] 가운데 하나를 보여 준다
+// ---- 빌드 보기의 패시브: 왼쪽에 큰 지도, 오른쪽 칸은 [노드 목록]과 [추천 패시브] 가운데 하나를 보여 준다
 let bvK = 0;
 function bvOn() {
   return !GM && !!r && !S.nw && S.tab === 'tree' && innerWidth > 1180;
@@ -24303,11 +24305,11 @@ function bvUp() {
   const n = $('tfx').querySelectorAll('.pop [data-fx],.pop [data-prc="1"]').length;
   $('bvT').innerHTML = [
     ['노드 목록', pBig().length],
-    ['패시브 변경', n]
+    ['추천 패시브', n]
   ]
     .map(
       ([x, c], i) =>
-        `<button role="tab" data-bv="${i}" class="${bvK === i ? 'on' : ''}" aria-selected="${bvK === i}">${x}${c ? ` <small>${i ? `추천 ${c}` : c}</small>` : ''}</button>`
+        `<button role="tab" data-bv="${i}" class="${bvK === i ? 'on' : ''}" aria-selected="${bvK === i}">${x}${c ? ` <small>${c}</small>` : ''}</button>`
     )
     .join('');
   let b = $('plS');

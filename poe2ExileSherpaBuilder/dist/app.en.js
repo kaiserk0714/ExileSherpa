@@ -2098,6 +2098,11 @@ function ascTA(m, vis, pickd, st0, big, W0, H0) {
   }
   return o;
 }
+
+// 마우스로 누를 때는 노드에 포커스를 주지 않는다(다시 그려질 때 포커스 테두리가 번쩍이지 않게)
+$('t-asc').addEventListener('mousedown', e => {
+  if (e.target.closest('.board g.an')) e.preventDefault();
+});
 // ---- 패시브·전직 노드 그림: 노드 번호에 맞는 그림 이름만 들고 있고(nicons.json), 그림은 dist/img/(PoE2DB에서 받은 것)에서 불러온다. 못 불러오면 원래 동그라미로 둔다
 let NIC = null;
 const NIM = new Map(),

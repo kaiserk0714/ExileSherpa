@@ -162,3 +162,8 @@ function ascTA(m, vis, pickd, st0, big, W0, H0) {
   }
   return o;
 }
+
+// 마우스로 누를 때는 노드에 포커스를 주지 않는다(다시 그려질 때 포커스 테두리가 번쩍이지 않게)
+$('t-asc').addEventListener('mousedown', e => {
+  if (e.target.closest('.board g.an')) e.preventDefault();
+});

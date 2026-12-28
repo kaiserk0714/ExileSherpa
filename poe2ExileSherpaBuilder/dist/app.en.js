@@ -1014,9 +1014,10 @@ function head() {
   $('sum').textContent = '';
   hdDps();
 }
-// 위쪽 DPS: 마지막에 고른 무기 세트(0이면 저장된 DPS가 있는 세트)의 값과 세트별 무기
+// 위쪽 DPS: 마지막에 고른 무기 세트(0이면 저장된 DPS가 있는 세트)의 값, 세트 번호, 그 세트의 무기 이름
 let hSet = 0,
-  hKey = '';
+  hKey = '',
+  hPic = 0;
 function hdDps() {
   const key = [S.cls, S.asc, S.main].join();
   if (key !== hKey) [hKey, hSet] = [key, 0];
@@ -1024,6 +1025,7 @@ function hdDps() {
     el = $('big');
   el.classList.toggle('hds', !!x);
   if (!x) return (el.innerHTML = '');
+  if (!hPic) hPic = setTimeout(() => loadIT().then(() => hdDps(), () => {})); // 무기 그림 목록을 받은 뒤 다시 그린다
   const k = r.pk && r.pk.g === r.P.g.n ? r.pk : null,
     same = k && Math.abs(x.a.dps / k.v - 1) < 5e-4,
     cur = hSet && (hSet < 3 || w3On()) ? hSet : pk2() ? 2 : 1,
@@ -1036,10 +1038,13 @@ function hdDps() {
         .map(id => {
           const s = E0?.find(s => s.id === id),
             u = s && uni[id];
-          return u ? gn(u) : s?.im && s.im.rar !== 'NONE' && !s.im.u && s.im.name ? rnm(s.im.name) : s?.base?.[0] ? bn(s.base) : '';
+          const nm = u ? gn(u) : s?.im && s.im.rar !== 'NONE' && !s.im.u && s.im.name && s.im.name !== 'Custom' ? rnm(s.im.name) : '',
+            base = u ? T(u.bk, u.b) : s?.base?.[0] ? bn(s.base) : '';
+          const t = nm.includes(base) ? nm : `${nm} ${base}`.trim(),
+            rar = u || s?.im?.u ? 'u' : { MAGIC: 'mg', NORMAL: 'no' }[s?.im?.rar] || 'ra';
+          return t && `<span class="g-${rar}" title="${esc(t)}"><i>${gPic(u, u ? u.b : s.base?.[0], '')}</i>${esc(t)}</span>`;
         })
-        .filter(Boolean)
-        .join(', ');
+        .filter(Boolean);
     },
     z = set(cur),
     sg = cur > 1 && z?.sg,
@@ -1049,7 +1054,7 @@ function hdDps() {
       : k
         ? `${k.own || !same ? 'PoB-based DPS' : 'DPS saved in PoB'}${same ? '' : `, was ${fm(k.v)}`}`
         : `Expected DPS vs ${foeN(S.boss)}, ${fm(x.b.dps)} with conditions met`;
-  el.innerHTML = `<b class="hdv" title="${esc(tip)}">${v ? fm(v) : '-'}</b><div class="hdw">${[1, 2, 3].map(n => `<span class="s${n}${n === cur ? ' on' : ''}">${RM(n)} : ${esc((n < 3 || w3On() ? wp(n) : '') || 'none')}</span>`).join('')}</div>`;
+  el.innerHTML = `<div class="hdl"><b class="hdv" title="${esc(tip)}">${v ? fm(v) : '-'}</b><small>${RM(cur)}</small></div><div class="hdw">${(cur < 3 || w3On() ? wp(cur) : []).join('')}</div>`;
 }
 // 어느 화면에서든 세트를 고르면 위쪽 DPS도 따라간다
 window.addEventListener(

@@ -1,3 +1,8 @@
+# 1.73.22 | 2026-12-28 | Changed
+## Header DPS
+- Moved the set number under the DPS and show only that set's weapons
+- Each weapon gets one line with its picture and full name in a rarity-colored box whose width follows the name
+
 # 1.73.21 | 2026-12-28 | Fixed
 ## Jewels
 - When the jewel window (edit, new, unique options) is opened from another screen such as Passive, Equip or Close now returns to that screen and the selected node instead of staying on Gear

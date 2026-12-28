@@ -119,7 +119,7 @@ function makeSets(D, E, K) {
     let q = cache.get(k);
     if (!q) {
       if (cache.size > 12) cache.clear();
-      q = E.generate(o);
+      q = E.kept('2|' + k, o, () => E.generate(o));
       cache.set(k, q);
     }
     return q;

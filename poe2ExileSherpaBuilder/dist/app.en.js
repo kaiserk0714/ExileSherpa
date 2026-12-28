@@ -2917,9 +2917,14 @@ function sets() {
   const el = $('t-ws'),
     ws = S.ws,
     off = !ws.on && !GM,
-    Z = off ? wsZ() : WS,
+    shut = off && !GU.ws && S.tab !== 'ws', // 창이 닫혀 있으면 세트 2 추천을 만들지 않는다
+    Z = shut ? null : off ? wsZ() : WS,
     hol = `<ol class="mods"><li>Click I and II on the weapon slot in your inventory and equip a weapon in each set.</li><li>In the skill window, pick a skill and tick weapon set I or II as in the table above. If you tick only one, the game swaps to that set when you use the skill.</li><li>Take the shared passives first, then choose a set at the top right of the passive tree and take that set's passives.</li><li>Set points come from Books of Specialisation and use up normal points too.</li></ol>`,
     how = `<details class="how"><summary>How to set this up in game</summary>${hol}</details>`;
+  if (shut) {
+    el.innerHTML = '';
+    return;
+  }
   if (!ws.on && GM) {
     el.innerHTML = `${w3Bar()}<div class="wsoff"><h2>Split into weapon sets 1 and 2</h2><p>Your main skill uses set 1 and a second attack uses set 2. Each set has its own weapon and up to 24 passive points. Set 1 stays as it is now, so your main DPS doesn't drop.</p><button class="btn on" data-wo="1">Turn on weapon set 2</button></div>${how}`;
     return;

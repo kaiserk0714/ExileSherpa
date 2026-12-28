@@ -267,9 +267,14 @@ function sets() {
   const el = $('t-ws'),
     ws = S.ws,
     off = !ws.on && !GM,
-    Z = off ? wsZ() : WS,
+    shut = off && !GU.ws && S.tab !== 'ws', // 창이 닫혀 있으면 세트 2 추천을 만들지 않는다
+    Z = shut ? null : off ? wsZ() : WS,
     hol = `<ol class="mods"><li>인벤토리 무기 칸의 I, II를 눌러 세트마다 무기를 껴요.</li><li>스킬 창에서 스킬을 고르고 무기 세트 I, II를 위 표대로 체크해요. 하나만 체크하면 스킬을 쓸 때 그 세트로 알아서 바뀌어요.</li><li>공용 패시브를 먼저 찍고, 패시브 창 오른쪽 위에서 세트를 고른 뒤 그 세트 노드를 찍어요.</li><li>세트 포인트는 전문화의 서로 얻고 일반 포인트에서 함께 빠져요.</li></ol>`,
     how = `<details class="how"><summary>게임 적용 방법</summary>${hol}</details>`;
+  if (shut) {
+    el.innerHTML = '';
+    return;
+  }
   if (!ws.on && GM) {
     el.innerHTML = `${w3Bar()}<div class="wsoff"><h2>무기 세트 1·2 나누기</h2><p>주력 스킬은 세트 1, 보조 공격은 세트 2로 나눠요. 세트마다 무기와 패시브 최대 24점을 따로 써요. 세트 1은 지금 빌드 그대로라 주력 DPS는 줄지 않아요.</p><button class="btn on" data-wo="1">무기 세트 2 켜기</button></div>${how}`;
     return;

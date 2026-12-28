@@ -3481,7 +3481,7 @@ function makeEngine(D, ASC, SPI) {
   // 최근 조건 몇 개의 결과를 남겨 두고(두 빌드를 오갈 때), 같은 조건으로 다시 부르면 앞서 만든 결과를 복사해 준다. D의 객체는 그대로 가리킨다
   const DO = new WeakSet([D.G, D.P, D.U].flat());
   const MADE = new Map(),
-    MADE_MAX = 6;
+    MADE_MAX = 10;
   const cp = v => {
     if (!v || typeof v !== 'object' || DO.has(v)) return v;
     if (Array.isArray(v)) {
@@ -3545,6 +3545,10 @@ function makeEngine(D, ASC, SPI) {
       o.imN,
       API.sw3
     ]);
+    return kept(k, o, () => (!o.imN && opt.rate && /^(off|def)$/.test(o.style) ? styled(o) : generate(o)));
+  }
+  // 만들어 둔 결과가 있으면 복사해 주고, 없으면 f로 만들어 남긴다
+  function kept(k, o, f) {
     const hit = MADE.get(k);
     if (hit) {
       MADE.delete(k);
@@ -3552,7 +3556,7 @@ function makeEngine(D, ASC, SPI) {
       label(o);
       return cpR({ ...hit, o: { ...o, keys: hit.o.keys } });
     }
-    const R = !o.imN && opt.rate && /^(off|def)$/.test(o.style) ? styled(o) : generate(o);
+    const R = f();
     MADE.set(k, cpR(R));
     API.onMade?.();
     if (MADE.size > MADE_MAX) MADE.delete(MADE.keys().next().value);
@@ -3637,6 +3641,7 @@ function makeEngine(D, ASC, SPI) {
   };
   const API = {
     make,
+    kept,
     pack,
     unpack,
     madeOut,

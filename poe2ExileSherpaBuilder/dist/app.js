@@ -3642,6 +3642,39 @@ async function loadPob(code, boot) {
   tabs();
   return M;
 }
+// 빌드를 바꾸는 동안 화면 전체를 덮고 다른 조작을 막는다. 퍼센트는 지난번에 걸린 시간에 맞춰 오르고, 계산이 끝나야 100%가 된다
+const swDlg = document.createElement('dialog');
+swDlg.id = 'swd';
+swDlg.addEventListener('cancel', e => e.preventDefault());
+document.body.append(swDlg);
+async function swRun(id, f) {
+  if (swDlg.open) return;
+  const key = 'poe2sw-' + id,
+    frame = () => new Promise(ok => requestAnimationFrame(() => setTimeout(ok)));
+  let ms = 0;
+  try {
+    ms = +localStorage.getItem(key);
+  } catch (e) {}
+  ms ||= performance.getEntriesByType('navigation')[0]?.loadEventEnd || performance.now();
+  swDlg.innerHTML = `<b role="status">빌드 변환중</b><span class="swp" aria-hidden="true"><i style="animation-duration:${Math.round(ms)}ms">${Array.from({ length: 100 }, (_, i) => `<u>${i}%</u>`).join('')}</i></span>`;
+  swDlg.showModal();
+  await frame();
+  await frame();
+  const t = performance.now();
+  try {
+    await f();
+    while (IM && !ADV) await frame();
+    try {
+      localStorage.setItem(key, Math.round(performance.now() - t));
+    } catch (e) {}
+    swDlg.querySelector('.swp').textContent = '100%';
+    await frame();
+    await frame();
+  } finally {
+    swDlg.close();
+    $(id)?.focus();
+  }
+}
 // 추천 빌드로 바꾸기 전의 캐릭터로 돌아간다
 async function im0Go() {
   let q = null;
@@ -3699,7 +3732,7 @@ const imNote = () => {
 };
 $('src').addEventListener('click', e => {
   if (e.target.id === 'reimp') {
-    if (!IM) im0Go();
+    if (!IM) swRun('reimp', im0Go);
     return;
   }
   if (e.target.id === 'unimp' && IM) {
@@ -3707,12 +3740,13 @@ $('src').addEventListener('click', e => {
       localStorage.setItem('poe2im0', JSON.stringify(S));
       S.im0 = 1;
     } catch (x) {}
-    S.ws = { on: 0 };
-    S.uni = 1;
-    S.uw = {};
-    gen();
-    form();
-    $('unimp')?.focus();
+    swRun('unimp', () => {
+      S.ws = { on: 0 };
+      S.uni = 1;
+      S.uw = {};
+      gen();
+      form();
+    });
   }
 });
 const dlg = $('dlg');

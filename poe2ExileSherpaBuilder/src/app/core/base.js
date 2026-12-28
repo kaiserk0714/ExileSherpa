@@ -129,8 +129,12 @@ const say = m => {
     }, 7000);
 };
 const S0 = JSON.stringify(S);
+// 저장된 빌드가 없으면 샘플 빌드 없이 새로 만들기(직업 고르기)로 시작한다
+let NOB = 0;
 try {
-  Object.assign(S, JSON.parse(localStorage.getItem('poe2gen') || '{}'));
+  const q0 = JSON.parse(localStorage.getItem('poe2gen') || '{}');
+  NOB = !('cls' in q0);
+  Object.assign(S, q0);
   // 빌드 보기에는 추천 장비가 없으므로 저장된 장비 기록을 모두 지운다
   S.ri = {};
   if (S.ws?.r) S.ws = { ...S.ws, r: {}, u: Object.fromEntries(Object.entries(S.ws.u || {}).filter(([, v]) => v !== '@r')) };
@@ -413,7 +417,8 @@ async function boot() {
         gen();
       })
       .then(gyReady);
-  } else if (S.nw) nwUp();
+  } else if (NOB && !GM) nwGo();
+  else if (S.nw) nwUp();
   else {
     if (Object.values(S.ri || {}).some(z => z.on) || GM || S.sj || [S.jw, S.jx, S.ws.r, S.tt, S.w3?.r].some(z => Object.keys(z || {}).length))
       await loadKO().catch(() => {});

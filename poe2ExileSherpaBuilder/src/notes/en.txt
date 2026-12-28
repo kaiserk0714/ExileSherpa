@@ -1,3 +1,7 @@
+# 1.73.82 | 2026-12-28 | Change
+## Start without a sample build
+- With no saved build, the site opens the new-build (class select) screen instead of a sample Deadeye level 90 build
+
 # 1.73.81 | 2026-12-28 | Add
 ## Clear gear cache
 - Added 'Clear gear cache' to Settings: clears only gear records saved in Build View

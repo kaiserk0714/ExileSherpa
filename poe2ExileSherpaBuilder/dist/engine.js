@@ -2218,7 +2218,7 @@ function makeEngine(D, ASC, SPI) {
       M = s.im ? T : new Set([...g.st, ...g.mt]);
     return !(s.x.length && rpn(s.x, T)) && (!s.q.length || rpn(s.q, M));
   };
-  // 추천 전용: 장착은 되지만 조건을 만들 수 없어 효과가 없는 보조 젬을 뺀다. 새 조건은 여기에만 넣는다(cowork/Cowork.md)
+  // 추천 전용: 장착은 되지만 조건을 만들 수 없어 효과가 없는 보조 젬을 뺀다. 새 조건은 여기에만 넣는다(cowork/checkRule.md)
   const canUse = (g, s, asc, cold) => {
     const d = s.d;
     if (/Consum\w+ Darkness|spend Darkness|grant you Darkness/i.test(d) && asc !== 'Acolyte of Chayula') return false;

@@ -1,3 +1,8 @@
+# 1.73.4 | 2026-12-28 | Fixed
+## Repository
+- Moved the design CSS and generator into the src folder
+- Removed the work logs in the cowork folder
+
 # 1.73.3 | 2026-12-28 | Added
 ## Repository
 - Added cowork/checkRule.md for project rules

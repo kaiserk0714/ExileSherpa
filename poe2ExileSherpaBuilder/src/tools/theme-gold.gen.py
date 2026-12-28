@@ -1,6 +1,6 @@
 import re, colorsys
 import os
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'../../..'))
 src=re.sub(r'/\*.*?\*/','',open(ROOT+'/poe2ExileSherpaBuilder/src/styles/style.css').read(),flags=re.S)
 T=':root[data-theme=gold]'
 def warm(r,g,b,prop):
@@ -76,4 +76,4 @@ DECO=f'''
 /*PANELS*/{{border-image:{frame} 24 / 24px / 0 stretch}}
 '''
 PANELS=['.gv-inv','.gv-det','.pn','#gL','#gP','.gbx','.zrp','.an-p','.nw-b','.hp-b','.lvb','#t-tree .cv']
-open(ROOT+'/cowork/theme-gold.css','w').write('/* ExileSherpa 골드 디자인 (Agent.CF 시안). html[data-theme=gold] 일 때만 적용 */\n'+walk(src)+DECO.replace('/*PANELS*/',P(*PANELS)))
+open(ROOT+'/poe2ExileSherpaBuilder/src/styles/theme-gold.css','w').write('/* ExileSherpa 골드 디자인 (Agent.CF 시안). html[data-theme=gold] 일 때만 적용 */\n'+walk(src)+DECO.replace('/*PANELS*/',P(*PANELS)))

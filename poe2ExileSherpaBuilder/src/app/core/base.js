@@ -479,7 +479,7 @@ const save = () => {
     localStorage.setItem('poe2gen', JSON.stringify(S));
   } catch (e) {}
 };
-const TGP = { asc: '빌드 보기', gin: '레벨링 가이드', help: '도움말' },
+const TGP = { asc: '빌드 보기', gin: '가이드 제작', help: '도움말' },
   TABS = [
     ['news', '패치 노트'],
     ['asc', '전직'],

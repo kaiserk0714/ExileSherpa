@@ -1,3 +1,7 @@
+# 1.73.104 | 2026-12-28 | Change
+## Leveling Guide renamed to Guide Maker
+- Renamed 'Leveling Guide' to 'Guide Maker' in the left menu and Help
+
 # 1.73.103 | 2026-12-28 | Add
 ## Notice after making a build
 - After picking class, ascendancy and main skill, the notice area tells you where to see the build under Build View

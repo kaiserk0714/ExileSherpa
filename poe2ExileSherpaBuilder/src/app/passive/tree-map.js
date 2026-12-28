@@ -66,8 +66,11 @@ const NDA = 0.36;
 const RR = [34, 62, 86, 34, 60, 110],
   nF = z => 1.5 + 0.4 * Math.max(0, Math.min(1, (0.25 - z) / 0.17)),
   nG = z => 1 + 0.35 * Math.max(0, Math.min(1, (0.12 - z) / 0.08)),
+  // 공식 그림일 때는 공식 아이콘 크기(일반 34, 주요 49, 키스톤 68, 주얼 테두리 60)를 그대로 쓰고, 너무 작으면 점 크기만 남긴다
   nR = (n, z, o) =>
-    n.t === 1 || n.t === 2
+    taOK()
+      ? Math.max(o ? 2.5 : 1, [34, 49, 68, 34, 60, 0][n.t] * z)
+      : n.t === 1 || n.t === 2
       ? RR[n.t] * z * nF(z) * (o ? nG(z) : 1)
       : Math.max(
           o ? [1.5, 0, 0, 1.8, 3, 5][n.t] : [0.8, 0, 0, 0.8, 1.6, 3][n.t],
@@ -91,6 +94,9 @@ function render() {
     cross = (p, q) => sOf(p) && sOf(q) && sOf(p) !== sOf(q);
   cx.clearRect(0, 0, W, H);
   cx.imageSmoothingQuality = 'high';
+  taLoad();
+  const TO = taOK();
+  if (TO) taBack(on, z);
   const vis = n => {
     const x = sx(n),
       y = sy(n);
@@ -110,6 +116,28 @@ function render() {
           }
     cx.stroke();
   };
+  if (TO) {
+    // 공식 연결선: 안 찍음 → 찍을 수 있는 길 → 찍음 순서로 겹쳐 그린다
+    const st = (a, b) => (on.has(a.id) && on.has(b.id) ? 'Active' : all.has(a.id) && all.has(b.id) ? 'Intermediate' : 'Normal');
+    for (const s of ['Normal', 'Intermediate', 'Active']) {
+      const far = z < 0.06;
+      if (far) {
+        cx.strokeStyle = TAC[s];
+        cx.lineWidth = Math.max(s === 'Normal' ? 0.6 : 1.2, 12 * z);
+        cx.beginPath();
+      }
+      for (const n of E.N.values())
+        if (!n.hid)
+          for (const j of n.a)
+            if (j > n.id) {
+              const m = E.N.get(j);
+              if (!m || m.hid || !(vis(n) || vis(m)) || st(n, m) !== s || (s === 'Normal' && (mine || n.t === 5 || m.t === 5))) continue;
+              if (far) edge(n, m);
+              else taEdge(n, m, s, z);
+            }
+      if (far) cx.stroke();
+    }
+  } else {
   if (!mine) edges((a, b) => a.t !== 5 && b.t !== 5 && !(on.has(a.id) && on.has(b.id)), '#2c343f', Math.max(0.6, 8 * z));
   edges(
     (a, b) => all.has(a.id) && all.has(b.id) && !(on.has(a.id) && on.has(b.id)) && !cross(a.id, b.id),
@@ -120,6 +148,7 @@ function render() {
   if (Q)
     for (const k of [1, 2])
       edges((a, b) => on.has(a.id) && on.has(b.id) && (sOf(a.id) === k || sOf(b.id) === k), SETC[k], Math.max(2, 22 * z));
+  }
   for (const n of E.N.values()) {
     const gv = !on.has(n.id) && GV.has(n.id),
       h = gv || all.has(n.id),
@@ -149,7 +178,9 @@ function render() {
     }
     const kn = n.t === 1 || n.t === 2,
       q = nR(n, z, h),
-      pc = kn && q >= 5 && (z >= 0.04 ? nicC(n.id) : nicP(n.id));
+      pc = !TO && kn && q >= 5 && (z >= 0.04 ? nicC(n.id) : nicP(n.id));
+    if (TO) taNode(n, x, y, q, o, h, atOf(n.id));
+    else {
     cx.beginPath();
     if (n.t === 4 || (n.t === 2 && !pc && q >= 5)) {
       cx.moveTo(x, y - q);
@@ -204,6 +235,7 @@ function render() {
         cx.arc(x, y, q, 0, 7);
         cx.stroke();
       }
+    }
     }
     if (gv) {
       cx.strokeStyle = '#ffd76a';
@@ -268,7 +300,33 @@ function render() {
   }
   cx.textAlign = 'center';
   cx.textBaseline = 'middle';
-  for (const b of B) {
+  // 공식 그림일 때 번호표는 노드 오른쪽 아래에 번호만 붙인다
+  if (TO)
+    for (const b of B) {
+      if (b.R < 5) continue;
+      const o = on.has(b.n.id),
+        q = Math.max(5.5, Math.min(12, b.R * 0.42)),
+        X1 = b.x + b.R * 0.9,
+        Y1 = b.y + b.R * 0.9;
+      if (sel === b.n.id) {
+        cx.strokeStyle = '#fff';
+        cx.lineWidth = 3;
+        cx.beginPath();
+        cx.arc(b.x, b.y, b.R * 1.6, 0, 7);
+        cx.stroke();
+      }
+      cx.fillStyle = o ? rcol(rolOf(b.n).ax) : '#5d6b7e';
+      cx.strokeStyle = '#000';
+      cx.lineWidth = Math.max(1, q * 0.17);
+      cx.beginPath();
+      cx.arc(X1, Y1, q, 0, 7);
+      cx.fill();
+      cx.stroke();
+      cx.font = `700 ${Math.round(q * 1.3)}px 'IBM Plex Sans KR',sans-serif`;
+      cx.fillStyle = '#111418';
+      cx.fillText(b.no, X1, Y1 + 1);
+    }
+  for (const b of TO ? [] : B) {
     const pc = b.R >= 5 && nicC(b.n.id);
     if (!pc) continue;
     const o = on.has(b.n.id),
@@ -322,7 +380,7 @@ function render() {
     cx.fillStyle = '#111418';
     cx.fillText(b.no, X1, Y1 + 1);
   }
-  for (const b of B) {
+  for (const b of TO ? [] : B) {
     const rad = b.R;
     if (rad >= 5 && nicC(b.n.id)) continue;
     const o = on.has(b.n.id),

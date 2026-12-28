@@ -8,3 +8,7 @@
 # 그림은 주소에 버전이 없어 30일만 저장한다
 /poe2ExileSherpaBuilder/dist/img/*
   Cache-Control: public, max-age=2592000
+
+# 공식 패시브 트리 그림은 주소에 ?v=내용값이 붙으므로 오래 저장한다
+/poe2ExileSherpaBuilder/dist/tree/*
+  Cache-Control: public, max-age=31536000, immutable

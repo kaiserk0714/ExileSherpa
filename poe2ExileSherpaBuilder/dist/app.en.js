@@ -255,13 +255,13 @@ const loadUR = () =>
       URP = null;
     }));
 // data.json의 압축을 푼 크기. 빌드 때 stamp.py가 채운다
-const DATA_SIZE = +'2715794';
+const DATA_SIZE = +'2750380';
 async function boot() {
   // 게임 패치·자료 날짜는 빌드 때 채워서 자료를 받기 전부터 같은 자리에 보인다
   $('ver').innerHTML = `Game patch ${'1.0.1'}<br>Data ${'2026-12-24'}`;
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]);
   try {
-    const res = await fetch(AT + 'data.json?v=2417299a');
+    const res = await fetch(AT + 'data.json?v=73197779');
     if (!res.ok) throw 0;
     const rd = res.body.getReader(),
       ch = [];
@@ -1635,6 +1635,139 @@ function arc(a, b) {
     q = Math.atan2(b.y - y, b.x - x),
     d = ((((q - p) % 6.283185) + 9.424778) % 6.283185) - 3.141593;
   return { x, y, r, p, d, cw: d > 0 };
+}
+// ---- 패시브 지도 그림: GGG 공식 트리 export(treeart.json, tree/*.webp)의 노드 테두리·아이콘·연결선·마스터리·직업 그림으로 그린다. 다 받기 전에는 예전 그림으로 그린다
+const TA = { d: null, im: {}, bg: {}, st: 0 };
+const TAS = ['frame', 'line', 'skills', 'skills-disabled', 'group-background', 'mastery-effect-active', 'background'];
+function taLoad() {
+  if (TA.st) return;
+  TA.st = 1;
+  fetch(AT + 'treeart.json?v=8fff0b6f')
+    .then(x => x.json())
+    .then(d => {
+      TA.d = d;
+      let n = 0;
+      for (const k of TAS) {
+        const i = new Image();
+        i.decoding = 'async';
+        i.onload = () => {
+          TA.im[k] = i;
+          if (++n === TAS.length) {
+            TA.st = 2;
+            paint();
+          }
+        };
+        i.src = `${AT}tree/${k}.webp?v=${d.v[k]}`;
+      }
+    })
+    .catch(() => (TA.st = 0));
+}
+const taOK = () => TA.st === 2;
+// 그림 조각을 지도 좌표 (x, y) 가운데에 화면 크기 w(px)로 그린다
+function taSpr(s, k, x, y, w) {
+  const f = TA.d.f[s][k];
+  if (!f) return 0;
+  cx.drawImage(TA.im[s], f[0], f[1], f[2], f[3], x - w / 2, y - (w * f[3]) / f[2] / 2, w, (w * f[3]) / f[2]);
+  return 1;
+}
+const taCls = () => D.C[r.o.cls]?.n || '';
+function taBg(i) {
+  const c = taCls().toLowerCase();
+  if (!TA.d.v['background-' + c]) return null;
+  if (!TA.bg[c]) {
+    TA.bg[c] = { i: null };
+    const m = new Image();
+    m.onload = () => {
+      TA.bg[c].i = m;
+      paint();
+    };
+    m.src = `${AT}tree/background-${c}.webp?v=${TA.d.v['background-' + c]}`;
+  }
+  return TA.bg[c].i;
+}
+// 바탕 무늬, 가운데 시작 원과 직업 그림, 찍은 그룹의 마스터리 무늬
+function taBack(on, z) {
+  const P = cx.createPattern(TA.im.background, 'repeat');
+  cx.fillStyle = P;
+  cx.fillRect(0, 0, W, H);
+  const c = taCls(),
+    o = TA.d.ci[c],
+    b = taBg(),
+    f = b && TA.d.bg[c.toLowerCase()]['class' + c + ':Class0'];
+  if (f && o) {
+    const w = f[2] * 2 * z;
+    cx.drawImage(b, f[0], f[1], f[2], f[3], sx({ x: o[0] }) - w / 2, sy({ y: o[1] }) - w / 2, w, w);
+  }
+  taSpr('group-background', 'startNode:MainCircle', sx({ x: 0 }), sy({ y: 0 }), 4000 * z);
+  for (const [x, y, i, g] of TA.d.m)
+    if (g.some(k => on.has(+k))) {
+      const k = 'masteryEffectActive:' + TA.d.ic[i],
+        f = TA.d.f['mastery-effect-active'][k];
+      if (f) taSpr('mastery-effect-active', k, sx({ x }), sy({ y }), f[2] * 2 * z);
+    }
+}
+// 연결선: 직선은 띠 그림, 곡선은 궤도 조각(원의 왼쪽 위 1/4, 원 중심이 오른쪽 아래 모서리)을 각도·반지름 띠로 잘라 그린다. 너무 멀면 같은 색 선으로 그린다
+const TAC = { Active: '#c9a45a', Intermediate: '#7d6c4c', Normal: '#3b382f' };
+function taEdge(n, m, s, z) {
+  const A = arc(n, m),
+    L = TA.im.line;
+  if (!A) {
+    const f = TA.d.f.line['line:LineConnector' + s],
+      dx = m.x - n.x,
+      dy = m.y - n.y,
+      d = Math.hypot(dx, dy),
+      h = f[3] * 2 * z;
+    cx.save();
+    cx.translate(sx(n), sy(n));
+    cx.rotate(Math.atan2(dy, dx));
+    for (let a = 0; a < d; a += f[2] * 2) {
+      const q = Math.min(f[2] * 2, d - a);
+      cx.drawImage(L, f[0], f[1], q / 2, f[3], a * z, -h / 2, q * z, h);
+    }
+    cx.restore();
+    return;
+  }
+  let k = 1;
+  for (let i = 1; i < D.OR.length; i++) if (Math.abs(D.OR[i] - A.r) < Math.abs(D.OR[k] - A.r)) k = i;
+  const f = TA.d.f.line['line:Orbit' + k + s];
+  if (!f) return;
+  const X = sx(A),
+    Y = sy(A),
+    R = A.r * z,
+    t = Math.max(3, 14 * z),
+    S = f[2] * 2 * z;
+  cx.save();
+  cx.beginPath();
+  cx.arc(X, Y, R + t, A.p, A.p + A.d, A.d < 0);
+  cx.arc(X, Y, Math.max(0, R - t), A.p + A.d, A.p, A.d >= 0);
+  cx.closePath();
+  cx.clip();
+  cx.translate(X, Y);
+  for (let i = 0; i < 4; i++) {
+    cx.drawImage(L, f[0], f[1], f[2], f[3], -S, -S, S, S);
+    cx.rotate(Math.PI / 2);
+  }
+  cx.restore();
+}
+// 노드: 아이콘(안 찍으면 어두운 그림)과 테두리. q는 지도에서 정한 아이콘 반지름(px)
+const TAK = [
+  ['normal', 'PSSkillFrame', 1.5],
+  ['notable', 'NotableFrame', 1.55],
+  ['keystone', 'KeystoneFrame', 1.6]
+];
+function taNode(n, x, y, q, o, h, at) {
+  if (n.t === 5) return;
+  if (n.t === 4) {
+    taSpr('frame', 'frame:JewelFrame' + (o ? 'Allocated' : h ? 'CanAllocate' : 'Unallocated'), x, y, q * 2.5);
+    return;
+  }
+  const [p, fr, k] = TAK[n.t === 1 || n.t === 2 ? n.t : 0],
+    ov = TA.d.co[taCls()]?.[n.id],
+    i = n.t === 3 && o && at !== undefined ? TA.d.at[['str', 'dex', 'int'][at]] : ov !== undefined && TA.d.ov[ov] !== undefined ? TA.d.ov[ov] : TA.d.n[n.id];
+  if (i !== undefined && !taSpr(o ? 'skills' : 'skills-disabled', p + (o ? 'Active:' : 'Inactive:') + TA.d.ic[i], x, y, q * 2)) taSpr('skills', p + 'Active:' + TA.d.ic[i], x, y, q * 2);
+  if (q < 3) return;
+  if (p === 'normal') taSpr('frame', 'frame:' + (o ? 'PSSkillFrameActive' : h ? 'PSSkillFrameHighlighted' : 'PSSkillFrame'), x, y, q * 2 * k);
+  else taSpr('frame', 'frame:' + fr + (o ? 'Allocated' : h ? 'CanAllocate' : 'Unallocated'), x, y, q * 2 * k);
 }
 // ---- 전직 판
 function asc() {
@@ -20449,8 +20582,11 @@ const NDA = 0.36;
 const RR = [34, 62, 86, 34, 60, 110],
   nF = z => 1.5 + 0.4 * Math.max(0, Math.min(1, (0.25 - z) / 0.17)),
   nG = z => 1 + 0.35 * Math.max(0, Math.min(1, (0.12 - z) / 0.08)),
+  // 공식 그림일 때는 공식 아이콘 크기(일반 34, 주요 49, 키스톤 68, 주얼 테두리 60)를 그대로 쓰고, 너무 작으면 점 크기만 남긴다
   nR = (n, z, o) =>
-    n.t === 1 || n.t === 2
+    taOK()
+      ? Math.max(o ? 2.5 : 1, [34, 49, 68, 34, 60, 0][n.t] * z)
+      : n.t === 1 || n.t === 2
       ? RR[n.t] * z * nF(z) * (o ? nG(z) : 1)
       : Math.max(
           o ? [1.5, 0, 0, 1.8, 3, 5][n.t] : [0.8, 0, 0, 0.8, 1.6, 3][n.t],
@@ -20474,6 +20610,9 @@ function render() {
     cross = (p, q) => sOf(p) && sOf(q) && sOf(p) !== sOf(q);
   cx.clearRect(0, 0, W, H);
   cx.imageSmoothingQuality = 'high';
+  taLoad();
+  const TO = taOK();
+  if (TO) taBack(on, z);
   const vis = n => {
     const x = sx(n),
       y = sy(n);
@@ -20493,6 +20632,28 @@ function render() {
           }
     cx.stroke();
   };
+  if (TO) {
+    // 공식 연결선: 안 찍음 → 찍을 수 있는 길 → 찍음 순서로 겹쳐 그린다
+    const st = (a, b) => (on.has(a.id) && on.has(b.id) ? 'Active' : all.has(a.id) && all.has(b.id) ? 'Intermediate' : 'Normal');
+    for (const s of ['Normal', 'Intermediate', 'Active']) {
+      const far = z < 0.06;
+      if (far) {
+        cx.strokeStyle = TAC[s];
+        cx.lineWidth = Math.max(s === 'Normal' ? 0.6 : 1.2, 12 * z);
+        cx.beginPath();
+      }
+      for (const n of E.N.values())
+        if (!n.hid)
+          for (const j of n.a)
+            if (j > n.id) {
+              const m = E.N.get(j);
+              if (!m || m.hid || !(vis(n) || vis(m)) || st(n, m) !== s || (s === 'Normal' && (mine || n.t === 5 || m.t === 5))) continue;
+              if (far) edge(n, m);
+              else taEdge(n, m, s, z);
+            }
+      if (far) cx.stroke();
+    }
+  } else {
   if (!mine) edges((a, b) => a.t !== 5 && b.t !== 5 && !(on.has(a.id) && on.has(b.id)), '#2c343f', Math.max(0.6, 8 * z));
   edges(
     (a, b) => all.has(a.id) && all.has(b.id) && !(on.has(a.id) && on.has(b.id)) && !cross(a.id, b.id),
@@ -20503,6 +20664,7 @@ function render() {
   if (Q)
     for (const k of [1, 2])
       edges((a, b) => on.has(a.id) && on.has(b.id) && (sOf(a.id) === k || sOf(b.id) === k), SETC[k], Math.max(2, 22 * z));
+  }
   for (const n of E.N.values()) {
     const gv = !on.has(n.id) && GV.has(n.id),
       h = gv || all.has(n.id),
@@ -20532,7 +20694,9 @@ function render() {
     }
     const kn = n.t === 1 || n.t === 2,
       q = nR(n, z, h),
-      pc = kn && q >= 5 && (z >= 0.04 ? nicC(n.id) : nicP(n.id));
+      pc = !TO && kn && q >= 5 && (z >= 0.04 ? nicC(n.id) : nicP(n.id));
+    if (TO) taNode(n, x, y, q, o, h, atOf(n.id));
+    else {
     cx.beginPath();
     if (n.t === 4 || (n.t === 2 && !pc && q >= 5)) {
       cx.moveTo(x, y - q);
@@ -20587,6 +20751,7 @@ function render() {
         cx.arc(x, y, q, 0, 7);
         cx.stroke();
       }
+    }
     }
     if (gv) {
       cx.strokeStyle = '#ffd76a';
@@ -20651,7 +20816,33 @@ function render() {
   }
   cx.textAlign = 'center';
   cx.textBaseline = 'middle';
-  for (const b of B) {
+  // 공식 그림일 때 번호표는 노드 오른쪽 아래에 번호만 붙인다
+  if (TO)
+    for (const b of B) {
+      if (b.R < 5) continue;
+      const o = on.has(b.n.id),
+        q = Math.max(5.5, Math.min(12, b.R * 0.42)),
+        X1 = b.x + b.R * 0.9,
+        Y1 = b.y + b.R * 0.9;
+      if (sel === b.n.id) {
+        cx.strokeStyle = '#fff';
+        cx.lineWidth = 3;
+        cx.beginPath();
+        cx.arc(b.x, b.y, b.R * 1.6, 0, 7);
+        cx.stroke();
+      }
+      cx.fillStyle = o ? rcol(rolOf(b.n).ax) : '#5d6b7e';
+      cx.strokeStyle = '#000';
+      cx.lineWidth = Math.max(1, q * 0.17);
+      cx.beginPath();
+      cx.arc(X1, Y1, q, 0, 7);
+      cx.fill();
+      cx.stroke();
+      cx.font = `700 ${Math.round(q * 1.3)}px 'IBM Plex Sans KR',sans-serif`;
+      cx.fillStyle = '#111418';
+      cx.fillText(b.no, X1, Y1 + 1);
+    }
+  for (const b of TO ? [] : B) {
     const pc = b.R >= 5 && nicC(b.n.id);
     if (!pc) continue;
     const o = on.has(b.n.id),
@@ -20705,7 +20896,7 @@ function render() {
     cx.fillStyle = '#111418';
     cx.fillText(b.no, X1, Y1 + 1);
   }
-  for (const b of B) {
+  for (const b of TO ? [] : B) {
     const rad = b.R;
     if (rad >= 5 && nicC(b.n.id)) continue;
     const o = on.has(b.n.id),

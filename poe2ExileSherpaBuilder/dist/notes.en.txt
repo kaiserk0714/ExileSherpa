@@ -1,3 +1,10 @@
+# 1.73.0 | 2026-12-28 | New feature
+## Passive tree (official GGG data)
+- The passive map is drawn with node frames, icons, connections, masteries and class art from the official GGG tree export (grindinggear/poe2-skilltree-export)
+- Node and group positions use the official coordinates (full decimals), and calculations such as jewel radius use the same coordinates
+- Attribute nodes show the chosen attribute art, and class-specific nodes show that class's art
+- Tree art downloads once and is kept by the browser for a year
+
 # 1.72.18 | 2026-12-28 | Fixed
 ## DPS (matching PoB)
 - Withered: enemy damage over time taken increase (floor(5 x (1 + Withered magnitude)) per stack, stacks from PoB config)

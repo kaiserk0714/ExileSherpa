@@ -7,6 +7,7 @@ core/compute.js
 core/summary.js
 stats/dps-screen.js
 passive/tree-links.js
+passive/tree-art.js
 ascendancy/board.js
 passive/node-images.js
 gear/uniques-resist.js

@@ -1,3 +1,7 @@
+# 1.73.58 | 2026-12-28 | Fixed
+## Build analysis
+- Fixed build analysis tabs missing because the file was shipped empty
+
 # 1.73.57 | 2026-12-28 | Fixed
 ## Build analysis
 - Fixed build analysis tabs not showing

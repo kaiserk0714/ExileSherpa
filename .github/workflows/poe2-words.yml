@@ -1,0 +1,26 @@
+name: poe2-words
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/poe2-words.yml, poe2ExileSherpaBuilder/src/tools/words.py]
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python3 poe2ExileSherpaBuilder/src/tools/words.py
+      - run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add poe2ExileSherpaBuilder/src/data/input/words_ko.json
+          git diff --cached --quiet && exit 0
+          git commit -m "희귀 이름 한글 낱말 표 뽑기 Export Korean rare name words"
+          git pull --rebase
+          git push

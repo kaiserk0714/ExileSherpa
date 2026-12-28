@@ -21,7 +21,7 @@ ExileSherpa/
 │   └─ index.html            예전 주소를 새 주소로 보냄
 ├─ cowork/                   이어서 작업할 때 읽는 안내 (Cowork.md)
 ├─ license/                  쓰고 있는 자료와 글꼴의 라이선스
-└─ Old_Files/                지금은 쓰지 않는 자료 보관
+└─ Other/                    지금은 쓰지 않는 자료 보관
 ```
 
 새 도구는 폴더 하나와 주소 파일 하나(예: `poe1.html`)로 추가합니다.

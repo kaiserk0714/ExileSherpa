@@ -1,3 +1,8 @@
+# 1.73.11 | 2026-12-28 | Fixed
+## Repository
+- Removed the old gear screen mockup and its note
+- Renamed the Old_Files folder to Other
+
 # 1.73.10 | 2026-12-28 | Fixed
 ## Repository
 - Removed CNAME and .nojekyll, which only GitHub Pages used

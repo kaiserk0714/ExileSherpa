@@ -1,3 +1,8 @@
+# 1.74.7 | 2026-12-29 | Add
+## Help expanded
+- Added Gear screen, Gear box, Trade search and Settings and reset sections to Help
+- Updated Getting started and Guide Maker to match current features (Korean and English)
+
 # 1.74.6 | 2026-12-29 | Fix
 ## Uniques that are always corrupted
 - Following PoB, 7 unique jewels (Prism of Belief, Megalomaniac, From Nothing, Flesh Crucible, Split Personality, Voices, Pale Sovereign's Demand) are corrupted from the start

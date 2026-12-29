@@ -1,0 +1,151 @@
+{
+  "monster-modifier:fire-resistant": [
+    { "metric": "fire_resistance", "value": 50, "unit": "percentage_points", "operation": "add", "target": "monster_self", "label_ko": "화염 저항 +50%p", "source_text": "+50% to the relevant resistance" },
+    { "metric": "maximum_fire_resistance", "value": 10, "unit": "percentage_points", "operation": "add", "target": "monster_self", "label_ko": "최대 화염 저항 +10%p", "source_text": "+10% to maximum resistance" }
+  ],
+  "monster-modifier:cold-resistant": [
+    { "metric": "cold_resistance", "value": 50, "unit": "percentage_points", "operation": "add", "target": "monster_self", "label_ko": "냉기 저항 +50%p", "source_text": "+50% to the relevant resistance" },
+    { "metric": "maximum_cold_resistance", "value": 10, "unit": "percentage_points", "operation": "add", "target": "monster_self", "label_ko": "최대 냉기 저항 +10%p", "source_text": "+10% to maximum resistance" }
+  ],
+  "monster-modifier:lightning-resistant": [
+    { "metric": "lightning_resistance", "value": 50, "unit": "percentage_points", "operation": "add", "target": "monster_self", "label_ko": "번개 저항 +50%p", "source_text": "+50% to the relevant resistance" },
+    { "metric": "maximum_lightning_resistance", "value": 10, "unit": "percentage_points", "operation": "add", "target": "monster_self", "label_ko": "최대 번개 저항 +10%p", "source_text": "+10% to maximum resistance" }
+  ],
+  "monster-modifier:chaos-resistant": [
+    { "metric": "chaos_resistance", "value": 50, "unit": "percentage_points", "operation": "add", "target": "monster_self", "label_ko": "카오스 저항 +50%p", "source_text": "+50% to chaos resistance" }
+  ],
+  "monster-modifier:increased-life": [
+    { "metric": "maximum_life", "value": 50, "unit": "percent", "operation": "increase", "target": "monster_self", "label_ko": "최대 생명력 50% 증가", "source_text": "50% increased maximum Life" }
+  ],
+  "monster-modifier:regenerates-life": [
+    { "metric": "life_regeneration", "value": 2, "unit": "percent_of_max_life_per_second", "operation": "regenerate", "target": "monster_self", "label_ko": "초당 최대 생명력의 2% 재생", "source_text": "Regenerates 2% of maximum Life per second" }
+  ],
+  "monster-modifier:extra-energy-shield": [
+    { "metric": "additional_energy_shield", "value": 25, "unit": "percent_of_max_life", "operation": "grant", "target": "monster_self", "label_ko": "최대 생명력의 25%만큼 추가 에너지 보호막", "source_text": "Additional Energy Shield equal to 25% of maximum Life" }
+  ],
+  "monster-modifier:crit-resistant": [
+    { "metric": "critical_hit_bonus_damage_taken", "value": 80, "unit": "percent", "operation": "reduce", "target": "monster_self", "label_ko": "받는 치명타 추가 피해 80% 감소", "source_text": "The bonus of critical hits against it is reduced by 80%" }
+  ],
+  "monster-modifier:stun-resistant": [
+    { "metric": "stun_threshold", "value": 250, "unit": "percent", "operation": "increase", "target": "monster_self", "label_ko": "기절 한계치 250% 증가", "source_text": "250% increased Stun threshold" }
+  ],
+  "monster-modifier:slow-resistant": [
+    { "metric": "slow_effectiveness", "value": 50, "unit": "percent", "operation": "weaken", "target": "monster_self", "label_ko": "감속 효과 50% 약화", "source_text": "Slowing effects are 50% weaker" }
+  ],
+  "monster-modifier:damage-taken-from-minions-first": [
+    { "metric": "redirected_damage_share", "value": 50, "unit": "percent_of_monster_damage_taken", "operation": "redirect", "target": "minions_in_group", "label_ko": "몬스터가 받는 피해의 50%를 무리 소환수가 받음", "source_text": "Minions in its group take 50% of the damage it takes" }
+  ],
+  "monster-modifier:extra-fire-damage": [
+    { "metric": "extra_fire_damage", "value": 40, "unit": "percent_of_monster_damage", "operation": "extra_damage", "target": "monster_self", "label_ko": "가하는 피해의 40%를 화염 피해로 추가", "source_text": "Extra fire damage equal to 40% of its damage" }
+  ],
+  "monster-modifier:extra-cold-damage": [
+    { "metric": "extra_cold_damage", "value": 40, "unit": "percent_of_monster_damage", "operation": "extra_damage", "target": "monster_self", "label_ko": "가하는 피해의 40%를 냉기 피해로 추가", "source_text": "Extra cold damage equal to 40% of its damage" }
+  ],
+  "monster-modifier:extra-lightning-damage": [
+    { "metric": "extra_lightning_damage", "value": 40, "unit": "percent_of_monster_damage", "operation": "extra_damage", "target": "monster_self", "label_ko": "가하는 피해의 40%를 번개 피해로 추가", "source_text": "Extra lightning damage equal to 40% of its damage" }
+  ],
+  "monster-modifier:extra-chaos-damage": [
+    { "metric": "extra_chaos_damage", "value": 40, "unit": "percent_of_monster_damage", "operation": "extra_damage", "target": "monster_self", "label_ko": "가하는 피해의 40%를 카오스 피해로 추가", "source_text": "Extra chaos damage equal to 40% of its damage" }
+  ],
+  "monster-modifier:hasted": [
+    { "metric": "attack_speed", "value": 30, "unit": "percent", "operation": "increase", "target": "monster_self", "label_ko": "공격 속도 30% 증가", "source_text": "30% increased attack speed" },
+    { "metric": "cast_speed", "value": 30, "unit": "percent", "operation": "increase", "target": "monster_self", "label_ko": "시전 속도 30% 증가", "source_text": "30% increased cast speed" },
+    { "metric": "movement_speed", "value": 30, "unit": "percent", "operation": "increase", "target": "monster_self", "label_ko": "이동 속도 30% 증가", "source_text": "30% increased movement speed" }
+  ],
+  "monster-modifier:extra-crits": [
+    { "metric": "critical_hit_chance", "value": 300, "unit": "percent", "operation": "increase", "target": "monster_self", "label_ko": "치명타 확률 300% 증가", "source_text": "300% increased critical hit chance" }
+  ],
+  "monster-modifier:accurate": [
+    { "metric": "accuracy", "value": 200, "unit": "percent", "operation": "increase", "target": "monster_self", "label_ko": "정확도 200% 증가", "source_text": "200% increased Accuracy" }
+  ],
+  "monster-modifier:additional-projectiles": [
+    { "metric": "additional_projectiles", "value": 4, "unit": "projectiles", "operation": "add", "target": "monster_self", "label_ko": "투사체 4개 추가", "source_text": "4 additional projectiles" }
+  ],
+  "monster-modifier:increased-area-of-effect": [
+    { "metric": "area_of_effect", "value": 100, "unit": "percent", "operation": "increase", "target": "monster_self", "label_ko": "효과 범위 100% 증가", "source_text": "100% increased area of effect" }
+  ],
+  "monster-modifier:breaks-armour": [
+    { "metric": "armour_break", "value": 1000, "unit": "percent_of_physical_damage_dealt", "operation": "apply", "target": "nearby_enemies", "label_ko": "물리 피해의 1000%만큼 방어도 파괴", "source_text": "Armour Break equal to 1000% of the physical damage it deals" }
+  ],
+  "monster-modifier:stuns": [
+    { "metric": "stun_buildup", "value": 100, "unit": "percent", "operation": "increase", "target": "nearby_enemies", "label_ko": "기절 축적 100% 증가", "source_text": "100% increased Stun buildup" }
+  ],
+  "monster-modifier:fire-trail": [
+    { "metric": "burning_ground_duration", "value": 3, "unit": "seconds", "operation": "duration", "target": "ground", "label_ko": "불타는 지면 지속시간 3초", "source_text": "Burns for 3 seconds" }
+  ],
+  "monster-modifier:ice-trail": [
+    { "metric": "chilling_ground_duration", "value": 4, "unit": "seconds", "operation": "duration", "target": "ground", "label_ko": "냉각 지면 지속시간 4초", "source_text": "Chills for 4 seconds" }
+  ],
+  "monster-modifier:lightning-trail": [
+    { "metric": "shocking_ground_duration", "value": 4, "unit": "seconds", "operation": "duration", "target": "ground", "label_ko": "감전 지면 지속시간 4초", "source_text": "Shocks for 4 seconds" }
+  ],
+  "monster-modifier:magma-barrier": [
+    { "metric": "damage_absorbed", "value": 90, "unit": "percent", "operation": "absorb", "target": "monster_self", "label_ko": "받는 피해의 90% 흡수", "source_text": "A shield that absorbs 90% of damage" }
+  ],
+  "monster-modifier:siphons-flask-charges": [
+    { "metric": "flask_charges_removed", "value": 3, "unit": "charges", "operation": "remove_per_interval", "target": "nearby_enemies", "label_ko": "3초마다 플라스크 충전 3개 제거", "source_text": "Removes 3 Flask charges every 3 seconds" },
+    { "metric": "charm_charges_removed", "value": 3, "unit": "charges", "operation": "remove_per_interval", "target": "nearby_enemies", "label_ko": "3초마다 부적 충전 3개 제거", "source_text": "Removes 3 Charm charges every 3 seconds" },
+    { "metric": "pulse_interval", "value": 3, "unit": "seconds", "operation": "interval", "target": "nearby_enemies", "label_ko": "효과 간격 3초", "source_text": "every 3 seconds" },
+    { "metric": "aura_radius", "value": 3.6, "unit": "meters", "operation": "radius", "target": "nearby_enemies", "label_ko": "범위 3.6미터", "source_text": "within 3.6 metres" }
+  ],
+  "monster-modifier:prevents-recovery-above-50": [
+    { "metric": "life_and_energy_shield_recovery_cap", "value": 50, "unit": "percent", "operation": "cap", "target": "nearby_enemies", "label_ko": "생명력·에너지 보호막 회복 상한 50%", "source_text": "Life and Energy Shield cannot recover above 50%" },
+    { "metric": "aura_radius", "value": 4.2, "unit": "meters", "operation": "radius", "target": "nearby_enemies", "label_ko": "범위 4.2미터", "source_text": "while within 4.2 metres" }
+  ],
+  "monster-modifier:temporal-bubble": [
+    { "metric": "movement_speed", "value": 25, "unit": "percent", "operation": "reduce", "target": "nearby_enemies", "label_ko": "이동 속도 25% 감소", "source_text": "slows you by 25%" },
+    { "metric": "effect_expiration_speed", "value": 40, "unit": "percent", "operation": "slower_by", "target": "nearby_enemies", "label_ko": "효과 만료 속도 40% 느려짐", "source_text": "your effects expire 40% slower" },
+    { "metric": "cooldown_recovery_speed", "value": 60, "unit": "percent", "operation": "slower_by", "target": "nearby_enemies", "label_ko": "재사용 대기시간 회복 속도 60% 느려짐", "source_text": "your cooldowns recover 60% slower" },
+    { "metric": "aura_radius", "value": 3.2, "unit": "meters", "operation": "radius", "target": "nearby_enemies", "label_ko": "범위 3.2미터", "source_text": "within 3.2 metres" }
+  ],
+  "monster-modifier:hinder-aura": [
+    { "metric": "aura_radius", "value": 3.6, "unit": "meters", "operation": "radius", "target": "nearby_enemies", "label_ko": "방해 오라 범위 3.6미터", "source_text": "Hinders enemies within 3.6 metres" }
+  ],
+  "monster-modifier:proximal-tangibility": [
+    { "metric": "maximum_damage_source_distance", "value": 3, "unit": "meters", "operation": "maximum_range", "target": "monster_self", "label_ko": "3미터보다 먼 적에게서 피해를 받지 않음", "source_text": "cannot take damage from enemies further than 3 metres away" }
+  ],
+  "monster-modifier:heals-allies-suppresses-foe-recovery": [
+    { "metric": "pulse_interval", "value": 8, "unit": "seconds", "operation": "interval", "target": "nearby_allies", "label_ko": "파동 간격 8초", "source_text": "Emits a wave every 8 seconds" },
+    { "metric": "enemy_recovery", "value": 60, "unit": "percent", "operation": "reduce", "target": "nearby_enemies", "label_ko": "적 회복 60% 감소", "source_text": "reduces your recovery by 60%" }
+  ],
+  "monster-modifier:haste-aura": [
+    { "metric": "aura_radius", "value": 5, "unit": "meters", "operation": "radius", "target": "nearby_allies", "label_ko": "아군 오라 범위 5미터", "source_text": "allies within 5 metres" },
+    { "metric": "attack_speed", "value": 25, "unit": "percent", "operation": "increase", "target": "monster_self", "label_ko": "몬스터 자신 공격 속도 25% 증가", "source_text": "Haste Aura grants a monster 25% attack and cast speed" },
+    { "metric": "cast_speed", "value": 25, "unit": "percent", "operation": "increase", "target": "monster_self", "label_ko": "몬스터 자신 시전 속도 25% 증가", "source_text": "Haste Aura grants a monster 25% attack and cast speed" },
+    { "metric": "attack_speed", "value": 20, "unit": "percent", "operation": "increase", "target": "player_when_stolen", "label_ko": "플레이어가 획득할 때 공격 속도 20% 증가", "source_text": "while it grants the player 20%" },
+    { "metric": "cast_speed", "value": 20, "unit": "percent", "operation": "increase", "target": "player_when_stolen", "label_ko": "플레이어가 획득할 때 시전 속도 20% 증가", "source_text": "while it grants the player 20%" }
+  ],
+  "monster-modifier:energy-shield-aura": [
+    { "metric": "aura_radius", "value": 5, "unit": "meters", "operation": "radius", "target": "nearby_allies", "label_ko": "아군 오라 범위 5미터", "source_text": "allies within 5 metres" }
+  ],
+  "monster-modifier:extra-physical-damage-aura": [
+    { "metric": "physical_damage", "value": 40, "unit": "percent", "operation": "as_stated", "target": "nearby_allies", "label_ko": "아군에게 물리 피해 40% 부여", "source_text": "Grant allies within 5 metres 40% physical damage" },
+    { "metric": "aura_radius", "value": 5, "unit": "meters", "operation": "radius", "target": "nearby_allies", "label_ko": "아군 오라 범위 5미터", "source_text": "allies within 5 metres" }
+  ],
+  "monster-modifier:elemental-resistance-aura": [
+    { "metric": "elemental_resistance", "value": 35, "unit": "percentage_points", "operation": "add", "target": "nearby_allies", "label_ko": "아군 원소 저항 +35%p", "source_text": "+35% elemental resistance" },
+    { "metric": "aura_radius", "value": 5, "unit": "meters", "operation": "radius", "target": "nearby_allies", "label_ko": "아군 오라 범위 5미터", "source_text": "allies within 5 metres" }
+  ],
+  "monster-modifier:powerful-minions": [
+    { "metric": "damage", "value": 25, "unit": "percent", "operation": "increase", "target": "minions_in_group", "label_ko": "무리 소환수 피해 25% 증가", "source_text": "25% increased damage" },
+    { "metric": "maximum_life", "value": 50, "unit": "percent", "operation": "increase", "target": "minions_in_group", "label_ko": "무리 소환수 최대 생명력 50% 증가", "source_text": "50% increased Life" }
+  ],
+  "monster-modifier:periodic-invulnerability-aura": [
+    { "metric": "pulse_interval", "value": 12, "unit": "seconds", "operation": "interval", "target": "nearby_allies", "label_ko": "발동 간격 12초", "source_text": "Every 12 seconds" },
+    { "metric": "invulnerability_duration", "value": 5, "unit": "seconds", "operation": "duration", "target": "nearby_allies", "label_ko": "무적 지속시간 5초", "source_text": "for 5 seconds" },
+    { "metric": "aura_radius", "value": 5, "unit": "meters", "operation": "radius", "target": "nearby_allies", "label_ko": "아군 오라 범위 5미터", "source_text": "allies within 5 metres" }
+  ],
+  "monster-modifier:enrage": [
+    { "metric": "damage", "value": 30, "unit": "percent", "operation": "increase", "target": "monster_self", "label_ko": "격노 중 피해 30% 증가", "source_text": "30% increased damage" },
+    { "metric": "speed", "value": 25, "unit": "percent", "operation": "increase", "target": "monster_self", "label_ko": "격노 중 속도 25% 증가", "source_text": "25% increased speed" },
+    { "metric": "damage_taken", "value": 33, "unit": "percent", "operation": "less", "target": "monster_self", "label_ko": "격노 중 받는 피해 33% 감소", "source_text": "33% less damage taken" }
+  ],
+  "monster-modifier:soul-eater": [
+    { "metric": "skill_speed", "value": 1, "unit": "percent_per_soul", "operation": "increase_per_stack", "target": "monster_self", "label_ko": "영혼 하나당 스킬 속도 1% 증가", "source_text": "each soul grants 1% skill speed" },
+    { "metric": "soul_stack_cap", "value": 50, "unit": "souls", "operation": "maximum_stacks", "target": "monster_self", "label_ko": "최대 영혼 중첩 50개", "source_text": "up to 50" },
+    { "metric": "skill_speed", "value": 50, "unit": "percent", "operation": "maximum_increase", "target": "monster_self", "label_ko": "최대 스킬 속도 증가량 50%", "source_text": "up to 50 skill speed stacks" }
+  ],
+  "monster-modifier:corrupted-modifier": [
+    { "metric": "additional_modifier_count", "value": 1, "unit": "count", "operation": "add", "target": "monster_self", "label_ko": "추가 속성 1개", "source_text": "give them an additional modifier" }
+  ]
+}

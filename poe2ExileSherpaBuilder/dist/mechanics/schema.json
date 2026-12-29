@@ -1,0 +1,1944 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mechanics-schema-v10",
+  "title": "ExileSherpa mechanics JSONL record definitions",
+  "schema_version": 10,
+  "record_files": {
+    "catalog.jsonl": "Segmented skill sources with weapon compatibility, ascendancy ownership, and bilingual popup records.",
+    "tooltip-lines.jsonl": "Raw bilingual properties, descriptions, modifier lines, quality lines, extra text, and tooltip sections.",
+    "term-candidates.jsonl": "Underlined popup tags collected as candidate terms; definitions are not linked yet.",
+    "tag-links.jsonl": "Skill/support-to-tag links from popup data; these are not verified mechanic relationships.",
+    "equipment-sources.jsonl": "Unique item records with the original modifier IDs and item text.",
+    "gear-effects.jsonl": "Per-item unique modifier records with provisional text-rule impact categories.",
+    "affix-sources.jsonl": "Explicit and implicit modifier records with provisional categories, plus base tags and spawn weights.",
+    "monster-modifiers.jsonl": "Monster modifier summaries with source-listed numeric effects, grouped by effect form and target.",
+    "passive-nodes.jsonl": "Local passive tree nodes; identical name, effect and behaviour are listed once with every source node ID, node type and provisional text-rule impact categories. Effects and game version are not independently validated.",
+    "monster-bases.jsonl": "PoE2DB monster table rows; percentage columns are source values, not calculated final monster stats.",
+    "monster-levels.jsonl": "PoE2DB monster level base-stat table; relationship to individual monsters is not yet validated.",
+    "pob-spectres.jsonl": "PoB spectre and tamed creature source rows; not necessarily wild monster stats.",
+    "granted-skills.jsonl": "Skill grant-source relations from the core skill catalog, including equipment labels and passive-node IDs.",
+    "condition-usage.jsonl": "PoB condition keys with candidate subject, signal, and subcategory labels plus passive-node consumers.",
+    "data-pool-issues.jsonl": "Unresolved local tooltip records; generated internal identities are tracked in manifest counts."
+  },
+  "record_schemas": {
+    "catalog.jsonl": {
+      "$ref": "#/$defs/catalogRecord"
+    },
+    "tooltip-lines.jsonl": {
+      "$ref": "#/$defs/tooltipLine"
+    },
+    "term-candidates.jsonl": {
+      "$ref": "#/$defs/termCandidate"
+    },
+    "tag-links.jsonl": {
+      "$ref": "#/$defs/tagLink"
+    },
+    "equipment-sources.jsonl": {
+      "$ref": "#/$defs/equipmentSource"
+    },
+    "gear-effects.jsonl": {
+      "$ref": "#/$defs/gearEffect"
+    },
+    "affix-sources.jsonl": {
+      "$ref": "#/$defs/affixSource"
+    },
+    "monster-modifiers.jsonl": {
+      "$ref": "#/$defs/monsterModifier"
+    },
+    "passive-nodes.jsonl": {
+      "$ref": "#/$defs/passiveNode"
+    },
+    "monster-bases.jsonl": {
+      "$ref": "#/$defs/monsterBase"
+    },
+    "monster-levels.jsonl": {
+      "$ref": "#/$defs/monsterLevel"
+    },
+    "pob-spectres.jsonl": {
+      "$ref": "#/$defs/pobSpectre"
+    },
+    "granted-skills.jsonl": {
+      "$ref": "#/$defs/grantedSkillLink"
+    },
+    "condition-usage.jsonl": {
+      "$ref": "#/$defs/conditionUsage"
+    },
+    "data-pool-issues.jsonl": {
+      "$ref": "#/$defs/dataPoolIssue"
+    }
+  },
+  "$defs": {
+    "sourceRef": {
+      "type": "object",
+      "required": [
+        "file",
+        "collection",
+        "record_id"
+      ],
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "collection": {
+          "type": "string"
+        },
+        "record_id": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "passiveNode": {
+      "type": "object",
+      "required": [
+        "id",
+        "source_key",
+        "name",
+        "stats",
+        "raw",
+        "analysis_status",
+        "source_refs",
+        "node_ids",
+        "node_count",
+        "node_type",
+        "classification_status",
+        "impact_categories",
+        "impact_subcategories",
+        "classification_rules",
+        "classification_note"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "source_key": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "name_ko": {
+          "type": "string"
+        },
+        "ascendancy_name": {
+          "type": "string"
+        },
+        "node_type": {
+          "enum": [
+            "attribute",
+            "keystone",
+            "notable",
+            "small",
+            "ascendancy",
+            "jewel_socket",
+            "mastery",
+            "start",
+            "no_effect"
+          ]
+        },
+        "classification_status": {
+          "enum": [
+            "candidate",
+            "unresolved",
+            "not_applicable"
+          ]
+        },
+        "impact_categories": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "dps",
+              "survival",
+              "utility",
+              "other"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "impact_subcategories": {
+          "type": "object",
+          "properties": {
+            "dps": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "direct_damage",
+                  "damage_over_time",
+                  "critical_strikes",
+                  "hit_chance",
+                  "attack_speed",
+                  "cast_speed",
+                  "skill_speed",
+                  "skill_scaling",
+                  "attack_coverage",
+                  "enemy_debuffs",
+                  "minion_offense",
+                  "retaliation",
+                  "offensive_state"
+                ]
+              }
+            },
+            "survival": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "life_pool",
+                  "energy_shield",
+                  "armour",
+                  "evasion",
+                  "resistance",
+                  "block_deflection",
+                  "ward",
+                  "stun_threshold",
+                  "damage_mitigation",
+                  "recovery",
+                  "ailment_protection",
+                  "debuff_protection"
+                ]
+              }
+            },
+            "utility": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "movement",
+                  "range_and_coverage",
+                  "area_and_presence",
+                  "ground_effects",
+                  "cooldown_and_duration",
+                  "resources",
+                  "attributes",
+                  "charges_and_stacks",
+                  "control_effects",
+                  "skill_grants",
+                  "skill_limits",
+                  "passive_tree",
+                  "activation_triggers",
+                  "conditional_modifiers",
+                  "minion_companion",
+                  "equipped_item_interactions",
+                  "socketed_item_interactions",
+                  "auras",
+                  "curses",
+                  "buff_effects",
+                  "loot_and_progression"
+                ]
+              }
+            },
+            "other": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "item_state_and_crafting",
+                  "restrictions",
+                  "cosmetic",
+                  "fishing"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "classification_rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "classification_note": {
+          "type": "string"
+        },
+        "stats": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "raw": {
+          "type": "object"
+        },
+        "stats_ko": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "choices": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object"
+          }
+        },
+        "class_variants": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object"
+          }
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "source",
+              "text",
+              "parse_status",
+              "rules"
+            ],
+            "properties": {
+              "parse_status": {
+                "enum": [
+                  "parsed",
+                  "authored",
+                  "manual"
+                ]
+              },
+              "source": {
+                "enum": [
+                  "base",
+                  "choice",
+                  "class_variant"
+                ]
+              },
+              "rules": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "type"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "analysis_status": {
+          "const": "not_started"
+        },
+        "source_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sourceRef"
+          }
+        },
+        "attribute_value": {
+          "type": "integer"
+        },
+        "attribute_tier": {
+          "enum": [
+            "basic",
+            "low",
+            "mid",
+            "high"
+          ]
+        },
+        "node_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "node_count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "monsterBase": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "source_url",
+        "damage_percent",
+        "life_percent",
+        "spectre_listed"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "source_url": {
+          "type": "string"
+        },
+        "damage_percent": {
+          "type": "number"
+        },
+        "life_percent": {
+          "type": "number"
+        },
+        "spectre_listed": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "monsterLevel": {
+      "type": "object",
+      "required": [
+        "id",
+        "level",
+        "damage",
+        "evasion",
+        "accuracy",
+        "life",
+        "armour",
+        "experience",
+        "minion_life",
+        "minion_damage"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "level": {
+          "type": "integer"
+        },
+        "damage": {
+          "type": "number"
+        },
+        "evasion": {
+          "type": "number"
+        },
+        "accuracy": {
+          "type": "number"
+        },
+        "life": {
+          "type": "number"
+        },
+        "armour": {
+          "type": "number"
+        },
+        "experience": {
+          "type": "number"
+        },
+        "minion_life": {
+          "type": "number"
+        },
+        "minion_damage": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "pobSpectre": {
+      "type": "object",
+      "required": [
+        "id",
+        "metadata_id",
+        "name",
+        "numeric",
+        "skill_ids",
+        "monster_tags",
+        "spawn_locations"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "metadata_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "numeric": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "skill_ids": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "monster_tags": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "spawn_locations": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ascendancySource": {
+      "type": "object",
+      "required": [
+        "node_id",
+        "tree_node_id",
+        "node_name",
+        "class_name",
+        "ascendancy_id",
+        "ascendancy_name",
+        "source_kind"
+      ],
+      "properties": {
+        "node_id": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tree_node_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "node_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "class_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ascendancy_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ascendancy_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_kind": {
+          "enum": [
+            "ascendancy",
+            "passive"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "catalogRecord": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "identity_status",
+        "lifecycle_status",
+        "analysis_status",
+        "tooltip_status",
+        "source_refs"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "active_skill_gem",
+            "support_gem",
+            "spirit_gem",
+            "unique_item_granted_skill",
+            "ascendancy_or_passive_skill",
+            "base_equipment_skill",
+            "weapon_base_skill",
+            "rune_ward_skill",
+            "granted_skill"
+          ]
+        },
+        "name": {
+          "type": "object",
+          "required": [
+            "en",
+            "ko"
+          ],
+          "properties": {
+            "en": {
+              "type": "string"
+            },
+            "ko": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "equipment_restrictions": {
+          "type": "object",
+          "required": [
+            "status",
+            "source",
+            "required_weapon_text",
+            "required_weapon_types",
+            "requirement_texts",
+            "allowed_weapon_types_by_class"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "weapon_dependent",
+                "weapon_independent",
+                "unavailable"
+              ]
+            },
+            "source": {
+              "enum": [
+                "core_weapon_requirement",
+                "engine_skill_compatibility",
+                "tooltip_requirement",
+                "not_available"
+              ]
+            },
+            "required_weapon_text": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "required_weapon_types": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "requirement_texts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "allowed_weapon_types_by_class": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "class_name",
+                  "weapon_types"
+                ],
+                "properties": {
+                  "class_name": {
+                    "type": "string"
+                  },
+                  "weapon_types": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "uniqueItems": true
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "gem_category_basis": {
+          "enum": [
+            "skill_gem_catalog",
+            "support_gem_catalog",
+            "spirit_reservation_cost"
+          ]
+        },
+        "spirit_reservation_cost": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "identity_status": {
+          "enum": [
+            "poe2_metadata",
+            "generated_from_name",
+            "popup_name_key"
+          ]
+        },
+        "lifecycle_status": {
+          "enum": [
+            "unclassified",
+            "live",
+            "removed",
+            "unimplemented",
+            "unknown"
+          ]
+        },
+        "analysis_status": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "verified",
+            "unresolved"
+          ]
+        },
+        "tooltip_status": {
+          "enum": [
+            "present",
+            "partial",
+            "missing",
+            "external"
+          ]
+        },
+        "external_tooltip_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "source_category": {
+          "enum": [
+            "u",
+            "a",
+            "b",
+            "w",
+            "r",
+            null
+          ]
+        },
+        "ascendancy_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ascendancySource"
+          },
+          "uniqueItems": true
+        },
+        "source_labels": {
+          "$ref": "#/$defs/localeText"
+        },
+        "source_item_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "source_node_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "uniqueItems": true
+        },
+        "source_mapping_status": {
+          "enum": [
+            "candidate",
+            "partial",
+            "unmapped",
+            "node_linked",
+            "category_linked",
+            "not_provided"
+          ]
+        },
+        "source_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sourceRef"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "tooltipLine": {
+      "type": "object",
+      "required": [
+        "id",
+        "entity_id",
+        "section_id",
+        "section_title",
+        "field",
+        "ordinal",
+        "label",
+        "text",
+        "analysis_status",
+        "source_refs"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "entity_id": {
+          "type": "string"
+        },
+        "section_id": {
+          "type": "string"
+        },
+        "section_title": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "en",
+                "ko"
+              ],
+              "properties": {
+                "en": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ko": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "field": {
+          "enum": [
+            "property",
+            "d",
+            "m",
+            "q",
+            "x",
+            "section_title"
+          ]
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "label": {
+          "$ref": "#/$defs/localeText"
+        },
+        "text": {
+          "$ref": "#/$defs/localeText"
+        },
+        "analysis_status": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "verified",
+            "unresolved"
+          ]
+        },
+        "source_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sourceRef"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "termCandidate": {
+      "type": "object",
+      "required": [
+        "id",
+        "canonical_name",
+        "ko_names",
+        "skill_ids",
+        "support_ids",
+        "related_entity_ids",
+        "definition_status",
+        "analysis_status",
+        "source_refs"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "canonical_name": {
+          "$ref": "#/$defs/localeText"
+        },
+        "ko_names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "skill_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "support_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "related_entity_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "definition_status": {
+          "enum": [
+            "not_linked",
+            "in_progress",
+            "verified",
+            "unresolved"
+          ]
+        },
+        "analysis_status": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "verified",
+            "unresolved"
+          ]
+        },
+        "source_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sourceRef"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "tagLink": {
+      "type": "object",
+      "required": [
+        "id",
+        "from",
+        "relation",
+        "to",
+        "status",
+        "source_refs"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "relation": {
+          "const": "has_tooltip_tag"
+        },
+        "to": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "candidate",
+            "verified"
+          ]
+        },
+        "source_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sourceRef"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "equipmentSource": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "identity_status",
+        "name",
+        "base",
+        "slot",
+        "mod_ids",
+        "raw_item_text",
+        "lifecycle_status",
+        "analysis_status",
+        "source_refs"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "unique_item"
+        },
+        "identity_status": {
+          "const": "generated_from_name"
+        },
+        "name": {
+          "type": "object",
+          "required": [
+            "en",
+            "ko"
+          ],
+          "properties": {
+            "en": {
+              "type": "string"
+            },
+            "ko": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "base": {
+          "type": "object",
+          "required": [
+            "en",
+            "ko"
+          ],
+          "properties": {
+            "en": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ko": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "slot": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mod_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "raw_item_text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lifecycle_status": {
+          "enum": [
+            "unclassified",
+            "live",
+            "removed",
+            "unimplemented",
+            "unknown"
+          ]
+        },
+        "analysis_status": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "verified",
+            "unresolved"
+          ]
+        },
+        "source_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sourceRef"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "gearEffect": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "source_item_id",
+        "source_mod_id",
+        "ordinal",
+        "raw_text",
+        "skill_relation_status",
+        "classification_status",
+        "impact_categories",
+        "impact_subcategories",
+        "classification_rules",
+        "classification_note",
+        "analysis_status",
+        "source_refs"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "unique_item_modifier"
+        },
+        "source_item_id": {
+          "type": "string"
+        },
+        "source_mod_id": {
+          "type": "integer"
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "raw_text": {
+          "$ref": "#/$defs/localeText"
+        },
+        "skill_relation_status": {
+          "enum": [
+            "not_started",
+            "partial",
+            "complete"
+          ]
+        },
+        "classification_status": {
+          "enum": [
+            "candidate",
+            "unresolved"
+          ]
+        },
+        "impact_categories": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "dps",
+              "survival",
+              "utility",
+              "other"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "impact_subcategories": {
+          "type": "object",
+          "properties": {
+            "dps": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "direct_damage",
+                  "damage_over_time",
+                  "critical_strikes",
+                  "hit_chance",
+                  "attack_speed",
+                  "cast_speed",
+                  "skill_speed",
+                  "skill_scaling",
+                  "attack_coverage",
+                  "enemy_debuffs",
+                  "minion_offense",
+                  "retaliation",
+                  "offensive_state"
+                ]
+              }
+            },
+            "survival": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "life_pool",
+                  "energy_shield",
+                  "armour",
+                  "evasion",
+                  "resistance",
+                  "block_deflection",
+                  "ward",
+                  "stun_threshold",
+                  "damage_mitigation",
+                  "recovery",
+                  "ailment_protection",
+                  "debuff_protection"
+                ]
+              }
+            },
+            "utility": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "movement",
+                  "range_and_coverage",
+                  "area_and_presence",
+                  "ground_effects",
+                  "cooldown_and_duration",
+                  "resources",
+                  "attributes",
+                  "charges_and_stacks",
+                  "control_effects",
+                  "skill_grants",
+                  "skill_limits",
+                  "passive_tree",
+                  "activation_triggers",
+                  "conditional_modifiers",
+                  "minion_companion",
+                  "equipped_item_interactions",
+                  "socketed_item_interactions",
+                  "auras",
+                  "curses",
+                  "buff_effects",
+                  "loot_and_progression"
+                ]
+              }
+            },
+            "other": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "item_state_and_crafting",
+                  "restrictions",
+                  "cosmetic",
+                  "fishing"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "classification_rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "classification_note": {
+          "type": "string"
+        },
+        "analysis_status": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "verified",
+            "unresolved"
+          ]
+        },
+        "source_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sourceRef"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "affixSource": {
+      "type": "object",
+      "required": [
+        "id",
+        "group",
+        "key",
+        "label",
+        "record_type",
+        "raw",
+        "classification_status",
+        "impact_categories",
+        "impact_subcategories",
+        "classification_rules",
+        "classification_note",
+        "analysis_status",
+        "skill_relation_status",
+        "source_refs"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "group": {
+          "enum": [
+            "G",
+            "W",
+            "B",
+            "I"
+          ]
+        },
+        "key": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "record_type": {
+          "enum": [
+            "explicit_modifier",
+            "implicit_modifier",
+            "base_item_tags",
+            "affix_spawn_weights"
+          ]
+        },
+        "raw": {},
+        "classification_status": {
+          "enum": [
+            "candidate",
+            "unresolved",
+            "not_applicable"
+          ]
+        },
+        "impact_categories": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "dps",
+              "survival",
+              "utility",
+              "other"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "impact_subcategories": {
+          "type": "object",
+          "properties": {
+            "dps": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "direct_damage",
+                  "damage_over_time",
+                  "critical_strikes",
+                  "hit_chance",
+                  "attack_speed",
+                  "cast_speed",
+                  "skill_speed",
+                  "skill_scaling",
+                  "attack_coverage",
+                  "enemy_debuffs",
+                  "minion_offense",
+                  "retaliation",
+                  "offensive_state"
+                ]
+              }
+            },
+            "survival": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "life_pool",
+                  "energy_shield",
+                  "armour",
+                  "evasion",
+                  "resistance",
+                  "block_deflection",
+                  "ward",
+                  "stun_threshold",
+                  "damage_mitigation",
+                  "recovery",
+                  "ailment_protection",
+                  "debuff_protection"
+                ]
+              }
+            },
+            "utility": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "movement",
+                  "range_and_coverage",
+                  "area_and_presence",
+                  "ground_effects",
+                  "cooldown_and_duration",
+                  "resources",
+                  "attributes",
+                  "charges_and_stacks",
+                  "control_effects",
+                  "skill_grants",
+                  "skill_limits",
+                  "passive_tree",
+                  "activation_triggers",
+                  "conditional_modifiers",
+                  "minion_companion",
+                  "equipped_item_interactions",
+                  "socketed_item_interactions",
+                  "auras",
+                  "curses",
+                  "buff_effects",
+                  "loot_and_progression"
+                ]
+              }
+            },
+            "other": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "item_state_and_crafting",
+                  "restrictions",
+                  "cosmetic",
+                  "fishing"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "classification_rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "classification_note": {
+          "type": "string"
+        },
+        "analysis_status": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "verified",
+            "unresolved"
+          ]
+        },
+        "skill_relation_status": {
+          "enum": [
+            "not_started",
+            "partial",
+            "complete"
+          ]
+        },
+        "source_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sourceRef"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "monsterModifier": {
+      "type": "object",
+      "required": [
+        "id",
+        "entity_type",
+        "name",
+        "source_group",
+        "effect_form",
+        "targets",
+        "summary",
+        "numeric_effects",
+        "classification_status",
+        "transfer_status",
+        "classification_note",
+        "source_refs"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "entity_type": {
+          "const": "monster"
+        },
+        "name": {
+          "$ref": "#/$defs/localeText"
+        },
+        "source_group": {
+          "enum": [
+            "defensive",
+            "offensive",
+            "on_hit",
+            "area_trap",
+            "aura_effects",
+            "group_empowerment",
+            "other"
+          ]
+        },
+        "effect_form": {
+          "type": "string"
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "monster_self",
+              "nearby_enemies",
+              "nearby_allies",
+              "minions_in_group",
+              "ground",
+              "loot"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "summary": {
+          "type": "string"
+        },
+        "numeric_effects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "metric",
+              "value",
+              "unit",
+              "operation",
+              "target",
+              "label_ko",
+              "source_text"
+            ],
+            "properties": {
+              "metric": {
+                "type": "string"
+              },
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "operation": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              },
+              "label_ko": {
+                "type": "string"
+              },
+              "source_text": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "classification_status": {
+          "enum": [
+            "candidate",
+            "verified",
+            "unresolved"
+          ]
+        },
+        "transfer_status": {
+          "enum": [
+            "not_individually_verified",
+            "verified",
+            "not_transferable",
+            "unknown"
+          ]
+        },
+        "classification_note": {
+          "type": "string"
+        },
+        "source_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sourceRef"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "grantedSkillLink": {
+      "type": "object",
+      "required": [
+        "id",
+        "skill_id",
+        "catalog_id",
+        "skill_name",
+        "source_category",
+        "ascendancy_sources",
+        "source_labels",
+        "source_item_ids",
+        "source_node_ids",
+        "source_mapping_status",
+        "analysis_status",
+        "source_refs"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "skill_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "catalog_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "skill_name": {
+          "$ref": "#/$defs/localeText"
+        },
+        "source_category": {
+          "enum": [
+            "u",
+            "a",
+            "w",
+            null
+          ]
+        },
+        "ascendancy_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ascendancySource"
+          },
+          "uniqueItems": true
+        },
+        "source_labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_item_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "source_node_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "uniqueItems": true
+        },
+        "source_mapping_status": {
+          "enum": [
+            "candidate",
+            "unmapped",
+            "node_linked",
+            "category_linked",
+            "not_provided"
+          ]
+        },
+        "analysis_status": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "verified",
+            "unresolved"
+          ]
+        },
+        "source_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sourceRef"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "conditionUsage": {
+      "type": "object",
+      "required": [
+        "id",
+        "key",
+        "classification",
+        "condition_subjects",
+        "condition_dimensions",
+        "condition_subcategories",
+        "condition_classification_status",
+        "condition_classification_rules",
+        "condition_classification_note",
+        "consumer_node_ids",
+        "provider_mapping_status",
+        "analysis_status",
+        "source_refs"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "classification": {
+          "enum": [
+            "config",
+            "calc",
+            "gear",
+            "skill",
+            "charge",
+            "other"
+          ]
+        },
+        "condition_subjects": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "player",
+              "enemy",
+              "ally_minion",
+              "combat",
+              "equipment",
+              "skill",
+              "environment",
+              "build",
+              "unknown"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "condition_dimensions": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "state",
+              "event_history",
+              "resource_threshold",
+              "status_effect",
+              "equipment_configuration",
+              "skill_configuration",
+              "spatial_presence",
+              "build_configuration",
+              "calculated_value",
+              "other"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "condition_subcategories": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "player.vitals",
+              "player.movement_form",
+              "player.charges",
+              "player.effects",
+              "enemy.ailment",
+              "enemy.control",
+              "enemy.mark_weakness",
+              "enemy.state",
+              "ally.presence",
+              "combat.hit_crit",
+              "combat.kill",
+              "combat.guard",
+              "combat.skill_event",
+              "equipment.weapon",
+              "equipment.flask_charm",
+              "equipment.sockets",
+              "skill.type_support",
+              "skill.form_channel",
+              "skill.activation_state",
+              "skill.special_mechanic",
+              "environment.proximity",
+              "environment.ground",
+              "build.level_passive",
+              "build.numeric",
+              "build.configuration",
+              "other.unclassified"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "condition_classification_status": {
+          "enum": [
+            "candidate",
+            "unresolved"
+          ]
+        },
+        "condition_classification_rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "condition_classification_note": {
+          "type": "string"
+        },
+        "consumer_node_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "provider_mapping_status": {
+          "enum": [
+            "not_started",
+            "partial",
+            "complete"
+          ]
+        },
+        "analysis_status": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "verified",
+            "unresolved"
+          ]
+        },
+        "source_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sourceRef"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "dataPoolIssue": {
+      "type": "object",
+      "required": [
+        "id",
+        "entity_id",
+        "issue_type",
+        "status",
+        "detail",
+        "source_refs"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "entity_id": {
+          "type": "string"
+        },
+        "issue_type": {
+          "const": "tooltip_missing"
+        },
+        "status": {
+          "const": "unresolved"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "source_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sourceRef"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "localeText": {
+      "type": "object",
+      "required": [
+        "en",
+        "ko"
+      ],
+      "properties": {
+        "en": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ko": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "statuses": {
+    "identity_status": [
+      "poe2_metadata",
+      "generated_from_name",
+      "popup_name_key"
+    ],
+    "lifecycle_status": [
+      "unclassified",
+      "live",
+      "removed",
+      "unimplemented",
+      "unknown"
+    ],
+    "analysis_status": [
+      "not_started",
+      "in_progress",
+      "verified",
+      "unresolved"
+    ],
+    "classification_status": [
+      "candidate",
+      "unresolved",
+      "not_applicable"
+    ],
+    "tooltip_status": [
+      "present",
+      "partial",
+      "missing",
+      "external"
+    ],
+    "definition_status": [
+      "not_linked",
+      "in_progress",
+      "verified",
+      "unresolved"
+    ]
+  },
+  "relation_types": [
+    "has_tooltip_tag"
+  ],
+  "formula_representation": {
+    "status": "not_started",
+    "requirement": "Use typed declarative operations with explicit inputs, units, conditions, order, and evidence. Do not evaluate formula strings."
+  }
+}

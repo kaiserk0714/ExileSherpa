@@ -1,0 +1,515 @@
+[
+  {
+    "id": "monster-modifier:fire-resistant",
+    "name": { "en": "Fire Resistant", "ko": "화염 저항" },
+    "source_group": "defensive",
+    "effect_form": "self_stat",
+    "targets": ["monster_self"],
+    "summary": "Raises the monster's Fire Resistance and Maximum Fire Resistance.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Defensive modifiers", "record_id": "Fire Resistant" }]
+  },
+  {
+    "id": "monster-modifier:cold-resistant",
+    "name": { "en": "Cold Resistant", "ko": "냉기 저항" },
+    "source_group": "defensive",
+    "effect_form": "self_stat",
+    "targets": ["monster_self"],
+    "summary": "Raises the monster's Cold Resistance and Maximum Cold Resistance.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Defensive modifiers", "record_id": "Cold Resistant" }]
+  },
+  {
+    "id": "monster-modifier:lightning-resistant",
+    "name": { "en": "Lightning Resistant", "ko": "번개 저항" },
+    "source_group": "defensive",
+    "effect_form": "self_stat",
+    "targets": ["monster_self"],
+    "summary": "Raises the monster's Lightning Resistance and Maximum Lightning Resistance.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Defensive modifiers", "record_id": "Lightning Resistant" }]
+  },
+  {
+    "id": "monster-modifier:chaos-resistant",
+    "name": { "en": "Chaos Resistant", "ko": "카오스 저항" },
+    "source_group": "defensive",
+    "effect_form": "self_stat",
+    "targets": ["monster_self"],
+    "summary": "Raises the monster's Chaos Resistance.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Defensive modifiers", "record_id": "Chaos Resistant" }]
+  },
+  {
+    "id": "monster-modifier:increased-life",
+    "name": { "en": "Increased Life", "ko": "생명력 증가" },
+    "source_group": "defensive",
+    "effect_form": "self_stat",
+    "targets": ["monster_self"],
+    "summary": "Increases the monster's maximum Life.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Defensive modifiers", "record_id": "Increased Life" }]
+  },
+  {
+    "id": "monster-modifier:regenerates-life",
+    "name": { "en": "Regenerates Life", "ko": "생명력 재생" },
+    "source_group": "defensive",
+    "effect_form": "self_recovery",
+    "targets": ["monster_self"],
+    "summary": "Regenerates a portion of the monster's maximum Life over time.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Defensive modifiers", "record_id": "Regenerates Life" }]
+  },
+  {
+    "id": "monster-modifier:extra-energy-shield",
+    "name": { "en": "Extra Energy Shield", "ko": "추가 에너지 보호막" },
+    "source_group": "defensive",
+    "effect_form": "self_stat",
+    "targets": ["monster_self"],
+    "summary": "Grants Energy Shield based on the monster's maximum Life.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Defensive modifiers", "record_id": "Extra Energy Shield" }]
+  },
+  {
+    "id": "monster-modifier:crit-resistant",
+    "name": { "en": "Crit Resistant", "ko": "치명타 저항" },
+    "source_group": "defensive",
+    "effect_form": "self_defense",
+    "targets": ["monster_self"],
+    "summary": "Reduces the bonus damage the monster takes from critical hits.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Defensive modifiers", "record_id": "Crit Resistant" }]
+  },
+  {
+    "id": "monster-modifier:stun-resistant",
+    "name": { "en": "Stun Resistant", "ko": "기절 저항" },
+    "source_group": "defensive",
+    "effect_form": "self_defense",
+    "targets": ["monster_self"],
+    "summary": "Raises the monster's Stun Threshold.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Defensive modifiers", "record_id": "Stun Resistant" }]
+  },
+  {
+    "id": "monster-modifier:slow-resistant",
+    "name": { "en": "Slow Resistant", "ko": "감속 저항" },
+    "source_group": "defensive",
+    "effect_form": "self_defense",
+    "targets": ["monster_self"],
+    "summary": "Reduces the effectiveness of slowing effects on the monster.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Defensive modifiers", "record_id": "Slow Resistant" }]
+  },
+  {
+    "id": "monster-modifier:damage-taken-from-minions-first",
+    "name": { "en": "Damage Taken From Minions First", "ko": "소환수가 피해를 먼저 받음" },
+    "source_group": "defensive",
+    "effect_form": "damage_redirect",
+    "targets": ["monster_self", "minions_in_group"],
+    "summary": "Redirects part of the damage taken by the monster to minions in its group.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Defensive modifiers", "record_id": "Damage Taken From Minions First" }]
+  },
+  {
+    "id": "monster-modifier:extra-fire-damage",
+    "name": { "en": "Extra Fire Damage", "ko": "추가 화염 피해" },
+    "source_group": "offensive",
+    "effect_form": "self_offense",
+    "targets": ["monster_self", "nearby_enemies"],
+    "summary": "Adds Fire Damage to the monster's damage.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Offensive modifiers", "record_id": "Extra Fire Damage" }]
+  },
+  {
+    "id": "monster-modifier:extra-cold-damage",
+    "name": { "en": "Extra Cold Damage", "ko": "추가 냉기 피해" },
+    "source_group": "offensive",
+    "effect_form": "self_offense",
+    "targets": ["monster_self", "nearby_enemies"],
+    "summary": "Adds Cold Damage to the monster's damage.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Offensive modifiers", "record_id": "Extra Cold Damage" }]
+  },
+  {
+    "id": "monster-modifier:extra-lightning-damage",
+    "name": { "en": "Extra Lightning Damage", "ko": "추가 번개 피해" },
+    "source_group": "offensive",
+    "effect_form": "self_offense",
+    "targets": ["monster_self", "nearby_enemies"],
+    "summary": "Adds Lightning Damage to the monster's damage.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Offensive modifiers", "record_id": "Extra Lightning Damage" }]
+  },
+  {
+    "id": "monster-modifier:extra-chaos-damage",
+    "name": { "en": "Extra Chaos Damage", "ko": "추가 카오스 피해" },
+    "source_group": "offensive",
+    "effect_form": "self_offense",
+    "targets": ["monster_self", "nearby_enemies"],
+    "summary": "Adds Chaos Damage to the monster's damage.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Offensive modifiers", "record_id": "Extra Chaos Damage" }]
+  },
+  {
+    "id": "monster-modifier:hasted",
+    "name": { "en": "Hasted", "ko": "신속" },
+    "source_group": "offensive",
+    "effect_form": "self_buff",
+    "targets": ["monster_self"],
+    "summary": "Increases the monster's attack, cast, and movement speed.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Offensive modifiers", "record_id": "Hasted" }]
+  },
+  {
+    "id": "monster-modifier:extra-crits",
+    "name": { "en": "Extra Crits", "ko": "치명타 증가" },
+    "source_group": "offensive",
+    "effect_form": "self_offense",
+    "targets": ["monster_self"],
+    "summary": "Raises the monster's critical hit chance.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Offensive modifiers", "record_id": "Extra Crits" }]
+  },
+  {
+    "id": "monster-modifier:accurate",
+    "name": { "en": "Accurate", "ko": "정확도 증가" },
+    "source_group": "offensive",
+    "effect_form": "self_offense",
+    "targets": ["monster_self"],
+    "summary": "Raises the monster's Accuracy.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Offensive modifiers", "record_id": "Accurate" }]
+  },
+  {
+    "id": "monster-modifier:additional-projectiles",
+    "name": { "en": "Additional Projectiles", "ko": "추가 투사체" },
+    "source_group": "offensive",
+    "effect_form": "attack_pattern",
+    "targets": ["monster_self", "nearby_enemies"],
+    "summary": "The monster fires additional projectiles.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Offensive modifiers", "record_id": "Additional Projectiles" }]
+  },
+  {
+    "id": "monster-modifier:increased-area-of-effect",
+    "name": { "en": "Increased Area of Effect", "ko": "효과 범위 증가" },
+    "source_group": "offensive",
+    "effect_form": "attack_pattern",
+    "targets": ["monster_self", "nearby_enemies"],
+    "summary": "Increases the area of effect of the monster's abilities.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Offensive modifiers", "record_id": "Increased Area of Effect" }]
+  },
+  {
+    "id": "monster-modifier:breaks-armour",
+    "name": { "en": "Breaks Armour", "ko": "방어도 파괴" },
+    "source_group": "on_hit",
+    "effect_form": "on_hit_debuff",
+    "targets": ["nearby_enemies"],
+    "summary": "The monster's physical damage hits break Armour on enemies.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Offensive modifiers", "record_id": "Breaks Armour" }]
+  },
+  {
+    "id": "monster-modifier:stuns",
+    "name": { "en": "Stuns", "ko": "기절 유발" },
+    "source_group": "on_hit",
+    "effect_form": "on_hit_debuff",
+    "targets": ["nearby_enemies"],
+    "summary": "The monster's hits build up Stun more effectively.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Offensive modifiers", "record_id": "Stuns" }]
+  },
+  {
+    "id": "monster-modifier:bleeding-on-hit",
+    "name": { "en": "Bleeding on Hit", "ko": "명중 시 출혈" },
+    "source_group": "on_hit",
+    "effect_form": "on_hit_ailment",
+    "targets": ["nearby_enemies"],
+    "summary": "The monster's hits can inflict Bleeding.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Offensive modifiers", "record_id": "Bleeding on every hit" }]
+  },
+  {
+    "id": "monster-modifier:poison-on-hit",
+    "name": { "en": "Poison on Hit", "ko": "명중 시 중독" },
+    "source_group": "on_hit",
+    "effect_form": "on_hit_ailment",
+    "targets": ["nearby_enemies"],
+    "summary": "The monster's hits can inflict Poison.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Offensive modifiers", "record_id": "Poison on every hit" }]
+  },
+  {
+    "id": "monster-modifier:ignite-on-hit",
+    "name": { "en": "Ignite on Hit", "ko": "명중 시 점화" },
+    "source_group": "on_hit",
+    "effect_form": "on_hit_ailment",
+    "targets": ["nearby_enemies"],
+    "summary": "The monster's hits can inflict Ignite.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Offensive modifiers", "record_id": "Ignite with every hit" }]
+  },
+  {
+    "id": "monster-modifier:shock-on-hit",
+    "name": { "en": "Shock on Hit", "ko": "명중 시 감전" },
+    "source_group": "on_hit",
+    "effect_form": "on_hit_ailment",
+    "targets": ["nearby_enemies"],
+    "summary": "The monster's hits can inflict Shock.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Offensive modifiers", "record_id": "Shock with every hit" }]
+  },
+  {
+    "id": "monster-modifier:chill-on-hit",
+    "name": { "en": "Chill on Hit", "ko": "명중 시 냉각" },
+    "source_group": "on_hit",
+    "effect_form": "on_hit_ailment",
+    "targets": ["nearby_enemies"],
+    "summary": "The monster's hits can inflict Chill.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Offensive modifiers", "record_id": "Chill with every hit" }]
+  },
+  {
+    "id": "monster-modifier:fire-trail",
+    "name": { "en": "Trail of Fire", "ko": "화염 흔적" },
+    "source_group": "area_trap",
+    "effect_form": "ground_effect",
+    "targets": ["ground", "nearby_enemies"],
+    "summary": "Leaves burning ground as the monster moves.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Area and trap modifiers", "record_id": "Trail of Fire" }]
+  },
+  {
+    "id": "monster-modifier:ice-trail",
+    "name": { "en": "Trail of Ice", "ko": "냉기 흔적" },
+    "source_group": "area_trap",
+    "effect_form": "ground_effect",
+    "targets": ["ground", "nearby_enemies"],
+    "summary": "Leaves chilling ground as the monster moves.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Area and trap modifiers", "record_id": "Trail of Ice" }]
+  },
+  {
+    "id": "monster-modifier:lightning-trail",
+    "name": { "en": "Trail of Lightning", "ko": "번개 흔적" },
+    "source_group": "area_trap",
+    "effect_form": "ground_effect",
+    "targets": ["ground", "nearby_enemies"],
+    "summary": "Leaves shocking ground as the monster moves.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Area and trap modifiers", "record_id": "Trail of Lightning" }]
+  },
+  {
+    "id": "monster-modifier:periodic-explosions",
+    "name": { "en": "Periodic Explosions", "ko": "주기적 폭발" },
+    "source_group": "area_trap",
+    "effect_form": "periodic_area_attack",
+    "targets": ["ground", "nearby_enemies"],
+    "summary": "Creates marked areas that periodically explode with elemental damage.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Area and trap modifiers", "record_id": "Periodic explosions" }]
+  },
+  {
+    "id": "monster-modifier:flamewalls",
+    "name": { "en": "Conjures Flamewalls", "ko": "화염벽 생성" },
+    "source_group": "area_trap",
+    "effect_form": "area_hazard",
+    "targets": ["ground", "nearby_enemies"],
+    "summary": "Creates walls of fire as a battlefield hazard.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Area and trap modifiers", "record_id": "Conjures Flamewalls" }]
+  },
+  {
+    "id": "monster-modifier:ice-prisons",
+    "name": { "en": "Conjures Ice Prisons", "ko": "빙결 감옥 생성" },
+    "source_group": "area_trap",
+    "effect_form": "area_hazard",
+    "targets": ["ground", "nearby_enemies"],
+    "summary": "Creates an ice prison around a target.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Area and trap modifiers", "record_id": "Conjures Ice Prisons" }]
+  },
+  {
+    "id": "monster-modifier:lightning-storms",
+    "name": { "en": "Conjures Lightning Storms", "ko": "번개 폭풍 생성" },
+    "source_group": "area_trap",
+    "effect_form": "area_hazard",
+    "targets": ["ground", "nearby_enemies"],
+    "summary": "Marks areas for lightning strikes.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Area and trap modifiers", "record_id": "Conjures Lightning Storms" }]
+  },
+  {
+    "id": "monster-modifier:magma-barrier",
+    "name": { "en": "Magma Barrier", "ko": "마그마 장벽" },
+    "source_group": "area_trap",
+    "effect_form": "defensive_barrier",
+    "targets": ["monster_self", "nearby_enemies"],
+    "summary": "Absorbs much of the damage to the monster, then bursts into fire after taking enough damage.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Area and trap modifiers", "record_id": "Magma Barrier" }]
+  },
+  {
+    "id": "monster-modifier:bombardier",
+    "name": { "en": "Bombardier", "ko": "포격" },
+    "source_group": "area_trap",
+    "effect_form": "periodic_area_attack",
+    "targets": ["nearby_enemies"],
+    "summary": "Launches mortar projectiles at intervals.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Area and trap modifiers", "record_id": "Bombardier" }]
+  },
+  {
+    "id": "monster-modifier:volatile-plants",
+    "name": { "en": "Volatile Plants", "ko": "휘발성 식물" },
+    "source_group": "area_trap",
+    "effect_form": "tracking_hazard",
+    "targets": ["nearby_enemies"],
+    "summary": "Creates chaos orbs that move toward a target and explode nearby.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Area and trap modifiers", "record_id": "Volatile Plants" }]
+  },
+  {
+    "id": "monster-modifier:volatile-crag",
+    "name": { "en": "Volatile Crag", "ko": "휘발성 바위" },
+    "source_group": "area_trap",
+    "effect_form": "tracking_hazard",
+    "targets": ["nearby_enemies"],
+    "summary": "Creates fire orbs that move toward a target and explode nearby.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Area and trap modifiers", "record_id": "Volatile Crag" }]
+  },
+  {
+    "id": "monster-modifier:siphons-flask-charges",
+    "name": { "en": "Siphons Flask Charges", "ko": "플라스크 충전 흡수" },
+    "source_group": "aura_effects",
+    "effect_form": "proximity_debuff",
+    "targets": ["nearby_enemies"],
+    "summary": "Removes Flask and Charm charges from nearby enemies at intervals.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Auras and annoying effects", "record_id": "Siphons Flask Charges" }]
+  },
+  {
+    "id": "monster-modifier:prevents-recovery-above-50",
+    "name": { "en": "Prevents Recovery Above 50%", "ko": "생명력·보호막 회복 50% 초과 방지" },
+    "source_group": "aura_effects",
+    "effect_form": "proximity_debuff",
+    "targets": ["nearby_enemies"],
+    "summary": "Limits nearby enemies' Life and Energy Shield recovery while they remain close.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Auras and annoying effects", "record_id": "Prevents Recovery Above 50%" }]
+  },
+  {
+    "id": "monster-modifier:temporal-bubble",
+    "name": { "en": "Temporal Bubble", "ko": "시간의 거품" },
+    "source_group": "aura_effects",
+    "effect_form": "proximity_debuff",
+    "targets": ["nearby_enemies"],
+    "summary": "Slows nearby enemies and changes how their effect durations and cooldowns progress.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Auras and annoying effects", "record_id": "Temporal Bubble" }]
+  },
+  {
+    "id": "monster-modifier:hinder-aura",
+    "name": { "en": "Hinder Aura", "ko": "방해 오라" },
+    "source_group": "aura_effects",
+    "effect_form": "aura_debuff",
+    "targets": ["nearby_enemies"],
+    "summary": "Applies Hinder to nearby enemies.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Auras and annoying effects", "record_id": "Hinder Aura" }]
+  },
+  {
+    "id": "monster-modifier:proximal-tangibility",
+    "name": { "en": "Proximal Tangibility", "ko": "근접 실체화" },
+    "source_group": "aura_effects",
+    "effect_form": "proximity_rule",
+    "targets": ["monster_self"],
+    "summary": "Restricts which enemies can damage the monster based on distance.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Auras and annoying effects", "record_id": "Proximal Tangibility" }]
+  },
+  {
+    "id": "monster-modifier:heals-allies-suppresses-foe-recovery",
+    "name": { "en": "Heals Allies and Suppresses Foe Recovery", "ko": "아군 회복 및 적 회복 억제" },
+    "source_group": "aura_effects",
+    "effect_form": "periodic_area_effect",
+    "targets": ["nearby_allies", "nearby_enemies"],
+    "summary": "Periodically heals allies and reduces recovery for nearby enemies.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Auras and annoying effects", "record_id": "Heals Allies and Suppresses Foe Recovery" }]
+  },
+  {
+    "id": "monster-modifier:shroud-walker",
+    "name": { "en": "Shroud Walker", "ko": "장막 보행자" },
+    "source_group": "aura_effects",
+    "effect_form": "triggered_movement",
+    "targets": ["monster_self", "nearby_enemies"],
+    "summary": "Teleports the monster to a visible enemy and leaves smoke at the endpoints.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Auras and annoying effects", "record_id": "Shroud Walker" }]
+  },
+  {
+    "id": "monster-modifier:haste-aura",
+    "name": { "en": "Haste Aura", "ko": "신속 오라" },
+    "source_group": "group_empowerment",
+    "effect_form": "aura_buff",
+    "targets": ["monster_self", "nearby_allies"],
+    "summary": "Grants nearby allies increased speed.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Modifiers that empower the group", "record_id": "Haste Aura" }]
+  },
+  {
+    "id": "monster-modifier:energy-shield-aura",
+    "name": { "en": "Energy Shield Aura", "ko": "에너지 보호막 오라" },
+    "source_group": "group_empowerment",
+    "effect_form": "aura_buff",
+    "targets": ["nearby_allies"],
+    "summary": "Grants Energy Shield to nearby allies.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Modifiers that empower the group", "record_id": "Energy Shield Aura" }]
+  },
+  {
+    "id": "monster-modifier:extra-physical-damage-aura",
+    "name": { "en": "Extra Physical Damage Aura", "ko": "추가 물리 피해 오라" },
+    "source_group": "group_empowerment",
+    "effect_form": "aura_buff",
+    "targets": ["nearby_allies"],
+    "summary": "Grants extra Physical Damage to nearby allies.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Modifiers that empower the group", "record_id": "Extra Physical Damage Aura" }]
+  },
+  {
+    "id": "monster-modifier:elemental-resistance-aura",
+    "name": { "en": "Elemental Resistance Aura", "ko": "원소 저항 오라" },
+    "source_group": "group_empowerment",
+    "effect_form": "aura_buff",
+    "targets": ["nearby_allies"],
+    "summary": "Grants Elemental Resistance to nearby allies.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Modifiers that empower the group", "record_id": "Elemental Resistance Aura" }]
+  },
+  {
+    "id": "monster-modifier:powerful-minions",
+    "name": { "en": "Powerful Minions", "ko": "강력한 소환수" },
+    "source_group": "group_empowerment",
+    "effect_form": "group_buff",
+    "targets": ["minions_in_group"],
+    "summary": "Improves the damage and maximum Life of minions in the monster's group.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Modifiers that empower the group", "record_id": "Powerful Minions" }]
+  },
+  {
+    "id": "monster-modifier:reviving-minions",
+    "name": { "en": "Reviving Minions", "ko": "소환수 부활" },
+    "source_group": "group_empowerment",
+    "effect_form": "group_utility",
+    "targets": ["minions_in_group"],
+    "summary": "Periodically revives dead minions belonging to the monster's group.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Modifiers that empower the group", "record_id": "Reviving Minions" }]
+  },
+  {
+    "id": "monster-modifier:periodic-invulnerability-aura",
+    "name": { "en": "Periodic Invulnerability Aura", "ko": "주기적 무적 오라" },
+    "source_group": "group_empowerment",
+    "effect_form": "periodic_aura_buff",
+    "targets": ["nearby_allies"],
+    "summary": "Periodically grants nearby allies a short window of damage immunity.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Modifiers that empower the group", "record_id": "Periodic Invulnerability Aura" }]
+  },
+  {
+    "id": "monster-modifier:enrage",
+    "name": { "en": "Periodically Enrages / Enraged", "ko": "주기적 격노 / 격노" },
+    "source_group": "group_empowerment",
+    "effect_form": "self_buff",
+    "targets": ["monster_self"],
+    "summary": "The monster periodically enters an empowered state that increases offense and reduces damage taken.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Modifiers that empower the group", "record_id": "Periodically Enrages / Enraged" }]
+  },
+  {
+    "id": "monster-modifier:soul-eater",
+    "name": { "en": "Soul Eater", "ko": "영혼 포식자" },
+    "source_group": "group_empowerment",
+    "effect_form": "stacking_self_buff",
+    "targets": ["monster_self"],
+    "summary": "Gains stacks and skill speed when nearby enemies die.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Modifiers that empower the group", "record_id": "Soul Eater" }]
+  },
+  {
+    "id": "monster-modifier:corrupted-modifier",
+    "name": { "en": "Corrupted Modifiers", "ko": "타락 속성" },
+    "source_group": "other",
+    "effect_form": "modifier_source",
+    "targets": ["monster_self"],
+    "summary": "Atlas effects can add an additional modifier to a monster.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Other modifiers", "record_id": "Corrupted modifiers" }]
+  },
+  {
+    "id": "monster-modifier:empowered-modifier",
+    "name": { "en": "Empowered Modifiers", "ko": "강화된 속성" },
+    "source_group": "other",
+    "effect_form": "modifier_variant",
+    "targets": ["monster_self"],
+    "summary": "Some rare modifiers occur in stronger, more rewarding variants.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Other modifiers", "record_id": "Empowered modifiers" }]
+  },
+  {
+    "id": "monster-modifier:reward-modifier",
+    "name": { "en": "Reward Modifiers", "ko": "보상 속성" },
+    "source_group": "other",
+    "effect_form": "loot_modifier",
+    "targets": ["loot"],
+    "summary": "Changes the rewards dropped by the monster.",
+    "source_refs": [{ "file": "https://exiletr.com/wiki/monster-modifier?lang=en", "collection": "Other modifiers", "record_id": "Reward modifiers" }]
+  }
+]

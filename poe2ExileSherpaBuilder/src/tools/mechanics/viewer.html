@@ -1,0 +1,1237 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>기제 데이터 뷰어</title>
+    <style>
+      :root{color-scheme:dark;--bg:#15120f;--panel:#201b16;--line:#3a3026;--text:#e9dcc6;--muted:#a99b84;--accent:#e7ad58;--warn:#e5a84e;--bad:#ed8c78}
+      *{box-sizing:border-box}
+      body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 system-ui,"Malgun Gothic",sans-serif}
+      header{padding:20px max(18px,calc((100vw - 1440px)/2));border-bottom:1px solid var(--line);background:#191511}
+      h1{margin:0;font-size:23px}
+      .sub{margin:4px 0 16px;color:var(--muted)}
+      .stats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+      .stat{min-width:132px;padding:8px 11px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+      .stat b{display:block;font-size:17px}.stat span{color:var(--muted);font-size:12px}
+      .stats-toggle{padding:7px 11px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;cursor:pointer;font:inherit}
+      nav,.controls{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+      nav button,.controls select,.controls input{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 11px}
+      nav button{cursor:pointer}nav button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+      .subnav-shell{margin:8px 0 12px 12px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--panel);border-radius:6px}
+      .subnav-shell>strong{display:block;margin:0 0 8px;color:var(--muted);font-size:.9em}
+      .controls{margin-top:10px}.controls input{flex:1;min-width:200px}.controls select{min-width:160px}
+      main{display:grid;grid-template-columns:minmax(260px,380px) minmax(0,1fr);gap:14px;max-width:1440px;margin:14px auto;padding:0 18px}
+      .list-pane{display:flex;flex-direction:column;min-width:0;min-height:60vh;max-height:calc(100vh - 270px)}
+      aside,.detail{min-height:60vh;background:var(--panel);border:1px solid var(--line);border-radius:9px}
+      aside{flex:1;min-height:0;max-height:none;overflow:auto;padding:7px;border-radius:9px 9px 0 0}
+      #pagination{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:7px;background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 9px 9px}
+      #pagination button{min-width:32px;padding:5px 8px;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:5px;cursor:pointer;font:inherit}
+      #pagination button[aria-current=page]{color:var(--accent);border-color:var(--accent)}
+      #pagination button:disabled{opacity:.45;cursor:default}
+      #pagination .ellipsis{padding:4px 2px;color:var(--muted)}
+      .item{display:block;width:100%;margin:0 0 5px;padding:9px 10px;text-align:left;color:var(--text);background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer}
+      .item:hover,.item[aria-current=true]{background:#2b241d;border-color:#554433}
+      .item b{display:block;font-size:13px;overflow-wrap:anywhere}.item small{display:block;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+      .badge{display:inline-block;margin:4px 5px 0 0;padding:1px 6px;border:1px solid var(--line);border-radius:20px;color:var(--muted);font-size:11px}
+      .badge.warn{color:var(--warn);border-color:#79582c}.badge.bad{color:var(--bad);border-color:#754438}
+      .detail{padding:18px;overflow:auto}.detail h2{margin:0 0 3px;font-size:21px;overflow-wrap:anywhere}.detail h3{margin:22px 0 8px;font-size:15px}.detail p{margin:5px 0}.muted{color:var(--muted)}.id{font:12px/1.5 ui-monospace,Consolas,monospace;color:#c4aa82;overflow-wrap:anywhere}
+      .notice{padding:9px 11px;margin:12px 0;background:#2c251b;border-left:3px solid var(--warn);color:#e8cfaa}
+      .line{padding:9px 0;border-top:1px solid var(--line)}.line:first-child{border-top:0}.line .kind{display:inline-block;min-width:86px;color:var(--accent);font-size:12px}.line .ko{display:block}.line .en{display:block;color:var(--muted);font-size:12px}
+      .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{padding:4px 8px;border:1px solid var(--line);border-radius:5px;color:var(--text);overflow-wrap:anywhere}
+      details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer;color:var(--muted)}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#d4c3a9;font:12px/1.5 ui-monospace,Consolas,monospace}
+      details.scope-notice{margin:0 0 10px;padding:0;border:0}
+      details.scope-notice>summary{padding:0 2px 6px;font-size:12px}
+      details.scope-notice>.notice{margin:0}
+      .empty{padding:24px;color:var(--muted);text-align:center}.error{padding:16px;color:var(--bad)}
+      [hidden]{display:none!important}.loader{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px}.folder-button,.loader button{display:inline-block;padding:8px 12px;color:var(--text);background:#34291d;border:1px solid #79582c;border-radius:6px;cursor:pointer;font:inherit}.folder-button input{display:none}.loader span{color:var(--muted)}
+      footer{max-width:1440px;margin:0 auto;padding:0 18px 20px;color:var(--muted);font-size:12px}
+      @media(max-width:760px){header{padding:16px}main{grid-template-columns:1fr;padding:0 10px}.list-pane{max-height:35vh;min-height:180px}aside{min-height:0}.detail{min-height:45vh;padding:14px}.stats{gap:5px}.stat{min-width:calc(50% - 5px);flex:1}}
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>기제 데이터 뷰어</h1>
+      <p class="sub">기본 데이터 불러오기를 누르면 이 뷰어와 같은 mechanics 폴더의 데이터풀을 바로 읽습니다.</p>
+      <div class="loader">
+        <button id="load-default" type="button">기본 데이터 불러오기</button>
+        <label class="folder-button">다른 폴더 선택<input id="folder" type="file" webkitdirectory directory multiple></label>
+        <button id="reload" type="button" hidden>웹 경로에서 다시 불러오기</button>
+        <span id="load-message" role="status">기본 데이터 불러오기를 누르세요.</span>
+      </div>
+      <section id="workspace" hidden>
+      <details class="scope-notice" open>
+        <summary>데이터 범위 안내</summary>
+        <p class="notice">플레이어 효과 분류는 원문 규칙 후보입니다. 몬스터 본체·레벨별 기초 수치는 POE2DB 표의 부분 자료이고, 몬스터 속성은 별도 요약 자료입니다. 패시브 트리와 몬스터 자료의 전체성·게임 버전·계산 상호작용은 추가 검증이 필요합니다.</p>
+      </details>
+      <button id="stats-toggle" class="stats-toggle" type="button" aria-controls="stats" aria-expanded="true">통계 박스 닫기</button>
+      <div class="stats" id="stats"></div>
+      <details>
+        <summary>대분류별 하위 항목과 데이터 수</summary>
+        <div id="classification-summary"></div>
+      </details>
+      <nav class="entity-tabs" aria-label="대상 유형">
+        <button type="button" data-entity-type="player" aria-controls="player-views" aria-expanded="false" aria-pressed="true">플레이어</button>
+        <button type="button" data-entity-type="monster" aria-controls="monster-views" aria-expanded="false" aria-pressed="false">몬스터</button>
+      </nav>
+      <div id="player-views" class="subnav-shell" hidden>
+        <strong>플레이어 하위 탭</strong>
+        <nav aria-label="플레이어 하위 분류">
+          <button type="button" data-view="attribute-nodes" aria-pressed="false">능력치 패시브 노드</button>
+          <button type="button" data-view="ascendancy-nodes" aria-pressed="false">전직 패시브 노드</button>
+          <button type="button" data-view="passive-nodes" aria-pressed="false">그 외 패시브 노드</button>
+          <button type="button" data-view="skill-gems" aria-pressed="true">스킬 젬</button>
+          <button type="button" data-view="support-gems" aria-pressed="false">보조 젬</button>
+          <button type="button" data-view="spirit-gems" aria-pressed="false">정신력 젬</button>
+          <button type="button" data-view="ascendancy-skills" aria-pressed="false">전직·패시브 부여 스킬</button>
+          <button type="button" data-view="equipment-skills" aria-pressed="false">장비 부여 스킬</button>
+          <button type="button" data-view="equipment" aria-pressed="false">고유 장비 데이터</button>
+          <button type="button" data-view="gear-effects" aria-pressed="false">고유 장비 효과</button>
+          <button type="button" data-view="affixes" aria-pressed="false">옵션 원문</button>
+          <button type="button" data-view="implicit-options" aria-pressed="false">고정 옵션</button>
+          <button type="button" data-view="terms" aria-pressed="false">용어 태그</button>
+          <button type="button" data-view="conditions" aria-pressed="false">조건부 사용</button>
+          <button type="button" data-view="issues" aria-pressed="false">미해결 항목</button>
+          <button type="button" data-view="weights" aria-pressed="false">가중치</button>
+          <button type="button" data-view="unclassified" aria-pressed="false">효과 미분류</button>
+        </nav>
+      </div>
+      <div id="monster-views" class="subnav-shell" hidden>
+        <strong>몬스터 하위 탭</strong>
+        <nav aria-label="몬스터 하위 분류">
+          <button type="button" data-monster-dataset="monster-bases" aria-pressed="false">몬스터 본체</button>
+          <button type="button" data-monster-dataset="monster-levels" aria-pressed="false">레벨별 기초 수치</button>
+          <button type="button" data-monster-dataset="pob-spectres" aria-pressed="false">PoB 망령·길들인 몬스터</button>
+          <button type="button" data-monster-group="" aria-pressed="true">전체 속성</button>
+          <button type="button" data-monster-group="defensive" aria-pressed="false">방어</button>
+          <button type="button" data-monster-group="offensive" aria-pressed="false">공격</button>
+          <button type="button" data-monster-group="on_hit" aria-pressed="false">명중 효과</button>
+          <button type="button" data-monster-group="area_trap" aria-pressed="false">지역·함정</button>
+          <button type="button" data-monster-group="aura_effects" aria-pressed="false">오라·주변 효과</button>
+          <button type="button" data-monster-group="group_empowerment" aria-pressed="false">아군 강화</button>
+          <button type="button" data-monster-group="other" aria-pressed="false">기타</button>
+        </nav>
+      </div>
+      <div class="controls">
+        <input id="search" type="search" placeholder="이름, ID, 툴팁 원문 검색" aria-label="데이터 검색">
+        <select id="kind" aria-label="장비 부여 스킬 종류">
+          <option value="">모든 장비 부여 스킬</option>
+          <option value="unique_item_granted_skill">고유 장비 부여</option>
+          <option value="base_equipment_skill">기본 장비</option>
+          <option value="weapon_base_skill">무기 기본</option>
+          <option value="rune_ward_skill">룬 수호</option>
+          <option value="granted_skill">출처 원문 미분류</option>
+        </select>
+        <select id="passive-filter" aria-label="패시브 노드 분류" hidden></select>
+        <select id="condition-subject" aria-label="조건 주체" hidden>
+          <option value="">모든 조건 주체</option>
+        </select>
+        <select id="condition-dimension" aria-label="조건 방향" hidden>
+          <option value="">모든 조건 방향</option>
+        </select>
+      </div>
+      </section>
+    </header>
+    <main id="panels" hidden>
+      <div class="list-pane">
+        <aside id="items" aria-label="항목 목록"></aside>
+        <nav id="pagination" aria-label="목록 페이지" hidden></nav>
+      </div>
+      <section id="detail" class="detail" aria-live="polite"><p class="empty">목록에서 항목을 선택하세요.</p></section>
+    </main>
+    <footer id="footer"></footer>
+    <script src="mechanics-data.js"></script>
+    <script>
+      (() => {
+        const $ = s => document.querySelector(s),
+          fileInput = $('#folder'),
+          loadDefault = $('#load-default'),
+          loadMessage = $('#load-message'),
+          workspace = $('#workspace'),
+          panels = $('#panels');
+
+        $('#stats-toggle').addEventListener('click', event => {
+          const stats = $('#stats');
+          stats.hidden = !stats.hidden;
+          event.currentTarget.setAttribute('aria-expanded', String(!stats.hidden));
+          event.currentTarget.textContent = stats.hidden ? '통계 박스 열기' : '통계 박스 닫기';
+        });
+
+        const parseLines = text => text.split(/\r?\n/).filter(Boolean).map(JSON.parse);
+        async function readFromFiles(files) {
+          const byName = new Map([...files].map(file => [file.name, file]));
+          const read = async name => {
+            const file = byName.get(name);
+            if (!file) throw new Error(`폴더에서 ${name} 파일을 찾지 못했습니다.`);
+            return file.text();
+          };
+          return {
+            manifest: JSON.parse(await read('manifest.json')),
+            catalog: parseLines(await read('catalog.jsonl')),
+            tooltipLines: parseLines(await read('tooltip-lines.jsonl')),
+            terms: parseLines(await read('term-candidates.jsonl')),
+            tagLinks: parseLines(await read('tag-links.jsonl')),
+            equipmentSources: parseLines(await read('equipment-sources.jsonl')),
+            gearEffects: parseLines(await read('gear-effects.jsonl')),
+            affixes: parseLines(await read('affix-sources.jsonl')),
+            monsterModifiers: parseLines(await read('monster-modifiers.jsonl')),
+            passiveNodes: parseLines(await read('passive-nodes.jsonl')),
+            monsterBases: parseLines(await read('monster-bases.jsonl')),
+            monsterLevels: parseLines(await read('monster-levels.jsonl')),
+            spectreRecords: parseLines(await read('pob-spectres.jsonl')),
+            grantedSkills: parseLines(await read('granted-skills.jsonl')),
+            conditions: parseLines(await read('condition-usage.jsonl')),
+            issues: parseLines(await read('data-pool-issues.jsonl'))
+          };
+        }
+        async function readFromServer() {
+          const read = async name => {
+            const response = await fetch(name);
+            if (!response.ok) throw new Error(`${name} 불러오기 실패 (${response.status})`);
+            return response.text();
+          };
+          return {
+            manifest: JSON.parse(await read('manifest.json')),
+            catalog: parseLines(await read('catalog.jsonl')),
+            tooltipLines: parseLines(await read('tooltip-lines.jsonl')),
+            terms: parseLines(await read('term-candidates.jsonl')),
+            tagLinks: parseLines(await read('tag-links.jsonl')),
+            equipmentSources: parseLines(await read('equipment-sources.jsonl')),
+            gearEffects: parseLines(await read('gear-effects.jsonl')),
+            affixes: parseLines(await read('affix-sources.jsonl')),
+            monsterModifiers: parseLines(await read('monster-modifiers.jsonl')),
+            passiveNodes: parseLines(await read('passive-nodes.jsonl')),
+            monsterBases: parseLines(await read('monster-bases.jsonl')),
+            monsterLevels: parseLines(await read('monster-levels.jsonl')),
+            spectreRecords: parseLines(await read('pob-spectres.jsonl')),
+            grantedSkills: parseLines(await read('granted-skills.jsonl')),
+            conditions: parseLines(await read('condition-usage.jsonl')),
+            issues: parseLines(await read('data-pool-issues.jsonl'))
+          };
+        }
+        function initialize(D) {
+          const items = $('#items'),
+          pagination = $('#pagination'),
+          detail = $('#detail'),
+          search = $('#search'),
+          kind = $('#kind'),
+          conditionSubject = $('#condition-subject'),
+          passiveFilter = $('#passive-filter'),
+          conditionDimension = $('#condition-dimension'),
+          playerViews = $('#player-views'),
+          monsterViews = $('#monster-views'),
+          state = { entityType: 'player', view: 'skill-gems', monsterGroup: '', subnavExpanded: false, selected: '', page: 1 },
+          pageSize = 11,
+          catalogViews = new Set(['skill-gems', 'support-gems', 'spirit-gems', 'ascendancy-skills', 'equipment-skills']),
+          byId = new Map(D.catalog.map(x => [x.id, x])),
+          equipmentById = new Map(D.equipmentSources.map(x => [x.id, x])),
+          termById = new Map(D.terms.map(x => [x.id, x])),
+          kindLabels = {
+            active_skill_gem: '스킬 젬',
+            support_gem: '보조 젬',
+            spirit_gem: '정신력 젬',
+            unique_item_granted_skill: '고유 장비 부여',
+            ascendancy_or_passive_skill: '전직·패시브 부여 스킬',
+            base_equipment_skill: '기본 장비',
+            weapon_base_skill: '무기 기본',
+            rune_ward_skill: '룬 수호',
+            granted_skill: '기타 부여'
+          },
+          tooltipStatusLabels = {
+            present: '툴팁 있음',
+            partial: '툴팁 일부 있음',
+            missing: '툴팁 누락',
+            external: '외부 툴팁 링크 있음'
+          },
+          affixRecordTypeLabels = {
+            explicit_modifier: '명시적 옵션',
+            implicit_modifier: '고정 옵션',
+            base_item_tags: '기본 장비 태그',
+            affix_spawn_weights: '옵션 출현 가중치'
+          },
+          sourceCategoryLabels = {
+            u: '고유 장비',
+            a: '전직·패시브 노드',
+            b: '기본 장비',
+            w: '무기 기본 스킬',
+            r: '룬·수호'
+          },
+          monsterGroupLabels = {
+            defensive: '방어',
+            offensive: '공격',
+            on_hit: '명중 효과',
+            area_trap: '지역·함정',
+            aura_effects: '오라·주변 효과',
+            group_empowerment: '아군 강화',
+            other: '기타'
+          },
+          monsterEffectFormLabels = {
+            self_stat: '자신 능력치',
+            self_recovery: '자신 회복',
+            self_defense: '자신 방어',
+            damage_redirect: '피해 분담·전환',
+            self_offense: '자신 공격 강화',
+            self_buff: '자신 버프',
+            attack_pattern: '공격 방식',
+            on_hit_debuff: '명중 시 디버프',
+            on_hit_ailment: '명중 시 상태 이상',
+            ground_effect: '지면 효과',
+            periodic_area_attack: '주기적 범위 공격',
+            area_hazard: '지역 위험 효과',
+            defensive_barrier: '방어 장벽',
+            tracking_hazard: '추적 위험 효과',
+            proximity_debuff: '근접 범위 디버프',
+            aura_debuff: '디버프 오라',
+            proximity_rule: '근접 거리 규칙',
+            periodic_area_effect: '주기적 범위 효과',
+            triggered_movement: '발동 이동',
+            aura_buff: '아군 강화 오라',
+            group_buff: '무리 강화',
+            group_utility: '무리 보조 효과',
+            periodic_aura_buff: '주기적 강화 오라',
+            stacking_self_buff: '중첩형 자신 강화',
+            modifier_source: '속성 추가 규칙',
+            modifier_variant: '속성 강화 변형',
+            loot_modifier: '전리품 변경'
+          },
+          monsterTargetLabels = {
+            monster_self: '몬스터 자신',
+            nearby_enemies: '주변 적',
+            nearby_allies: '주변 아군',
+            minions_in_group: '무리 소환수',
+            ground: '지면·지역',
+            loot: '전리품',
+            player_when_stolen: '플레이어(몬스터 속성 획득 시)'
+          },
+          monsterNumericUnitLabels = {
+            percent: '%',
+            percentage_points: '%p',
+            percent_of_max_life_per_second: '% 최대 생명력/초',
+            percent_of_max_life: '% 최대 생명력',
+            percent_of_monster_damage_taken: '% 몬스터가 받은 피해',
+            percent_of_monster_damage: '% 몬스터 피해',
+            percent_of_physical_damage_dealt: '% 가한 물리 피해',
+            projectiles: '개',
+            seconds: '초',
+            charges: '개 충전',
+            meters: '미터',
+            souls: '개 영혼',
+            percent_per_soul: '%/영혼',
+            count: '개'
+          },
+          monsterNumericOperationLabels = {
+            add: '추가',
+            increase: '증가',
+            regenerate: '재생',
+            grant: '부여',
+            reduce: '감소',
+            weaken: '약화',
+            redirect: '전환',
+            extra_damage: '추가 피해',
+            apply: '적용',
+            duration: '지속시간',
+            absorb: '흡수',
+            remove_per_interval: '주기적 제거',
+            interval: '주기',
+            radius: '범위',
+            cap: '상한',
+            slower_by: '느려짐',
+            maximum_range: '최대 거리',
+            as_stated: '원문 표현',
+            less: '감소',
+            increase_per_stack: '중첩당 증가',
+            maximum_stacks: '최대 중첩',
+            maximum_increase: '최대 증가량'
+          },
+          transferStatusLabels = {
+            not_individually_verified: '개별 효과 검증 전',
+            verified: '검증됨',
+            not_transferable: '전달되지 않음',
+            unknown: '확인 불가'
+          },
+          impactTaxonomy = D.manifest.classification_policy.categories,
+          tooltipText = D.tooltipLines.reduce((m, x) => {
+            const line = [x.label.en, x.label.ko, x.text.en, x.text.ko].filter(Boolean).join(' ');
+            m.set(x.entity_id, `${m.get(x.entity_id) || ''} ${line}`);
+            return m;
+          }, new Map()),
+          display = x => x.name?.ko || x.name?.en || x.key || x.id,
+          safeJson = x => JSON.stringify(x, null, 2),
+          fields = { property: '속성', d: '설명', m: '효과', q: '퀄리티 효과', x: '추가 설명', section_title: '툴팁 구역' };
+        const conditionTaxonomy = D.manifest.condition_policy.taxonomy,
+          conditionSubjectLabels = new Map(conditionTaxonomy.subjects.map(x => [x.id, x.label])),
+          conditionDimensionLabels = new Map(conditionTaxonomy.dimensions.map(x => [x.id, x.label])),
+          conditionSubcategoryLabels = new Map(conditionTaxonomy.subcategories.map(x => [x.id, x.label]));
+        for (const subject of conditionTaxonomy.subjects) conditionSubject.append(el('option', '', subject.label));
+        for (const dimension of conditionTaxonomy.dimensions) conditionDimension.append(el('option', '', dimension.label));
+        [...conditionSubject.options].slice(1).forEach((option, i) => { option.value = conditionTaxonomy.subjects[i].id; });
+        [...conditionDimension.options].slice(1).forEach((option, i) => { option.value = conditionTaxonomy.dimensions[i].id; });
+
+        function el(tag, cls, text) {
+          const n = document.createElement(tag);
+          if (cls) n.className = cls;
+          if (text != null) n.textContent = text;
+          return n;
+        }
+        function addBadge(parent, text, cls = '') {
+          parent.append(el('span', `badge ${cls}`.trim(), text));
+        }
+        function syncEntityViews() {
+          const playerSelected = state.entityType === 'player';
+          playerViews.hidden = !playerSelected || !state.subnavExpanded;
+          monsterViews.hidden = playerSelected || !state.subnavExpanded;
+          document.querySelectorAll('[data-entity-type]').forEach(button => {
+            const selected = button.dataset.entityType === state.entityType;
+            button.setAttribute('aria-pressed', String(selected));
+            button.setAttribute('aria-expanded', String(selected && state.subnavExpanded));
+          });
+        }
+        function ascendancySummary(row) {
+          const owners = [...new Set((row.ascendancy_sources || []).map(source => {
+            const owner = [source.class_name, source.ascendancy_name].filter(Boolean).join(' · ');
+            return owner || (source.source_kind === 'passive' ? '공용 패시브 트리' : '직업·전직 미확인');
+          }))];
+          return owners.join(', ') || '전직 연결 미확인';
+        }
+        function appendAscendancySources(parent, sources) {
+          parent.append(el('h3', '', '직업·전직 출처'));
+          if (!sources.length) {
+            parent.append(el('p', 'notice', '원본 전직 트리에서 직업·전직 연결을 확인하지 못했습니다.'));
+            return;
+          }
+          for (const source of sources) {
+            const owner = [source.class_name, source.ascendancy_name].filter(Boolean).join(' · ') ||
+              (source.source_kind === 'passive' ? '공용 패시브 트리' : '직업·전직 미확인');
+            const info = [owner, source.node_name, source.node_id != null ? `노드 ID ${source.node_id}` : ''].filter(Boolean).join(' · ');
+            parent.append(el('p', '', info));
+          }
+        }
+        function appendWeaponCompatibility(parent, restrictions) {
+          if (!restrictions) return;
+          const weaponLabels = {
+            bow: '활', crossbow: '쇠뇌', dagger: '단검', mace1: '한손 철퇴', mace2: '양손 철퇴',
+            quarterstaff: '육척봉', sceptre: '셉터', spear: '창', staff: '지팡이',
+            sword1: '한손 검', sword2: '양손 검', talisman: '탈리스만', trap: '덫',
+            unarmed: '비무장', wand: '마법봉'
+          };
+          parent.append(el('h3', '', '착용 무기 제한'));
+          if (restrictions.required_weapon_text)
+            parent.append(el('p', '', `원본 요구 무기: ${restrictions.required_weapon_text}`));
+          if (restrictions.status === 'weapon_independent') {
+            parent.append(el('p', '', '원본 엔진 기준으로 특정 무기 유형 제한 없음'));
+            return;
+          }
+          if (restrictions.status === 'unavailable') {
+            parent.append(el('p', 'notice', '원본에서 착용 무기 제한 정보를 찾지 못했습니다.'));
+            return;
+          }
+          if (!restrictions.allowed_weapon_types_by_class.length) {
+            parent.append(el('p', 'notice', '원본 툴팁에는 제한이 있으나 직업별 사용 가능 무기 목록은 연결되지 않았습니다.'));
+            return;
+          }
+          const grouped = new Map();
+          for (const entry of restrictions.allowed_weapon_types_by_class) {
+            const types = entry.weapon_types;
+            const key = types.join(',');
+            if (!grouped.has(key)) grouped.set(key, { types, classes: [] });
+            grouped.get(key).classes.push(entry.class_name);
+          }
+          for (const { types, classes } of grouped.values()) {
+            const label = types.map(type => weaponLabels[type] || type).join(', ') || '사용 가능한 무기 없음';
+            parent.append(el('p', '', `${classes.join(', ')}: ${label}`));
+          }
+          if (restrictions.source === 'tooltip_requirement')
+            parent.append(el('p', 'muted', `원문 요구 사항: ${restrictions.requirement_texts.join(' · ') || restrictions.required_weapon_text || '확인 불가'}`));
+        }
+        function appendGrantRelationships(parent, row) {
+          const links = D.grantedSkills.filter(x => x.catalog_id === row.id && x.source_category !== 'a');
+          if (!links.length) return false;
+          parent.append(el('h3', '', `부여 출처 관계 ${links.length}건`));
+          for (const link of links) {
+            const line = el('div', 'line');
+            line.append(el('span', 'kind', sourceCategoryLabels[link.source_category] || '출처 미분류'));
+            if (link.source_labels.length) line.append(el('span', 'ko', link.source_labels.join(' · ')));
+            else line.append(el('span', 'ko', '원본 출처 이름 없음'));
+            parent.append(line);
+            if (link.source_item_ids.length) appendEquipmentChips(parent, link.source_item_ids);
+          }
+          return true;
+        }
+        function dataForView() {
+          if (state.view === 'monster-bases') return D.monsterBases;
+          if (state.view === 'monster-levels') return D.monsterLevels;
+          if (state.view === 'pob-spectres') return D.spectreRecords;
+          if (state.entityType === 'monster') return D.monsterModifiers;
+          if (isPassiveView()) return passiveRows();
+          if (state.view === 'equipment') return D.equipmentSources;
+          if (state.view === 'gear-effects') return D.gearEffects;
+          if (state.view === 'affixes' || state.view === 'implicit-options' || state.view === 'weights' || state.view === 'unclassified') return D.affixes;
+          if (state.view === 'terms') return D.terms;
+          if (state.view === 'conditions') return D.conditions;
+          if (state.view === 'issues') return D.issues;
+          return D.catalog;
+        }
+        function searchText(x) {
+          return `${safeJson(x)} ${catalogViews.has(state.view) ? tooltipText.get(x.id) || '' : ''}`.toLocaleLowerCase();
+        }
+        const attributeTierLabels = { basic: '기본', low: '하', mid: '중', high: '상' };
+        const attributeTierOrder = Object.keys(attributeTierLabels);
+        const passiveTypeLabels = {
+          attribute: '능력치', keystone: '키스톤', ascendancy: '전직', notable: '주요', small: '소형',
+          jewel_socket: '주얼 슬롯', mastery: '마스터리', start: '시작점', no_effect: '효과 없음'
+        };
+        const passiveTypeOrder = Object.keys(passiveTypeLabels);
+        const passiveMatches = (x, filter) => {
+          const [kindName, value] = filter.split(':');
+          if (kindName === 'type') return passiveType(x) === value;
+          if (kindName === 'asc') return x.raw.ascendancyId === value;
+          if (kindName === 'tier') return x.attribute_tier === value;
+          if (kindName === 'impact') return x.impact_categories.includes(value);
+          if (kindName === 'sub') {
+            const [category, id] = value.split('/');
+            return (x.impact_subcategories[category] || []).includes(id);
+          }
+          if (kindName === 'status') return x.classification_status === value;
+          return true;
+        };
+        function isPassiveView() {
+          return ['passive-nodes', 'attribute-nodes', 'ascendancy-nodes'].includes(state.view);
+        }
+        // Each node belongs to exactly one passive tab; attribute nodes take precedence over ascendancy.
+        const passiveViewOf = x => x.attribute_tier ? 'attribute-nodes'
+          : x.raw.ascendancyId ? 'ascendancy-nodes' : 'passive-nodes';
+        const passiveType = x => x.node_type === 'ascendancy' ? (x.raw.isNotable ? 'notable' : 'small') : x.node_type;
+        const ascendancyTitle = x => x.ascendancy_name || `이름 없음 (${x.raw.ascendancyId})`;
+        // Ascendancies without a name in the tree data sort after the named ones.
+        const compareAscendancy = (a, b) => a.startsWith('이름 없음') - b.startsWith('이름 없음') || a.localeCompare(b, 'ko');
+        function passiveRows() {
+          return D.passiveNodes.filter(x => passiveViewOf(x) === state.view);
+        }
+        function renderPassiveFilter() {
+          const all = passiveRows();
+          const attributes = state.view === 'attribute-nodes';
+          passiveFilter.dataset.view = state.view;
+          const group = (title, entries) => {
+            const box = el('optgroup');
+            box.label = title;
+            for (const [value, text] of entries) {
+              const count = all.filter(x => passiveMatches(x, value)).length;
+              if (!count) continue;
+              const option = el('option', '', `${text} (${count.toLocaleString()})`);
+              option.value = value;
+              box.append(option);
+            }
+            return box;
+          };
+          const every = el('option', '', `모든 ${attributes ? '능력치' : state.view === 'ascendancy-nodes' ? '전직' : '패시브'} 노드 (${all.length.toLocaleString()})`);
+          every.value = '';
+          if (attributes) {
+            passiveFilter.replaceChildren(every,
+              group('능력치 등급', [['tier:basic', '기본 (+5 이하)'], ['tier:low', '하 (+8)'], ['tier:mid', '중 (+10~12)'], ['tier:high', '상 (+25)']]));
+            return;
+          }
+          const ascendancies = state.view === 'ascendancy-nodes'
+            ? [...new Map(all.map(x => [x.raw.ascendancyId, ascendancyTitle(x)]))].sort((a, b) => compareAscendancy(a[1], b[1]))
+            : [];
+          passiveFilter.replaceChildren(every,
+            ...(ascendancies.length ? [group('전직', ascendancies.map(([id, title]) => [`asc:${id}`, title]))] : []),
+            group('노드 종류', passiveTypeOrder.map(id => [`type:${id}`, passiveTypeLabels[id]])),
+            ...impactTaxonomy.map(category => group(`효과 분류 후보 · ${category.label}`, [
+              [`impact:${category.id}`, `${category.label} 전체`],
+              ...category.subcategories.map(sub => [`sub:${category.id}/${sub.id}`, `${category.label} › ${sub.label}`])
+            ])),
+            group('분류 상태', [['status:unresolved', '효과 분류 보류']]));
+        }
+        const plainStat = stat => stat.replace(/<\w+>\{([^}]*)\}/g, '$1').replace(/\[(?:[^\]|]*\|)?([^\]|]*)\]/g, '$1');
+        const attributeNames = { Attribute: '선택 능력치', Attributes: '모든 능력치', Strength: '힘', Dexterity: '민첩', Intelligence: '지능' };
+        const attributeLabel = x => x.stats.map(stat => {
+          if (stat.includes(' to any ')) return `선택 능력치(힘/민첩/지능 중 1) +${stat.match(/\d+/)[0]}`;
+          const names = [...stat.matchAll(/\[(\w+)(?:\|[^\]]+)?\]/g)].map(match => attributeNames[match[1]] || match[1]);
+          return `${names.join('·')} +${stat.match(/\d+/)[0]}`;
+        }).join(', ');
+        function label(x) {
+          if (state.view === 'attribute-nodes')
+            return `[${attributeTierLabels[x.attribute_tier]}] ${attributeLabel(x)}`;
+          if (state.view === 'passive-nodes' || state.view === 'ascendancy-nodes') {
+            const name = x.name_ko ? `${x.name_ko} (${x.name})` : x.name;
+            return state.view === 'ascendancy-nodes' ? `${name} · ${ascendancyTitle(x)}` : name;
+          }
+          if (state.view === 'monster-bases' || state.view === 'pob-spectres') return x.name;
+          if (state.view === 'monster-levels') return `몬스터 레벨 ${x.level}`;
+          if (state.entityType === 'monster') return x.name.ko || x.name.en;
+          if (state.view === 'ascendancy-skills') return `${display(x)} · ${ascendancySummary(x)}`;
+          if (state.view === 'equipment') return `${x.name.ko || x.name.en} · ${x.base.ko || x.base.en || ''}`;
+          if (state.view === 'gear-effects') return x.raw_text.ko || x.raw_text.en;
+          if (state.view === 'affixes' || state.view === 'implicit-options' || state.view === 'weights' || state.view === 'unclassified')
+            return `${x.label} · ${affixRecordTypeLabels[x.record_type] || x.record_type}`;
+          if (state.view === 'conditions') return x.key;
+          if (state.view === 'issues') return `${x.issue_type}: ${display(byId.get(x.entity_id) || equipmentById.get(x.entity_id) || { id: x.entity_id })}`;
+          if (state.view === 'terms') return x.canonical_name.ko || x.canonical_name.en;
+          return `${display(x)} · ${kindLabels[x.kind] || '스킬 출처'}`;
+        }
+        function statusOf(x) {
+          if (state.view === 'monster-bases') return `피해 ${x.damage_percent}% · 생명력 ${x.life_percent}% · 원문 표`;
+          if (state.view === 'monster-levels') return `생명력 ${x.life} · 피해 ${x.damage} · 기초 수치`;
+          if (state.view === 'pob-spectres') return `스킬 ID ${x.skill_ids?.length ?? 0}개 · PoB 망령·길들인 몬스터`;
+          if (state.view === 'attribute-nodes') return `트리 노드 ${x.node_count}개`;
+          if (isPassiveView()) return [
+            passiveTypeLabels[passiveType(x)],
+            categorySummary(x) || (x.classification_status === 'unresolved' ? '효과 분류 보류' : ''),
+            x.node_count > 1 ? `같은 노드 ${x.node_count}개` : ''
+          ].filter(Boolean).join(' · ');
+          if (state.entityType === 'monster')
+            return `${monsterGroupLabels[x.source_group] || x.source_group} · ${monsterEffectFormLabels[x.effect_form] || x.effect_form}`;
+          if (state.view === 'equipment') return `${x.slot || '부위 미분류'} · 효과 ${x.mod_ids.length}개`;
+          if (state.view === 'gear-effects') return `${categorySummary(x) || '분류 보류'} · 스킬 연결 ${x.skill_relation_status}`;
+          if (state.view === 'affixes')
+            return categorySummary(x) || '효과 분류 보류';
+          if (state.view === 'unclassified')
+            return '효과 분류 보류';
+          if (state.view === 'weights') return '옵션 출현 가중치';
+          if (state.view === 'conditions') {
+            const subjects = x.condition_subjects.map(id => conditionSubjectLabels.get(id) || id).join('/');
+            const dimensions = x.condition_dimensions.map(id => conditionDimensionLabels.get(id) || id).join('/');
+            return `${subjects} · ${dimensions} · 소비 노드 ${x.consumer_node_ids.length}개`;
+          }
+          if (state.view === 'issues') return x.status;
+          if (state.view === 'terms') return x.definition_status;
+          const weaponStatus = x.equipment_restrictions?.status === 'weapon_dependent'
+            ? ' · 무기 제한 있음'
+            : x.equipment_restrictions?.status === 'weapon_independent'
+              ? ' · 무기 제한 없음'
+              : '';
+          return `${tooltipStatusLabels[x.tooltip_status] || x.tooltip_status} · ${x.analysis_status}${weaponStatus}`;
+        }
+        function listRows() {
+          const q = search.value.trim().toLocaleLowerCase();
+          let rows = dataForView();
+          passiveFilter.hidden = state.entityType !== 'player' || !isPassiveView();
+          if (!passiveFilter.hidden) {
+            if (passiveFilter.dataset.view !== state.view) renderPassiveFilter();
+            const filter = passiveFilter.value;
+            if (filter) rows = rows.filter(x => passiveMatches(x, filter));
+            const rank = x => passiveTypeOrder.indexOf(passiveType(x));
+            const owner = x => state.view === 'ascendancy-nodes' ? ascendancyTitle(x) : '';
+            rows = [...rows].sort((a, b) => compareAscendancy(owner(a), owner(b)) || rank(a) - rank(b) ||
+              (a.attribute_value || 0) - (b.attribute_value || 0) ||
+              (a.name_ko || a.name).localeCompare(b.name_ko || b.name, 'ko'));
+          }
+          if (state.view === 'monster-modifiers' && state.monsterGroup)
+            rows = rows.filter(x => x.source_group === state.monsterGroup);
+          if (state.view === 'skill-gems') rows = rows.filter(x => x.kind === 'active_skill_gem');
+          if (state.view === 'support-gems') rows = rows.filter(x => x.kind === 'support_gem');
+          if (state.view === 'spirit-gems') rows = rows.filter(x => x.kind === 'spirit_gem');
+          if (state.view === 'ascendancy-skills') rows = rows.filter(x => x.kind === 'ascendancy_or_passive_skill');
+          if (state.view === 'equipment-skills') {
+            rows = rows.filter(x => ['unique_item_granted_skill', 'base_equipment_skill', 'weapon_base_skill', 'rune_ward_skill', 'granted_skill'].includes(x.kind));
+            if (kind.value) rows = rows.filter(x => x.kind === kind.value);
+          }
+          if (state.view === 'affixes')
+            rows = rows.filter(x => x.classification_status === 'candidate' &&
+              x.record_type === 'explicit_modifier');
+          if (state.view === 'implicit-options')
+            rows = rows.filter(x => x.classification_status === 'candidate' && x.record_type === 'implicit_modifier');
+          if (state.view === 'weights')
+            rows = rows.filter(x => x.record_type === 'affix_spawn_weights');
+          if (state.view === 'unclassified')
+            rows = rows.filter(x =>
+              ['explicit_modifier', 'implicit_modifier'].includes(x.record_type) &&
+              x.classification_status === 'unresolved'
+            );
+          if (state.view === 'conditions') {
+            if (conditionSubject.value) rows = rows.filter(x => x.condition_subjects.includes(conditionSubject.value));
+            if (conditionDimension.value) rows = rows.filter(x => x.condition_dimensions.includes(conditionDimension.value));
+          }
+          if (q) rows = rows.filter(x => searchText(x).includes(q));
+          items.replaceChildren();
+          if (!rows.length) {
+            pagination.replaceChildren();
+            pagination.hidden = true;
+            items.append(el('p', 'empty', '일치하는 항목이 없습니다.'));
+            state.selected = '';
+            detail.replaceChildren(el('p', 'empty', '표시할 데이터가 없습니다.'));
+            return;
+          }
+          const pageCount = Math.ceil(rows.length / pageSize);
+          state.page = Math.min(Math.max(1, state.page), pageCount);
+          const start = (state.page - 1) * pageSize;
+          const pageRows = rows.slice(start, start + pageSize);
+          if (!pageRows.some(x => x.id === state.selected)) state.selected = pageRows[0].id;
+          for (const row of pageRows) {
+            const b = el('button', 'item');
+            b.type = 'button';
+            b.dataset.id = row.id;
+            b.setAttribute('aria-current', String(row.id === state.selected));
+            b.append(el('b', '', label(row)), el('small', '', statusOf(row)));
+            items.append(b);
+          }
+          showSelected(pageRows.find(x => x.id === state.selected));
+          renderPagination(pageCount);
+        }
+        function renderPagination(pageCount) {
+          pagination.replaceChildren();
+          pagination.hidden = pageCount <= 1;
+          if (pageCount <= 1) return;
+          const addButton = (text, page, label, disabled = false) => {
+            const button = el('button', '', text);
+            button.type = 'button';
+            button.dataset.page = String(page);
+            button.setAttribute('aria-label', label);
+            button.disabled = disabled;
+            if (page === state.page && text !== '‹' && text !== '›') button.setAttribute('aria-current', 'page');
+            pagination.append(button);
+          };
+          addButton('‹', state.page - 1, '이전 페이지', state.page === 1);
+          const visiblePages = new Set([1, pageCount]);
+          for (let page = Math.max(2, state.page - 1); page <= Math.min(pageCount - 1, state.page + 1); page++)
+            visiblePages.add(page);
+          let previous = 0;
+          for (const page of [...visiblePages].sort((a, b) => a - b)) {
+            if (page - previous > 1) pagination.append(el('span', 'ellipsis', '…'));
+            addButton(String(page), page, `페이지 ${page}`);
+            previous = page;
+          }
+          addButton('›', state.page + 1, '다음 페이지', state.page === pageCount);
+        }
+        function addJsonDetails(parent, title, value) {
+          const d = el('details'),
+            s = el('summary', '', title),
+            p = el('pre', '', safeJson(value));
+          d.append(s, p);
+          parent.append(d);
+        }
+        function categorySummary(row) {
+          return impactTaxonomy
+            .filter(category => (row.impact_subcategories[category.id] || []).length)
+            .map(category => `${category.label} (${row.impact_subcategories[category.id].length})`)
+            .join(' · ');
+        }
+        function showClassification(parent, row) {
+          const chips = el('div', 'chips');
+          for (const category of impactTaxonomy) {
+            const ids = row.impact_subcategories[category.id] || [];
+            if (!ids.length) continue;
+            const labels = ids.map(id => category.subcategories.find(x => x.id === id)?.label || id);
+            chips.append(el('span', 'chip', `${category.label}: ${labels.join(', ')}`));
+          }
+          if (!chips.childElementCount) chips.append(el('span', 'muted', row.classification_status === 'not_applicable' ? '효과 분류 대상 아님' : '분류 보류'));
+          parent.append(chips);
+        }
+        function showTooltipLines(parent, id) {
+          const L = D.tooltipLines.filter(x => x.entity_id === id);
+          parent.append(el('h3', '', `저장된 툴팁 원문 ${L.length}줄`));
+          if (!L.length) {
+            parent.append(el('p', 'muted', '연결된 툴팁 자료가 없습니다.'));
+            return;
+          }
+          const order = { section_title: 0, property: 1, d: 2, m: 3, q: 4, x: 5 };
+          L.sort((a, b) => a.section_id.localeCompare(b.section_id) || (order[a.field] - order[b.field]) || a.ordinal - b.ordinal);
+          for (const row of L) {
+            const box = el('div', 'line'),
+              title = row.section_title && (row.section_title.ko || row.section_title.en),
+              kindText = title ? `${fields[row.field]} · ${title}` : fields[row.field];
+            box.append(el('span', 'kind', kindText));
+            const koText = [row.label.ko, row.text.ko].filter(Boolean).join(': ');
+            const enText = [row.label.en, row.text.en].filter(Boolean).join(': ');
+            if (koText) box.append(el('span', 'ko', koText));
+            if (enText) box.append(el('span', 'en', enText));
+            parent.append(box);
+          }
+        }
+        function showCatalog(row) {
+          detail.append(el('h2', '', display(row)));
+          detail.append(el('div', 'id', row.id));
+          addBadge(detail, kindLabels[row.kind] || '스킬 출처');
+          if (row.gem_category_basis === 'spirit_reservation_cost')
+            addBadge(detail, `정신력 점유 ${row.spirit_reservation_cost}`);
+          addBadge(detail, tooltipStatusLabels[row.tooltip_status] || `툴팁 ${row.tooltip_status}`,
+            row.tooltip_status === 'missing' ? 'bad' : row.tooltip_status === 'partial' || row.tooltip_status === 'external' ? 'warn' : '');
+          addBadge(detail, `분석 ${row.analysis_status}`, 'warn');
+          addBadge(detail, `게임 상태 ${row.lifecycle_status}`, 'warn');
+          if (row.identity_status !== 'poe2_metadata') detail.append(el('p', 'notice', 'PoB 메타데이터 ID가 없어 원본 이름을 사용한 임시 ID입니다.'));
+          if (row.tooltip_status === 'missing') detail.append(el('p', 'notice', '현재 스킬 자료에서 이 항목의 툴팁을 찾지 못했습니다.'));
+          if (row.tooltip_status === 'external') {
+            detail.append(el('p', 'notice', '로컬 툴팁 원문은 없지만 외부 페이지에서 확인할 수 있습니다.'));
+            const link = el('a', '', 'PoE2DB에서 툴팁 열기');
+            link.href = row.external_tooltip_url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            detail.append(link);
+          }
+          const linked = D.tagLinks.filter(x => x.from === row.id).map(x => termById.get(x.to)).filter(Boolean);
+          detail.append(el('h3', '', `툴팁 태그 후보 ${linked.length}개`));
+          const chips = el('div', 'chips');
+          for (const term of linked) chips.append(el('span', 'chip', `${term.canonical_name.ko || ''}${term.canonical_name.en ? ` · ${term.canonical_name.en}` : ''}`));
+          if (!linked.length) chips.append(el('span', 'muted', '태그 후보 없음'));
+          detail.append(chips);
+          if (row.kind === 'ascendancy_or_passive_skill') appendAscendancySources(detail, row.ascendancy_sources || []);
+          const hasGrantRelationships = appendGrantRelationships(detail, row);
+          if (row.source_labels && !hasGrantRelationships && !(row.kind === 'ascendancy_or_passive_skill' && row.ascendancy_sources?.length)) {
+            detail.append(el('h3', '', '원본에 적힌 부여 출처'));
+            detail.append(el('p', '', [row.source_labels.ko, row.source_labels.en].filter(Boolean).join(' · ') || '출처 표기 없음'));
+            addBadge(detail, `${row.source_category === 'a' ? '노드' : '장비'} 연결 ${row.source_mapping_status || '대상 아님'}`, 'warn');
+            if (row.source_item_ids?.length) appendEquipmentChips(detail, row.source_item_ids);
+          }
+          appendWeaponCompatibility(detail, row.equipment_restrictions);
+          showTooltipLines(detail, row.id);
+          addJsonDetails(detail, '카탈로그 원본 레코드', row);
+        }
+        function appendEquipmentChips(parent, ids) {
+          const chips = el('div', 'chips');
+          for (const id of ids) {
+            const x = equipmentById.get(id);
+            chips.append(el('span', 'chip', x ? `${x.name.ko || x.name.en} · ${x.name.en}` : id));
+          }
+          if (!ids.length) chips.append(el('span', 'muted', '연결 장비 없음'));
+          parent.append(chips);
+        }
+        function showEquipment(row) {
+          detail.append(el('h2', '', `${row.name.ko || ''}${row.name.en ? ` · ${row.name.en}` : ''}`));
+          detail.append(el('div', 'id', row.id));
+          addBadge(detail, `슬롯 ${row.slot || '미분류'}`);
+          addBadge(detail, `고유 옵션 ${row.mod_ids.length}개`);
+          detail.append(el('p', '', `기본 유형: ${row.base.ko || row.base.en || '미기록'}`));
+          const effects = D.gearEffects.filter(x => x.source_item_id === row.id);
+          detail.append(el('h3', '', `연결된 원문 효과 ${effects.length}개`));
+          for (const effect of effects) {
+            const line = el('div', 'line');
+            line.append(el('span', 'kind', `모드 ${effect.source_mod_id}`));
+            line.append(el('span', 'ko', effect.raw_text.ko || effect.raw_text.en));
+            if (effect.raw_text.en && effect.raw_text.ko) line.append(el('span', 'en', effect.raw_text.en));
+            detail.append(line);
+          }
+          detail.append(el('p', 'notice', '이 옵션들은 아직 선택한 스킬과 연결하거나 계산하지 않았습니다.'));
+          addJsonDetails(detail, '장비 원본 레코드', row);
+        }
+        function showGearEffect(row) {
+          const item = equipmentById.get(row.source_item_id);
+          detail.append(el('h2', '', row.raw_text.ko || row.raw_text.en));
+          detail.append(el('div', 'id', row.id));
+          if (row.raw_text.en && row.raw_text.ko) detail.append(el('p', 'muted', row.raw_text.en));
+          detail.append(el('h3', '', '출처 장비'));
+          detail.append(el('p', '', item ? `${item.name.ko || ''} · ${item.name.en}` : row.source_item_id));
+          detail.append(el('p', 'id', `${row.source_item_id} · mod ${row.source_mod_id}`));
+          addBadge(detail, `스킬 연결 ${row.skill_relation_status}`, 'warn');
+          addBadge(detail, `분류 ${row.classification_status}`, row.classification_status === 'unresolved' ? 'warn' : '');
+          showClassification(detail, row);
+          if (row.classification_rules.length) detail.append(el('p', 'muted', `적용된 분류 규칙: ${row.classification_rules.join(', ')}`));
+          detail.append(el('p', 'muted', row.classification_note));
+          detail.append(el('p', 'notice', '분류는 원문 규칙이 제안한 후보입니다. 이 옵션이 각 스킬에 실제 적용되는지와 계산식은 아직 검증되지 않았습니다.'));
+          addJsonDetails(detail, '장비 효과 원본 레코드', row);
+        }
+        function showAffix(row) {
+          detail.append(el('h2', '', row.label));
+          detail.append(el('div', 'id', `${row.group}:${row.key}`));
+          addBadge(detail, `레코드 유형 ${affixRecordTypeLabels[row.record_type] || row.record_type}`);
+          addBadge(detail, row.classification_status === 'candidate'
+            ? '분류 후보'
+            : row.classification_status === 'unresolved'
+              ? '미분류'
+              : '효과 분류 대상 아님', row.classification_status === 'unresolved' ? 'warn' : '');
+          showClassification(detail, row);
+          const analysisStatus = {
+            not_started: '시작 전',
+            in_progress: '진행 중',
+            verified: '확인 완료',
+            unresolved: '보류'
+          }[row.analysis_status] || row.analysis_status;
+          addBadge(detail, `기제 분석 ${analysisStatus}`, row.analysis_status === 'unresolved' ? 'warn' : '');
+          if (row.classification_rules.length) detail.append(el('p', 'muted', `적용된 분류 규칙: ${row.classification_rules.join(', ')}`));
+          detail.append(el('p', 'muted', row.classification_note));
+          detail.append(el('p', 'notice', row.classification_status === 'not_applicable'
+            ? '이 레코드는 옵션 효과가 아니라 기본 장비 태그 또는 출현 가중치 자료입니다.'
+            : '분류는 원문 규칙이 제안한 후보입니다. 적용 대상과 실제 스킬 연계는 아직 검증되지 않았습니다.'));
+          addJsonDetails(detail, '접두/접미 원본 구조', row.raw);
+          addJsonDetails(detail, '옵션 출처 레코드', row);
+        }
+        function showTerms(row) {
+          detail.append(el('h2', '', `${row.canonical_name.ko || ''}${row.canonical_name.en ? ` · ${row.canonical_name.en}` : ''}`));
+          detail.append(el('div', 'id', row.id));
+          addBadge(detail, `정의 ${row.definition_status}`, 'warn');
+          detail.append(el('p', 'notice', '이 항목은 툴팁 태그에서 수집한 후보입니다. 용어 정의와 계산 규칙은 아직 연결되지 않았습니다.'));
+          detail.append(el('h3', '', `연결 스킬 ${row.skill_ids.length}개`));
+          appendEntityChips(detail, row.skill_ids);
+          detail.append(el('h3', '', `연결 보조 젬 ${row.support_ids.length}개`));
+          appendEntityChips(detail, row.support_ids);
+          detail.append(el('h3', '', `다른 연결 출처 ${row.related_entity_ids.length}개`));
+          appendEntityChips(detail, row.related_entity_ids);
+          addJsonDetails(detail, '용어 원본 레코드', row);
+        }
+        function appendEntityChips(parent, ids) {
+          const chips = el('div', 'chips');
+          for (const id of ids) {
+            const x = byId.get(id);
+            chips.append(el('span', 'chip', x ? `${display(x)} · ${x.name.en}` : id));
+          }
+          if (!ids.length) chips.append(el('span', 'muted', '연결 항목 없음'));
+          parent.append(chips);
+        }
+        function showCondition(row) {
+          detail.append(el('h2', '', row.key), el('div', 'id', row.id));
+          addBadge(detail, `원본 도메인 ${row.classification}`);
+          addBadge(detail, `조건 분류 ${row.condition_classification_status}`, row.condition_classification_status === 'unresolved' ? 'warn' : '');
+          addBadge(detail, `소비 노드 ${row.consumer_node_ids.length}개`);
+          addBadge(detail, `제공자 연결 ${row.provider_mapping_status}`, 'warn');
+          detail.append(el('h3', '', '조건 분류 방향'));
+          for (const [label, ids, names] of [
+            ['조건 주체', row.condition_subjects, conditionSubjectLabels],
+            ['조건 유형', row.condition_dimensions, conditionDimensionLabels],
+            ['세부 분류', row.condition_subcategories, conditionSubcategoryLabels]
+          ]) {
+            detail.append(el('p', 'muted', label));
+            const chips = el('div', 'chips');
+            for (const id of ids) chips.append(el('span', 'chip', names.get(id) || id));
+            detail.append(chips);
+          }
+          detail.append(el('p', 'notice', row.condition_classification_note));
+          detail.append(el('h3', '', '조건 흐름'));
+          detail.append(el('p', '', `조건 제공자 → ${row.key} → ${row.consumer_node_ids.length}개 소비 패시브 노드`));
+          detail.append(el('h3', '', '조건을 사용하는 패시브 노드 ID'));
+          const chips = el('div', 'chips');
+          for (const id of row.consumer_node_ids) chips.append(el('span', 'chip', id));
+          detail.append(chips);
+          detail.append(el('p', 'notice', '조건 제공자와 스킬별 실제 계산 효과는 아직 연결되지 않았습니다. 제안 분류는 조건 키 이름 기반이며 실제 의미를 검증해야 합니다.'));
+          addJsonDetails(detail, '조건 원본 레코드', row);
+        }
+        function showMonsterModifier(row) {
+          detail.append(el('h2', '', row.name.ko || row.name.en), el('div', 'id', row.id));
+          if (row.name.ko && row.name.en) detail.append(el('p', 'muted', row.name.en));
+          addBadge(detail, monsterGroupLabels[row.source_group] || row.source_group);
+          addBadge(detail, monsterEffectFormLabels[row.effect_form] || row.effect_form);
+          addBadge(detail, `헤드헌터 전달 ${transferStatusLabels[row.transfer_status] || row.transfer_status}`, 'warn');
+          detail.append(el('h3', '', '효과 대상'));
+          const targets = el('div', 'chips');
+          for (const target of row.targets) targets.append(el('span', 'chip', monsterTargetLabels[target] || target));
+          detail.append(targets);
+          detail.append(el('h3', '', '참조 요약에 기재된 수치'));
+          if (row.numeric_effects.length) {
+            for (const effect of row.numeric_effects) {
+              const line = el('div', 'line');
+              line.append(el('strong', '', effect.label_ko));
+              line.append(el('span', 'en', `${effect.metric}: ${effect.value} ${monsterNumericUnitLabels[effect.unit] || effect.unit} · ${monsterNumericOperationLabels[effect.operation] || effect.operation} · ${monsterTargetLabels[effect.target] || effect.target}`));
+              line.append(el('span', 'en', `Source: ${effect.source_text}`));
+              detail.append(line);
+            }
+          } else {
+            detail.append(el('p', 'muted', '이 참조 요약에는 정량 수치가 기재되어 있지 않습니다.'));
+          }
+          detail.append(el('h3', '', '요약'), el('p', '', row.summary));
+          detail.append(el('p', 'notice', row.classification_note));
+          addJsonDetails(detail, '몬스터 속성 원본 분류', row);
+        }
+        function showIssue(row) {
+          const owner = byId.get(row.entity_id) || equipmentById.get(row.entity_id);
+          const issueLabel = row.issue_type === 'tooltip_missing' ? '로컬 툴팁 자료 누락' : row.issue_type;
+          detail.append(el('h2', '', issueLabel), el('div', 'id', row.entity_id));
+          if (owner) detail.append(el('p', '', `${display(owner)} · ${owner.name.en}`));
+          addBadge(detail, row.status, 'bad');
+          detail.append(el('p', 'notice', row.detail));
+          addJsonDetails(detail, '미해결 항목 원본 레코드', row);
+        }
+        const ruleTypeLabels = {
+          modifier: '수치 증감', set: '값 고정', multiply: '배율', chance: '확률 발동', conversion: '전환',
+          gain_as_extra: '추가 획득', damage_taken_as: '받는 피해 전환', damage_redirect: '피해 대신 받기',
+          contributes_to: '기여', does_not_contribute_to: '기여 안 함', ailment_damage_type_override: '상태 이상 피해 유형 대체',
+          also_applies: '추가 적용', defence_applies_to: '방어 적용 대상', defend_with: '방어 수치 적용', immunity: '면역',
+          restriction: '제한', permission: '허용', trigger: '발동', grant_buff: '버프 부여', apply_debuff: '디버프 부여',
+          grant_skill: '스킬 부여', recover: '회복', regenerate: '재생', gain_resource: '자원 획득', penetration: '관통',
+          behavior: '특수 동작 (전용 구현 필요)'
+        };
+        const parseStatusLabels = { parsed: '자동 파싱', authored: '수작업 매핑', manual: '미분류' };
+        const describeRule = ({ type, ...fields }) => {
+          const values = Object.entries(fields).map(([key, value]) => `${key}=${typeof value === 'object' ? JSON.stringify(value) : value}`);
+          return `${ruleTypeLabels[type] || type}: ${values.join(' · ')}`;
+        };
+        function showRules(row) {
+          if (!row.effects?.length) return;
+          detail.append(el('h3', '', '계산용 분류'));
+          for (const effect of row.effects) {
+            const source = effect.source === 'choice' ? `선택 ${effect.option + 1} · `
+              : effect.source === 'class_variant' ? `${row.class_variants[effect.option].owners.map(x => x.name).join(', ')} 대체 · ` : '';
+            detail.append(el('p', '', `${source}${plainStat(effect.text_ko || effect.text)} [${parseStatusLabels[effect.parse_status]}]`));
+            for (const rule of effect.rules) detail.append(el('p', 'muted', describeRule(rule)));
+          }
+        }
+        function showSelected(row) {
+          detail.replaceChildren();
+          if (!row) return detail.append(el('p', 'empty', '목록에서 항목을 선택하세요.'));
+          if (isPassiveView()) {
+            const title = row.attribute_tier ? attributeLabel(row) : row.name_ko ? `${row.name_ko} (${row.name})` : row.name;
+            detail.append(el('h2', '', title), el('div', 'id', row.source_key));
+            detail.append(el('p', '', [`종류: ${passiveTypeLabels[passiveType(row)]}`, row.raw.ascendancyId && `전직: ${ascendancyTitle(row)}`].filter(Boolean).join(' · ')));
+            if (row.attribute_tier)
+              detail.append(el('p', '', `등급: ${attributeTierLabels[row.attribute_tier]} · ${attributeLabel(row)}`));
+            if (row.node_count > 1)
+              detail.append(el('p', 'muted', `트리의 같은 노드 ${row.node_count}개를 1건으로 기록했습니다. 아래 원본은 첫 번째 노드이며 전체 노드 ID는 node_ids에 있습니다.`));
+            detail.append(el('h3', '', '효과 분류 후보 (문구 규칙 기반)'));
+            showClassification(detail, row);
+            const addStats = (ko, en) => {
+              for (const stat of ko?.length ? ko : en) detail.append(el('p', '', plainStat(stat)));
+            };
+            detail.append(el('h3', '', '효과'));
+            addStats(row.stats_ko, row.stats);
+            if (row.choices) {
+              detail.append(el('h3', '', `선택 효과 ${row.choices.length}개 중 1개`));
+              row.choices.forEach((choice, index) => {
+                detail.append(el('h4', '', `선택 ${index + 1}${choice.name_ko ? ` · ${choice.name_ko}` : ''}`));
+                addStats(choice.stats_ko, choice.stats);
+              });
+            }
+            if (row.class_variants) {
+              detail.append(el('h3', '', '직업·전직별 대체 효과'));
+              for (const variant of row.class_variants) {
+                detail.append(el('h4', '', `${variant.owners.map(x => x.name_ko === 'WIP' ? x.name : x.name_ko).join(', ')} · ${variant.name_ko}`));
+                addStats(variant.stats_ko, variant.stats);
+              }
+            }
+            if (!row.stats.length && !row.choices && !row.class_variants)
+              detail.append(el('p', 'muted', '효과가 없는 노드입니다(시작점 또는 미공개 전직 자리).'));
+            showRules(row);
+            const english = [row.stats, ...(row.choices || []).map(x => x.stats)].flat();
+            if (english.length) {
+              const original = document.createElement('details');
+              original.append(el('summary', '', '영어 원문'));
+              for (const stat of english) original.append(el('p', 'muted', plainStat(stat)));
+              detail.append(original);
+            }
+            detail.append(el('p', 'muted', `원본 트리 버전: ${D.manifest.source_versions.passive_tree_source_version}`));
+            detail.append(el('p', 'notice', '원본 트리 노드입니다. 계산용 분류는 효과 문구를 옮긴 것이며 게임 내 동작으로 검증하거나 계산식에 연결하지는 않았습니다.'));
+            addJsonDetails(detail, '패시브 노드 원본', row);
+            return;
+          }
+          if (state.view === 'monster-bases') {
+            detail.append(el('h2', '', row.name), el('div', 'id', row.id));
+            detail.append(el('h3', '', 'POE2DB 몬스터 표'));
+            detail.append(el('p', '', `피해 ${row.damage_percent}% · 생명력 ${row.life_percent}%`));
+            detail.append(el('p', '', `망령 표시: ${row.spectre_listed ? '있음' : '없음'}`));
+            detail.append(el('p', 'muted', `표 수집 시각: ${D.manifest.source_versions.monster_retrieved_at} · 게임 패치 미확인`));
+            const link = el('a', '', 'POE2DB 원본 보기');
+            link.href = row.source_url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            detail.append(link);
+            detail.append(el('p', 'notice', '원본 표의 비율이며 개별 몬스터의 최종 생명력·피해가 아닙니다. 이름이 같아도 서로 다른 행일 수 있습니다. 저항·스킬·개체 식별자는 아직 연결되지 않았습니다.'));
+            addJsonDetails(detail, '몬스터 표 원본 데이터', row);
+            return;
+          }
+          if (state.view === 'monster-levels') {
+            detail.append(el('h2', '', `몬스터 레벨 ${row.level}`));
+            detail.append(el('p', '', `생명력 ${row.life} · 피해 ${row.damage} · 방어도 ${row.armour} · 회피 ${row.evasion} · 정확도 ${row.accuracy}`));
+            detail.append(el('p', '', `소환수 생명력 ${row.minion_life} · 소환수 피해 ${row.minion_damage} · 경험치 ${row.experience}`));
+            detail.append(el('p', 'muted', `출처: ${D.manifest.source_versions.monster_source_url} · ${D.manifest.source_versions.monster_retrieved_at}`));
+            detail.append(el('p', 'notice', 'POE2DB의 레벨별 기초 표입니다. 개별 몬스터 및 희귀도와의 계산 관계는 아직 검증되지 않았습니다.'));
+            addJsonDetails(detail, '레벨별 기초 수치', row);
+            return;
+          }
+          if (state.view === 'pob-spectres') {
+            detail.append(el('h2', '', row.name), el('div', 'id', row.metadata_id));
+            detail.append(el('h3', '', 'PoB 원본 수치'));
+            for (const [key, value] of Object.entries(row.numeric)) detail.append(el('p', '', `${key}: ${value}`));
+            detail.append(el('h3', '', '스킬 ID'));
+            if (row.skill_ids?.length) for (const skill of row.skill_ids) detail.append(el('p', '', skill));
+            else detail.append(el('p', 'muted', '원본에 스킬 목록이 없습니다.'));
+            detail.append(el('p', 'muted', `출처: ${D.manifest.source_versions.spectre_source_url}`));
+            detail.append(el('p', 'notice', 'PoB의 망령·길들인 몬스터 원본 행입니다. 일반 몬스터와 수치가 같다고 가정할 수 없으며, 스킬 ID는 상세 스킬 데이터에 아직 연결되지 않았습니다. 중복 ID는 원본 순서대로 보존했습니다.'));
+            addJsonDetails(detail, 'PoB 원본 데이터', row);
+            return;
+          }
+          if (state.entityType === 'monster') return showMonsterModifier(row);
+          if (state.view === 'equipment') return showEquipment(row);
+          if (state.view === 'gear-effects') return showGearEffect(row);
+          if (state.view === 'affixes' || state.view === 'implicit-options' || state.view === 'weights' || state.view === 'unclassified') return showAffix(row);
+          if (state.view === 'terms') return showTerms(row);
+          if (state.view === 'conditions') return showCondition(row);
+          if (state.view === 'issues') return showIssue(row);
+          showCatalog(row);
+        }
+        function renderStats() {
+          const c = D.manifest.counts;
+          const stats = [
+            ['스킬 젬', c.active_skill_gems],
+            ['보조 젬', c.support_gems],
+            ['정신력 젬', c.spirit_gems],
+            ['전직·패시브 부여 스킬', c.ascendancy_passive_skill_popups],
+            ['직업·전직 연결 완료', `${c.ascendancy_source_mapped}/${c.ascendancy_passive_skill_popups}`],
+            ['장비 부여 스킬', c.equipment_granted_skill_popups],
+            ['무기 제한 스킬 출처', c.weapon_dependent_skill_sources],
+            ['조건부 사용 분류 후보', c.condition_classified],
+            ['조건부 사용 미분류', c.condition_unresolved],
+            ['고유 장비', c.unique_equipment_sources],
+            ['패시브 원본 노드', c.passive_node_records.toLocaleString()],
+            ['패시브 목록 (중복 합침)', c.passive_list_records.toLocaleString()],
+            ['능력치 노드', `${c.passive_attribute_source_nodes} → ${c.passive_attribute_records}`],
+            ['몬스터 본체 표 행', c.monster_base_records.toLocaleString()],
+            ['몬스터 레벨별 기초 행', c.monster_level_records.toLocaleString()],
+            ['PoB 망령·길들인 원본 행', c.pob_spectre_records.toLocaleString()],
+            ['몬스터 속성 분류 후보', c.monster_modifiers_classified.toLocaleString()],
+            ['장비 효과', c.unique_equipment_effects.toLocaleString()],
+            ['장비 효과 분류 후보', c.gear_effects_classified.toLocaleString()],
+            ['장비 효과 보류', c.gear_effects_unresolved.toLocaleString()],
+            ['옵션 원문', c.affix_source_records.toLocaleString()],
+            ['옵션 효과 분류 후보', c.affix_effects_classified.toLocaleString()],
+            ['옵션 효과 보류', c.affix_effects_unresolved.toLocaleString()],
+            ['고정 옵션 분류 후보', `${c.implicit_modifier_classified.toLocaleString()} / ${c.implicit_modifier_records.toLocaleString()}`],
+            ['고정 옵션 미분류', c.implicit_modifier_unresolved.toLocaleString()],
+            ['옵션 출현 가중치', c.affix_spawn_weight_records.toLocaleString()],
+            ['효과 미분류', c.affix_effects_unresolved.toLocaleString()],
+            ['기본 아이템 태그', c.base_item_tag_records.toLocaleString()],
+            ['툴팁 줄', c.tooltip_lines.toLocaleString()],
+            ['용어 후보', c.term_candidates],
+            ['내부 ID 자동 생성', c.generated_identity_count.toLocaleString()],
+            ['외부 툴팁 링크', c.popup_external],
+            ['툴팁 누락', c.popup_missing]
+          ];
+          $('#stats').replaceChildren(...stats.map(([name, value]) => {
+            const box = el('div', 'stat');
+            box.append(el('b', '', String(value)), el('span', '', name));
+            return box;
+          }));
+          const summary = $('#classification-summary');
+          summary.replaceChildren();
+          for (const category of D.manifest.classification_summary) {
+            summary.append(el('h3', '', `${category.label} · 장비 효과 ${category.gear_effect_count} · 옵션 효과 ${category.affix_effect_count}`));
+            const chips = el('div', 'chips');
+            for (const subcategory of category.subcategories) {
+              if (!subcategory.gear_effect_count && !subcategory.affix_effect_count) continue;
+              chips.append(el('span', 'chip', `${subcategory.label} · 장비 ${subcategory.gear_effect_count} / 옵션 ${subcategory.affix_effect_count}`));
+            }
+            summary.append(chips);
+          }
+          $('#footer').textContent = `데이터 버전 ${D.manifest.schema_version} · ExileSherpa ${D.manifest.exilesherpa_version || '버전 미기록'} · 게임/PoB 원본 버전은 아직 고정되지 않음`;
+        }
+        loadDefault.addEventListener('click', () => {
+          if (!window.MECHANICS_DATA) {
+            loadMessage.textContent = '같은 mechanics 폴더의 mechanics-data.js를 읽지 못했습니다. 다시 빌드하거나 다른 폴더 선택을 이용하세요.';
+            loadMessage.className = 'error';
+            return;
+          }
+          initialize(window.MECHANICS_DATA);
+        });
+        document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+          state.entityType = 'player';
+          state.subnavExpanded = true;
+          state.view = b.dataset.view;
+          syncEntityViews();
+          document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+          kind.hidden = state.view !== 'equipment-skills';
+          conditionSubject.hidden = state.view !== 'conditions';
+          conditionDimension.hidden = state.view !== 'conditions';
+          state.selected = '';
+          state.page = 1;
+          items.scrollTop = 0;
+          listRows();
+        }));
+        document.querySelectorAll('[data-entity-type]').forEach(button => button.addEventListener('click', () => {
+          const selectedType = button.dataset.entityType;
+          if (state.entityType === selectedType) {
+            state.subnavExpanded = !state.subnavExpanded;
+          } else {
+            state.entityType = selectedType;
+            state.subnavExpanded = true;
+            if (state.entityType === 'monster') {
+              state.view = 'monster-modifiers';
+              state.monsterGroup = '';
+              document.querySelectorAll('[data-monster-group]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.monsterGroup === '')));
+              document.querySelectorAll('[data-monster-dataset]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+            } else {
+              state.view = 'skill-gems';
+              document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.view === 'skill-gems')));
+            }
+          }
+          syncEntityViews();
+          kind.hidden = state.entityType !== 'player' || state.view !== 'equipment-skills';
+          conditionSubject.hidden = state.entityType !== 'player' || state.view !== 'conditions';
+          conditionDimension.hidden = state.entityType !== 'player' || state.view !== 'conditions';
+          state.selected = '';
+          state.page = 1;
+          items.scrollTop = 0;
+          listRows();
+        }));
+        document.querySelectorAll('[data-monster-group]').forEach(button => button.addEventListener('click', () => {
+          state.entityType = 'monster';
+          state.view = 'monster-modifiers';
+          state.subnavExpanded = true;
+          syncEntityViews();
+          state.monsterGroup = button.dataset.monsterGroup;
+          document.querySelectorAll('[data-monster-dataset]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+          document.querySelectorAll('[data-monster-group]').forEach(x => x.setAttribute('aria-pressed', String(x === button)));
+          state.selected = '';
+          state.page = 1;
+          items.scrollTop = 0;
+          listRows();
+        }));
+        document.querySelectorAll('[data-monster-dataset]').forEach(button => button.addEventListener('click', () => {
+          state.entityType = 'monster';
+          state.view = button.dataset.monsterDataset;
+          state.monsterGroup = '';
+          state.subnavExpanded = true;
+          syncEntityViews();
+          document.querySelectorAll('[data-monster-group]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+          document.querySelectorAll('[data-monster-dataset]').forEach(x => x.setAttribute('aria-pressed', String(x === button)));
+          state.selected = '';
+          state.page = 1;
+          items.scrollTop = 0;
+          listRows();
+        }));
+        items.addEventListener('click', e => {
+          const b = e.target.closest('[data-id]');
+          if (!b) return;
+          state.selected = b.dataset.id;
+          listRows();
+        });
+        pagination.addEventListener('click', e => {
+          const button = e.target.closest('[data-page]');
+          if (!button || button.disabled) return;
+          state.page = Number(button.dataset.page);
+          items.scrollTop = 0;
+          listRows();
+        });
+        const resetList = () => {
+          state.page = 1;
+          items.scrollTop = 0;
+          listRows();
+        };
+        search.addEventListener('input', resetList);
+        kind.addEventListener('change', resetList);
+        conditionSubject.addEventListener('change', resetList);
+        passiveFilter.addEventListener('change', resetList);
+        conditionDimension.addEventListener('change', resetList);
+        kind.hidden = true;
+        conditionSubject.hidden = true;
+        conditionDimension.hidden = true;
+        renderStats();
+        listRows();
+        workspace.hidden = false;
+        panels.hidden = false;
+        loadMessage.className = '';
+        loadMessage.textContent = `${D.catalog.length}개 스킬 출처와 장비·옵션 자료를 불러왔습니다.`;
+        }
+        fileInput.addEventListener('change', async () => {
+          if (!fileInput.files.length) return;
+          loadMessage.textContent = '선택한 폴더에서 자료를 읽고 있습니다...';
+          try {
+            initialize(await readFromFiles(fileInput.files));
+          } catch (error) {
+            loadMessage.textContent = `불러오지 못했습니다: ${error.message}`;
+            loadMessage.className = 'error';
+          }
+        });
+        if (window.MECHANICS_DATA) {
+          initialize(window.MECHANICS_DATA);
+        }
+        if (location.protocol !== 'file:') {
+          $('#reload').hidden = false;
+          $('#reload').addEventListener('click', async () => {
+            loadMessage.textContent = '웹 경로에서 자료를 읽고 있습니다...';
+            try {
+              initialize(await readFromServer());
+            } catch (error) {
+              loadMessage.textContent = `불러오지 못했습니다: ${error.message}`;
+              loadMessage.className = 'error';
+            }
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

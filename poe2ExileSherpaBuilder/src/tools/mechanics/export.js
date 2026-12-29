@@ -1,0 +1,1543 @@
+const fs = require('fs');
+const path = require('path');
+const { createHash } = require('crypto');
+
+const SRC = path.resolve(__dirname, '../..');
+const DATA = path.join(SRC, 'data');
+const DIST = path.resolve(process.argv[2] || path.join(SRC, '..', 'dist'));
+const OUT = path.join(DIST, 'mechanics');
+const read = f => JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8'));
+const readLocal = f => JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8'));
+const hash = values => createHash('sha256').update(values.join('\0')).digest('hex').slice(0, 20);
+const asText = v => (v == null ? '' : String(v));
+const clean = v => asText(v).trim();
+
+const core = read('data.json')[0];
+const ko = read('skills.json');
+const en = read('skills.en.json');
+const passiveTree = read(path.join('ggg-tree', 'data.json'));
+const pc = read(path.join('pob-mods', 'conds.json'));
+const affixData = read('affix.json');
+const monsterModifierDefinitions = readLocal('monster-modifiers.json');
+const monsterModifierValues = readLocal('monster-modifier-values.json');
+const monsterSnapshot = readLocal('poe2db-monsters.json');
+const spectreSnapshot = readLocal('pob-spectres.json');
+const treeVersion = fs.readFileSync(path.join(DATA, 'ggg-tree', 'VERSION.txt'), 'utf8').trim();
+const passiveSourceNodes = Object.entries(passiveTree.nodes).map(([key, raw]) => ({
+  id: `passive-node:${key}`,
+  source_key: key,
+  name: raw.name || key,
+  stats: Array.isArray(raw.stats) ? raw.stats : [],
+  raw,
+  analysis_status: 'not_started',
+  source_refs: [{ file: '../ggg-tree/data.json', collection: '/nodes', record_id: key }]
+}));
+
+// Nodes with identical name, effect and behaviour are listed once, keeping every source node ID.
+const passiveNameKo = read(path.join('input', 'p2db.json'))[0];
+const passiveIdentityFields = ['ascendancyId', 'isNotable', 'isKeystone', 'isJewelSocket', 'isMastery', 'isAscendancyStart',
+  'isMultipleChoice', 'isMultipleChoiceOption', 'isFree', 'classStartIndex', 'grantedSkill', 'variantEffects',
+  'grantedPassivePoints', 'passivePointsGranted', 'weaponPassivePointsGranted', 'unlockConstraint'];
+const passiveType = node => {
+  const raw = node.raw;
+  if (node.attribute_tier) return 'attribute';
+  if (raw.isKeystone) return 'keystone';
+  if (raw.isJewelSocket) return 'jewel_socket';
+  if (raw.isMastery) return 'mastery';
+  if (raw.classStartIndex || raw.isAscendancyStart) return 'start';
+  if (raw.ascendancyId) return 'ascendancy';
+  if (raw.isNotable) return 'notable';
+  return node.stats.length ? 'small' : 'no_effect';
+};
+const attributeStat = /^\+(\d+) to (?:any |all )?\[(?:Attributes|Strength|Dexterity|Intelligence)(?:\|[^\]]+)?\](?: and \[(?:Strength|Dexterity|Intelligence)(?:\|[^\]]+)?\])?$/;
+const attributeTier = value => value <= 5 ? 'basic' : value < 10 ? 'low' : value < 20 ? 'mid' : 'high';
+const passiveKo = readLocal('poe2db-passives-ko.json');
+const { parseStatement } = require('./effect-parser.js');
+// Effects that are not in a node's own stats: selectable options and class-specific replacements.
+for (const node of passiveSourceNodes) {
+  const koNode = passiveKo.nodes[node.source_key];
+  if (koNode?.stats.length) node.stats_ko = koNode.stats;
+  const choices = (node.raw.variantEffects || []).map(variant => ({
+    stats: variant.stats || [],
+    stats_ko: koNode?.variants?.[variant.effect] || []
+  }));
+  if (node.raw.isMultipleChoice) {
+    for (const id of node.raw.out || []) {
+      const child = passiveTree.nodes[id];
+      if (!child?.isMultipleChoiceOption) continue;
+      choices.push({ node_id: String(id), name: child.name, name_ko: passiveKo.nodes[id]?.name,
+        stats: child.stats || [], stats_ko: passiveKo.nodes[id]?.stats || [] });
+    }
+  }
+  if (choices.length) node.choices = choices;
+  if (passiveKo.overrides[node.source_key]) node.class_variants = passiveKo.overrides[node.source_key];
+}
+const passiveGroups = new Map();
+for (const node of passiveSourceNodes) {
+  const key = JSON.stringify([node.name, node.stats, node.choices ?? null, node.class_variants ?? null,
+    ...passiveIdentityFields.map(field => node.raw[field] ?? null)]);
+  const group = passiveGroups.get(key);
+  if (group) {
+    group.node_ids.push(node.source_key);
+    group.node_count += 1;
+    group.source_refs.push(...node.source_refs);
+    continue;
+  }
+  const record = { ...node, source_refs: [...node.source_refs], node_ids: [node.source_key], node_count: 1 };
+  const nameKo = passiveKo.nodes[node.source_key]?.name || passiveNameKo[node.name];
+  if (nameKo && nameKo !== node.name) record.name_ko = nameKo;
+  const matches = node.stats.map(stat => attributeStat.exec(stat));
+  if (matches.length && matches.every(Boolean)) {
+    record.attribute_value = Math.max(...matches.map(match => Number(match[1])));
+    record.attribute_tier = attributeTier(record.attribute_value);
+  }
+  record.node_type = passiveType(record);
+  passiveGroups.set(key, record);
+}
+const passiveNodes = [...passiveGroups.values()];
+const attributeRecords = passiveNodes.filter(row => row.attribute_tier);
+const monsterBases = monsterSnapshot.monsters;
+const monsterLevels = monsterSnapshot.levels.map(row => ({ id: `monster-level:${row.level}`, ...row }));
+const spectreRecords = spectreSnapshot.records;
+const monsterModifierIds = new Set(monsterModifierDefinitions.map(row => row.id));
+for (const id of Object.keys(monsterModifierValues)) {
+  if (!monsterModifierIds.has(id)) throw new Error(`Numeric values reference unknown monster modifier ${id}`);
+}
+const makeEngine = require(path.join(SRC, 'engine', 'engine.js'));
+const engineData = { ...core, G: [...core.G, ...core.GR] };
+const skillEngine = makeEngine(engineData, engineData.ASC, engineData.SPI);
+const skillRecordByName = new Map(engineData.G.map(skill => [skill.n, skill]));
+const catalog = [];
+const tooltipLines = [];
+const equipmentSources = [];
+const gearEffects = [];
+const affixSources = [];
+const monsterModifiers = monsterModifierDefinitions.map(row => ({
+  ...row,
+  numeric_effects: monsterModifierValues[row.id] || [],
+  entity_type: 'monster',
+  classification_status: 'candidate',
+  transfer_status: 'not_individually_verified',
+  classification_note: 'Grouped from a community summary; numeric values are transcribed from that summary and not individually verified in-game. The full in-game modifier pool and individual Headhunter transfer behavior are not verified.'
+}));
+const grantedSkillLinks = [];
+const termMap = new Map();
+const tagLinks = new Map();
+const issues = { tagCountMismatches: 0 };
+const externalTooltipPages = new Map([
+  ['Metadata/Items/Gem/SkillGemAscendancyPoisonousConcoction', 'https://poe2db.tw/kr/Acidic_Concoction']
+]);
+
+function sourceRef(file, collection, recordId, extra = {}) {
+  return { file, collection, record_id: recordId, ...extra };
+}
+
+function popupRefs(group, name, extra = {}) {
+  const refs = [];
+  const koPopup = findPopup(ko, 'ko', group, name);
+  const enPopup = findPopup(en, 'en', group, name);
+  if (koPopup) refs.push(sourceRef('../skills.json', `/${group}`, koPopup.key, extra));
+  if (enPopup) refs.push(sourceRef('../skills.en.json', `/${group}`, enPopup.key, extra));
+  return refs;
+}
+
+const normalizeSkillName = value => clean(value).toLowerCase().replace(/[^a-z0-9]/g, '');
+function indexPopupKeys(dictionary) {
+  return new Map(Object.entries(dictionary).map(([group, records]) => {
+    const index = new Map();
+    for (const key of Object.keys(records)) {
+      const normalized = normalizeSkillName(key);
+      if (!index.has(normalized)) index.set(normalized, []);
+      index.get(normalized).push(key);
+    }
+    return [group, index];
+  }));
+}
+const popupKeyIndexes = { ko: indexPopupKeys(ko), en: indexPopupKeys(en) };
+function findPopup(dictionary, language, group, name) {
+  const records = dictionary[group] || {};
+  if (Object.prototype.hasOwnProperty.call(records, name)) return { key: name, record: records[name] };
+  const matches = popupKeyIndexes[language].get(group)?.get(normalizeSkillName(name));
+  if (matches?.length !== 1) return null;
+  const key = matches[0];
+  return { key, record: records[key] };
+}
+const ascendancyById = new Map(
+  passiveTree.classes.flatMap(characterClass =>
+    (characterClass.ascendancies || []).map(ascendancy => [
+      ascendancy.id,
+      { class_name: characterClass.name, ascendancy_name: ascendancy.name }
+    ])
+  )
+);
+const ascendancyNodesBySkill = new Map();
+for (const node of Object.values(passiveTree.nodes)) {
+  const nodeSkills = [node.grantedSkill, ...(node.variantEffects || []).map(effect => effect.grantedSkill)].filter(Boolean);
+  for (const skill of nodeSkills) {
+    const key = normalizeSkillName(skill.typeLine || skill.name || skill.baseType);
+    if (!key) continue;
+    if (!ascendancyNodesBySkill.has(key)) ascendancyNodesBySkill.set(key, []);
+    ascendancyNodesBySkill.get(key).push(node);
+  }
+}
+function ascendancySourceDetails(skillName, sourceNodeIds = []) {
+  const directNodes = sourceNodeIds.map(id => passiveTree.nodes[String(id)]).filter(Boolean);
+  const matchingNodes = ascendancyNodesBySkill.get(normalizeSkillName(skillName)) || [];
+  const nodes = [...new Map([...directNodes, ...matchingNodes].map(node => [node.id, node])).values()];
+  return nodes.map(node => {
+    const owner = ascendancyById.get(node.ascendancyId);
+    return {
+      node_id: Number.isInteger(node.skill) ? node.skill : null,
+      tree_node_id: node.id || null,
+      node_name: node.name || null,
+      class_name: owner?.class_name || null,
+      ascendancy_id: node.ascendancyId || null,
+      ascendancy_name: owner?.ascendancy_name || null,
+      source_kind: node.ascendancyId ? 'ascendancy' : 'passive'
+    };
+  });
+}
+function ascendancySourceRefs(sources) {
+  return sources
+    .filter(source => source.tree_node_id)
+    .map(source => sourceRef('../ggg-tree/data.json', '/nodes', source.tree_node_id));
+}
+const weaponRequirementTerms = [
+  'Any Martial Weapon', 'Armoured Shield', 'One Hand Sword', 'Two Hand Sword',
+  'One Hand Mace', 'Two Hand Mace', 'Quarterstaff', 'Crossbow', 'Spear', 'Dagger',
+  'Talisman', 'Unarmed', 'Bow', 'Shield'
+];
+const equipmentRestrictionCache = new Map();
+function equipmentRestrictions(skillName, entity, koPopup, enPopup) {
+  const skill = entity || skillRecordByName.get(skillName);
+  const popupRequirements = [...(koPopup?.p || []), ...(enPopup?.p || [])]
+    .filter(([label]) => /requires|요구 사항/i.test(label))
+    .map(([, value]) => clean(value))
+    .filter(Boolean);
+  const popupWeaponTypes = [...new Set(popupRequirements.flatMap(text =>
+    weaponRequirementTerms.filter(term => new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(text))
+  ))].filter(term => !weaponRequirementTerms.some(other =>
+    other.length > term.length && other.toLowerCase().includes(term.toLowerCase()) &&
+    popupRequirements.some(text => text.toLowerCase().includes(other.toLowerCase()))
+  ));
+  if (!skill) {
+    return {
+      status: popupWeaponTypes.length ? 'weapon_dependent' : 'unavailable',
+      source: popupWeaponTypes.length ? 'tooltip_requirement' : 'not_available',
+      required_weapon_text: popupWeaponTypes.join(', ') || null,
+      required_weapon_types: popupWeaponTypes,
+      requirement_texts: popupRequirements,
+      allowed_weapon_types_by_class: []
+    };
+  }
+  const cacheKey = skill.id || skill.n;
+  const cached = equipmentRestrictionCache.get(cacheKey);
+  if (cached) return { ...cached, requirement_texts: popupRequirements };
+  const weaponDependent = skillEngine.needW(skill);
+  const rawRequirement = clean(skill.w);
+  const allowedWeaponTypesByClass = weaponDependent
+    ? core.C.map(characterClass => ({
+        class_name: characterClass.n,
+        weapon_types: skillEngine.weaponsFor(skill, characterClass.n, '')
+      }))
+    : [];
+  const result = {
+    status: weaponDependent ? 'weapon_dependent' : 'weapon_independent',
+    source: rawRequirement ? 'core_weapon_requirement' : 'engine_skill_compatibility',
+    required_weapon_text: rawRequirement || (popupWeaponTypes.join(', ') || null),
+    required_weapon_types: rawRequirement
+      ? rawRequirement.split(/\s*,\s*/).filter(Boolean)
+      : popupWeaponTypes,
+    requirement_texts: popupRequirements,
+    allowed_weapon_types_by_class: allowedWeaponTypesByClass
+  };
+  equipmentRestrictionCache.set(cacheKey, result);
+  return result;
+}
+
+const impactTaxonomy = [
+  { id: 'dps', label: 'DPS', subcategories: [
+    { id: 'direct_damage', label: '직접 피해' }, { id: 'damage_over_time', label: '지속 피해·피해 상태' },
+    { id: 'critical_strikes', label: '치명타' }, { id: 'hit_chance', label: '명중·정확도' },
+    { id: 'attack_speed', label: '공격 속도' }, { id: 'cast_speed', label: '시전 속도' },
+    { id: 'skill_speed', label: '스킬 속도' },
+    { id: 'skill_scaling', label: '스킬 레벨·계수' }, { id: 'attack_coverage', label: '투사체·타격 수' },
+    { id: 'enemy_debuffs', label: '적 약화·저항 감소' }, { id: 'minion_offense', label: '소환수 공격' },
+    { id: 'retaliation', label: '반격 피해' }, { id: 'offensive_state', label: '공격 강화 상태' }
+  ] },
+  { id: 'survival', label: '생존', subcategories: [
+    { id: 'life_pool', label: '생명력' }, { id: 'energy_shield', label: '에너지 보호막' },
+    { id: 'armour', label: '방어도' }, { id: 'evasion', label: '회피' },
+    { id: 'resistance', label: '저항' }, { id: 'block_deflection', label: '막기·튕겨내기' },
+    { id: 'ward', label: '수호' }, { id: 'stun_threshold', label: '기절 한계치' },
+    { id: 'damage_mitigation', label: '피해 완화' }, { id: 'recovery', label: '회복·흡수' },
+    { id: 'ailment_protection', label: '상태 이상 방어' }, { id: 'debuff_protection', label: '디버프 방어' }
+  ] },
+  { id: 'utility', label: '유틸리티', subcategories: [
+    { id: 'movement', label: '이동' }, { id: 'range_and_coverage', label: '사거리·투사체 형태' },
+    { id: 'area_and_presence', label: '범위·주변 효과' }, { id: 'ground_effects', label: '지면 효과' },
+    { id: 'cooldown_and_duration', label: '재사용·지속 시간' },
+    { id: 'resources', label: '자원' }, { id: 'attributes', label: '능력치' },
+    { id: 'charges_and_stacks', label: '충전·중첩' }, { id: 'control_effects', label: '군중 제어' },
+    { id: 'skill_grants', label: '스킬 부여' }, { id: 'skill_limits', label: '스킬 한도' },
+    { id: 'passive_tree', label: '패시브 트리' }, { id: 'activation_triggers', label: '발동 조건' },
+    { id: 'conditional_modifiers', label: '조건부 효과' }, { id: 'minion_companion', label: '소환수·동료 관리' },
+    { id: 'equipped_item_interactions', label: '장착 장비 상호작용' },
+    { id: 'socketed_item_interactions', label: '소켓 아이템 상호작용' },
+    { id: 'auras', label: '오라' }, { id: 'curses', label: '저주' },
+    { id: 'buff_effects', label: '버프·강화 효과' },
+    { id: 'loot_and_progression', label: '획득·진행' }
+  ] },
+  { id: 'other', label: '기타', subcategories: [
+    { id: 'item_state_and_crafting', label: '아이템 상태·제작' }, { id: 'restrictions', label: '사용 제한' },
+    { id: 'cosmetic', label: '시각 효과' }, { id: 'fishing', label: '낚시' }
+  ] }
+];
+const impactRules = [
+  { id: 'dps-direct-damage', category: 'dps', subcategory: 'direct_damage', pattern: /\bdamage\b(?!\s+taken)|\bdamaging\b|\bdeal(?:s|t)?\b.*\bdamage\b|\badds?\b.*\bdamage\b/i },
+  { id: 'dps-damage-over-time', category: 'dps', subcategory: 'damage_over_time', pattern: /\bpoisons?\b|\bignites?\b|\bbleed(?:ing)?\b|\bdecay\b|\bdamage over time\b|\bailment damage\b|\bmagnitude of (?:poison|ignite|bleed|ailment)/i },
+  { id: 'dps-critical', category: 'dps', subcategory: 'critical_strikes', pattern: /\bcritical\b|\bcrit(?:s|ical)?\b/i },
+  { id: 'dps-aimed-shot-critical', category: 'dps', subcategory: 'critical_strikes', pattern: /^aimed shot$/i },
+  { id: 'dps-hit-chance', category: 'dps', subcategory: 'hit_chance', pattern: /\baccuracy\b|\bchance to hit\b|\balways hits\b|\bnever miss\b/i },
+  { id: 'dps-attack-speed', category: 'dps', subcategory: 'attack_speed', pattern: /\battack speed\b|\bweapon speed\b|\breload speed\b/i },
+  { id: 'dps-cast-speed', category: 'dps', subcategory: 'cast_speed', pattern: /\bcast speed\b|\bcasting speed\b|\btotal cast time\b/i },
+  { id: 'dps-skill-speed', category: 'dps', subcategory: 'skill_speed', pattern: /\bskill speed\b|\bwarcry speed\b|\buse speed\b/i },
+  { id: 'dps-skill-scaling', category: 'dps', subcategory: 'skill_scaling', pattern: /\blevel of (?:all )?.{0,30}\bskills?\b|\bskill gem levels?\b/i },
+  { id: 'dps-attack-coverage', category: 'dps', subcategory: 'attack_coverage', pattern: /\badditional projectiles?\b|\badditional (?:arrows?|bolts?|attacks?)\b|\bprojectiles? (?:return|split|fork|chain|pierce)\b|\battacks? repeat\b|\bfissures?\b|\bempower an additional attack\b/i },
+  { id: 'dps-enemy-debuffs', category: 'dps', subcategory: 'enemy_debuffs', pattern: /\bpenetrat(?:e|es|ion)\b|\bexposure\b|\bwithered\b|\bflammability\b.{0,25}\b(?:magnitude|effect|increased|reduced)\b|\bcurses? you inflict\b|\bmark skills?\b|\bhits? inflict\b|\bimpale(?:s|d)?\b|\b(?:enemy|enemies).{0,45}\b(?:armou?r|resistances?|damage taken)\b|\b(?:armou?r|resistances?).{0,35}\b(?:reduced|lower|less|exposure)\b|\bweakness(?:es)? against\b/i },
+  { id: 'dps-minion-offense', category: 'dps', subcategory: 'minion_offense', pattern: /\bminions?\s+(?:deal|explode|inflict|hit)\b|\bminions?\s+(?:gain|have).{0,30}\bunholy might\b|\b(?:damage|explode|unholy might).{0,40}\bminions?\b/i },
+  { id: 'dps-retaliation', category: 'dps', subcategory: 'retaliation', pattern: /\bthorn(?:s)?\b|\bretaliat(?:e|es|ion)\b|\bthorns?\b/i },
+  { id: 'dps-offensive-state', category: 'dps', subcategory: 'offensive_state', pattern: /\bonslaught\b|\bculling strike\b|\bunblockable\b|\bcrush(?:es|ed)?\b|\baftershock\b|\bwind blade\b|\bspectral fire\b/i },
+  { id: 'survival-life-pool', category: 'survival', subcategory: 'life_pool', pattern: /\b(?:maximum |maximum )?life\b|\bhealth\b/i },
+  { id: 'survival-energy-shield', category: 'survival', subcategory: 'energy_shield', pattern: /\benergy shield\b|\bes recharge\b/i },
+  { id: 'survival-armour', category: 'survival', subcategory: 'armour', pattern: /\barmou?r\b/i },
+  { id: 'survival-evasion', category: 'survival', subcategory: 'evasion', pattern: /\bevasion\b|\bevade\b/i },
+  { id: 'survival-resistance', category: 'survival', subcategory: 'resistance', pattern: /\bresistances?\b/i },
+  { id: 'survival-block-deflection', category: 'survival', subcategory: 'block_deflection', pattern: /\bblock(?:ing)?\b|\bdeflection\b|\bdeflect\b|\bparried\b/i },
+  { id: 'survival-ward', category: 'survival', subcategory: 'ward', pattern: /\bward\b/i },
+  { id: 'survival-stun-threshold', category: 'survival', subcategory: 'stun_threshold', pattern: /\bstun threshold\b/i },
+  { id: 'survival-damage-mitigation', category: 'survival', subcategory: 'damage_mitigation', pattern: /\bdamage taken\b|\b(?:less|reduced) damage\b|\bmitigat(?:e|es|ion)\b|\bguard\b|\bdamaged\b/i },
+  { id: 'survival-recovery', category: 'survival', subcategory: 'recovery', pattern: /\bleech\b|\brecoup\b|\bamount recovered\b|\brecovery rate\b|\b(?:life|energy shield|mana|ward).{0,35}\b(?:regenerat\w*|recover\w*|restore\w*)\b|\b(?:regenerat\w*|recover\w*|restore\w*).{0,35}\b(?:life|energy shield|mana|ward)\b/i },
+  { id: 'survival-ailment-protection', category: 'survival', subcategory: 'ailment_protection', pattern: /\bimmune\b|\bcannot be (?:chilled|frozen|stunned|blinded|poisoned|shocked|ignited|slowed)\b|\bchance to be poisoned\b|\bpoisoned when hit\b|\bailment threshold\b|\bavoid death\b|\b(?:less|reduced) effect of (?:shock|chill|freeze|ailments?) on you\b/i },
+  { id: 'survival-debuff-protection', category: 'survival', subcategory: 'debuff_protection', pattern: /\bdebuffs? on you expire\b|\bcannot be .* on you\b|\bcursed with\b/i },
+  { id: 'utility-movement', category: 'utility', subcategory: 'movement', pattern: /\bmovement speed\b|\bdodge roll\b|\bsprint\b|\bknockback direction\b|\bknocked back\b/i },
+  { id: 'utility-range-coverage', category: 'utility', subcategory: 'range_and_coverage', pattern: /\b(?:arrow|bolt|projectile) speed\b|\bprojectile range\b|\blight radius\b|\bstrike range\b|\b(?:melee )?range\b|\bprojectiles?\b|\bchain\b|\bpierce\b|\bfork\b|\bsplit\b|\b(?:additional )?arrows?\b|\b(?:additional )?bolts?\b|\bammunition\b|\bfissures?\b/i },
+  { id: 'utility-area-presence', category: 'utility', subcategory: 'area_and_presence', pattern: /\barea of effect\b|\bpresence radius\b|\bpresence area\b/i },
+  { id: 'utility-ground-effects', category: 'utility', subcategory: 'ground_effects', pattern: /\bground\b|\belemental ground surfaces?\b/i },
+  { id: 'utility-cooldown-duration', category: 'utility', subcategory: 'cooldown_and_duration', pattern: /\bcooldowns?\b|\bduration\b|\bactivation delay\b|\bskill speed\b|\b(?:performed|repeated) twice\b|\brepeatable\b|\balternating\b|\btiming window\b|\bdetonation time\b|\bseconds?\b.{0,50}\bevery\b/i },
+  { id: 'utility-resources', category: 'utility', subcategory: 'resources', pattern: /\b(?:mana|spirit|rage|glory|power|darkness|divinity|tailwind)\b/i },
+  { id: 'utility-attributes', category: 'utility', subcategory: 'attributes', pattern: /\b(?:attributes?|strength|dexterity|intelligence|stats?)\b/i },
+  { id: 'utility-charges-stacks', category: 'utility', subcategory: 'charges_and_stacks', pattern: /\b(?:combo|infusions?|remnants?|charges?|stacks?|wind blades?|souls?|blood-soaked|maximum rage|maximum darkness)\b/i },
+  { id: 'utility-control-effects', category: 'utility', subcategory: 'control_effects', pattern: /\b(?:stun\w*|freez\w*|chill\w*|shock\w*|blind\w*|immobili[sz]\w*|pin\w*|daze\w*|slow\w*|hinder\w*|maim\w*|intimidat\w*|pacif\w*|surrounded|empowered|boosted|buildup|stances?|purif\w*|knockback|ailments?)\b/i },
+  { id: 'utility-skill-grants', category: 'utility', subcategory: 'skill_grants', pattern: /\bgrants? skill\b|\bgranted skill\b/i },
+  { id: 'utility-skill-limits', category: 'utility', subcategory: 'skill_limits', pattern: /\b(?:skills?|bells?|traps?|totems?|mark skills?).{0,30}\blimit\b|\blimit\b.{0,30}\b(?:skills?|bells?|traps?|totems?|mark skills?)\b|\badditional .* slots?\b/i },
+  { id: 'utility-passive-tree', category: 'utility', subcategory: 'passive_tree', pattern: /\bpassives?\b|\bkeystone\b|\ballocate(?:d)?\b|\bpassive tree\b/i },
+  { id: 'utility-activation-triggers', category: 'utility', subcategory: 'activation_triggers', pattern: /\b(?:gain|generate|trigger|used when|on kill|on hit|when hit|when a party member|killed by anyone|count as being killed|cannot be used manually|consum(?:e|es|ing)|copy a random|reflects?)\b/i },
+  { id: 'utility-conditional-modifiers', category: 'utility', subcategory: 'conditional_modifiers', pattern: /\b(?:if you've|if you have|while|recently|every \d|per power|per second|when you|stay within|shapeshift\w*|arcane surge|archmage|skills? which (?:empower|create))\b/i },
+  { id: 'utility-minion-companion', category: 'utility', subcategory: 'minion_companion', pattern: /\bminions?\b|\bcompanions?\b|\btotems?\b|\bsummon(?:ed|s)?\b|\bshades?\b|\bzombies?\b/i },
+  { id: 'utility-equipped-item-interactions', category: 'utility', subcategory: 'equipped_item_interactions', pattern: /\bquiver\b|\bequipped ring\b|\bweapon\b|\bwield\b|\bcan attack as though\b|\bhand slots?\b|\bper equipped item\b|\bleft equipped\b|\bright equipped\b/i },
+  { id: 'utility-socketed-item-interactions', category: 'utility', subcategory: 'socketed_item_interactions', pattern: /\bsocket\w*\b|\brunes?\b|\bsoul cores?\b|\bcharms?\b|\bflasks?\b|\bjewels?\b|\baugment\b|\baffinity\b|\binstilled modifiers?\b|\bmodifier magnitudes?\b|\brandom .* modifiers?\b/i },
+  { id: 'utility-auras', category: 'utility', subcategory: 'auras', pattern: /\bauras?\b|\breservation\b|\bshrine\b|\bconsecrated ground\b/i },
+  { id: 'utility-curses', category: 'utility', subcategory: 'curses', pattern: /\bcurses?\b|\bcursed\b|\bhexproof\b/i },
+  { id: 'utility-buff-effects', category: 'utility', subcategory: 'buff_effects', pattern: /\bbuff effects?\b|\boffering skills?\b|\bwarcr\w*\b|\bempower(?:ed)? an additional attack\b|\bbenefits granted by\b/i },
+  { id: 'utility-loot-progression', category: 'utility', subcategory: 'loot_and_progression', pattern: /\b(?:experience|rarity|quantity|gold|remembrancing|glorifying)\b/i },
+  { id: 'other-item-state-crafting', category: 'other', subcategory: 'item_state_and_crafting', pattern: /\bcorrupted\b(?!\s+blood)|\b(?:desecration|desecrated|bejewelled|bejeweled|historic|legacy|feral|raven-touched|quality|catalyst|can roll|prefix modifiers?|suffix modifiers?|mirrored|base type id)\b/i },
+  { id: 'other-restrictions', category: 'other', subcategory: 'restrictions', pattern: /\b(?:cannot|can't) use\b|\bonly .* can be socketed\b|\bcannot use other rings\b|\bcan't use other rings\b|\bcannot use shield skills\b|\bcannot load or fire\b/i },
+  { id: 'other-fishing', category: 'other', subcategory: 'fishing', pattern: /\bfishing\w*\b|\bhook\b|\blure\b/i },
+  { id: 'other-cosmetic', category: 'other', subcategory: 'cosmetic', pattern: /\b(?:extra gore|extra blood)\b/i },
+  { id: 'passive-eldritch-battery-energy-shield', category: 'survival', subcategory: 'energy_shield', pattern: /\beldritch battery\b/i },
+  { id: 'passive-eldritch-battery-resources', category: 'utility', subcategory: 'resources', pattern: /\beldritch battery\b/i },
+  { id: 'passive-runic-influx-mitigation', category: 'survival', subcategory: 'damage_mitigation', pattern: /\brunic influx\b/i },
+  { id: 'passive-runic-influx-conditional', category: 'utility', subcategory: 'conditional_modifiers', pattern: /\brunic influx\b/i },
+  { id: 'passive-executioner-damage', category: 'dps', subcategory: 'direct_damage', pattern: /\bexecutioner\b/i },
+  { id: 'passive-executioner-offense', category: 'dps', subcategory: 'offensive_state', pattern: /\bexecutioner\b/i },
+  { id: 'passive-executioner-conditional', category: 'utility', subcategory: 'conditional_modifiers', pattern: /\bexecutioner\b/i },
+  { id: 'passive-zealots-oath-energy-shield', category: 'survival', subcategory: 'energy_shield', pattern: /\bzealot'?s oath\b/i },
+  { id: 'passive-zealots-oath-recovery', category: 'survival', subcategory: 'recovery', pattern: /\bzealot'?s oath\b/i },
+  { id: 'passive-blood-magic-life', category: 'survival', subcategory: 'life_pool', pattern: /\bblood magic\b/i },
+  { id: 'passive-blood-magic-resources', category: 'utility', subcategory: 'resources', pattern: /\bblood magic\b/i },
+  { id: 'passive-ancestral-bond-totems', category: 'utility', subcategory: 'minion_companion', pattern: /\bancestral bond\b/i },
+  { id: 'passive-ancestral-bond-limits', category: 'utility', subcategory: 'skill_limits', pattern: /\bancestral bond\b/i },
+  { id: 'passive-ancestral-bond-resources', category: 'utility', subcategory: 'resources', pattern: /\bancestral bond\b/i },
+  { id: 'passive-giants-blood-equipment', category: 'utility', subcategory: 'equipped_item_interactions', pattern: /\bgiant'?s blood\b/i },
+  { id: 'passive-giants-blood-attributes', category: 'utility', subcategory: 'attributes', pattern: /\bgiant'?s blood\b/i },
+  { id: 'passive-giants-blood-life', category: 'survival', subcategory: 'life_pool', pattern: /\bgiant'?s blood\b/i },
+  { id: 'passive-wayfarer-armour', category: 'survival', subcategory: 'armour', pattern: /\bwayfarer\b/i },
+  { id: 'passive-wayfarer-evasion', category: 'survival', subcategory: 'evasion', pattern: /\bwayfarer\b/i },
+  { id: 'passive-wayfarer-resistance', category: 'survival', subcategory: 'resistance', pattern: /\bwayfarer\b/i },
+  { id: 'passive-wayfarer-progression', category: 'utility', subcategory: 'loot_and_progression', pattern: /\bwayfarer\b/i },
+  { id: 'passive-wayfarer-conditional', category: 'utility', subcategory: 'conditional_modifiers', pattern: /\bwayfarer\b/i },
+  { id: 'passive-avatar-of-fire-damage', category: 'dps', subcategory: 'direct_damage', pattern: /\bavatar of fire\b/i },
+  { id: 'passive-whispers-of-doom-curses', category: 'utility', subcategory: 'curses', pattern: /\bwhispers of doom\b/i },
+  { id: 'passive-whispers-of-doom-delay', category: 'utility', subcategory: 'cooldown_and_duration', pattern: /\bwhispers of doom\b/i },
+  { id: 'passive-everlasting-sacrifice-energy-shield', category: 'survival', subcategory: 'energy_shield', pattern: /\beverlasting sacrifice\b/i },
+  { id: 'passive-everlasting-sacrifice-resistance', category: 'survival', subcategory: 'resistance', pattern: /\beverlasting sacrifice\b/i },
+  { id: 'passive-everlasting-sacrifice-conditional', category: 'utility', subcategory: 'conditional_modifiers', pattern: /\beverlasting sacrifice\b/i },
+  { id: 'passive-packleader-companions', category: 'utility', subcategory: 'minion_companion', pattern: /\bpackleader\b/i },
+  { id: 'passive-packleader-limits', category: 'utility', subcategory: 'skill_limits', pattern: /\bpackleader\b/i },
+  { id: 'passive-packleader-offense', category: 'dps', subcategory: 'minion_offense', pattern: /\bpackleader\b/i },
+  { id: 'passive-packleader-conditional', category: 'utility', subcategory: 'conditional_modifiers', pattern: /\bpackleader\b/i },
+  { id: 'passive-pain-attunement-damage', category: 'dps', subcategory: 'direct_damage', pattern: /\bpain attunement\b/i },
+  { id: 'passive-pain-attunement-vulnerability', category: 'survival', subcategory: 'damage_mitigation', pattern: /\bpain attunement\b/i },
+  { id: 'passive-pain-attunement-conditional', category: 'utility', subcategory: 'conditional_modifiers', pattern: /\bpain attunement\b/i },
+  { id: 'passive-vaal-pact-recovery', category: 'survival', subcategory: 'recovery', pattern: /\bvaal pact\b/i },
+  { id: 'passive-chaos-incarnate-hit', category: 'dps', subcategory: 'direct_damage', pattern: /\bchaos incarnate\b/i },
+  { id: 'passive-chaos-incarnate-dot', category: 'dps', subcategory: 'damage_over_time', pattern: /\bchaos incarnate\b/i }
+];
+function classifyImpact(value) {
+  const text = (Array.isArray(value) ? value.join(' ') : String(value || '')).toLocaleLowerCase();
+  const matched = impactRules
+    .filter(rule => rule.pattern.test(text))
+    .filter(rule => !(rule.id === 'survival-recovery' && /\bcooldown recovery\b/.test(text)));
+  const grouped = {};
+  for (const rule of matched) {
+    if (!grouped[rule.category]) grouped[rule.category] = [];
+    if (!grouped[rule.category].includes(rule.subcategory)) grouped[rule.category].push(rule.subcategory);
+  }
+  const impactSubcategories = {};
+  for (const category of impactTaxonomy) {
+    const matchedIds = grouped[category.id];
+    if (matchedIds) impactSubcategories[category.id] = category.subcategories.map(x => x.id).filter(id => matchedIds.includes(id));
+  }
+  const categories = impactTaxonomy.filter(category => impactSubcategories[category.id]).map(category => category.id);
+  return {
+    classification_status: categories.length ? 'candidate' : 'unresolved',
+    impact_categories: categories,
+    impact_subcategories: impactSubcategories,
+    classification_rules: matched.map(rule => rule.id),
+    classification_note: categories.length
+      ? 'Provisional text-rule match; verify the mechanic and its skill applicability.'
+      : 'No text rule matched; a definition or manual review is required.'
+  };
+}
+for (const node of passiveNodes) {
+  // One row per effect. Only one "choice" applies; a "class_variant" replaces the base effects for its owners.
+  const parsed = (source, index, row) => row.stats.flatMap((stat, line) =>
+    parseStatement(stat, row.stats_ko?.[line]).map(effect => ({ source, ...(index === null ? {} : { option: index }), ...effect })));
+  node.effects = [
+    ...parsed('base', null, node),
+    ...(node.choices || []).flatMap((choice, index) => parsed('choice', index, choice)),
+    ...(node.class_variants || []).flatMap((variant, index) => parsed('class_variant', index, variant))
+  ];
+  const effects = [node.stats, ...(node.choices || []).map(x => x.stats), ...(node.class_variants || []).map(x => x.stats)];
+  const text = effects.flat().map(stat => stat
+    .replace(/<\w+>\{([^}]*)\}/g, '$1')
+    .replace(/\[(?:[^\]|]*\|)?([^\]|]*)\]/g, '$1'));
+  Object.assign(node, classifyImpact(text));
+  if (text.length && (node.choices || node.class_variants))
+    node.classification_note += ' Categories cover every selectable option and class variant; only one applies at a time.';
+  const ascendancyName = ascendancyById.get(node.raw.ascendancyId)?.ascendancy_name;
+  if (ascendancyName) node.ascendancy_name = ascendancyName;
+  if (!text.length) {
+    node.classification_status = 'not_applicable';
+    node.classification_note = 'The node has no effect text to classify.';
+  }
+}
+function collectText(value) {
+  if (typeof value === 'string') return [value];
+  if (Array.isArray(value)) return value.flatMap(collectText);
+  if (value && typeof value === 'object') return Object.values(value).flatMap(collectText);
+  return [];
+}
+
+function addLine(entityId, group, name, sectionId, sectionTitle, field, ordinal, textKo, textEn, labelKo, labelEn) {
+  const koText = asText(textKo);
+  const enText = asText(textEn);
+  const koLabel = asText(labelKo);
+  const enLabel = asText(labelEn);
+  if (!koText && !enText && !koLabel && !enLabel) return;
+  const lineId = `tooltip:${hash([entityId, sectionId, field, String(ordinal), enLabel || koLabel, enText || koText])}`;
+  tooltipLines.push({
+    id: lineId,
+    entity_id: entityId,
+    section_id: sectionId,
+    section_title: sectionTitle,
+    field,
+    ordinal,
+    label: { en: enLabel || null, ko: koLabel || null },
+    text: { en: enText || null, ko: koText || null },
+    analysis_status: 'not_started',
+    source_refs: popupRefs(group, name, { field, ordinal })
+  });
+}
+
+function addTextList(entityId, group, name, sectionId, sectionTitle, field, koValues, enValues) {
+  const count = Math.max(koValues?.length || 0, enValues?.length || 0);
+  for (let i = 0; i < count; i++) {
+    addLine(entityId, group, name, sectionId, sectionTitle, field, i, koValues?.[i], enValues?.[i]);
+  }
+}
+
+function addProperties(entityId, group, name, sectionId, sectionTitle, koValues, enValues) {
+  const count = Math.max(koValues?.length || 0, enValues?.length || 0);
+  for (let i = 0; i < count; i++) {
+    const kp = koValues?.[i] || [];
+    const ep = enValues?.[i] || [];
+    addLine(entityId, group, name, sectionId, sectionTitle, 'property', i, kp[1], ep[1], kp[0], ep[0]);
+  }
+}
+
+const equipmentIdsByLabel = new Map();
+function registerEquipmentLabel(label, id) {
+  const key = clean(label).normalize('NFC').toLowerCase();
+  if (!key) return;
+  if (!equipmentIdsByLabel.has(key)) equipmentIdsByLabel.set(key, new Set());
+  equipmentIdsByLabel.get(key).add(id);
+}
+function equipmentIdsForLabels(labels) {
+  return [...new Set(labels.flatMap(label => [...(equipmentIdsByLabel.get(clean(label).normalize('NFC').toLowerCase()) || [])]))].sort();
+}
+for (let i = 0; i < core.U.length; i++) {
+  const u = core.U[i];
+  const id = `equipment:unique:${hash([u.n.normalize('NFC').toLowerCase(), String(i)])}`;
+  registerEquipmentLabel(u.n, id);
+  registerEquipmentLabel(u.k, id);
+  equipmentSources.push({
+    id,
+    kind: 'unique_item',
+    identity_status: 'generated_from_name',
+    name: { en: u.n, ko: u.k || null },
+    base: { en: u.b || null, ko: u.bk || null },
+    slot: u.sl || null,
+    mod_ids: u.m || [],
+    raw_item_text: u.raw || null,
+    lifecycle_status: 'unclassified',
+    analysis_status: 'not_started',
+    source_refs: [sourceRef('../data.json', '/0/U', u.n, { index: i })]
+  });
+  for (let j = 0; j < (u.m || []).length; j++) {
+    const modId = u.m[j];
+    const mod = core.S[modId];
+    if (!Array.isArray(mod)) throw new Error(`Unique item ${u.n} references missing mod ${modId}`);
+    gearEffects.push({
+      id: `effect:unique:${hash([id, String(modId), String(j)])}`,
+      kind: 'unique_item_modifier',
+      source_item_id: id,
+      source_mod_id: modId,
+      ordinal: j,
+      raw_text: { en: mod[0], ko: mod[1] || null },
+      skill_relation_status: 'not_started',
+      ...classifyImpact([mod[0], mod[1]]),
+      analysis_status: 'not_started',
+      source_refs: [
+        sourceRef('../data.json', '/0/U', u.n, { field: 'm', ordinal: j }),
+        sourceRef('../data.json', '/0/S', String(modId))
+      ]
+    });
+  }
+}
+for (const [group, records] of Object.entries(affixData)) {
+  for (const [key, raw] of Object.entries(records)) {
+    const recordType = { G: 'explicit_modifier', I: 'implicit_modifier', B: 'base_item_tags', W: 'affix_spawn_weights' }[group];
+    const classification = group === 'G' || group === 'I'
+      ? classifyImpact(collectText(raw))
+      : {
+          classification_status: 'not_applicable',
+          impact_categories: [],
+          impact_subcategories: {},
+          classification_rules: [],
+          classification_note: group === 'B' ? 'Base-item tags, not an effect modifier.' : 'Spawn-weight data, not an effect modifier.'
+        };
+    const classificationSourceRefs = group === 'I' && key === 'Dedalian Crossbow' && raw.includes('Aimed Shot')
+      ? [
+          sourceRef('https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/cce19dded62c037ef570ebbcb7080dc18adb83cb/src/Data/Bases/crossbow.lua', '/Dedalian Crossbow', 'Aimed Shot'),
+          sourceRef('https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/cce19dded62c037ef570ebbcb7080dc18adb83cb/src/Data/KeywordPopups.lua', '/Aimed Shot', 'Aimed Shot')
+        ]
+      : [];
+    affixSources.push({
+      id: `affix-source:${group}:${hash([key])}`,
+      group,
+      key,
+      label: Array.isArray(raw) && typeof raw[0] === 'string' ? raw[0] : key,
+      record_type: recordType,
+      raw,
+      ...classification,
+      analysis_status: 'not_started',
+      skill_relation_status: 'not_started',
+      source_refs: [sourceRef('../affix.json', `/${group}`, key), ...classificationSourceRefs]
+    });
+  }
+}
+
+function addTerm(entityId, kind, group, name, ordinal, textKo, textEn) {
+  const k = clean(textKo);
+  const e = clean(textEn);
+  if (!k && !e) return;
+  const canonical = (e || k).normalize('NFC').toLowerCase();
+  const id = `term-tag:${hash([canonical])}`;
+  let term = termMap.get(id);
+  if (!term) {
+    term = {
+      id,
+      canonical_name: { en: e || null, ko: k || null },
+      ko_names: [],
+      skill_ids: [],
+      support_ids: [],
+      related_entity_ids: [],
+      definition_status: 'not_linked',
+      analysis_status: 'not_started',
+      source_refs: []
+    };
+    termMap.set(id, term);
+  }
+  if (k && !term.ko_names.includes(k)) term.ko_names.push(k);
+  const target = kind === 'active_skill_gem' || kind === 'spirit_gem' ? term.skill_ids : kind === 'support_gem' ? term.support_ids : term.related_entity_ids;
+  if (!target.includes(entityId)) target.push(entityId);
+  term.source_refs.push(...popupRefs(group, name, { field: 't', ordinal }));
+  const edgeKey = `${entityId}\0${id}`;
+  if (!tagLinks.has(edgeKey)) {
+    tagLinks.set(edgeKey, {
+      id: `tag-link:${hash([entityId, id])}`,
+      from: entityId,
+      relation: 'has_tooltip_tag',
+      to: id,
+      status: 'candidate',
+      source_refs: popupRefs(group, name, { field: 't', ordinal })
+    });
+  }
+}
+
+function addPopupData(entityId, kind, group, name, koPopup, enPopup) {
+  const kp = koPopup || {};
+  const ep = enPopup || {};
+  const tagsKo = kp.t || [];
+  const tagsEn = ep.t || [];
+  if (tagsKo.length !== tagsEn.length) issues.tagCountMismatches++;
+  for (let i = 0; i < Math.max(tagsKo.length, tagsEn.length); i++) {
+    addTerm(entityId, kind, group, name, i, tagsKo[i], tagsEn[i]);
+  }
+
+  addProperties(entityId, group, name, 'main', null, kp.p, ep.p);
+  for (const field of ['d', 'm', 'q', 'x']) addTextList(entityId, group, name, 'main', null, field, kp[field], ep[field]);
+
+  const tabCount = Math.max(kp.tb?.length || 0, ep.tb?.length || 0);
+  for (let i = 0; i < tabCount; i++) {
+    const kt = kp.tb?.[i] || {};
+    const et = ep.tb?.[i] || {};
+    const title = { en: et.t || null, ko: kt.t || null };
+    const sectionId = `tab:${i}`;
+    addLine(entityId, group, name, sectionId, title, 'section_title', i, kt.t, et.t);
+    addProperties(entityId, group, name, sectionId, title, kt.p, et.p);
+    for (const field of ['d', 'm', 'q']) addTextList(entityId, group, name, sectionId, title, field, kt[field], et[field]);
+  }
+}
+
+function addPopup(entity, kind, group, index) {
+  const name = entity.n;
+  const entityId = entity.id || `unresolved-id:${kind}:${hash([name.normalize('NFC').toLowerCase()])}`;
+  const koMatch = findPopup(ko, 'ko', group, name);
+  const enMatch = findPopup(en, 'en', group, name);
+  const koPopup = koMatch?.record;
+  const enPopup = enMatch?.record;
+  const popupStatus = koPopup && enPopup ? 'present' : koPopup || enPopup ? 'partial' : 'missing';
+  const externalUrl = externalTooltipPages.get(entityId);
+  const tooltipStatus = popupStatus === 'missing' && externalUrl ? 'external' : popupStatus;
+  const refs = [sourceRef('../data.json', `/0/${group}`, entity.id || name, { index })];
+  if (koMatch) refs.push(sourceRef('../skills.json', `/${group}`, koMatch.key));
+  if (enMatch) refs.push(sourceRef('../skills.en.json', `/${group}`, enMatch.key));
+  const gemMetadata = kind === 'spirit_gem'
+    ? { gem_category_basis: 'spirit_reservation_cost', spirit_reservation_cost: entity.sp }
+    : kind === 'active_skill_gem'
+      ? { gem_category_basis: 'skill_gem_catalog', spirit_reservation_cost: entity.sp || 0 }
+      : kind === 'support_gem'
+        ? { gem_category_basis: 'support_gem_catalog', spirit_reservation_cost: null }
+        : {};
+  catalog.push({
+    id: entityId,
+    kind,
+    name: { en: name, ko: entity.k || null },
+    ...gemMetadata,
+    ...(group === 'G' ? { equipment_restrictions: equipmentRestrictions(name, entity, koPopup, enPopup) } : {}),
+    ascendancy_sources: [],
+    identity_status: entity.id ? 'poe2_metadata' : 'generated_from_name',
+    lifecycle_status: 'unclassified',
+    analysis_status: 'not_started',
+    tooltip_status: tooltipStatus,
+    ...(tooltipStatus === 'external' ? { external_tooltip_url: externalUrl } : {}),
+    source_refs: refs
+  });
+  if (koPopup || enPopup) addPopupData(entityId, kind, group, name, koPopup, enPopup);
+}
+
+for (let i = 0; i < core.G.length; i++)
+  addPopup(core.G[i], core.G[i].sp > 0 ? 'spirit_gem' : 'active_skill_gem', 'G', i);
+for (let i = 0; i < core.P.length; i++) addPopup(core.P[i], 'support_gem', 'P', i);
+const popupKinds = { u: 'unique_item_granted_skill', a: 'ascendancy_or_passive_skill', b: 'base_equipment_skill', w: 'weapon_base_skill', r: 'rune_ward_skill' };
+const coreGrantedByName = new Map();
+const coreGrantedByNormalizedName = new Map();
+for (let i = 0; i < core.GR.length; i++) {
+  const g = core.GR[i];
+  coreGrantedByName.set(g.n, { g, i });
+  const normalized = normalizeSkillName(g.n);
+  if (!coreGrantedByNormalizedName.has(normalized)) coreGrantedByNormalizedName.set(normalized, { g, i });
+  else coreGrantedByNormalizedName.set(normalized, null);
+}
+for (const [name, popup] of Object.entries(ko.G)) {
+  if (popup.c === 'g') continue;
+  const kind = popupKinds[popup.c];
+  if (!kind) throw new Error(`Unknown skill popup category ${popup.c} for ${name}`);
+  const grant = coreGrantedByName.get(name) || coreGrantedByNormalizedName.get(normalizeSkillName(name));
+  const entityId = grant?.g.id || `popup:${popup.c}:${hash([name.normalize('NFC').toLowerCase()])}`;
+  const enPopup = findPopup(en, 'en', 'G', name)?.record;
+  const labels = [popup.fr, enPopup?.fr].filter(Boolean);
+  const sourceItemIds = equipmentIdsForLabels(labels);
+  const ascendancySources = kind === 'ascendancy_or_passive_skill'
+    ? ascendancySourceDetails(name, grant?.g.gr?.a || [])
+    : [];
+  const sourceNodeIds = [...new Set([...(grant?.g.gr?.a || []), ...ascendancySources.map(source => source.node_id).filter(Number.isInteger)])];
+  const refs = popupRefs('G', name);
+  if (grant) refs.push(sourceRef('../data.json', '/0/GR', grant.g.id || name, { index: grant.i }));
+  refs.push(...ascendancySourceRefs(ascendancySources));
+  catalog.push({
+    id: entityId,
+    kind,
+    name: { en: name, ko: popup.n || null },
+    equipment_restrictions: equipmentRestrictions(name, grant?.g, popup, enPopup),
+    ascendancy_sources: ascendancySources,
+    identity_status: grant?.g.id ? 'poe2_metadata' : 'popup_name_key',
+    source_category: popup.c,
+    source_labels: { en: enPopup?.fr || null, ko: popup.fr || null },
+    source_item_ids: sourceItemIds,
+    source_node_ids: sourceNodeIds,
+    source_mapping_status: popup.c === 'a'
+      ? ascendancySources.length || sourceNodeIds.length ? 'node_linked' : labels.length ? 'unmapped' : 'not_provided'
+      : labels.length ? (sourceItemIds.length ? 'candidate' : 'unmapped') : 'not_provided',
+    lifecycle_status: 'unclassified',
+    analysis_status: 'not_started',
+    tooltip_status: popup && enPopup ? 'present' : 'partial',
+    source_refs: refs
+  });
+  addPopupData(entityId, kind, 'G', name, popup, enPopup);
+}
+const catalogIds = new Set(catalog.map(x => x.id));
+for (let i = 0; i < core.GR.length; i++) {
+  const g = core.GR[i];
+  if (catalogIds.has(g.id)) continue;
+  const id = g.id || `unresolved-id:granted_skill:${hash([g.n.normalize('NFC').toLowerCase()])}`;
+  const sourceNames = g.gr?.u || [];
+  const ascendancySources = ascendancySourceDetails(g.n, g.gr?.a || []);
+  const sourceNodeIds = [...new Set([...(g.gr?.a || []), ...ascendancySources.map(source => source.node_id).filter(Number.isInteger)])];
+  const sourceCategory = sourceNames.length ? 'u' : sourceNodeIds.length || ascendancySources.length ? 'a' : g.gr?.d ? 'w' : null;
+  const kind = sourceCategory === 'a'
+    ? 'ascendancy_or_passive_skill'
+    : sourceCategory === 'u'
+      ? 'unique_item_granted_skill'
+      : 'granted_skill';
+  const sourceItemIds = equipmentIdsForLabels(sourceNames);
+  const externalUrl = externalTooltipPages.get(id);
+  catalog.push({
+    id,
+    kind,
+    name: { en: g.n, ko: g.k || null },
+    equipment_restrictions: equipmentRestrictions(g.n, g),
+    ascendancy_sources: ascendancySources,
+    source_category: sourceCategory,
+    identity_status: g.id ? 'poe2_metadata' : 'generated_from_name',
+    source_labels: { en: sourceNames.join(' / ') || null, ko: null },
+    source_item_ids: sourceItemIds,
+    source_node_ids: sourceNodeIds,
+    source_mapping_status: sourceNames.length
+      ? (sourceItemIds.length ? 'candidate' : 'unmapped')
+      : sourceNodeIds.length
+        ? 'node_linked'
+        : g.gr?.d
+          ? 'category_linked'
+          : 'not_provided',
+    lifecycle_status: 'unclassified',
+    analysis_status: 'not_started',
+    tooltip_status: externalUrl ? 'external' : 'missing',
+    ...(externalUrl ? { external_tooltip_url: externalUrl } : {}),
+    source_refs: [
+      sourceRef('../data.json', '/0/GR', g.id || g.n, { index: i }),
+      ...ascendancySourceRefs(ascendancySources)
+    ]
+  });
+  catalogIds.add(id);
+}
+const catalogIdBySkillName = new Map(catalog.map(x => [x.name.en, x.id]));
+for (let i = 0; i < core.GR.length; i++) {
+  const g = core.GR[i];
+  const sourceNames = g.gr?.u || [];
+  const sourceItemIds = equipmentIdsForLabels(sourceNames);
+  const ascendancySources = ascendancySourceDetails(g.n, g.gr?.a || []);
+  const sourceNodeIds = [...new Set([...(g.gr?.a || []), ...ascendancySources.map(source => source.node_id).filter(Number.isInteger)])];
+  grantedSkillLinks.push({
+    id: `grant-link:${hash([g.id || g.n, String(i)])}`,
+    skill_id: g.id || null,
+    catalog_id: catalogIdBySkillName.get(g.n) || null,
+    skill_name: { en: g.n, ko: g.k || null },
+    ascendancy_sources: ascendancySources,
+    source_category: sourceNames.length ? 'u' : sourceNodeIds.length || ascendancySources.length ? 'a' : g.gr?.d ? 'w' : null,
+    source_labels: sourceNames,
+    source_item_ids: sourceItemIds,
+    source_node_ids: sourceNodeIds,
+    source_mapping_status: sourceNames.length
+      ? (sourceItemIds.length ? 'candidate' : 'unmapped')
+      : sourceNodeIds.length || ascendancySources.length
+        ? 'node_linked'
+        : g.gr?.d
+          ? 'category_linked'
+        : 'not_provided',
+    analysis_status: 'not_started',
+    source_refs: [
+      sourceRef('../data.json', '/0/GR', g.id || g.n, { index: i }),
+      ...ascendancySourceRefs(ascendancySources)
+    ]
+  });
+}
+
+const consumers = new Map();
+const conditionTaxonomy = {
+  subjects: [
+    { id: 'player', label: '플레이어' },
+    { id: 'enemy', label: '적' },
+    { id: 'ally_minion', label: '아군·소환수' },
+    { id: 'combat', label: '전투 이력' },
+    { id: 'equipment', label: '장비 구성' },
+    { id: 'skill', label: '스킬 구성·사용' },
+    { id: 'environment', label: '전투 공간·거리' },
+    { id: 'build', label: '빌드·계산값' },
+    { id: 'unknown', label: '미분류 주체' }
+  ],
+  dimensions: [
+    { id: 'state', label: '현재 상태' },
+    { id: 'event_history', label: '전투 행동·최근 이력' },
+    { id: 'resource_threshold', label: '자원·충전' },
+    { id: 'status_effect', label: '상태 이상·버프·디버프' },
+    { id: 'equipment_configuration', label: '장비·소켓 구성' },
+    { id: 'skill_configuration', label: '스킬 유형·사용 조건' },
+    { id: 'spatial_presence', label: '거리·주변·존재' },
+    { id: 'build_configuration', label: '레벨·패시브·설정' },
+    { id: 'calculated_value', label: '계산된 수치' },
+    { id: 'other', label: '기타·미분류' }
+  ],
+  subcategories: [
+    { id: 'player.vitals', label: '플레이어 생명력·마나·보호막' },
+    { id: 'player.movement_form', label: '이동·형태·자세' },
+    { id: 'player.charges', label: '충전·격노·연계' },
+    { id: 'player.effects', label: '플레이어 버프·디버프' },
+    { id: 'enemy.ailment', label: '적 상태 이상' },
+    { id: 'enemy.control', label: '적 제어·방어 약화' },
+    { id: 'enemy.mark_weakness', label: '적 표식·저주·약점' },
+    { id: 'enemy.state', label: '적 생명력·희귀도·기타 상태' },
+    { id: 'ally.presence', label: '아군·동료·토템·소환수' },
+    { id: 'combat.hit_crit', label: '명중·치명타' },
+    { id: 'combat.kill', label: '처치·사망' },
+    { id: 'combat.guard', label: '막기·회피·튕겨내기' },
+    { id: 'combat.skill_event', label: '공격·시전·발동·사용 이력' },
+    { id: 'equipment.weapon', label: '무기·방패 장착' },
+    { id: 'equipment.flask_charm', label: '플라스크·참 사용' },
+    { id: 'equipment.sockets', label: '소켓·아이템 구성' },
+    { id: 'skill.type_support', label: '스킬·보조 젬 유형' },
+    { id: 'skill.form_channel', label: '변신·정신 집중·사용 자세' },
+    { id: 'skill.activation_state', label: '스킬 활성화·강화 상태' },
+    { id: 'skill.special_mechanic', label: '스킬·보조 젬 특수 기제' },
+    { id: 'environment.proximity', label: '주변 적·거리·범위' },
+    { id: 'environment.ground', label: '지면 효과' },
+    { id: 'build.level_passive', label: '레벨·패시브 할당' },
+    { id: 'build.numeric', label: '빌드 계산 수치' },
+    { id: 'build.configuration', label: '빌드·전투 설정' },
+    { id: 'other.unclassified', label: '미분류 조건' }
+  ]
+};
+const conditionRules = [
+  { id: 'enemy-ailment', pattern: /^enemy:.*(?:bleeding|blinded|chilled|ignited|shocked|frozen|poisoned|scorched|brittle|sapped|electrocuted|burning)/i, subject: 'enemy', dimension: 'status_effect', subcategory: 'enemy.ailment' },
+  { id: 'enemy-control', pattern: /^enemy:.*(?:stunned|pinned|immobilised|hindered|maimed|dazed|armourfullybroken|armourbroken|heavyStunned)/i, subject: 'enemy', dimension: 'status_effect', subcategory: 'enemy.control' },
+  { id: 'enemy-weakness', pattern: /^enemy:.*(?:marked|weakness|exposure|curse)/i, subject: 'enemy', dimension: 'status_effect', subcategory: 'enemy.mark_weakness' },
+  { id: 'enemy-heavy-stun', pattern: /^alwaysHeavyStunning$/i, subject: 'enemy', dimension: 'status_effect', subcategory: 'enemy.control' },
+  { id: 'enemy-armour-broken', pattern: /^armourFullyBroken$/i, subject: 'enemy', dimension: 'status_effect', subcategory: 'enemy.control' },
+  { id: 'enemy-marked', pattern: /^marked$/i, subject: 'enemy', dimension: 'status_effect', subcategory: 'enemy.mark_weakness' },
+  { id: 'enemy-state', pattern: /enemy/i, subject: 'enemy', dimension: 'state', subcategory: 'enemy.state' },
+  { id: 'ally-presence', pattern: /ally|companion|minion|totem/i, subject: 'ally_minion', dimension: 'spatial_presence', subcategory: 'ally.presence' },
+  { id: 'combat-hit-crit', pattern: /hit|crit|criticalStrike/i, subject: 'combat', dimension: 'event_history', subcategory: 'combat.hit_crit' },
+  { id: 'combat-kill', pattern: /killed|enemyKilled|minionsDied/i, subject: 'combat', dimension: 'event_history', subcategory: 'combat.kill' },
+  { id: 'combat-guard', pattern: /blocked|parried|dodgeRolled/i, subject: 'combat', dimension: 'event_history', subcategory: 'combat.guard' },
+  { id: 'combat-skill-event', pattern: /triggered|cast|attacked|used|summoned|consumed|warcry|recently|past\\d+sec/i, subject: 'combat', dimension: 'event_history', subcategory: 'combat.skill_event' },
+  { id: 'equipment-weapon', pattern: /usingShield|usingTwoHanded|usingMeleeWeapon|usingFocus|dualWielding|usingMartialWeapon|usingQuarterstaff|usingDagger|usingAxe/i, subject: 'equipment', dimension: 'equipment_configuration', subcategory: 'equipment.weapon' },
+  { id: 'equipment-flask-charm', pattern: /flask|charm/i, subject: 'equipment', dimension: 'equipment_configuration', subcategory: 'equipment.flask_charm' },
+  { id: 'equipment-sockets', pattern: /socket|IdolsInEquipment|AugmentsInEquipment|Helmet.*(?:Armour|Evasion)/i, subject: 'equipment', dimension: 'equipment_configuration', subcategory: 'equipment.sockets' },
+  { id: 'skill-support-type', pattern: /supportGems|commandableSkill|invocationSkill|ballistaSkill|redSupport|blueSupport|greenSupport/i, subject: 'skill', dimension: 'skill_configuration', subcategory: 'skill.type_support' },
+  { id: 'skill-form-channel', pattern: /shapeshift|channelling|readyStance|inDodgeRoll/i, subject: 'skill', dimension: 'skill_configuration', subcategory: 'skill.form_channel' },
+  { id: 'skill-activation-state', pattern: /bannerPlanted|^empowered$/i, subject: 'skill', dimension: 'state', subcategory: 'skill.activation_state' },
+  { id: 'skill-special-mechanic', pattern: /eldritchEmpowermentSacrifice/i, subject: 'skill', dimension: 'skill_configuration', subcategory: 'skill.special_mechanic' },
+  { id: 'combat-ammo-event', pattern: /differentAmmoFired/i, subject: 'combat', dimension: 'event_history', subcategory: 'combat.skill_event' },
+  { id: 'environment-proximity', pattern: /nearby|presence|distance|surrounded/i, subject: 'environment', dimension: 'spatial_presence', subcategory: 'environment.proximity' },
+  { id: 'environment-ground', pattern: /ground/i, subject: 'environment', dimension: 'state', subcategory: 'environment.ground' },
+  { id: 'player-vitals', pattern: /life|mana|energyShield/i, subject: 'player', dimension: 'resource_threshold', subcategory: 'player.vitals' },
+  { id: 'player-charges', pattern: /charge|rage|comboStack|glory|infusion/i, subject: 'player', dimension: 'resource_threshold', subcategory: 'player.charges' },
+  { id: 'player-movement', pattern: /sprinting|stationary|moving|stealth|shapeshift|readied/i, subject: 'player', dimension: 'state', subcategory: 'player.movement_form' },
+  { id: 'player-effects', pattern: /affectedBy|curseOnSelf|arcaneSurge|herald/i, subject: 'player', dimension: 'status_effect', subcategory: 'player.effects' },
+  { id: 'player-ailment', pattern: /^(?:blinded|bleeding|chilled|cursed|electrocuted|frozen|ignited|poisoned|shocked)$/i, subject: 'player', dimension: 'status_effect', subcategory: 'player.effects' },
+  { id: 'player-leech', pattern: /^leeching(?:life)?$/i, subject: 'player', dimension: 'resource_threshold', subcategory: 'player.vitals' },
+  { id: 'build-level-passive', pattern: /level|allocatedConnectedNotable/i, subject: 'build', dimension: 'build_configuration', subcategory: 'build.level_passive' },
+  { id: 'build-calculated', pattern: /averageResourceGain|maxResourceGain|excessHitChance|enemyDistance|minionPresenceCount/i, subject: 'build', dimension: 'calculated_value', subcategory: 'build.numeric' },
+  { id: 'build-configuration', pattern: /doubled|majority|mostNumerous|openingBlow|armourMax|armourAvg/i, subject: 'build', dimension: 'build_configuration', subcategory: 'build.configuration' }
+];
+function classifyCondition(key, sourceDomain) {
+  const matched = conditionRules.filter(rule => rule.pattern.test(key));
+  const subjects = [...new Set(matched.map(rule => rule.subject))];
+  const dimensions = [...new Set(matched.map(rule => rule.dimension))];
+  const subcategories = [...new Set(matched.map(rule => rule.subcategory))];
+  if (!subjects.length) subjects.push('unknown');
+  if (!dimensions.length) dimensions.push('other');
+  if (!subcategories.length) subcategories.push('other.unclassified');
+  return {
+    condition_subjects: subjects,
+    condition_dimensions: dimensions,
+    condition_subcategories: subcategories,
+    condition_classification_status: matched.length ? 'candidate' : 'unresolved',
+    condition_classification_rules: matched.map(rule => rule.id),
+    condition_classification_note: matched.length
+      ? '키 이름 규칙으로 제안한 분류이며 조건 생성자와 실제 효과는 별도 검증이 필요합니다.'
+      : `현재 조건 분류 규칙과 일치하지 않음 (원본 도메인: ${sourceDomain}).`
+  };
+}
+
+for (const [nodeId, keys] of Object.entries(pc.node || {})) {
+  for (const key of keys) {
+    if (!consumers.has(key)) consumers.set(key, []);
+    consumers.get(key).push(nodeId);
+  }
+}
+const conditionUsage = Object.entries(pc.kind || {}).map(([key, kind]) => ({
+  id: `condition:${key}`,
+  key,
+  classification: kind,
+  ...classifyCondition(key, kind),
+  consumer_node_ids: consumers.get(key) || [],
+  provider_mapping_status: 'not_started',
+  analysis_status: 'not_started',
+  source_refs: [
+    sourceRef('../data.json', '/0/PC/kind', key),
+    sourceRef('../data.json', '/0/PC/node', key)
+  ]
+}));
+
+catalog.sort((a, b) => a.kind.localeCompare(b.kind) || a.id.localeCompare(b.id));
+equipmentSources.sort((a, b) => a.id.localeCompare(b.id));
+gearEffects.sort((a, b) => a.id.localeCompare(b.id));
+affixSources.sort((a, b) => a.id.localeCompare(b.id));
+grantedSkillLinks.sort((a, b) => a.id.localeCompare(b.id));
+tooltipLines.sort((a, b) => a.entity_id.localeCompare(b.entity_id) || a.id.localeCompare(b.id));
+const terms = [...termMap.values()]
+  .map(t => {
+    t.ko_names.sort();
+    t.skill_ids.sort();
+    t.support_ids.sort();
+    t.related_entity_ids.sort();
+    t.source_refs.sort((a, b) => a.record_id.localeCompare(b.record_id) || a.ordinal - b.ordinal);
+    return t;
+  })
+  .sort((a, b) => (a.canonical_name.en || a.canonical_name.ko).localeCompare(b.canonical_name.en || b.canonical_name.ko));
+const relations = [...tagLinks.values()].sort((a, b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to));
+conditionUsage.sort((a, b) => a.key.localeCompare(b.key));
+const dataPoolIssues = catalog.flatMap(row => {
+  if (row.tooltip_status !== 'missing') return [];
+  return [{
+    id: `issue:${hash([row.id, 'tooltip_missing'])}`,
+    entity_id: row.id,
+    issue_type: 'tooltip_missing',
+    status: 'unresolved',
+    detail: '현재 로컬 스킬 자료에서 한국어·영어 툴팁을 찾지 못했습니다.',
+    source_refs: row.source_refs
+  }];
+});
+
+const ids = new Set();
+for (const row of catalog) {
+  if (!row.id || ids.has(row.id)) throw new Error(`Missing or duplicate catalog ID: ${row.id}`);
+  ids.add(row.id);
+}
+if (equipmentSources.length !== core.U.length) throw new Error('Equipment catalog does not cover every unique item.');
+const equipmentIds = new Set(equipmentSources.map(x => x.id));
+if (equipmentIds.size !== equipmentSources.length) throw new Error('Equipment catalog contains duplicate IDs.');
+if (gearEffects.some(x => !equipmentIds.has(x.source_item_id))) throw new Error('Gear effect references an unknown equipment source.');
+if (grantedSkillLinks.some(x => x.catalog_id && !ids.has(x.catalog_id))) throw new Error('Granted skill references an unknown catalog entry.');
+const termIds = new Set(terms.map(x => x.id));
+for (const relation of relations) {
+  if (!ids.has(relation.from)) throw new Error(`Unknown tag source: ${relation.from}`);
+  if (!termIds.has(relation.to)) throw new Error(`Unknown tag target: ${relation.to}`);
+}
+for (const term of terms) {
+  if ([...term.skill_ids, ...term.support_ids, ...term.related_entity_ids].some(id => !ids.has(id))) throw new Error(`Unknown entity in term ${term.id}`);
+}
+for (const line of tooltipLines) {
+  if (!ids.has(line.entity_id)) throw new Error(`Unknown tooltip owner: ${line.entity_id}`);
+  if (!line.source_refs.length) throw new Error(`Tooltip line without a source: ${line.id}`);
+}
+
+fs.mkdirSync(OUT, { recursive: true });
+const writeJson = (name, value) => fs.writeFileSync(path.join(OUT, name), `${JSON.stringify(value, null, 2)}\n`);
+const writeJsonl = (name, rows) => fs.writeFileSync(path.join(OUT, name), rows.length ? `${rows.map(x => JSON.stringify(x)).join('\n')}\n` : '');
+const sourceRefSchema = {
+  type: 'object',
+  required: ['file', 'collection', 'record_id'],
+  properties: {
+    file: { type: 'string' },
+    collection: { type: 'string' },
+    record_id: { type: 'string' },
+    field: { type: 'string' },
+    ordinal: { type: 'integer', minimum: 0 },
+    index: { type: 'integer', minimum: 0 }
+  },
+  additionalProperties: false
+};
+const localeTextSchema = {
+  type: 'object',
+  required: ['en', 'ko'],
+  properties: {
+    en: { type: ['string', 'null'] },
+    ko: { type: ['string', 'null'] }
+  },
+  additionalProperties: false
+};
+const impactSubcategoriesSchema = {
+  type: 'object',
+  properties: Object.fromEntries(impactTaxonomy.map(category => [
+    category.id,
+    { type: 'array', uniqueItems: true, items: { enum: category.subcategories.map(x => x.id) } }
+  ])),
+  additionalProperties: false
+};
+const equipmentRestrictionsSchema = {
+  type: 'object',
+  required: ['status', 'source', 'required_weapon_text', 'required_weapon_types', 'requirement_texts', 'allowed_weapon_types_by_class'],
+  properties: {
+    status: { enum: ['weapon_dependent', 'weapon_independent', 'unavailable'] },
+    source: { enum: ['core_weapon_requirement', 'engine_skill_compatibility', 'tooltip_requirement', 'not_available'] },
+    required_weapon_text: { type: ['string', 'null'] },
+    required_weapon_types: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+    requirement_texts: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+    allowed_weapon_types_by_class: {
+      type: 'array',
+      items: {
+        type: 'object',
+        required: ['class_name', 'weapon_types'],
+        properties: {
+          class_name: { type: 'string' },
+          weapon_types: { type: 'array', items: { type: 'string' }, uniqueItems: true }
+        },
+        additionalProperties: false
+      }
+    }
+  },
+  additionalProperties: false
+};
+writeJson('schema.json', {
+  $schema: 'https://json-schema.org/draft/2020-12/schema',
+  $id: 'mechanics-schema-v10',
+  title: 'ExileSherpa mechanics JSONL record definitions',
+  schema_version: 10,
+  record_files: {
+    'catalog.jsonl': 'Segmented skill sources with weapon compatibility, ascendancy ownership, and bilingual popup records.',
+    'tooltip-lines.jsonl': 'Raw bilingual properties, descriptions, modifier lines, quality lines, extra text, and tooltip sections.',
+    'term-candidates.jsonl': 'Underlined popup tags collected as candidate terms; definitions are not linked yet.',
+    'tag-links.jsonl': 'Skill/support-to-tag links from popup data; these are not verified mechanic relationships.',
+    'equipment-sources.jsonl': 'Unique item records with the original modifier IDs and item text.',
+    'gear-effects.jsonl': 'Per-item unique modifier records with provisional text-rule impact categories.',
+    'affix-sources.jsonl': 'Explicit and implicit modifier records with provisional categories, plus base tags and spawn weights.',
+    'monster-modifiers.jsonl': 'Monster modifier summaries with source-listed numeric effects, grouped by effect form and target.',
+    'passive-nodes.jsonl': 'Local passive tree nodes; identical name, effect and behaviour are listed once with every source node ID, node type and provisional text-rule impact categories. Effects and game version are not independently validated.',
+    'monster-bases.jsonl': 'PoE2DB monster table rows; percentage columns are source values, not calculated final monster stats.',
+    'monster-levels.jsonl': 'PoE2DB monster level base-stat table; relationship to individual monsters is not yet validated.',
+    'pob-spectres.jsonl': 'PoB spectre and tamed creature source rows; not necessarily wild monster stats.',
+    'granted-skills.jsonl': 'Skill grant-source relations from the core skill catalog, including equipment labels and passive-node IDs.',
+    'condition-usage.jsonl': 'PoB condition keys with candidate subject, signal, and subcategory labels plus passive-node consumers.',
+    'data-pool-issues.jsonl': 'Unresolved local tooltip records; generated internal identities are tracked in manifest counts.'
+  },
+  record_schemas: {
+    'catalog.jsonl': { $ref: '#/$defs/catalogRecord' },
+    'tooltip-lines.jsonl': { $ref: '#/$defs/tooltipLine' },
+    'term-candidates.jsonl': { $ref: '#/$defs/termCandidate' },
+    'tag-links.jsonl': { $ref: '#/$defs/tagLink' },
+    'equipment-sources.jsonl': { $ref: '#/$defs/equipmentSource' },
+    'gear-effects.jsonl': { $ref: '#/$defs/gearEffect' },
+    'affix-sources.jsonl': { $ref: '#/$defs/affixSource' },
+    'monster-modifiers.jsonl': { $ref: '#/$defs/monsterModifier' },
+    'passive-nodes.jsonl': { $ref: '#/$defs/passiveNode' },
+    'monster-bases.jsonl': { $ref: '#/$defs/monsterBase' },
+    'monster-levels.jsonl': { $ref: '#/$defs/monsterLevel' },
+    'pob-spectres.jsonl': { $ref: '#/$defs/pobSpectre' },
+    'granted-skills.jsonl': { $ref: '#/$defs/grantedSkillLink' },
+    'condition-usage.jsonl': { $ref: '#/$defs/conditionUsage' },
+    'data-pool-issues.jsonl': { $ref: '#/$defs/dataPoolIssue' }
+  },
+  $defs: {
+    sourceRef: sourceRefSchema,
+    passiveNode: {
+      type: 'object',
+      required: ['id', 'source_key', 'name', 'stats', 'raw', 'analysis_status', 'source_refs', 'node_ids', 'node_count', 'node_type', 'classification_status', 'impact_categories', 'impact_subcategories', 'classification_rules', 'classification_note'],
+      properties: {
+        id: { type: 'string' }, source_key: { type: 'string' }, name: { type: 'string' }, name_ko: { type: 'string' }, ascendancy_name: { type: 'string' },
+        node_type: { enum: ['attribute', 'keystone', 'notable', 'small', 'ascendancy', 'jewel_socket', 'mastery', 'start', 'no_effect'] },
+        classification_status: { enum: ['candidate', 'unresolved', 'not_applicable'] },
+        impact_categories: { type: 'array', items: { enum: ['dps', 'survival', 'utility', 'other'] }, uniqueItems: true },
+        impact_subcategories: impactSubcategoriesSchema,
+        classification_rules: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+        classification_note: { type: 'string' },
+        stats: { type: 'array', items: { type: 'string' } }, raw: { type: 'object' },
+        stats_ko: { type: 'array', items: { type: 'string' } },
+        choices: { type: 'array', minItems: 1, items: { type: 'object' } },
+        class_variants: { type: 'array', minItems: 1, items: { type: 'object' } },
+        effects: {
+          type: 'array',
+          items: {
+            type: 'object',
+            required: ['source', 'text', 'parse_status', 'rules'],
+            properties: {
+              parse_status: { enum: ['parsed', 'authored', 'manual'] },
+              source: { enum: ['base', 'choice', 'class_variant'] },
+              rules: { type: 'array', items: { type: 'object', required: ['type'] } }
+            }
+          }
+        },
+        analysis_status: { const: 'not_started' },
+        source_refs: { type: 'array', minItems: 1, items: { $ref: '#/$defs/sourceRef' } },
+        attribute_value: { type: 'integer' },
+        attribute_tier: { enum: ['basic', 'low', 'mid', 'high'] },
+        node_ids: { type: 'array', minItems: 1, items: { type: 'string' } },
+        node_count: { type: 'integer', minimum: 1 }
+      },
+      additionalProperties: false
+    },
+    monsterBase: {
+      type: 'object',
+      required: ['id', 'name', 'source_url', 'damage_percent', 'life_percent', 'spectre_listed'],
+      properties: {
+        id: { type: 'string' }, name: { type: 'string' }, source_url: { type: 'string' },
+        damage_percent: { type: 'number' }, life_percent: { type: 'number' }, spectre_listed: { type: 'boolean' }
+      },
+      additionalProperties: false
+    },
+    monsterLevel: {
+      type: 'object',
+      required: ['id', 'level', 'damage', 'evasion', 'accuracy', 'life', 'armour', 'experience', 'minion_life', 'minion_damage'],
+      properties: {
+        id: { type: 'string' }, level: { type: 'integer' }, damage: { type: 'number' }, evasion: { type: 'number' },
+        accuracy: { type: 'number' }, life: { type: 'number' }, armour: { type: 'number' }, experience: { type: 'number' },
+        minion_life: { type: 'number' }, minion_damage: { type: 'number' }
+      },
+      additionalProperties: false
+    },
+    pobSpectre: {
+      type: 'object',
+      required: ['id', 'metadata_id', 'name', 'numeric', 'skill_ids', 'monster_tags', 'spawn_locations'],
+      properties: {
+        id: { type: 'string' }, metadata_id: { type: 'string' }, name: { type: 'string' },
+        numeric: { type: 'object', additionalProperties: { type: 'number' } },
+        skill_ids: { type: ['array', 'null'], items: { type: 'string' } },
+        monster_tags: { type: ['array', 'null'], items: { type: 'string' } },
+        spawn_locations: { type: ['array', 'null'], items: { type: 'string' } }
+      },
+      additionalProperties: false
+    },
+    ascendancySource: {
+      type: 'object',
+      required: ['node_id', 'tree_node_id', 'node_name', 'class_name', 'ascendancy_id', 'ascendancy_name', 'source_kind'],
+      properties: {
+        node_id: { type: ['integer', 'null'] },
+        tree_node_id: { type: ['string', 'null'] },
+        node_name: { type: ['string', 'null'] },
+        class_name: { type: ['string', 'null'] },
+        ascendancy_id: { type: ['string', 'null'] },
+        ascendancy_name: { type: ['string', 'null'] },
+        source_kind: { enum: ['ascendancy', 'passive'] }
+      },
+      additionalProperties: false
+    },
+    catalogRecord: {
+      type: 'object',
+      required: ['id', 'kind', 'name', 'identity_status', 'lifecycle_status', 'analysis_status', 'tooltip_status', 'source_refs'],
+      properties: {
+        id: { type: 'string', minLength: 1 },
+        kind: { enum: ['active_skill_gem', 'support_gem', 'spirit_gem', 'unique_item_granted_skill', 'ascendancy_or_passive_skill', 'base_equipment_skill', 'weapon_base_skill', 'rune_ward_skill', 'granted_skill'] },
+        name: { type: 'object', required: ['en', 'ko'], properties: { en: { type: 'string' }, ko: { type: ['string', 'null'] } }, additionalProperties: false },
+        equipment_restrictions: equipmentRestrictionsSchema,
+        gem_category_basis: { enum: ['skill_gem_catalog', 'support_gem_catalog', 'spirit_reservation_cost'] },
+        spirit_reservation_cost: { type: ['number', 'null'], minimum: 0 },
+        identity_status: { enum: ['poe2_metadata', 'generated_from_name', 'popup_name_key'] },
+        lifecycle_status: { enum: ['unclassified', 'live', 'removed', 'unimplemented', 'unknown'] },
+        analysis_status: { enum: ['not_started', 'in_progress', 'verified', 'unresolved'] },
+        tooltip_status: { enum: ['present', 'partial', 'missing', 'external'] },
+        external_tooltip_url: { type: 'string', format: 'uri' },
+        source_category: { enum: ['u', 'a', 'b', 'w', 'r', null] },
+        ascendancy_sources: { type: 'array', items: { $ref: '#/$defs/ascendancySource' }, uniqueItems: true },
+        source_labels: { $ref: '#/$defs/localeText' },
+        source_item_ids: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+        source_node_ids: { type: 'array', items: { type: 'integer' }, uniqueItems: true },
+        source_mapping_status: { enum: ['candidate', 'partial', 'unmapped', 'node_linked', 'category_linked', 'not_provided'] },
+        source_refs: { type: 'array', minItems: 1, items: { $ref: '#/$defs/sourceRef' } }
+      },
+      additionalProperties: false
+    },
+    tooltipLine: {
+      type: 'object',
+      required: ['id', 'entity_id', 'section_id', 'section_title', 'field', 'ordinal', 'label', 'text', 'analysis_status', 'source_refs'],
+      properties: {
+        id: { type: 'string' },
+        entity_id: { type: 'string' },
+        section_id: { type: 'string' },
+        section_title: { oneOf: [{ type: 'null' }, { type: 'object', required: ['en', 'ko'], properties: { en: { type: ['string', 'null'] }, ko: { type: ['string', 'null'] } }, additionalProperties: false }] },
+        field: { enum: ['property', 'd', 'm', 'q', 'x', 'section_title'] },
+        ordinal: { type: 'integer', minimum: 0 },
+        label: { $ref: '#/$defs/localeText' },
+        text: { $ref: '#/$defs/localeText' },
+        analysis_status: { enum: ['not_started', 'in_progress', 'verified', 'unresolved'] },
+        source_refs: { type: 'array', minItems: 1, items: { $ref: '#/$defs/sourceRef' } }
+      },
+      additionalProperties: false
+    },
+    termCandidate: {
+      type: 'object',
+      required: ['id', 'canonical_name', 'ko_names', 'skill_ids', 'support_ids', 'related_entity_ids', 'definition_status', 'analysis_status', 'source_refs'],
+      properties: {
+        id: { type: 'string' },
+        canonical_name: { $ref: '#/$defs/localeText' },
+        ko_names: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+        skill_ids: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+        support_ids: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+        related_entity_ids: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+        definition_status: { enum: ['not_linked', 'in_progress', 'verified', 'unresolved'] },
+        analysis_status: { enum: ['not_started', 'in_progress', 'verified', 'unresolved'] },
+        source_refs: { type: 'array', minItems: 1, items: { $ref: '#/$defs/sourceRef' } }
+      },
+      additionalProperties: false
+    },
+    tagLink: {
+      type: 'object',
+      required: ['id', 'from', 'relation', 'to', 'status', 'source_refs'],
+      properties: {
+        id: { type: 'string' },
+        from: { type: 'string' },
+        relation: { const: 'has_tooltip_tag' },
+        to: { type: 'string' },
+        status: { enum: ['candidate', 'verified'] },
+        source_refs: { type: 'array', minItems: 1, items: { $ref: '#/$defs/sourceRef' } }
+      },
+      additionalProperties: false
+    },
+    equipmentSource: {
+      type: 'object',
+      required: ['id', 'kind', 'identity_status', 'name', 'base', 'slot', 'mod_ids', 'raw_item_text', 'lifecycle_status', 'analysis_status', 'source_refs'],
+      properties: {
+        id: { type: 'string' },
+        kind: { const: 'unique_item' },
+        identity_status: { const: 'generated_from_name' },
+        name: { type: 'object', required: ['en', 'ko'], properties: { en: { type: 'string' }, ko: { type: ['string', 'null'] } }, additionalProperties: false },
+        base: { type: 'object', required: ['en', 'ko'], properties: { en: { type: ['string', 'null'] }, ko: { type: ['string', 'null'] } }, additionalProperties: false },
+        slot: { type: ['string', 'null'] },
+        mod_ids: { type: 'array', items: { type: 'integer' } },
+        raw_item_text: { type: ['string', 'null'] },
+        lifecycle_status: { enum: ['unclassified', 'live', 'removed', 'unimplemented', 'unknown'] },
+        analysis_status: { enum: ['not_started', 'in_progress', 'verified', 'unresolved'] },
+        source_refs: { type: 'array', minItems: 1, items: { $ref: '#/$defs/sourceRef' } }
+      },
+      additionalProperties: false
+    },
+    gearEffect: {
+      type: 'object',
+      required: ['id', 'kind', 'source_item_id', 'source_mod_id', 'ordinal', 'raw_text', 'skill_relation_status', 'classification_status', 'impact_categories', 'impact_subcategories', 'classification_rules', 'classification_note', 'analysis_status', 'source_refs'],
+      properties: {
+        id: { type: 'string' },
+        kind: { const: 'unique_item_modifier' },
+        source_item_id: { type: 'string' },
+        source_mod_id: { type: 'integer' },
+        ordinal: { type: 'integer', minimum: 0 },
+        raw_text: { $ref: '#/$defs/localeText' },
+        skill_relation_status: { enum: ['not_started', 'partial', 'complete'] },
+        classification_status: { enum: ['candidate', 'unresolved'] },
+        impact_categories: { type: 'array', items: { enum: ['dps', 'survival', 'utility', 'other'] }, uniqueItems: true },
+        impact_subcategories: impactSubcategoriesSchema,
+        classification_rules: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+        classification_note: { type: 'string' },
+        analysis_status: { enum: ['not_started', 'in_progress', 'verified', 'unresolved'] },
+        source_refs: { type: 'array', minItems: 1, items: { $ref: '#/$defs/sourceRef' } }
+      },
+      additionalProperties: false
+    },
+    affixSource: {
+      type: 'object',
+      required: ['id', 'group', 'key', 'label', 'record_type', 'raw', 'classification_status', 'impact_categories', 'impact_subcategories', 'classification_rules', 'classification_note', 'analysis_status', 'skill_relation_status', 'source_refs'],
+      properties: {
+        id: { type: 'string' },
+        group: { enum: ['G', 'W', 'B', 'I'] },
+        key: { type: 'string' },
+        label: { type: 'string' },
+        record_type: { enum: ['explicit_modifier', 'implicit_modifier', 'base_item_tags', 'affix_spawn_weights'] },
+        raw: {},
+        classification_status: { enum: ['candidate', 'unresolved', 'not_applicable'] },
+        impact_categories: { type: 'array', items: { enum: ['dps', 'survival', 'utility', 'other'] }, uniqueItems: true },
+        impact_subcategories: impactSubcategoriesSchema,
+        classification_rules: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+        classification_note: { type: 'string' },
+        analysis_status: { enum: ['not_started', 'in_progress', 'verified', 'unresolved'] },
+        skill_relation_status: { enum: ['not_started', 'partial', 'complete'] },
+        source_refs: { type: 'array', minItems: 1, items: { $ref: '#/$defs/sourceRef' } }
+      },
+      additionalProperties: false
+    },
+    monsterModifier: {
+      type: 'object',
+      required: ['id', 'entity_type', 'name', 'source_group', 'effect_form', 'targets', 'summary', 'numeric_effects', 'classification_status', 'transfer_status', 'classification_note', 'source_refs'],
+      properties: {
+        id: { type: 'string' },
+        entity_type: { const: 'monster' },
+        name: { $ref: '#/$defs/localeText' },
+        source_group: { enum: ['defensive', 'offensive', 'on_hit', 'area_trap', 'aura_effects', 'group_empowerment', 'other'] },
+        effect_form: { type: 'string' },
+        targets: { type: 'array', items: { enum: ['monster_self', 'nearby_enemies', 'nearby_allies', 'minions_in_group', 'ground', 'loot'] }, minItems: 1, uniqueItems: true },
+        summary: { type: 'string' },
+        numeric_effects: {
+          type: 'array',
+          items: {
+            type: 'object',
+            required: ['metric', 'value', 'unit', 'operation', 'target', 'label_ko', 'source_text'],
+            properties: {
+              metric: { type: 'string' },
+              value: { type: 'number' },
+              unit: { type: 'string' },
+              operation: { type: 'string' },
+              target: { type: 'string' },
+              label_ko: { type: 'string' },
+              source_text: { type: 'string' }
+            },
+            additionalProperties: false
+          }
+        },
+        classification_status: { enum: ['candidate', 'verified', 'unresolved'] },
+        transfer_status: { enum: ['not_individually_verified', 'verified', 'not_transferable', 'unknown'] },
+        classification_note: { type: 'string' },
+        source_refs: { type: 'array', minItems: 1, items: { $ref: '#/$defs/sourceRef' } }
+      },
+      additionalProperties: false
+    },
+    grantedSkillLink: {
+      type: 'object',
+      required: ['id', 'skill_id', 'catalog_id', 'skill_name', 'source_category', 'ascendancy_sources', 'source_labels', 'source_item_ids', 'source_node_ids', 'source_mapping_status', 'analysis_status', 'source_refs'],
+      properties: {
+        id: { type: 'string' },
+        skill_id: { type: ['string', 'null'] },
+        catalog_id: { type: ['string', 'null'] },
+        skill_name: { $ref: '#/$defs/localeText' },
+        source_category: { enum: ['u', 'a', 'w', null] },
+        ascendancy_sources: { type: 'array', items: { $ref: '#/$defs/ascendancySource' }, uniqueItems: true },
+        source_labels: { type: 'array', items: { type: 'string' } },
+        source_item_ids: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+        source_node_ids: { type: 'array', items: { type: 'integer' }, uniqueItems: true },
+        source_mapping_status: { enum: ['candidate', 'unmapped', 'node_linked', 'category_linked', 'not_provided'] },
+        analysis_status: { enum: ['not_started', 'in_progress', 'verified', 'unresolved'] },
+        source_refs: { type: 'array', minItems: 1, items: { $ref: '#/$defs/sourceRef' } }
+      },
+      additionalProperties: false
+    },
+    conditionUsage: {
+      type: 'object',
+      required: ['id', 'key', 'classification', 'condition_subjects', 'condition_dimensions', 'condition_subcategories', 'condition_classification_status', 'condition_classification_rules', 'condition_classification_note', 'consumer_node_ids', 'provider_mapping_status', 'analysis_status', 'source_refs'],
+      properties: {
+        id: { type: 'string' },
+        key: { type: 'string' },
+        classification: { enum: ['config', 'calc', 'gear', 'skill', 'charge', 'other'] },
+        condition_subjects: { type: 'array', items: { enum: conditionTaxonomy.subjects.map(x => x.id) }, uniqueItems: true },
+        condition_dimensions: { type: 'array', items: { enum: conditionTaxonomy.dimensions.map(x => x.id) }, uniqueItems: true },
+        condition_subcategories: { type: 'array', items: { enum: conditionTaxonomy.subcategories.map(x => x.id) }, uniqueItems: true },
+        condition_classification_status: { enum: ['candidate', 'unresolved'] },
+        condition_classification_rules: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+        condition_classification_note: { type: 'string' },
+        consumer_node_ids: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+        provider_mapping_status: { enum: ['not_started', 'partial', 'complete'] },
+        analysis_status: { enum: ['not_started', 'in_progress', 'verified', 'unresolved'] },
+        source_refs: { type: 'array', minItems: 1, items: { $ref: '#/$defs/sourceRef' } }
+      },
+      additionalProperties: false
+    },
+    dataPoolIssue: {
+      type: 'object',
+      required: ['id', 'entity_id', 'issue_type', 'status', 'detail', 'source_refs'],
+      properties: {
+        id: { type: 'string' },
+        entity_id: { type: 'string' },
+        issue_type: { const: 'tooltip_missing' },
+        status: { const: 'unresolved' },
+        detail: { type: 'string' },
+        source_refs: { type: 'array', minItems: 1, items: { $ref: '#/$defs/sourceRef' } }
+      },
+      additionalProperties: false
+    },
+    localeText: localeTextSchema
+  },
+  statuses: {
+    identity_status: ['poe2_metadata', 'generated_from_name', 'popup_name_key'],
+    lifecycle_status: ['unclassified', 'live', 'removed', 'unimplemented', 'unknown'],
+    analysis_status: ['not_started', 'in_progress', 'verified', 'unresolved'],
+    classification_status: ['candidate', 'unresolved', 'not_applicable'],
+    tooltip_status: ['present', 'partial', 'missing', 'external'],
+    definition_status: ['not_linked', 'in_progress', 'verified', 'unresolved']
+  },
+  relation_types: ['has_tooltip_tag'],
+  formula_representation: {
+    status: 'not_started',
+    requirement: 'Use typed declarative operations with explicit inputs, units, conditions, order, and evidence. Do not evaluate formula strings.'
+  }
+});
+writeJsonl('catalog.jsonl', catalog);
+writeJsonl('tooltip-lines.jsonl', tooltipLines);
+writeJsonl('term-candidates.jsonl', terms);
+writeJsonl('tag-links.jsonl', relations);
+writeJsonl('equipment-sources.jsonl', equipmentSources);
+writeJsonl('gear-effects.jsonl', gearEffects);
+writeJsonl('affix-sources.jsonl', affixSources);
+writeJsonl('monster-modifiers.jsonl', monsterModifiers);
+writeJsonl('passive-nodes.jsonl', passiveNodes);
+writeJsonl('monster-bases.jsonl', monsterBases);
+writeJsonl('monster-levels.jsonl', monsterLevels);
+writeJsonl('pob-spectres.jsonl', spectreRecords);
+writeJsonl('granted-skills.jsonl', grantedSkillLinks);
+writeJsonl('condition-usage.jsonl', conditionUsage);
+writeJsonl('data-pool-issues.jsonl', dataPoolIssues);
+
+const affixEffects = affixSources.filter(x => x.record_type === 'explicit_modifier' || x.record_type === 'implicit_modifier');
+const classificationSummary = impactTaxonomy.map(category => ({
+  category_id: category.id,
+  label: category.label,
+  gear_effect_count: gearEffects.filter(x => (x.impact_subcategories[category.id] || []).length).length,
+  affix_effect_count: affixEffects.filter(x => (x.impact_subcategories[category.id] || []).length).length,
+  subcategories: category.subcategories.map(subcategory => ({
+    id: subcategory.id,
+    label: subcategory.label,
+    gear_effect_count: gearEffects.filter(x => (x.impact_subcategories[category.id] || []).includes(subcategory.id)).length,
+    affix_effect_count: affixEffects.filter(x => (x.impact_subcategories[category.id] || []).includes(subcategory.id)).length
+  }))
+}));
+const conditionSummary = {
+  subjects: conditionTaxonomy.subjects.map(subject => ({
+    id: subject.id,
+    label: subject.label,
+    count: conditionUsage.filter(row => row.condition_subjects.includes(subject.id)).length
+  })),
+  dimensions: conditionTaxonomy.dimensions.map(dimension => ({
+    id: dimension.id,
+    label: dimension.label,
+    count: conditionUsage.filter(row => row.condition_dimensions.includes(dimension.id)).length
+  })),
+  subcategories: conditionTaxonomy.subcategories.map(subcategory => ({
+    id: subcategory.id,
+    label: subcategory.label,
+    count: conditionUsage.filter(row => row.condition_subcategories.includes(subcategory.id)).length
+  }))
+};
+const manifest = {
+  dataset: 'ExileSherpa mechanics data pool',
+  schema_version: 10,
+  exilesherpa_version: fs.existsSync(path.join(SRC, 'version.txt')) ? fs.readFileSync(path.join(SRC, 'version.txt'), 'utf8').trim() : null,
+  source_versions: { pob_commit: null, game_patch: null, status: 'not_pinned', passive_tree_source_version: treeVersion, monster_source_url: monsterSnapshot.source_url, monster_retrieved_at: monsterSnapshot.retrieved_at, monster_game_patch: monsterSnapshot.game_patch, spectre_pob_commit: spectreSnapshot.commit, spectre_source_url: spectreSnapshot.source_url, spectre_source_sha256: spectreSnapshot.sha256 },
+  scope_status: 'player_sources_segmented; monster_modifier_summary_grouped; monster_coverage_partial; effect_interactions_and_formulas_not_analyzed',
+  classification_policy: {
+    status: 'candidate_only',
+    matching: 'case_insensitive_text_rules',
+    categories: impactTaxonomy,
+    rules: impactRules.map(rule => ({ id: rule.id, category: rule.category, subcategory: rule.subcategory, pattern: rule.pattern.source }))
+  },
+  classification_summary: classificationSummary,
+  condition_policy: {
+    status: 'candidate_only',
+    flow: 'provider → condition key → passive-node consumers',
+    source_domain: 'Original PoB condition kind (config/calc/gear/skill/charge/other)',
+    taxonomy: conditionTaxonomy,
+    rules: conditionRules.map(rule => ({
+      id: rule.id,
+      subject: rule.subject,
+      dimension: rule.dimension,
+      subcategory: rule.subcategory,
+      pattern: rule.pattern.source
+    })),
+    summary: conditionSummary
+  },
+  counts: {
+    active_skill_gems: core.G.filter(x => !(x.sp > 0)).length,
+    support_gems: core.P.length,
+    spirit_gems: core.G.filter(x => x.sp > 0).length,
+    ascendancy_passive_skill_popups: catalog.filter(x => x.kind === 'ascendancy_or_passive_skill').length,
+    ascendancy_source_mapped: catalog.filter(x => x.kind === 'ascendancy_or_passive_skill' && x.ascendancy_sources.length).length,
+    equipment_granted_skill_popups: catalog.filter(x => ['unique_item_granted_skill', 'base_equipment_skill', 'weapon_base_skill', 'rune_ward_skill', 'granted_skill'].includes(x.kind)).length,
+    weapon_dependent_skill_sources: catalog.filter(x => x.equipment_restrictions?.status === 'weapon_dependent').length,
+    weapon_independent_skill_sources: catalog.filter(x => x.equipment_restrictions?.status === 'weapon_independent').length,
+    contextual_skill_popups: Object.values(ko.G).filter(x => x.c !== 'g').length,
+    granted_skill_links: grantedSkillLinks.length,
+    unique_equipment_sources: equipmentSources.length,
+    unique_equipment_effects: gearEffects.length,
+    gear_effects_classified: gearEffects.filter(x => x.classification_status === 'candidate').length,
+    gear_effects_unresolved: gearEffects.filter(x => x.classification_status === 'unresolved').length,
+    affix_source_records: affixSources.length,
+    affix_effect_records: affixEffects.length,
+    affix_effects_classified: affixSources.filter(x => x.classification_status === 'candidate').length,
+    affix_effects_unresolved: affixSources.filter(x => x.classification_status === 'unresolved').length,
+    base_item_tag_records: affixSources.filter(x => x.record_type === 'base_item_tags').length,
+    implicit_modifier_records: affixSources.filter(x => x.record_type === 'implicit_modifier').length,
+    implicit_modifier_classified: affixSources.filter(x => x.record_type === 'implicit_modifier' && x.classification_status === 'candidate').length,
+    implicit_modifier_unresolved: affixSources.filter(x => x.record_type === 'implicit_modifier' && x.classification_status === 'unresolved').length,
+    affix_spawn_weight_records: affixSources.filter(x => x.record_type === 'affix_spawn_weights').length,
+    non_effect_affix_records: affixSources.filter(x => x.classification_status === 'not_applicable').length,
+    monster_modifier_records: monsterModifiers.length,
+    passive_node_records: passiveSourceNodes.length,
+    passive_nodes_with_stats: passiveSourceNodes.filter(x => x.stats.length).length,
+    passive_list_records: passiveNodes.length,
+    passive_type_records: Object.fromEntries(['attribute', 'keystone', 'notable', 'small', 'ascendancy', 'jewel_socket', 'mastery', 'start', 'no_effect']
+      .map(type => [type, passiveNodes.filter(row => row.node_type === type).length])),
+    passive_records_classified: passiveNodes.filter(row => row.classification_status === 'candidate').length,
+    passive_records_unresolved: passiveNodes.filter(row => row.classification_status === 'unresolved').length,
+    passive_attribute_source_nodes: attributeRecords.reduce((count, row) => count + row.node_count, 0),
+    passive_attribute_records: attributeRecords.length,
+    monster_base_records: monsterBases.length,
+    monster_level_records: monsterLevels.length,
+    pob_spectre_records: spectreRecords.length,
+    monster_modifier_groups: [...new Set(monsterModifiers.map(x => x.source_group))].length,
+    monster_modifiers_classified: monsterModifiers.filter(x => x.classification_status === 'candidate').length,
+    monster_modifiers_with_numeric_effects: monsterModifiers.filter(x => x.numeric_effects.length).length,
+    monster_numeric_effects: monsterModifiers.reduce((count, row) => count + row.numeric_effects.length, 0),
+    popup_present: catalog.filter(x => x.tooltip_status === 'present').length,
+    popup_partial: catalog.filter(x => x.tooltip_status === 'partial').length,
+    popup_missing: catalog.filter(x => x.tooltip_status === 'missing').length,
+    popup_external: catalog.filter(x => x.tooltip_status === 'external').length,
+    tooltip_lines: tooltipLines.length,
+    term_candidates: terms.length,
+    tag_links: relations.length,
+    condition_keys: conditionUsage.length,
+    condition_classified: conditionUsage.filter(x => x.condition_classification_status === 'candidate').length,
+    condition_unresolved: conditionUsage.filter(x => x.condition_classification_status === 'unresolved').length,
+    condition_consumer_nodes: Object.keys(pc.node || {}).length,
+    data_pool_issues: dataPoolIssues.length,
+    generated_identity_count: catalog.filter(x => x.identity_status === 'generated_from_name').length + equipmentSources.length,
+    tag_count_mismatches: issues.tagCountMismatches
+  },
+  entity_types: [
+    { id: 'player', label: '플레이어', views: ['passive-nodes', 'skill-gems', 'support-gems', 'spirit-gems', 'ascendancy-skills', 'equipment-skills', 'equipment', 'gear-effects', 'affixes', 'implicit-options', 'terms', 'conditions', 'issues', 'weights', 'unclassified'] },
+    { id: 'monster', label: '몬스터', views: ['monster-bases', 'monster-levels', 'pob-spectres', 'monster-modifiers'], coverage_status: 'partial_reference_summary' }
+  ],
+  generated_from: ['src/data/data.json', 'src/data/skills.json', 'src/data/skills.en.json', 'src/data/ggg-tree/data.json', 'src/data/ggg-tree/VERSION.txt', 'src/data/input/p2db.json', 'src/data/pob-mods/conds.json', 'src/data/affix.json', 'src/engine/engine.js', 'src/tools/mechanics/monster-modifiers.json', 'src/tools/mechanics/monster-modifier-values.json', 'src/tools/mechanics/poe2db-monsters.json', 'src/tools/mechanics/pob-spectres.json'],
+  files: ['index.html', 'mechanics-data.js', 'schema.json', 'manifest.json', 'catalog.jsonl', 'tooltip-lines.jsonl', 'term-candidates.jsonl', 'tag-links.jsonl', 'equipment-sources.jsonl', 'gear-effects.jsonl', 'affix-sources.jsonl', 'monster-modifiers.jsonl', 'passive-nodes.jsonl', 'monster-bases.jsonl', 'monster-levels.jsonl', 'pob-spectres.jsonl', 'granted-skills.jsonl', 'condition-usage.jsonl', 'data-pool-issues.jsonl']
+};
+writeJson('manifest.json', manifest);
+const bundledData = {
+  manifest,
+  catalog,
+  tooltipLines,
+  terms,
+  tagLinks: relations,
+  equipmentSources,
+  gearEffects,
+  affixes: affixSources,
+  monsterModifiers,
+  passiveNodes,
+  monsterBases,
+  monsterLevels,
+  spectreRecords,
+  grantedSkills: grantedSkillLinks,
+  conditions: conditionUsage,
+  issues: dataPoolIssues
+};
+fs.writeFileSync(path.join(OUT, 'mechanics-data.js'), `window.MECHANICS_DATA=${JSON.stringify(bundledData)};\n`);
+const viewerPath = path.join(__dirname, 'viewer.html');
+const viewerTemplate = fs.readFileSync(viewerPath, 'utf8');
+if (viewerTemplate.includes('__MECHANICS_DATA__')) throw new Error('Viewer template must load data files from the selected folder.');
+fs.writeFileSync(path.join(OUT, 'index.html'), viewerTemplate);
+console.log(`mechanics data pool: ${catalog.length} skill sources, ${equipmentSources.length} unique items, ${gearEffects.length} unique effects, ${affixSources.length} affix records`);

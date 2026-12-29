@@ -1,0 +1,1899 @@
+{
+  "dataset": "ExileSherpa mechanics data pool",
+  "schema_version": 10,
+  "exilesherpa_version": "1.74.8",
+  "source_versions": {
+    "pob_commit": null,
+    "game_patch": null,
+    "status": "not_pinned",
+    "passive_tree_source_version": "1a72b08b75823aae3110523a81f164a99511e7e7 2026-12-24",
+    "monster_source_url": "https://poe2db.tw/us/Monster",
+    "monster_retrieved_at": "2026-12-29T10:46:05.586Z",
+    "monster_game_patch": null,
+    "spectre_pob_commit": "cce19dded62c037ef570ebbcb7080dc18adb83cb",
+    "spectre_source_url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/cce19dded62c037ef570ebbcb7080dc18adb83cb/src/Data/Spectres.lua",
+    "spectre_source_sha256": "a631480458aa3a6965e18d64bf24b259250cbab0935f1f2a01e3a1b6920c39de"
+  },
+  "scope_status": "player_sources_segmented; monster_modifier_summary_grouped; monster_coverage_partial; effect_interactions_and_formulas_not_analyzed",
+  "classification_policy": {
+    "status": "candidate_only",
+    "matching": "case_insensitive_text_rules",
+    "categories": [
+      {
+        "id": "dps",
+        "label": "DPS",
+        "subcategories": [
+          {
+            "id": "direct_damage",
+            "label": "직접 피해"
+          },
+          {
+            "id": "damage_over_time",
+            "label": "지속 피해·피해 상태"
+          },
+          {
+            "id": "critical_strikes",
+            "label": "치명타"
+          },
+          {
+            "id": "hit_chance",
+            "label": "명중·정확도"
+          },
+          {
+            "id": "attack_speed",
+            "label": "공격 속도"
+          },
+          {
+            "id": "cast_speed",
+            "label": "시전 속도"
+          },
+          {
+            "id": "skill_speed",
+            "label": "스킬 속도"
+          },
+          {
+            "id": "skill_scaling",
+            "label": "스킬 레벨·계수"
+          },
+          {
+            "id": "attack_coverage",
+            "label": "투사체·타격 수"
+          },
+          {
+            "id": "enemy_debuffs",
+            "label": "적 약화·저항 감소"
+          },
+          {
+            "id": "minion_offense",
+            "label": "소환수 공격"
+          },
+          {
+            "id": "retaliation",
+            "label": "반격 피해"
+          },
+          {
+            "id": "offensive_state",
+            "label": "공격 강화 상태"
+          }
+        ]
+      },
+      {
+        "id": "survival",
+        "label": "생존",
+        "subcategories": [
+          {
+            "id": "life_pool",
+            "label": "생명력"
+          },
+          {
+            "id": "energy_shield",
+            "label": "에너지 보호막"
+          },
+          {
+            "id": "armour",
+            "label": "방어도"
+          },
+          {
+            "id": "evasion",
+            "label": "회피"
+          },
+          {
+            "id": "resistance",
+            "label": "저항"
+          },
+          {
+            "id": "block_deflection",
+            "label": "막기·튕겨내기"
+          },
+          {
+            "id": "ward",
+            "label": "수호"
+          },
+          {
+            "id": "stun_threshold",
+            "label": "기절 한계치"
+          },
+          {
+            "id": "damage_mitigation",
+            "label": "피해 완화"
+          },
+          {
+            "id": "recovery",
+            "label": "회복·흡수"
+          },
+          {
+            "id": "ailment_protection",
+            "label": "상태 이상 방어"
+          },
+          {
+            "id": "debuff_protection",
+            "label": "디버프 방어"
+          }
+        ]
+      },
+      {
+        "id": "utility",
+        "label": "유틸리티",
+        "subcategories": [
+          {
+            "id": "movement",
+            "label": "이동"
+          },
+          {
+            "id": "range_and_coverage",
+            "label": "사거리·투사체 형태"
+          },
+          {
+            "id": "area_and_presence",
+            "label": "범위·주변 효과"
+          },
+          {
+            "id": "ground_effects",
+            "label": "지면 효과"
+          },
+          {
+            "id": "cooldown_and_duration",
+            "label": "재사용·지속 시간"
+          },
+          {
+            "id": "resources",
+            "label": "자원"
+          },
+          {
+            "id": "attributes",
+            "label": "능력치"
+          },
+          {
+            "id": "charges_and_stacks",
+            "label": "충전·중첩"
+          },
+          {
+            "id": "control_effects",
+            "label": "군중 제어"
+          },
+          {
+            "id": "skill_grants",
+            "label": "스킬 부여"
+          },
+          {
+            "id": "skill_limits",
+            "label": "스킬 한도"
+          },
+          {
+            "id": "passive_tree",
+            "label": "패시브 트리"
+          },
+          {
+            "id": "activation_triggers",
+            "label": "발동 조건"
+          },
+          {
+            "id": "conditional_modifiers",
+            "label": "조건부 효과"
+          },
+          {
+            "id": "minion_companion",
+            "label": "소환수·동료 관리"
+          },
+          {
+            "id": "equipped_item_interactions",
+            "label": "장착 장비 상호작용"
+          },
+          {
+            "id": "socketed_item_interactions",
+            "label": "소켓 아이템 상호작용"
+          },
+          {
+            "id": "auras",
+            "label": "오라"
+          },
+          {
+            "id": "curses",
+            "label": "저주"
+          },
+          {
+            "id": "buff_effects",
+            "label": "버프·강화 효과"
+          },
+          {
+            "id": "loot_and_progression",
+            "label": "획득·진행"
+          }
+        ]
+      },
+      {
+        "id": "other",
+        "label": "기타",
+        "subcategories": [
+          {
+            "id": "item_state_and_crafting",
+            "label": "아이템 상태·제작"
+          },
+          {
+            "id": "restrictions",
+            "label": "사용 제한"
+          },
+          {
+            "id": "cosmetic",
+            "label": "시각 효과"
+          },
+          {
+            "id": "fishing",
+            "label": "낚시"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "id": "dps-direct-damage",
+        "category": "dps",
+        "subcategory": "direct_damage",
+        "pattern": "\\bdamage\\b(?!\\s+taken)|\\bdamaging\\b|\\bdeal(?:s|t)?\\b.*\\bdamage\\b|\\badds?\\b.*\\bdamage\\b"
+      },
+      {
+        "id": "dps-damage-over-time",
+        "category": "dps",
+        "subcategory": "damage_over_time",
+        "pattern": "\\bpoisons?\\b|\\bignites?\\b|\\bbleed(?:ing)?\\b|\\bdecay\\b|\\bdamage over time\\b|\\bailment damage\\b|\\bmagnitude of (?:poison|ignite|bleed|ailment)"
+      },
+      {
+        "id": "dps-critical",
+        "category": "dps",
+        "subcategory": "critical_strikes",
+        "pattern": "\\bcritical\\b|\\bcrit(?:s|ical)?\\b"
+      },
+      {
+        "id": "dps-aimed-shot-critical",
+        "category": "dps",
+        "subcategory": "critical_strikes",
+        "pattern": "^aimed shot$"
+      },
+      {
+        "id": "dps-hit-chance",
+        "category": "dps",
+        "subcategory": "hit_chance",
+        "pattern": "\\baccuracy\\b|\\bchance to hit\\b|\\balways hits\\b|\\bnever miss\\b"
+      },
+      {
+        "id": "dps-attack-speed",
+        "category": "dps",
+        "subcategory": "attack_speed",
+        "pattern": "\\battack speed\\b|\\bweapon speed\\b|\\breload speed\\b"
+      },
+      {
+        "id": "dps-cast-speed",
+        "category": "dps",
+        "subcategory": "cast_speed",
+        "pattern": "\\bcast speed\\b|\\bcasting speed\\b|\\btotal cast time\\b"
+      },
+      {
+        "id": "dps-skill-speed",
+        "category": "dps",
+        "subcategory": "skill_speed",
+        "pattern": "\\bskill speed\\b|\\bwarcry speed\\b|\\buse speed\\b"
+      },
+      {
+        "id": "dps-skill-scaling",
+        "category": "dps",
+        "subcategory": "skill_scaling",
+        "pattern": "\\blevel of (?:all )?.{0,30}\\bskills?\\b|\\bskill gem levels?\\b"
+      },
+      {
+        "id": "dps-attack-coverage",
+        "category": "dps",
+        "subcategory": "attack_coverage",
+        "pattern": "\\badditional projectiles?\\b|\\badditional (?:arrows?|bolts?|attacks?)\\b|\\bprojectiles? (?:return|split|fork|chain|pierce)\\b|\\battacks? repeat\\b|\\bfissures?\\b|\\bempower an additional attack\\b"
+      },
+      {
+        "id": "dps-enemy-debuffs",
+        "category": "dps",
+        "subcategory": "enemy_debuffs",
+        "pattern": "\\bpenetrat(?:e|es|ion)\\b|\\bexposure\\b|\\bwithered\\b|\\bflammability\\b.{0,25}\\b(?:magnitude|effect|increased|reduced)\\b|\\bcurses? you inflict\\b|\\bmark skills?\\b|\\bhits? inflict\\b|\\bimpale(?:s|d)?\\b|\\b(?:enemy|enemies).{0,45}\\b(?:armou?r|resistances?|damage taken)\\b|\\b(?:armou?r|resistances?).{0,35}\\b(?:reduced|lower|less|exposure)\\b|\\bweakness(?:es)? against\\b"
+      },
+      {
+        "id": "dps-minion-offense",
+        "category": "dps",
+        "subcategory": "minion_offense",
+        "pattern": "\\bminions?\\s+(?:deal|explode|inflict|hit)\\b|\\bminions?\\s+(?:gain|have).{0,30}\\bunholy might\\b|\\b(?:damage|explode|unholy might).{0,40}\\bminions?\\b"
+      },
+      {
+        "id": "dps-retaliation",
+        "category": "dps",
+        "subcategory": "retaliation",
+        "pattern": "\\bthorn(?:s)?\\b|\\bretaliat(?:e|es|ion)\\b|\\bthorns?\\b"
+      },
+      {
+        "id": "dps-offensive-state",
+        "category": "dps",
+        "subcategory": "offensive_state",
+        "pattern": "\\bonslaught\\b|\\bculling strike\\b|\\bunblockable\\b|\\bcrush(?:es|ed)?\\b|\\baftershock\\b|\\bwind blade\\b|\\bspectral fire\\b"
+      },
+      {
+        "id": "survival-life-pool",
+        "category": "survival",
+        "subcategory": "life_pool",
+        "pattern": "\\b(?:maximum |maximum )?life\\b|\\bhealth\\b"
+      },
+      {
+        "id": "survival-energy-shield",
+        "category": "survival",
+        "subcategory": "energy_shield",
+        "pattern": "\\benergy shield\\b|\\bes recharge\\b"
+      },
+      {
+        "id": "survival-armour",
+        "category": "survival",
+        "subcategory": "armour",
+        "pattern": "\\barmou?r\\b"
+      },
+      {
+        "id": "survival-evasion",
+        "category": "survival",
+        "subcategory": "evasion",
+        "pattern": "\\bevasion\\b|\\bevade\\b"
+      },
+      {
+        "id": "survival-resistance",
+        "category": "survival",
+        "subcategory": "resistance",
+        "pattern": "\\bresistances?\\b"
+      },
+      {
+        "id": "survival-block-deflection",
+        "category": "survival",
+        "subcategory": "block_deflection",
+        "pattern": "\\bblock(?:ing)?\\b|\\bdeflection\\b|\\bdeflect\\b|\\bparried\\b"
+      },
+      {
+        "id": "survival-ward",
+        "category": "survival",
+        "subcategory": "ward",
+        "pattern": "\\bward\\b"
+      },
+      {
+        "id": "survival-stun-threshold",
+        "category": "survival",
+        "subcategory": "stun_threshold",
+        "pattern": "\\bstun threshold\\b"
+      },
+      {
+        "id": "survival-damage-mitigation",
+        "category": "survival",
+        "subcategory": "damage_mitigation",
+        "pattern": "\\bdamage taken\\b|\\b(?:less|reduced) damage\\b|\\bmitigat(?:e|es|ion)\\b|\\bguard\\b|\\bdamaged\\b"
+      },
+      {
+        "id": "survival-recovery",
+        "category": "survival",
+        "subcategory": "recovery",
+        "pattern": "\\bleech\\b|\\brecoup\\b|\\bamount recovered\\b|\\brecovery rate\\b|\\b(?:life|energy shield|mana|ward).{0,35}\\b(?:regenerat\\w*|recover\\w*|restore\\w*)\\b|\\b(?:regenerat\\w*|recover\\w*|restore\\w*).{0,35}\\b(?:life|energy shield|mana|ward)\\b"
+      },
+      {
+        "id": "survival-ailment-protection",
+        "category": "survival",
+        "subcategory": "ailment_protection",
+        "pattern": "\\bimmune\\b|\\bcannot be (?:chilled|frozen|stunned|blinded|poisoned|shocked|ignited|slowed)\\b|\\bchance to be poisoned\\b|\\bpoisoned when hit\\b|\\bailment threshold\\b|\\bavoid death\\b|\\b(?:less|reduced) effect of (?:shock|chill|freeze|ailments?) on you\\b"
+      },
+      {
+        "id": "survival-debuff-protection",
+        "category": "survival",
+        "subcategory": "debuff_protection",
+        "pattern": "\\bdebuffs? on you expire\\b|\\bcannot be .* on you\\b|\\bcursed with\\b"
+      },
+      {
+        "id": "utility-movement",
+        "category": "utility",
+        "subcategory": "movement",
+        "pattern": "\\bmovement speed\\b|\\bdodge roll\\b|\\bsprint\\b|\\bknockback direction\\b|\\bknocked back\\b"
+      },
+      {
+        "id": "utility-range-coverage",
+        "category": "utility",
+        "subcategory": "range_and_coverage",
+        "pattern": "\\b(?:arrow|bolt|projectile) speed\\b|\\bprojectile range\\b|\\blight radius\\b|\\bstrike range\\b|\\b(?:melee )?range\\b|\\bprojectiles?\\b|\\bchain\\b|\\bpierce\\b|\\bfork\\b|\\bsplit\\b|\\b(?:additional )?arrows?\\b|\\b(?:additional )?bolts?\\b|\\bammunition\\b|\\bfissures?\\b"
+      },
+      {
+        "id": "utility-area-presence",
+        "category": "utility",
+        "subcategory": "area_and_presence",
+        "pattern": "\\barea of effect\\b|\\bpresence radius\\b|\\bpresence area\\b"
+      },
+      {
+        "id": "utility-ground-effects",
+        "category": "utility",
+        "subcategory": "ground_effects",
+        "pattern": "\\bground\\b|\\belemental ground surfaces?\\b"
+      },
+      {
+        "id": "utility-cooldown-duration",
+        "category": "utility",
+        "subcategory": "cooldown_and_duration",
+        "pattern": "\\bcooldowns?\\b|\\bduration\\b|\\bactivation delay\\b|\\bskill speed\\b|\\b(?:performed|repeated) twice\\b|\\brepeatable\\b|\\balternating\\b|\\btiming window\\b|\\bdetonation time\\b|\\bseconds?\\b.{0,50}\\bevery\\b"
+      },
+      {
+        "id": "utility-resources",
+        "category": "utility",
+        "subcategory": "resources",
+        "pattern": "\\b(?:mana|spirit|rage|glory|power|darkness|divinity|tailwind)\\b"
+      },
+      {
+        "id": "utility-attributes",
+        "category": "utility",
+        "subcategory": "attributes",
+        "pattern": "\\b(?:attributes?|strength|dexterity|intelligence|stats?)\\b"
+      },
+      {
+        "id": "utility-charges-stacks",
+        "category": "utility",
+        "subcategory": "charges_and_stacks",
+        "pattern": "\\b(?:combo|infusions?|remnants?|charges?|stacks?|wind blades?|souls?|blood-soaked|maximum rage|maximum darkness)\\b"
+      },
+      {
+        "id": "utility-control-effects",
+        "category": "utility",
+        "subcategory": "control_effects",
+        "pattern": "\\b(?:stun\\w*|freez\\w*|chill\\w*|shock\\w*|blind\\w*|immobili[sz]\\w*|pin\\w*|daze\\w*|slow\\w*|hinder\\w*|maim\\w*|intimidat\\w*|pacif\\w*|surrounded|empowered|boosted|buildup|stances?|purif\\w*|knockback|ailments?)\\b"
+      },
+      {
+        "id": "utility-skill-grants",
+        "category": "utility",
+        "subcategory": "skill_grants",
+        "pattern": "\\bgrants? skill\\b|\\bgranted skill\\b"
+      },
+      {
+        "id": "utility-skill-limits",
+        "category": "utility",
+        "subcategory": "skill_limits",
+        "pattern": "\\b(?:skills?|bells?|traps?|totems?|mark skills?).{0,30}\\blimit\\b|\\blimit\\b.{0,30}\\b(?:skills?|bells?|traps?|totems?|mark skills?)\\b|\\badditional .* slots?\\b"
+      },
+      {
+        "id": "utility-passive-tree",
+        "category": "utility",
+        "subcategory": "passive_tree",
+        "pattern": "\\bpassives?\\b|\\bkeystone\\b|\\ballocate(?:d)?\\b|\\bpassive tree\\b"
+      },
+      {
+        "id": "utility-activation-triggers",
+        "category": "utility",
+        "subcategory": "activation_triggers",
+        "pattern": "\\b(?:gain|generate|trigger|used when|on kill|on hit|when hit|when a party member|killed by anyone|count as being killed|cannot be used manually|consum(?:e|es|ing)|copy a random|reflects?)\\b"
+      },
+      {
+        "id": "utility-conditional-modifiers",
+        "category": "utility",
+        "subcategory": "conditional_modifiers",
+        "pattern": "\\b(?:if you've|if you have|while|recently|every \\d|per power|per second|when you|stay within|shapeshift\\w*|arcane surge|archmage|skills? which (?:empower|create))\\b"
+      },
+      {
+        "id": "utility-minion-companion",
+        "category": "utility",
+        "subcategory": "minion_companion",
+        "pattern": "\\bminions?\\b|\\bcompanions?\\b|\\btotems?\\b|\\bsummon(?:ed|s)?\\b|\\bshades?\\b|\\bzombies?\\b"
+      },
+      {
+        "id": "utility-equipped-item-interactions",
+        "category": "utility",
+        "subcategory": "equipped_item_interactions",
+        "pattern": "\\bquiver\\b|\\bequipped ring\\b|\\bweapon\\b|\\bwield\\b|\\bcan attack as though\\b|\\bhand slots?\\b|\\bper equipped item\\b|\\bleft equipped\\b|\\bright equipped\\b"
+      },
+      {
+        "id": "utility-socketed-item-interactions",
+        "category": "utility",
+        "subcategory": "socketed_item_interactions",
+        "pattern": "\\bsocket\\w*\\b|\\brunes?\\b|\\bsoul cores?\\b|\\bcharms?\\b|\\bflasks?\\b|\\bjewels?\\b|\\baugment\\b|\\baffinity\\b|\\binstilled modifiers?\\b|\\bmodifier magnitudes?\\b|\\brandom .* modifiers?\\b"
+      },
+      {
+        "id": "utility-auras",
+        "category": "utility",
+        "subcategory": "auras",
+        "pattern": "\\bauras?\\b|\\breservation\\b|\\bshrine\\b|\\bconsecrated ground\\b"
+      },
+      {
+        "id": "utility-curses",
+        "category": "utility",
+        "subcategory": "curses",
+        "pattern": "\\bcurses?\\b|\\bcursed\\b|\\bhexproof\\b"
+      },
+      {
+        "id": "utility-buff-effects",
+        "category": "utility",
+        "subcategory": "buff_effects",
+        "pattern": "\\bbuff effects?\\b|\\boffering skills?\\b|\\bwarcr\\w*\\b|\\bempower(?:ed)? an additional attack\\b|\\bbenefits granted by\\b"
+      },
+      {
+        "id": "utility-loot-progression",
+        "category": "utility",
+        "subcategory": "loot_and_progression",
+        "pattern": "\\b(?:experience|rarity|quantity|gold|remembrancing|glorifying)\\b"
+      },
+      {
+        "id": "other-item-state-crafting",
+        "category": "other",
+        "subcategory": "item_state_and_crafting",
+        "pattern": "\\bcorrupted\\b(?!\\s+blood)|\\b(?:desecration|desecrated|bejewelled|bejeweled|historic|legacy|feral|raven-touched|quality|catalyst|can roll|prefix modifiers?|suffix modifiers?|mirrored|base type id)\\b"
+      },
+      {
+        "id": "other-restrictions",
+        "category": "other",
+        "subcategory": "restrictions",
+        "pattern": "\\b(?:cannot|can't) use\\b|\\bonly .* can be socketed\\b|\\bcannot use other rings\\b|\\bcan't use other rings\\b|\\bcannot use shield skills\\b|\\bcannot load or fire\\b"
+      },
+      {
+        "id": "other-fishing",
+        "category": "other",
+        "subcategory": "fishing",
+        "pattern": "\\bfishing\\w*\\b|\\bhook\\b|\\blure\\b"
+      },
+      {
+        "id": "other-cosmetic",
+        "category": "other",
+        "subcategory": "cosmetic",
+        "pattern": "\\b(?:extra gore|extra blood)\\b"
+      },
+      {
+        "id": "passive-eldritch-battery-energy-shield",
+        "category": "survival",
+        "subcategory": "energy_shield",
+        "pattern": "\\beldritch battery\\b"
+      },
+      {
+        "id": "passive-eldritch-battery-resources",
+        "category": "utility",
+        "subcategory": "resources",
+        "pattern": "\\beldritch battery\\b"
+      },
+      {
+        "id": "passive-runic-influx-mitigation",
+        "category": "survival",
+        "subcategory": "damage_mitigation",
+        "pattern": "\\brunic influx\\b"
+      },
+      {
+        "id": "passive-runic-influx-conditional",
+        "category": "utility",
+        "subcategory": "conditional_modifiers",
+        "pattern": "\\brunic influx\\b"
+      },
+      {
+        "id": "passive-executioner-damage",
+        "category": "dps",
+        "subcategory": "direct_damage",
+        "pattern": "\\bexecutioner\\b"
+      },
+      {
+        "id": "passive-executioner-offense",
+        "category": "dps",
+        "subcategory": "offensive_state",
+        "pattern": "\\bexecutioner\\b"
+      },
+      {
+        "id": "passive-executioner-conditional",
+        "category": "utility",
+        "subcategory": "conditional_modifiers",
+        "pattern": "\\bexecutioner\\b"
+      },
+      {
+        "id": "passive-zealots-oath-energy-shield",
+        "category": "survival",
+        "subcategory": "energy_shield",
+        "pattern": "\\bzealot'?s oath\\b"
+      },
+      {
+        "id": "passive-zealots-oath-recovery",
+        "category": "survival",
+        "subcategory": "recovery",
+        "pattern": "\\bzealot'?s oath\\b"
+      },
+      {
+        "id": "passive-blood-magic-life",
+        "category": "survival",
+        "subcategory": "life_pool",
+        "pattern": "\\bblood magic\\b"
+      },
+      {
+        "id": "passive-blood-magic-resources",
+        "category": "utility",
+        "subcategory": "resources",
+        "pattern": "\\bblood magic\\b"
+      },
+      {
+        "id": "passive-ancestral-bond-totems",
+        "category": "utility",
+        "subcategory": "minion_companion",
+        "pattern": "\\bancestral bond\\b"
+      },
+      {
+        "id": "passive-ancestral-bond-limits",
+        "category": "utility",
+        "subcategory": "skill_limits",
+        "pattern": "\\bancestral bond\\b"
+      },
+      {
+        "id": "passive-ancestral-bond-resources",
+        "category": "utility",
+        "subcategory": "resources",
+        "pattern": "\\bancestral bond\\b"
+      },
+      {
+        "id": "passive-giants-blood-equipment",
+        "category": "utility",
+        "subcategory": "equipped_item_interactions",
+        "pattern": "\\bgiant'?s blood\\b"
+      },
+      {
+        "id": "passive-giants-blood-attributes",
+        "category": "utility",
+        "subcategory": "attributes",
+        "pattern": "\\bgiant'?s blood\\b"
+      },
+      {
+        "id": "passive-giants-blood-life",
+        "category": "survival",
+        "subcategory": "life_pool",
+        "pattern": "\\bgiant'?s blood\\b"
+      },
+      {
+        "id": "passive-wayfarer-armour",
+        "category": "survival",
+        "subcategory": "armour",
+        "pattern": "\\bwayfarer\\b"
+      },
+      {
+        "id": "passive-wayfarer-evasion",
+        "category": "survival",
+        "subcategory": "evasion",
+        "pattern": "\\bwayfarer\\b"
+      },
+      {
+        "id": "passive-wayfarer-resistance",
+        "category": "survival",
+        "subcategory": "resistance",
+        "pattern": "\\bwayfarer\\b"
+      },
+      {
+        "id": "passive-wayfarer-progression",
+        "category": "utility",
+        "subcategory": "loot_and_progression",
+        "pattern": "\\bwayfarer\\b"
+      },
+      {
+        "id": "passive-wayfarer-conditional",
+        "category": "utility",
+        "subcategory": "conditional_modifiers",
+        "pattern": "\\bwayfarer\\b"
+      },
+      {
+        "id": "passive-avatar-of-fire-damage",
+        "category": "dps",
+        "subcategory": "direct_damage",
+        "pattern": "\\bavatar of fire\\b"
+      },
+      {
+        "id": "passive-whispers-of-doom-curses",
+        "category": "utility",
+        "subcategory": "curses",
+        "pattern": "\\bwhispers of doom\\b"
+      },
+      {
+        "id": "passive-whispers-of-doom-delay",
+        "category": "utility",
+        "subcategory": "cooldown_and_duration",
+        "pattern": "\\bwhispers of doom\\b"
+      },
+      {
+        "id": "passive-everlasting-sacrifice-energy-shield",
+        "category": "survival",
+        "subcategory": "energy_shield",
+        "pattern": "\\beverlasting sacrifice\\b"
+      },
+      {
+        "id": "passive-everlasting-sacrifice-resistance",
+        "category": "survival",
+        "subcategory": "resistance",
+        "pattern": "\\beverlasting sacrifice\\b"
+      },
+      {
+        "id": "passive-everlasting-sacrifice-conditional",
+        "category": "utility",
+        "subcategory": "conditional_modifiers",
+        "pattern": "\\beverlasting sacrifice\\b"
+      },
+      {
+        "id": "passive-packleader-companions",
+        "category": "utility",
+        "subcategory": "minion_companion",
+        "pattern": "\\bpackleader\\b"
+      },
+      {
+        "id": "passive-packleader-limits",
+        "category": "utility",
+        "subcategory": "skill_limits",
+        "pattern": "\\bpackleader\\b"
+      },
+      {
+        "id": "passive-packleader-offense",
+        "category": "dps",
+        "subcategory": "minion_offense",
+        "pattern": "\\bpackleader\\b"
+      },
+      {
+        "id": "passive-packleader-conditional",
+        "category": "utility",
+        "subcategory": "conditional_modifiers",
+        "pattern": "\\bpackleader\\b"
+      },
+      {
+        "id": "passive-pain-attunement-damage",
+        "category": "dps",
+        "subcategory": "direct_damage",
+        "pattern": "\\bpain attunement\\b"
+      },
+      {
+        "id": "passive-pain-attunement-vulnerability",
+        "category": "survival",
+        "subcategory": "damage_mitigation",
+        "pattern": "\\bpain attunement\\b"
+      },
+      {
+        "id": "passive-pain-attunement-conditional",
+        "category": "utility",
+        "subcategory": "conditional_modifiers",
+        "pattern": "\\bpain attunement\\b"
+      },
+      {
+        "id": "passive-vaal-pact-recovery",
+        "category": "survival",
+        "subcategory": "recovery",
+        "pattern": "\\bvaal pact\\b"
+      },
+      {
+        "id": "passive-chaos-incarnate-hit",
+        "category": "dps",
+        "subcategory": "direct_damage",
+        "pattern": "\\bchaos incarnate\\b"
+      },
+      {
+        "id": "passive-chaos-incarnate-dot",
+        "category": "dps",
+        "subcategory": "damage_over_time",
+        "pattern": "\\bchaos incarnate\\b"
+      }
+    ]
+  },
+  "classification_summary": [
+    {
+      "category_id": "dps",
+      "label": "DPS",
+      "gear_effect_count": 772,
+      "affix_effect_count": 240,
+      "subcategories": [
+        {
+          "id": "direct_damage",
+          "label": "직접 피해",
+          "gear_effect_count": 429,
+          "affix_effect_count": 110
+        },
+        {
+          "id": "damage_over_time",
+          "label": "지속 피해·피해 상태",
+          "gear_effect_count": 78,
+          "affix_effect_count": 34
+        },
+        {
+          "id": "critical_strikes",
+          "label": "치명타",
+          "gear_effect_count": 87,
+          "affix_effect_count": 28
+        },
+        {
+          "id": "hit_chance",
+          "label": "명중·정확도",
+          "gear_effect_count": 27,
+          "affix_effect_count": 10
+        },
+        {
+          "id": "attack_speed",
+          "label": "공격 속도",
+          "gear_effect_count": 67,
+          "affix_effect_count": 5
+        },
+        {
+          "id": "cast_speed",
+          "label": "시전 속도",
+          "gear_effect_count": 29,
+          "affix_effect_count": 7
+        },
+        {
+          "id": "skill_speed",
+          "label": "스킬 속도",
+          "gear_effect_count": 7,
+          "affix_effect_count": 2
+        },
+        {
+          "id": "skill_scaling",
+          "label": "스킬 레벨·계수",
+          "gear_effect_count": 22,
+          "affix_effect_count": 19
+        },
+        {
+          "id": "attack_coverage",
+          "label": "투사체·타격 수",
+          "gear_effect_count": 9,
+          "affix_effect_count": 30
+        },
+        {
+          "id": "enemy_debuffs",
+          "label": "적 약화·저항 감소",
+          "gear_effect_count": 51,
+          "affix_effect_count": 17
+        },
+        {
+          "id": "minion_offense",
+          "label": "소환수 공격",
+          "gear_effect_count": 13,
+          "affix_effect_count": 6
+        },
+        {
+          "id": "retaliation",
+          "label": "반격 피해",
+          "gear_effect_count": 16,
+          "affix_effect_count": 1
+        },
+        {
+          "id": "offensive_state",
+          "label": "공격 강화 상태",
+          "gear_effect_count": 15,
+          "affix_effect_count": 11
+        }
+      ]
+    },
+    {
+      "category_id": "survival",
+      "label": "생존",
+      "gear_effect_count": 1017,
+      "affix_effect_count": 199,
+      "subcategories": [
+        {
+          "id": "life_pool",
+          "label": "생명력",
+          "gear_effect_count": 301,
+          "affix_effect_count": 50
+        },
+        {
+          "id": "energy_shield",
+          "label": "에너지 보호막",
+          "gear_effect_count": 154,
+          "affix_effect_count": 31
+        },
+        {
+          "id": "armour",
+          "label": "방어도",
+          "gear_effect_count": 164,
+          "affix_effect_count": 49
+        },
+        {
+          "id": "evasion",
+          "label": "회피",
+          "gear_effect_count": 123,
+          "affix_effect_count": 33
+        },
+        {
+          "id": "resistance",
+          "label": "저항",
+          "gear_effect_count": 215,
+          "affix_effect_count": 35
+        },
+        {
+          "id": "block_deflection",
+          "label": "막기·튕겨내기",
+          "gear_effect_count": 65,
+          "affix_effect_count": 14
+        },
+        {
+          "id": "ward",
+          "label": "수호",
+          "gear_effect_count": 6,
+          "affix_effect_count": 3
+        },
+        {
+          "id": "stun_threshold",
+          "label": "기절 한계치",
+          "gear_effect_count": 22,
+          "affix_effect_count": 11
+        },
+        {
+          "id": "damage_mitigation",
+          "label": "피해 완화",
+          "gear_effect_count": 39,
+          "affix_effect_count": 6
+        },
+        {
+          "id": "recovery",
+          "label": "회복·흡수",
+          "gear_effect_count": 150,
+          "affix_effect_count": 20
+        },
+        {
+          "id": "ailment_protection",
+          "label": "상태 이상 방어",
+          "gear_effect_count": 22,
+          "affix_effect_count": 6
+        },
+        {
+          "id": "debuff_protection",
+          "label": "디버프 방어",
+          "gear_effect_count": 3,
+          "affix_effect_count": 1
+        }
+      ]
+    },
+    {
+      "category_id": "utility",
+      "label": "유틸리티",
+      "gear_effect_count": 1584,
+      "affix_effect_count": 690,
+      "subcategories": [
+        {
+          "id": "movement",
+          "label": "이동",
+          "gear_effect_count": 50,
+          "affix_effect_count": 16
+        },
+        {
+          "id": "range_and_coverage",
+          "label": "사거리·투사체 형태",
+          "gear_effect_count": 94,
+          "affix_effect_count": 78
+        },
+        {
+          "id": "area_and_presence",
+          "label": "범위·주변 효과",
+          "gear_effect_count": 12,
+          "affix_effect_count": 7
+        },
+        {
+          "id": "ground_effects",
+          "label": "지면 효과",
+          "gear_effect_count": 15,
+          "affix_effect_count": 2
+        },
+        {
+          "id": "cooldown_and_duration",
+          "label": "재사용·지속 시간",
+          "gear_effect_count": 61,
+          "affix_effect_count": 39
+        },
+        {
+          "id": "resources",
+          "label": "자원",
+          "gear_effect_count": 283,
+          "affix_effect_count": 88
+        },
+        {
+          "id": "attributes",
+          "label": "능력치",
+          "gear_effect_count": 223,
+          "affix_effect_count": 16
+        },
+        {
+          "id": "charges_and_stacks",
+          "label": "충전·중첩",
+          "gear_effect_count": 97,
+          "affix_effect_count": 30
+        },
+        {
+          "id": "control_effects",
+          "label": "군중 제어",
+          "gear_effect_count": 182,
+          "affix_effect_count": 78
+        },
+        {
+          "id": "skill_grants",
+          "label": "스킬 부여",
+          "gear_effect_count": 185,
+          "affix_effect_count": 290
+        },
+        {
+          "id": "skill_limits",
+          "label": "스킬 한도",
+          "gear_effect_count": 9,
+          "affix_effect_count": 8
+        },
+        {
+          "id": "passive_tree",
+          "label": "패시브 트리",
+          "gear_effect_count": 11,
+          "affix_effect_count": 0
+        },
+        {
+          "id": "activation_triggers",
+          "label": "발동 조건",
+          "gear_effect_count": 220,
+          "affix_effect_count": 63
+        },
+        {
+          "id": "conditional_modifiers",
+          "label": "조건부 효과",
+          "gear_effect_count": 219,
+          "affix_effect_count": 40
+        },
+        {
+          "id": "minion_companion",
+          "label": "소환수·동료 관리",
+          "gear_effect_count": 72,
+          "affix_effect_count": 29
+        },
+        {
+          "id": "equipped_item_interactions",
+          "label": "장착 장비 상호작용",
+          "gear_effect_count": 48,
+          "affix_effect_count": 28
+        },
+        {
+          "id": "socketed_item_interactions",
+          "label": "소켓 아이템 상호작용",
+          "gear_effect_count": 130,
+          "affix_effect_count": 41
+        },
+        {
+          "id": "auras",
+          "label": "오라",
+          "gear_effect_count": 14,
+          "affix_effect_count": 2
+        },
+        {
+          "id": "curses",
+          "label": "저주",
+          "gear_effect_count": 23,
+          "affix_effect_count": 8
+        },
+        {
+          "id": "buff_effects",
+          "label": "버프·강화 효과",
+          "gear_effect_count": 10,
+          "affix_effect_count": 15
+        },
+        {
+          "id": "loot_and_progression",
+          "label": "획득·진행",
+          "gear_effect_count": 42,
+          "affix_effect_count": 8
+        }
+      ]
+    },
+    {
+      "category_id": "other",
+      "label": "기타",
+      "gear_effect_count": 45,
+      "affix_effect_count": 34,
+      "subcategories": [
+        {
+          "id": "item_state_and_crafting",
+          "label": "아이템 상태·제작",
+          "gear_effect_count": 34,
+          "affix_effect_count": 25
+        },
+        {
+          "id": "restrictions",
+          "label": "사용 제한",
+          "gear_effect_count": 9,
+          "affix_effect_count": 2
+        },
+        {
+          "id": "cosmetic",
+          "label": "시각 효과",
+          "gear_effect_count": 2,
+          "affix_effect_count": 0
+        },
+        {
+          "id": "fishing",
+          "label": "낚시",
+          "gear_effect_count": 0,
+          "affix_effect_count": 7
+        }
+      ]
+    }
+  ],
+  "condition_policy": {
+    "status": "candidate_only",
+    "flow": "provider → condition key → passive-node consumers",
+    "source_domain": "Original PoB condition kind (config/calc/gear/skill/charge/other)",
+    "taxonomy": {
+      "subjects": [
+        {
+          "id": "player",
+          "label": "플레이어"
+        },
+        {
+          "id": "enemy",
+          "label": "적"
+        },
+        {
+          "id": "ally_minion",
+          "label": "아군·소환수"
+        },
+        {
+          "id": "combat",
+          "label": "전투 이력"
+        },
+        {
+          "id": "equipment",
+          "label": "장비 구성"
+        },
+        {
+          "id": "skill",
+          "label": "스킬 구성·사용"
+        },
+        {
+          "id": "environment",
+          "label": "전투 공간·거리"
+        },
+        {
+          "id": "build",
+          "label": "빌드·계산값"
+        },
+        {
+          "id": "unknown",
+          "label": "미분류 주체"
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "state",
+          "label": "현재 상태"
+        },
+        {
+          "id": "event_history",
+          "label": "전투 행동·최근 이력"
+        },
+        {
+          "id": "resource_threshold",
+          "label": "자원·충전"
+        },
+        {
+          "id": "status_effect",
+          "label": "상태 이상·버프·디버프"
+        },
+        {
+          "id": "equipment_configuration",
+          "label": "장비·소켓 구성"
+        },
+        {
+          "id": "skill_configuration",
+          "label": "스킬 유형·사용 조건"
+        },
+        {
+          "id": "spatial_presence",
+          "label": "거리·주변·존재"
+        },
+        {
+          "id": "build_configuration",
+          "label": "레벨·패시브·설정"
+        },
+        {
+          "id": "calculated_value",
+          "label": "계산된 수치"
+        },
+        {
+          "id": "other",
+          "label": "기타·미분류"
+        }
+      ],
+      "subcategories": [
+        {
+          "id": "player.vitals",
+          "label": "플레이어 생명력·마나·보호막"
+        },
+        {
+          "id": "player.movement_form",
+          "label": "이동·형태·자세"
+        },
+        {
+          "id": "player.charges",
+          "label": "충전·격노·연계"
+        },
+        {
+          "id": "player.effects",
+          "label": "플레이어 버프·디버프"
+        },
+        {
+          "id": "enemy.ailment",
+          "label": "적 상태 이상"
+        },
+        {
+          "id": "enemy.control",
+          "label": "적 제어·방어 약화"
+        },
+        {
+          "id": "enemy.mark_weakness",
+          "label": "적 표식·저주·약점"
+        },
+        {
+          "id": "enemy.state",
+          "label": "적 생명력·희귀도·기타 상태"
+        },
+        {
+          "id": "ally.presence",
+          "label": "아군·동료·토템·소환수"
+        },
+        {
+          "id": "combat.hit_crit",
+          "label": "명중·치명타"
+        },
+        {
+          "id": "combat.kill",
+          "label": "처치·사망"
+        },
+        {
+          "id": "combat.guard",
+          "label": "막기·회피·튕겨내기"
+        },
+        {
+          "id": "combat.skill_event",
+          "label": "공격·시전·발동·사용 이력"
+        },
+        {
+          "id": "equipment.weapon",
+          "label": "무기·방패 장착"
+        },
+        {
+          "id": "equipment.flask_charm",
+          "label": "플라스크·참 사용"
+        },
+        {
+          "id": "equipment.sockets",
+          "label": "소켓·아이템 구성"
+        },
+        {
+          "id": "skill.type_support",
+          "label": "스킬·보조 젬 유형"
+        },
+        {
+          "id": "skill.form_channel",
+          "label": "변신·정신 집중·사용 자세"
+        },
+        {
+          "id": "skill.activation_state",
+          "label": "스킬 활성화·강화 상태"
+        },
+        {
+          "id": "skill.special_mechanic",
+          "label": "스킬·보조 젬 특수 기제"
+        },
+        {
+          "id": "environment.proximity",
+          "label": "주변 적·거리·범위"
+        },
+        {
+          "id": "environment.ground",
+          "label": "지면 효과"
+        },
+        {
+          "id": "build.level_passive",
+          "label": "레벨·패시브 할당"
+        },
+        {
+          "id": "build.numeric",
+          "label": "빌드 계산 수치"
+        },
+        {
+          "id": "build.configuration",
+          "label": "빌드·전투 설정"
+        },
+        {
+          "id": "other.unclassified",
+          "label": "미분류 조건"
+        }
+      ]
+    },
+    "rules": [
+      {
+        "id": "enemy-ailment",
+        "subject": "enemy",
+        "dimension": "status_effect",
+        "subcategory": "enemy.ailment",
+        "pattern": "^enemy:.*(?:bleeding|blinded|chilled|ignited|shocked|frozen|poisoned|scorched|brittle|sapped|electrocuted|burning)"
+      },
+      {
+        "id": "enemy-control",
+        "subject": "enemy",
+        "dimension": "status_effect",
+        "subcategory": "enemy.control",
+        "pattern": "^enemy:.*(?:stunned|pinned|immobilised|hindered|maimed|dazed|armourfullybroken|armourbroken|heavyStunned)"
+      },
+      {
+        "id": "enemy-weakness",
+        "subject": "enemy",
+        "dimension": "status_effect",
+        "subcategory": "enemy.mark_weakness",
+        "pattern": "^enemy:.*(?:marked|weakness|exposure|curse)"
+      },
+      {
+        "id": "enemy-heavy-stun",
+        "subject": "enemy",
+        "dimension": "status_effect",
+        "subcategory": "enemy.control",
+        "pattern": "^alwaysHeavyStunning$"
+      },
+      {
+        "id": "enemy-armour-broken",
+        "subject": "enemy",
+        "dimension": "status_effect",
+        "subcategory": "enemy.control",
+        "pattern": "^armourFullyBroken$"
+      },
+      {
+        "id": "enemy-marked",
+        "subject": "enemy",
+        "dimension": "status_effect",
+        "subcategory": "enemy.mark_weakness",
+        "pattern": "^marked$"
+      },
+      {
+        "id": "enemy-state",
+        "subject": "enemy",
+        "dimension": "state",
+        "subcategory": "enemy.state",
+        "pattern": "enemy"
+      },
+      {
+        "id": "ally-presence",
+        "subject": "ally_minion",
+        "dimension": "spatial_presence",
+        "subcategory": "ally.presence",
+        "pattern": "ally|companion|minion|totem"
+      },
+      {
+        "id": "combat-hit-crit",
+        "subject": "combat",
+        "dimension": "event_history",
+        "subcategory": "combat.hit_crit",
+        "pattern": "hit|crit|criticalStrike"
+      },
+      {
+        "id": "combat-kill",
+        "subject": "combat",
+        "dimension": "event_history",
+        "subcategory": "combat.kill",
+        "pattern": "killed|enemyKilled|minionsDied"
+      },
+      {
+        "id": "combat-guard",
+        "subject": "combat",
+        "dimension": "event_history",
+        "subcategory": "combat.guard",
+        "pattern": "blocked|parried|dodgeRolled"
+      },
+      {
+        "id": "combat-skill-event",
+        "subject": "combat",
+        "dimension": "event_history",
+        "subcategory": "combat.skill_event",
+        "pattern": "triggered|cast|attacked|used|summoned|consumed|warcry|recently|past\\\\d+sec"
+      },
+      {
+        "id": "equipment-weapon",
+        "subject": "equipment",
+        "dimension": "equipment_configuration",
+        "subcategory": "equipment.weapon",
+        "pattern": "usingShield|usingTwoHanded|usingMeleeWeapon|usingFocus|dualWielding|usingMartialWeapon|usingQuarterstaff|usingDagger|usingAxe"
+      },
+      {
+        "id": "equipment-flask-charm",
+        "subject": "equipment",
+        "dimension": "equipment_configuration",
+        "subcategory": "equipment.flask_charm",
+        "pattern": "flask|charm"
+      },
+      {
+        "id": "equipment-sockets",
+        "subject": "equipment",
+        "dimension": "equipment_configuration",
+        "subcategory": "equipment.sockets",
+        "pattern": "socket|IdolsInEquipment|AugmentsInEquipment|Helmet.*(?:Armour|Evasion)"
+      },
+      {
+        "id": "skill-support-type",
+        "subject": "skill",
+        "dimension": "skill_configuration",
+        "subcategory": "skill.type_support",
+        "pattern": "supportGems|commandableSkill|invocationSkill|ballistaSkill|redSupport|blueSupport|greenSupport"
+      },
+      {
+        "id": "skill-form-channel",
+        "subject": "skill",
+        "dimension": "skill_configuration",
+        "subcategory": "skill.form_channel",
+        "pattern": "shapeshift|channelling|readyStance|inDodgeRoll"
+      },
+      {
+        "id": "skill-activation-state",
+        "subject": "skill",
+        "dimension": "state",
+        "subcategory": "skill.activation_state",
+        "pattern": "bannerPlanted|^empowered$"
+      },
+      {
+        "id": "skill-special-mechanic",
+        "subject": "skill",
+        "dimension": "skill_configuration",
+        "subcategory": "skill.special_mechanic",
+        "pattern": "eldritchEmpowermentSacrifice"
+      },
+      {
+        "id": "combat-ammo-event",
+        "subject": "combat",
+        "dimension": "event_history",
+        "subcategory": "combat.skill_event",
+        "pattern": "differentAmmoFired"
+      },
+      {
+        "id": "environment-proximity",
+        "subject": "environment",
+        "dimension": "spatial_presence",
+        "subcategory": "environment.proximity",
+        "pattern": "nearby|presence|distance|surrounded"
+      },
+      {
+        "id": "environment-ground",
+        "subject": "environment",
+        "dimension": "state",
+        "subcategory": "environment.ground",
+        "pattern": "ground"
+      },
+      {
+        "id": "player-vitals",
+        "subject": "player",
+        "dimension": "resource_threshold",
+        "subcategory": "player.vitals",
+        "pattern": "life|mana|energyShield"
+      },
+      {
+        "id": "player-charges",
+        "subject": "player",
+        "dimension": "resource_threshold",
+        "subcategory": "player.charges",
+        "pattern": "charge|rage|comboStack|glory|infusion"
+      },
+      {
+        "id": "player-movement",
+        "subject": "player",
+        "dimension": "state",
+        "subcategory": "player.movement_form",
+        "pattern": "sprinting|stationary|moving|stealth|shapeshift|readied"
+      },
+      {
+        "id": "player-effects",
+        "subject": "player",
+        "dimension": "status_effect",
+        "subcategory": "player.effects",
+        "pattern": "affectedBy|curseOnSelf|arcaneSurge|herald"
+      },
+      {
+        "id": "player-ailment",
+        "subject": "player",
+        "dimension": "status_effect",
+        "subcategory": "player.effects",
+        "pattern": "^(?:blinded|bleeding|chilled|cursed|electrocuted|frozen|ignited|poisoned|shocked)$"
+      },
+      {
+        "id": "player-leech",
+        "subject": "player",
+        "dimension": "resource_threshold",
+        "subcategory": "player.vitals",
+        "pattern": "^leeching(?:life)?$"
+      },
+      {
+        "id": "build-level-passive",
+        "subject": "build",
+        "dimension": "build_configuration",
+        "subcategory": "build.level_passive",
+        "pattern": "level|allocatedConnectedNotable"
+      },
+      {
+        "id": "build-calculated",
+        "subject": "build",
+        "dimension": "calculated_value",
+        "subcategory": "build.numeric",
+        "pattern": "averageResourceGain|maxResourceGain|excessHitChance|enemyDistance|minionPresenceCount"
+      },
+      {
+        "id": "build-configuration",
+        "subject": "build",
+        "dimension": "build_configuration",
+        "subcategory": "build.configuration",
+        "pattern": "doubled|majority|mostNumerous|openingBlow|armourMax|armourAvg"
+      }
+    ],
+    "summary": {
+      "subjects": [
+        {
+          "id": "player",
+          "label": "플레이어",
+          "count": 50
+        },
+        {
+          "id": "enemy",
+          "label": "적",
+          "count": 45
+        },
+        {
+          "id": "ally_minion",
+          "label": "아군·소환수",
+          "count": 8
+        },
+        {
+          "id": "combat",
+          "label": "전투 이력",
+          "count": 37
+        },
+        {
+          "id": "equipment",
+          "label": "장비 구성",
+          "count": 25
+        },
+        {
+          "id": "skill",
+          "label": "스킬 구성·사용",
+          "count": 15
+        },
+        {
+          "id": "environment",
+          "label": "전투 공간·거리",
+          "count": 17
+        },
+        {
+          "id": "build",
+          "label": "빌드·계산값",
+          "count": 21
+        },
+        {
+          "id": "unknown",
+          "label": "미분류 주체",
+          "count": 0
+        }
+      ],
+      "dimensions": [
+        {
+          "id": "state",
+          "label": "현재 상태",
+          "count": 55
+        },
+        {
+          "id": "event_history",
+          "label": "전투 행동·최근 이력",
+          "count": 37
+        },
+        {
+          "id": "resource_threshold",
+          "label": "자원·충전",
+          "count": 25
+        },
+        {
+          "id": "status_effect",
+          "label": "상태 이상·버프·디버프",
+          "count": 46
+        },
+        {
+          "id": "equipment_configuration",
+          "label": "장비·소켓 구성",
+          "count": 25
+        },
+        {
+          "id": "skill_configuration",
+          "label": "스킬 유형·사용 조건",
+          "count": 13
+        },
+        {
+          "id": "spatial_presence",
+          "label": "거리·주변·존재",
+          "count": 17
+        },
+        {
+          "id": "build_configuration",
+          "label": "레벨·패시브·설정",
+          "count": 16
+        },
+        {
+          "id": "calculated_value",
+          "label": "계산된 수치",
+          "count": 5
+        },
+        {
+          "id": "other",
+          "label": "기타·미분류",
+          "count": 0
+        }
+      ],
+      "subcategories": [
+        {
+          "id": "player.vitals",
+          "label": "플레이어 생명력·마나·보호막",
+          "count": 15
+        },
+        {
+          "id": "player.movement_form",
+          "label": "이동·형태·자세",
+          "count": 8
+        },
+        {
+          "id": "player.charges",
+          "label": "충전·격노·연계",
+          "count": 11
+        },
+        {
+          "id": "player.effects",
+          "label": "플레이어 버프·디버프",
+          "count": 17
+        },
+        {
+          "id": "enemy.ailment",
+          "label": "적 상태 이상",
+          "count": 14
+        },
+        {
+          "id": "enemy.control",
+          "label": "적 제어·방어 약화",
+          "count": 10
+        },
+        {
+          "id": "enemy.mark_weakness",
+          "label": "적 표식·저주·약점",
+          "count": 5
+        },
+        {
+          "id": "enemy.state",
+          "label": "적 생명력·희귀도·기타 상태",
+          "count": 42
+        },
+        {
+          "id": "ally.presence",
+          "label": "아군·동료·토템·소환수",
+          "count": 8
+        },
+        {
+          "id": "combat.hit_crit",
+          "label": "명중·치명타",
+          "count": 8
+        },
+        {
+          "id": "combat.kill",
+          "label": "처치·사망",
+          "count": 3
+        },
+        {
+          "id": "combat.guard",
+          "label": "막기·회피·튕겨내기",
+          "count": 4
+        },
+        {
+          "id": "combat.skill_event",
+          "label": "공격·시전·발동·사용 이력",
+          "count": 33
+        },
+        {
+          "id": "equipment.weapon",
+          "label": "무기·방패 장착",
+          "count": 9
+        },
+        {
+          "id": "equipment.flask_charm",
+          "label": "플라스크·참 사용",
+          "count": 6
+        },
+        {
+          "id": "equipment.sockets",
+          "label": "소켓·아이템 구성",
+          "count": 10
+        },
+        {
+          "id": "skill.type_support",
+          "label": "스킬·보조 젬 유형",
+          "count": 6
+        },
+        {
+          "id": "skill.form_channel",
+          "label": "변신·정신 집중·사용 자세",
+          "count": 6
+        },
+        {
+          "id": "skill.activation_state",
+          "label": "스킬 활성화·강화 상태",
+          "count": 2
+        },
+        {
+          "id": "skill.special_mechanic",
+          "label": "스킬·보조 젬 특수 기제",
+          "count": 1
+        },
+        {
+          "id": "environment.proximity",
+          "label": "주변 적·거리·범위",
+          "count": 12
+        },
+        {
+          "id": "environment.ground",
+          "label": "지면 효과",
+          "count": 5
+        },
+        {
+          "id": "build.level_passive",
+          "label": "레벨·패시브 할당",
+          "count": 2
+        },
+        {
+          "id": "build.numeric",
+          "label": "빌드 계산 수치",
+          "count": 5
+        },
+        {
+          "id": "build.configuration",
+          "label": "빌드·전투 설정",
+          "count": 14
+        },
+        {
+          "id": "other.unclassified",
+          "label": "미분류 조건",
+          "count": 0
+        }
+      ]
+    }
+  },
+  "counts": {
+    "active_skill_gems": 225,
+    "support_gems": 659,
+    "spirit_gems": 71,
+    "ascendancy_passive_skill_popups": 69,
+    "ascendancy_source_mapped": 68,
+    "equipment_granted_skill_popups": 167,
+    "weapon_dependent_skill_sources": 233,
+    "weapon_independent_skill_sources": 139,
+    "contextual_skill_popups": 235,
+    "granted_skill_links": 56,
+    "unique_equipment_sources": 500,
+    "unique_equipment_effects": 2778,
+    "gear_effects_classified": 2776,
+    "gear_effects_unresolved": 2,
+    "affix_source_records": 2666,
+    "affix_effect_records": 938,
+    "affix_effects_classified": 938,
+    "affix_effects_unresolved": 0,
+    "base_item_tag_records": 1537,
+    "implicit_modifier_records": 630,
+    "implicit_modifier_classified": 630,
+    "implicit_modifier_unresolved": 0,
+    "affix_spawn_weight_records": 191,
+    "non_effect_affix_records": 1728,
+    "monster_modifier_records": 57,
+    "passive_node_records": 5630,
+    "passive_nodes_with_stats": 4909,
+    "passive_list_records": 2817,
+    "passive_type_records": {
+      "attribute": 12,
+      "keystone": 38,
+      "notable": 1066,
+      "small": 985,
+      "ascendancy": 574,
+      "jewel_socket": 4,
+      "mastery": 88,
+      "start": 42,
+      "no_effect": 8
+    },
+    "passive_records_classified": 2495,
+    "passive_records_unresolved": 29,
+    "passive_attribute_source_nodes": 356,
+    "passive_attribute_records": 12,
+    "monster_base_records": 947,
+    "monster_level_records": 100,
+    "pob_spectre_records": 611,
+    "monster_modifier_groups": 7,
+    "monster_modifiers_classified": 57,
+    "monster_modifiers_with_numeric_effects": 41,
+    "monster_numeric_effects": 67,
+    "popup_present": 1190,
+    "popup_partial": 0,
+    "popup_missing": 0,
+    "popup_external": 1,
+    "tooltip_lines": 13806,
+    "term_candidates": 59,
+    "tag_links": 3522,
+    "condition_keys": 174,
+    "condition_classified": 174,
+    "condition_unresolved": 0,
+    "condition_consumer_nodes": 739,
+    "data_pool_issues": 0,
+    "generated_identity_count": 516,
+    "tag_count_mismatches": 0
+  },
+  "entity_types": [
+    {
+      "id": "player",
+      "label": "플레이어",
+      "views": [
+        "passive-nodes",
+        "skill-gems",
+        "support-gems",
+        "spirit-gems",
+        "ascendancy-skills",
+        "equipment-skills",
+        "equipment",
+        "gear-effects",
+        "affixes",
+        "implicit-options",
+        "terms",
+        "conditions",
+        "issues",
+        "weights",
+        "unclassified"
+      ]
+    },
+    {
+      "id": "monster",
+      "label": "몬스터",
+      "views": [
+        "monster-bases",
+        "monster-levels",
+        "pob-spectres",
+        "monster-modifiers"
+      ],
+      "coverage_status": "partial_reference_summary"
+    }
+  ],
+  "generated_from": [
+    "src/data/data.json",
+    "src/data/skills.json",
+    "src/data/skills.en.json",
+    "src/data/ggg-tree/data.json",
+    "src/data/ggg-tree/VERSION.txt",
+    "src/data/input/p2db.json",
+    "src/data/pob-mods/conds.json",
+    "src/data/affix.json",
+    "src/engine/engine.js",
+    "src/tools/mechanics/monster-modifiers.json",
+    "src/tools/mechanics/monster-modifier-values.json",
+    "src/tools/mechanics/poe2db-monsters.json",
+    "src/tools/mechanics/pob-spectres.json"
+  ],
+  "files": [
+    "index.html",
+    "mechanics-data.js",
+    "schema.json",
+    "manifest.json",
+    "catalog.jsonl",
+    "tooltip-lines.jsonl",
+    "term-candidates.jsonl",
+    "tag-links.jsonl",
+    "equipment-sources.jsonl",
+    "gear-effects.jsonl",
+    "affix-sources.jsonl",
+    "monster-modifiers.jsonl",
+    "passive-nodes.jsonl",
+    "monster-bases.jsonl",
+    "monster-levels.jsonl",
+    "pob-spectres.jsonl",
+    "granted-skills.jsonl",
+    "condition-usage.jsonl",
+    "data-pool-issues.jsonl"
+  ]
+}

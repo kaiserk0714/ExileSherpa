@@ -1,0 +1,130 @@
+{
+  "_note": "기존 src/engine/calc.js의 FOE(적 프리셋) 10종 핀클 보스에 대한 스킬/패턴 원문 수집. poe2wiki.net 기준, 2026-12-29 수집. 아직 수치 파싱(파싱 전 effect-parser 적용) 전 '원문' 단계. 위키 문서 자체가 stub(미완성)인 보스는 skills가 비어있음을 '_status'로 표시함.",
+  "_source": "https://www.poe2wiki.net",
+  "bosses": [
+    {
+      "key": "The Arbiter of Ash",
+      "keyKo": "재의 중재자",
+      "level": 82,
+      "resist": [45, -15, 0, 0],
+      "_status": "full",
+      "phases": [
+        {
+          "phase": 1,
+          "skills": [
+            { "name": "Beam", "desc": "Channels a long beam of fire" },
+            { "name": "Flaming Gales", "desc": "Covers the arena in a red mist, leaving a strip in the middle; mist areas turn into flaming gales, repeats in different directions" },
+            { "name": "Falling Flame Seed", "desc": "Seeds of fire fall from the sky in sequence, creating a ring; area outside the ring explodes with fire after a delay" },
+            { "name": "Falling Flame Seed Combo", "desc": "Teleports then triggers multiple Falling Flame Seed rings in sequence" },
+            { "name": "Sword Combo", "desc": "Cleaves sword 2-3 times while moving" },
+            { "name": "Sword Slash", "desc": "Flies up then slams sword, creating a long forward shockwave" },
+            { "name": "Flying Slam", "desc": "Flies up then slams the ground in a large area" }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "The Arbiter of Divinity",
+      "keyKo": "신성의 중재자",
+      "level": 82,
+      "resist": [-15, 0, 45, 0],
+      "_status": "partial_truncated",
+      "phases": [
+        {
+          "phase": 1,
+          "skills": [
+            { "name": "Triple sweep combo", "desc": "(원문 일부만 확보, 추가 조회 필요)" },
+            { "name": "Melee combo", "desc": "(원문 잘림, 추가 조회 필요)" }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "Xesht, We That Are One",
+      "keyKo": "하나인 우리, 제쉬트",
+      "level": 82,
+      "resist": [15, 15, 15, 0],
+      "_status": "partial_truncated",
+      "phases": [
+        {
+          "phase": 1,
+          "skills": [
+            { "name": "Hand Beam", "desc": "Channels a tracking ball of energy, flicks it to fire a quick shockwave" },
+            { "name": "Clap Cleave", "desc": "Dives into the ground then reappears, clapping wing-hands to create an energy slice in either direction" }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "King in the Mists",
+      "keyKo": "연무 속의 왕",
+      "level": 80,
+      "resist": [0, 0, 0, 0],
+      "_status": "stub_no_skill_list",
+      "phases": []
+    },
+    {
+      "key": "Vessel of Kulemak",
+      "keyKo": "쿨레막의 그릇",
+      "level": 79,
+      "resist": [0, 0, 0, 0],
+      "_status": "stub_mechanic_only_no_skill_list",
+      "phases": [],
+      "_mechanicNote": "스킬 목록 없음. 대신 처치 시 '리치의 힘 훔치기'(디서크레이트 모디파이어 최대 3회 부여, 레벨 80~? 상승) 또는 '손가락 반환'으로 종료하는 리바이브 메커니즘만 문서화됨."
+    },
+    {
+      "key": "The Bodach",
+      "keyKo": "보닥",
+      "level": 82,
+      "resist": [0, 0, 0, 0],
+      "_status": "stub_no_skill_list",
+      "phases": []
+    },
+    {
+      "key": "The Aberration",
+      "keyKo": "변이",
+      "level": 82,
+      "resist": [45, 45, 0, 0],
+      "_status": "full",
+      "phases": [
+        {
+          "phase": 1,
+          "note": "뿌리박힌 상태로 시작",
+          "skills": [
+            { "name": "Cold Beam", "desc": "대상을 추적하는 냉기 빔을 지면에 채널링" },
+            { "name": "Scissor Slice", "desc": "거대한 룬 칼날 2개를 소환해 넓은 전방 범위를 베어냄" },
+            { "name": "Ice Spears", "desc": "거대한 얼음 창 2개를 지면에 조준 발사" }
+          ]
+        },
+        {
+          "phase": 2,
+          "note": "생명력 약 2/3 지점에서 전체 회복 후 지면에서 빠져나옴",
+          "skills": [
+            { "name": "Lunge", "desc": "앞으로 도약해 지면을 찌름" },
+            { "name": "Missile Cluster", "desc": "직선 방향으로 다량의 마법 미사일 발사" }
+          ]
+        },
+        {
+          "phase": 3,
+          "note": "생명력 약 50% 지점에서 아레나 전체에 거대 거미줄 전개, 각 구간을 회전 칼날이 순환",
+          "skills": []
+        }
+      ]
+    },
+    {
+      "key": "Raven Trickster",
+      "keyKo": "큰까마귀 협잡꾼",
+      "level": 79,
+      "resist": [0, 0, 0, 0],
+      "_status": "not_found_404",
+      "phases": [],
+      "_mechanicNote": "poe2wiki.net/wiki/Raven_Trickster 문서 없음(404). 다른 문서명(예: 특정 리그/인카운터 하위 문서)일 가능성 — 추가 확인 필요."
+    }
+  ],
+  "_todo": [
+    "Arbiter of Divinity, Xesht 전체 스킬 목록 재조회(잘린 부분 이어받기, start_index 사용)",
+    "Raven Trickster 정확한 문서명 확인",
+    "King in the Mists / Vessel of Kulemak / The Bodach는 위키 자체가 stub이라 외부 소스(유튜브 공략, 커뮤니티 위키) 필요 — 비용 큰 작업이므로 우선순위 보류",
+    "PoB 설정 적(pob:1), 15티어 맵 일반/보스(g:0)는 특정 개체가 아니므로 스킬 수집 대상 아님"
+  ]
+}

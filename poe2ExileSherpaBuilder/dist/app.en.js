@@ -272,9 +272,9 @@ const loadUR = () =>
       URP = null;
     }));
 // data.json의 압축을 푼 크기. 빌드 때 stamp.py가 채운다
-const DATA_SIZE = +'2800207';
+const DATA_SIZE = +'2800227';
 // 계산해 둔 추천 빌드(made)와 점검 결과(adv)를 브라우저에 남긴다. 계산 코드나 자료가 바뀌면 sig가 달라져 버린다
-const DURL = AT + 'data.json?v=8754f7ef';
+const DURL = AT + 'data.json?v=a73fc912';
 const keepSig = all =>
   [...document.scripts]
     .map(s => s.src.split('/').pop())
@@ -323,7 +323,7 @@ async function boot() {
   // 게임 패치·자료 날짜는 빌드 때 채워서 자료를 받기 전부터 같은 자리에 보인다
   $('ver').innerHTML = `Game patch ${'1.0.1'}<br>Data ${'2026-12-24'}`;
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]),
-    pre = fetch(AT + 'made.json?v=533cf15f')
+    pre = fetch(AT + 'made.json?v=f80edfe1')
       .then(q => q.json())
       .catch(() => []);
   try {
@@ -9805,6 +9805,19 @@ const spTr = (cat, t, L) => {
     Z = trS();
   return `<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(turl({ status: { option: Z.st }, stats: [{ type: 'and', filters: [{ id: 'explicit.stat_3981240776', value: { min: Math.max(30, Math.min(50, v)) } }] }], filters: { type_filters: { filters: { category: { option: cat }, rarity: { option: 'nonunique' } } }, ...trPr() } }))}">${t}</a>`;
 };
+// 전투 대상이 때릴 때 평균 피해 추정(역방향, monsterDamageTable 기반 레벨+등급 placeholder. 개별 보스 스킬 데이터 아님)
+const foeHitBlock = d => {
+  const foe = K.FOE[S.boss];
+  if (!foe) return '';
+  const lv = !foe.g && S.lv < 65 ? S.lv : foe.lv,
+    fh = K.foeHit(foe, lv);
+  if (!fh) return '';
+  const weak = Math.min(d.ph, ...d.hit),
+    ndR = weak ? Math.round((fh.dmg / weak) * 100) : 0,
+    chR = d.ch === Infinity ? 0 : Math.round((fh.chaos / d.ch) * 100),
+    danger = ndR >= 100 || chR >= 100;
+  return `<p class="dim">${esc(foeN(S.boss))}'s average hit estimate (level ${lv}, treated as ${foe.tier === 'pinnacle' ? 'pinnacle' : foe.tier === 'boss' ? 'map boss' : 'normal monsters'} tier, not the boss's actual skill data): non-chaos ${fm(fh.dmg)}<small>(${ndR}% of what you survive)</small>${fh.chaos ? `, chaos ${fm(fh.chaos)}<small>(${d.ch === Infinity ? 'Immune' : `${chR}%`})</small>` : ''}${danger ? ' <b class="dn">Hard to survive in one hit.</b>' : ''}</p>`;
+};
 // ---- 생존 탭
 function defv() {
   const d = rDf(),
@@ -9846,7 +9859,7 @@ function defv() {
           `<div${z[4] ? ' class="w"' : ''}${z[2] ? ` title="${z[2]}"` : ''}><span>${z[0]}</span><b class="${z[3] || ''}">${z[1]}</b></div>`
       )
       .join('')}</div>`;
-  const B = `<section class="zrp dp-l"><div class="zrh"><h3>Biggest hit you survive</h3><small>Damage survived in one hit</small></div><div class="dp-s">${H.map(z => `<div class="dp-x"><span>${z[0]}</span><small title="${z[3]}">${z[3].replace(/^방어도로 /, '')}</small>${rBar(z[1] === Infinity ? 100 : (z[1] / mx) * 100, z[2])}<b>${hv(z[1])}</b></div>`).join('')}${low ? `<p class="dp-y"><b>You are weakest to ${low[0]} damage.</b> ${low === H.find(z => z[0] === low[0]) && low[2] === '#dce2ea' ? 'Raise life or armour first.' : low[2] === RCL()[3] ? 'Raise chaos resistance or life.' : `Get ${low[0]} resistance to 75%.`}</p>` : ''}
+  const B = `<section class="zrp dp-l"><div class="zrh"><h3>Biggest hit you survive</h3><small>Damage survived in one hit</small></div><div class="dp-s">${H.map(z => `<div class="dp-x"><span>${z[0]}</span><small title="${z[3]}">${z[3].replace(/^방어도로 /, '')}</small>${rBar(z[1] === Infinity ? 100 : (z[1] / mx) * 100, z[2])}<b>${hv(z[1])}</b></div>`).join('')}${low ? `<p class="dp-y"><b>You are weakest to ${low[0]} damage.</b> ${low === H.find(z => z[0] === low[0]) && low[2] === '#dce2ea' ? 'Raise life or armour first.' : low[2] === RCL()[3] ? 'Raise chaos resistance or life.' : `Get ${low[0]} resistance to 75%.`}</p>` : ''}${foeHitBlock(d)}
   <h4>Durability</h4>${kv([
     ['Life', n(d.life), d.life > 1 && d.incL ? `+${d.incL}%` : ''],
     ['block chance', `${d.blk || 0}%`, d.blk ? `Maximum ${d.blx}%${d.blo ? `, ${d.blo}% over` : ''}` : ''],

@@ -306,6 +306,19 @@ const spTr = (cat, t, L) => {
     Z = trS();
   return `<a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(turl({ status: { option: Z.st }, stats: [{ type: 'and', filters: [{ id: 'explicit.stat_3981240776', value: { min: Math.max(30, Math.min(50, v)) } }] }], filters: { type_filters: { filters: { category: { option: cat }, rarity: { option: 'nonunique' } } }, ...trPr() } }))}">${t}</a>`;
 };
+// 전투 대상이 때릴 때 평균 피해 추정(역방향, monsterDamageTable 기반 레벨+등급 placeholder. 개별 보스 스킬 데이터 아님)
+const foeHitBlock = d => {
+  const foe = K.FOE[S.boss];
+  if (!foe) return '';
+  const lv = !foe.g && S.lv < 65 ? S.lv : foe.lv,
+    fh = K.foeHit(foe, lv);
+  if (!fh) return '';
+  const weak = Math.min(d.ph, ...d.hit),
+    ndR = weak ? Math.round((fh.dmg / weak) * 100) : 0,
+    chR = d.ch === Infinity ? 0 : Math.round((fh.chaos / d.ch) * 100),
+    danger = ndR >= 100 || chR >= 100;
+  return `<p class="dim">${esc(foeN(S.boss))}의 평균 공격 추정(레벨 ${lv}, ${foe.tier === 'pinnacle' ? '피나클' : foe.tier === 'boss' ? '맵 보스' : '일반 몬스터'} 등급으로 추정, 개별 스킬 데이터 아님): 비카오스 ${fm(fh.dmg)}<small>(버티는 한계의 ${ndR}%)</small>${fh.chaos ? `, 카오스 ${fm(fh.chaos)}<small>(${d.ch === Infinity ? '면역' : `${chR}%`})</small>` : ''}${danger ? ' <b class="dn">한 번에 버티기 어려워요.</b>' : ''}</p>`;
+};
 // ---- 생존 탭
 function defv() {
   const d = rDf(),
@@ -347,7 +360,7 @@ function defv() {
           `<div${z[4] ? ' class="w"' : ''}${z[2] ? ` title="${z[2]}"` : ''}><span>${z[0]}</span><b class="${z[3] || ''}">${z[1]}</b></div>`
       )
       .join('')}</div>`;
-  const B = `<section class="zrp dp-l"><div class="zrh"><h3>최대 피격 한계</h3><small>한 번에 버티는 피해</small></div><div class="dp-s">${H.map(z => `<div class="dp-x"><span>${z[0]}</span><small title="${z[3]}">${z[3].replace(/^방어도로 /, '')}</small>${rBar(z[1] === Infinity ? 100 : (z[1] / mx) * 100, z[2])}<b>${hv(z[1])}</b></div>`).join('')}${low ? `<p class="dp-y"><b>${low[0]} 피해에 가장 약해요.</b> ${low === H.find(z => z[0] === low[0]) && low[2] === '#dce2ea' ? '생명력이나 방어도를 먼저 올리세요.' : low[2] === RCL()[3] ? '카오스 저항이나 생명력을 올리세요.' : `${low[0]} 저항을 75%까지 채우세요.`}</p>` : ''}
+  const B = `<section class="zrp dp-l"><div class="zrh"><h3>최대 피격 한계</h3><small>한 번에 버티는 피해</small></div><div class="dp-s">${H.map(z => `<div class="dp-x"><span>${z[0]}</span><small title="${z[3]}">${z[3].replace(/^방어도로 /, '')}</small>${rBar(z[1] === Infinity ? 100 : (z[1] / mx) * 100, z[2])}<b>${hv(z[1])}</b></div>`).join('')}${low ? `<p class="dp-y"><b>${low[0]} 피해에 가장 약해요.</b> ${low === H.find(z => z[0] === low[0]) && low[2] === '#dce2ea' ? '생명력이나 방어도를 먼저 올리세요.' : low[2] === RCL()[3] ? '카오스 저항이나 생명력을 올리세요.' : `${low[0]} 저항을 75%까지 채우세요.`}</p>` : ''}${foeHitBlock(d)}
   <h4>생존력</h4>${kv([
     ['생명력', n(d.life), d.life > 1 && d.incL ? `증가 ${d.incL}%` : ''],
     ['막기 확률', `${d.blk || 0}%`, d.blk ? `최대 ${d.blx}%${d.blo ? `, ${d.blo}% 넘침` : ''}` : ''],

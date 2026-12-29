@@ -75,6 +75,8 @@ D["ML"] = [round(x) for x in tab("monsterLifeTable")]
 D["MA"] = [round(x) for x in tab("monsterArmourTable")]
 D["ME"] = [round(x) for x in tab("monsterEvasionTable")]
 D["AD"] = [round(x, 1) for x in tab("monsterAllyDamageTable")]
+# 적(몬스터)이 플레이어를 때리는 피해 추정(역방향)에 사용. engine/calc.js FOE/foeHit 참고
+D["MD"] = [round(x, 1) for x in tab("monsterDamageTable")]
 # 고유 아이템 raw 외 데이터 저장
 by = {}
 for k, v in sk.items():

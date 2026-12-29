@@ -1,19 +1,36 @@
 // DPS 추정기. 단일 대상, 명중 1회 기준. PoB 공식(증가 합산 → 증폭 곱 → 치명 → 저항)을 따른다
 // 적: 원소 저항 [화염, 냉기, 번개, 카오스], 방어도·회피 증가 %, 레벨. 피나클 수치는 poe2db 1.0
 const FOE = [
-  { k: '15티어 맵 일반 몬스터', e: 'Tier 15 map monster', g: 0, r: [0, 0, 0, 0], a: 0, ev: 0, lv: 79 },
-  { k: '15티어 맵 보스', e: 'Tier 15 map boss', g: 0, r: [30, 30, 30, 0], a: 0, ev: 0, lv: 79 },
-  { k: '재의 중재자', e: 'The Arbiter of Ash', g: 1, r: [45, -15, 0, 0], a: 20, ev: 0, lv: 74 },
-  { k: '신성의 중재자', e: 'The Arbiter of Divinity', g: 1, r: [-15, 0, 45, 0], a: 40, ev: 0, lv: 79 },
-  { k: '하나인 우리, 제쉬트', e: 'Xesht, We That Are One', g: 1, r: [15, 15, 15, 0], a: 0, ev: 0, lv: 79 },
-  { k: '연무 속의 왕', e: 'King in the Mists', g: 1, r: [0, 0, 0, 0], a: 20, ev: 40, lv: 80 },
-  { k: '쿨레막의 그릇', e: 'Vessel of Kulemak', g: 1, r: [0, 0, 0, 0], a: 50, ev: 0, lv: 79 },
-  { k: '보닥', e: 'The Bodach', g: 1, r: [0, 0, 0, 0], a: 75, ev: 0, lv: 79 },
-  { k: '변이', e: 'The Aberration', g: 1, r: [45, 45, 0, 0], a: 50, ev: 0, lv: 79 },
-  { k: '큰까마귀 협잡꾼', e: 'Raven Trickster', g: 1, r: [0, 0, 0, 0], a: 15, ev: 0, lv: 79 },
+  { k: '15티어 맵 일반 몬스터', e: 'Tier 15 map monster', g: 0, r: [0, 0, 0, 0], a: 0, ev: 0, lv: 79, tier: 'none' },
+  { k: '15티어 맵 보스', e: 'Tier 15 map boss', g: 0, r: [30, 30, 30, 0], a: 0, ev: 0, lv: 79, tier: 'boss' },
+  { k: '재의 중재자', e: 'The Arbiter of Ash', g: 1, r: [45, -15, 0, 0], a: 20, ev: 0, lv: 74, tier: 'pinnacle' },
+  { k: '신성의 중재자', e: 'The Arbiter of Divinity', g: 1, r: [-15, 0, 45, 0], a: 40, ev: 0, lv: 79, tier: 'pinnacle' },
+  { k: '하나인 우리, 제쉬트', e: 'Xesht, We That Are One', g: 1, r: [15, 15, 15, 0], a: 0, ev: 0, lv: 79, tier: 'pinnacle' },
+  { k: '연무 속의 왕', e: 'King in the Mists', g: 1, r: [0, 0, 0, 0], a: 20, ev: 40, lv: 80, tier: 'pinnacle' },
+  { k: '쿨레막의 그릇', e: 'Vessel of Kulemak', g: 1, r: [0, 0, 0, 0], a: 50, ev: 0, lv: 79, tier: 'pinnacle' },
+  { k: '보닥', e: 'The Bodach', g: 1, r: [0, 0, 0, 0], a: 75, ev: 0, lv: 79, tier: 'pinnacle' },
+  { k: '변이', e: 'The Aberration', g: 1, r: [45, 45, 0, 0], a: 50, ev: 0, lv: 79, tier: 'pinnacle' },
+  { k: '큰까마귀 협잡꾼', e: 'Raven Trickster', g: 1, r: [0, 0, 0, 0], a: 15, ev: 0, lv: 79, tier: 'pinnacle' },
   // PoB 설정 적: PoB 코드를 불러오면 그 설정값으로 채운다. 기본값은 PoB 기본 적(피나클 보스, ConfigOptions.lua 2071~2107, Data.lua bossStats)
-  { k: 'PoB 설정 적', e: 'PoB enemy settings', g: 1, r: [50, 50, 50, 0], a: 50, ev: 24.909090909090907, lv: 82, pen: [3, 3, 3, 0], dt: 0, pob: 1 }
+  {
+    k: 'PoB 설정 적',
+    e: 'PoB enemy settings',
+    g: 1,
+    r: [50, 50, 50, 0],
+    a: 50,
+    ev: 24.909090909090907,
+    lv: 82,
+    pen: [3, 3, 3, 0],
+    dt: 0,
+    pob: 1,
+    tier: 'pinnacle'
+  }
 ];
+// 적이 플레이어를 때리는 피해 추정(역방향). PoB ConfigOptions.lua "Is the enemy a Boss?" 드롭다운(None/Boss/Pinnacle/Uber)이
+// 개별 보스 스킬 데이터 없이 "레벨 + 등급"만으로 산출하는 범용 placeholder 피해 배율. 실제 보스별 스킬 피해가 아니라 근사치임
+const BOSS_DMG_MULT = { none: 0.22727272727272727, boss: 0.9090909090909091, pinnacle: 1.8181818181818181, uber: 2.3529411764705883 };
+const BOSS_CHAOS_DIV = { none: 2.5, boss: 2.5, pinnacle: 2.5, uber: 4 }; // 카오스 피해는 물리/원소 placeholder의 1/2.5(우버는 1/4)
+const BOSS_PEN = { none: 0, boss: 0, pinnacle: 3, uber: 8 }; // 원소 저항 관통(PoB bossMultipliers.*Pen)
 const INEV = 0.5;
 // PoB SkillStatMap 3222~3241: 시듦을 거는 스탯
 const WSTAT = /^(withered_on_hit_chance_%|apply_x_wither_on_hit|withered_on_hit_for_2_seconds_%_chance|withered_on_chaos_damage_hit_chance_%|withered_on_hit_chance_%_for_every_100%_target_ailment_threshold_dealt_as_chaos_damage|wither_on_hit_chance_rollovercapped)$/;
@@ -2241,7 +2258,21 @@ function makeCalc(D, E) {
     const L = txt(r, o, nodes, r.E, o.uni);
     return g => Math.round(lvSum(L, g));
   };
-  const api = { lvPlus, lvSum, lower, ON, mix, cry, FOE, GL, parts, stages, granted, objective, nodeVal, calc, pickSup, parse, supMods };
+  // 적이 플레이어를 때리는 평균 피해 추정치(역방향). monsterDamageTable(D.MD) × 등급 배율 기반
+  // 개별 보스 스킬 데이터가 아닌 "레벨+등급" 범용 근사치이며, def.js의 ph/hit/ch(생존 가능 최대 피해)와 비교하는 용도
+  function foeHit(foe, lv = foe.lv) {
+    if (!D.MD) return null;
+    const tier = foe.tier || (foe.g ? 'pinnacle' : 'none'),
+      i = Math.max(0, Math.min(D.MD.length - 1, Math.round(lv) - 1)),
+      base = D.MD[i] * 1.5 * (BOSS_DMG_MULT[tier] ?? BOSS_DMG_MULT.none);
+    return {
+      tier,
+      dmg: Math.round(base), // 물리/원소 공통(PoB는 보스 등급별 placeholder를 단일 피해량으로 취급)
+      chaos: Math.round(base / (BOSS_CHAOS_DIV[tier] ?? 2.5)),
+      pen: BOSS_PEN[tier] ?? 0
+    };
+  }
+  const api = { lvPlus, lvSum, lower, ON, mix, cry, FOE, GL, parts, stages, granted, objective, nodeVal, calc, pickSup, parse, supMods, foeHit };
   return api;
 }
 if (typeof module !== 'undefined') module.exports = makeCalc;

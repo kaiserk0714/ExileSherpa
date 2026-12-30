@@ -28,4 +28,7 @@
 - 스킬젬 중에는 주력 스킬을 돕는 것(버프, 강화, 추가 발동, 적 약화)이 있으므로 돕는 스킬이 쓰는 조건까지 판단에 넣음
 - 1차 완료(2026-12-30): 스킬젬·장비 스킬·전직 스킬 550개 → data/pob-mods/skill-fx.json. 스킬마다 만드는 조건(m), 피해 속성으로 걸 수도 있는 조건(p), 쓰는 조건(u), 돕는 역할(h), 게임 문구, 키워드(kw). 다시 만들기: python3 src/tools/pob/skill-fx.py <PoB 저장소> 후 keywords.py
 - 게임 키워드(밑줄 단어) 197개 → data/pob-mods/keywords.json. PoB KeywordPopups의 게임 정의와 한글 이름. 목록은 src/tools/pob/keywords.txt에서 고침
-- 기제 데이터와 합침(2026-12-30): export.js가 위 두 파일을 읽어 dist/mechanics/catalog.jsonl에 skill_effects(532개)를, term-candidates.jsonl에 keyword 정의(55/59개)를 붙임. catalog에 없는 전직 스킬 18개는 manifest.json의 skill_effect_policy.unmatched_skill_names에 있음
+- 2차 완료(2026-12-30): 보조젬 659개 → data/pob-mods/support-fx.json. 끼울 수 있는 스킬(to, PoB 후위식을 +·|로 바꾼 것), 빼는 스킬(not), 만드는 조건(m), 쓰는 조건(u), 막는 조건(n), 게임 문구, 키워드. 보조젬 효과는 끼운 스킬에만 적용됨. 이미 건 상태를 키우는 문구(강도·지속시간)와 '~할 때' 발동은 '씀'으로 봄. 다시 만들기: python3 src/tools/pob/support-fx.py (skill-fx.py 다음, keywords.py 전)
+- 조건 판별 규칙은 src/tools/pob/condtext.py 하나를 스킬·보조젬이 같이 씀. PoB Lua 표 순서가 매번 달라서 결과가 흔들리던 것을 고정함(같은 이름 PoB 스킬은 숨김이 아닌 본체를 먼저)
+- 조건 연결(2026-12-30): dist/mechanics/condition-usage.jsonl의 조건 174개 중 48개에 provider_ids(만듦·걸 수도 있음·소모로 생김)를 붙임. 대응표는 export.js의 COND_KEYS. 남은 126개는 이동·포위·생명력 상태·장비 착용처럼 스킬이 아니라 장비·패시브·전투 상황이 정하는 조건
+- 기제 데이터와 합침(2026-12-30): export.js가 위 파일들을 읽어 dist/mechanics/catalog.jsonl에 skill_effects(532개)를, term-candidates.jsonl에 keyword 정의(55/59개)를 붙임. catalog에 없는 전직 스킬 18개는 manifest.json의 skill_effect_policy.unmatched_skill_names에 있음

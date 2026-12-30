@@ -1789,7 +1789,11 @@
       "Sand of the Dunes",
       "Tempest of the Snowy Peaks",
       "Vaal Standard"
-    ]
+    ],
+    "support_scope": "support_effects apply only to the supported skill; conditions it makes are made by that skill and count for the whole build",
+    "support_blocks": "blocks: the supported skill can no longer create this condition",
+    "unmatched_support_names": [],
+    "condition_provider_policy": "condition-usage provider_ids: catalog entries whose skill_effects or support_effects make (makes), may make by damage type (may_make), or consume (consumes) a condition. Name-level mapping, not verified in calculations."
   },
   "counts": {
     "active_skill_gems": 225,
@@ -1851,6 +1855,9 @@
     "term_definitions_linked": 55,
     "skill_effects_linked": 532,
     "skill_effects_unmatched": 18,
+    "support_effects_linked": 659,
+    "support_effects_unmatched": 0,
+    "condition_providers_linked": 48,
     "tag_links": 3522,
     "condition_keys": 174,
     "condition_classified": 174,
@@ -1903,6 +1910,7 @@
     "src/data/input/p2db.json",
     "src/data/pob-mods/conds.json",
     "src/data/pob-mods/skill-fx.json",
+    "src/data/pob-mods/support-fx.json",
     "src/data/pob-mods/keywords.json",
     "src/data/affix.json",
     "src/engine/engine.js",

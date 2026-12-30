@@ -4,7 +4,7 @@
   "title": "ExileSherpa mechanics JSONL record definitions",
   "schema_version": 10,
   "record_files": {
-    "catalog.jsonl": "Segmented skill sources with weapon compatibility, ascendancy ownership, and bilingual popup records. skill_effects (from pob-mods/skill-fx.json) lists the conditions a skill makes, may make, and uses, and how it helps other skills.",
+    "catalog.jsonl": "Segmented skill sources with weapon compatibility, ascendancy ownership, and bilingual popup records. skill_effects (from pob-mods/skill-fx.json) lists the conditions a skill makes, may make, and uses, and how it helps other skills. support_effects (from pob-mods/support-fx.json) lists which skills a support gem can support and the conditions it makes, uses, or blocks for the supported skill.",
     "tooltip-lines.jsonl": "Raw bilingual properties, descriptions, modifier lines, quality lines, extra text, and tooltip sections.",
     "term-candidates.jsonl": "Underlined popup tags collected as candidate terms; where the name matches, the game keyword definition from pob-mods/keywords.json is linked (definition_status in_progress).",
     "tag-links.jsonl": "Skill/support-to-tag links from popup data; these are not verified mechanic relationships.",
@@ -773,6 +773,69 @@
             "category_linked",
             "not_provided"
           ]
+        },
+        "support_effects": {
+          "type": "object",
+          "required": [
+            "supports",
+            "excludes",
+            "makes",
+            "uses",
+            "blocks",
+            "keyword_ids",
+            "applies_to",
+            "status"
+          ],
+          "properties": {
+            "supports": {
+              "type": "string"
+            },
+            "excludes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "makes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "uses": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "blocks": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "keyword_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "applies_to": {
+              "const": "supported_skill"
+            },
+            "status": {
+              "enum": [
+                "candidate",
+                "verified"
+              ]
+            }
+          },
+          "additionalProperties": false
         },
         "skill_effects": {
           "type": "object",
@@ -1911,6 +1974,38 @@
             "partial",
             "complete"
           ]
+        },
+        "provider_ids": {
+          "type": "object",
+          "required": [
+            "makes",
+            "may_make",
+            "consumes"
+          ],
+          "properties": {
+            "makes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "may_make": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "consumes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false
         },
         "analysis_status": {
           "enum": [

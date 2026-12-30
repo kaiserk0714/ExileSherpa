@@ -61,13 +61,14 @@ for f in glob.glob(P+'Data/Mod*.lua'):
 BY={}
 for sid,s in g.skills.items():
     if not s.support and s.name: BY.setdefault(nz(s.name),[]).append(sid)
+for v in BY.values(): v.sort(key=lambda i:(bool(g.skills[i].hidden),i))  # Lua 표는 순서가 매번 달라서 고정한다. PoB가 숨긴 하위 스킬보다 본체를 먼저
 ALL=[{**q,'o':'gem'} for q in D['G']]+[{**q,'o':'grant'} for q in D['GR']]
 hv={nz(q['n']) for q in ALL}
 for n in [*FROM,*[k for k in ES if tx(k)==k and nz(k) not in {AL.get(nz(x),nz(x)) for x in FROM}]]:
     if nz(n) in hv: continue
     hv.add(nz(n)); ids=BY.get(nz(n)) or BY.get(AL.get(nz(n),'')) or []
     e=g.skills[ids[0]] if ids else None; t=tx(n)
-    ALL.append({'n':n,'k':KOG.get(n) or (KS[t]['n'] if t and t in KS else n),'e':ids[0] if ids else None,'st':[k for k in (e.skillTypes or {})] if e else [],'d':(e.description if e and e.description else '') or (' '.join([*(ES[t].get('d') or []),*[y for x in ES[t].get('tb') or [] for y in (x.get('d') or [])]]) if t else ''),'w':'','o':'grant'})
+    ALL.append({'n':n,'k':KOG.get(n) or (KS[t]['n'] if t and t in KS else n),'e':ids[0] if ids else None,'st':sorted(k for k in (e.skillTypes or {})) if e else [],'d':(e.description if e and e.description else '') or (' '.join([*(ES[t].get('d') or []),*[y for x in ES[t].get('tb') or [] for y in (x.get('d') or [])]]) if t else ''),'w':'','o':'grant'})
 out={};miss=[]
 for q in ALL:
     s=g.skills[q['e']] if q['e'] else None
@@ -86,33 +87,12 @@ for q in ALL:
         if ss.baseMods:
             for _,v in ss.baseMods.items(): mods.append(['base',py(v)])
     out[q['n']]={'k':q['k'],'st':q['st'],'d':q['d'],'stats':st,'mods':mods,'never':sorted(set.intersection(*nv)) if nv else []}
-# 상태 이름: 설명에서 찾는 꼴
-O={'bleed':r'bleed(?:ing|s)?|lacerat\w+','bloodloss':r'blood loss','ignite':r'ignit(?:e|es|ed|ing)(?! ground)','shock':r'shock(?:s|ed|ing)?(?!\w| ground)','freeze':r'fr(?:ee|o)z(?:e|es|en|ing)','chill':r'chill(?:s|ed|ing)?(?! ground)','electrocute':r'electrocut\w+','hstun':r'heav(?:y|ily) stun(?:s|ned|ning)?','pin':r'pin(?:s|ned|ning)\b','daze':r'daz(?:e|ed|ing)\b','poison':r'poison\w*','blind':r'blind(?:s|ed|ing)?\b','maim':r'maim\w*','hinder':r'hinder\w*','parried':r'parried','armbreak':r'(?:fully )?brok(?:en|ing) (?:an enemy\'s )?armour|break(?:ing)?(?: enem\w+| their)? armour|fully breaking an enemy\'s armour','endurance':r'endurance charges?','frenzy':r'frenzy charges?','power':r'power charges?','rage':r'rage\b','glory':r'glory','combo':r'combo\b','inf_fire':r'fire[- ]infus\w+','inf_cold':r'cold[- ]infus\w+','inf_light':r'lightning[- ]infus\w+','corpse':r'corpses?\b','jagged':r'jagged ground','curse':r'curses?\b|cursed','mark':r'marks?\b|marked','exposure':r'exposure','wither':r'withers?\b'}
-PR=re.compile(r'primed(?: for (?:heavy )?(stun|freeze))?',re.I)
-VU=r'(?:consum(?:e|es|ing)|expend(?:ing|ed)?|spend(?:s|ing)?|detonate|using glory)'
+from condtext import O, PR, VU, scan, CAT, cat
 ACT=out;out={}
 def add(z,side,k,src): z[side].setdefault(k,[]); (src in z[side][k]) or z[side][k].append(src)
 for q in ALL:
     z={'m':{},'p':{},'u':{}}
-    for s in re.split(r'(?<=[.])\s+',q['d']):
-        low=s.lower()
-        for m in PR.finditer(low): add(z,'u','primed_'+(m[1] or 'stun'),s)
-        for k,p in O.items():
-            for m in re.finditer(r'\b(?:'+p+')',low):
-                a=low[:m.start()];b=low[m.end():];w=m[0]
-                # 앞쪽 가까운 동사(소모)와 뒤쪽 꼴로 '쓰는 것'을 가른다
-                near=re.split(r'\bto (?!explode)|\bcausing\b|, creating|\band grant|\bgrant|\bif an? ',a)[-1]
-                u=bool(re.search(VU+r'(?! bolts)[^.]*$',near))
-                adj=w.endswith(('ed','en')) or k in('parried',)
-                if adj and re.match(r' (?:enem|target|or \w+ (?:enem|target))|,',b): u=1
-                if re.search(r'(?:to|if the target is|when|against|currently|when the marked target is|from an?|a|when they are|next) $',a) and adj: u=1
-                if re.search(r'enem(?:y|ies) (?:with|affected by) $',a): u=1
-                if re.search(r'(?:when you|by|if you) (?:[a-z]+, |[a-z]+ or |inflicting )*$',a) and k in('ignite','shock','freeze','electrocute','pin','hstun'): u=1;
-                if k=='bloodloss' or (k=='rage' and re.search(r'based on their $|offer your ',a)): u=1
-                if k in('glory','combo'):
-                    u=0 if re.search(r'(?:build|builds) $',a) else 1
-                if re.search(r'cannot (?:create )?$|can be(?:come)? $|remove (?:curses and )?$|if you already have .*',a) or (k=='hstun' and 'being hit' in a): continue
-                add(z,'u' if u else 'm',k,s)
+    scan(q['d'],lambda side,k,src:add(z,side,k,src))
     st=set(q['st'])
     for t,k in {'Shapeshift':'shapeshift','SummonsTotem':'totem','Warcry':'warcry','Companion':'companion','CreatesCompanion':'companion','Banner':'banner','Channel':'channel'}.items():
         if t in st: add(z,'m',k,'태그 '+t)
@@ -156,14 +136,6 @@ for L in HELP.values():
         for t in re.split(r'[+|]',to):
             t=t.lstrip('!'); assert t=='*' or t[:2]=='w:' or t in TAGS,t
 
-# 효과 문구의 종류. 위에서부터 먼저 맞는 것
-CAT=[('need',r'requires? |to use$|consum|expend|spend|cannot be used|only (?:be )?use|costs? '),('trig',r'trigger|energy(?! shield)'),('conv',r'convert|as extra|gain .*% of .* as'),('minion',r'minion|skeleton|spectre|reviv|companion|command'),
-('ail',r'bleed|ignit|shock|freez|chill|poison|electrocut|stun|pin\b|pinn|daz|blind|maim|hinder|slow|exposure|curse|mark|break|broken|wither|sunder|riven|knock|immobil|flammab|magnitude|ailment|taunt|intimidat|impal|parried|debuff|decay'),
-('gain',r'charge|rage\b|glory|infusion|remnant|combo|darkness|mana|spirit|flask'),('def',r'life|energy shield|armour|evasion|block|guard|resist|ward|recover|regenerat|damage taken|leech'),
-('buff',r'buff|you (?:have|gain|deal)|grants? |allies|your |aura|presence|empower'),('dmg',r'damage|critical|penetrat|hits?\b'),('geo',r'radius|metre|area|projectile|chain|pierc|fork|arrow|fissure|aftershock|wave|split|spread|number|angle|bolt|additional|maximum'),('time',r'duration|second|cooldown|speed|delay|time|interval|stage')]
-def cat(t):
-    t=t.lower()
-    return next((k for k,p in CAT if re.search(p,t)),'etc')
 def fxs(n):
     t=tx(n)
     if not t: return None

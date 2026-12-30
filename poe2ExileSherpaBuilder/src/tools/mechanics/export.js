@@ -933,6 +933,63 @@ for (const [name, fx] of Object.entries(skillFx)) {
   };
 }
 skillFxUnmatched.sort();
+
+// 보조젬 효과(pob-mods/support-fx.json)를 support_gem에 붙인다. 효과는 끼운 스킬에만 적용된다
+const supportFx = read(path.join('pob-mods', 'support-fx.json'));
+const supportRows = catalog.filter(x => x.kind === 'support_gem');
+const supportById = new Map(supportRows.map(x => [x.id, x]));
+const supportByName = new Map(supportRows.map(x => [fxKey(x.name.en), x]));
+const supportFxUnmatched = [];
+for (const [name, fx] of Object.entries(supportFx)) {
+  const row = supportById.get(fx.id) || supportByName.get(fxKey(name));
+  if (!row) { supportFxUnmatched.push(name); continue; }
+  row.support_effects = {
+    supports: fx.to,
+    excludes: fx.not || [],
+    makes: [...(fx.m || [])].sort(),
+    uses: [...(fx.u || [])].sort(),
+    blocks: [...(fx.n || [])].sort(),
+    keyword_ids: fx.kw || [],
+    applies_to: 'supported_skill',
+    status: 'candidate'
+  };
+}
+supportFxUnmatched.sort();
+
+// 조건마다 만드는 쪽을 잇는다: 스킬·보조젬의 조건 이름 → PoB 조건 키
+const COND_KEYS = {
+  bleed: ['enemy:Bleeding'], ignite: ['enemy:Ignited', 'enemy:Burning', 'IgnitedEnemyRecently'], shock: ['enemy:Shocked', 'ShockedEnemyRecently'],
+  chill: ['enemy:Chilled', 'ChilledEnemyRecently'], freeze: ['enemy:Frozen', 'enemy:Immobilised'], electrocute: ['enemy:Electrocuted', 'enemy:Immobilised'],
+  hstun: ['enemy:HeavyStunned', 'enemy:Stunned', 'StunnedEnemyRecently', 'enemy:Immobilised'], pin: ['enemy:Pinned', 'PinnedEnemyRecently', 'enemy:Immobilised'],
+  daze: ['enemy:Dazed'], poison: ['enemy:Poisoned', 'PoisonAppliedRecently'], blind: ['enemy:Blinded'], maim: ['enemy:Maimed'], hinder: ['enemy:Hindered'],
+  armbreak: ['enemy:ArmourFullyBroken', 'ArmourFullyBroken'], exposure: ['enemy:HasExposure'], curse: ['enemy:Cursed'], mark: ['enemy:Marked', 'CastMarkRecently'],
+  parried: ['ParriedRecently'], endurance: ['RemovableEnduranceCharge'], frenzy: ['RemovableFrenzyCharge'], power: ['RemovablePowerCharge', 'GainedPowerChargeRecently'],
+  rage: ['Rage', 'RageEffect'], combo: ['ComboStacks'], shapeshift: ['Shapeshifted', 'ShapeshiftToAnimal'], totem: ['HaveTotem', 'SummonedTotemRecently'],
+  warcry: ['WarcryUsedRecently'], channel: ['Channelling'], companion: ['CompanionInPresence'], banner: ['BannerPlanted'], empower: ['Empowered']
+};
+// 소모해서 생기는 조건
+const COND_KEYS_FROM_USE = { corpse: ['ConsumedCorpseRecently'], inf_fire: ['InfusionConsumedRecently'], inf_cold: ['InfusionConsumedRecently'], inf_light: ['InfusionConsumedRecently'], glory: ['UsedGlorySkillInPast20Sec'] };
+const conditionByKey = new Map(conditionUsage.map(x => [x.key, x]));
+const addProvider = (keys, via, id) => {
+  for (const key of keys || []) {
+    const row = conditionByKey.get(key);
+    if (!row) continue;
+    row.provider_ids = row.provider_ids || { makes: [], may_make: [], consumes: [] };
+    if (!row.provider_ids[via].includes(id)) row.provider_ids[via].push(id);
+  }
+};
+for (const row of catalog) {
+  const fx = row.skill_effects || row.support_effects;
+  if (!fx) continue;
+  for (const c of fx.makes) addProvider(COND_KEYS[c], 'makes', row.id);
+  for (const c of fx.may_make || []) addProvider(COND_KEYS[c], 'may_make', row.id);
+  for (const c of fx.uses) addProvider(COND_KEYS_FROM_USE[c], 'consumes', row.id);
+}
+for (const row of conditionUsage) {
+  if (!row.provider_ids) continue;
+  for (const v of Object.values(row.provider_ids)) v.sort();
+  row.provider_mapping_status = 'partial';
+}
 catalog.sort((a, b) => a.kind.localeCompare(b.kind) || a.id.localeCompare(b.id));
 equipmentSources.sort((a, b) => a.id.localeCompare(b.id));
 gearEffects.sort((a, b) => a.id.localeCompare(b.id));
@@ -1062,7 +1119,7 @@ writeJson('schema.json', {
   title: 'ExileSherpa mechanics JSONL record definitions',
   schema_version: 10,
   record_files: {
-    'catalog.jsonl': 'Segmented skill sources with weapon compatibility, ascendancy ownership, and bilingual popup records. skill_effects (from pob-mods/skill-fx.json) lists the conditions a skill makes, may make, and uses, and how it helps other skills.',
+    'catalog.jsonl': 'Segmented skill sources with weapon compatibility, ascendancy ownership, and bilingual popup records. skill_effects (from pob-mods/skill-fx.json) lists the conditions a skill makes, may make, and uses, and how it helps other skills. support_effects (from pob-mods/support-fx.json) lists which skills a support gem can support and the conditions it makes, uses, or blocks for the supported skill.',
     'tooltip-lines.jsonl': 'Raw bilingual properties, descriptions, modifier lines, quality lines, extra text, and tooltip sections.',
     'term-candidates.jsonl': 'Underlined popup tags collected as candidate terms; where the name matches, the game keyword definition from pob-mods/keywords.json is linked (definition_status in_progress).',
     'tag-links.jsonl': 'Skill/support-to-tag links from popup data; these are not verified mechanic relationships.',
@@ -1199,6 +1256,21 @@ writeJson('schema.json', {
         source_item_ids: { type: 'array', items: { type: 'string' }, uniqueItems: true },
         source_node_ids: { type: 'array', items: { type: 'integer' }, uniqueItems: true },
         source_mapping_status: { enum: ['candidate', 'partial', 'unmapped', 'node_linked', 'category_linked', 'not_provided'] },
+        support_effects: {
+          type: 'object',
+          required: ['supports', 'excludes', 'makes', 'uses', 'blocks', 'keyword_ids', 'applies_to', 'status'],
+          properties: {
+            supports: { type: 'string' },
+            excludes: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+            makes: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+            uses: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+            blocks: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+            keyword_ids: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+            applies_to: { const: 'supported_skill' },
+            status: { enum: ['candidate', 'verified'] }
+          },
+          additionalProperties: false
+        },
         skill_effects: {
           type: 'object',
           required: ['makes', 'may_make', 'uses', 'helps', 'keyword_ids', 'status'],
@@ -1397,6 +1469,16 @@ writeJson('schema.json', {
         condition_classification_note: { type: 'string' },
         consumer_node_ids: { type: 'array', items: { type: 'string' }, uniqueItems: true },
         provider_mapping_status: { enum: ['not_started', 'partial', 'complete'] },
+        provider_ids: {
+          type: 'object',
+          required: ['makes', 'may_make', 'consumes'],
+          properties: {
+            makes: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+            may_make: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+            consumes: { type: 'array', items: { type: 'string' }, uniqueItems: true }
+          },
+          additionalProperties: false
+        },
         analysis_status: { enum: ['not_started', 'in_progress', 'verified', 'unresolved'] },
         source_refs: { type: 'array', minItems: 1, items: { $ref: '#/$defs/sourceRef' } }
       },
@@ -1509,7 +1591,11 @@ const manifest = {
     source: 'src/data/pob-mods/skill-fx.json (src/tools/pob/skill-fx.py)',
     condition_keys: 'makes: the skill reliably creates it; may_make: its damage type can create it; uses: it needs or consumes it',
     help_roles: { buff: 'buff', emp: 'empowers next skills', trig: 'triggers extra effects', weak: 'weakens enemies' },
-    unmatched_skill_names: skillFxUnmatched
+    unmatched_skill_names: skillFxUnmatched,
+    support_scope: 'support_effects apply only to the supported skill; conditions it makes are made by that skill and count for the whole build',
+    support_blocks: 'blocks: the supported skill can no longer create this condition',
+    unmatched_support_names: supportFxUnmatched,
+    condition_provider_policy: 'condition-usage provider_ids: catalog entries whose skill_effects or support_effects make (makes), may make by damage type (may_make), or consume (consumes) a condition. Name-level mapping, not verified in calculations.'
   },
   counts: {
     active_skill_gems: core.G.filter(x => !(x.sp > 0)).length,
@@ -1562,6 +1648,9 @@ const manifest = {
     term_definitions_linked: terms.filter(x => x.keyword).length,
     skill_effects_linked: catalog.filter(x => x.skill_effects).length,
     skill_effects_unmatched: skillFxUnmatched.length,
+    support_effects_linked: catalog.filter(x => x.support_effects).length,
+    support_effects_unmatched: supportFxUnmatched.length,
+    condition_providers_linked: conditionUsage.filter(x => x.provider_ids).length,
     tag_links: relations.length,
     condition_keys: conditionUsage.length,
     condition_classified: conditionUsage.filter(x => x.condition_classification_status === 'candidate').length,
@@ -1575,7 +1664,7 @@ const manifest = {
     { id: 'player', label: '플레이어', views: ['passive-nodes', 'skill-gems', 'support-gems', 'spirit-gems', 'ascendancy-skills', 'equipment-skills', 'equipment', 'gear-effects', 'affixes', 'implicit-options', 'terms', 'conditions', 'issues', 'weights', 'unclassified'] },
     { id: 'monster', label: '몬스터', views: ['monster-bases', 'monster-levels', 'pob-spectres', 'monster-modifiers'], coverage_status: 'partial_reference_summary' }
   ],
-  generated_from: ['src/data/data.json', 'src/data/skills.json', 'src/data/skills.en.json', 'src/data/ggg-tree/data.json', 'src/data/ggg-tree/VERSION.txt', 'src/data/input/p2db.json', 'src/data/pob-mods/conds.json', 'src/data/pob-mods/skill-fx.json', 'src/data/pob-mods/keywords.json', 'src/data/affix.json', 'src/engine/engine.js', 'src/tools/mechanics/monster-modifiers.json', 'src/tools/mechanics/monster-modifier-values.json', 'src/tools/mechanics/poe2db-monsters.json', 'src/tools/mechanics/pob-spectres.json'],
+  generated_from: ['src/data/data.json', 'src/data/skills.json', 'src/data/skills.en.json', 'src/data/ggg-tree/data.json', 'src/data/ggg-tree/VERSION.txt', 'src/data/input/p2db.json', 'src/data/pob-mods/conds.json', 'src/data/pob-mods/skill-fx.json', 'src/data/pob-mods/support-fx.json', 'src/data/pob-mods/keywords.json', 'src/data/affix.json', 'src/engine/engine.js', 'src/tools/mechanics/monster-modifiers.json', 'src/tools/mechanics/monster-modifier-values.json', 'src/tools/mechanics/poe2db-monsters.json', 'src/tools/mechanics/pob-spectres.json'],
   files: ['index.html', 'mechanics-data.js', 'schema.json', 'manifest.json', 'catalog.jsonl', 'tooltip-lines.jsonl', 'term-candidates.jsonl', 'tag-links.jsonl', 'equipment-sources.jsonl', 'gear-effects.jsonl', 'affix-sources.jsonl', 'monster-modifiers.jsonl', 'passive-nodes.jsonl', 'monster-bases.jsonl', 'monster-levels.jsonl', 'pob-spectres.jsonl', 'granted-skills.jsonl', 'condition-usage.jsonl', 'data-pool-issues.jsonl']
 };
 writeJson('manifest.json', manifest);

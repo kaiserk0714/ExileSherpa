@@ -20736,8 +20736,8 @@ const szTop = o => {
   };
 const szNew = (k, n, c) => {
     SZ = { k, n, b: c.b, q: c.q || 0, L: c.m.map(z => [...z]), c: c.c ? 1 : 0, pk: {}, cat: 1, fx: [...(c.fx || [])] };
-    // 호신부 접두·접미 칸 수: 지금 붙은 옵션 수만큼 열어 둔다(최소 1, 최대 3)
-    SZ.xs = [0, 1].map(p => Math.max(1, SZ.L.filter(z => szSd(z) === p).length));
+    // 고유가 아닌 호신부·플라스크는 접두 1, 접미 1. 예전에 더 넣어 둔 것은 쪽마다 첫 옵션만 남긴다
+    SZ.L = SZ.L.filter((z, i, A) => A.findIndex(q => szSd(q) === szSd(z)) === i);
   },
   szC = () => ({
     b: SZ.b,
@@ -20771,7 +20771,7 @@ function szJ(J, o = {}) {
 }
 const szN = p => SZ.L.filter(z => (szJw() ? z.o && !!z.o.p === !!p : szSd(z) === p)).length,
   szHas = ro => SZ.L.find(z => z.o?.ro === ro),
-  szMx = p => (!szJw() ? (szF() ? 1 : Math.min(3, SZ.xs?.[p ? 1 : 0] || 1)) : SZ.u ? Math.max(2, szN(p)) : 2 + (SZ.c === (p ? 'p' : 's') ? 1 : 0) + (szHas(p ? 'pa' : 'sa') ? 1 : 0)),
+  szMx = p => (!szJw() ? 1 : SZ.u ? Math.max(2, szN(p)) : 2 + (SZ.c === (p ? 'p' : 's') ? 1 : 0) + (szHas(p ? 'pa' : 'sa') ? 1 : 0)),
   szOp = p => !SZ.c || (szJw() && SZ.c === (p ? 'p' : 's'));
 // 제련된 기폭제와 '접두·접미 효과 증가'로 각 옵션이 몇 배가 되는지
 const szK = z => {
@@ -20920,7 +20920,7 @@ function szLeft() {
         op = szOp(c);
       return sec(
         c,
-        `<button class="h" data-sz="cat:${c}" aria-pressed="${SZ.cat === c}"><b class="${SMC[c]}x">${SMN[c]}</b><span>${L.length} / ${m}${op ? '' : ' (locked)'}</span></button>${L.map(([z, i]) => szSl(z, i)).join('')}${szAd(c, `Add ${SMN[c]}`, !op).repeat(Math.max(0, m - L.length))}${!jw && !szF() && m < 3 && !SZ.c ? `<div class="sl em0"><button class="em" data-sz="xs:${c}">+ Open ${SMN[c]} slot (max 3)</button></div>` : ''}`
+        `<button class="h" data-sz="cat:${c}" aria-pressed="${SZ.cat === c}"><b class="${SMC[c]}x">${SMN[c]}</b><span>${L.length} / ${m}${op ? '' : ' (locked)'}</span></button>${L.map(([z, i]) => szSl(z, i)).join('')}${szAd(c, `Add ${SMN[c]}`, !op).repeat(Math.max(0, m - L.length))}`
       );
     };
   const ot = jw ? SZ.L.map((z, i) => [z, i]).filter(([z]) => !z.o) : [],
@@ -21090,7 +21090,7 @@ function szMid() {
     hint = '',
     n = 0;
   if (!jw) {
-    hint = lk ? 'Corrupted, so it can\'t be changed. Press Uncorrupt to edit.' : szF() ? 'Up to 1 prefix and 1 suffix.' : `Up to ${szMx(1)} prefixes and ${szMx(0)} suffixes. Open more slots on the left.`;
+    hint = lk ? 'Corrupted, so it can\'t be changed. Press Uncorrupt to edit.' : 'Up to 1 prefix and 1 suffix.';
     const A = szA();
     n = A.length;
     G = [1, 0].map(p => ({
@@ -21268,13 +21268,6 @@ function szAct(v) {
     const op = szG.some(k => !smShut.has(k));
     szG.forEach(k => (op ? smShut.add(k) : smShut.delete(k)));
     szUp(f);
-    return;
-  }
-  if (c === 'xs') {
-    const p = +a ? 1 : 0;
-    SZ.xs = [...(SZ.xs || [1, 1])];
-    SZ.xs[p] = Math.min(3, (SZ.xs[p] || 1) + 1);
-    szUp();
     return;
   }
   if (c === 'fxa') {
@@ -22464,7 +22457,7 @@ nbFill = function (k) {
       return;
     }
     if (plE()) {
-      $('gpH').innerHTML = `<div class="nbar"><button class="btn go" data-nf="all">Fill recommended</button></div>`;
+      $('gpH').innerHTML = `<div class="nbar"><button class="btn go" data-nf="all">Fill recommended</button><button class="btn" data-nf="prv"${plK() > 0 ? '' : ' disabled'} title="Overwrites this stage's passives with the previous stage's">Copy previous stage passives</button><button class="btn" data-nb="p"${plUok() ? '' : ' disabled'} title="Reverts the last passive change">Undo</button></div>`;
       return;
     }
     const g = GM ? gpNow() : null,
@@ -23777,6 +23770,25 @@ function plOrd(C, A, B, st) {
 }
 const plSy = () => ({ off: 'Damage', bal: 'Balanced', def: 'Defence' })[S.style] || 'Balanced',
   plNow9 = p => p.n.map(z => z[0] + ':' + z[1]).sort();
+// 이전 구간 패시브 가져오기: 바로 앞 단계의 노드·능력치·세트 설정을 지금 단계에 덮어쓴다. 되돌리기로 되돌린다
+function plPrv9() {
+  if (gyB || !plE()) return;
+  const L = gyG().sg,
+    k = plK();
+  if (!k) return say('The first stage has no previous stage to copy from.');
+  const j = plCut(L, k - 1),
+    p = L[j].pl,
+    q = L[k].pl;
+  if (p.c !== q.c) return say('Can\'t copy: the previous stage uses a different class.');
+  if (JSON.stringify(plNow9(p)) === JSON.stringify(plNow9(q)) && JSON.stringify(p.at || {}) === JSON.stringify(q.at || {}))
+    return say('Already the same passives as the previous stage.');
+  gyFlush();
+  plSnap();
+  L[k].pl = { ...plNew(q.c, p, q.au ? { au: 1 } : {}), n: p.n.map(z => [...z]), e: 1 };
+  plNc(L[j], L[k]);
+  plDone(k);
+  say(`Copied the passives from stage ${j + 1}. Use Undo to revert.`);
+}
 async function plFill(all) {
   if (gyB || !plE()) return;
   const g = gyG(),
@@ -23885,6 +23897,7 @@ async function plFill(all) {
       return;
     }
     if (!plE() || k === 'a') return f0(k);
+    if (k === 'prv') return plPrv9();
     plFill(k === 'all');
   };
   const b0 = nbBack;

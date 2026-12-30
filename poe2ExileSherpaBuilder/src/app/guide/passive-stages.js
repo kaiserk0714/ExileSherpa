@@ -586,6 +586,25 @@ function plOrd(C, A, B, st) {
 }
 const plSy = () => ({ off: '화력', bal: '균형', def: '생존' })[S.style] || '균형',
   plNow9 = p => p.n.map(z => z[0] + ':' + z[1]).sort();
+// 이전 구간 패시브 가져오기: 바로 앞 단계의 노드·능력치·세트 설정을 지금 단계에 덮어쓴다. 되돌리기로 되돌린다
+function plPrv9() {
+  if (gyB || !plE()) return;
+  const L = gyG().sg,
+    k = plK();
+  if (!k) return say('첫 구간은 가져올 앞 구간이 없어요.');
+  const j = plCut(L, k - 1),
+    p = L[j].pl,
+    q = L[k].pl;
+  if (p.c !== q.c) return say('앞 구간과 직업이 달라서 패시브를 가져올 수 없어요.');
+  if (JSON.stringify(plNow9(p)) === JSON.stringify(plNow9(q)) && JSON.stringify(p.at || {}) === JSON.stringify(q.at || {}))
+    return say('이미 앞 구간과 같은 패시브예요.');
+  gyFlush();
+  plSnap();
+  L[k].pl = { ...plNew(q.c, p, q.au ? { au: 1 } : {}), n: p.n.map(z => [...z]), e: 1 };
+  plNc(L[j], L[k]);
+  plDone(k);
+  say(`${j + 1}구간 패시브를 가져왔어요. 되돌리기로 되돌릴 수 있어요.`);
+}
 async function plFill(all) {
   if (gyB || !plE()) return;
   const g = gyG(),
@@ -694,6 +713,7 @@ async function plFill(all) {
       return;
     }
     if (!plE() || k === 'a') return f0(k);
+    if (k === 'prv') return plPrv9();
     plFill(k === 'all');
   };
   const b0 = nbBack;

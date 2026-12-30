@@ -9,7 +9,7 @@
       return;
     }
     if (plE()) {
-      $('gpH').innerHTML = `<div class="nbar"><button class="btn go" data-nf="all">추천 패시브 채우기</button></div>`;
+      $('gpH').innerHTML = `<div class="nbar"><button class="btn go" data-nf="all">추천 패시브 채우기</button><button class="btn" data-nf="prv"${plK() > 0 ? '' : ' disabled'} title="바로 앞 구간의 패시브를 이 구간에 그대로 덮어써요">이전 구간 패시브 가져오기</button><button class="btn" data-nb="p"${plUok() ? '' : ' disabled'} title="패시브를 바꾸기 전으로 한 단계 되돌려요">되돌리기</button></div>`;
       return;
     }
     const g = GM ? gpNow() : null,

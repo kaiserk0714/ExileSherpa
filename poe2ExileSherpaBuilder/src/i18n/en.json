@@ -4302,5 +4302,12 @@
 "퀘스트": "Quest",
 "퀘스트 보상 확인 · §": "Quest rewards · §",
 "퀘스트 정신력": "Quest spirit",
-"퀘스트 패시브": "Quest points"
+"퀘스트 패시브": "Quest points",
+"§구간 패시브를 가져왔어요. 되돌리기로 되돌릴 수 있어요.": "Copied the passives from stage §. Use Undo to revert.",
+"바로 앞 구간의 패시브를 이 구간에 그대로 덮어써요": "Overwrites this stage's passives with the previous stage's",
+"앞 구간과 직업이 달라서 패시브를 가져올 수 없어요.": "Can't copy: the previous stage uses a different class.",
+"이미 앞 구간과 같은 패시브예요.": "Already the same passives as the previous stage.",
+"이전 구간 패시브 가져오기": "Copy previous stage passives",
+"첫 구간은 가져올 앞 구간이 없어요.": "The first stage has no previous stage to copy from.",
+"패시브를 바꾸기 전으로 한 단계 되돌려요": "Reverts the last passive change"
 }

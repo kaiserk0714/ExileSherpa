@@ -219,8 +219,8 @@ const szTop = o => {
   };
 const szNew = (k, n, c) => {
     SZ = { k, n, b: c.b, q: c.q || 0, L: c.m.map(z => [...z]), c: c.c ? 1 : 0, pk: {}, cat: 1, fx: [...(c.fx || [])] };
-    // 호신부 접두·접미 칸 수: 지금 붙은 옵션 수만큼 열어 둔다(최소 1, 최대 3)
-    SZ.xs = [0, 1].map(p => Math.max(1, SZ.L.filter(z => szSd(z) === p).length));
+    // 고유가 아닌 호신부·플라스크는 접두 1, 접미 1. 예전에 더 넣어 둔 것은 쪽마다 첫 옵션만 남긴다
+    SZ.L = SZ.L.filter((z, i, A) => A.findIndex(q => szSd(q) === szSd(z)) === i);
   },
   szC = () => ({
     b: SZ.b,
@@ -254,7 +254,7 @@ function szJ(J, o = {}) {
 }
 const szN = p => SZ.L.filter(z => (szJw() ? z.o && !!z.o.p === !!p : szSd(z) === p)).length,
   szHas = ro => SZ.L.find(z => z.o?.ro === ro),
-  szMx = p => (!szJw() ? (szF() ? 1 : Math.min(3, SZ.xs?.[p ? 1 : 0] || 1)) : SZ.u ? Math.max(2, szN(p)) : 2 + (SZ.c === (p ? 'p' : 's') ? 1 : 0) + (szHas(p ? 'pa' : 'sa') ? 1 : 0)),
+  szMx = p => (!szJw() ? 1 : SZ.u ? Math.max(2, szN(p)) : 2 + (SZ.c === (p ? 'p' : 's') ? 1 : 0) + (szHas(p ? 'pa' : 'sa') ? 1 : 0)),
   szOp = p => !SZ.c || (szJw() && SZ.c === (p ? 'p' : 's'));
 // 제련된 기폭제와 '접두·접미 효과 증가'로 각 옵션이 몇 배가 되는지
 const szK = z => {
@@ -403,7 +403,7 @@ function szLeft() {
         op = szOp(c);
       return sec(
         c,
-        `<button class="h" data-sz="cat:${c}" aria-pressed="${SZ.cat === c}"><b class="${SMC[c]}x">${SMN[c]}</b><span>${L.length} / ${m}${op ? '' : ' (잠김)'}</span></button>${L.map(([z, i]) => szSl(z, i)).join('')}${szAd(c, `${SMN[c]} 추가`, !op).repeat(Math.max(0, m - L.length))}${!jw && !szF() && m < 3 && !SZ.c ? `<div class="sl em0"><button class="em" data-sz="xs:${c}">+ ${SMN[c]} 칸 열기 (최대 3)</button></div>` : ''}`
+        `<button class="h" data-sz="cat:${c}" aria-pressed="${SZ.cat === c}"><b class="${SMC[c]}x">${SMN[c]}</b><span>${L.length} / ${m}${op ? '' : ' (잠김)'}</span></button>${L.map(([z, i]) => szSl(z, i)).join('')}${szAd(c, `${SMN[c]} 추가`, !op).repeat(Math.max(0, m - L.length))}`
       );
     };
   const ot = jw ? SZ.L.map((z, i) => [z, i]).filter(([z]) => !z.o) : [],

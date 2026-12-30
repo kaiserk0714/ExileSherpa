@@ -1,3 +1,9 @@
+# 1.75.2 | 2026-12-31 | Change
+## Copy previous stage passives, charm slot fix
+- Added Copy previous stage passives to the guide passive screen. It overwrites this stage with the previous stage's nodes, attributes and weapon set settings
+- Added an Undo button to the passive screen. It reverts copying, recommended fill and node changes one step at a time
+- Removed opening extra charm prefix/suffix slots. Non-unique charms are back to 1 prefix and 1 suffix, as in game. Fixed properties stay
+
 # 1.75.1 | 2026-12-31 | Add
 ## Guide maker fixes and new features
 - Added Reset Guide to the guide menu. Deleting, creating or resetting a guide now also clears old data from Build Analysis, DPS and Survival

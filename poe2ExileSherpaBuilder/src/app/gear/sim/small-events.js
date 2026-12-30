@@ -67,13 +67,6 @@ function szAct(v) {
     szUp(f);
     return;
   }
-  if (c === 'xs') {
-    const p = +a ? 1 : 0;
-    SZ.xs = [...(SZ.xs || [1, 1])];
-    SZ.xs[p] = Math.min(3, (SZ.xs[p] || 1) + 1);
-    szUp();
-    return;
-  }
   if (c === 'fxa') {
     const v = ($('sz-fx')?.value || '').trim();
     if (!v) return;

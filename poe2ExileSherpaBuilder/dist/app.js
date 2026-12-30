@@ -20738,8 +20738,8 @@ const szTop = o => {
   };
 const szNew = (k, n, c) => {
     SZ = { k, n, b: c.b, q: c.q || 0, L: c.m.map(z => [...z]), c: c.c ? 1 : 0, pk: {}, cat: 1, fx: [...(c.fx || [])] };
-    // 호신부 접두·접미 칸 수: 지금 붙은 옵션 수만큼 열어 둔다(최소 1, 최대 3)
-    SZ.xs = [0, 1].map(p => Math.max(1, SZ.L.filter(z => szSd(z) === p).length));
+    // 고유가 아닌 호신부·플라스크는 접두 1, 접미 1. 예전에 더 넣어 둔 것은 쪽마다 첫 옵션만 남긴다
+    SZ.L = SZ.L.filter((z, i, A) => A.findIndex(q => szSd(q) === szSd(z)) === i);
   },
   szC = () => ({
     b: SZ.b,
@@ -20773,7 +20773,7 @@ function szJ(J, o = {}) {
 }
 const szN = p => SZ.L.filter(z => (szJw() ? z.o && !!z.o.p === !!p : szSd(z) === p)).length,
   szHas = ro => SZ.L.find(z => z.o?.ro === ro),
-  szMx = p => (!szJw() ? (szF() ? 1 : Math.min(3, SZ.xs?.[p ? 1 : 0] || 1)) : SZ.u ? Math.max(2, szN(p)) : 2 + (SZ.c === (p ? 'p' : 's') ? 1 : 0) + (szHas(p ? 'pa' : 'sa') ? 1 : 0)),
+  szMx = p => (!szJw() ? 1 : SZ.u ? Math.max(2, szN(p)) : 2 + (SZ.c === (p ? 'p' : 's') ? 1 : 0) + (szHas(p ? 'pa' : 'sa') ? 1 : 0)),
   szOp = p => !SZ.c || (szJw() && SZ.c === (p ? 'p' : 's'));
 // 제련된 기폭제와 '접두·접미 효과 증가'로 각 옵션이 몇 배가 되는지
 const szK = z => {
@@ -20922,7 +20922,7 @@ function szLeft() {
         op = szOp(c);
       return sec(
         c,
-        `<button class="h" data-sz="cat:${c}" aria-pressed="${SZ.cat === c}"><b class="${SMC[c]}x">${SMN[c]}</b><span>${L.length} / ${m}${op ? '' : ' (잠김)'}</span></button>${L.map(([z, i]) => szSl(z, i)).join('')}${szAd(c, `${SMN[c]} 추가`, !op).repeat(Math.max(0, m - L.length))}${!jw && !szF() && m < 3 && !SZ.c ? `<div class="sl em0"><button class="em" data-sz="xs:${c}">+ ${SMN[c]} 칸 열기 (최대 3)</button></div>` : ''}`
+        `<button class="h" data-sz="cat:${c}" aria-pressed="${SZ.cat === c}"><b class="${SMC[c]}x">${SMN[c]}</b><span>${L.length} / ${m}${op ? '' : ' (잠김)'}</span></button>${L.map(([z, i]) => szSl(z, i)).join('')}${szAd(c, `${SMN[c]} 추가`, !op).repeat(Math.max(0, m - L.length))}`
       );
     };
   const ot = jw ? SZ.L.map((z, i) => [z, i]).filter(([z]) => !z.o) : [],
@@ -21092,7 +21092,7 @@ function szMid() {
     hint = '',
     n = 0;
   if (!jw) {
-    hint = lk ? '타락해서 바꿀 수 없어요. 타락 해제를 누르면 바꿀 수 있어요.' : szF() ? '접두 1개, 접미 1개까지 붙어요.' : `접두 ${szMx(1)}개, 접미 ${szMx(0)}개까지 붙어요. 왼쪽에서 칸을 더 열 수 있어요.`;
+    hint = lk ? '타락해서 바꿀 수 없어요. 타락 해제를 누르면 바꿀 수 있어요.' : '접두 1개, 접미 1개까지 붙어요.';
     const A = szA();
     n = A.length;
     G = [1, 0].map(p => ({
@@ -21270,13 +21270,6 @@ function szAct(v) {
     const op = szG.some(k => !smShut.has(k));
     szG.forEach(k => (op ? smShut.add(k) : smShut.delete(k)));
     szUp(f);
-    return;
-  }
-  if (c === 'xs') {
-    const p = +a ? 1 : 0;
-    SZ.xs = [...(SZ.xs || [1, 1])];
-    SZ.xs[p] = Math.min(3, (SZ.xs[p] || 1) + 1);
-    szUp();
     return;
   }
   if (c === 'fxa') {
@@ -22466,7 +22459,7 @@ nbFill = function (k) {
       return;
     }
     if (plE()) {
-      $('gpH').innerHTML = `<div class="nbar"><button class="btn go" data-nf="all">추천 패시브 채우기</button></div>`;
+      $('gpH').innerHTML = `<div class="nbar"><button class="btn go" data-nf="all">추천 패시브 채우기</button><button class="btn" data-nf="prv"${plK() > 0 ? '' : ' disabled'} title="바로 앞 구간의 패시브를 이 구간에 그대로 덮어써요">이전 구간 패시브 가져오기</button><button class="btn" data-nb="p"${plUok() ? '' : ' disabled'} title="패시브를 바꾸기 전으로 한 단계 되돌려요">되돌리기</button></div>`;
       return;
     }
     const g = GM ? gpNow() : null,
@@ -23779,6 +23772,25 @@ function plOrd(C, A, B, st) {
 }
 const plSy = () => ({ off: '화력', bal: '균형', def: '생존' })[S.style] || '균형',
   plNow9 = p => p.n.map(z => z[0] + ':' + z[1]).sort();
+// 이전 구간 패시브 가져오기: 바로 앞 단계의 노드·능력치·세트 설정을 지금 단계에 덮어쓴다. 되돌리기로 되돌린다
+function plPrv9() {
+  if (gyB || !plE()) return;
+  const L = gyG().sg,
+    k = plK();
+  if (!k) return say('첫 구간은 가져올 앞 구간이 없어요.');
+  const j = plCut(L, k - 1),
+    p = L[j].pl,
+    q = L[k].pl;
+  if (p.c !== q.c) return say('앞 구간과 직업이 달라서 패시브를 가져올 수 없어요.');
+  if (JSON.stringify(plNow9(p)) === JSON.stringify(plNow9(q)) && JSON.stringify(p.at || {}) === JSON.stringify(q.at || {}))
+    return say('이미 앞 구간과 같은 패시브예요.');
+  gyFlush();
+  plSnap();
+  L[k].pl = { ...plNew(q.c, p, q.au ? { au: 1 } : {}), n: p.n.map(z => [...z]), e: 1 };
+  plNc(L[j], L[k]);
+  plDone(k);
+  say(`${j + 1}구간 패시브를 가져왔어요. 되돌리기로 되돌릴 수 있어요.`);
+}
 async function plFill(all) {
   if (gyB || !plE()) return;
   const g = gyG(),
@@ -23887,6 +23899,7 @@ async function plFill(all) {
       return;
     }
     if (!plE() || k === 'a') return f0(k);
+    if (k === 'prv') return plPrv9();
     plFill(k === 'all');
   };
   const b0 = nbBack;

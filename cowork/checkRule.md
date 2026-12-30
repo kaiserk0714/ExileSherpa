@@ -21,3 +21,11 @@
 - 2단계 일부(2026-12-29): 노드가 쓰는 조건 목록 → data/pob-mods/conds.json (조건 174개, 조건을 쓰는 노드 739개). 조건 종류: config(PoB 설정 탭에서 켜는 전투 상황) 99, calc(PoB 계산이 정함) 23, gear(장비 상태) 13, skill(스킬 종류) 6, charge(충전) 3, other(아직 분류 못 함) 30
 - 2단계 일부(2026-12-29): PoB 설정 탭 항목 546개와 각 항목이 켜는 조건·기본값 → data/pob-mods/config.json. 노드가 쓰는 설정 조건 99개 중 95개가 설정 항목과 연결됨. PoB 기본값은 대부분 꺼짐이라 PoB도 이 노드들을 켜기 전에는 효과 0으로 계산함
 - 다음 단계(아직 안 함): 조건을 주는 노드와 조건을 쓰는 노드 연결 → 조건 켜고 끄며 계산 → 자원 조건(마나·정신력·능력치·저항) 확인
+
+## 빌드 조건 판단 순서 (2026-12-29 결정)
+- 패시브만 보지 않고 1차 스킬젬 → 2차 보조젬 → 3차 착용 장비 → 4차 장비 옵션 → 5차 장비 고유 스킬 → 6차 전직 노드 → 7차 패시브 노드 → 8차 몬스터 순서로 자료를 만들고 판단함
+- 1~7차로 빌드가 만드는·쓰는 조건을 정하고, 8차에서 고른 몬스터에게 실제로 통하는지 거름
+- 스킬젬 중에는 주력 스킬을 돕는 것(버프, 강화, 추가 발동, 적 약화)이 있으므로 돕는 스킬이 쓰는 조건까지 판단에 넣음
+- 1차 완료(2026-12-30): 스킬젬·장비 스킬·전직 스킬 550개 → data/pob-mods/skill-fx.json. 스킬마다 만드는 조건(m), 피해 속성으로 걸 수도 있는 조건(p), 쓰는 조건(u), 돕는 역할(h), 게임 문구, 키워드(kw). 다시 만들기: python3 src/tools/pob/skill-fx.py <PoB 저장소> 후 keywords.py
+- 게임 키워드(밑줄 단어) 197개 → data/pob-mods/keywords.json. PoB KeywordPopups의 게임 정의와 한글 이름. 목록은 src/tools/pob/keywords.txt에서 고침
+- 기제 데이터와 합침(2026-12-30): export.js가 위 두 파일을 읽어 dist/mechanics/catalog.jsonl에 skill_effects(532개)를, term-candidates.jsonl에 keyword 정의(55/59개)를 붙임. catalog에 없는 전직 스킬 18개는 manifest.json의 skill_effect_policy.unmatched_skill_names에 있음

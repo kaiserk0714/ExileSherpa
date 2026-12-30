@@ -913,6 +913,26 @@ const conditionUsage = Object.entries(pc.kind || {}).map(([key, kind]) => ({
   ]
 }));
 
+// 스킬 효과(pob-mods/skill-fx.json)를 이름으로 catalog에 붙인다: 만드는·걸 수도 있는·쓰는 조건, 돕는 역할, 키워드
+const skillFx = read(path.join('pob-mods', 'skill-fx.json'));
+const keywordDefs = read(path.join('pob-mods', 'keywords.json'));
+const fxKey = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+const FX_ALIAS = { skeletalwarriorminion: 'skeletalwarrior', composerequiem: 'requiem', spiritsofngamahu: 'spiritofngamahu' };
+const catalogByFxKey = new Map(catalog.filter(x => x.kind !== 'support_gem').map(x => [fxKey(x.name.en), x]));
+const skillFxUnmatched = [];
+for (const [name, fx] of Object.entries(skillFx)) {
+  const row = catalogByFxKey.get(FX_ALIAS[fxKey(name)] || fxKey(name));
+  if (!row) { skillFxUnmatched.push(name); continue; }
+  row.skill_effects = {
+    makes: fx.m || [],
+    may_make: fx.p || [],
+    uses: fx.u || [],
+    helps: (fx.h || []).map(([role, targets]) => ({ role, targets })),
+    keyword_ids: fx.kw || [],
+    status: 'candidate'
+  };
+}
+skillFxUnmatched.sort();
 catalog.sort((a, b) => a.kind.localeCompare(b.kind) || a.id.localeCompare(b.id));
 equipmentSources.sort((a, b) => a.id.localeCompare(b.id));
 gearEffects.sort((a, b) => a.id.localeCompare(b.id));
@@ -929,6 +949,19 @@ const terms = [...termMap.values()]
     return t;
   })
   .sort((a, b) => (a.canonical_name.en || a.canonical_name.ko).localeCompare(b.canonical_name.en || b.canonical_name.ko));
+// 툴팁 태그 용어를 게임 키워드 정의(pob-mods/keywords.json)와 이름으로 잇는다
+const keywordByName = new Map();
+for (const [id, k] of Object.entries(keywordDefs)) {
+  for (const n of [id, k.en, k.en.replace(/s$/, ''), k.ko]) if (n && !keywordByName.has(fxKey(n) || n)) keywordByName.set(fxKey(n) || n, id);
+}
+const TERM_ALIAS = { chaining: 'Chain', channelling: 'Channelling', shapeshift: 'Shapeshift', duration: 'DurationSkill', bone: 'BoneSkill', repeatable: 'Repeat' };
+for (const t of terms) {
+  const en = t.canonical_name.en || '';
+  const id = TERM_ALIAS[fxKey(en)] || keywordByName.get(fxKey(en)) || keywordByName.get(t.canonical_name.ko || '');
+  if (!id) continue;
+  t.keyword = { id, name: { en: keywordDefs[id].en, ko: keywordDefs[id].ko }, definition_en: keywordDefs[id].def };
+  t.definition_status = 'in_progress';
+}
 const relations = [...tagLinks.values()].sort((a, b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to));
 conditionUsage.sort((a, b) => a.key.localeCompare(b.key));
 const dataPoolIssues = catalog.flatMap(row => {
@@ -1029,9 +1062,9 @@ writeJson('schema.json', {
   title: 'ExileSherpa mechanics JSONL record definitions',
   schema_version: 10,
   record_files: {
-    'catalog.jsonl': 'Segmented skill sources with weapon compatibility, ascendancy ownership, and bilingual popup records.',
+    'catalog.jsonl': 'Segmented skill sources with weapon compatibility, ascendancy ownership, and bilingual popup records. skill_effects (from pob-mods/skill-fx.json) lists the conditions a skill makes, may make, and uses, and how it helps other skills.',
     'tooltip-lines.jsonl': 'Raw bilingual properties, descriptions, modifier lines, quality lines, extra text, and tooltip sections.',
-    'term-candidates.jsonl': 'Underlined popup tags collected as candidate terms; definitions are not linked yet.',
+    'term-candidates.jsonl': 'Underlined popup tags collected as candidate terms; where the name matches, the game keyword definition from pob-mods/keywords.json is linked (definition_status in_progress).',
     'tag-links.jsonl': 'Skill/support-to-tag links from popup data; these are not verified mechanic relationships.',
     'equipment-sources.jsonl': 'Unique item records with the original modifier IDs and item text.',
     'gear-effects.jsonl': 'Per-item unique modifier records with provisional text-rule impact categories.',
@@ -1166,6 +1199,19 @@ writeJson('schema.json', {
         source_item_ids: { type: 'array', items: { type: 'string' }, uniqueItems: true },
         source_node_ids: { type: 'array', items: { type: 'integer' }, uniqueItems: true },
         source_mapping_status: { enum: ['candidate', 'partial', 'unmapped', 'node_linked', 'category_linked', 'not_provided'] },
+        skill_effects: {
+          type: 'object',
+          required: ['makes', 'may_make', 'uses', 'helps', 'keyword_ids', 'status'],
+          properties: {
+            makes: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+            may_make: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+            uses: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+            helps: { type: 'array', items: { type: 'object', required: ['role', 'targets'], properties: { role: { enum: ['buff', 'emp', 'trig', 'weak'] }, targets: { type: 'string' } }, additionalProperties: false } },
+            keyword_ids: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+            status: { enum: ['candidate', 'verified'] }
+          },
+          additionalProperties: false
+        },
         source_refs: { type: 'array', minItems: 1, items: { $ref: '#/$defs/sourceRef' } }
       },
       additionalProperties: false
@@ -1198,6 +1244,12 @@ writeJson('schema.json', {
         support_ids: { type: 'array', items: { type: 'string' }, uniqueItems: true },
         related_entity_ids: { type: 'array', items: { type: 'string' }, uniqueItems: true },
         definition_status: { enum: ['not_linked', 'in_progress', 'verified', 'unresolved'] },
+        keyword: {
+          type: 'object',
+          required: ['id', 'name', 'definition_en'],
+          properties: { id: { type: 'string' }, name: { $ref: '#/$defs/localeText' }, definition_en: { type: 'string' } },
+          additionalProperties: false
+        },
         analysis_status: { enum: ['not_started', 'in_progress', 'verified', 'unresolved'] },
         source_refs: { type: 'array', minItems: 1, items: { $ref: '#/$defs/sourceRef' } }
       },
@@ -1452,6 +1504,13 @@ const manifest = {
     })),
     summary: conditionSummary
   },
+  skill_effect_policy: {
+    status: 'candidate_only',
+    source: 'src/data/pob-mods/skill-fx.json (src/tools/pob/skill-fx.py)',
+    condition_keys: 'makes: the skill reliably creates it; may_make: its damage type can create it; uses: it needs or consumes it',
+    help_roles: { buff: 'buff', emp: 'empowers next skills', trig: 'triggers extra effects', weak: 'weakens enemies' },
+    unmatched_skill_names: skillFxUnmatched
+  },
   counts: {
     active_skill_gems: core.G.filter(x => !(x.sp > 0)).length,
     support_gems: core.P.length,
@@ -1500,6 +1559,9 @@ const manifest = {
     popup_external: catalog.filter(x => x.tooltip_status === 'external').length,
     tooltip_lines: tooltipLines.length,
     term_candidates: terms.length,
+    term_definitions_linked: terms.filter(x => x.keyword).length,
+    skill_effects_linked: catalog.filter(x => x.skill_effects).length,
+    skill_effects_unmatched: skillFxUnmatched.length,
     tag_links: relations.length,
     condition_keys: conditionUsage.length,
     condition_classified: conditionUsage.filter(x => x.condition_classification_status === 'candidate').length,
@@ -1513,7 +1575,7 @@ const manifest = {
     { id: 'player', label: '플레이어', views: ['passive-nodes', 'skill-gems', 'support-gems', 'spirit-gems', 'ascendancy-skills', 'equipment-skills', 'equipment', 'gear-effects', 'affixes', 'implicit-options', 'terms', 'conditions', 'issues', 'weights', 'unclassified'] },
     { id: 'monster', label: '몬스터', views: ['monster-bases', 'monster-levels', 'pob-spectres', 'monster-modifiers'], coverage_status: 'partial_reference_summary' }
   ],
-  generated_from: ['src/data/data.json', 'src/data/skills.json', 'src/data/skills.en.json', 'src/data/ggg-tree/data.json', 'src/data/ggg-tree/VERSION.txt', 'src/data/input/p2db.json', 'src/data/pob-mods/conds.json', 'src/data/affix.json', 'src/engine/engine.js', 'src/tools/mechanics/monster-modifiers.json', 'src/tools/mechanics/monster-modifier-values.json', 'src/tools/mechanics/poe2db-monsters.json', 'src/tools/mechanics/pob-spectres.json'],
+  generated_from: ['src/data/data.json', 'src/data/skills.json', 'src/data/skills.en.json', 'src/data/ggg-tree/data.json', 'src/data/ggg-tree/VERSION.txt', 'src/data/input/p2db.json', 'src/data/pob-mods/conds.json', 'src/data/pob-mods/skill-fx.json', 'src/data/pob-mods/keywords.json', 'src/data/affix.json', 'src/engine/engine.js', 'src/tools/mechanics/monster-modifiers.json', 'src/tools/mechanics/monster-modifier-values.json', 'src/tools/mechanics/poe2db-monsters.json', 'src/tools/mechanics/pob-spectres.json'],
   files: ['index.html', 'mechanics-data.js', 'schema.json', 'manifest.json', 'catalog.jsonl', 'tooltip-lines.jsonl', 'term-candidates.jsonl', 'tag-links.jsonl', 'equipment-sources.jsonl', 'gear-effects.jsonl', 'affix-sources.jsonl', 'monster-modifiers.jsonl', 'passive-nodes.jsonl', 'monster-bases.jsonl', 'monster-levels.jsonl', 'pob-spectres.jsonl', 'granted-skills.jsonl', 'condition-usage.jsonl', 'data-pool-issues.jsonl']
 };
 writeJson('manifest.json', manifest);

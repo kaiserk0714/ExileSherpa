@@ -1760,6 +1760,37 @@
       ]
     }
   },
+  "skill_effect_policy": {
+    "status": "candidate_only",
+    "source": "src/data/pob-mods/skill-fx.json (src/tools/pob/skill-fx.py)",
+    "condition_keys": "makes: the skill reliably creates it; may_make: its damage type can create it; uses: it needs or consumes it",
+    "help_roles": {
+      "buff": "buff",
+      "emp": "empowers next skills",
+      "trig": "triggers extra effects",
+      "weak": "weakens enemies"
+    },
+    "unmatched_skill_names": [
+      "Arohongui's Bloodmoon",
+      "Blades of the Blackguard",
+      "Blood of the Arena",
+      "Cadigan's Masterwork",
+      "Conduit of the Stormy Seas",
+      "Covenant of Beidat",
+      "Covenant of Ghorr",
+      "Covenant of K'Tash",
+      "Ezomyte Standard",
+      "Forge of the Molten One",
+      "Izaro's Prototype",
+      "Kalguuran Standard",
+      "Karui Standard",
+      "Load Graven Stakes",
+      "Maraketh Standard",
+      "Sand of the Dunes",
+      "Tempest of the Snowy Peaks",
+      "Vaal Standard"
+    ]
+  },
   "counts": {
     "active_skill_gems": 225,
     "support_gems": 659,
@@ -1817,6 +1848,9 @@
     "popup_external": 1,
     "tooltip_lines": 13806,
     "term_candidates": 59,
+    "term_definitions_linked": 55,
+    "skill_effects_linked": 532,
+    "skill_effects_unmatched": 18,
     "tag_links": 3522,
     "condition_keys": 174,
     "condition_classified": 174,
@@ -1868,6 +1902,8 @@
     "src/data/ggg-tree/VERSION.txt",
     "src/data/input/p2db.json",
     "src/data/pob-mods/conds.json",
+    "src/data/pob-mods/skill-fx.json",
+    "src/data/pob-mods/keywords.json",
     "src/data/affix.json",
     "src/engine/engine.js",
     "src/tools/mechanics/monster-modifiers.json",

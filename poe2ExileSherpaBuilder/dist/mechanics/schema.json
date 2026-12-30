@@ -4,9 +4,9 @@
   "title": "ExileSherpa mechanics JSONL record definitions",
   "schema_version": 10,
   "record_files": {
-    "catalog.jsonl": "Segmented skill sources with weapon compatibility, ascendancy ownership, and bilingual popup records.",
+    "catalog.jsonl": "Segmented skill sources with weapon compatibility, ascendancy ownership, and bilingual popup records. skill_effects (from pob-mods/skill-fx.json) lists the conditions a skill makes, may make, and uses, and how it helps other skills.",
     "tooltip-lines.jsonl": "Raw bilingual properties, descriptions, modifier lines, quality lines, extra text, and tooltip sections.",
-    "term-candidates.jsonl": "Underlined popup tags collected as candidate terms; definitions are not linked yet.",
+    "term-candidates.jsonl": "Underlined popup tags collected as candidate terms; where the name matches, the game keyword definition from pob-mods/keywords.json is linked (definition_status in_progress).",
     "tag-links.jsonl": "Skill/support-to-tag links from popup data; these are not verified mechanic relationships.",
     "equipment-sources.jsonl": "Unique item records with the original modifier IDs and item text.",
     "gear-effects.jsonl": "Per-item unique modifier records with provisional text-rule impact categories.",
@@ -774,6 +774,78 @@
             "not_provided"
           ]
         },
+        "skill_effects": {
+          "type": "object",
+          "required": [
+            "makes",
+            "may_make",
+            "uses",
+            "helps",
+            "keyword_ids",
+            "status"
+          ],
+          "properties": {
+            "makes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "may_make": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "uses": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "helps": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "role",
+                  "targets"
+                ],
+                "properties": {
+                  "role": {
+                    "enum": [
+                      "buff",
+                      "emp",
+                      "trig",
+                      "weak"
+                    ]
+                  },
+                  "targets": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "keyword_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "status": {
+              "enum": [
+                "candidate",
+                "verified"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
         "source_refs": {
           "type": "array",
           "minItems": 1,
@@ -930,6 +1002,26 @@
             "verified",
             "unresolved"
           ]
+        },
+        "keyword": {
+          "type": "object",
+          "required": [
+            "id",
+            "name",
+            "definition_en"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "$ref": "#/$defs/localeText"
+            },
+            "definition_en": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
         },
         "analysis_status": {
           "enum": [

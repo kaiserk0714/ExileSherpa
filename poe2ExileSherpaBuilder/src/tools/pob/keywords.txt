@@ -1,0 +1,198 @@
+# 게임에서 밑줄로 나오는 키워드: PoB 용어집 이름 | 한글(확인용 다른 꼴은 /) | 묶음 | 문구에 나오는 다른 영어 꼴
+Hit|명중|피해|
+Physical|물리|피해|
+Fire|화염|피해|
+Cold|냉기|피해|
+Lightning|번개|피해|
+Chaos|카오스|피해|
+ElementalDamage|원소|피해|
+StatConversion|전환|피해|Converts,Converted
+Gain|추가/획득|피해|
+Critical|치명타|피해|Critically Hit,Critically Hits,Critically Hitting
+CriticalDamageBonus|치명타 피해 보너스|피해|
+CriticalWeakness|치명타 약화|디버프|
+Contributes|반영|피해|
+Attack|공격|스킬 종류|
+Spell|주문|스킬 종류|
+Melee|근접|스킬 종류|
+Strike|타격|스킬 종류|
+Slam|강타|스킬 종류|
+Projectile|투사체|스킬 종류|
+Channelling|집중 유지|스킬 종류|Channel,Channels
+Warcry|함성|스킬 종류|
+Totem|토템|스킬 종류|
+Trap|덫|스킬 종류|
+Grenade|유탄|스킬 종류|
+Banner|깃발|스킬 종류|
+Aura|오라|스킬 종류|
+Curse|저주|디버프|Cursed
+Mark|징표|디버프|Marked
+MarkActivate|활성화|디버프|
+Meta|메타|스킬 종류|
+Invocation|기원|스킬 종류|
+Storm|폭풍|스킬 종류|
+Plant|식물|스킬 종류|
+Detonator|기폭|스킬 종류|
+Hazard|위해|스킬 종류|Hazardous
+Shapeshift|형태 변환|스킬 종류|Shapeshifted
+Ammunition|탄약|스킬 종류|
+Minion|소환수|소환|
+Reviving|부활|소환|Revive,Revives
+Command|명령|소환|Commanded
+Companion|반려수|소환|
+Undead|언데드|소환|
+TemporaryMinion|일시적/임시|소환|
+Bleeding|출혈|상태 이상|
+Ignite|점화|상태 이상|Ignited,Igniting
+Flammability|인화성|상태 이상|
+Shock|감전|상태 이상|Shocked,Shocking
+Chill|냉각|상태 이상|Chilled,Chilling
+Freeze|동결|상태 이상|Freezing
+Frozen|동결|상태 이상|
+Electrocute|감전사/전기 처형/감전 처형|상태 이상|Electrocuted,Electrocuting,Electrocution
+Poison|중독|상태 이상|Poisoned
+NecroticPoison|괴사|상태 이상|
+Ailments|상태 이상|상태 이상|
+ElementalAilments|원소 상태 이상|상태 이상|
+AilmentSpread|확산|상태 이상|
+Aggravate|가중|상태 이상|Aggravating
+Stun|기절|기절·행동 불가|Stunned,Stunning
+HeavyStun|강력 기절|기절·행동 불가|Heavy Stunned,Heavy Stunning,Heavy Stuns,Heavily Stunning
+LightStun|약한 기절/가벼운 기절|기절·행동 불가|
+PrimedStun|기절 준비/기절 대비|기절·행동 불가|
+PrimedFreeze|동결 준비/동결 대비|기절·행동 불가|
+PrimedElectrocution|준비/대비|기절·행동 불가|
+Immobilised|이동 불가/행동 불가|기절·행동 불가|
+Pinned|고정|기절·행동 불가|Pinning,Pin,Pins
+Daze|혼미|기절·행동 불가|Dazed
+Knockback|밀어내기/밀어|기절·행동 불가|Knocks Back,Knocking Back
+Debuff|디버프|디버프|
+Slow|감속|디버프|
+Exposure|노출|디버프|
+Blind|실명|디버프|Blinded,Blinding
+Maim|힘줄 절단/힘줄|디버프|Maiming,Maimed
+Hinder|방해|디버프|Hindered,Hindering
+Intimidate|위협|디버프|Intimidating
+Withered|위축|디버프|Wither,Withers
+Decay|부패|디버프|
+ParriedDebuff|흘려보내기|디버프|
+Impale|꿰뚫기/꿰뚫|디버프|Impaling
+SpectralImpale|영체|디버프|
+ArmourBreak|방어구 파괴/완전히 파괴/파괴|디버프|Break Armour,Broken Armour,Breaks Armour,Breaking Armour
+SunderedArmour|산산조각 난 방어구/방어구|디버프|
+RivenArmour|갈라진 방어구|디버프|
+BrokenStance|무너진 태세|디버프|
+BloodLoss|혈액상실|디버프|
+CorruptedBlood|타락한 피|디버프|
+Drenched|흠뻑|디버프|Drench
+Oil|기름|디버프|
+InflictWeakness|약점|디버프|
+AilmentThreshold|상태 이상 한계치/한계치|디버프|
+CullingStrike|마무리 타격|피해|Culling,Cullable
+KillingBlow|최후의 일격|피해|
+Overkill|과잉살상|피해|
+Shatter|산산이 조각/산산이|피해|Shattering,Shattered
+Dismember|해체|피해|
+Consume|소모|사용 조건|Consumed,Consuming
+Charges|충전|자원|Frenzy Charge,Frenzy Charges,Power Charge,Power Charges,Endurance Charge,Endurance Charges
+Rage|격노|자원|
+Glory|영광|자원|
+Combo|연계|자원|
+Energy|에너지|자원|
+ElementalInfusion|주입|자원|Fire Infusion,Cold Infusion,Lightning Infusion,Infusion
+Remnant|잔류물|자원|
+Darkness|어둠|자원|
+Spirit|정신력/혼백|자원|
+Flask|플라스크|자원|
+Heat|열기|자원|
+Corpse|시신|자원|
+Sacrifice|희생|자원|
+Reservation|점유|자원|
+Buff|버프|버프·강화|
+BuffMagnitude|강도/규모/수치|버프·강화|
+Empowered|강화|버프·강화|Empower,Empowers,Empowering
+AncestralBoost|선대|버프·강화|Ancestrally Boosted
+Onslaught|맹공|버프·강화|
+Tailwind|순풍|버프·강화|
+Archon|집정관|버프·강화|
+Allies|아군/동료|버프·강화|
+Presence|접근|버프·강화|
+Trigger|발동|발동|
+Echo|메아리/반향|발동|
+Repeat|반복|발동|
+Aftershock|여진|발동|
+Ambushing|매복/기습|사용 조건|Ambush,Ambushes
+Stealth|은신|사용 조건|
+Shade|음영|사용 조건|
+PerfectTiming|완벽한 타이밍/완벽한 순간|사용 조건|Perfectly Timed,Perfectly Time
+FinalStrike|최후 타격|사용 조건|
+ReadyStance|준비 태세/태세|사용 조건|Blood Stance,Sand Stance
+Recently|최근|사용 조건|
+Conditional|조건부|사용 조건|
+Limit|제한/한도/최대|규칙|
+CooldownRecovery|재사용|규칙|
+SkillSpeed|속도|규칙|
+DetonationTime|기폭 시간/기폭|규칙|
+WeaponSets|무기 세트|규칙|
+Power|위세|규칙|Monster Power
+Rarity|희귀도/희귀/고유/마법/일반|규칙|Rare,Unique,Magic,Normal
+Chain|연쇄|투사체 움직임|Chaining
+Pierce|관통|투사체 움직임|Piercing
+Fork|갈라짐/갈라|투사체 움직임|
+Split|분할|투사체 움직임|
+Return|귀환/돌아|투사체 움직임|Returning
+Fragment|파편|투사체 움직임|
+ChilledGround|얼음 지대|지대|
+IgnitedGround|점화 지대|지대|
+ShockedGround|감전 지대|지대|
+ElementalGround|지대|지대|
+JaggedGround|요철 지대|지대|
+OilGround|기름|지대|
+BloodGround|피|지대|
+ConsecratedGround|신성화|지대|
+MoltenFissure|용암 균열|지대|
+IceCrystals|얼음 결정|물체|
+Whirlwind|와류/회오리|물체|
+BuriedBlade|매장된 칼날|물체|
+WindBlades|바람 칼날|물체|
+DualWield|쌍수|무기|
+MartialWeapon|무도 무기|무기|
+UnarmedAttack|비무장 공격|무기|
+Unarmed|비무장|무기|
+Sword|검|무기|
+Spear|창|무기|
+Bow|활|무기|
+Crossbow|석궁|무기|
+Quarterstaff|육척봉|무기|
+Shield|방패|무기|
+Armour|방어도|방어·회복|
+Evasion|회피|방어·회복|
+EnergyShield|에너지 보호막|방어·회복|
+ESRecharge|재충전|방어·회복|
+Ward|룬 수호|방어·회복|
+Block|막기/막아/막은/막을|방어·회복|Blocked
+ActiveBlocking|막기/막아/막은/막을|방어·회복|
+Guard|가호|방어·회복|
+Resistances|저항|방어·회복|
+Leech|흡수|방어·회복|
+LifeLeech|생명력 흡수/흡수|방어·회복|
+ManaLeech|마나 흡수|방어·회복|
+Recoup|회생|방어·회복|
+Overflow|넘침/넘칠|방어·회복|
+Thorns|가시|방어·회복|
+Parry|흘려보내기/흘려|방어·회복|
+Bear|곰|스킬 태그|
+BoneSkill|뼈|스킬 태그|
+DurationSkill|지속시간|스킬 태그|
+Herald|전령|스킬 태그|
+Merging|합쳐짐|스킬 태그|
+Nova|폭발|스킬 태그|
+Orb|보주|스킬 태그|
+Pack|무리|스킬 태그|
+Payoff|청산|스킬 태그|
+Persistent|유지형|스킬 태그|
+Sustained|지속형|스킬 태그|
+Travel|이동 전용|스킬 태그|
+Werewolf|늑대인간|스킬 태그|
+Wind|바람|스킬 태그|
+Wyvern|와이번|스킬 태그|

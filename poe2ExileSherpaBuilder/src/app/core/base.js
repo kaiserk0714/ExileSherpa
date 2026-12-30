@@ -340,6 +340,46 @@ async function boot() {
     // 전직·장비가 주는 스킬(gr)은 D.G 뒤에 붙인다. 젬 목록에는 D.G0만 쓴다
     D.G0 = D.G;
     D.G = [...D.G, ...(D.GR || [])];
+    // 계산 자료가 없는 부여 스킬(광휘, 온기 같은 유지형·버프)도 빌드에 넣을 수 있게 빈 계산 자료로 붙인다. DPS·생존 계산에는 안 들어간다
+    {
+      const kz = t => String(t).toLowerCase().replace(/[^a-z0-9]/g, ''),
+        had = new Set(D.G.map(g => kz(g.n))),
+        R9 = /^Grants Skill: (?:Level \(?[\d-]+\)? )?(.+)$/,
+        nk = t => String(t || '').replace(/^스킬 부여: (?:레벨 \(?[\d-]+\)? |\(?[\d-]+\)?레벨 )?/, ''),
+        M = new Map(),
+        put = (i, k, v) => {
+          const m = R9.exec(D.S[i]?.[0] || '');
+          if (!m || had.has(kz(m[1]))) return;
+          const z = M.get(m[1]) || { n: m[1], k: nk(D.S[i][1]) || m[1], gr: {} };
+          (z.gr[k] = z.gr[k] || []).includes(v) || z.gr[k].push(v);
+          M.set(m[1], z);
+        };
+      for (const u of D.U) for (const i of u.m) put(i, 'u', u.n);
+      for (const L of Object.values(D.A || {})) for (const n of L) for (const i of n[6] || []) put(i, 'a', n[0]);
+      D.GU = [...M.values()].map(z => ({
+        n: z.n,
+        k: z.k,
+        id: 'Granted/' + z.n,
+        ty: 'Buff',
+        g: '',
+        w: '',
+        r: [0, 0, 0],
+        T: 1,
+        st: ['Buff', 'Persistent'],
+        mt: [],
+        d: '',
+        sp: 0,
+        cs: 0,
+        cc: 0,
+        v: '',
+        e: '',
+        c: { ct: 0, as: 0, aa: 0, cd: 0, us: 1, p: [] },
+        gr: z.gr,
+        ut: 1
+      }));
+      D.GR = [...(D.GR || []), ...D.GU];
+      D.G = [...D.G, ...D.GU];
+    }
   } catch (e) {
     $('load').textContent = '데이터를 불러오지 못했어요. 새로고침해 주세요.';
     return;

@@ -50,6 +50,7 @@ function makeImport(D, E, KO) {
     GI = new Map(),
     PI = new Map();
   for (const g of D.G) {
+    if (g.ut) continue; // 화면에서 직접 넣는 유틸 부여 스킬은 PoB 불러오기에 쓰지 않는다
     GI.set(last(g.id), g);
     for (const i of g.ids || []) GI.set(last(i), g);
     GI.set('n:' + g.n.toLowerCase(), g);

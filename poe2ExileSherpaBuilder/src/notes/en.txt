@@ -1,3 +1,8 @@
+# 1.75.3 | 2026-12-31 | Fix
+## Persistent and buff granted skills can be added
+- Persistent and buff skills granted by gear or ascendancy (Radiance, Warmth, etc.) can now be added from the Granted Skills tab. They go in as utility skills and are not counted in DPS or survival (marked Not calculated in the list)
+- PoB import is unchanged
+
 # 1.75.2 | 2026-12-31 | Change
 ## Copy previous stage passives, charm slot fix
 - Added Copy previous stage passives to the guide passive screen. It overwrites this stage with the previous stage's nodes, attributes and weapon set settings

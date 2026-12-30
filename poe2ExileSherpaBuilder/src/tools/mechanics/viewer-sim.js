@@ -52,8 +52,11 @@
     document.querySelectorAll('[data-entity-type]').forEach(b => b.addEventListener('click', () => show(false)));
     root.querySelectorAll('[data-sim-sub]').forEach(b => b.addEventListener('click', () => { sub = b.dataset.simSub; paint(); }));
     $('#sim-gen').addEventListener('click', makeBuild);
-    $('#sim-cls').addEventListener('change', () => fillAsc());
-    $('#sim-asc').addEventListener('change', () => fillMain());
+    // 직업·전직·주력 스킬·레벨을 바꾸면 이전 빌드 결과는 지운다 (다른 빌드 정보가 남아 보이지 않게)
+    $('#sim-cls').addEventListener('change', () => { fillAsc(); clearBuild(); });
+    $('#sim-asc').addEventListener('change', () => { fillMain(); clearBuild(); });
+    $('#sim-main').addEventListener('change', clearBuild);
+    $('#sim-lv').addEventListener('change', clearBuild);
     $('#sim-run').addEventListener('click', runOnce);
   }
 
@@ -142,9 +145,18 @@
       .map(b => ({ name: b.name, event: b.trigger_event, used: b.values.charges_used, max: b.values.charges_max, duration: b.values.duration, buff: b.text.join(', '), trigger: b.trigger_text }));
   }
 
+  function clearBuild(msg) {
+    B = null; PLAN = null; last = null; treeCat = '';
+    say(msg || "선택이 바뀌었습니다. '빌드 만들기'를 누르면 새 빌드로 계산합니다.");
+    paint();
+  }
   async function makeBuild() {
     await loadData();
     if (!EN) return;
+    clearBuild('빌드를 만드는 중입니다…');
+    try { await makeBuild0(); } catch (e) { clearBuild('빌드를 만들지 못했습니다: ' + e.message); $('#sim-msg').className = 'error'; }
+  }
+  async function makeBuild0() {
     const { D, E, K } = EN, cls = +$('#sim-cls').value, c = D.C[cls], asc = $('#sim-asc').value, main = +$('#sim-main').value, g = D.G[main];
     say(`빌드를 만드는 중입니다 · ${c.n}/${asc} · ${ko(g)} (몇 초 걸립니다)`);
     await new Promise(r => setTimeout(r, 30));

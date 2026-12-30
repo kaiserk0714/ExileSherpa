@@ -112,7 +112,7 @@
     E.opt.pickSup = K.pickSup;
     E.opt.nodeVal = K.nodeVal;
     E.opt.objective = K.objective;
-    EN = { D, E, K };
+    EN = { D, E, K, RES: makeRes(D, E) };
     return EN;
   }
   const ko = z => (z && (z.k || z.n)) || '';
@@ -151,11 +151,14 @@
       r = E.generate({ cls, asc, main, lv: +$('#sim-lv').value, style: 'bal', weapon: E.weaponsFor(g, c.n, asc)[0], boost: [], uni: 1, qp: 0 });
     } catch (e) { say('빌드를 만들지 못했습니다: ' + e.message, 'error'); return; }
     const nodes = r.T.order, o = { boss: 0, q: 0, uni: {}, part: null };
-    const x = K.calc(r, o, nodes), d = K.dfn(r, nodes, {}, null);
+    r.at3 = K.dfn(r, nodes, {}, null);
+    // 저항은 사이트처럼 저항 계산기로 구해서 방어 계산에 넣는다
+    const rs = EN.RES.solve(r, [{ nodes, slots: r.E, uni: {} }])[0];
+    const x = K.calc(r, o, nodes), d = K.dfn(r, nodes, {}, rs);
     if (!x) { say('이 빌드는 DPS를 계산할 수 없습니다.', 'error'); return; }
     const gains = SimCore.conditionGains(K, r, o, nodes, x);
     const supOf = z => (z.sup || []).map(s => ko(s.s || s)).filter(Boolean);
-    const gear = (r.E || []).map(e => ({ sl: e.sl, base: Array.isArray(e.base) ? e.base[1] || e.base[0] : e.base, use: e.use, why: e.why, mods: (e.mods || []).map(m => (Array.isArray(m) ? m[1] || m[0] : m)), en: (e.mods || []).map(m => (Array.isArray(m) ? m[0] : m)) }));
+    const gear = (r.E || []).map(e => ({ sl: e.sl, base: Array.isArray(e.base) ? e.base[1] || e.base[0] : e.base, use: typeof e.use === 'string' ? e.use : '', why: e.why, mods: (e.mods || []).map(m => (Array.isArray(m) ? m[1] || m[0] : m)), en: (e.mods || []).map(m => (Array.isArray(m) ? m[0] : m)) }));
     const AN = E.AN[asc];
     B = {
       name: `${c.n}/${asc} · ${ko(g)}`,

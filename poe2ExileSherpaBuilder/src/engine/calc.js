@@ -678,6 +678,7 @@ function makeCalc(D, E) {
     bScl = (v, e) => Math.trunc(Math.round(v * e * 100) / 100);
   const BL = (r, z) => (z.glv || Math.max(1, GL.filter(x => x <= r.o.lv).length)) + (z._lb || 0),
     bt = (k, l) => D.BT[k][Math.min(l, D.BT[k].length) - 1];
+  const gb20 = (n, k, d) => D.GB?.[n]?.[k]?.[19] ?? d;
   const BUFF = {
     'War Banner': P =>
       P.k.attack && !P.minion
@@ -691,6 +692,19 @@ function makeCalc(D, E) {
       { k: 'reff', v: bt('rage', BL(r, z)) + qAt(z.g, 'skill_base_rage_effect_+%_to_apply', qOf(r, z.g)), c: 0 }
     ],
     'Eternal Rage': () => [{ k: 'rsrc', v: 1, c: 1, g: 'rage' }],
+    // 장비·전직이 주는 스킬 (PoB SkillStatMap, 수치는 D.GB)
+    'Unbound Avatar': () => [{ k: 'more', v: D.GB?.['Unbound Avatar']?.['ailment_bearer_elemental_damage_+%_final']?.[19] ?? 50, t: ELS, c: 1, g: 'etc' }],
+    'Pinnacle of Power': () => [
+      { k: 'more', v: 3 * (D.GB?.['Pinnacle of Power']?.['elemental_power_elemental_damage_+%_final_per_power_charge']?.[19] ?? 15), t: ELS, c: 1, q: 'usePowerCharges' }
+    ],
+    // 서 있는 동안·버프가 켜진 동안만 걸리는 부여 스킬 효과 (조건부, 수치는 D.GB 20레벨)
+    'Oaksworn Flame': () => [{ k: 'gain', v: gb20('Oaksworn Flame', 'skill_leylines_all_damage_%_to_gain_as_fire', 50), t: ['fire'], c: 1, g: 'etc' }],
+    'Blessing of Lunaris': P =>
+      P.k.spell && !P.minion ? [{ k: 'gain', v: gb20('Blessing of Lunaris', 'blessing_of_lunaris_spell_damage_%_to_gain_as_cold_damage', 53), t: ['cold'], c: 1, g: 'etc' }] : [],
+    'Archon of Chayula': () => [{ k: 'more', v: gb20('Archon of Chayula', 'archon_of_chayula_physical_and_chaos_damage_+%_final', 20), t: ['physical', 'chaos'], c: 1, g: 'etc' }],
+    'Align Fate': P => (P.k.spell && !P.minion ? [{ k: 'more', v: gb20('Align Fate', 'spellflux_spell_damage_+%_final_if_matching_flux_cast', 30), c: 1, g: 'etc' }] : []),
+    // 흘려보내기 디버프: 적이 받는 공격 피해 50% 증폭 (PoB SkillStatMap base_skill_applies_parry, 설정 'Enemy has Parry Debuff')
+    Parry: P => (P.k.attack && !P.minion ? [{ k: 'more', v: 50, c: 1, g: 'parry' }] : []),
     'Freezing Mark': () => [{ k: 'gain', v: 30, t: ['cold'], c: 1, g: 'curse' }],
     Vulnerability: (P, r, M, b, z) => [{ k: 'ignA', v: bt('vul', BL(r, z)) * (b ? 0.5 : 1), c: 1, g: 'curse' }],
     'Withering Presence': () => [{ k: 'more', v: 50, t: ['chaos'], c: 1 }],
@@ -1046,6 +1060,13 @@ function makeCalc(D, E) {
           '주얼',
           0,
           J.flatMap(x => PS(x))
+        );
+      // 켜 둔 부여 스킬의 버프(덧없음의 스킬 속도 등). 앱이 PoB 수치로 만든 문구
+      if (r.gbl?.length)
+        push(
+          '부여 스킬',
+          0,
+          r.gbl.flatMap(x => P1(x, P)) // 'per second' 같은 문구를 능력치 비례로 읽지 않게 바로 읽는다
         );
       if (n)
         push(
@@ -2104,7 +2125,11 @@ function makeCalc(D, E) {
       U: { main: (me ? me.sup : []).filter(s => !s.L).map(s => ({ s, v: 0, pct: 0 })), alt: [], lin: [] }
     };
     const x = calc(q, o, nodes);
-    return x && x.a.hit > 0 ? { hit: x.a.hit * x.a.hc, cd: G.c.cd || 0, by: x.a.by, b: x.b.hit * x.b.hc, sl: x.a.sl, glv: x.a.glv } : null;
+    // 광휘처럼 '준 것처럼 점화'만 하는 스킬(fk)은 명중 피해 대신 점화 초당 피해를 넘긴다
+    const fk = G.c.p.some(p => p.fk);
+    return x && x.a.hit > 0
+      ? { hit: x.a.hit * x.a.hc, cd: G.c.cd || 0, by: x.a.by, b: x.b.hit * x.b.hc, sl: x.a.sl, glv: x.a.glv, ...(fk ? { fk: 1, ig: x.a.x?.ignite || 0, igb: x.b.x?.ignite || 0 } : {}) }
+      : null;
   }
   // 보조 젬을 실제 DPS 증가량으로 다시 고른다
   function pickSup(r) {

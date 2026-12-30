@@ -16723,3 +16723,18 @@ button.fav.on {
   width: 64px;
   white-space: nowrap;
 }
+
+/* 효과를 계산하지 않는 부여 스킬 표시 */
+.gc-tri {
+  margin-left: 4px;
+}
+.gc-no {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #ffd166;
+  white-space: nowrap;
+}
+.gc-no .gc-tri {
+  margin-left: 0;
+}

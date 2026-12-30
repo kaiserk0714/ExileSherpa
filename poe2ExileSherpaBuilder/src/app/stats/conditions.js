@@ -9,6 +9,7 @@ const CNL = {
   flk: ['플라스크 사용', '최근 8초 안에 플라스크를 쓴 상태'],
   chm: ['호신부 발동', '호신부 효과가 걸린 상태'],
   curse: ['저주·징표·고사', '적에게 저주, 징표, 고사가 걸린 상태'],
+  parry: ['흘려보내기 디버프', '적에게 흘려보내기 디버프가 걸린 상태'],
   etc: ['그 밖의 조건', '최근 처치, 근접한 적, 버프 등']
 };
 // 옵션 문구들을 같은 것끼리 더해 우리말 줄로. L: [영어 문구, 개수 배율]
@@ -214,6 +215,46 @@ const fxFu = k => {
   const n = c ? c.u : q && (q.u?.n || (q.uq ? q.name : ''));
   return (n && (D.U.find(u => u.n === n && !u.alt) || D.U.find(u => u.n === n))) || null;
 };
+// ---- 켜 둔 부여 스킬(장비·전직이 주는 유지형 버프)의 효과를 계산용 영어 문구로 넘긴다. 수치는 PoB 레벨별 자료(D.GB)
+// 레벨: 끼운 장비의 'Grants Skill: Level N' (범위면 가장 높은 값), 전직 스킬이나 못 찾으면 20
+const glLv = n => {
+  const re = new RegExp('^Grants Skill: Level \\(?([\\d-]+)\\)? ' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i');
+  for (const s of r.E || []) {
+    const u = WU[s.id],
+      im = typeof imOf === 'function' ? imOf(s, u) : null,
+      L = im ? im.lines : u ? u.m.map(i => D.S[i][0]) : [];
+    for (const l of L) {
+      const m = re.exec(l);
+      if (m) return Math.max(...m[1].split('-').map(Number).filter(x => x > 0));
+    }
+  }
+  return 20;
+};
+const GLX = {
+  'Purity of Fire': v => [`+${v('base_skill_buff_fire_damage_resistance_%_to_apply')}% to Fire Resistance`],
+  'Purity of Ice': v => [`+${v('base_skill_buff_cold_damage_resistance_%_to_apply')}% to Cold Resistance`],
+  'Purity of Lightning': v => [`+${v('base_skill_buff_lightning_damage_resistance_%_to_apply')}% to Lightning Resistance`],
+  Impurity: v => [`+${v('base_skill_buff_chaos_damage_resistance_%_to_apply')}% to Chaos Resistance`],
+  Discipline: v => [`+${v('base_skill_buff_total_maximum_energy_shield_+_to_apply')} to total maximum Energy Shield`],
+  Transience: v => [
+    `${v('base_skill_aura_buff_cooldown_recovery_speed_+%_to_apply')}% increased Cooldown Recovery Rate`,
+    `${v('base_skill_aura_buff_skill_speed_+%_to_apply')}% increased Skill Speed`
+  ],
+  Warmth: v => [`${+(v('base_skill_buff_life_regeneration_rate_per_minute_to_apply') / 60).toFixed(1)} Life Regeneration per second`]
+};
+const glUp = () => {
+  const L = [],
+    // 지금 끼운 장비나 찍은 전직이 주는 스킬만 (장비를 빼면 효과도 빠진다)
+    hv = typeof skHave === 'function' && typeof skKey === 'function' ? skHave() : null;
+  for (const z of [...(r.F || []), ...(r.S?.use || [])]) {
+    if (z.off || !GLX[z.g.n] || !D.GB?.[z.g.n] || (hv && !hv.has(skKey(z.g.n)))) continue;
+    const lv = glLv(z.g.n),
+      B = D.GB[z.g.n],
+      v = k => B[k]?.[Math.min(40, Math.max(1, lv)) - 1] ?? 0;
+    L.push(...GLX[z.g.n](v));
+  }
+  r.gbl = L;
+};
 // 끼운 호신부와 고유 플라스크를 계산에 넘긴다(PoB처럼 켜 둔 칸은 효과가 늘 걸린 것으로 본다). 열린 칸 수를 넘는 호신부는 뺀다
 const fxUp = () => {
   const L = [],
@@ -237,6 +278,7 @@ const fxUp = () => {
     if (u && !IM?.off?.includes('Flask ' + k)) L.push({ n: 'Flask', id: k, L: ln(c ? c.im : IM?.slots?.['Flask ' + k], u), b: u.b, q: (c ? c.im : IM?.slots?.['Flask ' + k])?.qual || 0 });
   }
   r.fx = L;
+  glUp();
   r.nch = !n;
   r.fla = [1, 2].filter(k => (S.fl?.[k] || IM?.slots?.['Flask ' + k]) && !IM?.off?.includes('Flask ' + k)).length;
 };

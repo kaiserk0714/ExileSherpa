@@ -78,6 +78,11 @@ function makeDef(D, E) {
     function xl(t, v, sc) {
       let m;
       const sg = w => (w === 'reduced' || w === 'less' ? -1 : 1);
+      // 규율 같은 버프: 증가를 받지 않고 최종 에너지 보호막에 더한다 (PoB EnergyShieldTotal)
+      if ((m = t.match(/^\+([\d.]+) to total maximum energy shield$/))) {
+        Y.esT = (Y.esT || 0) + v(m[1]);
+        return 1;
+      }
       if ((m = t.match(/^(all|[\d.]+%) (?:of )?damage is taken from mana before life$/))) {
         Y.mom = (Y.mom || 0) + (m[1] === 'all' ? 100 : v(m[1].slice(0, -1)));
         return 1;
@@ -507,6 +512,8 @@ function makeDef(D, E) {
     for (const l of [...Z.jl, ...Z.xl]) line(l, 1);
     if (r.xL) for (const l of r.xL) line(l, 1);
     for (const z of r.fx || []) for (const l of [...(z.ef || []), ...z.L]) line(l, 1);
+    // 켜 둔 부여 스킬의 버프(순수함, 규율, 온기 등)
+    for (const l of r.gbl || []) line(l, 1);
     let bes = 0;
     for (const i of Z.asc) {
       const n = E.AN[r.o.asc].get(i),
@@ -684,6 +691,7 @@ function makeDef(D, E) {
       }
       if (C.windDancerStacks && on('Wind Dancer')) ev *= 1 + Math.min(3, C.windDancerStacks) * 0.1;
     }
+    if (Y.esT) es += Y.esT;
     // PoB CalcDefence 1489~1498: 에너지 보호막·방어도·회피는 반올림
     ar = Math.max(0, Math.floor(ar + 0.5));
     ev = Math.max(0, Math.floor(ev + 0.5));

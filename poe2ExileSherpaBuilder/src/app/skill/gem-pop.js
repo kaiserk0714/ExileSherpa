@@ -168,9 +168,9 @@ function skList() {
       src = o.c === 'u' && g?.gr?.u ? g.gr.u.map(n => T(D.U.find(u => u.n === n)?.k || n, n)).join(', ') : SKB[o.c],
       inB = g && [...r.F, ...r.S.use].some(z => z.g === g),
       // 쓸 수 있는 부여 스킬은 보조 스킬로 바로 넣는다 (직접 추가 목록 S.ak)
-      ab = on && g && g !== r.P.g && !(GM && gyV) ? (inB ? '<span class="dim gon">넣음</span>' : `<button type="button" class="btn" data-ka="${esc(g.n)}"${g.ut ? ` title="${'유틸 스킬로 넣어요. DPS·생존 계산에는 안 들어가요'}"` : ''}>추가</button>`) : '',
+      ab = on && g && g !== r.P.g && !(GM && gyV) ? (inB ? '<span class="dim gon">넣음</span>' : `<button type="button" class="btn" data-ka="${esc(g.n)}"${g.ut && !gcOk(g) ? ` title="${'유틸 스킬로 넣어요. DPS·생존 계산에는 안 들어가요'}"` : ''}>추가</button>`) : '',
       mb = (on && g && mnOk(g) && g !== r.P.g ? `<button type="button" class="btn" data-gms="${esc(g.n)}">주력으로</button>` : '') + ab;
-    return `<li class="grc${on || ward ? '' : ' far'}" data-sp="${esc(o.en)}" data-gt="${esc(o.en)}" tabindex="0"><i class="gic" style="--c:#d5b16c">${o.i ? `<img src="${skImg(o.i)}" alt="" loading="lazy" class="ok">` : ''}</i><div class="gr"><b>${esc(en ? o.en : o.n)}</b><p>${en ? '' : esc(o.t.join(', '))}</p></div><div class="grb"><small class="dim">${esc(src)}${g?.ut ? ` · ${'계산 안 함'}` : ''}</small>${mb}</div></li>`;
+    return `<li class="grc${on || ward ? '' : ' far'}" data-sp="${esc(o.en)}" data-gt="${esc(o.en)}" tabindex="0"><i class="gic" style="--c:#d5b16c">${o.i ? `<img src="${skImg(o.i)}" alt="" loading="lazy" class="ok">` : ''}</i><div class="gr"><b>${esc(en ? o.en : o.n)}</b><p>${en ? '' : esc(o.t.join(', '))}</p></div><div class="grb"><small class="dim">${esc(src)}</small>${g?.ut && !gcOk(g) ? `<small class="gc-no">${gcTri()}${'계산 안 함'}</small>` : ''}${mb}</div></li>`;
   };
   if (!L.length) return '<p class="dim gno0">맞는 스킬이 없어요. 검색어나 필터를 바꿔 보세요.</p>';
   if (ward) return `<ul>${L.map(o => row(o)).join('')}</ul>`;

@@ -117,7 +117,31 @@ const db = n =>
   encodeURIComponent(n.replace(/ /g, '_').replace(/'/g, '')).replace(/%2C/g, ',');
 const line = i => esc(st(i)),
   link = (n, k) => `<a href="${esc(db(n))}" target="_blank" rel="noopener">${esc(k || n)}</a>`,
-  gl = g => link(g.n, gn(g)).replace('<a ', `<a data-gt="${esc(g.n)}" `);
+  gl = g => link(g.n, gn(g)).replace('<a ', `<a data-gt="${esc(g.n)}" `) + (g.ut && !gcOk(g) ? gcTri() : '');
+// 장비·전직이 주는 스킬 가운데 효과를 계산하는 것. 나머지는 노란 세모 느낌표로 '계산 안 함'을 표시한다
+// 버프: 앱의 GLX(생존·저항·속도)와 엔진 BUFF(피해). 피해: 장비 스킬 자료(D.GS)에 피해 부분이 있으면 DPS 화면의 1회 피해로 보여 준다
+const GCALC = new Set([
+    'Purity of Fire',
+    'Purity of Ice',
+    'Purity of Lightning',
+    'Impurity',
+    'Discipline',
+    'Transience',
+    'Warmth',
+    'Unbound Avatar',
+    'Pinnacle of Power',
+    'Parry',
+    'Sigil of Power',
+    'Demon Form',
+    'Pyromantic Pact',
+    'Oaksworn Flame',
+    'Blessing of Lunaris',
+    'Archon of Chayula',
+    'Align Fate'
+  ]),
+  gcOk = g => !g?.ut || GCALC.has(g.n) || !!D.GS?.[g.n]?.c?.p?.some(p => p.bm || Object.keys(p.d || {}).length || Object.keys(p.dot || {}).length),
+  gcTri = () =>
+    `<svg class="tri t1 gc-tri" viewBox="0 0 20 18" role="img" aria-label="${'Not calculated'}"><title>${'This skill\'s effects aren\'t calculated. Not counted in DPS or survival'}</title><path d="M10 1 19 17H1Z"/><path class="bang" d="M10 6.5v5M10 13.4v1.4"/></svg>`;
 const elOf = g => {
   const t = g.g.split(', ').find(x => EC[x.toLowerCase()]);
   return t ? t.toLowerCase() : 'physical';
@@ -272,9 +296,9 @@ const loadUR = () =>
       URP = null;
     }));
 // data.json의 압축을 푼 크기. 빌드 때 stamp.py가 채운다
-const DATA_SIZE = +'2800227';
+const DATA_SIZE = +'2805222';
 // 계산해 둔 추천 빌드(made)와 점검 결과(adv)를 브라우저에 남긴다. 계산 코드나 자료가 바뀌면 sig가 달라져 버린다
-const DURL = AT + 'data.json?v=a73fc912';
+const DURL = AT + 'data.json?v=ce18784a';
 const keepSig = all =>
   [...document.scripts]
     .map(s => s.src.split('/').pop())
@@ -9281,7 +9305,7 @@ function noBox(dead) {
   return rP(
     'Excluded',
     'With the reason',
-    `${L.map(z => (z.no ? rR(esc(z.n), 'Not calculated', `${esc(gn(z.u))}. No direct hit damage, or it depends on the fight`) : `<div class="zrr"><span class="gr">${esc(z.n)}<small>${esc(gn(z.u))}, gem level ${z.h.glv}${z.h.cd ? `, cooldown ${z.h.cd} s` : ''}</small>${z.t ? `<small>${esc(z.t)}</small>` : ''}${z.me && z.me.sup.length ? `<small>Supports: ${z.me.sup.map(s => esc(gn(s))).join(', ')}</small>` : ''}</span><span class="zrsv"><b>${fm(z.h.hit * z.h.sl)} per use</b><small>${fm(z.h.b * z.h.sl)} with conditions met</small></span></div>`)).join('')}${L.length ? '<p class="dim">Skills granted by gear trigger a different number of times each fight, so they are not added.</p>' : ''}${dead.map(noRow).join('')}`
+    `${L.map(z => (z.no ? rR(esc(z.n), 'Not calculated', `${esc(gn(z.u))}. No direct hit damage, or it depends on the fight`) : `<div class="zrr"><span class="gr">${esc(z.n)}<small>${esc(gn(z.u))}, gem level ${z.h.glv}${z.h.cd ? `, cooldown ${z.h.cd} s` : ''}</small>${z.t ? `<small>${esc(z.t)}</small>` : ''}${z.me && z.me.sup.length ? `<small>Supports: ${z.me.sup.map(s => esc(gn(s))).join(', ')}</small>` : ''}</span><span class="zrsv">${z.h.fk ? `<b>Ignite ${fm(z.h.ig)} per second</b><small>${fm(z.h.igb)} with conditions met</small>` : `<b>${fm(z.h.hit * z.h.sl)} per use</b><small>${fm(z.h.b * z.h.sl)} with conditions met</small>`}</span></div>`)).join('')}${L.length ? '<p class="dim">Skills granted by gear trigger a different number of times each fight, so they are not added.</p>' : ''}${dead.map(noRow).join('')}`
   );
 }
 
@@ -9309,6 +9333,7 @@ const CNL = {
   flk: ['Flask use', 'You used a flask in the past 8 seconds'],
   chm: ['Charm active', 'A charm effect is active'],
   curse: ['Curses, marks, withered', 'Enemies that are cursed, marked or withered'],
+  parry: ['Parry debuff', 'Enemy has the Parry debuff'],
   etc: ['Other conditions', 'Killed recently, enemies nearby, buffs…']
 };
 // 옵션 문구들을 같은 것끼리 더해 우리말 줄로. L: [영어 문구, 개수 배율]
@@ -9514,6 +9539,46 @@ const fxFu = k => {
   const n = c ? c.u : q && (q.u?.n || (q.uq ? q.name : ''));
   return (n && (D.U.find(u => u.n === n && !u.alt) || D.U.find(u => u.n === n))) || null;
 };
+// ---- 켜 둔 부여 스킬(장비·전직이 주는 유지형 버프)의 효과를 계산용 영어 문구로 넘긴다. 수치는 PoB 레벨별 자료(D.GB)
+// 레벨: 끼운 장비의 'Grants Skill: Level N' (범위면 가장 높은 값), 전직 스킬이나 못 찾으면 20
+const glLv = n => {
+  const re = new RegExp('^Grants Skill: Level \\(?([\\d-]+)\\)? ' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i');
+  for (const s of r.E || []) {
+    const u = WU[s.id],
+      im = typeof imOf === 'function' ? imOf(s, u) : null,
+      L = im ? im.lines : u ? u.m.map(i => D.S[i][0]) : [];
+    for (const l of L) {
+      const m = re.exec(l);
+      if (m) return Math.max(...m[1].split('-').map(Number).filter(x => x > 0));
+    }
+  }
+  return 20;
+};
+const GLX = {
+  'Purity of Fire': v => [`+${v('base_skill_buff_fire_damage_resistance_%_to_apply')}% to Fire Resistance`],
+  'Purity of Ice': v => [`+${v('base_skill_buff_cold_damage_resistance_%_to_apply')}% to Cold Resistance`],
+  'Purity of Lightning': v => [`+${v('base_skill_buff_lightning_damage_resistance_%_to_apply')}% to Lightning Resistance`],
+  Impurity: v => [`+${v('base_skill_buff_chaos_damage_resistance_%_to_apply')}% to Chaos Resistance`],
+  Discipline: v => [`+${v('base_skill_buff_total_maximum_energy_shield_+_to_apply')} to total maximum Energy Shield`],
+  Transience: v => [
+    `${v('base_skill_aura_buff_cooldown_recovery_speed_+%_to_apply')}% increased Cooldown Recovery Rate`,
+    `${v('base_skill_aura_buff_skill_speed_+%_to_apply')}% increased Skill Speed`
+  ],
+  Warmth: v => [`${+(v('base_skill_buff_life_regeneration_rate_per_minute_to_apply') / 60).toFixed(1)} Life Regeneration per second`]
+};
+const glUp = () => {
+  const L = [],
+    // 지금 끼운 장비나 찍은 전직이 주는 스킬만 (장비를 빼면 효과도 빠진다)
+    hv = typeof skHave === 'function' && typeof skKey === 'function' ? skHave() : null;
+  for (const z of [...(r.F || []), ...(r.S?.use || [])]) {
+    if (z.off || !GLX[z.g.n] || !D.GB?.[z.g.n] || (hv && !hv.has(skKey(z.g.n)))) continue;
+    const lv = glLv(z.g.n),
+      B = D.GB[z.g.n],
+      v = k => B[k]?.[Math.min(40, Math.max(1, lv)) - 1] ?? 0;
+    L.push(...GLX[z.g.n](v));
+  }
+  r.gbl = L;
+};
 // 끼운 호신부와 고유 플라스크를 계산에 넘긴다(PoB처럼 켜 둔 칸은 효과가 늘 걸린 것으로 본다). 열린 칸 수를 넘는 호신부는 뺀다
 const fxUp = () => {
   const L = [],
@@ -9537,6 +9602,7 @@ const fxUp = () => {
     if (u && !IM?.off?.includes('Flask ' + k)) L.push({ n: 'Flask', id: k, L: ln(c ? c.im : IM?.slots?.['Flask ' + k], u), b: u.b, q: (c ? c.im : IM?.slots?.['Flask ' + k])?.qual || 0 });
   }
   r.fx = L;
+  glUp();
   r.nch = !n;
   r.fla = [1, 2].filter(k => (S.fl?.[k] || IM?.slots?.['Flask ' + k]) && !IM?.off?.includes('Flask ' + k)).length;
 };
@@ -9903,7 +9969,8 @@ function defv() {
           ['Base item stats', c.R.base],
           ['Gear stats', c.gear],
           ['Banner', c.R.ban || [0, 0, 0, 0]],
-          ['Charms & flasks', c.R.chm || [0, 0, 0, 0]]
+          ['Charms & flasks', c.R.chm || [0, 0, 0, 0]],
+          ['Granted skills', c.R.gsk || [0, 0, 0, 0]]
         ].filter(z => z[1].some(v => v))
       : [],
     sum = [0, 1, 2, 3].map(i => src.reduce((a, z) => a + z[1][i], 0)),
@@ -29607,9 +29674,9 @@ function skList() {
       src = o.c === 'u' && g?.gr?.u ? g.gr.u.map(n => T(D.U.find(u => u.n === n)?.k || n, n)).join(', ') : SKB[o.c],
       inB = g && [...r.F, ...r.S.use].some(z => z.g === g),
       // 쓸 수 있는 부여 스킬은 보조 스킬로 바로 넣는다 (직접 추가 목록 S.ak)
-      ab = on && g && g !== r.P.g && !(GM && gyV) ? (inB ? '<span class="dim gon">Added</span>' : `<button type="button" class="btn" data-ka="${esc(g.n)}"${g.ut ? ` title="${'Added as a utility skill. Not counted in DPS or survival'}"` : ''}>Add</button>`) : '',
+      ab = on && g && g !== r.P.g && !(GM && gyV) ? (inB ? '<span class="dim gon">Added</span>' : `<button type="button" class="btn" data-ka="${esc(g.n)}"${g.ut && !gcOk(g) ? ` title="${'Added as a utility skill. Not counted in DPS or survival'}"` : ''}>Add</button>`) : '',
       mb = (on && g && mnOk(g) && g !== r.P.g ? `<button type="button" class="btn" data-gms="${esc(g.n)}">Use as main</button>` : '') + ab;
-    return `<li class="grc${on || ward ? '' : ' far'}" data-sp="${esc(o.en)}" data-gt="${esc(o.en)}" tabindex="0"><i class="gic" style="--c:#d5b16c">${o.i ? `<img src="${skImg(o.i)}" alt="" loading="lazy" class="ok">` : ''}</i><div class="gr"><b>${esc(en ? o.en : o.n)}</b><p>${en ? '' : esc(o.t.join(', '))}</p></div><div class="grb"><small class="dim">${esc(src)}${g?.ut ? ` · ${'Not calculated'}` : ''}</small>${mb}</div></li>`;
+    return `<li class="grc${on || ward ? '' : ' far'}" data-sp="${esc(o.en)}" data-gt="${esc(o.en)}" tabindex="0"><i class="gic" style="--c:#d5b16c">${o.i ? `<img src="${skImg(o.i)}" alt="" loading="lazy" class="ok">` : ''}</i><div class="gr"><b>${esc(en ? o.en : o.n)}</b><p>${en ? '' : esc(o.t.join(', '))}</p></div><div class="grb"><small class="dim">${esc(src)}</small>${g?.ut && !gcOk(g) ? `<small class="gc-no">${gcTri()}${'Not calculated'}</small>` : ''}${mb}</div></li>`;
   };
   if (!L.length) return '<p class="dim gno0">No matching skills. Try another search or filter.</p>';
   if (ward) return `<ul>${L.map(o => row(o)).join('')}</ul>`;

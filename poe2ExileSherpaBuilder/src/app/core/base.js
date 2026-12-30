@@ -114,7 +114,31 @@ const db = n =>
   encodeURIComponent(n.replace(/ /g, '_').replace(/'/g, '')).replace(/%2C/g, ',');
 const line = i => esc(st(i)),
   link = (n, k) => `<a href="${esc(db(n))}" target="_blank" rel="noopener">${esc(k || n)}</a>`,
-  gl = g => link(g.n, gn(g)).replace('<a ', `<a data-gt="${esc(g.n)}" `);
+  gl = g => link(g.n, gn(g)).replace('<a ', `<a data-gt="${esc(g.n)}" `) + (g.ut && !gcOk(g) ? gcTri() : '');
+// 장비·전직이 주는 스킬 가운데 효과를 계산하는 것. 나머지는 노란 세모 느낌표로 '계산 안 함'을 표시한다
+// 버프: 앱의 GLX(생존·저항·속도)와 엔진 BUFF(피해). 피해: 장비 스킬 자료(D.GS)에 피해 부분이 있으면 DPS 화면의 1회 피해로 보여 준다
+const GCALC = new Set([
+    'Purity of Fire',
+    'Purity of Ice',
+    'Purity of Lightning',
+    'Impurity',
+    'Discipline',
+    'Transience',
+    'Warmth',
+    'Unbound Avatar',
+    'Pinnacle of Power',
+    'Parry',
+    'Sigil of Power',
+    'Demon Form',
+    'Pyromantic Pact',
+    'Oaksworn Flame',
+    'Blessing of Lunaris',
+    'Archon of Chayula',
+    'Align Fate'
+  ]),
+  gcOk = g => !g?.ut || GCALC.has(g.n) || !!D.GS?.[g.n]?.c?.p?.some(p => p.bm || Object.keys(p.d || {}).length || Object.keys(p.dot || {}).length),
+  gcTri = () =>
+    `<svg class="tri t1 gc-tri" viewBox="0 0 20 18" role="img" aria-label="${'계산 안 함'}"><title>${'효과를 계산하지 않는 스킬이에요. DPS·생존에 안 들어가요'}</title><path d="M10 1 19 17H1Z"/><path class="bang" d="M10 6.5v5M10 13.4v1.4"/></svg>`;
 const elOf = g => {
   const t = g.g.split(', ').find(x => EC[x.toLowerCase()]);
   return t ? t.toLowerCase() : 'physical';

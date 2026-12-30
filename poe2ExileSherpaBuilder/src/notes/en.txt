@@ -1,3 +1,12 @@
+# 1.75.4 | 2026-12-31 | Add
+## Granted skill effects calculated
+- Skills granted by gear or ascendancy now add their effects with PoB values once added. Survival/resistance: Purity of Fire, Ice and Lightning, Impurity (resistances), Discipline (total energy shield), Warmth (life regeneration). Speed: Transience (cooldown recovery, skill speed)
+- Added as conditions (DPS screen condition toggles): Parry debuff (50% more attack damage taken), Pinnacle of Power (more elemental damage per power charge), Unbound Avatar, Oaksworn Flame, Blessing of Lunaris, Archon of Chayula, Align Fate
+- Skills that ignite as though dealing damage, such as Radiance, show ignite damage per second under DPS exclusions on the DPS screen
+- Effects apply only while the granting gear is worn or the ascendancy node is taken
+- Granted skills whose effects aren't calculated (minions, special actions, etc.) show a yellow warning triangle and Not calculated next to their name and in the granted skill list
+- Added a Granted skills row to the resistance sources on the Survival screen
+
 # 1.75.3 | 2026-12-31 | Fix
 ## Persistent and buff granted skills can be added
 - Persistent and buff skills granted by gear or ascendancy (Radiance, Warmth, etc.) can now be added from the Granted Skills tab. They go in as utility skills and are not counted in DPS or survival (marked Not calculated in the list)

@@ -146,6 +146,12 @@ function makeRes(D, E) {
         R.ban = [v, v, v, 0];
       }
     }
+    // 켜 둔 부여 스킬의 저항 버프(순수함, 불순)
+    if (r.gbl?.length) {
+      const q = [0, 0, 0, 0];
+      for (const l of r.gbl) line(l, q, F, 0);
+      if (q.some(Boolean)) R.gsk = q;
+    }
     // 켜 둔 호신부·플라스크의 효과(PoB와 같이)
     if (r.fx) {
       const q = [0, 0, 0, 0];

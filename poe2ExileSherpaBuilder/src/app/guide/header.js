@@ -32,6 +32,7 @@ function guide() {
 let gyC9 = '',
   gyA9 = '',
   gyT9 = '';
+let gyTy9 = 'fresh';
 function gyStart() {
   const c = D.C.find(c => c.n === gyC9),
     ord = ['Warrior', 'Duelist', 'Mercenary', 'Ranger', 'Huntress', 'Shadow', 'Monk', 'Witch', 'Sorceress', 'Druid'];
@@ -49,7 +50,7 @@ function gyStart() {
   if (c && gyA9) {
     const t = [cn(gyA9), gyS1(c.n) ? gn(gyS1(c.n)) : '', '레벨링'].filter(Boolean).join(' ');
     $('gyx').innerHTML =
-      `<div class="gy-9"><ol><li class="ok">1. 직업 <b>${esc(cn(c.n))}</b></li><li class="ok">2. 전직 <b>${esc(cn(gyA9))}</b></li><li class="on">3. 제목</li></ol><h2><label for="gyt9">가이드 제목을 적으세요</label></h2><input id="gyt9" maxlength="80" autocomplete="off" value="${esc(gyT9)}" placeholder="${esc(t)}"><div class="row"><button type="button" class="btn on" data-g9="go">가이드 시작</button><button type="button" class="btn" data-g9="b2">전직 다시 고르기</button></div><p class="dim">비워 두면 흐린 글씨로 보이는 제목이 들어가요. 제목은 나중에 왼쪽 위에서 바꿀 수 있어요.</p></div>`;
+      `<div class="gy-9"><ol><li class="ok">1. 직업 <b>${esc(cn(c.n))}</b></li><li class="ok">2. 전직 <b>${esc(cn(gyA9))}</b></li><li class="on">3. 제목</li></ol><h2><label for="gyt9">가이드 제목을 적으세요</label></h2><input id="gyt9" maxlength="80" autocomplete="off" value="${esc(gyT9)}" placeholder="${esc(t)}"><h2>육성 분류</h2><div class="gy-9b gy-ty">${Object.entries(GYTY).map(([k, n]) => `<button type="button" data-g9="ty" data-v="${k}" aria-pressed="${gyTy9 === k}" class="${gyTy9 === k ? 'on' : ''}">${n}</button>`).join('')}</div><div class="row"><button type="button" class="btn on" data-g9="go">가이드 시작</button><button type="button" class="btn" data-g9="b2">전직 다시 고르기</button></div><p class="dim">비워 두면 흐린 글씨로 보이는 제목이 들어가요. 제목은 나중에 왼쪽 위에서 바꿀 수 있어요.</p></div>`;
     return;
   }
   $('gyx').innerHTML =
@@ -84,8 +85,15 @@ $('gyx').addEventListener('click', async e => {
     ($('gyt9') || $('gyx').querySelector('[data-g9=a]'))?.focus();
     return;
   }
+  if (k === 'ty') {
+    gyTy9 = b.dataset.v;
+    gyStart();
+    return;
+  }
   if (k !== 'go') return;
   g.n = gyT9.trim();
+  g.ty = gyTy9;
+  gyTy9 = 'fresh';
   g.c = gyC9;
   g.a = gyA9;
   gyA9 = gyT9 = '';
@@ -128,16 +136,17 @@ function gyDraw() {
     return;
   }
   $('gyb').innerHTML =
-    `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="가이드 이름">`}<span class="gr"></span>${gyV ? '<button class="btn" data-gd="edit">작성 화면</button>' : `${gyU.length ? '<button class="btn" data-gd="undo">되돌리기</button>' : ''}<button class="btn" data-gd="view">가이드 보기</button>`}<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">가이드 리스트·공유 ▾</button><div class="hmu" role="menu" hidden>${[
+    `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="가이드 이름">`}${gyV ? `<span class="gtg gy-tyv">${gyTy(g)}</span>` : `<span class="gy-ty" role="group" aria-label="육성 분류">${Object.entries(GYTY).map(([k, n]) => `<button class="btn${(g.ty || 'fresh') === k ? ' on' : ''}" data-gd="ty" data-v="${k}" aria-pressed="${(g.ty || 'fresh') === k}">${n}</button>`).join('')}</span>`}<span class="gr"></span>${gyV ? '<button class="btn" data-gd="edit">작성 화면</button>' : `${gyU.length ? '<button class="btn" data-gd="undo">되돌리기</button>' : ''}<button class="btn" data-gd="view">가이드 보기</button>`}<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">가이드 리스트·공유 ▾</button><div class="hmu" role="menu" hidden>${[
       ['new', '새 가이드 작성'],
       ['aimk', '새 가이드 작성-AI'],
+      ['reset', '가이드 초기화'],
       ['list', `가이드 리스트 - [${glCt()}]`],
       ['imp', '가이드 불러오기'],
       ['copy', '가이드 내보내기']
     ]
       .map(([k, t]) => `<button role="menuitem" class="btn" data-gd="${k}">${t}</button>`)
       .join('')}</div></div></div>
-  <div class="gy-r">${gyV ? `<b class="gy-lv">레벨 ${gyNm(s)}${s.n ? ` :: ${esc(s.n)}` : ''}</b>` : `<label>레벨 <input type="number" class="gy-n" data-gl="f" min="1" max="100" value="${s.f}" aria-label="시작 레벨"> ~ <input type="number" class="gy-n" data-gl="t" min="1" max="100" value="${s.t}" aria-label="끝 레벨"></label><b class="gy-cc" aria-hidden="true">::</b><input class="gy-sn" aria-label="구간 이름" data-gf="sn" value="${esc(s.n)}" maxlength="40">`}<b class="gy-cc" aria-hidden="true">::</b><div class="gy-sg" role="group" aria-label="레벨 구간">${g.sg.map((z, i) => `<button data-gd="seg" data-v="${i}" class="${i === gyQ ? 'on' : ''}" aria-pressed="${i === gyQ}" title="${gyNm(z)}레벨${z.n ? `, ${esc(z.n)}` : ''}"><b>${i + 1}구간</b>${gyHas(z) ? '<i class="gy-dot" title="작성함"></i>' : ''}${S.tab === 'chk' && z.st && z.sm?.pb ? `<i class="an-n r" title="꼭 고칠 부위 ${z.sm.pb}개">${z.sm.pb}</i>` : ''}</button>`).join('')}</div>${gyV ? '' : `<button class="gy-pm" data-gd="split" aria-label="구간 추가" title="구간 추가">+</button><button class="gy-pm" data-gd="join" aria-label="구간 빼기" title="구간 빼기"${g.sg.length > 1 ? '' : ' disabled'}>−</button>`}</div>`;
+  <div class="gy-r">${gyV ? `<b class="gy-lv">레벨 ${gyNm(s)}${s.n ? ` :: ${esc(s.n)}` : ''}</b>` : `<label>레벨 <input type="number" class="gy-n" data-gl="f" min="1" max="100" value="${s.f}" aria-label="시작 레벨"> ~ <input type="number" class="gy-n" data-gl="t" min="1" max="100" value="${s.t}" aria-label="끝 레벨"></label><b class="gy-cc" aria-hidden="true">::</b><input class="gy-sn" aria-label="구간 이름" data-gf="sn" value="${esc(s.n)}" maxlength="40">`}<b class="gy-cc" aria-hidden="true">::</b><div class="gy-sg" role="group" aria-label="레벨 구간">${g.sg.map((z, i) => `<button data-gd="seg" data-v="${i}" class="${i === gyQ ? 'on' : ''}" aria-pressed="${i === gyQ}" title="${gyNm(z)}레벨${z.n ? `, ${esc(z.n)}` : ''}"><b>${i + 1}구간</b>${gyHas(z) ? '<i class="gy-dot" title="작성함"></i>' : ''}${S.tab === 'chk' && z.st && z.sm?.pb ? `<i class="an-n r" title="꼭 고칠 부위 ${z.sm.pb}개">${z.sm.pb}</i>` : ''}</button>`).join('')}</div>${gyV ? '' : `<button class="gy-pm" data-gd="split" aria-label="구간 추가" title="구간 추가">+</button><button class="gy-pm" data-gd="join" aria-label="구간 빼기" title="구간 빼기"${g.sg.length > 1 ? '' : ' disabled'}>−</button>`}<button class="btn gy-qb" data-gd="qrw" title="이 구간까지 필수 퀘스트로 받은 효과와 패시브 포인트">퀘스트 보상</button></div>`;
   if (S.tab === 'gin') $('gyb').querySelector('.gy-r')?.remove();
   if (fk) {
     const f = $('gyb').querySelector(`[data-gf="${fk}"],[data-gl="${fk}"],[data-cm="${fk}"]`);
@@ -234,6 +243,15 @@ function glDraw() {
   $('glm').innerHTML = glU ? '가이드를 지웠어요. <button class="btn" data-gd="lundo">되살리기</button>' : '';
 }
 $('glx').onclick = () => $('gld').close();
+// 빌드 분석·DPS·생존 화면이 이전 가이드의 결과를 들고 있지 않게 비운다
+const gyClr = () => {
+  anMm = anB0 = null;
+  CK = '';
+  for (const i of ['chk', 'dps', 'def']) {
+    const el = $('t-' + i);
+    if (el) el.innerHTML = '';
+  }
+};
 const gyAct = {
   seg: async d => {
     if (gyB || +d.v === gyQ) return;
@@ -302,8 +320,34 @@ const gyAct = {
     gyQ = 0;
     gyV = 0;
     gyC9 = '';
+    gyClr();
     await gyOpenSeg();
+    S.tab = 'gin';
+    tabs();
     say('');
+  },
+  ty: d => {
+    const g = gyG();
+    if ((g.ty || 'fresh') === d.v) return;
+    gyAll();
+    g.ty = d.v;
+    gyFlush();
+    guide();
+  },
+  // 지금 가이드를 지우고 처음(직업 고르기)부터 다시 쓴다. 되돌리기로 되살릴 수 있다
+  reset: async () => {
+    if (!window.confirm('지금 가이드의 모든 구간과 내용을 지우고 처음부터 다시 작성할까요?\n위의 되돌리기로 되살릴 수 있어요.')) return;
+    gyFlush();
+    gyAll();
+    gyL[gyI] = gyNew();
+    gyQ = 0;
+    gyV = 0;
+    gyC9 = gyA9 = gyT9 = '';
+    gyClr();
+    await gyOpenSeg();
+    S.tab = 'gin';
+    tabs();
+    say('가이드를 초기화했어요. 직업부터 다시 고르세요.');
   },
   lpage: d => {
     glP = +d.v;
@@ -356,7 +400,12 @@ const gyAct = {
     glU = 1;
     if (cur) {
       gyQ = 0;
+      gyClr();
       await gyOpenSeg();
+      if (gyG().nw) {
+        S.tab = 'gin';
+        tabs();
+      }
     }
     gyFlush();
     guide();
@@ -489,6 +538,35 @@ const gyAct = {
     );
   },
   recgear: () => grGo(document.querySelector('[data-gd=recgear]')),
+  // 앞 구간(빌드가 있는 가장 가까운 구간)의 장비를 이 구간으로 그대로 가져온다
+  prevgear: () => {
+    const p = gyG()
+      .sg.slice(0, gyQ)
+      .reverse()
+      .find(z => z.st);
+    if (!p) return say('앞 구간에 장비가 없어요.');
+    const t = gyRaw(gyG(), p.st);
+    gyAll();
+    gyUT = Date.now();
+    for (const k of ['uw', 'ri', 'rn', 'iv', 'sn', 'fg', 'xu', 'jw', 'os', 'mt', 'tt']) S[k] = gyClone(t[k] || {});
+    S.ch = t.ch ? gyClone(t.ch) : null;
+    S.fl = t.fl ? gyClone(t.fl) : null;
+    S.jx = gyClone(t.jx || []);
+    S.sj = t.sj ? gyClone(t.sj) : null;
+    S.ws = { ...S.ws, r: t.ws?.r ? gyClone(t.ws.r) : undefined, u: t.ws?.u ? gyClone(t.ws.u) : undefined };
+    S.ed = { ...S.ed };
+    if (t.ed?.rr) S.ed.rr = gyClone(t.ed.rr);
+    else delete S.ed.rr;
+    S.uni = 2;
+    gShut();
+    gsel = null;
+    gen(1);
+    gyPut(1);
+    gySum();
+    gear();
+    guide();
+    say(`${gyG().sg.indexOf(p) + 1}구간 장비를 가져왔어요. 되돌리기로 되돌릴 수 있어요.`);
+  },
   nogear: () => {
     gyAll();
     gyUT = Date.now();
@@ -513,6 +591,22 @@ const gyAct = {
     say('이 구간 장비를 모두 비웠어요. 되돌리기로 살릴 수 있어요.');
   },
   quest: () => tabGo('gq'),
+  qrw: () => gqDlg(),
+  lkadd: () => {
+    const g = gyG();
+    g.lk = [...(g.lk || []), { t: '', u: '' }].slice(0, 20);
+    gyStore();
+    $('t-gin').dataset.k = '';
+    gyIntro();
+    $('t-gin').querySelector('.gi-lkr:last-of-type input')?.focus();
+  },
+  lkdel: d => {
+    const g = gyG();
+    g.lk = (g.lk || []).filter((_, i) => i !== +d.v);
+    gyStore();
+    $('t-gin').dataset.k = '';
+    gyIntro();
+  },
   copy: async () => {
     gyFlush();
     const c = await gyEnc(gyG());

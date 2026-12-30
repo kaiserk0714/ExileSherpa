@@ -25,7 +25,7 @@ const mnOk = g => !!g && E.isMain(g) && grOn(g) && !(g.sp > 0) && K.parts(g).len
 function mainSet(n, drop) {
   const g = D.G.find(q => q.n === n),
     o = r.P.g;
-  if (g && !lvOk(gemLv(g))) {
+  if (g && !lvG(gemLv(g))) {
     lvSay(gn(g), gemLv(g));
     return 0;
   }
@@ -147,10 +147,10 @@ const roj = w => {
       H = A.filter(g => have.has(g)),
       W = A.filter(g => !have.has(g) && mnW(g)),
       O = A.filter(g => !have.has(g) && !mnW(g)),
-      up = L => (GM ? L.filter(g => gemLv(g) <= S.lv) : L),
-      X9 = GM ? [...W, ...O].filter(g => gemLv(g) > S.lv).sort((a, b) => gemLv(a) - gemLv(b)) : [];
+      up = L => L,
+      X9 = [];
     const li = g =>
-        `<li class="grc">${gIc(g)}<div class="gr"><b>${gl(g)}</b><p>${esc((S.lang === 'en' ? g.d : TIPS && TIPS.G[g.n]) || roleOf(g))}</p><div class="gts">${tagH(g)}${GM ? `<span class="gtg">${gemLv(g)}레벨부터</span>` : ''}<span class="gtg">${E.weaponsFor(g, D.C[S.cls].n, S.asc).slice(0, 3).map(wn).join(', ')}</span></div></div><div class="grb"><button class="btn" data-gmn="${esc(g.n)}"${lvOk(gemLv(g)) ? '' : ' disabled'}>${lvOk(gemLv(g)) ? '주력으로' : `${gemLv(g)}레벨부터`}</button></div></li>`,
+        `<li class="grc">${gIc(g)}<div class="gr"><b>${gl(g)}</b><p>${esc((S.lang === 'en' ? g.d : TIPS && TIPS.G[g.n]) || roleOf(g))}</p><div class="gts">${tagH(g)}${GM && gemLv(g) > S.lv ? `<span class="gtg">${gemLv(g)}레벨 젬</span>` : ''}<span class="gtg">${E.weaponsFor(g, D.C[S.cls].n, S.asc).slice(0, 3).map(wn).join(', ')}</span></div></div><div class="grb"><button class="btn" data-gmn="${esc(g.n)}">주력으로</button></div></li>`,
       sec = (t, L) =>
         L.length
           ? `<h4>${t} <small class="dim">${L.length}개</small></h4><ul>${L.slice(0, GU.n).map(li).join('')}</ul>${L.length > GU.n ? `<button class="btn gmr" data-gmr="1">${L.length - GU.n}개 더 보기</button>` : ''}`
@@ -167,9 +167,9 @@ const roj = w => {
       const hm = E.HOME[D.C[S.cls].n] || [],
         hw = g => (hm.includes(E.weaponsFor(g, D.C[S.cls].n, S.asc)[0]) ? 0 : 1),
         lv = (a, b) => hw(a) - hw(b) || gemLv(b) - gemLv(a) || gn(a).localeCompare(gn(b), 'ko');
-      $('gtg').innerHTML = `<span>${S.lv}레벨까지 쓸 수 있는 주력 스킬이에요. 아직 정하지 않아도 돼요.</span>`;
+      $('gtg').innerHTML = `<span>주력 스킬을 고르세요. 가이드에서는 젬 레벨과 상관없이 고를 수 있어요. 아직 정하지 않아도 돼요.</span>`;
       const w9 = S.ri?.['Weapon 1']?.on ? r.P.weapon : '',
-        U9 = A.filter(g => gemLv(g) <= S.lv).sort(lv);
+        U9 = A.slice().sort(lv);
       $('gls').innerHTML =
         (w9
           ? sec(
@@ -183,10 +183,7 @@ const roj = w => {
               U9.filter(g => !wCan(g, w9))
             )
           : sec('이 구간에서 쓸 수 있는 스킬', U9)) +
-          sec(
-            '아직 못 쓰는 스킬',
-            A.filter(g => gemLv(g) > S.lv).sort((a, b) => hw(a) - hw(b) || gemLv(a) - gemLv(b) || gn(a).localeCompare(gn(b), 'ko'))
-          ) || '<p class="dim gno0">맞는 스킬이 없어요. 검색어나 필터를 바꿔 보세요.</p>';
+          '' || '<p class="dim gno0">맞는 스킬이 없어요. 검색어나 필터를 바꿔 보세요.</p>';
     }
   };
 }
@@ -212,7 +209,7 @@ $('t-gem').addEventListener(
     GU.win = 0;
     const g9 = D.G.find(q => q.n === (d.gmn || d.gms)),
       go9 = () => later(() => mainSet(d.gmn || d.gms, !!d.gmn));
-    g9 && lvOk(gemLv(g9)) ? jcAsk(g9, go9) : go9();
+    g9 && lvG(gemLv(g9)) ? jcAsk(g9, go9) : go9();
   },
   true
 );

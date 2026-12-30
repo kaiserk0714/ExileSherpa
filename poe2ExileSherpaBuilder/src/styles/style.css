@@ -16616,3 +16616,110 @@ button.dblink {
   opacity: 1 !important;
   font-weight: 700;
 }
+
+/* 가이드 육성 분류 (맨땅 육성 / 부캐 육성) */
+.gy-9b.gy-ty button {
+  min-height: 44px;
+}
+.gy-9b button.on,
+:root[data-theme=gold] .gy-9b button.on {
+  border-color: #ffd36a;
+  color: #ffd36a;
+}
+.gy-h .gy-ty {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: 8px;
+}
+.gy-h .gy-ty .btn {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.gy-h .gy-tyv {
+  margin-left: 8px;
+}
+
+/* 고유 아이템 즐겨찾기 별표 */
+button.fav {
+  margin-right: 6px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: #5b6470;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  vertical-align: baseline;
+}
+button.fav:hover,
+button.fav:focus-visible {
+  color: #ffd36a;
+}
+button.fav.on {
+  color: #ffd36a;
+}
+/* 호신부 고정 속성 입력 */
+.sl.em0.fxa {
+  display: flex;
+  gap: 6px;
+}
+.sl.em0.fxa input {
+  flex: 1;
+  min-width: 0;
+}
+/* 장비 보관함 구간 표시 */
+.gtg.al-sg {
+  margin-right: 4px;
+  font-style: normal;
+}
+.gtg.al-sg.on {
+  color: #ffd36a;
+}
+
+/* 퀘스트 보상 확인 창 */
+.gqd {
+  width: min(860px, 94vw);
+}
+.gq-sum {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+.gq-sum > div {
+  padding: 8px 10px;
+  border: 1px solid #3a4452;
+  border-radius: 8px;
+  text-align: center;
+}
+.gq-sum small {
+  display: block;
+  color: #b8c2ce;
+}
+.gq-sum b {
+  font-size: 20px;
+}
+.gq-t {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+.gq-t th,
+.gq-t td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #2c333d;
+  text-align: left;
+  vertical-align: top;
+}
+.gq-t tr.no {
+  opacity: 0.7;
+}
+.gy-r .gy-qb {
+  margin-left: 8px;
+  white-space: nowrap;
+}
+.gq-t td:first-child {
+  width: 64px;
+  white-space: nowrap;
+}

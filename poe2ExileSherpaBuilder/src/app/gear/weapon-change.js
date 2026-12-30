@@ -41,7 +41,7 @@ const wpLose = w => {
 };
 // 새 주력 스킬: 같이 쓰던 스킬 가운데 이 무기로 쓰는 것이 먼저다
 function wpMain(w) {
-  const ok = g => mnOk(g) && wCan(g, w) && gemLv(g) <= S.lv && g !== r.P.g,
+  const ok = g => mnOk(g) && wCan(g, w) && (GM || gemLv(g) <= S.lv) && g !== r.P.g,
     a = r.F.filter(z => !inPar(z))
       .map(z => z.g)
       .find(ok),

@@ -70,6 +70,8 @@ function tabs() {
   }
   TBP = S.tab + GM;
   if (GM && !GTI[S.tab] && !['gin', 'gq', 'help', 'news'].includes(S.tab)) S.tab = 'asc';
+  // 새 가이드를 시작하기 전(직업·전직 고르기)에는 다른 가이드 화면을 열지 않는다. 앞 가이드의 빌드 분석이 남아 보이지 않게
+  if (GM && typeof gyG === 'function' && gyG()?.nw && !['gin', 'help', 'news'].includes(S.tab)) S.tab = 'gin';
   if (!TABS.some(t => t[0] === S.tab)) S.tab = 'asc';
   const tb = ([i, t], c = '') =>
     `<button role="tab"${c} id="b-${i}" aria-controls="t-${i}" aria-selected="${curT() === i || curT() === { gem: 'ws', ggem: 'gws' }[i] || (i === 'chk' && /^(dps|def)$/.test(curT())) || (i === 'gchk' && /^g(dps|def)$/.test(curT()))}" data-v="${i}">${t}</button>`;

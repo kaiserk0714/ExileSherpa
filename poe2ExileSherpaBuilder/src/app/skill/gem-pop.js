@@ -96,7 +96,8 @@ GT.addEventListener('click', e => {
 document.addEventListener(
   'click',
   e => {
-    if (e.target.closest('#gtip') || !e.target.closest('#t-gem')) return;
+    // 줄 안의 버튼(추가, 주력으로)은 설명창을 띄우지 않고 그 버튼이 처리한다
+    if (e.target.closest('#gtip') || !e.target.closest('#t-gem') || e.target.closest('.grb button')) return;
     const a = e.target.closest('a[data-gt], [data-sp], .grc > .gic, .gsl > .gic, .ghr > .gic');
     if (!a) return;
     const h = a.matches('[data-gt], [data-sp]') ? a : a.parentElement.querySelector('[data-gt], [data-sp]'),
@@ -165,7 +166,10 @@ function skList() {
   const row = (o, on) => {
     const g = D.GR.find(x => skKey(x.n) === skKey(o.en)),
       src = o.c === 'u' && g?.gr?.u ? g.gr.u.map(n => T(D.U.find(u => u.n === n)?.k || n, n)).join(', ') : SKB[o.c],
-      mb = on && g && mnOk(g) && g !== r.P.g ? `<button type="button" class="btn" data-gms="${esc(g.n)}">주력으로</button>` : '';
+      inB = g && [...r.F, ...r.S.use].some(z => z.g === g),
+      // 쓸 수 있는 부여 스킬은 보조 스킬로 바로 넣는다 (직접 추가 목록 S.ak)
+      ab = on && g && g !== r.P.g && !(GM && gyV) ? (inB ? '<span class="dim gon">넣음</span>' : `<button type="button" class="btn" data-ka="${esc(g.n)}">추가</button>`) : '',
+      mb = (on && g && mnOk(g) && g !== r.P.g ? `<button type="button" class="btn" data-gms="${esc(g.n)}">주력으로</button>` : '') + ab;
     return `<li class="grc${on || ward ? '' : ' far'}" data-sp="${esc(o.en)}" data-gt="${esc(o.en)}" tabindex="0"><i class="gic" style="--c:#d5b16c">${o.i ? `<img src="${skImg(o.i)}" alt="" loading="lazy" class="ok">` : ''}</i><div class="gr"><b>${esc(en ? o.en : o.n)}</b><p>${en ? '' : esc(o.t.join(', '))}</p></div><div class="grb"><small class="dim">${esc(src)}</small>${mb}</div></li>`;
   };
   if (!L.length) return '<p class="dim gno0">맞는 스킬이 없어요. 검색어나 필터를 바꿔 보세요.</p>';

@@ -57,6 +57,35 @@ const GQ = [
     ]
   ]
 ];
+// ---- 퀘스트 보상 확인 창: 지금 구간 끝 레벨까지 필수 퀘스트로 받은 효과, 패시브 포인트, 고를 보상을 한눈에 본다
+function gqDlg() {
+  let d = $('gqd');
+  if (!d) {
+    d = document.createElement('dialog');
+    d.id = 'gqd';
+    d.className = 'dl gyd gqd';
+    d.setAttribute('aria-labelledby', 'gqdh');
+    document.body.append(d);
+    d.addEventListener('click', e => {
+      if (e.target.closest('[data-gqx]') || e.target === d) d.close();
+    });
+  }
+  const s = gySg(),
+    L = s.t,
+    all = GQ.flatMap(([t, Q]) => Q.map(q => [t, q])),
+    got = all.filter(([, q]) => q[4] <= L),
+    sp = 100 + got.filter(([, q]) => q[3] === 'sp').reduce((a, [, q]) => a + parseInt(q[2].replace(/[^\d]/g, '')), 0) - 100,
+    row = ([t, q]) => {
+      const on = q[4] <= L;
+      return `<tr class="${on ? 'on' : 'no'}"><td>${on ? '<b class="up">받음</b>' : '<span class="dim">아직</span>'}</td><td>${esc(t)} ${esc(q[0])}<br><small class="dim">${esc(q[1])} (지역 ${q[4]}레벨)</small></td><td><b class="w ${q[3]}">${esc(q[2])}</b>${q[5] ? `<br><small class="o">고를 것: ${esc(q[5])}</small>` : ''}</td></tr>`;
+    };
+  d.innerHTML = `<h2 id="gqdh">퀘스트 보상 확인 · ${gySg() ? `${gyQ + 1}구간 (${s.f}~${L}레벨)` : ''}</h2><p class="dim">구간 끝 레벨(${L})까지 나오는 필수 퀘스트를 모두 깼다고 보고 계산해요. 필수 퀘스트 화면과는 별개로, 지금까지 받은 것과 앞으로 받을 것을 나눠 보여 줘요.</p>
+  <div class="gq-sum"><div><small>레벨 패시브</small><b class="pt">${Math.max(0, L - 1)}</b></div><div><small>퀘스트 패시브</small><b class="pt">+${gqW(L)}</b></div><div><small>쓸 수 있는 패시브</small><b class="pt">${lvP(L)}</b></div><div><small>무기 세트 패시브</small><b class="pt">${gqW(L)} / 24</b></div><div><small>퀘스트 정신력</small><b class="sp">+${sp}</b></div></div>
+  <table class="gq-t"><thead><tr><th>상태</th><th>퀘스트</th><th>보상</th></tr></thead><tbody>${got.map(row).join('') || '<tr><td colspan="3" class="dim">아직 받은 보상이 없어요</td></tr>'}</tbody></table>
+  ${all.length > got.length ? `<h3>다음 구간에서 받을 보상</h3><table class="gq-t"><tbody>${all.filter(z => z[1][4] > L).map(row).join('')}</tbody></table>` : ''}
+  <div class="row"><button class="btn" data-gqx="1">닫기</button></div>`;
+  d.showModal();
+}
 // 가이드는 구간 끝 레벨까지의 필수 퀘스트를 모두 완료한 것으로 계산한다. 따로 체크하지 않는다
 const gqI = q =>
   `<div class="gy-q on"><i></i><span class="gr"><b>${q[1]}</b><small>${q[0]} (지역 ${q[4]}레벨)</small>${q[5] ? `<small class="o">${q[5]}</small>` : ''}</span><b class="w ${q[3]}">${q[2]}</b></div>`;

@@ -210,7 +210,7 @@ const gsD = l => (l > 65 ? 5 : l > 45 ? 4 : l > 25 ? 3 : 2),
     return Math.min(5, Math.max(S.so?.[g.n] ?? (IM ? 5 : GM ? 3 : gsD(S.lv)), n));
   },
   gsLv = s => (s.L ? 65 : supLv[s.T] || 1),
-  gsOk = s => gsLv(s) <= S.lv && (s.L || s.T > 0);
+  gsOk = s => (GM || gsLv(s) <= S.lv) && (s.L || s.T > 0);
 const gsFit = (L, g) => {
   const F = new Set(),
     O = [];
@@ -666,12 +666,12 @@ function gRight(c) {
     sum = '';
   if (inn) {
     const K1 = new Set(kidsOf(c.z));
-    B = D.G0.filter(g => (g !== r.P.g || !r.mpar) && !K1.has(g) && mtOk(c.g, g) && lvOk(gemLv(g)) && hit(g)).sort((a, b) =>
+    B = D.G0.filter(g => (g !== r.P.g || !r.mpar) && !K1.has(g) && mtOk(c.g, g) && lvG(gemLv(g)) && hit(g)).sort((a, b) =>
       gn(a).localeCompare(gn(b), 'ko')
     );
   } else if (sk) {
     const by = (a, b) => gn(a).localeCompare(gn(b), 'ko'),
-      ok = g => lvOk(gemLv(g)) && hit(g),
+      ok = g => lvG(gemLv(g)) && hit(g),
       have = new Set([r.P.g, ...[...r.F, ...r.S.use].map(z => z.g)]),
       sp = g => g.sp > 0,
       on = new Set();
@@ -698,13 +698,13 @@ function gRight(c) {
     } else
       B = D.G0.filter(g => !have.has(g) && sp(g) === (GU.tab === 'spi') && ok(g) && !(GU.tab === 'spi' && SA.some(z => z.g === g))).sort(by);
   } else {
-    A = gRecL(c).filter(z => !z.s.u && !F.has(fam(z.s)) && hit(z.s) && lvOk(gsLv(z.s)));
+    A = gRecL(c).filter(z => !z.s.u && !F.has(fam(z.s)) && hit(z.s) && lvG(gsLv(z.s)));
     if (sw) {
       const w = c.L[GU.slot].s;
       A = A.filter(z => z.s !== w);
     }
     B = D.P.filter(
-      s => (s.L || s.T > 0 || s.u) && (GU.tab !== 'lin' || s.L) && !F.has(fam(s)) && !(sw && s === c.L[GU.slot].s) && E.fits(c.g, s) && lvOk(gsLv(s)) && hit(s)
+      s => (s.L || s.T > 0 || s.u) && (GU.tab !== 'lin' || s.L) && !F.has(fam(s)) && !(sw && s === c.L[GU.slot].s) && E.fits(c.g, s) && lvG(gsLv(s)) && hit(s)
     ).sort((a, b) => gn(a).localeCompare(gn(b), 'ko'));
     if (q) no = D.P.filter(s => (s.L || s.T > 0 || s.u) && hit(s) && (F.has(fam(s)) || !E.fits(c.g, s))).slice(0, 8);
   }
@@ -715,7 +715,7 @@ function gRight(c) {
     FL = FLT();
   if (GU.f && !cnt(GU.f) && !q) GU.f = '';
   const sc = (s, d, y, i, dis) =>
-    `<li class="grc${dis ? ' off' : ''}">${i ? `<span class="gno">${i}</span>` : ''}${sIc(s)}<div class="gr"><b>${gl(s)}</b><p>${esc((S.lang === 'en' ? s.d : TIPS && TIPS.P[s.n]) || '') || sRole(s)}</p><div class="gts">${unc(s)}${GM && gsLv(s) > S.lv ? `<span class="uc l">${gsLv(s)}레벨부터 나와요</span>` : ''}${spx(s)}${gSyn(y)}</div></div>${dis ? `<small class="dim gst0">${dis}</small>` : `<div class="grb">${dpsH(d)}<button class="btn" data-gin="${esc(s.n)}">${sw || full ? '바꾸기' : '넣기'}</button></div>`}</li>`;
+    `<li class="grc${dis ? ' off' : ''}">${i ? `<span class="gno">${i}</span>` : ''}${sIc(s)}<div class="gr"><b>${gl(s)}</b><p>${esc((S.lang === 'en' ? s.d : TIPS && TIPS.P[s.n]) || '') || sRole(s)}</p><div class="gts">${unc(s)}${spx(s)}${gSyn(y)}</div></div>${dis ? `<small class="dim gst0">${dis}</small>` : `<div class="grb">${dpsH(d)}<button class="btn" data-gin="${esc(s.n)}">${sw || full ? '바꾸기' : '넣기'}</button></div>`}</li>`;
   const gc = (g, d, y, i, w, tg, on) =>
     `<li class="grc">${i ? `<span class="gno">${i}</span>` : ''}${gIc(g)}<div class="gr"><b>${gl(g)}</b>${tg || ''}<p>${esc((S.lang === 'en' ? g.d : TIPS && TIPS.G[g.n]) || roleOf(g))}</p><div class="gts">${g.sp ? `<span class="uc">${w ? spc3(w) : `정신력 ${g.sp}`}</span>` : ''}${tagH(g)}${gSyn(y)}</div>${w && [...w.sup, ...w.lin].length ? `<p class="dim">보조 젬도 같이: ${[...w.sup, ...w.lin].map(q => esc(gn(q.s))).join(', ')}</p>` : ''}</div><div class="grb">${w && w.need > 0 ? `<span class="need">장비 +${w.need}</span>` : ''}${Math.abs(d || 0) >= 0.005 ? dpsH(d) : ''}${on ? '<span class="dim gon">넣음</span>' : `<button class="btn" data-ka="${esc(g.n)}">추가</button>`}</div></li>`;
   const spc4 = (z, i) =>
@@ -745,7 +745,7 @@ function gRight(c) {
     const b = B.filter(g => ft(g, GU.f)),
       sp = GU.tab === 'spi',
       sa = sp ? SA.filter(z => (z.main ? !GU.f : ft(z.g, GU.f))) : [],
-      o = q && !b.length && !sa.length ? D.G0.filter(g => g.sp > 0 !== sp && lvOk(gemLv(g)) && hit(g)).length : 0;
+      o = q && !b.length && !sa.length ? D.G0.filter(g => g.sp > 0 !== sp && lvG(gemLv(g)) && hit(g)).length : 0;
     h = `${sa.length ? `<h4>추천 순서</h4><p class="dim">위에서부터 차례로 켜세요. 숫자는 지금 정신력 ${r.S.tot}에 더해 필요한 누적 정신력이에요. DPS에는 넣지 않았어요.</p><ol>${sa.map(spc4).join('')}</ol>` : ''}${
       b.length
         ? `<h4>${sp ? '정신력 스킬' : '스킬'} <small class="dim">${b.length}개</small></h4><ul>${b
@@ -969,7 +969,7 @@ $('t-gem').addEventListener(
       const F = new Set(c.L.map(q => q.s.f || q.s.n)),
         A = [];
       for (const z of gRecL(c)) {
-        if (!lvOk(gsLv(z.s))) continue;
+        if (!lvG(gsLv(z.s))) continue;
         const f = z.s.f || z.s.n;
         if (F.has(f) || N.length + A.length >= c.max) continue;
         F.add(f);

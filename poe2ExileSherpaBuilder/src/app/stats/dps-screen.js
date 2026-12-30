@@ -1,4 +1,6 @@
 // 결과 탭은 보일 때만 그린다
+// 페이스브레이커를 끼고 있나
+const fbW = () => Object.values(WU || {}).some(u => u && u.n === 'Facebreaker') || !!(IM && Object.values(IM.slots || {}).some(q => q && q.name === 'Facebreaker'));
 let rv = 0,
   inS2 = 0;
 const rset = () => (!(WS && WS.x) ? 1 : rv || (pk2() ? 2 : 1));
@@ -311,6 +313,13 @@ function dps0() {
           )}</select></label>`
         : ''
     }${
+      fbW()
+        ? `<label title="월드 화면에 해골 표시가 있는 캠페인 고유 보스를 잡은 수. 1마다 페이스브레이커 피해 +3~+4">부순 보스 얼굴<select id="d-fbf">${opts(
+            Array.from({ length: 41 }, (_, n) => [n, `${n}개`]),
+            S.fbf || 0
+          )}</select></label>`
+        : ''
+    }${
       IM || GM
         ? ''
         : `<label class="rg">희귀 장비 완성도 <span><input type="range" id="d-q" min="30" max="100" step="5" value="${Math.round(S.q * 100)}"><output id="d-qv">${Math.round(S.q * 100)}%</output></span></label><label>고유 아이템<select id="d-uni">${opts(
@@ -380,6 +389,11 @@ function dps0() {
     S.boss = +e.target.value;
     re('d-boss');
   };
+  if ($('d-fbf'))
+    $('d-fbf').onchange = e => {
+      S.fbf = +e.target.value;
+      re('d-fbf');
+    };
   if ($('d-uni'))
     $('d-uni').onchange = e => {
       S.uni = +e.target.value;

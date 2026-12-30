@@ -179,7 +179,7 @@ chg('lang', v => {
   location.reload();
 });
 pickEl('skl', v => {
-  if (!lvOk(gemLv(D.G[+v]))) {
+  if (!lvG(gemLv(D.G[+v]))) {
     lvSay(gn(D.G[+v]), gemLv(D.G[+v]));
     return;
   }

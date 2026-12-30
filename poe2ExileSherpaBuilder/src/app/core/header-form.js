@@ -1,5 +1,7 @@
 // 레벨링 가이드에서는 구간 끝 레벨보다 높은 것을 못 넣는다
 const lvOk = n => !GM || (n || 1) <= S.lv,
+  // 가이드 작성 때 스킬 젬·보조젬은 레벨 제한 없이 쓴다 (장비·고유는 lvOk 그대로)
+  lvG = () => true,
   lvSay = (t, n) => say(`${t}: ${n}레벨부터 쓸 수 있어요. 이 구간은 ${S.lv}레벨까지예요.`);
 function form() {
   form0();
@@ -65,7 +67,7 @@ function list() {
     L.sort((a, b) => b[3] - a[3] || gn(a[0]).localeCompare(gn(b[0]), 'ko'))
       .map(
         ([g, i, w, u]) =>
-          `<button data-v="${i}"${lvOk(gemLv(g)) ? '' : ' disabled'} class="${i === S.main && !S.nw && !S.nm ? 'on' : ''}"><span class="gr">${esc(gn(g))}</span><small class="el" style="--e:${EC[elOf(g)]}">${ek(elOf(g))}</small><small class="dim wp">${GM && gemLv(g) > S.lv ? `${gemLv(g)}레벨부터` : u >= E.MINN ? `${u.toLocaleString()}명 사용` : w.length > 3 ? '무기 자유' : w.map(wn).join(', ')}</small></button>`
+          `<button data-v="${i}" class="${i === S.main && !S.nw && !S.nm ? 'on' : ''}"><span class="gr">${esc(gn(g))}</span><small class="el" style="--e:${EC[elOf(g)]}">${ek(elOf(g))}</small><small class="dim wp">${GM && gemLv(g) > S.lv ? `${gemLv(g)}레벨부터` : u >= E.MINN ? `${u.toLocaleString()}명 사용` : w.length > 3 ? '무기 자유' : w.map(wn).join(', ')}</small></button>`
       )
       .join('');
   $('skl').innerHTML =

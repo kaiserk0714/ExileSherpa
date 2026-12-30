@@ -309,7 +309,7 @@ const chTx = c => {
         return q && !/per use/.test(q) ? koL(q) : q ? T(`사용 1회당 충전 소모량 ${numsOf(q)[0]}% 감소`, q) : jrg(T(D.S[i][1], D.S[i][0]));
       });
     const b = chB(c.b);
-    return [T(b[7], b[1]), T(b[8], b[5]), ...c.m.map(chKo)];
+    return [T(b[7], b[1]), T(b[8], b[5]), ...(c.fx || []).map(l => koL(l) || l), ...c.m.map(chKo)];
   },
   chNm = c => (c.u ? (chU(c.u) ? fulN(chU(c.u)) : c.u) : chBn(c.b));
 const chRaw = c =>
@@ -321,7 +321,9 @@ const chRaw = c =>
           const P = c.m.find(z => CHM[z[0]][0] === 'P'),
             Q = c.m.find(z => CHM[z[0]][0] === 'S'),
             af = z => CHM[z[0]][3][z[1]][2];
-          return `Rarity: ${c.m.length ? 'MAGIC' : 'NORMAL'}\n${P ? af(P) + ' ' : ''}${c.b}${Q ? ' ' + af(Q) : ''}\nItem Level: ${Math.max(chB(c.b)[6], ...c.m.map(([g, t]) => CHM[g][3][t][0]))}\nQuality: ${c.q || 0}\nLevelReq: ${chLv(c)}\nImplicits: 1\n${chB(c.b)[1]}${c.m.map(m => '\n' + chLn(m)).join('')}${c.c ? '\nCorrupted' : ''}`;
+          const rare = c.m.length > 2,
+            fx = c.fx || [];
+          return `Rarity: ${rare ? 'RARE' : c.m.length ? 'MAGIC' : 'NORMAL'}\n${rare ? `Rare Charm\n${c.b}` : `${P ? af(P) + ' ' : ''}${c.b}${Q ? ' ' + af(Q) : ''}`}\nItem Level: ${Math.max(chB(c.b)[6], ...c.m.map(([g, t]) => CHM[g][3][t][0]))}\nQuality: ${c.q || 0}\nLevelReq: ${chLv(c)}\nImplicits: ${1 + fx.length}\n${chB(c.b)[1]}${fx.map(l => '\n' + l).join('')}${c.m.map(m => '\n' + chLn(m)).join('')}${c.c ? '\nCorrupted' : ''}`;
         })();
 const chPob = () => {
   const o = {};
@@ -362,7 +364,7 @@ const chGo = f => {
     });
   };
 const chNew = b => ({ b: b || 'Thawing Charm', q: 0, m: [] }),
-  chCl = c => ({ b: c.b, q: c.q || 0, m: c.m.map(z => [...z]), ...(c.c ? { c: 1 } : {}) });
+  chCl = c => ({ b: c.b, q: c.q || 0, m: c.m.map(z => [...z]), ...(c.c ? { c: 1 } : {}), ...(c.fx?.length ? { fx: [...c.fx] } : {}) });
 function chFind() {
   const nz = t => t.toLowerCase().replace(/\s/g, ''),
     q = nz(chQ),
@@ -372,7 +374,7 @@ function chFind() {
         !u.alt &&
         lvOk(u.l) &&
         (!q || nz(`${u.k || ''} ${u.n} ${u.bk || ''} ${u.b} ${u.m.map(i => D.S[i].join(' ')).join(' ')}`).includes(q))
-    ).sort((a, b) => gn(a).localeCompare(gn(b), 'ko')),
+    ).sort((a, b) => favCmp(a, b) || gn(a).localeCompare(gn(b), 'ko')),
     c = chAt(chK);
   guL = L.map(u => u.n);
   return {

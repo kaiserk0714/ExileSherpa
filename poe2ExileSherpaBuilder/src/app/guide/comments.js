@@ -65,7 +65,7 @@ document.addEventListener('input', e => {
     s.cm = { ...s.cm, [d.cm]: t.value };
     gyStore();
   } else if (d.ald) {
-    const z = gySg().alt?.[d.ald]?.[+d.i];
+    const z = (d.g !== undefined && gyG().sg[+d.g] ? gyG().sg[+d.g] : gySg()).alt?.[d.ald]?.[+d.i];
     if (z) {
       z.d = t.value;
       gyStore();

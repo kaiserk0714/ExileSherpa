@@ -211,7 +211,7 @@ function uFind(s) {
     };
   const L = A.map(u => ({ u, h: q ? hit(u) : 1, p: P(s.use, u.n) }))
       .filter(z => z.h)
-      .sort((a, b) => b.h - a.h || b.p - a.p || gn(a.u).localeCompare(gn(b.u), 'ko')),
+      .sort((a, b) => favCmp(a.u, b.u) || b.h - a.h || b.p - a.p || gn(a.u).localeCompare(gn(b.u), 'ko')),
     dU = u => {
       if (WU[s.id] === u) {
         guPD[u.n] = X ? X.a.dps : null;
@@ -225,10 +225,10 @@ function uFind(s) {
       guPD[u.n] = x ? x.a.dps : null;
       return x ? x.a.dps / Math.max(1, X.a.dps) - 1 : 0;
     },
-    M = L.slice(0, 40)
+    M = L.slice(0, Math.max(40, L.filter(z => favOn(z.u.n)).length))
       .map(z => ({ ...z, d: dU(z.u) }))
-      .sort((a, b) => b.h - a.h || Math.round((b.d - a.d) * 200) || b.p - a.p)
-      .slice(0, 20);
+      .sort((a, b) => favCmp(a.u, b.u) || b.h - a.h || Math.round((b.d - a.d) * 200) || b.p - a.p)
+      .slice(0, Math.max(20, L.filter(z => favOn(z.u.n)).length));
   guL = M.map(z => z.u.n);
   return {
     n: wnC(L.length, M.length),

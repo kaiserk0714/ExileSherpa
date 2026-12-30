@@ -578,6 +578,8 @@ function tabs() {
   }
   TBP = S.tab + GM;
   if (GM && !GTI[S.tab] && !['gin', 'gq', 'help', 'news'].includes(S.tab)) S.tab = 'asc';
+  // 새 가이드를 시작하기 전(직업·전직 고르기)에는 다른 가이드 화면을 열지 않는다. 앞 가이드의 빌드 분석이 남아 보이지 않게
+  if (GM && typeof gyG === 'function' && gyG()?.nw && !['gin', 'help', 'news'].includes(S.tab)) S.tab = 'gin';
   if (!TABS.some(t => t[0] === S.tab)) S.tab = 'asc';
   const tb = ([i, t], c = '') =>
     `<button role="tab"${c} id="b-${i}" aria-controls="t-${i}" aria-selected="${curT() === i || curT() === { gem: 'ws', ggem: 'gws' }[i] || (i === 'chk' && /^(dps|def)$/.test(curT())) || (i === 'gchk' && /^g(dps|def)$/.test(curT()))}" data-v="${i}">${t}</button>`;
@@ -675,6 +677,8 @@ document.addEventListener('click', e => {
 });
 // 레벨링 가이드에서는 구간 끝 레벨보다 높은 것을 못 넣는다
 const lvOk = n => !GM || (n || 1) <= S.lv,
+  // 가이드 작성 때 스킬 젬·보조젬은 레벨 제한 없이 쓴다 (장비·고유는 lvOk 그대로)
+  lvG = () => true,
   lvSay = (t, n) => say(`${t} needs level ${n}. This range ends at level ${S.lv}.`);
 function form() {
   form0();
@@ -740,7 +744,7 @@ function list() {
     L.sort((a, b) => b[3] - a[3] || gn(a[0]).localeCompare(gn(b[0]), 'ko'))
       .map(
         ([g, i, w, u]) =>
-          `<button data-v="${i}"${lvOk(gemLv(g)) ? '' : ' disabled'} class="${i === S.main && !S.nw && !S.nm ? 'on' : ''}"><span class="gr">${esc(gn(g))}</span><small class="el" style="--e:${EC[elOf(g)]}">${ek(elOf(g))}</small><small class="dim wp">${GM && gemLv(g) > S.lv ? `From level ${gemLv(g)}` : u >= E.MINN ? `${u.toLocaleString()} users` : w.length > 3 ? 'Any weapon' : w.map(wn).join(', ')}</small></button>`
+          `<button data-v="${i}" class="${i === S.main && !S.nw && !S.nm ? 'on' : ''}"><span class="gr">${esc(gn(g))}</span><small class="el" style="--e:${EC[elOf(g)]}">${ek(elOf(g))}</small><small class="dim wp">${GM && gemLv(g) > S.lv ? `From level ${gemLv(g)}` : u >= E.MINN ? `${u.toLocaleString()} users` : w.length > 3 ? 'Any weapon' : w.map(wn).join(', ')}</small></button>`
       )
       .join('');
   $('skl').innerHTML =
@@ -1075,6 +1079,7 @@ function draw1() {
   qbUp();
   if (S.sg != null) r.sg = S.sg;
   else delete r.sg;
+  r.fbf = S.fbf || 0;
   applyJw();
   jFill();
   r.ws = S.ws;
@@ -1351,6 +1356,8 @@ const pn = l => {
   };
 }
 // 결과 탭은 보일 때만 그린다
+// 페이스브레이커를 끼고 있나
+const fbW = () => Object.values(WU || {}).some(u => u && u.n === 'Facebreaker') || !!(IM && Object.values(IM.slots || {}).some(q => q && q.name === 'Facebreaker'));
 let rv = 0,
   inS2 = 0;
 const rset = () => (!(WS && WS.x) ? 1 : rv || (pk2() ? 2 : 1));
@@ -1663,6 +1670,13 @@ function dps0() {
           )}</select></label>`
         : ''
     }${
+      fbW()
+        ? `<label title="Campaign unique bosses killed (skull marker on the world map). Each adds +3 to +4 Facebreaker damage">Boss faces broken<select id="d-fbf">${opts(
+            Array.from({ length: 41 }, (_, n) => [n, `${n}`]),
+            S.fbf || 0
+          )}</select></label>`
+        : ''
+    }${
       IM || GM
         ? ''
         : `<label class="rg">Rare gear quality <span><input type="range" id="d-q" min="30" max="100" step="5" value="${Math.round(S.q * 100)}"><output id="d-qv">${Math.round(S.q * 100)}%</output></span></label><label>Unique items<select id="d-uni">${opts(
@@ -1732,6 +1746,11 @@ function dps0() {
     S.boss = +e.target.value;
     re('d-boss');
   };
+  if ($('d-fbf'))
+    $('d-fbf').onchange = e => {
+      S.fbf = +e.target.value;
+      re('d-fbf');
+    };
   if ($('d-uni'))
     $('d-uni').onchange = e => {
       S.uni = +e.target.value;
@@ -2483,7 +2502,7 @@ function uFind(s) {
     };
   const L = A.map(u => ({ u, h: q ? hit(u) : 1, p: P(s.use, u.n) }))
       .filter(z => z.h)
-      .sort((a, b) => b.h - a.h || b.p - a.p || gn(a.u).localeCompare(gn(b.u), 'ko')),
+      .sort((a, b) => favCmp(a.u, b.u) || b.h - a.h || b.p - a.p || gn(a.u).localeCompare(gn(b.u), 'ko')),
     dU = u => {
       if (WU[s.id] === u) {
         guPD[u.n] = X ? X.a.dps : null;
@@ -2497,10 +2516,10 @@ function uFind(s) {
       guPD[u.n] = x ? x.a.dps : null;
       return x ? x.a.dps / Math.max(1, X.a.dps) - 1 : 0;
     },
-    M = L.slice(0, 40)
+    M = L.slice(0, Math.max(40, L.filter(z => favOn(z.u.n)).length))
       .map(z => ({ ...z, d: dU(z.u) }))
-      .sort((a, b) => b.h - a.h || Math.round((b.d - a.d) * 200) || b.p - a.p)
-      .slice(0, 20);
+      .sort((a, b) => favCmp(a.u, b.u) || b.h - a.h || Math.round((b.d - a.d) * 200) || b.p - a.p)
+      .slice(0, Math.max(20, L.filter(z => favOn(z.u.n)).length));
   guL = M.map(z => z.u.n);
   return {
     n: wnC(L.length, M.length),
@@ -4965,7 +4984,7 @@ const gsD = l => (l > 65 ? 5 : l > 45 ? 4 : l > 25 ? 3 : 2),
     return Math.min(5, Math.max(S.so?.[g.n] ?? (IM ? 5 : GM ? 3 : gsD(S.lv)), n));
   },
   gsLv = s => (s.L ? 65 : supLv[s.T] || 1),
-  gsOk = s => gsLv(s) <= S.lv && (s.L || s.T > 0);
+  gsOk = s => (GM || gsLv(s) <= S.lv) && (s.L || s.T > 0);
 const gsFit = (L, g) => {
   const F = new Set(),
     O = [];
@@ -5421,12 +5440,12 @@ function gRight(c) {
     sum = '';
   if (inn) {
     const K1 = new Set(kidsOf(c.z));
-    B = D.G0.filter(g => (g !== r.P.g || !r.mpar) && !K1.has(g) && mtOk(c.g, g) && lvOk(gemLv(g)) && hit(g)).sort((a, b) =>
+    B = D.G0.filter(g => (g !== r.P.g || !r.mpar) && !K1.has(g) && mtOk(c.g, g) && lvG(gemLv(g)) && hit(g)).sort((a, b) =>
       gn(a).localeCompare(gn(b), 'ko')
     );
   } else if (sk) {
     const by = (a, b) => gn(a).localeCompare(gn(b), 'ko'),
-      ok = g => lvOk(gemLv(g)) && hit(g),
+      ok = g => lvG(gemLv(g)) && hit(g),
       have = new Set([r.P.g, ...[...r.F, ...r.S.use].map(z => z.g)]),
       sp = g => g.sp > 0,
       on = new Set();
@@ -5453,13 +5472,13 @@ function gRight(c) {
     } else
       B = D.G0.filter(g => !have.has(g) && sp(g) === (GU.tab === 'spi') && ok(g) && !(GU.tab === 'spi' && SA.some(z => z.g === g))).sort(by);
   } else {
-    A = gRecL(c).filter(z => !z.s.u && !F.has(fam(z.s)) && hit(z.s) && lvOk(gsLv(z.s)));
+    A = gRecL(c).filter(z => !z.s.u && !F.has(fam(z.s)) && hit(z.s) && lvG(gsLv(z.s)));
     if (sw) {
       const w = c.L[GU.slot].s;
       A = A.filter(z => z.s !== w);
     }
     B = D.P.filter(
-      s => (s.L || s.T > 0 || s.u) && (GU.tab !== 'lin' || s.L) && !F.has(fam(s)) && !(sw && s === c.L[GU.slot].s) && E.fits(c.g, s) && lvOk(gsLv(s)) && hit(s)
+      s => (s.L || s.T > 0 || s.u) && (GU.tab !== 'lin' || s.L) && !F.has(fam(s)) && !(sw && s === c.L[GU.slot].s) && E.fits(c.g, s) && lvG(gsLv(s)) && hit(s)
     ).sort((a, b) => gn(a).localeCompare(gn(b), 'ko'));
     if (q) no = D.P.filter(s => (s.L || s.T > 0 || s.u) && hit(s) && (F.has(fam(s)) || !E.fits(c.g, s))).slice(0, 8);
   }
@@ -5470,7 +5489,7 @@ function gRight(c) {
     FL = FLT();
   if (GU.f && !cnt(GU.f) && !q) GU.f = '';
   const sc = (s, d, y, i, dis) =>
-    `<li class="grc${dis ? ' off' : ''}">${i ? `<span class="gno">${i}</span>` : ''}${sIc(s)}<div class="gr"><b>${gl(s)}</b><p>${esc((S.lang === 'en' ? s.d : TIPS && TIPS.P[s.n]) || '') || sRole(s)}</p><div class="gts">${unc(s)}${GM && gsLv(s) > S.lv ? `<span class="uc l">From level ${gsLv(s)}</span>` : ''}${spx(s)}${gSyn(y)}</div></div>${dis ? `<small class="dim gst0">${dis}</small>` : `<div class="grb">${dpsH(d)}<button class="btn" data-gin="${esc(s.n)}">${sw || full ? 'Swap' : 'Add'}</button></div>`}</li>`;
+    `<li class="grc${dis ? ' off' : ''}">${i ? `<span class="gno">${i}</span>` : ''}${sIc(s)}<div class="gr"><b>${gl(s)}</b><p>${esc((S.lang === 'en' ? s.d : TIPS && TIPS.P[s.n]) || '') || sRole(s)}</p><div class="gts">${unc(s)}${spx(s)}${gSyn(y)}</div></div>${dis ? `<small class="dim gst0">${dis}</small>` : `<div class="grb">${dpsH(d)}<button class="btn" data-gin="${esc(s.n)}">${sw || full ? 'Swap' : 'Add'}</button></div>`}</li>`;
   const gc = (g, d, y, i, w, tg, on) =>
     `<li class="grc">${i ? `<span class="gno">${i}</span>` : ''}${gIc(g)}<div class="gr"><b>${gl(g)}</b>${tg || ''}<p>${esc((S.lang === 'en' ? g.d : TIPS && TIPS.G[g.n]) || roleOf(g))}</p><div class="gts">${g.sp ? `<span class="uc">${w ? spc3(w) : `Spirit ${g.sp}`}</span>` : ''}${tagH(g)}${gSyn(y)}</div>${w && [...w.sup, ...w.lin].length ? `<p class="dim">Comes with supports: ${[...w.sup, ...w.lin].map(q => esc(gn(q.s))).join(', ')}</p>` : ''}</div><div class="grb">${w && w.need > 0 ? `<span class="need">Gear +${w.need}</span>` : ''}${Math.abs(d || 0) >= 0.005 ? dpsH(d) : ''}${on ? '<span class="dim gon">Added</span>' : `<button class="btn" data-ka="${esc(g.n)}">Add</button>`}</div></li>`;
   const spc4 = (z, i) =>
@@ -5500,7 +5519,7 @@ function gRight(c) {
     const b = B.filter(g => ft(g, GU.f)),
       sp = GU.tab === 'spi',
       sa = sp ? SA.filter(z => (z.main ? !GU.f : ft(z.g, GU.f))) : [],
-      o = q && !b.length && !sa.length ? D.G0.filter(g => g.sp > 0 !== sp && lvOk(gemLv(g)) && hit(g)).length : 0;
+      o = q && !b.length && !sa.length ? D.G0.filter(g => g.sp > 0 !== sp && lvG(gemLv(g)) && hit(g)).length : 0;
     h = `${sa.length ? `<h4>Suggested order</h4><p class="dim">Turn them on from the top. Numbers are the extra Spirit needed on top of your current ${r.S.tot}. Not counted in DPS.</p><ol>${sa.map(spc4).join('')}</ol>` : ''}${
       b.length
         ? `<h4>${sp ? 'Spirit skill' : 'Skills'} <small class="dim">${b.length}</small></h4><ul>${b
@@ -5724,7 +5743,7 @@ $('t-gem').addEventListener(
       const F = new Set(c.L.map(q => q.s.f || q.s.n)),
         A = [];
       for (const z of gRecL(c)) {
-        if (!lvOk(gsLv(z.s))) continue;
+        if (!lvG(gsLv(z.s))) continue;
         const f = z.s.f || z.s.n;
         if (F.has(f) || N.length + A.length >= c.max) continue;
         F.add(f);
@@ -5763,7 +5782,7 @@ const mnOk = g => !!g && E.isMain(g) && grOn(g) && !(g.sp > 0) && K.parts(g).len
 function mainSet(n, drop) {
   const g = D.G.find(q => q.n === n),
     o = r.P.g;
-  if (g && !lvOk(gemLv(g))) {
+  if (g && !lvG(gemLv(g))) {
     lvSay(gn(g), gemLv(g));
     return 0;
   }
@@ -5885,10 +5904,10 @@ const roj = w => {
       H = A.filter(g => have.has(g)),
       W = A.filter(g => !have.has(g) && mnW(g)),
       O = A.filter(g => !have.has(g) && !mnW(g)),
-      up = L => (GM ? L.filter(g => gemLv(g) <= S.lv) : L),
-      X9 = GM ? [...W, ...O].filter(g => gemLv(g) > S.lv).sort((a, b) => gemLv(a) - gemLv(b)) : [];
+      up = L => L,
+      X9 = [];
     const li = g =>
-        `<li class="grc">${gIc(g)}<div class="gr"><b>${gl(g)}</b><p>${esc((S.lang === 'en' ? g.d : TIPS && TIPS.G[g.n]) || roleOf(g))}</p><div class="gts">${tagH(g)}${GM ? `<span class="gtg">From level ${gemLv(g)}</span>` : ''}<span class="gtg">${E.weaponsFor(g, D.C[S.cls].n, S.asc).slice(0, 3).map(wn).join(', ')}</span></div></div><div class="grb"><button class="btn" data-gmn="${esc(g.n)}"${lvOk(gemLv(g)) ? '' : ' disabled'}>${lvOk(gemLv(g)) ? 'Use as main' : `From level ${gemLv(g)}`}</button></div></li>`,
+        `<li class="grc">${gIc(g)}<div class="gr"><b>${gl(g)}</b><p>${esc((S.lang === 'en' ? g.d : TIPS && TIPS.G[g.n]) || roleOf(g))}</p><div class="gts">${tagH(g)}${GM && gemLv(g) > S.lv ? `<span class="gtg">Lv ${gemLv(g)} gem</span>` : ''}<span class="gtg">${E.weaponsFor(g, D.C[S.cls].n, S.asc).slice(0, 3).map(wn).join(', ')}</span></div></div><div class="grb"><button class="btn" data-gmn="${esc(g.n)}">Use as main</button></div></li>`,
       sec = (t, L) =>
         L.length
           ? `<h4>${t} <small class="dim">${L.length}</small></h4><ul>${L.slice(0, GU.n).map(li).join('')}</ul>${L.length > GU.n ? `<button class="btn gmr" data-gmr="1">Show ${L.length - GU.n} more</button>` : ''}`
@@ -5905,9 +5924,9 @@ const roj = w => {
       const hm = E.HOME[D.C[S.cls].n] || [],
         hw = g => (hm.includes(E.weaponsFor(g, D.C[S.cls].n, S.asc)[0]) ? 0 : 1),
         lv = (a, b) => hw(a) - hw(b) || gemLv(b) - gemLv(a) || gn(a).localeCompare(gn(b), 'ko');
-      $('gtg').innerHTML = `<span>Main skills you can use up to level ${S.lv}. You can also leave this empty for now.</span>`;
+      $('gtg').innerHTML = `<span>Pick a main skill. In guides you can pick any skill regardless of gem level. You can decide later.</span>`;
       const w9 = S.ri?.['Weapon 1']?.on ? r.P.weapon : '',
-        U9 = A.filter(g => gemLv(g) <= S.lv).sort(lv);
+        U9 = A.slice().sort(lv);
       $('gls').innerHTML =
         (w9
           ? sec(
@@ -5921,10 +5940,7 @@ const roj = w => {
               U9.filter(g => !wCan(g, w9))
             )
           : sec('Usable in this range', U9)) +
-          sec(
-            'Not usable yet',
-            A.filter(g => gemLv(g) > S.lv).sort((a, b) => hw(a) - hw(b) || gemLv(a) - gemLv(b) || gn(a).localeCompare(gn(b), 'ko'))
-          ) || '<p class="dim gno0">No matching skills. Try another search or filter.</p>';
+          '' || '<p class="dim gno0">No matching skills. Try another search or filter.</p>';
     }
   };
 }
@@ -5950,7 +5966,7 @@ $('t-gem').addEventListener(
     GU.win = 0;
     const g9 = D.G.find(q => q.n === (d.gmn || d.gms)),
       go9 = () => later(() => mainSet(d.gmn || d.gms, !!d.gmn));
-    g9 && lvOk(gemLv(g9)) ? jcAsk(g9, go9) : go9();
+    g9 && lvG(gemLv(g9)) ? jcAsk(g9, go9) : go9();
   },
   true
 );
@@ -7990,7 +8006,7 @@ const wpLose = w => {
 };
 // 새 주력 스킬: 같이 쓰던 스킬 가운데 이 무기로 쓰는 것이 먼저다
 function wpMain(w) {
-  const ok = g => mnOk(g) && wCan(g, w) && gemLv(g) <= S.lv && g !== r.P.g,
+  const ok = g => mnOk(g) && wCan(g, w) && (GM || gemLv(g) <= S.lv) && g !== r.P.g,
     a = r.F.filter(z => !inPar(z))
       .map(z => z.g)
       .find(ok),
@@ -12922,11 +12938,11 @@ function gCh(k, c0) {
     v = u ? null : chCal(c),
     R = chTx(c);
   return {
-    rar: u ? 'u' : c.m.length ? 'mg' : 'no',
+    rar: u ? 'u' : c.m.length > 2 ? 'ra' : c.m.length ? 'mg' : 'no',
     u: u || null,
     b: b[0],
     n1: u ? gn(u) : chBn(c.b),
-    n2: u ? T(u.bk, u.b) : c.m.length ? 'Magic' : 'Normal',
+    n2: u ? T(u.bk, u.b) : c.m.length > 2 ? 'Rare' : c.m.length ? 'Magic' : 'Normal',
     ty: 'Charm',
     ql: c.q || c.im?.qual || 0,
     st: Object.fromEntries([
@@ -12939,7 +12955,7 @@ function gCh(k, c0) {
     il: u ? '' : `${Math.max(b[6], ...c.m.map(([g, t]) => CHM[g][3][t][0]))}+`,
     lv: u ? Math.max(1, u.l) : chLv(c),
     rq: [0, 0, 0, 0],
-    fx: [{ t: T(b[7], b[1]) }],
+    fx: [{ t: T(b[7], b[1]) }, ...(u ? [] : (c.fx || []).map(l => ({ t: koL(l) || l })))],
     rn: [],
     rows: u
       ? R.filter(t => t !== T(b[7], b[1])).map(t => ({ t, k: tkey(t) }))
@@ -13332,11 +13348,40 @@ const wnF = (tag, name, { l = '', m = '', r: R = '', b = '', c = 'bl', x = 'data
 let GP = '',
   guL = [],
   guPD = {};
+// 고유 아이템 즐겨찾기 (이 브라우저). 즐겨찾기한 고유는 목록 맨 위에 놓는다
+let FAV9 = null;
+const favG = () => {
+    if (FAV9) return FAV9;
+    try {
+      FAV9 = new Set(JSON.parse(localStorage.getItem('poe2fav') || '[]'));
+    } catch (e) {
+      FAV9 = new Set();
+    }
+    return FAV9;
+  },
+  favOn = n => favG().has(n),
+  favT = n => {
+    const F = favG();
+    F.has(n) ? F.delete(n) : F.add(n);
+    try {
+      localStorage.setItem('poe2fav', JSON.stringify([...F]));
+    } catch (e) {}
+  },
+  favCmp = (a, b) => favOn(b.n) - favOn(a.n);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-fav]');
+  if (!b) return;
+  e.preventDefault();
+  e.stopPropagation();
+  favT(b.dataset.fav);
+  say(favOn(b.dataset.fav) ? 'Added to favorites. It shows at the top of the list.' : 'Removed from favorites.');
+  gUp();
+}, true);
 const wOn = '<em class="won">Wearing</em>',
   guRow = (u, { d, on, b, s, n = gn(u), x = '' }) =>
     wnR({
       im: gTh(u.n, 'u', u.b),
-      t: `<span class="nl u">${esc(n)}</span>${on ? wOn : ''}${x}`,
+      t: `<button type="button" class="fav${favOn(u.n) ? ' on' : ''}" data-fav="${esc(u.n)}" aria-pressed="${favOn(u.n)}" title="${favOn(u.n) ? 'Remove favorite' : 'Favorite'}" aria-label="Favorite">★</button><span class="nl u">${esc(n)}</span>${on ? wOn : ''}${x}`,
       s,
       d,
       b,
@@ -13601,7 +13646,7 @@ function flFind() {
         !u.alt &&
         lvOk(u.l) &&
         (!q || nz(`${u.k || ''} ${u.n} ${u.bk || ''} ${u.b} ${u.m.map(i => D.S[i].join(' ')).join(' ')}`).includes(q))
-    ),
+    ).sort(favCmp),
     c = flAt(k);
   guL = L.map(u => u.n);
   return {
@@ -13657,7 +13702,7 @@ function gear() {
     y2 = d2 && R.dataset.k === gtab + gk ? d2.scrollTop : 0;
   R.dataset.k = gtab + gk;
   const tb = `<div class="itab" role="tablist">${G.map(([i, t]) => `<button role="tab" aria-selected="${gtab === i}" data-g="${i}">${t}</button>`).join('')}</div>`;
-  R.innerHTML = `${`<div class="gn-t">${tb}${resN()}${gtab === 'etc' ? gnJs() : ''}${!GM ? (IM ? `<button class="btn" data-un="1"${HS.length ? '' : ' disabled'}>Undo</button>` : '') : gyV ? '' : `<button class="btn on" data-gd="recgear">Auto-fill gear</button><button class="btn" data-gd="nogear"${r.E.some(s => WU[s.id] || s.cu) ? '' : ' disabled'}>Clear all gear</button>`}</div>`}${h}${dl ? `<div class="gv-ov"><section class="gv-dl${dl[2] === 2 ? ' sm-w' : dl[2] ? ' wd' : ''}" role="dialog" aria-modal="true" aria-label="${dl[0].replace(/<[^>]*>/g, '')}" data-t="${esc(gk + dl[0])}">${dl[2] === 2 ? '' : `<div class="gv-ph"><h2>${dl[0]}</h2><button class="btn" data-gv="x">Close</button></div>`}<div class="gv-db">${dl[1]}</div></section></div>` : ''}`;
+  R.innerHTML = `${`<div class="gn-t">${tb}${resN()}${gtab === 'etc' ? gnJs() : ''}${!GM ? (IM ? `<button class="btn" data-un="1"${HS.length ? '' : ' disabled'}>Undo</button>` : '') : gyV ? '' : `<button class="btn on" data-gd="recgear">Auto-fill gear</button><button class="btn" data-gd="prevgear"${gyQ > 0 && gyG().sg.slice(0, gyQ).some(z => z.st) ? '' : ' disabled'} title="Copies the gear from the nearest earlier stage that has a build">Copy previous stage gear</button><button class="btn" data-gd="nogear"${r.E.some(s => WU[s.id] || s.cu) ? '' : ' disabled'}>Clear all gear</button>`}</div>`}${h}${dl ? `<div class="gv-ov"><section class="gv-dl${dl[2] === 2 ? ' sm-w' : dl[2] ? ' wd' : ''}" role="dialog" aria-modal="true" aria-label="${dl[0].replace(/<[^>]*>/g, '')}" data-t="${esc(gk + dl[0])}">${dl[2] === 2 ? '' : `<div class="gv-ph"><h2>${dl[0]}</h2><button class="btn" data-gv="x">Close</button></div>`}<div class="gv-db">${dl[1]}</div></section></div>` : ''}`;
   if (!GM) gnBld();
   if (y2) R.querySelector('.gv-d2').scrollTop = y2;
   if (dl && ot === gk + dl[0]) {
@@ -14818,14 +14863,16 @@ const mChip = (t, k, i, e) => {
     ? `<span class="mc${t === 'u' ? ' mu' : i ? ' io' : ''}" data-mk="${t}:${esc(k)}" data-gt="${t === 'g' || t === 's' ? esc(k) : `#${t}:${esc(k)}`}" aria-label="${esc(z.n)}"${e ? ' contenteditable="false"' : ''}>${z.h}<b>${esc(z.n)}</b></span>`
     : esc(k);
 };
+// 읽는 글의 http(s) 주소는 새 창으로 여는 링크로 바꾼다 (쓰는 칸에서는 그대로 둔다)
+const gyUrl = (t, e) => (e ? esc(t) : esc(t).replace(/https?:\/\/[^\s<>"']+/g, u => `<a class="lk gy-url" href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`));
 const gyTx = (s, e) => {
   let o = '',
     p = 0;
   for (const m of String(s || '').matchAll(MRE)) {
-    o += esc(s.slice(p, m.index)) + mChip(m[1], m[2], m[3], e);
+    o += gyUrl(s.slice(p, m.index), e) + mChip(m[1], m[2], m[3], e);
     p = m.index + m[0].length;
   }
-  return o + esc(String(s || '').slice(p));
+  return o + gyUrl(String(s || '').slice(p), e);
 };
 const mcUp = () => {
   if (D && E && r)
@@ -15010,6 +15057,11 @@ function mIdx() {
     MX.push({ t, k: String(k), n, a, b, w });
   };
   for (const g of D.G0) add('g', g.n, gn(g), g.n);
+  // 장비·전직이 주는 스킬(D.GR)도 찾는다
+  {
+    const had = new Set(D.G0.map(g => g.n));
+    for (const g of D.GR || []) if (!had.has(g.n)) add('g', g.n, gn(g), g.n);
+  }
   for (const s of D.P) add('s', s.n, gn(s), s.n);
   for (const u of D.U) if (!u.alt) add('u', u.n, gn(u), u.n, T(u.bk || u.b, u.b));
   for (const [i, n] of E.N) if (n.t === 1 || n.t === 2) add('p', i, nm(n), n._n || n.n);
@@ -15594,7 +15646,7 @@ const chTx = c => {
         return q && !/per use/.test(q) ? koL(q) : q ? T(`${numsOf(q)[0]}% reduced Charges per use`, q) : jrg(T(D.S[i][1], D.S[i][0]));
       });
     const b = chB(c.b);
-    return [T(b[7], b[1]), T(b[8], b[5]), ...c.m.map(chKo)];
+    return [T(b[7], b[1]), T(b[8], b[5]), ...(c.fx || []).map(l => koL(l) || l), ...c.m.map(chKo)];
   },
   chNm = c => (c.u ? (chU(c.u) ? fulN(chU(c.u)) : c.u) : chBn(c.b));
 const chRaw = c =>
@@ -15606,7 +15658,9 @@ const chRaw = c =>
           const P = c.m.find(z => CHM[z[0]][0] === 'P'),
             Q = c.m.find(z => CHM[z[0]][0] === 'S'),
             af = z => CHM[z[0]][3][z[1]][2];
-          return `Rarity: ${c.m.length ? 'MAGIC' : 'NORMAL'}\n${P ? af(P) + ' ' : ''}${c.b}${Q ? ' ' + af(Q) : ''}\nItem Level: ${Math.max(chB(c.b)[6], ...c.m.map(([g, t]) => CHM[g][3][t][0]))}\nQuality: ${c.q || 0}\nLevelReq: ${chLv(c)}\nImplicits: 1\n${chB(c.b)[1]}${c.m.map(m => '\n' + chLn(m)).join('')}${c.c ? '\nCorrupted' : ''}`;
+          const rare = c.m.length > 2,
+            fx = c.fx || [];
+          return `Rarity: ${rare ? 'RARE' : c.m.length ? 'MAGIC' : 'NORMAL'}\n${rare ? `Rare Charm\n${c.b}` : `${P ? af(P) + ' ' : ''}${c.b}${Q ? ' ' + af(Q) : ''}`}\nItem Level: ${Math.max(chB(c.b)[6], ...c.m.map(([g, t]) => CHM[g][3][t][0]))}\nQuality: ${c.q || 0}\nLevelReq: ${chLv(c)}\nImplicits: ${1 + fx.length}\n${chB(c.b)[1]}${fx.map(l => '\n' + l).join('')}${c.m.map(m => '\n' + chLn(m)).join('')}${c.c ? '\nCorrupted' : ''}`;
         })();
 const chPob = () => {
   const o = {};
@@ -15647,7 +15701,7 @@ const chGo = f => {
     });
   };
 const chNew = b => ({ b: b || 'Thawing Charm', q: 0, m: [] }),
-  chCl = c => ({ b: c.b, q: c.q || 0, m: c.m.map(z => [...z]), ...(c.c ? { c: 1 } : {}) });
+  chCl = c => ({ b: c.b, q: c.q || 0, m: c.m.map(z => [...z]), ...(c.c ? { c: 1 } : {}), ...(c.fx?.length ? { fx: [...c.fx] } : {}) });
 function chFind() {
   const nz = t => t.toLowerCase().replace(/\s/g, ''),
     q = nz(chQ),
@@ -15657,7 +15711,7 @@ function chFind() {
         !u.alt &&
         lvOk(u.l) &&
         (!q || nz(`${u.k || ''} ${u.n} ${u.bk || ''} ${u.b} ${u.m.map(i => D.S[i].join(' ')).join(' ')}`).includes(q))
-    ).sort((a, b) => gn(a).localeCompare(gn(b), 'ko')),
+    ).sort((a, b) => favCmp(a, b) || gn(a).localeCompare(gn(b), 'ko')),
     c = chAt(chK);
   guL = L.map(u => u.n);
   return {
@@ -16366,7 +16420,10 @@ const gyGem = n => D.G.find(g => g.n === n),
   gyG = () => gyL[gyI],
   gySg = () => gyG().sg[gyQ] || gyG().sg[(gyQ = 0)],
   gyNm = z => (z.f === z.t ? `${z.f}` : `${z.f}~${z.t}`),
-  gyWho = g => `${cn(g.a)}${gyGem(g.m) ? `, ${gn(gyGem(g.m))}` : ''}`,
+  // 육성 분류: 맨땅 육성(처음부터 키우기), 부캐 육성(가진 장비·젬으로 키우기)
+  GYTY = { fresh: 'Fresh start', sub: 'Alt character' },
+  gyTy = g => GYTY[g.ty] || GYTY.fresh,
+  gyWho = g => `${gyTy(g)} / ${cn(g.a)}${gyGem(g.m) ? `, ${gn(gyGem(g.m))}` : ''}`,
   gyTtl = g => g.n || `${cn(g.a)}${gyGem(g.m) ? ' ' + gn(gyGem(g.m)) : ''} Leveling`;
 // 직업마다 첫 마을 전(강둑)에서 받는 스킬 젬과 시작 무기
 const GST = {
@@ -16702,18 +16759,13 @@ const gyNn = l => l.replace(/\([\d.]+-[\d.]+\)|[\d.]+/g, '#').replace('Slots', '
 function gyCap() {
   if (IM) return '';
   const O = [],
-    G = n => {
-      const g = gyGem(n);
-      return !g || lvOk(gemLv(g));
-    },
-    P = n => {
-      const s = gySup(n);
-      return !s || lvOk(gsLv(s));
-    },
+    // 스킬 젬·보조젬은 레벨 제한 없이 둔다
+    G = () => true,
+    P = () => true,
     f = (L, ok, nm) => (Array.isArray(L) ? L.filter(n => ok(n) || (O.push(nm(n)), 0)) : L),
     gN = n => gn(gyGem(n)),
     sN = n => gn(gySup(n));
-  if (!S.nm && !lvOk(gemLv(D.G[S.main]))) {
+  if (!S.nm && !lvG(gemLv(D.G[S.main]))) {
     O.push(gn(D.G[S.main]));
     const g = gyS1(D.C[S.cls].n);
     if (g) {
@@ -17412,7 +17464,7 @@ function altCh(t) {
         L.map((x, n) =>
           wnR({
             t: `<span class="gr-n">${n + 1}&nbsp; ${esc(f ? flNm(x.c) : chBn(x.c.b))}</span>`,
-            s: x.c.m.map(m => esc(f ? flKo(m) : chKo(m))).join('<br>'),
+            s: [...(f ? [] : (x.c.fx || []).map(l => esc(koL(l) || l))), ...x.c.m.map(m => esc(f ? flKo(m) : chKo(m)))].join('<br>'),
             b: `${JSON.stringify(f ? flAt(+x.k.slice(-1)) : S.ch?.[+x.k.slice(-1)]) === JSON.stringify(x.c) ? '<button class="btn wear-on" disabled>Wearing</button>' : `<button class="btn on" data-fcw="${x.i}" data-fck="${x.k}">Wear</button>`}${gyV ? '' : `<button class="btn" data-fce="${x.i}" data-fck="${x.k}">Edit</button><button class="btn" data-fcx="${x.i}" data-fck="${x.k}">Delete</button>`}`
           })
         ).join('') || `<p class="dim">No ${f ? 'Flask' : 'Charm'} saved yet. Items you make with New in that slot are saved here.</p>`
@@ -17432,13 +17484,14 @@ function altBox(s) {
   if (gAT === 'Charm' || gAT === 'Flask') return altCh(gAT);
   if (gAT === 'Jewel') return altJw();
   const t = gAT || s.id,
-    L = altIds(t)
-      .flatMap(q => (gySg().alt?.[q] || []).map((z, j) => ({ z, q, j, w: altKy(z.o) === altKy(altO(q)) })))
+    // 가이드의 모든 구간에 담은 장비를 한 목록으로 본다. 앞에 담은 구간 표시
+    L = gyG()
+      .sg.flatMap((sg, si) => altIds(t).flatMap(q => (sg.alt?.[q] || []).map((z, j) => ({ z, q, j, si, w: altKy(z.o) === altKy(altO(q)) }))))
       .filter(x => !/^Weapon/.test(t) || altOff(x.z) === (t === 'Weapon 2'));
   if (!L[gRs]) gRs = Math.max(0, L.findIndex(x => x.w));
   const c = L[gRs];
   return wnF('Gear box', c ? altN(c.z) : gKn(gk), {
-    b: gyV ? '' : `<button class="btn" id="grx" data-gal="rm" data-s="${esc(c?.q || s.id)}" data-i="${c ? c.j : 0}"${c ? '' : ' disabled'}>Delete</button>`,
+    b: gyV ? '' : `<button class="btn" id="grx" data-gal="rm" data-s="${esc(c?.q || s.id)}" data-i="${c ? c.j : 0}" data-g="${c ? c.si : gyQ}"${c ? '' : ' disabled'}>Delete</button>`,
     m:
       altTabs(t) +
       wnHd('', L.length ? `${L.length} in saved order` : '', L.length ? 'By number' : '') +
@@ -17446,14 +17499,14 @@ function altBox(s) {
         L.map((x, k) =>
           wnR({
             im: gTh(x.z.k[1], x.z.q),
-            t: `<span class="gr-n">${k + 1}&nbsp; ${esc(altN(x.z))}</span>`,
+            t: `<span class="gr-n">${k + 1}&nbsp; <i class="gtg al-sg${x.si === gyQ ? ' on' : ''}">[Stage ${x.si + 1}]</i> ${esc(altN(x.z))}</span>`,
             s: gyV
               ? x.z.d
                 ? gyTx(x.z.d)
                 : ''
-              : gyEdH(`data-one="1" data-ald="${esc(x.q)}" data-i="${x.j}" aria-label="Recommended item note"`, x.z.d, 'When to use it and what to look for (type @ for skills)'),
-            b: `${x.w ? '<button class="btn wear-on" disabled>Wearing</button>' : `<button class="btn on" data-gal="on" data-s="${esc(x.q)}" data-i="${x.j}">Wear</button>`}${gyV ? '' : `<button class="btn" data-gal="ed" data-s="${esc(x.q)}" data-i="${x.j}">Edit</button><button class="btn" data-gal="rm" data-s="${esc(x.q)}" data-i="${x.j}">Delete</button>`}`,
-            at: ` data-gal="see" data-s="${esc(x.q)}" data-i="${x.j}" data-k="${k}"`,
+              : gyEdH(`data-one="1" data-ald="${esc(x.q)}" data-i="${x.j}" data-g="${x.si}" aria-label="Recommended item note"`, x.z.d, 'When to use it and what to look for (type @ for skills)'),
+            b: `${x.w ? '<button class="btn wear-on" disabled>Wearing</button>' : `<button class="btn on" data-gal="on" data-s="${esc(x.q)}" data-i="${x.j}" data-g="${x.si}">Wear</button>`}${gyV ? '' : `<button class="btn" data-gal="ed" data-s="${esc(x.q)}" data-i="${x.j}" data-g="${x.si}">Edit</button><button class="btn" data-gal="rm" data-s="${esc(x.q)}" data-i="${x.j}" data-g="${x.si}">Delete</button>`}`,
+            at: ` data-gal="see" data-s="${esc(x.q)}" data-i="${x.j}" data-g="${x.si}" data-k="${k}"`,
             c: k === gRs ? 'on' : ''
           })
         ).join('') || '<p class="dim">No items saved yet.</p>'
@@ -17465,7 +17518,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-gal]');
   if (!b || !GM || gyE) return;
   const d = b.dataset,
-    s = gySg(),
+    s = d.g !== undefined && d.gal !== 'add' && gyG().sg[+d.g] ? gyG().sg[+d.g] : gySg(),
     L = [...(s.alt?.[d.s] || [])],
     i = +d.i,
     sv = () => {
@@ -17480,7 +17533,7 @@ document.addEventListener('click', e => {
     gRs = +d.k;
     for (const e of b.parentNode.children) e.classList.toggle('on', e === b);
     $('gvpv').innerHTML = altC(d.s, L[i]);
-    if ($('grx')) Object.assign($('grx').dataset, { s: d.s, i });
+    if ($('grx')) Object.assign($('grx').dataset, { s: d.s, i, g: d.g ?? gyQ });
     b.closest('.M').querySelector('.sm-n').textContent = altN(L[i]);
     return;
   }
@@ -17601,7 +17654,7 @@ document.addEventListener('input', e => {
     s.cm = { ...s.cm, [d.cm]: t.value };
     gyStore();
   } else if (d.ald) {
-    const z = gySg().alt?.[d.ald]?.[+d.i];
+    const z = (d.g !== undefined && gyG().sg[+d.g] ? gyG().sg[+d.g] : gySg()).alt?.[d.ald]?.[+d.i];
     if (z) {
       z.d = t.value;
       gyStore();
@@ -17955,6 +18008,33 @@ const gyBx = (g, k) => {
       : ''
     : `<div class="gbx gi-${k}"><h3>${n}</h3>${gyEdH(`data-it="${k}" aria-label="${n}"`, v, ph)}</div>`;
 };
+// 참고 링크: 가이드를 쓰며 참고한 외부 링크 (g.lk = [{ t 이름, u 주소 }])
+const gyLkOk = u => /^https?:\/\/[^\s]+$/i.test(u || '');
+function gyLinks(g) {
+  const L = Array.isArray(g.lk) ? g.lk : [];
+  if (gyV)
+    return L.some(z => gyLkOk(z.u))
+      ? `<section class="gbx gi-lk"><h3>Reference links</h3><ul>${L.filter(z => gyLkOk(z.u))
+          .map(z => `<li><a class="lk" href="${esc(z.u)}" target="_blank" rel="noopener noreferrer">${esc(z.t || z.u)}</a></li>`)
+          .join('')}</ul></section>`
+      : '';
+  return `<div class="gbx gi-lk"><h3>Reference links</h3><p class="dim">Add the videos, posts and build pages you used while writing. They open in a new window in guide view. https addresses in comments become links too.</p>${L.map(
+    (z, i) =>
+      `<div class="row gi-lkr"><input data-lk="t:${i}" value="${esc(z.t || '')}" maxlength="60" placeholder="Name (e.g. build video)" aria-label="Link name"><input data-lk="u:${i}" value="${esc(z.u || '')}" maxlength="400" placeholder="https://" aria-label="Link address" class="${z.u && !gyLkOk(z.u) ? 'bad' : ''}"><button class="btn" data-gd="lkdel" data-v="${i}">Delete</button></div>`
+  ).join('')}${L.length < 20 ? '<button class="btn" data-gd="lkadd">Add link</button>' : ''}</div>`;
+}
+document.addEventListener('input', e => {
+  const t = e.target.closest?.('[data-lk]');
+  if (!t || !GM || !gyL) return;
+  const [k, i] = t.dataset.lk.split(':'),
+    g = gyG(),
+    L = [...(g.lk || [])];
+  if (!L[+i]) return;
+  L[+i] = { ...L[+i], [k]: t.value.trim() };
+  g.lk = L;
+  if (k === 'u') t.classList.toggle('bad', !!t.value.trim() && !gyLkOk(t.value.trim()));
+  gyStore();
+});
 function gyIntro() {
   const t = $('t-gin'),
     g = gyG(),
@@ -17962,7 +18042,7 @@ function gyIntro() {
   if (aiAsk && t.dataset.k && t.dataset.k !== k) aiAsk = 0;
   if (!gyV && t.dataset.k === k && t.contains(document.activeElement)) return;
   t.dataset.k = k;
-  t.innerHTML = `${gyV ? '' : aiBar() + '<p class="gi-h"><b>Type @ and a name</b> every skill, support, unique item, passive and ascendancy node is listed. Pick with ↑↓ and Enter to insert it. Example: @arc</p>'}${gyV && !gyIt(g) ? '<section class="gbx"><p class="dim">The author has not written an introduction.</p></section>' : `<div class="gin">${gyBx(g, 'd')}${gyBx(g, 'r')}${gyBx(g, 'p')}<div class="gi-3">${gyBx(g, 'g')}${gyBx(g, 'b')}</div></div>`}`;
+  t.innerHTML = `${gyV ? '' : aiBar() + '<p class="gi-h"><b>Type @ and a name</b> every skill, support, unique item, passive and ascendancy node is listed. Pick with ↑↓ and Enter to insert it. Example: @arc</p>'}${gyV && !gyIt(g) ? '<section class="gbx"><p class="dim">The author has not written an introduction.</p></section>' : `<div class="gin">${gyBx(g, 'd')}${gyBx(g, 'r')}${gyBx(g, 'p')}<div class="gi-3">${gyBx(g, 'g')}${gyBx(g, 'b')}</div></div>`}${gyLinks(g)}`;
 }
 // ---- 위쪽 구간 줄
 function guide() {
@@ -17998,6 +18078,7 @@ function guide() {
 let gyC9 = '',
   gyA9 = '',
   gyT9 = '';
+let gyTy9 = 'fresh';
 function gyStart() {
   const c = D.C.find(c => c.n === gyC9),
     ord = ['Warrior', 'Duelist', 'Mercenary', 'Ranger', 'Huntress', 'Shadow', 'Monk', 'Witch', 'Sorceress', 'Druid'];
@@ -18015,7 +18096,7 @@ function gyStart() {
   if (c && gyA9) {
     const t = [cn(gyA9), gyS1(c.n) ? gn(gyS1(c.n)) : '', 'leveling'].filter(Boolean).join(' ');
     $('gyx').innerHTML =
-      `<div class="gy-9"><ol><li class="ok">1. Class <b>${esc(cn(c.n))}</b></li><li class="ok">2. Ascendancy <b>${esc(cn(gyA9))}</b></li><li class="on">3. Title</li></ol><h2><label for="gyt9">Name your guide</label></h2><input id="gyt9" maxlength="80" autocomplete="off" value="${esc(gyT9)}" placeholder="${esc(t)}"><div class="row"><button type="button" class="btn on" data-g9="go">Start guide</button><button type="button" class="btn" data-g9="b2">Back to ascendancy</button></div><p class="dim">Leave it empty to use the greyed-out title. You can change it later at the top left.</p></div>`;
+      `<div class="gy-9"><ol><li class="ok">1. Class <b>${esc(cn(c.n))}</b></li><li class="ok">2. Ascendancy <b>${esc(cn(gyA9))}</b></li><li class="on">3. Title</li></ol><h2><label for="gyt9">Name your guide</label></h2><input id="gyt9" maxlength="80" autocomplete="off" value="${esc(gyT9)}" placeholder="${esc(t)}"><h2>Leveling type</h2><div class="gy-9b gy-ty">${Object.entries(GYTY).map(([k, n]) => `<button type="button" data-g9="ty" data-v="${k}" aria-pressed="${gyTy9 === k}" class="${gyTy9 === k ? 'on' : ''}">${n}</button>`).join('')}</div><div class="row"><button type="button" class="btn on" data-g9="go">Start guide</button><button type="button" class="btn" data-g9="b2">Back to ascendancy</button></div><p class="dim">Leave it empty to use the greyed-out title. You can change it later at the top left.</p></div>`;
     return;
   }
   $('gyx').innerHTML =
@@ -18050,8 +18131,15 @@ $('gyx').addEventListener('click', async e => {
     ($('gyt9') || $('gyx').querySelector('[data-g9=a]'))?.focus();
     return;
   }
+  if (k === 'ty') {
+    gyTy9 = b.dataset.v;
+    gyStart();
+    return;
+  }
   if (k !== 'go') return;
   g.n = gyT9.trim();
+  g.ty = gyTy9;
+  gyTy9 = 'fresh';
   g.c = gyC9;
   g.a = gyA9;
   gyA9 = gyT9 = '';
@@ -18094,16 +18182,17 @@ function gyDraw() {
     return;
   }
   $('gyb').innerHTML =
-    `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="Guide name">`}<span class="gr"></span>${gyV ? '<button class="btn" data-gd="edit">Edit</button>' : `${gyU.length ? '<button class="btn" data-gd="undo">Undo</button>' : ''}<button class="btn" data-gd="view">View guide</button>`}<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">Guides & share ▾</button><div class="hmu" role="menu" hidden>${[
+    `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="Guide name">`}${gyV ? `<span class="gtg gy-tyv">${gyTy(g)}</span>` : `<span class="gy-ty" role="group" aria-label="Leveling type">${Object.entries(GYTY).map(([k, n]) => `<button class="btn${(g.ty || 'fresh') === k ? ' on' : ''}" data-gd="ty" data-v="${k}" aria-pressed="${(g.ty || 'fresh') === k}">${n}</button>`).join('')}</span>`}<span class="gr"></span>${gyV ? '<button class="btn" data-gd="edit">Edit</button>' : `${gyU.length ? '<button class="btn" data-gd="undo">Undo</button>' : ''}<button class="btn" data-gd="view">View guide</button>`}<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">Guides & share ▾</button><div class="hmu" role="menu" hidden>${[
       ['new', 'Write new guide'],
       ['aimk', 'New guide with AI'],
+      ['reset', 'Reset guide'],
       ['list', `My guides - [${glCt()}]`],
       ['imp', 'Import guide'],
       ['copy', 'Export guide']
     ]
       .map(([k, t]) => `<button role="menuitem" class="btn" data-gd="${k}">${t}</button>`)
       .join('')}</div></div></div>
-  <div class="gy-r">${gyV ? `<b class="gy-lv">Level ${gyNm(s)}${s.n ? ` :: ${esc(s.n)}` : ''}</b>` : `<label>Level <input type="number" class="gy-n" data-gl="f" min="1" max="100" value="${s.f}" aria-label="Start level"> ~ <input type="number" class="gy-n" data-gl="t" min="1" max="100" value="${s.t}" aria-label="End level"></label><b class="gy-cc" aria-hidden="true">::</b><input class="gy-sn" aria-label="Range name" data-gf="sn" value="${esc(s.n)}" maxlength="40">`}<b class="gy-cc" aria-hidden="true">::</b><div class="gy-sg" role="group" aria-label="Level range">${g.sg.map((z, i) => `<button data-gd="seg" data-v="${i}" class="${i === gyQ ? 'on' : ''}" aria-pressed="${i === gyQ}" title="Level ${gyNm(z)}${z.n ? `, ${esc(z.n)}` : ''}"><b>Range ${i + 1}</b>${gyHas(z) ? '<i class="gy-dot" title="Written"></i>' : ''}${S.tab === 'chk' && z.st && z.sm?.pb ? `<i class="an-n r" title="${z.sm.pb} must-fix problems">${z.sm.pb}</i>` : ''}</button>`).join('')}</div>${gyV ? '' : `<button class="gy-pm" data-gd="split" aria-label="Add range" title="Add range">+</button><button class="gy-pm" data-gd="join" aria-label="Remove range" title="Remove range"${g.sg.length > 1 ? '' : ' disabled'}>−</button>`}</div>`;
+  <div class="gy-r">${gyV ? `<b class="gy-lv">Level ${gyNm(s)}${s.n ? ` :: ${esc(s.n)}` : ''}</b>` : `<label>Level <input type="number" class="gy-n" data-gl="f" min="1" max="100" value="${s.f}" aria-label="Start level"> ~ <input type="number" class="gy-n" data-gl="t" min="1" max="100" value="${s.t}" aria-label="End level"></label><b class="gy-cc" aria-hidden="true">::</b><input class="gy-sn" aria-label="Range name" data-gf="sn" value="${esc(s.n)}" maxlength="40">`}<b class="gy-cc" aria-hidden="true">::</b><div class="gy-sg" role="group" aria-label="Level range">${g.sg.map((z, i) => `<button data-gd="seg" data-v="${i}" class="${i === gyQ ? 'on' : ''}" aria-pressed="${i === gyQ}" title="Level ${gyNm(z)}${z.n ? `, ${esc(z.n)}` : ''}"><b>Range ${i + 1}</b>${gyHas(z) ? '<i class="gy-dot" title="Written"></i>' : ''}${S.tab === 'chk' && z.st && z.sm?.pb ? `<i class="an-n r" title="${z.sm.pb} must-fix problems">${z.sm.pb}</i>` : ''}</button>`).join('')}</div>${gyV ? '' : `<button class="gy-pm" data-gd="split" aria-label="Add range" title="Add range">+</button><button class="gy-pm" data-gd="join" aria-label="Remove range" title="Remove range"${g.sg.length > 1 ? '' : ' disabled'}>−</button>`}<button class="btn gy-qb" data-gd="qrw" title="Effects and passive points from required quests up to this stage">Quest rewards</button></div>`;
   if (S.tab === 'gin') $('gyb').querySelector('.gy-r')?.remove();
   if (fk) {
     const f = $('gyb').querySelector(`[data-gf="${fk}"],[data-gl="${fk}"],[data-cm="${fk}"]`);
@@ -18200,6 +18289,15 @@ function glDraw() {
   $('glm').innerHTML = glU ? 'Guide deleted. <button class="btn" data-gd="lundo">Restore</button>' : '';
 }
 $('glx').onclick = () => $('gld').close();
+// 빌드 분석·DPS·생존 화면이 이전 가이드의 결과를 들고 있지 않게 비운다
+const gyClr = () => {
+  anMm = anB0 = null;
+  CK = '';
+  for (const i of ['chk', 'dps', 'def']) {
+    const el = $('t-' + i);
+    if (el) el.innerHTML = '';
+  }
+};
 const gyAct = {
   seg: async d => {
     if (gyB || +d.v === gyQ) return;
@@ -18268,8 +18366,34 @@ const gyAct = {
     gyQ = 0;
     gyV = 0;
     gyC9 = '';
+    gyClr();
     await gyOpenSeg();
+    S.tab = 'gin';
+    tabs();
     say('');
+  },
+  ty: d => {
+    const g = gyG();
+    if ((g.ty || 'fresh') === d.v) return;
+    gyAll();
+    g.ty = d.v;
+    gyFlush();
+    guide();
+  },
+  // 지금 가이드를 지우고 처음(직업 고르기)부터 다시 쓴다. 되돌리기로 되살릴 수 있다
+  reset: async () => {
+    if (!window.confirm('Clear every segment and note in this guide and start over?\nYou can restore it with Undo above.')) return;
+    gyFlush();
+    gyAll();
+    gyL[gyI] = gyNew();
+    gyQ = 0;
+    gyV = 0;
+    gyC9 = gyA9 = gyT9 = '';
+    gyClr();
+    await gyOpenSeg();
+    S.tab = 'gin';
+    tabs();
+    say('Guide reset. Pick a class again.');
   },
   lpage: d => {
     glP = +d.v;
@@ -18322,7 +18446,12 @@ const gyAct = {
     glU = 1;
     if (cur) {
       gyQ = 0;
+      gyClr();
       await gyOpenSeg();
+      if (gyG().nw) {
+        S.tab = 'gin';
+        tabs();
+      }
     }
     gyFlush();
     guide();
@@ -18455,6 +18584,35 @@ const gyAct = {
     );
   },
   recgear: () => grGo(document.querySelector('[data-gd=recgear]')),
+  // 앞 구간(빌드가 있는 가장 가까운 구간)의 장비를 이 구간으로 그대로 가져온다
+  prevgear: () => {
+    const p = gyG()
+      .sg.slice(0, gyQ)
+      .reverse()
+      .find(z => z.st);
+    if (!p) return say('No gear in earlier stages.');
+    const t = gyRaw(gyG(), p.st);
+    gyAll();
+    gyUT = Date.now();
+    for (const k of ['uw', 'ri', 'rn', 'iv', 'sn', 'fg', 'xu', 'jw', 'os', 'mt', 'tt']) S[k] = gyClone(t[k] || {});
+    S.ch = t.ch ? gyClone(t.ch) : null;
+    S.fl = t.fl ? gyClone(t.fl) : null;
+    S.jx = gyClone(t.jx || []);
+    S.sj = t.sj ? gyClone(t.sj) : null;
+    S.ws = { ...S.ws, r: t.ws?.r ? gyClone(t.ws.r) : undefined, u: t.ws?.u ? gyClone(t.ws.u) : undefined };
+    S.ed = { ...S.ed };
+    if (t.ed?.rr) S.ed.rr = gyClone(t.ed.rr);
+    else delete S.ed.rr;
+    S.uni = 2;
+    gShut();
+    gsel = null;
+    gen(1);
+    gyPut(1);
+    gySum();
+    gear();
+    guide();
+    say(`Copied the gear from stage ${gyG().sg.indexOf(p) + 1}. Undo to revert.`);
+  },
   nogear: () => {
     gyAll();
     gyUT = Date.now();
@@ -18479,6 +18637,22 @@ const gyAct = {
     say('Cleared all gear in this range. Undo brings it back.');
   },
   quest: () => tabGo('gq'),
+  qrw: () => gqDlg(),
+  lkadd: () => {
+    const g = gyG();
+    g.lk = [...(g.lk || []), { t: '', u: '' }].slice(0, 20);
+    gyStore();
+    $('t-gin').dataset.k = '';
+    gyIntro();
+    $('t-gin').querySelector('.gi-lkr:last-of-type input')?.focus();
+  },
+  lkdel: d => {
+    const g = gyG();
+    g.lk = (g.lk || []).filter((_, i) => i !== +d.v);
+    gyStore();
+    $('t-gin').dataset.k = '';
+    gyIntro();
+  },
   copy: async () => {
     gyFlush();
     const c = await gyEnc(gyG());
@@ -18712,6 +18886,15 @@ function gyClean2(o) {
         ...(o.ts > 0 && o.ts < 9e12 ? { ts: Math.round(o.ts) } : {}),
         ...(o.nw === 0 || o.nw === 1 ? { nw: o.nw } : {}),
         ...(o.op ? { op: 1 } : {}),
+        ...(o.ty === 'sub' || o.ty === 'fresh' ? { ty: o.ty } : {}),
+        ...(Array.isArray(o.lk)
+          ? {
+              lk: o.lk
+                .slice(0, 20)
+                .filter(z => z && typeof z.u === 'string' && /^https?:\/\/[^\s]+$/i.test(z.u))
+                .map(z => ({ t: st(z.t, 60), u: st(z.u, 400) }))
+            }
+          : {}),
         c: c.n,
         a,
         m: gyGem(o.m) ? o.m : '',
@@ -19401,6 +19584,35 @@ const GQ = [
     ]
   ]
 ];
+// ---- 퀘스트 보상 확인 창: 지금 구간 끝 레벨까지 필수 퀘스트로 받은 효과, 패시브 포인트, 고를 보상을 한눈에 본다
+function gqDlg() {
+  let d = $('gqd');
+  if (!d) {
+    d = document.createElement('dialog');
+    d.id = 'gqd';
+    d.className = 'dl gyd gqd';
+    d.setAttribute('aria-labelledby', 'gqdh');
+    document.body.append(d);
+    d.addEventListener('click', e => {
+      if (e.target.closest('[data-gqx]') || e.target === d) d.close();
+    });
+  }
+  const s = gySg(),
+    L = s.t,
+    all = GQ.flatMap(([t, Q]) => Q.map(q => [t, q])),
+    got = all.filter(([, q]) => q[4] <= L),
+    sp = 100 + got.filter(([, q]) => q[3] === 'sp').reduce((a, [, q]) => a + parseInt(q[2].replace(/[^\d]/g, '')), 0) - 100,
+    row = ([t, q]) => {
+      const on = q[4] <= L;
+      return `<tr class="${on ? 'on' : 'no'}"><td>${on ? '<b class="up">Received</b>' : '<span class="dim">Not yet</span>'}</td><td>${esc(t)} ${esc(q[0])}<br><small class="dim">${esc(q[1])} (area level ${q[4]})</small></td><td><b class="w ${q[3]}">${esc(q[2])}</b>${q[5] ? `<br><small class="o">Choose: ${esc(q[5])}</small>` : ''}</td></tr>`;
+    };
+  d.innerHTML = `<h2 id="gqdh">Quest rewards · ${gySg() ? `Stage ${gyQ + 1} (Lv ${s.f}–${L})` : ''}</h2><p class="dim">Assumes every required quest up to the stage's end level (${L}) is done. Separate from the Required Quests screen, this shows what you have and what is still to come.</p>
+  <div class="gq-sum"><div><small>Level points</small><b class="pt">${Math.max(0, L - 1)}</b></div><div><small>Quest points</small><b class="pt">+${gqW(L)}</b></div><div><small>Available points</small><b class="pt">${lvP(L)}</b></div><div><small>Weapon Set passives</small><b class="pt">${gqW(L)} / 24</b></div><div><small>Quest spirit</small><b class="sp">+${sp}</b></div></div>
+  <table class="gq-t"><thead><tr><th>Status</th><th>Quest</th><th>Reward</th></tr></thead><tbody>${got.map(row).join('') || '<tr><td colspan="3" class="dim">No rewards yet</td></tr>'}</tbody></table>
+  ${all.length > got.length ? `<h3>Rewards in later stages</h3><table class="gq-t"><tbody>${all.filter(z => z[1][4] > L).map(row).join('')}</tbody></table>` : ''}
+  <div class="row"><button class="btn" data-gqx="1">Close</button></div>`;
+  d.showModal();
+}
 // 가이드는 구간 끝 레벨까지의 필수 퀘스트를 모두 완료한 것으로 계산한다. 따로 체크하지 않는다
 const gqI = q =>
   `<div class="gy-q on"><i></i><span class="gr"><b>${q[1]}</b><small>${q[0]} (area level ${q[4]})</small>${q[5] ? `<small class="o">${q[5]}</small>` : ''}</span><b class="w ${q[3]}">${q[2]}</b></div>`;
@@ -20523,9 +20735,17 @@ const szTop = o => {
     return b ? Math.round((a + b) / 2) : a;
   };
 const szNew = (k, n, c) => {
-    SZ = { k, n, b: c.b, q: c.q || 0, L: c.m.map(z => [...z]), c: c.c ? 1 : 0, pk: {}, cat: 1 };
+    SZ = { k, n, b: c.b, q: c.q || 0, L: c.m.map(z => [...z]), c: c.c ? 1 : 0, pk: {}, cat: 1, fx: [...(c.fx || [])] };
+    // 호신부 접두·접미 칸 수: 지금 붙은 옵션 수만큼 열어 둔다(최소 1, 최대 3)
+    SZ.xs = [0, 1].map(p => Math.max(1, SZ.L.filter(z => szSd(z) === p).length));
   },
-  szC = () => ({ b: SZ.b, q: +SZ.q || 0, m: [...SZ.L].sort((a, b) => szSd(b) - szSd(a)).map(z => [...z]), ...(SZ.c ? { c: 1 } : {}) }),
+  szC = () => ({
+    b: SZ.b,
+    q: +SZ.q || 0,
+    m: [...SZ.L].sort((a, b) => szSd(b) - szSd(a)).map(z => [...z]),
+    ...(SZ.c ? { c: 1 } : {}),
+    ...(SZ.fx?.length ? { fx: [...SZ.fx] } : {})
+  }),
   szSd = z => ((szF() ? ITM.F[z[0]] : CHM[z[0]])[0] === 'P' ? 1 : 0);
 // 희귀 주얼 열기. 접두 다음 접미로 놓고, 모르는 줄은 기타로 남긴다
 function szJ(J, o = {}) {
@@ -20551,7 +20771,7 @@ function szJ(J, o = {}) {
 }
 const szN = p => SZ.L.filter(z => (szJw() ? z.o && !!z.o.p === !!p : szSd(z) === p)).length,
   szHas = ro => SZ.L.find(z => z.o?.ro === ro),
-  szMx = p => (!szJw() ? 1 : SZ.u ? Math.max(2, szN(p)) : 2 + (SZ.c === (p ? 'p' : 's') ? 1 : 0) + (szHas(p ? 'pa' : 'sa') ? 1 : 0)),
+  szMx = p => (!szJw() ? (szF() ? 1 : Math.min(3, SZ.xs?.[p ? 1 : 0] || 1)) : SZ.u ? Math.max(2, szN(p)) : 2 + (SZ.c === (p ? 'p' : 's') ? 1 : 0) + (szHas(p ? 'pa' : 'sa') ? 1 : 0)),
   szOp = p => !SZ.c || (szJw() && SZ.c === (p ? 'p' : 's'));
 // 제련된 기폭제와 '접두·접미 효과 증가'로 각 옵션이 몇 배가 되는지
 const szK = z => {
@@ -20700,7 +20920,7 @@ function szLeft() {
         op = szOp(c);
       return sec(
         c,
-        `<button class="h" data-sz="cat:${c}" aria-pressed="${SZ.cat === c}"><b class="${SMC[c]}x">${SMN[c]}</b><span>${L.length} / ${m}${op ? '' : ' (locked)'}</span></button>${L.map(([z, i]) => szSl(z, i)).join('')}${szAd(c, `Add ${SMN[c]}`, !op).repeat(Math.max(0, m - L.length))}`
+        `<button class="h" data-sz="cat:${c}" aria-pressed="${SZ.cat === c}"><b class="${SMC[c]}x">${SMN[c]}</b><span>${L.length} / ${m}${op ? '' : ' (locked)'}</span></button>${L.map(([z, i]) => szSl(z, i)).join('')}${szAd(c, `Add ${SMN[c]}`, !op).repeat(Math.max(0, m - L.length))}${!jw && !szF() && m < 3 && !SZ.c ? `<div class="sl em0"><button class="em" data-sz="xs:${c}">+ Open ${SMN[c]} slot (max 3)</button></div>` : ''}`
       );
     };
   const ot = jw ? SZ.L.map((z, i) => [z, i]).filter(([z]) => !z.o) : [],
@@ -20716,7 +20936,14 @@ function szLeft() {
           ]
             .map(([k, t]) => `<button data-sz="cm:${k}" aria-pressed="${SZ.c === k}">${t}</button>`)
             .join('')}</div>${SZ.c === 'o' ? (SZ.cl ? szSl(SZ.cl, 'c') : szAd(2, 'Pick an enchant')) : ''}`;
-  return `<section class="p st"><div class="h"><b>${jw ? 'My stats when equipped' : szF() ? 'Flask stats' : 'Charm stats'}</b></div><div id="rbh">${szHead()}</div></section>${box(1)}${box(0)}${ot.length ? `<section class="p"><div class="h"><b>Other modifiers</b></div>${ot.map(([z, i]) => szSl(z, i)).join('')}</section>` : ''}${sec(2, `<div class="hd"><div class="h"><b class="ccx">Corruption</b>${on ? COR : ''}</div>${SZ.u && JC7.has(SZ.u) ? '<span class="dim">Corrupted by default</span>' : `<button class="btn sw" data-sz="cor" aria-pressed="${on}">${on ? 'Uncorrupt' : 'Corrupt'}</button>`}</div>${body}`)}`;
+  // 호신부 고정 속성: 직접 적어 넣는 줄 (카드와 PoB 내보내기에 들어간다)
+  const fx =
+    !jw && !szF()
+      ? `<section class="p"><div class="h"><b>Fixed properties</b><span>${(SZ.fx || []).length}</span></div>${(SZ.fx || [])
+          .map((l, i) => `<div class="sl"><span class="n" title="${esc(l)}">${esc(l)}</span><button class="x" data-sz="fxr:${i}" aria-label="Remove ${esc(l)}">✕</button></div>`)
+          .join('')}<div class="sl em0 fxa"><input id="sz-fx" maxlength="120" placeholder="e.g. Grants Immunity to Freeze" aria-label="Fixed properties"><button class="btn" data-sz="fxa">Add</button></div></section>`
+      : '';
+  return `<section class="p st"><div class="h"><b>${jw ? 'My stats when equipped' : szF() ? 'Flask stats' : 'Charm stats'}</b></div><div id="rbh">${szHead()}</div></section>${box(1)}${box(0)}${fx}${ot.length ? `<section class="p"><div class="h"><b>Other modifiers</b></div>${ot.map(([z, i]) => szSl(z, i)).join('')}</section>` : ''}${sec(2, `<div class="hd"><div class="h"><b class="ccx">Corruption</b>${on ? COR : ''}</div>${SZ.u && JC7.has(SZ.u) ? '<span class="dim">Corrupted by default</span>' : `<button class="btn sw" data-sz="cor" aria-pressed="${on}">${on ? 'Uncorrupt' : 'Corrupt'}</button>`}</div>${body}`)}`;
 }
 let szG = [];
 const szLs = (G, n, hint, o) => {
@@ -20863,7 +21090,7 @@ function szMid() {
     hint = '',
     n = 0;
   if (!jw) {
-    hint = lk ? 'Corrupted, so it can\'t be changed. Press Uncorrupt to edit.' : 'Up to 1 prefix and 1 suffix.';
+    hint = lk ? 'Corrupted, so it can\'t be changed. Press Uncorrupt to edit.' : szF() ? 'Up to 1 prefix and 1 suffix.' : `Up to ${szMx(1)} prefixes and ${szMx(0)} suffixes. Open more slots on the left.`;
     const A = szA();
     n = A.length;
     G = [1, 0].map(p => ({
@@ -21043,12 +21270,35 @@ function szAct(v) {
     szUp(f);
     return;
   }
+  if (c === 'xs') {
+    const p = +a ? 1 : 0;
+    SZ.xs = [...(SZ.xs || [1, 1])];
+    SZ.xs[p] = Math.min(3, (SZ.xs[p] || 1) + 1);
+    szUp();
+    return;
+  }
+  if (c === 'fxa') {
+    const v = ($('sz-fx')?.value || '').trim();
+    if (!v) return;
+    SZ.fx = [...(SZ.fx || []), v];
+    szUp();
+    return;
+  }
+  if (c === 'fxr') {
+    SZ.fx = (SZ.fx || []).filter((_, i) => i !== +a);
+    szUp();
+    return;
+  }
   if (c === 'ad') {
     if (!jw) {
       if (SZ.c) return;
       const o = szA().find(o => o.i === +a),
-        t = szPk(o);
-      SZ.L = SZ.L.filter(z => szSd(z) !== +o.p);
+        t = szPk(o),
+        p = +o.p;
+      // 같은 옵션은 바꾸고, 칸이 남으면 더하고, 꽉 찼으면 그쪽 마지막 옵션을 바꾼다
+      SZ.L = SZ.L.filter(z => z[0] !== o.i || szSd(z) !== p);
+      const sd = SZ.L.filter(z => szSd(z) === p);
+      if (sd.length >= szMx(p)) SZ.L = SZ.L.filter(z => z !== sd[sd.length - 1]);
       SZ.L.push([o.i, t, szMd(o, t)]);
       SZ.cat = +o.p;
     } else {
@@ -22440,7 +22690,7 @@ chg('lang', v => {
   location.reload();
 });
 pickEl('skl', v => {
-  if (!lvOk(gemLv(D.G[+v]))) {
+  if (!lvG(gemLv(D.G[+v]))) {
     lvSay(gn(D.G[+v]), gemLv(D.G[+v]));
     return;
   }
@@ -22722,7 +22972,8 @@ function lsCut(v) {
   gyAll();
   const c = gyClone(s.cm || {});
   delete c.d;
-  const z = { f: v, t: s.t, n: s.n, cm: c, alt: gyClone(s.alt || {}) };
+  // 장비 보관함은 가이드 전체에서 보이므로 나눈 구간에는 옮겨 담지 않는다
+  const z = { f: v, t: s.t, n: s.n, cm: c, alt: {} };
   if (s.st) z.st = gyClone(s.st);
   if (s.sm) z.sm = gyClone(s.sm);
   s.t = v - 1;
@@ -22783,7 +23034,7 @@ function lsMain(g, go, o) {
   const m0 = mainSet;
   mainSet = function (n, drop) {
     const g = gyGem(n);
-    return GM && mnOk(g) && g !== r.P.g && lvOk(gemLv(g)) ? lsMain(g, () => m0(n, drop), S.nm ? null : r.P.g) : m0(n, drop);
+    return GM && mnOk(g) && g !== r.P.g && lvG(gemLv(g)) ? lsMain(g, () => m0(n, drop), S.nm ? null : r.P.g) : m0(n, drop);
   };
   const g0 = gyGen;
   gyGen = function (k) {
@@ -22938,7 +23189,7 @@ gyAct.back = async () => {
     up0.call(this, e);
   };
 }
-// ---- 레벨링 가이드 패시브 단계: 패시브는 구간마다가 아니라, 주력 스킬이나 무기가 바뀌는 레벨에서만 나눈다
+// ---- 레벨링 가이드 패시브 단계: 구간마다 따로 패시브를 둔다(예전에는 주력 스킬이나 무기가 바뀌는 레벨에서만 나눴다)
 // 단계의 첫 구간에 pl = { n: [[노드, 3 공용·1 세트 1·2 세트 2, 2 직접 찍음(1은 예전 표시라 추천으로 본다)]...] 찍는 순서, at 능력치, ws 세트 2 설정, c 직업, au 자동으로 나눔, e 손댐 }을 적는다
 // 구간마다의 패시브는 여기에서 그 구간 끝 레벨까지를 잘라 만든다. 구간의 np = 1은 "여기서 자동으로 나누지 않기"
 var plV9 = null,
@@ -23078,7 +23329,8 @@ const plKey = (i, cur) => {
     return null;
   };
 const plNew = (c, p, x) => ({
-  n: p ? p.n.map(z => [z[0], z[1], 0]) : [],
+  // 앞 구간에서 직접 찍은 표시는 그대로 이어받는다 (추천으로 채울 때 앞 구간의 선택이 바뀌지 않게)
+  n: p ? p.n.map(z => [z[0], z[1], z[2] === 2 ? 2 : 0]) : [],
   at: { ...p?.at },
   ...(p?.ws ? { ws: gyClone(p.ws) } : {}),
   ...(p?.w3 ? { w3: gyClone(p.w3) } : {}),
@@ -23090,18 +23342,17 @@ const plNew = (c, p, x) => ({
 const plNc = (a, b) => {
   for (const k in a.cm || {}) if (k.startsWith('n:') && a.cm[k] && !b.cm?.[k]) b.cm = { ...b.cm, [k]: a.cm[k] };
 };
+// 구간마다 따로 패시브를 둔다. 새 구간은 앞 구간의 패시브를 그대로 이어받고(손대기 전까지 앞 구간을 따라간다),
+// 그 구간에서 노드를 빼거나 다른 방향으로 다시 찍어도 앞 구간의 패시브는 그대로 남는다
 function plAuto(cur) {
   const L = gyG().sg;
   for (let i = 1; i < L.length; i++) {
+    if (L[i].pl) continue;
     const k = plKey(i, cur),
-      o = plKo(i, cur),
-      d = plDf(k, o),
-      p = L[i].pl;
-    if (d && !p && !L[i].np) {
-      const j = plCut(L, i);
-      L[i].pl = plNew(k[2], d === 'c' ? null : L[j].pl, { au: 1 });
-      if (d !== 'c') plNc(L[j], L[i]);
-    } else if (p && p.au && !p.e && k && !d) delete L[i].pl;
+      d = plDf(k, plKo(i, cur)),
+      j = plCut(L, i);
+    L[i].pl = plNew(d === 'c' ? k[2] : L[j].pl.c, d === 'c' ? null : L[j].pl, { au: 1 });
+    if (d !== 'c') plNc(L[j], L[i]);
   }
   for (const i of plKs(L)) {
     let k = null;
@@ -27444,7 +27695,7 @@ function sqCard() {
 function sqPanel() {
   const z = sq(),
     have = new Set(z.gems),
-    skills = D.G.filter(g => sqCan(g) && !have.has(g.n) && gemLv(g) <= S.lv),
+    skills = D.G.filter(g => sqCan(g) && !have.has(g.n) && (GM || gemLv(g) <= S.lv)),
     main = z.gems.map(sqSkill).filter(g => g && sqAtk(g)),
     sups = D.P.filter(s => !s.L && s.T > 0 && !have.has(s.n) && main.some(g => E.fits(g, s))),
     opt = (t, L) =>
@@ -29231,7 +29482,8 @@ GT.addEventListener('click', e => {
 document.addEventListener(
   'click',
   e => {
-    if (e.target.closest('#gtip') || !e.target.closest('#t-gem')) return;
+    // 줄 안의 버튼(추가, 주력으로)은 설명창을 띄우지 않고 그 버튼이 처리한다
+    if (e.target.closest('#gtip') || !e.target.closest('#t-gem') || e.target.closest('.grb button')) return;
     const a = e.target.closest('a[data-gt], [data-sp], .grc > .gic, .gsl > .gic, .ghr > .gic');
     if (!a) return;
     const h = a.matches('[data-gt], [data-sp]') ? a : a.parentElement.querySelector('[data-gt], [data-sp]'),
@@ -29300,7 +29552,10 @@ function skList() {
   const row = (o, on) => {
     const g = D.GR.find(x => skKey(x.n) === skKey(o.en)),
       src = o.c === 'u' && g?.gr?.u ? g.gr.u.map(n => T(D.U.find(u => u.n === n)?.k || n, n)).join(', ') : SKB[o.c],
-      mb = on && g && mnOk(g) && g !== r.P.g ? `<button type="button" class="btn" data-gms="${esc(g.n)}">Use as main</button>` : '';
+      inB = g && [...r.F, ...r.S.use].some(z => z.g === g),
+      // 쓸 수 있는 부여 스킬은 보조 스킬로 바로 넣는다 (직접 추가 목록 S.ak)
+      ab = on && g && g !== r.P.g && !(GM && gyV) ? (inB ? '<span class="dim gon">Added</span>' : `<button type="button" class="btn" data-ka="${esc(g.n)}">Add</button>`) : '',
+      mb = (on && g && mnOk(g) && g !== r.P.g ? `<button type="button" class="btn" data-gms="${esc(g.n)}">Use as main</button>` : '') + ab;
     return `<li class="grc${on || ward ? '' : ' far'}" data-sp="${esc(o.en)}" data-gt="${esc(o.en)}" tabindex="0"><i class="gic" style="--c:#d5b16c">${o.i ? `<img src="${skImg(o.i)}" alt="" loading="lazy" class="ok">` : ''}</i><div class="gr"><b>${esc(en ? o.en : o.n)}</b><p>${en ? '' : esc(o.t.join(', '))}</p></div><div class="grb"><small class="dim">${esc(src)}</small>${mb}</div></li>`;
   };
   if (!L.length) return '<p class="dim gno0">No matching skills. Try another search or filter.</p>';

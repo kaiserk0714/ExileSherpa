@@ -121,18 +121,13 @@ const gyNn = l => l.replace(/\([\d.]+-[\d.]+\)|[\d.]+/g, '#').replace('Slots', '
 function gyCap() {
   if (IM) return '';
   const O = [],
-    G = n => {
-      const g = gyGem(n);
-      return !g || lvOk(gemLv(g));
-    },
-    P = n => {
-      const s = gySup(n);
-      return !s || lvOk(gsLv(s));
-    },
+    // 스킬 젬·보조젬은 레벨 제한 없이 둔다
+    G = () => true,
+    P = () => true,
     f = (L, ok, nm) => (Array.isArray(L) ? L.filter(n => ok(n) || (O.push(nm(n)), 0)) : L),
     gN = n => gn(gyGem(n)),
     sN = n => gn(gySup(n));
-  if (!S.nm && !lvOk(gemLv(D.G[S.main]))) {
+  if (!S.nm && !lvG(gemLv(D.G[S.main]))) {
     O.push(gn(D.G[S.main]));
     const g = gyS1(D.C[S.cls].n);
     if (g) {

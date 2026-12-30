@@ -343,7 +343,7 @@ function sqCard() {
 function sqPanel() {
   const z = sq(),
     have = new Set(z.gems),
-    skills = D.G.filter(g => sqCan(g) && !have.has(g.n) && gemLv(g) <= S.lv),
+    skills = D.G.filter(g => sqCan(g) && !have.has(g.n) && (GM || gemLv(g) <= S.lv)),
     main = z.gems.map(sqSkill).filter(g => g && sqAtk(g)),
     sups = D.P.filter(s => !s.L && s.T > 0 && !have.has(s.n) && main.some(g => E.fits(g, s))),
     opt = (t, L) =>

@@ -1036,7 +1036,8 @@ function makeCalc(D, E) {
       push(z.n, z.id, M);
     }
     let W = null,
-      W2 = null;
+      W2 = null,
+      FB = null; // 페이스브레이커: 맨손일 때 장갑의 피해를 무기 피해로 쓴다 (PoB CalcSetup 2314~2325, CalcOffence 2780)
     {
       const n = r.bl ? r.bl.length : 0,
         J = n ? Z.jl.slice(0, -n) : Z.jl;
@@ -1098,6 +1099,22 @@ function makeCalc(D, E) {
       const q = u || im ? 1 : 1;
       const R0 = rnOf(s, im, u);
       if (R0) L = [...L, ...(q === 1 ? R0 : R0.map(x => x.replace(/\d+(?:\.\d+)?/g, v => String(v / q))))];
+      if (L.some(x => /^Unarmed Attacks that would use an Equipped One Hand Mace's damage use this Item's damage$/i.test(x))) {
+        const fb = { min: 0, max: 0, t: 'physical', pmin: 0, pmax: 0, str: 0 };
+        L = L.filter(x => {
+          let m;
+          if ((m = x.match(/^Has \(?([\d.]+)(?:-[\d.]+\))? to \(?([\d.]+)(?:-[\d.]+\))? (\w+) damage(?:, \+([\d.]+) to \+([\d.]+) per Boss's Face Broken)?$/i))) {
+            Object.assign(fb, { min: +m[1], max: +m[2], t: m[3].toLowerCase(), pmin: +(m[4] || 0), pmax: +(m[5] || 0) });
+            return false;
+          }
+          if ((m = x.match(/^([\d.]+)% more Unarmed Damage per ([\d.]+) Strength$/i))) {
+            fb.str = +m[1] / +m[2];
+            return false;
+          }
+          return !/^(Can Attack as though using a One Handed Mace while both of your hand slots are empty|Unarmed Attacks that would use an Equipped One Hand Mace's damage use this Item's damage)$/i.test(x);
+        });
+        FB = fb;
+      }
       const RF = rfOf(s, u),
         wb = (RF && RF.w) || D.WB[u ? u.b : s.base[0]] || D.WB[s.base[0]];
       if (wpn && P.k.attack && !P.minion && wb) {
@@ -1118,7 +1135,26 @@ function makeCalc(D, E) {
     }
     if (W && W2 && P.k.dual) W = twoW(W, W2);
     else if (W && P.k.dual) W = { ...W, hh: 1 };
+    // 무기 칸이 비었을 때: 페이스브레이커를 끼고 한손 철퇴 스킬이면 장갑의 피해, 아니면 맨손
+    if (P.k.attack && !P.minion && !W && FB && /One Hand Mace/.test(P.g.w || '')) {
+      const f = r.fbf || 0,
+        mn = FB.min + FB.pmin * f,
+        mx = FB.max + FB.pmax * f,
+        d = { physical: 0, fire: 0, cold: 0, lightning: 0, chaos: 0 },
+        rg = { physical: [0, 0], fire: [0, 0], cold: [0, 0], lightning: [0, 0], chaos: [0, 0] };
+      if (d[FB.t] !== undefined) {
+        d[FB.t] = (mn + mx) / 2;
+        rg[FB.t] = [mn, mx];
+      }
+      W = { d, rg, r: 1.65, cc: 5, is: 0, ip: 0, lo: mx ? mn / (mn + mx) : 0.4, n: '페이스브레이커' };
+    }
     if (P.k.attack && !P.minion && !W) W = { d: { physical: r.o.lv >= 60 ? 60 : 4 + r.o.lv }, r: 1.65, cc: 5, is: 0, lo: 0.4, n: '맨손' };
+    // 페이스브레이커: 힘 5마다 맨손 피해 1% 증폭 (맨손일 때)
+    if (FB && FB.str && W && /^(맨손|페이스브레이커)$/.test(W.n)) {
+      const str = (r.at3 && r.at3.str) || 0,
+        v = Math.floor(str / (1 / FB.str));
+      if (v > 0) push('장비', '페이스브레이커', [{ k: 'more', v, t: null, c: 0 }]);
+    }
     r.U.main.forEach(z => push('보조 젬', z.s.n, supMods(z.s, P, r.U.main.length - 1).map(m => ({ ...m, sg: 1 }))));
     const mana = (34 + 4 * r.o.lv + 2 * (D.C[r.o.cls].at[2] + 5 * r.cnt[2] + 40) + 220 * o.q) * 1.3;
     let cl = null;

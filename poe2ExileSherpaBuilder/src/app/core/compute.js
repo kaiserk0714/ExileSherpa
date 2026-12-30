@@ -258,6 +258,7 @@ function draw1() {
   qbUp();
   if (S.sg != null) r.sg = S.sg;
   else delete r.sg;
+  r.fbf = S.fbf || 0;
   applyJw();
   jFill();
   r.ws = S.ws;

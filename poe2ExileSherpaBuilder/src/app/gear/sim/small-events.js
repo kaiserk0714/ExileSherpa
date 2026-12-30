@@ -67,12 +67,35 @@ function szAct(v) {
     szUp(f);
     return;
   }
+  if (c === 'xs') {
+    const p = +a ? 1 : 0;
+    SZ.xs = [...(SZ.xs || [1, 1])];
+    SZ.xs[p] = Math.min(3, (SZ.xs[p] || 1) + 1);
+    szUp();
+    return;
+  }
+  if (c === 'fxa') {
+    const v = ($('sz-fx')?.value || '').trim();
+    if (!v) return;
+    SZ.fx = [...(SZ.fx || []), v];
+    szUp();
+    return;
+  }
+  if (c === 'fxr') {
+    SZ.fx = (SZ.fx || []).filter((_, i) => i !== +a);
+    szUp();
+    return;
+  }
   if (c === 'ad') {
     if (!jw) {
       if (SZ.c) return;
       const o = szA().find(o => o.i === +a),
-        t = szPk(o);
-      SZ.L = SZ.L.filter(z => szSd(z) !== +o.p);
+        t = szPk(o),
+        p = +o.p;
+      // 같은 옵션은 바꾸고, 칸이 남으면 더하고, 꽉 찼으면 그쪽 마지막 옵션을 바꾼다
+      SZ.L = SZ.L.filter(z => z[0] !== o.i || szSd(z) !== p);
+      const sd = SZ.L.filter(z => szSd(z) === p);
+      if (sd.length >= szMx(p)) SZ.L = SZ.L.filter(z => z !== sd[sd.length - 1]);
       SZ.L.push([o.i, t, szMd(o, t)]);
       SZ.cat = +o.p;
     } else {

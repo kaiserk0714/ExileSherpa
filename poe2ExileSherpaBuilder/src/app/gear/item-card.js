@@ -234,11 +234,11 @@ function gCh(k, c0) {
     v = u ? null : chCal(c),
     R = chTx(c);
   return {
-    rar: u ? 'u' : c.m.length ? 'mg' : 'no',
+    rar: u ? 'u' : c.m.length > 2 ? 'ra' : c.m.length ? 'mg' : 'no',
     u: u || null,
     b: b[0],
     n1: u ? gn(u) : chBn(c.b),
-    n2: u ? T(u.bk, u.b) : c.m.length ? '마법' : '일반',
+    n2: u ? T(u.bk, u.b) : c.m.length > 2 ? '희귀' : c.m.length ? '마법' : '일반',
     ty: '호신부',
     ql: c.q || c.im?.qual || 0,
     st: Object.fromEntries([
@@ -251,7 +251,7 @@ function gCh(k, c0) {
     il: u ? '' : `${Math.max(b[6], ...c.m.map(([g, t]) => CHM[g][3][t][0]))} 이상`,
     lv: u ? Math.max(1, u.l) : chLv(c),
     rq: [0, 0, 0, 0],
-    fx: [{ t: T(b[7], b[1]) }],
+    fx: [{ t: T(b[7], b[1]) }, ...(u ? [] : (c.fx || []).map(l => ({ t: koL(l) || l })))],
     rn: [],
     rows: u
       ? R.filter(t => t !== T(b[7], b[1])).map(t => ({ t, k: tkey(t) }))

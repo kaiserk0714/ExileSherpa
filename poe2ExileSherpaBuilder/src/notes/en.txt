@@ -1,3 +1,18 @@
+# 1.75.1 | 2026-12-31 | Add
+## Guide maker fixes and new features
+- Added Reset Guide to the guide menu. Deleting, creating or resetting a guide now also clears old data from Build Analysis, DPS and Survival
+- Added leveling type (Fresh start, Alt character). Pick it when creating a guide or next to the title; it shows in guide view and the guide list
+- While writing a guide, skill gems and support gems can be picked and added regardless of level
+- With Facebreaker worn, unarmed attacks now use the gloves' damage (8–12 physical) and 1% more unarmed damage per 5 Strength. Added a Boss faces broken selector to the DPS screen
+- Added Copy previous stage gear to the stage gear screen
+- The gear storage now shows items from the whole guide, each tagged with the stage it was saved in, like [Stage 1]
+- Added a favorite star to unique item lists. Favorited uniques go to the top of the list
+- Charm create/edit can now open prefix and suffix slots (up to 3 each) and add fixed properties
+- Skills granted by items and ascendancies now show in @ search. Usable skills on the Granted Skills tab can be added with the Add button, and the Set as main button inside that list works again
+- Added Reference links to the guide description. https addresses in comments open as links in guide view
+- Passives are now saved per stage. Removing nodes or changing direction in a later stage no longer changes earlier stages
+- Added a Quest rewards button to the stage bar. It shows passive points, Spirit and choice rewards from required quests up to that stage, and what comes in later stages
+
 # 1.75.0 | 2026-12-31 | Change
 ## Helper skills and gear Spirit in auto builds
 - Helper skills are now chosen by role (warcry, charge/resource generation, mark/curse, movement, buff spell, shield/block) instead of a fixed list, using gem tags and weapon requirements and how well each fits the main skill

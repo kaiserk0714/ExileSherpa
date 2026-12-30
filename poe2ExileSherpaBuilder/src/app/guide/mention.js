@@ -31,14 +31,16 @@ const mChip = (t, k, i, e) => {
     ? `<span class="mc${t === 'u' ? ' mu' : i ? ' io' : ''}" data-mk="${t}:${esc(k)}" data-gt="${t === 'g' || t === 's' ? esc(k) : `#${t}:${esc(k)}`}" aria-label="${esc(z.n)}"${e ? ' contenteditable="false"' : ''}>${z.h}<b>${esc(z.n)}</b></span>`
     : esc(k);
 };
+// 읽는 글의 http(s) 주소는 새 창으로 여는 링크로 바꾼다 (쓰는 칸에서는 그대로 둔다)
+const gyUrl = (t, e) => (e ? esc(t) : esc(t).replace(/https?:\/\/[^\s<>"']+/g, u => `<a class="lk gy-url" href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`));
 const gyTx = (s, e) => {
   let o = '',
     p = 0;
   for (const m of String(s || '').matchAll(MRE)) {
-    o += esc(s.slice(p, m.index)) + mChip(m[1], m[2], m[3], e);
+    o += gyUrl(s.slice(p, m.index), e) + mChip(m[1], m[2], m[3], e);
     p = m.index + m[0].length;
   }
-  return o + esc(String(s || '').slice(p));
+  return o + gyUrl(String(s || '').slice(p), e);
 };
 const mcUp = () => {
   if (D && E && r)
@@ -223,6 +225,11 @@ function mIdx() {
     MX.push({ t, k: String(k), n, a, b, w });
   };
   for (const g of D.G0) add('g', g.n, gn(g), g.n);
+  // 장비·전직이 주는 스킬(D.GR)도 찾는다
+  {
+    const had = new Set(D.G0.map(g => g.n));
+    for (const g of D.GR || []) if (!had.has(g.n)) add('g', g.n, gn(g), g.n);
+  }
   for (const s of D.P) add('s', s.n, gn(s), s.n);
   for (const u of D.U) if (!u.alt) add('u', u.n, gn(u), u.n, T(u.bk || u.b, u.b));
   for (const [i, n] of E.N) if (n.t === 1 || n.t === 2) add('p', i, nm(n), n._n || n.n);

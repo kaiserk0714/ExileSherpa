@@ -38,7 +38,10 @@ const gyGem = n => D.G.find(g => g.n === n),
   gyG = () => gyL[gyI],
   gySg = () => gyG().sg[gyQ] || gyG().sg[(gyQ = 0)],
   gyNm = z => (z.f === z.t ? `${z.f}` : `${z.f}~${z.t}`),
-  gyWho = g => `${cn(g.a)}${gyGem(g.m) ? `, ${gn(gyGem(g.m))}` : ''}`,
+  // 육성 분류: 맨땅 육성(처음부터 키우기), 부캐 육성(가진 장비·젬으로 키우기)
+  GYTY = { fresh: '맨땅 육성', sub: '부캐 육성' },
+  gyTy = g => GYTY[g.ty] || GYTY.fresh,
+  gyWho = g => `${gyTy(g)} / ${cn(g.a)}${gyGem(g.m) ? `, ${gn(gyGem(g.m))}` : ''}`,
   gyTtl = g => g.n || `${cn(g.a)}${gyGem(g.m) ? ' ' + gn(gyGem(g.m)) : ''} 레벨링`;
 // 직업마다 첫 마을 전(강둑)에서 받는 스킬 젬과 시작 무기
 const GST = {

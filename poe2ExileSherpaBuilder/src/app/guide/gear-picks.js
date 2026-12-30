@@ -110,7 +110,7 @@ function altCh(t) {
         L.map((x, n) =>
           wnR({
             t: `<span class="gr-n">${n + 1}&nbsp; ${esc(f ? flNm(x.c) : chBn(x.c.b))}</span>`,
-            s: x.c.m.map(m => esc(f ? flKo(m) : chKo(m))).join('<br>'),
+            s: [...(f ? [] : (x.c.fx || []).map(l => esc(koL(l) || l))), ...x.c.m.map(m => esc(f ? flKo(m) : chKo(m)))].join('<br>'),
             b: `${JSON.stringify(f ? flAt(+x.k.slice(-1)) : S.ch?.[+x.k.slice(-1)]) === JSON.stringify(x.c) ? '<button class="btn wear-on" disabled>착용 중</button>' : `<button class="btn on" data-fcw="${x.i}" data-fck="${x.k}">착용</button>`}${gyV ? '' : `<button class="btn" data-fce="${x.i}" data-fck="${x.k}">수정</button><button class="btn" data-fcx="${x.i}" data-fck="${x.k}">삭제</button>`}`
           })
         ).join('') || `<p class="dim">아직 담은 ${f ? '플라스크' : '호신부'}가 없어요. 그 칸에서 새로만들기로 만들면 여기에 담겨요.</p>`
@@ -130,13 +130,14 @@ function altBox(s) {
   if (gAT === 'Charm' || gAT === 'Flask') return altCh(gAT);
   if (gAT === 'Jewel') return altJw();
   const t = gAT || s.id,
-    L = altIds(t)
-      .flatMap(q => (gySg().alt?.[q] || []).map((z, j) => ({ z, q, j, w: altKy(z.o) === altKy(altO(q)) })))
+    // 가이드의 모든 구간에 담은 장비를 한 목록으로 본다. 앞에 담은 구간 표시
+    L = gyG()
+      .sg.flatMap((sg, si) => altIds(t).flatMap(q => (sg.alt?.[q] || []).map((z, j) => ({ z, q, j, si, w: altKy(z.o) === altKy(altO(q)) }))))
       .filter(x => !/^Weapon/.test(t) || altOff(x.z) === (t === 'Weapon 2'));
   if (!L[gRs]) gRs = Math.max(0, L.findIndex(x => x.w));
   const c = L[gRs];
   return wnF('장비 보관함', c ? altN(c.z) : gKn(gk), {
-    b: gyV ? '' : `<button class="btn" id="grx" data-gal="rm" data-s="${esc(c?.q || s.id)}" data-i="${c ? c.j : 0}"${c ? '' : ' disabled'}>삭제</button>`,
+    b: gyV ? '' : `<button class="btn" id="grx" data-gal="rm" data-s="${esc(c?.q || s.id)}" data-i="${c ? c.j : 0}" data-g="${c ? c.si : gyQ}"${c ? '' : ' disabled'}>삭제</button>`,
     m:
       altTabs(t) +
       wnHd('', L.length ? `저장한 순서 ${L.length}개` : '', L.length ? '번호순' : '') +
@@ -144,14 +145,14 @@ function altBox(s) {
         L.map((x, k) =>
           wnR({
             im: gTh(x.z.k[1], x.z.q),
-            t: `<span class="gr-n">${k + 1}&nbsp; ${esc(altN(x.z))}</span>`,
+            t: `<span class="gr-n">${k + 1}&nbsp; <i class="gtg al-sg${x.si === gyQ ? ' on' : ''}">[${x.si + 1}구간]</i> ${esc(altN(x.z))}</span>`,
             s: gyV
               ? x.z.d
                 ? gyTx(x.z.d)
                 : ''
-              : gyEdH(`data-one="1" data-ald="${esc(x.q)}" data-i="${x.j}" aria-label="추천 장비 설명"`, x.z.d, '언제 쓰는지, 무엇을 챙길지 쓰세요 (@를 치면 스킬 목록)'),
-            b: `${x.w ? '<button class="btn wear-on" disabled>착용 중</button>' : `<button class="btn on" data-gal="on" data-s="${esc(x.q)}" data-i="${x.j}">착용</button>`}${gyV ? '' : `<button class="btn" data-gal="ed" data-s="${esc(x.q)}" data-i="${x.j}">수정</button><button class="btn" data-gal="rm" data-s="${esc(x.q)}" data-i="${x.j}">삭제</button>`}`,
-            at: ` data-gal="see" data-s="${esc(x.q)}" data-i="${x.j}" data-k="${k}"`,
+              : gyEdH(`data-one="1" data-ald="${esc(x.q)}" data-i="${x.j}" data-g="${x.si}" aria-label="추천 장비 설명"`, x.z.d, '언제 쓰는지, 무엇을 챙길지 쓰세요 (@를 치면 스킬 목록)'),
+            b: `${x.w ? '<button class="btn wear-on" disabled>착용 중</button>' : `<button class="btn on" data-gal="on" data-s="${esc(x.q)}" data-i="${x.j}" data-g="${x.si}">착용</button>`}${gyV ? '' : `<button class="btn" data-gal="ed" data-s="${esc(x.q)}" data-i="${x.j}" data-g="${x.si}">수정</button><button class="btn" data-gal="rm" data-s="${esc(x.q)}" data-i="${x.j}" data-g="${x.si}">삭제</button>`}`,
+            at: ` data-gal="see" data-s="${esc(x.q)}" data-i="${x.j}" data-g="${x.si}" data-k="${k}"`,
             c: k === gRs ? 'on' : ''
           })
         ).join('') || '<p class="dim">아직 담은 장비가 없어요.</p>'
@@ -163,7 +164,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-gal]');
   if (!b || !GM || gyE) return;
   const d = b.dataset,
-    s = gySg(),
+    s = d.g !== undefined && d.gal !== 'add' && gyG().sg[+d.g] ? gyG().sg[+d.g] : gySg(),
     L = [...(s.alt?.[d.s] || [])],
     i = +d.i,
     sv = () => {
@@ -178,7 +179,7 @@ document.addEventListener('click', e => {
     gRs = +d.k;
     for (const e of b.parentNode.children) e.classList.toggle('on', e === b);
     $('gvpv').innerHTML = altC(d.s, L[i]);
-    if ($('grx')) Object.assign($('grx').dataset, { s: d.s, i });
+    if ($('grx')) Object.assign($('grx').dataset, { s: d.s, i, g: d.g ?? gyQ });
     b.closest('.M').querySelector('.sm-n').textContent = altN(L[i]);
     return;
   }

@@ -236,7 +236,8 @@ function lsCut(v) {
   gyAll();
   const c = gyClone(s.cm || {});
   delete c.d;
-  const z = { f: v, t: s.t, n: s.n, cm: c, alt: gyClone(s.alt || {}) };
+  // 장비 보관함은 가이드 전체에서 보이므로 나눈 구간에는 옮겨 담지 않는다
+  const z = { f: v, t: s.t, n: s.n, cm: c, alt: {} };
   if (s.st) z.st = gyClone(s.st);
   if (s.sm) z.sm = gyClone(s.sm);
   s.t = v - 1;
@@ -297,7 +298,7 @@ function lsMain(g, go, o) {
   const m0 = mainSet;
   mainSet = function (n, drop) {
     const g = gyGem(n);
-    return GM && mnOk(g) && g !== r.P.g && lvOk(gemLv(g)) ? lsMain(g, () => m0(n, drop), S.nm ? null : r.P.g) : m0(n, drop);
+    return GM && mnOk(g) && g !== r.P.g && lvG(gemLv(g)) ? lsMain(g, () => m0(n, drop), S.nm ? null : r.P.g) : m0(n, drop);
   };
   const g0 = gyGen;
   gyGen = function (k) {

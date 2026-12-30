@@ -28,11 +28,40 @@ const wnF = (tag, name, { l = '', m = '', r: R = '', b = '', c = 'bl', x = 'data
 let GP = '',
   guL = [],
   guPD = {};
+// 고유 아이템 즐겨찾기 (이 브라우저). 즐겨찾기한 고유는 목록 맨 위에 놓는다
+let FAV9 = null;
+const favG = () => {
+    if (FAV9) return FAV9;
+    try {
+      FAV9 = new Set(JSON.parse(localStorage.getItem('poe2fav') || '[]'));
+    } catch (e) {
+      FAV9 = new Set();
+    }
+    return FAV9;
+  },
+  favOn = n => favG().has(n),
+  favT = n => {
+    const F = favG();
+    F.has(n) ? F.delete(n) : F.add(n);
+    try {
+      localStorage.setItem('poe2fav', JSON.stringify([...F]));
+    } catch (e) {}
+  },
+  favCmp = (a, b) => favOn(b.n) - favOn(a.n);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-fav]');
+  if (!b) return;
+  e.preventDefault();
+  e.stopPropagation();
+  favT(b.dataset.fav);
+  say(favOn(b.dataset.fav) ? '즐겨찾기에 넣었어요. 목록 맨 위에 보여요.' : '즐겨찾기에서 뺐어요.');
+  gUp();
+}, true);
 const wOn = '<em class="won">착용 중</em>',
   guRow = (u, { d, on, b, s, n = gn(u), x = '' }) =>
     wnR({
       im: gTh(u.n, 'u', u.b),
-      t: `<span class="nl u">${esc(n)}</span>${on ? wOn : ''}${x}`,
+      t: `<button type="button" class="fav${favOn(u.n) ? ' on' : ''}" data-fav="${esc(u.n)}" aria-pressed="${favOn(u.n)}" title="${favOn(u.n) ? '즐겨찾기 빼기' : '즐겨찾기'}" aria-label="즐겨찾기">★</button><span class="nl u">${esc(n)}</span>${on ? wOn : ''}${x}`,
       s,
       d,
       b,
@@ -297,7 +326,7 @@ function flFind() {
         !u.alt &&
         lvOk(u.l) &&
         (!q || nz(`${u.k || ''} ${u.n} ${u.bk || ''} ${u.b} ${u.m.map(i => D.S[i].join(' ')).join(' ')}`).includes(q))
-    ),
+    ).sort(favCmp),
     c = flAt(k);
   guL = L.map(u => u.n);
   return {

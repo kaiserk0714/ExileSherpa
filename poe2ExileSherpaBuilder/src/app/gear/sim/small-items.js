@@ -218,9 +218,17 @@ const szTop = o => {
     return b ? Math.round((a + b) / 2) : a;
   };
 const szNew = (k, n, c) => {
-    SZ = { k, n, b: c.b, q: c.q || 0, L: c.m.map(z => [...z]), c: c.c ? 1 : 0, pk: {}, cat: 1 };
+    SZ = { k, n, b: c.b, q: c.q || 0, L: c.m.map(z => [...z]), c: c.c ? 1 : 0, pk: {}, cat: 1, fx: [...(c.fx || [])] };
+    // 호신부 접두·접미 칸 수: 지금 붙은 옵션 수만큼 열어 둔다(최소 1, 최대 3)
+    SZ.xs = [0, 1].map(p => Math.max(1, SZ.L.filter(z => szSd(z) === p).length));
   },
-  szC = () => ({ b: SZ.b, q: +SZ.q || 0, m: [...SZ.L].sort((a, b) => szSd(b) - szSd(a)).map(z => [...z]), ...(SZ.c ? { c: 1 } : {}) }),
+  szC = () => ({
+    b: SZ.b,
+    q: +SZ.q || 0,
+    m: [...SZ.L].sort((a, b) => szSd(b) - szSd(a)).map(z => [...z]),
+    ...(SZ.c ? { c: 1 } : {}),
+    ...(SZ.fx?.length ? { fx: [...SZ.fx] } : {})
+  }),
   szSd = z => ((szF() ? ITM.F[z[0]] : CHM[z[0]])[0] === 'P' ? 1 : 0);
 // 희귀 주얼 열기. 접두 다음 접미로 놓고, 모르는 줄은 기타로 남긴다
 function szJ(J, o = {}) {
@@ -246,7 +254,7 @@ function szJ(J, o = {}) {
 }
 const szN = p => SZ.L.filter(z => (szJw() ? z.o && !!z.o.p === !!p : szSd(z) === p)).length,
   szHas = ro => SZ.L.find(z => z.o?.ro === ro),
-  szMx = p => (!szJw() ? 1 : SZ.u ? Math.max(2, szN(p)) : 2 + (SZ.c === (p ? 'p' : 's') ? 1 : 0) + (szHas(p ? 'pa' : 'sa') ? 1 : 0)),
+  szMx = p => (!szJw() ? (szF() ? 1 : Math.min(3, SZ.xs?.[p ? 1 : 0] || 1)) : SZ.u ? Math.max(2, szN(p)) : 2 + (SZ.c === (p ? 'p' : 's') ? 1 : 0) + (szHas(p ? 'pa' : 'sa') ? 1 : 0)),
   szOp = p => !SZ.c || (szJw() && SZ.c === (p ? 'p' : 's'));
 // 제련된 기폭제와 '접두·접미 효과 증가'로 각 옵션이 몇 배가 되는지
 const szK = z => {
@@ -395,7 +403,7 @@ function szLeft() {
         op = szOp(c);
       return sec(
         c,
-        `<button class="h" data-sz="cat:${c}" aria-pressed="${SZ.cat === c}"><b class="${SMC[c]}x">${SMN[c]}</b><span>${L.length} / ${m}${op ? '' : ' (잠김)'}</span></button>${L.map(([z, i]) => szSl(z, i)).join('')}${szAd(c, `${SMN[c]} 추가`, !op).repeat(Math.max(0, m - L.length))}`
+        `<button class="h" data-sz="cat:${c}" aria-pressed="${SZ.cat === c}"><b class="${SMC[c]}x">${SMN[c]}</b><span>${L.length} / ${m}${op ? '' : ' (잠김)'}</span></button>${L.map(([z, i]) => szSl(z, i)).join('')}${szAd(c, `${SMN[c]} 추가`, !op).repeat(Math.max(0, m - L.length))}${!jw && !szF() && m < 3 && !SZ.c ? `<div class="sl em0"><button class="em" data-sz="xs:${c}">+ ${SMN[c]} 칸 열기 (최대 3)</button></div>` : ''}`
       );
     };
   const ot = jw ? SZ.L.map((z, i) => [z, i]).filter(([z]) => !z.o) : [],
@@ -411,7 +419,14 @@ function szLeft() {
           ]
             .map(([k, t]) => `<button data-sz="cm:${k}" aria-pressed="${SZ.c === k}">${t}</button>`)
             .join('')}</div>${SZ.c === 'o' ? (SZ.cl ? szSl(SZ.cl, 'c') : szAd(2, '고정 옵션 고르기')) : ''}`;
-  return `<section class="p st"><div class="h"><b>${jw ? '착용 후 스탯' : szF() ? '플라스크 수치' : '호신부 수치'}</b></div><div id="rbh">${szHead()}</div></section>${box(1)}${box(0)}${ot.length ? `<section class="p"><div class="h"><b>기타 옵션</b></div>${ot.map(([z, i]) => szSl(z, i)).join('')}</section>` : ''}${sec(2, `<div class="hd"><div class="h"><b class="ccx">타락 부여</b>${on ? COR : ''}</div>${SZ.u && JC7.has(SZ.u) ? '<span class="dim">처음부터 타락</span>' : `<button class="btn sw" data-sz="cor" aria-pressed="${on}">${on ? '타락 해제' : '타락시키기'}</button>`}</div>${body}`)}`;
+  // 호신부 고정 속성: 직접 적어 넣는 줄 (카드와 PoB 내보내기에 들어간다)
+  const fx =
+    !jw && !szF()
+      ? `<section class="p"><div class="h"><b>고정 속성</b><span>${(SZ.fx || []).length}개</span></div>${(SZ.fx || [])
+          .map((l, i) => `<div class="sl"><span class="n" title="${esc(l)}">${esc(l)}</span><button class="x" data-sz="fxr:${i}" aria-label="${esc(l)} 빼기">✕</button></div>`)
+          .join('')}<div class="sl em0 fxa"><input id="sz-fx" maxlength="120" placeholder="예: Grants Immunity to Freeze" aria-label="고정 속성"><button class="btn" data-sz="fxa">추가</button></div></section>`
+      : '';
+  return `<section class="p st"><div class="h"><b>${jw ? '착용 후 스탯' : szF() ? '플라스크 수치' : '호신부 수치'}</b></div><div id="rbh">${szHead()}</div></section>${box(1)}${box(0)}${fx}${ot.length ? `<section class="p"><div class="h"><b>기타 옵션</b></div>${ot.map(([z, i]) => szSl(z, i)).join('')}</section>` : ''}${sec(2, `<div class="hd"><div class="h"><b class="ccx">타락 부여</b>${on ? COR : ''}</div>${SZ.u && JC7.has(SZ.u) ? '<span class="dim">처음부터 타락</span>' : `<button class="btn sw" data-sz="cor" aria-pressed="${on}">${on ? '타락 해제' : '타락시키기'}</button>`}</div>${body}`)}`;
 }
 let szG = [];
 const szLs = (G, n, hint, o) => {

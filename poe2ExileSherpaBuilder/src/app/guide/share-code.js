@@ -208,6 +208,15 @@ function gyClean2(o) {
         ...(o.ts > 0 && o.ts < 9e12 ? { ts: Math.round(o.ts) } : {}),
         ...(o.nw === 0 || o.nw === 1 ? { nw: o.nw } : {}),
         ...(o.op ? { op: 1 } : {}),
+        ...(o.ty === 'sub' || o.ty === 'fresh' ? { ty: o.ty } : {}),
+        ...(Array.isArray(o.lk)
+          ? {
+              lk: o.lk
+                .slice(0, 20)
+                .filter(z => z && typeof z.u === 'string' && /^https?:\/\/[^\s]+$/i.test(z.u))
+                .map(z => ({ t: st(z.t, 60), u: st(z.u, 400) }))
+            }
+          : {}),
         c: c.n,
         a,
         m: gyGem(o.m) ? o.m : '',

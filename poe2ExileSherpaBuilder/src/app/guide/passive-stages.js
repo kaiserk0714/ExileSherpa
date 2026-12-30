@@ -1,4 +1,4 @@
-// ---- 레벨링 가이드 패시브 단계: 패시브는 구간마다가 아니라, 주력 스킬이나 무기가 바뀌는 레벨에서만 나눈다
+// ---- 레벨링 가이드 패시브 단계: 구간마다 따로 패시브를 둔다(예전에는 주력 스킬이나 무기가 바뀌는 레벨에서만 나눴다)
 // 단계의 첫 구간에 pl = { n: [[노드, 3 공용·1 세트 1·2 세트 2, 2 직접 찍음(1은 예전 표시라 추천으로 본다)]...] 찍는 순서, at 능력치, ws 세트 2 설정, c 직업, au 자동으로 나눔, e 손댐 }을 적는다
 // 구간마다의 패시브는 여기에서 그 구간 끝 레벨까지를 잘라 만든다. 구간의 np = 1은 "여기서 자동으로 나누지 않기"
 var plV9 = null,
@@ -138,7 +138,8 @@ const plKey = (i, cur) => {
     return null;
   };
 const plNew = (c, p, x) => ({
-  n: p ? p.n.map(z => [z[0], z[1], 0]) : [],
+  // 앞 구간에서 직접 찍은 표시는 그대로 이어받는다 (추천으로 채울 때 앞 구간의 선택이 바뀌지 않게)
+  n: p ? p.n.map(z => [z[0], z[1], z[2] === 2 ? 2 : 0]) : [],
   at: { ...p?.at },
   ...(p?.ws ? { ws: gyClone(p.ws) } : {}),
   ...(p?.w3 ? { w3: gyClone(p.w3) } : {}),
@@ -150,18 +151,17 @@ const plNew = (c, p, x) => ({
 const plNc = (a, b) => {
   for (const k in a.cm || {}) if (k.startsWith('n:') && a.cm[k] && !b.cm?.[k]) b.cm = { ...b.cm, [k]: a.cm[k] };
 };
+// 구간마다 따로 패시브를 둔다. 새 구간은 앞 구간의 패시브를 그대로 이어받고(손대기 전까지 앞 구간을 따라간다),
+// 그 구간에서 노드를 빼거나 다른 방향으로 다시 찍어도 앞 구간의 패시브는 그대로 남는다
 function plAuto(cur) {
   const L = gyG().sg;
   for (let i = 1; i < L.length; i++) {
+    if (L[i].pl) continue;
     const k = plKey(i, cur),
-      o = plKo(i, cur),
-      d = plDf(k, o),
-      p = L[i].pl;
-    if (d && !p && !L[i].np) {
-      const j = plCut(L, i);
-      L[i].pl = plNew(k[2], d === 'c' ? null : L[j].pl, { au: 1 });
-      if (d !== 'c') plNc(L[j], L[i]);
-    } else if (p && p.au && !p.e && k && !d) delete L[i].pl;
+      d = plDf(k, plKo(i, cur)),
+      j = plCut(L, i);
+    L[i].pl = plNew(d === 'c' ? k[2] : L[j].pl.c, d === 'c' ? null : L[j].pl, { au: 1 });
+    if (d !== 'c') plNc(L[j], L[i]);
   }
   for (const i of plKs(L)) {
     let k = null;

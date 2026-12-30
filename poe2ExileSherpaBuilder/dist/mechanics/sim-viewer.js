@@ -292,7 +292,7 @@
       <h3>패시브 비교 (방어 방식에 맞춘 희귀 장비 기준)</h3>
       <table class="sim"><tr><th>패시브</th><th class="n">보호막 문구</th><th class="n">시트 DPS</th><th class="n">생명력</th><th class="n">보호막</th><th>사용</th></tr>
       ${(L.trees || []).map(t => `<tr><td>${esc(t.label)}${t.w ? ` (보호막 노드 가중 ${t.w})` : ''}</td><td class="n">${t.esLines}</td><td class="n">${fmt(t.m.dps)}</td><td class="n">${fmt(t.m.life)}</td><td class="n">${fmt(t.m.es)}</td><td class="${t.chosen ? 'ev-mine' : 'muted'}">${t.chosen ? '사용' : '-'}</td></tr>`).join('')}</table>
-      <p class="muted">시트 DPS × (생명력+보호막)이 큰 쪽을 씁니다. 보호막 성향이 아닌 직업은 엔진 기본 패시브만 씁니다.</p>
+      <p class="muted">보호막 빌드는 보호막 목표치(레벨 × 50)를 넘는 패시브 중 시트 DPS가 가장 높은 것을 씁니다. 보호막 성향이 아닌 직업은 엔진 기본 패시브만 씁니다. 엔진이 보호막 노드를 묶음으로만 찍어서 중간 단계가 없습니다.</p>
       <h3>비교 (${L.tier}티어 맵, 같은 지도 속성 ${L.seeds.length}판 평균)</h3>
       <table class="sim"><tr><th>구성</th><th class="n">시트 DPS</th><th class="n">생명력</th><th class="n">보호막</th><th class="n">저항</th><th class="n">클리어</th><th class="n">받은 피해</th></tr>
         <tr><td>지금 방식 (희귀, 생명력 옵션)</td>${col('', L.before)}</tr>

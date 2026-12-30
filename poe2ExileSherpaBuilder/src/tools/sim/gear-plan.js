@@ -61,10 +61,11 @@
   }
 
   // 방어 방식에 맞춰 희귀 장비 옵션을 고친다. 바꾼 내역을 같이 돌려준다
-  function fitGear(A, r, dt) {
+  function fitGear(A, r, dt, tags) {
     const changes = [];
     const E2 = (r.E || []).map(e => ({ ...e, mods: (e.mods || []).map(m => [...m]) }));
-    if (dt.type !== 'es') return { E: E2, changes };
+    const done = () => { fillSix(A, E2, dt, tags || new Set(r.P.g.st || []), changes); return { E: E2, changes }; };
+    if (dt.type !== 'es') return done();
     for (const e of E2) {
       const baseEn = Array.isArray(e.base) ? e.base[0] : e.base;
       const tags = [...(A.B[baseEn] || []), 'default'];
@@ -80,7 +81,76 @@
         changes.push({ sl: e.sl, from, to: e.mods[i][1], group: grp });
       }
     }
-    return { E: E2, changes };
+    return done();
+  }
+
+  // 희귀 장비는 접두 3개, 접미 3개를 채운다. 지금 옵션이 어느 쪽인지 affix.json 문구로 가려내고 빈 자리를 우선순위대로 넣는다
+  const NUM = /\(\d+(?:\.\d+)?-\d+(?:\.\d+)?\)|\d+(?:\.\d+)?/g;
+  let AFX = null;
+  function affixIndex(A) {
+    if (AFX && AFX.A === A) return AFX;
+    const map = new Map();
+    for (const g of A.G) {
+      if (g[0].includes(':')) continue;
+      for (const t of g[2]) for (const l of t[1]) { const k = l.replace(NUM, '#'); if (!map.has(k)) map.set(k, { group: g[0], type: g[1] }); }
+    }
+    AFX = { A, map };
+    return AFX;
+  }
+  const RES_G = ['FireResistance', 'ColdResistance', 'LightningResistance', 'ChaosResistance'];
+  const ELEM = { Lightning: 'Lightning', Cold: 'Cold', Fire: 'Fire', Chaos: 'Chaos' };
+  function fillSix(A, E2, dt, tags, changes) {
+    const ix = affixIndex(A);
+    const resCount = [0, 0, 0, 0];
+    const info = E2.map(e => {
+      const have = { P: [], S: [] }, groups = new Set();
+      for (const m of e.mods || []) {
+        const f = ix.map.get(m[0].replace(NUM, '#'));
+        if (f) { have[f.type].push(f.group); groups.add(f.group); const ri = RES_G.indexOf(f.group); if (ri >= 0) resCount[ri]++; if (f.group === 'AllResistances') [0, 1, 2].forEach(i => resCount[i]++); }
+      }
+      return { e, have, groups };
+    });
+    const el = Object.keys(ELEM).find(k => tags.has(k)) || 'Lightning';
+    const spell = tags.has('Spell'), attack = tags.has('Attack');
+    const pre = dt.type === 'es'
+      ? ['MovementVelocity', 'LocalEnergyShieldPercent', 'LocalEnergyShield', 'LocalIncreasedEnergyShieldAndBase', 'LocalIncreasedEnergyShieldAndMana', 'EnergyShield', 'GlobalEnergyShieldPercent', `${el}DamagePercentage`, spell ? 'SpellDamage' : null, 'IncreasedMana', 'BaseSpirit']
+      : ['MovementVelocity', 'IncreasedLife', 'LocalIncreasedArmourAndLife', 'LocalIncreasedEvasionAndLife', 'LocalIncreasedEnergyShieldAndLife', 'LocalPhysicalDamageReductionRatingPercent', 'LocalEvasionRatingIncreasePercent', `${el}DamagePercentage`, spell ? 'SpellDamage' : null, attack ? `${el}Damage` : null, 'IncreasedMana', 'BaseSpirit'];
+    const suf = [spell ? 'IncreasedCastSpeed' : 'IncreasedAttackSpeed', spell ? 'SpellCriticalStrikeChance' : 'CriticalStrikeChance', spell ? 'SpellCriticalStrikeMultiplier' : 'CriticalStrikeMultiplier', dt.type === 'es' ? 'Intelligence' : 'Strength', dt.type === 'es' ? 'EnergyShieldRegeneration' : 'LifeRegeneration', 'ManaRegeneration'];
+    for (const { e, have, groups } of info) {
+      if (e.sl === '무기' || e.sl === '보조') continue;
+      const baseEn = Array.isArray(e.base) ? e.base[0] : e.base;
+      const btags = [...(A.B[baseEn] || []), 'default'];
+      const add = (type, g) => {
+        if (groups.has(g)) return false;
+        const lines = tierOf(A, g, btags);
+        if (!lines) return false;
+        // 이름이 다르지만 같은 문구인 옵션이 이미 있으면 넣지 않는다
+        if (lines.some(l => (e.mods || []).some(m => m[0].replace(NUM, '#') === l.replace(NUM, '#')))) return false;
+        for (const l of lines) e.mods.push([l, koAffix(A, l)]);
+        have[type].push(g);
+        groups.add(g);
+        changes.push({ sl: e.sl, from: `(${type === 'P' ? '접두' : '접미'} 빈 자리)`, to: lines.map(l => koAffix(A, l)).join(', '), group: g });
+        return true;
+      };
+      for (const g of pre) { if (have.P.length >= 3) break; if (g) add('P', g); }
+      // 접미는 저항이 가장 부족한 것부터 채운다
+      while (have.S.length < 3) {
+        const order = [0, 1, 2, 3].sort((a, b) => resCount[a] - resCount[b]);
+        let done = false;
+        for (const i of order) if (add('S', RES_G[i])) { resCount[i]++; done = true; break; }
+        if (done) continue;
+        for (const g of suf) if (add('S', g)) { done = true; break; }
+        if (!done) break;
+      }
+    }
+  }
+  function koAffix(A, l) {
+    const k0 = koLine(l);
+    if (k0 !== l) return k0;
+    for (const [re, ko] of A.K || []) {
+      try { const m = l.match(new RegExp(re)); if (m) return ko.replace(/\$(\d)/g, (_, k) => m[+k]); } catch (e) { /* 잘못된 식은 넘긴다 */ }
+    }
+    return koLine(l);
   }
   function koLine(l) {
     let m;
@@ -89,6 +159,15 @@
     if ((m = l.match(/^\+(\d+) to maximum Mana$/))) return `마나 최대치 +${m[1]}`;
     if ((m = l.match(/^(\d+)% increased Energy Shield Recharge Rate$/))) return `에너지 보호막 재충전 속도 ${m[1]}% 증가`;
     if ((m = l.match(/^(\d+)% increased Energy Shield$/))) return `에너지 보호막 ${m[1]}% 증가`;
+    const EL = { Fire: '화염', Cold: '냉기', Lightning: '번개', Chaos: '카오스' };
+    if ((m = l.match(/^\+(\d+)% to (Fire|Cold|Lightning|Chaos) Resistance$/))) return `${EL[m[2]]} 저항 +${m[1]}%`;
+    if ((m = l.match(/^\+(\d+)% to all Elemental Resistances$/))) return `모든 원소 저항 +${m[1]}%`;
+    if ((m = l.match(/^(\d+)% increased (Fire|Cold|Lightning|Chaos) Damage$/))) return `${EL[m[2]]} 피해 ${m[1]}% 증가`;
+    if ((m = l.match(/^(\d+)% increased Spell Damage$/))) return `주문 피해 ${m[1]}% 증가`;
+    if ((m = l.match(/^(\d+)% increased Cast Speed$/))) return `시전 속도 ${m[1]}% 증가`;
+    if ((m = l.match(/^\+(\d+) to Intelligence$/))) return `지능 +${m[1]}`;
+    if ((m = l.match(/^(\d+)% increased Movement Speed$/))) return `이동 속도 ${m[1]}% 증가`;
+    if ((m = l.match(/^(\d+)% increased Critical Hit Chance for Spells$/))) return `주문 치명타 명중 확률 ${m[1]}% 증가`;
     return l;
   }
 
@@ -243,7 +322,7 @@
     return { dps: x ? x.a.dps : 0, life: d.life, es: d.es, ehp: d.life + d.es };
   }
   // 엔진 기본 패시브와 보호막 반영 패시브를 만들어, 방어 방식에 맞춘 장비로 시트 DPS × 생명력+보호막이 큰 쪽을 고른다
-  function chooseTree(ctx, genOpt, weights = [50]) {
+  function chooseTree(ctx, genOpt, weights = [50, 80, 120]) {
     const r0 = genTree(ctx, genOpt, 0);
     const dt = defenseType(ctx.D, ctx.E, r0);
     const tries = [{ w: 0, r: r0, label: '엔진 기본 패시브' }];
@@ -254,7 +333,13 @@
       for (const id of t.r.T.order) for (const i of (ctx.E.N.get(id) || {}).s || []) if (esLine(ctx.D.S[i][0])) t.esLines++;
       t.score = t.m.dps * t.m.ehp;
     }
-    const best = tries.reduce((a, b) => (b.score > a.score ? b : a));
+    // 보호막 빌드는 보호막 목표치(레벨 × 50)를 넘는 패시브 중 DPS가 가장 높은 것을 고른다. 넘는 게 없으면 생명력+보호막이 가장 큰 것
+    let best;
+    if (dt.type === 'es') {
+      const target = (genOpt.lv || 90) * 50, ok = tries.filter(t => t.m.es >= target);
+      best = ok.length ? ok.reduce((a, b) => (b.m.dps > a.m.dps ? b : a)) : tries.reduce((a, b) => (b.m.ehp > a.m.ehp ? b : a));
+      dt.why.push(`보호막 목표 ${target.toLocaleString()} (레벨 × 50)`);
+    } else best = tries.reduce((a, b) => (b.score > a.score ? b : a));
     return { r: best.r, dt, tries: tries.map(t => ({ w: t.w, label: t.label, m: t.m, esLines: t.esLines, score: t.score, chosen: t === best })) };
   }
   const CATS = [

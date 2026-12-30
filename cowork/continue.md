@@ -9,15 +9,15 @@
 - PoB 지역 315곳(1~6장, 맵 177) `pob-mods/world-areas.json`, 지역마다 출현 몬스터 연결
 - 피나클 8종 `tools/mechanics/pinnacle-bosses.json`: 생명력(측정 3종, 나머지는 보정 추정 ±20%), 페이즈와 스킬
 - 기제 데이터 새 파일: monster-details, monster-mod-pool, waystone-mods, world-areas, monster-rules, pinnacle-bosses
+- 3~7차 조건 연결: PoB ModParser로 장비·주얼·룬·호신부·패시브 문구 5,909줄 해석(`tools/pob/mod-conds.py`) → 고유 장비·옵션·패시브에 `condition_effects`, 새 파일 `player-sources.jsonl`(희귀 주얼, 룬·영혼 핵·우상, 호신부 발동 사건, 플라스크). 조건 251개 중 만드는 쪽 연결 108개
 
 ## 다음 할 일 (순서대로)
-1. 플레이어 쪽 자료 보완: 희귀 주얼(`jewel.json`), 룬·영혼 핵(`runes.json`), 호신부·플라스크를 기제 데이터에 넣기
-2. 3~7차 조건 연결: 고유·희귀 장비 옵션, 주얼, 룬, 호신부, 전직·패시브에 만드는·쓰는·막는 조건. 장비 착용 조건, 상태 조건(이동·정지·피격·구르기·생명력 상태), 빌드 구성 조건(최근 치명타, 전령, 기원), 대응표 없는 조건 11개
-3. 스킬 성질 표(채널링, 토템, 이동형 등)로 상태 조건 추정
-4. 시뮬레이터 1차 판(맵·액트·피나클) → 표본 빌드로 확인
-5. 확인 후 엔진 연결(재배치 추천, 장비 자동 세팅 점수, 셰르파 판단). 화면은 시안 먼저
+1. 남은 연결: 열린 약점(아마존), 냉각·감전 지대 위의 적은 만드는 쪽 없음. 취약·감전 약화·그을림은 PoE1 이름이라 '상태 이상 중 하나'로 충족(자료 빠진 것 아님). 이동·정지·피격·생명력 상태는 장비가 아니라 시뮬레이터가 유지 비율로 정함
+2. 스킬 성질 표(채널링, 토템, 이동형 등)로 상태 조건 추정
+3. 시뮬레이터 1차 판(맵·액트·피나클) → 표본 빌드로 확인
+4. 확인 후 엔진 연결(재배치 추천, 장비 자동 세팅 점수, 셰르파 판단). 화면은 시안 먼저
 
 ## 알아 둘 것
-- 기제 데이터 다시 만들기: `node src/tools/mechanics/export.js` (poe2db 원본을 바로 읽음). PoB 자료는 `src/tools/pob/` 스크립트에 PoB 경로를 넘김
+- 기제 데이터 다시 만들기: `node src/tools/mechanics/export.js` (poe2db 원본을 바로 읽음). PoB 자료는 `src/tools/pob/` 스크립트에 PoB 경로를 넘김. `mod-conds.py`는 luajit이 필요하고 PoB의 `runtime-win32.zip`을 `runtime/`에 풀어 둬야 함. 순서: flask-charm.py → mod-conds.py → export.js
 - poe2db는 작업 환경에서 직접 접속이 막혀 있어 PC 내장 브라우저로 수집함
 - 아직 없는 자료: 아틀라스 패시브(몬스터 수 '+α'), 몬스터 스킬 사용 순서(공개 자료 없음)

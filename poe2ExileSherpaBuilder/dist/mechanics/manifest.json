@@ -1534,22 +1534,22 @@
         {
           "id": "player",
           "label": "플레이어",
-          "count": 50
+          "count": 63
         },
         {
           "id": "enemy",
           "label": "적",
-          "count": 45
+          "count": 55
         },
         {
           "id": "ally_minion",
           "label": "아군·소환수",
-          "count": 8
+          "count": 10
         },
         {
           "id": "combat",
           "label": "전투 이력",
-          "count": 37
+          "count": 44
         },
         {
           "id": "equipment",
@@ -1564,39 +1564,39 @@
         {
           "id": "environment",
           "label": "전투 공간·거리",
-          "count": 17
+          "count": 20
         },
         {
           "id": "build",
           "label": "빌드·계산값",
-          "count": 21
+          "count": 27
         },
         {
           "id": "unknown",
           "label": "미분류 주체",
-          "count": 0
+          "count": 45
         }
       ],
       "dimensions": [
         {
           "id": "state",
           "label": "현재 상태",
-          "count": 55
+          "count": 66
         },
         {
           "id": "event_history",
           "label": "전투 행동·최근 이력",
-          "count": 37
+          "count": 44
         },
         {
           "id": "resource_threshold",
           "label": "자원·충전",
-          "count": 25
+          "count": 37
         },
         {
           "id": "status_effect",
           "label": "상태 이상·버프·디버프",
-          "count": 46
+          "count": 47
         },
         {
           "id": "equipment_configuration",
@@ -1611,12 +1611,12 @@
         {
           "id": "spatial_presence",
           "label": "거리·주변·존재",
-          "count": 17
+          "count": 21
         },
         {
           "id": "build_configuration",
           "label": "레벨·패시브·설정",
-          "count": 16
+          "count": 22
         },
         {
           "id": "calculated_value",
@@ -1626,14 +1626,14 @@
         {
           "id": "other",
           "label": "기타·미분류",
-          "count": 0
+          "count": 45
         }
       ],
       "subcategories": [
         {
           "id": "player.vitals",
           "label": "플레이어 생명력·마나·보호막",
-          "count": 15
+          "count": 21
         },
         {
           "id": "player.movement_form",
@@ -1643,12 +1643,12 @@
         {
           "id": "player.charges",
           "label": "충전·격노·연계",
-          "count": 11
+          "count": 17
         },
         {
           "id": "player.effects",
           "label": "플레이어 버프·디버프",
-          "count": 17
+          "count": 18
         },
         {
           "id": "enemy.ailment",
@@ -1668,17 +1668,17 @@
         {
           "id": "enemy.state",
           "label": "적 생명력·희귀도·기타 상태",
-          "count": 42
+          "count": 52
         },
         {
           "id": "ally.presence",
           "label": "아군·동료·토템·소환수",
-          "count": 8
+          "count": 10
         },
         {
           "id": "combat.hit_crit",
           "label": "명중·치명타",
-          "count": 8
+          "count": 11
         },
         {
           "id": "combat.kill",
@@ -1693,7 +1693,7 @@
         {
           "id": "combat.skill_event",
           "label": "공격·시전·발동·사용 이력",
-          "count": 33
+          "count": 37
         },
         {
           "id": "equipment.weapon",
@@ -1733,12 +1733,12 @@
         {
           "id": "environment.proximity",
           "label": "주변 적·거리·범위",
-          "count": 12
+          "count": 14
         },
         {
           "id": "environment.ground",
           "label": "지면 효과",
-          "count": 5
+          "count": 6
         },
         {
           "id": "build.level_passive",
@@ -1753,12 +1753,12 @@
         {
           "id": "build.configuration",
           "label": "빌드·전투 설정",
-          "count": 14
+          "count": 20
         },
         {
           "id": "other.unclassified",
           "label": "미분류 조건",
-          "count": 0
+          "count": 45
         }
       ]
     }
@@ -1856,6 +1856,29 @@
     "world_areas_with_monsters": 315,
     "monster_rule_records": 27,
     "pinnacle_boss_records": 8,
+    "player_source_records": 1305,
+    "player_sources_by_kind": {
+      "abyssal_eye": 12,
+      "charm_base": 13,
+      "charm_empowerment": 25,
+      "charm_mod": 51,
+      "congealed_mist": 1,
+      "flask_base": 19,
+      "flask_mod": 78,
+      "idol": 89,
+      "jewel_affix": 158,
+      "jewel_affix_greater": 73,
+      "jewel_radius_affix": 226,
+      "rune": 456,
+      "soul_core": 104
+    },
+    "player_sources_with_conditions": 258,
+    "unique_items_with_conditions": 249,
+    "unique_effects_with_conditions": 398,
+    "affix_records_with_conditions": 121,
+    "conditions_with_item_consumers": 101,
+    "passive_records_with_conditions": 898,
+    "passive_records_making_conditions": 425,
     "pinnacle_boss_life_known": 3,
     "pinnacle_life_calibration": 15.45,
     "pob_spectre_records": 611,
@@ -1874,11 +1897,11 @@
     "skill_effects_unmatched": 18,
     "support_effects_linked": 659,
     "support_effects_unmatched": 0,
-    "condition_providers_linked": 48,
+    "condition_providers_linked": 108,
     "tag_links": 3522,
-    "condition_keys": 174,
-    "condition_classified": 174,
-    "condition_unresolved": 0,
+    "condition_keys": 251,
+    "condition_classified": 206,
+    "condition_unresolved": 45,
     "condition_consumer_nodes": 739,
     "data_pool_issues": 0,
     "generated_identity_count": 516,
@@ -1937,7 +1960,11 @@
     "src/tools/mechanics/pob-spectres.json",
     "src/data/input/poe2db/poe2db-monsters-structured.json.gz",
     "src/data/pob-mods/world-areas.json",
-    "src/tools/mechanics/pinnacle-bosses.json"
+    "src/tools/mechanics/pinnacle-bosses.json",
+    "src/data/jewel.json",
+    "src/data/runes.json",
+    "src/data/pob-mods/flask-charm.json",
+    "src/data/pob-mods/mod-conds.json"
   ],
   "files": [
     "index.html",
@@ -1964,6 +1991,7 @@
     "waystone-mods.jsonl",
     "world-areas.jsonl",
     "monster-rules.jsonl",
-    "pinnacle-bosses.jsonl"
+    "pinnacle-bosses.jsonl",
+    "player-sources.jsonl"
   ]
 }

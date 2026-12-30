@@ -17,6 +17,7 @@
     "waystone-mods.jsonl": "PoE2DB waystone and desecrated waystone modifiers by level and affix.",
     "world-areas.jsonl": "PoB world areas (src/data/pob-mods/world-areas.json) by act or map with area level, PoB monster and boss names, and matched monster-details IDs (PoB names plus PoE2DB spawn areas).",
     "monster-rules.jsonl": "Monster rarity stat tables, default monster stats, waystone tier area levels and player resistance penalty by area level.",
+    "player-sources.jsonl": "Player-side sources not covered by the item files: rare jewel affixes (src/data/jewel.json), runes, soul cores, idols and abyssal eyes per slot (src/data/runes.json), charm and flask bases, mods and charm empowerments (src/data/pob-mods/flask-charm.json). Each has provisional impact categories, PoB-parsed condition_effects (pob-mods/mod-conds.json) and, for charms, the trigger event.",
     "pinnacle-bosses.jsonl": "Pinnacle boss fights (src/tools/mechanics/pinnacle-bosses.json): community-measured life where known, otherwise level-table life × boss life multiplier × a calibration factor from the measured bosses; phases with life thresholds and abilities summarized from community guides (no damage numbers).",
     "passive-nodes.jsonl": "Local passive tree nodes; identical name, effect and behaviour are listed once with every source node ID, node type and provisional text-rule impact categories. Effects and game version are not independently validated.",
     "monster-bases.jsonl": "PoE2DB monster table rows; percentage columns are source values, not calculated final monster stats.",
@@ -68,6 +69,9 @@
     },
     "pinnacle-bosses.jsonl": {
       "$ref": "#/$defs/pinnacleBoss"
+    },
+    "player-sources.jsonl": {
+      "$ref": "#/$defs/playerSource"
     },
     "passive-nodes.jsonl": {
       "$ref": "#/$defs/passiveNode"
@@ -381,6 +385,50 @@
           "items": {
             "type": "string"
           }
+        },
+        "condition_effects": {
+          "type": "object",
+          "required": [
+            "makes",
+            "uses",
+            "enemy_states_made",
+            "enemy_states_used",
+            "status"
+          ],
+          "properties": {
+            "makes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "uses": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "enemy_states_made": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "enemy_states_used": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "status": {
+              "const": "candidate"
+            }
+          },
+          "additionalProperties": false
         },
         "node_count": {
           "type": "integer",
@@ -709,6 +757,279 @@
           "items": {
             "type": "string"
           }
+        }
+      },
+      "additionalProperties": false
+    },
+    "playerSource": {
+      "type": "object",
+      "required": [
+        "id",
+        "source_kind",
+        "name",
+        "name_ko",
+        "slot",
+        "affix_type",
+        "level",
+        "values",
+        "text",
+        "classification_status",
+        "impact_categories",
+        "impact_subcategories",
+        "classification_rules",
+        "classification_note",
+        "condition_effects",
+        "analysis_status",
+        "source_ref"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "source_kind": {
+          "enum": [
+            "jewel_affix",
+            "jewel_affix_greater",
+            "jewel_radius_affix",
+            "rune",
+            "soul_core",
+            "idol",
+            "abyssal_eye",
+            "congealed_mist",
+            "charm_base",
+            "flask_base",
+            "charm_mod",
+            "flask_mod",
+            "charm_empowerment"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "name_ko": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "slot": {
+          "type": "string"
+        },
+        "affix_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "level": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "group": {
+          "type": "string"
+        },
+        "sub_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "trigger_text": {
+          "type": "string"
+        },
+        "trigger_event": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "classification_status": {
+          "enum": [
+            "candidate",
+            "unresolved",
+            "not_applicable"
+          ]
+        },
+        "impact_categories": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "dps",
+              "survival",
+              "utility",
+              "other"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "impact_subcategories": {
+          "type": "object",
+          "properties": {
+            "dps": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "direct_damage",
+                  "damage_over_time",
+                  "critical_strikes",
+                  "hit_chance",
+                  "attack_speed",
+                  "cast_speed",
+                  "skill_speed",
+                  "skill_scaling",
+                  "attack_coverage",
+                  "enemy_debuffs",
+                  "minion_offense",
+                  "retaliation",
+                  "offensive_state"
+                ]
+              }
+            },
+            "survival": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "life_pool",
+                  "energy_shield",
+                  "armour",
+                  "evasion",
+                  "resistance",
+                  "block_deflection",
+                  "ward",
+                  "stun_threshold",
+                  "damage_mitigation",
+                  "recovery",
+                  "ailment_protection",
+                  "debuff_protection"
+                ]
+              }
+            },
+            "utility": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "movement",
+                  "range_and_coverage",
+                  "area_and_presence",
+                  "ground_effects",
+                  "cooldown_and_duration",
+                  "resources",
+                  "attributes",
+                  "charges_and_stacks",
+                  "control_effects",
+                  "skill_grants",
+                  "skill_limits",
+                  "passive_tree",
+                  "activation_triggers",
+                  "conditional_modifiers",
+                  "minion_companion",
+                  "equipped_item_interactions",
+                  "socketed_item_interactions",
+                  "auras",
+                  "curses",
+                  "buff_effects",
+                  "loot_and_progression"
+                ]
+              }
+            },
+            "other": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "item_state_and_crafting",
+                  "restrictions",
+                  "cosmetic",
+                  "fishing"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "classification_rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "classification_note": {
+          "type": "string"
+        },
+        "condition_effects": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "makes",
+                "uses",
+                "enemy_states_made",
+                "enemy_states_used",
+                "status"
+              ],
+              "properties": {
+                "makes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                },
+                "uses": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                },
+                "enemy_states_made": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                },
+                "enemy_states_used": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                },
+                "status": {
+                  "const": "candidate"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "analysis_status": {
+          "const": "not_started"
+        },
+        "source_ref": {
+          "$ref": "#/$defs/sourceRef"
         }
       },
       "additionalProperties": false
@@ -1654,6 +1975,50 @@
             "null"
           ]
         },
+        "condition_effects": {
+          "type": "object",
+          "required": [
+            "makes",
+            "uses",
+            "enemy_states_made",
+            "enemy_states_used",
+            "status"
+          ],
+          "properties": {
+            "makes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "uses": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "enemy_states_made": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "enemy_states_used": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "status": {
+              "const": "candidate"
+            }
+          },
+          "additionalProperties": false
+        },
         "lifecycle_status": {
           "enum": [
             "unclassified",
@@ -1718,6 +2083,50 @@
         },
         "raw_text": {
           "$ref": "#/$defs/localeText"
+        },
+        "condition_effects": {
+          "type": "object",
+          "required": [
+            "makes",
+            "uses",
+            "enemy_states_made",
+            "enemy_states_used",
+            "status"
+          ],
+          "properties": {
+            "makes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "uses": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "enemy_states_made": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "enemy_states_used": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "status": {
+              "const": "candidate"
+            }
+          },
+          "additionalProperties": false
         },
         "skill_relation_status": {
           "enum": [
@@ -1903,6 +2312,50 @@
             "base_item_tags",
             "affix_spawn_weights"
           ]
+        },
+        "condition_effects": {
+          "type": "object",
+          "required": [
+            "makes",
+            "uses",
+            "enemy_states_made",
+            "enemy_states_used",
+            "status"
+          ],
+          "properties": {
+            "makes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "uses": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "enemy_states_made": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "enemy_states_used": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "status": {
+              "const": "candidate"
+            }
+          },
+          "additionalProperties": false
         },
         "raw": {},
         "classification_status": {
@@ -2389,6 +2842,13 @@
           "type": "string"
         },
         "consumer_node_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "item_consumer_ids": {
           "type": "array",
           "items": {
             "type": "string"

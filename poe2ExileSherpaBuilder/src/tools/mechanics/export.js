@@ -25,6 +25,10 @@ const spectreSnapshot = readLocal('pob-spectres.json');
 const monsterDetailSnapshot = require('./import-poe2db-structured.js').build();
 const worldAreaSnapshot = read(path.join('pob-mods', 'world-areas.json'));
 const pinnacleSnapshot = readLocal('pinnacle-bosses.json');
+const modConds = read(path.join('pob-mods', 'mod-conds.json'));
+const flaskCharm = read(path.join('pob-mods', 'flask-charm.json'));
+const jewelData = read('jewel.json');
+const runeData = read('runes.json');
 const treeVersion = fs.readFileSync(path.join(DATA, 'ggg-tree', 'VERSION.txt'), 'utf8').trim();
 const passiveSourceNodes = Object.entries(passiveTree.nodes).map(([key, raw]) => ({
   id: `passive-node:${key}`,
@@ -986,6 +990,29 @@ const conditionUsage = Object.entries(pc.kind || {}).map(([key, kind]) => ({
     sourceRef('../data.json', '/0/PC/node', key)
   ]
 }));
+// 패시브는 안 쓰고 장비·주얼·룬·호신부 문구에만 나오는 조건도 목록에 넣는다 (pob-mods/mod-conds.json)
+const itemConditionKeys = new Set(Object.values(modConds.lines).flatMap(x => [...(x.pu || []), ...(x.pm || [])]));
+const itemConditionKind = key => {
+  const v = key.replace(/^enemy:/, '');
+  if (/^(Using|DualWielding)/.test(v)) return 'gear';
+  if (/(Skill|SkillTypes?|SupportGems)$/.test(v)) return 'skill';
+  if (/Charge$/.test(v)) return 'charge';
+  return 'other';
+};
+for (const key of [...itemConditionKeys].sort()) {
+  if (pc.kind && pc.kind[key]) continue;
+  const kind = itemConditionKind(key);
+  conditionUsage.push({
+    id: `condition:${key}`,
+    key,
+    classification: kind,
+    ...classifyCondition(key, kind),
+    consumer_node_ids: [],
+    provider_mapping_status: 'not_started',
+    analysis_status: 'not_started',
+    source_refs: [sourceRef('../pob-mods/mod-conds.json', '/lines', key)]
+  });
+}
 
 // 스킬 효과(pob-mods/skill-fx.json)를 이름으로 catalog에 붙인다: 만드는·걸 수도 있는·쓰는 조건, 돕는 역할, 키워드
 const skillFx = read(path.join('pob-mods', 'skill-fx.json'));
@@ -1044,6 +1071,98 @@ const COND_KEYS = {
 // 소모해서 생기는 조건
 const COND_KEYS_FROM_USE = { corpse: ['ConsumedCorpseRecently'], inf_fire: ['InfusionConsumedRecently'], inf_cold: ['InfusionConsumedRecently'], inf_light: ['InfusionConsumedRecently'], glory: ['UsedGlorySkillInPast20Sec'] };
 const conditionByKey = new Map(conditionUsage.map(x => [x.key, x]));
+// 장비·주얼·룬·호신부 문구의 조건(pob-mods/mod-conds.json, PoB ModParser 해석 + condtext 규칙)
+const conditionEffects = rec => {
+  if (!rec) return null;
+  const makes = [...new Set([...(rec.pm || []), ...(rec.m || []).flatMap(c => COND_KEYS[c] || [])])].sort();
+  const uses = [...new Set(rec.pu || [])].sort();
+  if (!makes.length && !uses.length && !(rec.m || []).length && !(rec.u || []).length) return null;
+  return { makes, uses, enemy_states_made: rec.m || [], enemy_states_used: rec.u || [], status: 'candidate' };
+};
+const lineConditionEffects = line => conditionEffects(modConds.lines[line]);
+for (const row of equipmentSources) {
+  const fx = conditionEffects(modConds.sources[`unique:${row.name.en}`]);
+  if (fx) row.condition_effects = fx;
+}
+for (const row of gearEffects) {
+  const fx = lineConditionEffects(row.raw_text.en);
+  if (fx) row.condition_effects = fx;
+}
+for (const row of passiveNodes) {
+  const merged = {};
+  for (const nid of row.node_ids) {
+    const rec = modConds.sources[`passive:${nid}`];
+    if (!rec) continue;
+    for (const k of ['pu', 'pm', 'm', 'u']) for (const v of rec[k] || []) (merged[k] = merged[k] || new Set()).add(v);
+  }
+  const fx = conditionEffects(Object.fromEntries(Object.entries(merged).map(([k, v]) => [k, [...v].sort()])));
+  if (fx) row.condition_effects = fx;
+}
+for (const row of affixSources) {
+  if (row.group !== 'G' && row.group !== 'I') continue;
+  const fx = conditionEffects(modConds.sources[row.group === 'G' ? `affix:G:${row.raw[0]}` : `affix:I:${row.key}`]);
+  if (fx) row.condition_effects = fx;
+}
+// 희귀 주얼 옵션, 룬·영혼 핵, 호신부·플라스크(기본 유형·옵션·와일드우드 강화)
+const CHARM_EVENTS = [
+  [/become Frozen/, 'Frozen'], [/start Bleeding/, 'Bleeding'], [/become Poisoned/, 'Poisoned'], [/become Ignited/, 'Ignited'],
+  [/become Shocked/, 'Shocked'], [/become Stunned/, 'Stunned'], [/affected by a Slow/, 'Slowed'], [/become Cursed/, 'Cursed'],
+  [/kill a Rare or Unique/, 'KilledRareOrUnique'], [/take (\w+) damage from a Hit/, m => `HitBy${m[1]}`]
+];
+const charmEvent = text => {
+  for (const [re, ev] of CHARM_EVENTS) {
+    const m = String(text || '').match(re);
+    if (m) return typeof ev === 'function' ? ev(m) : ev;
+  }
+  return null;
+};
+const playerSources = [];
+const pushPlayer = (row, condKey, lines) => {
+  playerSources.push({
+    ...row,
+    text: lines,
+    ...classifyImpact(lines),
+    condition_effects: conditionEffects(modConds.sources[condKey]),
+    analysis_status: 'not_started'
+  });
+};
+const jewelGroup = { M: 'jewel_affix', H: 'jewel_affix_greater', X: 'jewel_radius_affix' };
+for (const g of ['M', 'H', 'X']) {
+  jewelData[g].forEach((r, i) => pushPlayer({
+    id: `player-source:jewel:${g}:${r[3]}:${i}`, source_kind: jewelGroup[g], name: r[3], name_ko: null, slot: 'jewel',
+    affix_type: r[0] === 'P' ? 'prefix' : r[0] === 'S' ? 'suffix' : String(r[0]), level: null, values: {},
+    source_ref: sourceRef('../jewel.json', `/${g}`, r[3], { index: i })
+  }, `jewel:${g}:${r[3]}`, r[1]));
+}
+for (const [name, nameKo, slots] of runeData) {
+  for (const sl of slots) pushPlayer({
+    id: `player-source:rune:${hash([name, sl[0]])}`, source_kind: String(sl[3]).replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase(), name, name_ko: nameKo || null,
+    slot: sl[0], affix_type: null, level: typeof sl[2] === 'number' ? sl[2] : null, values: {},
+    source_ref: sourceRef('../runes.json', '/', name, { field: sl[0] })
+  }, `rune:${name}:${sl[0]}`, sl[1]);
+}
+for (const b of flaskCharm.bases) {
+  const charm = b.type === 'Charm';
+  const lines = charm ? [...b.buff] : (b.implicit ? [b.implicit] : []);
+  pushPlayer({
+    id: `player-source:${charm ? 'charm' : 'flask'}:${b.name}`, source_kind: charm ? 'charm_base' : 'flask_base', name: b.name, name_ko: null,
+    slot: charm ? 'charm' : 'flask', affix_type: null, level: b.level,
+    values: Object.fromEntries(Object.entries({ duration: b.duration, charges_used: b.charges_used, charges_max: b.charges_max, life: b.life, mana: b.mana }).filter(([, v]) => typeof v === 'number')),
+    ...(charm ? { trigger_text: b.trigger, trigger_event: charmEvent(b.trigger) } : { sub_type: b.sub_type }),
+    source_ref: sourceRef('../pob-mods/flask-charm.json', '/bases', b.id)
+  }, `${charm ? 'charm' : 'flask'}:${b.name}`, lines);
+}
+for (const [pool, list] of [['charm', flaskCharm.charm_mods], ['flask', flaskCharm.flask_mods]]) {
+  for (const m of list) pushPlayer({
+    id: `player-source:${pool}_mod:${m.id}`, source_kind: `${pool}_mod`, name: m.affix || m.id, name_ko: null, slot: pool,
+    affix_type: m.affix_type, level: m.level, values: {}, group: m.group,
+    source_ref: sourceRef(`../pob-mods/flask-charm.json`, `/${pool}_mods`, m.id)
+  }, `${pool}_mod:${m.id}`, m.text);
+}
+for (const [name, lines] of Object.entries(flaskCharm.charm_empowerments)) pushPlayer({
+  id: `player-source:charm_empowerment:${name}`, source_kind: 'charm_empowerment', name, name_ko: null, slot: 'charm',
+  affix_type: null, level: null, values: {}, source_ref: sourceRef('../pob-mods/flask-charm.json', '/charm_empowerments', name)
+}, `charm_empowerment:${name}`, lines);
 const addProvider = (keys, via, id) => {
   for (const key of keys || []) {
     const row = conditionByKey.get(key);
@@ -1059,7 +1178,22 @@ for (const row of catalog) {
   for (const c of fx.may_make || []) addProvider(COND_KEYS[c], 'may_make', row.id);
   for (const c of fx.uses) addProvider(COND_KEYS_FROM_USE[c], 'consumes', row.id);
 }
+const addItemLinks = (fx, id) => {
+  if (!fx) return;
+  addProvider(fx.makes, 'makes', id);
+  for (const key of fx.uses) {
+    const row = conditionByKey.get(key);
+    if (!row) continue;
+    row.item_consumer_ids = row.item_consumer_ids || [];
+    if (!row.item_consumer_ids.includes(id)) row.item_consumer_ids.push(id);
+  }
+};
+for (const row of equipmentSources) addItemLinks(row.condition_effects, row.id);
+for (const row of affixSources) addItemLinks(row.condition_effects, row.id);
+for (const row of playerSources) addItemLinks(row.condition_effects, row.id);
+for (const row of passiveNodes) if (row.condition_effects) addProvider(row.condition_effects.makes, 'makes', row.id);
 for (const row of conditionUsage) {
+  if (row.item_consumer_ids) row.item_consumer_ids.sort();
   if (!row.provider_ids) continue;
   for (const v of Object.values(row.provider_ids)) v.sort();
   row.provider_mapping_status = 'partial';
@@ -1146,6 +1280,18 @@ const sourceRefSchema = {
   },
   additionalProperties: false
 };
+const conditionEffectsSchema = {
+  type: 'object',
+  required: ['makes', 'uses', 'enemy_states_made', 'enemy_states_used', 'status'],
+  properties: {
+    makes: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+    uses: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+    enemy_states_made: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+    enemy_states_used: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+    status: { const: 'candidate' }
+  },
+  additionalProperties: false
+};
 const localeTextSchema = {
   type: 'object',
   required: ['en', 'ko'],
@@ -1206,6 +1352,7 @@ writeJson('schema.json', {
     'waystone-mods.jsonl': 'PoE2DB waystone and desecrated waystone modifiers by level and affix.',
     'world-areas.jsonl': 'PoB world areas (src/data/pob-mods/world-areas.json) by act or map with area level, PoB monster and boss names, and matched monster-details IDs (PoB names plus PoE2DB spawn areas).',
     'monster-rules.jsonl': 'Monster rarity stat tables, default monster stats, waystone tier area levels and player resistance penalty by area level.',
+    'player-sources.jsonl': 'Player-side sources not covered by the item files: rare jewel affixes (src/data/jewel.json), runes, soul cores, idols and abyssal eyes per slot (src/data/runes.json), charm and flask bases, mods and charm empowerments (src/data/pob-mods/flask-charm.json). Each has provisional impact categories, PoB-parsed condition_effects (pob-mods/mod-conds.json) and, for charms, the trigger event.',
     'pinnacle-bosses.jsonl': 'Pinnacle boss fights (src/tools/mechanics/pinnacle-bosses.json): community-measured life where known, otherwise level-table life × boss life multiplier × a calibration factor from the measured bosses; phases with life thresholds and abilities summarized from community guides (no damage numbers).',
     'passive-nodes.jsonl': 'Local passive tree nodes; identical name, effect and behaviour are listed once with every source node ID, node type and provisional text-rule impact categories. Effects and game version are not independently validated.',
     'monster-bases.jsonl': 'PoE2DB monster table rows; percentage columns are source values, not calculated final monster stats.',
@@ -1230,6 +1377,7 @@ writeJson('schema.json', {
     'world-areas.jsonl': { $ref: '#/$defs/worldArea' },
     'monster-rules.jsonl': { $ref: '#/$defs/monsterRule' },
     'pinnacle-bosses.jsonl': { $ref: '#/$defs/pinnacleBoss' },
+    'player-sources.jsonl': { $ref: '#/$defs/playerSource' },
     'passive-nodes.jsonl': { $ref: '#/$defs/passiveNode' },
     'monster-bases.jsonl': { $ref: '#/$defs/monsterBase' },
     'monster-levels.jsonl': { $ref: '#/$defs/monsterLevel' },
@@ -1272,6 +1420,7 @@ writeJson('schema.json', {
         attribute_value: { type: 'integer' },
         attribute_tier: { enum: ['basic', 'low', 'mid', 'high'] },
         node_ids: { type: 'array', minItems: 1, items: { type: 'string' } },
+        condition_effects: conditionEffectsSchema,
         node_count: { type: 'integer', minimum: 1 }
       },
       additionalProperties: false
@@ -1338,6 +1487,28 @@ writeJson('schema.json', {
         tags: { type: 'array', items: { type: 'string' } }, pob_monsters: { type: 'array', items: { type: 'string' } },
         pob_bosses: { type: 'array', items: { type: 'string' } }, monster_ids: { type: 'array', items: { type: 'string' } },
         unmatched_names: { type: 'array', items: { type: 'string' } }
+      },
+      additionalProperties: false
+    },
+    playerSource: {
+      type: 'object',
+      required: ['id', 'source_kind', 'name', 'name_ko', 'slot', 'affix_type', 'level', 'values', 'text', 'classification_status', 'impact_categories', 'impact_subcategories', 'classification_rules', 'classification_note', 'condition_effects', 'analysis_status', 'source_ref'],
+      properties: {
+        id: { type: 'string' },
+        source_kind: { enum: ['jewel_affix', 'jewel_affix_greater', 'jewel_radius_affix', 'rune', 'soul_core', 'idol', 'abyssal_eye', 'congealed_mist', 'charm_base', 'flask_base', 'charm_mod', 'flask_mod', 'charm_empowerment'] },
+        name: { type: 'string' }, name_ko: { type: ['string', 'null'] }, slot: { type: 'string' },
+        affix_type: { type: ['string', 'null'] }, level: { type: ['integer', 'null'] }, group: { type: 'string' }, sub_type: { type: ['string', 'null'] },
+        values: { type: 'object', additionalProperties: { type: 'number' } },
+        trigger_text: { type: 'string' }, trigger_event: { type: ['string', 'null'] },
+        text: { type: 'array', items: { type: 'string' } },
+        classification_status: { enum: ['candidate', 'unresolved', 'not_applicable'] },
+        impact_categories: { type: 'array', items: { enum: ['dps', 'survival', 'utility', 'other'] }, uniqueItems: true },
+        impact_subcategories: impactSubcategoriesSchema,
+        classification_rules: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+        classification_note: { type: 'string' },
+        condition_effects: { anyOf: [conditionEffectsSchema, { type: 'null' }] },
+        analysis_status: { const: 'not_started' },
+        source_ref: { $ref: '#/$defs/sourceRef' }
       },
       additionalProperties: false
     },
@@ -1516,6 +1687,7 @@ writeJson('schema.json', {
         slot: { type: ['string', 'null'] },
         mod_ids: { type: 'array', items: { type: 'integer' } },
         raw_item_text: { type: ['string', 'null'] },
+        condition_effects: conditionEffectsSchema,
         lifecycle_status: { enum: ['unclassified', 'live', 'removed', 'unimplemented', 'unknown'] },
         analysis_status: { enum: ['not_started', 'in_progress', 'verified', 'unresolved'] },
         source_refs: { type: 'array', minItems: 1, items: { $ref: '#/$defs/sourceRef' } }
@@ -1532,6 +1704,7 @@ writeJson('schema.json', {
         source_mod_id: { type: 'integer' },
         ordinal: { type: 'integer', minimum: 0 },
         raw_text: { $ref: '#/$defs/localeText' },
+        condition_effects: conditionEffectsSchema,
         skill_relation_status: { enum: ['not_started', 'partial', 'complete'] },
         classification_status: { enum: ['candidate', 'unresolved'] },
         impact_categories: { type: 'array', items: { enum: ['dps', 'survival', 'utility', 'other'] }, uniqueItems: true },
@@ -1552,6 +1725,7 @@ writeJson('schema.json', {
         key: { type: 'string' },
         label: { type: 'string' },
         record_type: { enum: ['explicit_modifier', 'implicit_modifier', 'base_item_tags', 'affix_spawn_weights'] },
+        condition_effects: conditionEffectsSchema,
         raw: {},
         classification_status: { enum: ['candidate', 'unresolved', 'not_applicable'] },
         impact_categories: { type: 'array', items: { enum: ['dps', 'survival', 'utility', 'other'] }, uniqueItems: true },
@@ -1632,6 +1806,7 @@ writeJson('schema.json', {
         condition_classification_rules: { type: 'array', items: { type: 'string' }, uniqueItems: true },
         condition_classification_note: { type: 'string' },
         consumer_node_ids: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+        item_consumer_ids: { type: 'array', items: { type: 'string' }, uniqueItems: true },
         provider_mapping_status: { enum: ['not_started', 'partial', 'complete'] },
         provider_ids: {
           type: 'object',
@@ -1694,6 +1869,7 @@ writeJsonl('waystone-mods.jsonl', waystoneMods);
 writeJsonl('world-areas.jsonl', worldAreas);
 writeJsonl('monster-rules.jsonl', monsterRules);
 writeJsonl('pinnacle-bosses.jsonl', pinnacleBosses);
+writeJsonl('player-sources.jsonl', playerSources);
 writeJsonl('pob-spectres.jsonl', spectreRecords);
 writeJsonl('granted-skills.jsonl', grantedSkillLinks);
 writeJsonl('condition-usage.jsonl', conditionUsage);
@@ -1816,6 +1992,15 @@ const manifest = {
     world_areas_with_monsters: worldAreas.filter(a => a.monster_ids.length).length,
     monster_rule_records: monsterRules.length,
     pinnacle_boss_records: pinnacleBosses.length,
+    player_source_records: playerSources.length,
+    player_sources_by_kind: Object.fromEntries([...new Set(playerSources.map(x => x.source_kind))].sort().map(k => [k, playerSources.filter(x => x.source_kind === k).length])),
+    player_sources_with_conditions: playerSources.filter(x => x.condition_effects).length,
+    unique_items_with_conditions: equipmentSources.filter(x => x.condition_effects).length,
+    unique_effects_with_conditions: gearEffects.filter(x => x.condition_effects).length,
+    affix_records_with_conditions: affixSources.filter(x => x.condition_effects).length,
+    conditions_with_item_consumers: conditionUsage.filter(x => x.item_consumer_ids).length,
+    passive_records_with_conditions: passiveNodes.filter(x => x.condition_effects).length,
+    passive_records_making_conditions: passiveNodes.filter(x => x.condition_effects && x.condition_effects.makes.length).length,
     pinnacle_boss_life_known: pinnacleBosses.filter(x => x.life_basis === 'known').length,
     pinnacle_life_calibration: Math.round(pinnacleCalibration * 100) / 100,
     pob_spectre_records: spectreRecords.length,
@@ -1848,8 +2033,8 @@ const manifest = {
     { id: 'player', label: '플레이어', views: ['passive-nodes', 'skill-gems', 'support-gems', 'spirit-gems', 'ascendancy-skills', 'equipment-skills', 'equipment', 'gear-effects', 'affixes', 'implicit-options', 'terms', 'conditions', 'issues', 'weights', 'unclassified'] },
     { id: 'monster', label: '몬스터', views: ['monster-bases', 'monster-levels', 'pob-spectres', 'monster-modifiers'], coverage_status: 'partial_reference_summary' }
   ],
-  generated_from: ['src/data/data.json', 'src/data/skills.json', 'src/data/skills.en.json', 'src/data/ggg-tree/data.json', 'src/data/ggg-tree/VERSION.txt', 'src/data/input/p2db.json', 'src/data/pob-mods/conds.json', 'src/data/pob-mods/skill-fx.json', 'src/data/pob-mods/support-fx.json', 'src/data/pob-mods/keywords.json', 'src/data/affix.json', 'src/engine/engine.js', 'src/tools/mechanics/monster-modifiers.json', 'src/tools/mechanics/monster-modifier-values.json', 'src/tools/mechanics/poe2db-monsters.json', 'src/tools/mechanics/pob-spectres.json', 'src/data/input/poe2db/poe2db-monsters-structured.json.gz', 'src/data/pob-mods/world-areas.json', 'src/tools/mechanics/pinnacle-bosses.json'],
-  files: ['index.html', 'mechanics-data.js', 'schema.json', 'manifest.json', 'catalog.jsonl', 'tooltip-lines.jsonl', 'term-candidates.jsonl', 'tag-links.jsonl', 'equipment-sources.jsonl', 'gear-effects.jsonl', 'affix-sources.jsonl', 'monster-modifiers.jsonl', 'passive-nodes.jsonl', 'monster-bases.jsonl', 'monster-levels.jsonl', 'pob-spectres.jsonl', 'granted-skills.jsonl', 'condition-usage.jsonl', 'data-pool-issues.jsonl', 'monster-details.jsonl', 'monster-mod-pool.jsonl', 'waystone-mods.jsonl', 'world-areas.jsonl', 'monster-rules.jsonl', 'pinnacle-bosses.jsonl']
+  generated_from: ['src/data/data.json', 'src/data/skills.json', 'src/data/skills.en.json', 'src/data/ggg-tree/data.json', 'src/data/ggg-tree/VERSION.txt', 'src/data/input/p2db.json', 'src/data/pob-mods/conds.json', 'src/data/pob-mods/skill-fx.json', 'src/data/pob-mods/support-fx.json', 'src/data/pob-mods/keywords.json', 'src/data/affix.json', 'src/engine/engine.js', 'src/tools/mechanics/monster-modifiers.json', 'src/tools/mechanics/monster-modifier-values.json', 'src/tools/mechanics/poe2db-monsters.json', 'src/tools/mechanics/pob-spectres.json', 'src/data/input/poe2db/poe2db-monsters-structured.json.gz', 'src/data/pob-mods/world-areas.json', 'src/tools/mechanics/pinnacle-bosses.json', 'src/data/jewel.json', 'src/data/runes.json', 'src/data/pob-mods/flask-charm.json', 'src/data/pob-mods/mod-conds.json'],
+  files: ['index.html', 'mechanics-data.js', 'schema.json', 'manifest.json', 'catalog.jsonl', 'tooltip-lines.jsonl', 'term-candidates.jsonl', 'tag-links.jsonl', 'equipment-sources.jsonl', 'gear-effects.jsonl', 'affix-sources.jsonl', 'monster-modifiers.jsonl', 'passive-nodes.jsonl', 'monster-bases.jsonl', 'monster-levels.jsonl', 'pob-spectres.jsonl', 'granted-skills.jsonl', 'condition-usage.jsonl', 'data-pool-issues.jsonl', 'monster-details.jsonl', 'monster-mod-pool.jsonl', 'waystone-mods.jsonl', 'world-areas.jsonl', 'monster-rules.jsonl', 'pinnacle-bosses.jsonl', 'player-sources.jsonl']
 };
 writeJson('manifest.json', manifest);
 const bundledData = {

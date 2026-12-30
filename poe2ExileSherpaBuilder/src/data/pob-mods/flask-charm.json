@@ -1,0 +1,3009 @@
+{
+ "_source": "PoB(PoE2) src/Data/Bases/flask.lua, ModCharm.lua, ModFlask.lua, CharmEmpowerments.lua",
+ "bases": [
+  {
+   "id": "Metadata/Items/Flasks/FourCharm8",
+   "name": "Ruby Charm",
+   "type": "Charm",
+   "sub_type": null,
+   "level": 5,
+   "tags": [
+    "default",
+    "flask",
+    "utility_flask"
+   ],
+   "trigger": "Used when you take Fire damage from a Hit",
+   "duration": 4,
+   "charges_used": 20,
+   "charges_max": 40,
+   "buff": [
+    "+25% to Fire Resistance"
+   ]
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourCharm9",
+   "name": "Sapphire Charm",
+   "type": "Charm",
+   "sub_type": null,
+   "level": 5,
+   "tags": [
+    "default",
+    "flask",
+    "utility_flask"
+   ],
+   "trigger": "Used when you take Cold damage from a Hit",
+   "duration": 4,
+   "charges_used": 20,
+   "charges_max": 40,
+   "buff": [
+    "+25% to Cold Resistance"
+   ]
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourCharm10",
+   "name": "Topaz Charm",
+   "type": "Charm",
+   "sub_type": null,
+   "level": 5,
+   "tags": [
+    "default",
+    "flask",
+    "utility_flask"
+   ],
+   "trigger": "Used when you take Lightning damage from a Hit",
+   "duration": 4,
+   "charges_used": 20,
+   "charges_max": 40,
+   "buff": [
+    "+25% to Lightning Resistance"
+   ]
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourCharm6",
+   "name": "Stone Charm",
+   "type": "Charm",
+   "sub_type": null,
+   "level": 8,
+   "tags": [
+    "default",
+    "flask",
+    "utility_flask"
+   ],
+   "trigger": "Used when you become Stunned",
+   "duration": 3,
+   "charges_used": 20,
+   "charges_max": 40,
+   "buff": [
+    "Cannot be Stunned"
+   ]
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourCharm7",
+   "name": "Silver Charm",
+   "type": "Charm",
+   "sub_type": null,
+   "level": 10,
+   "tags": [
+    "default",
+    "flask",
+    "utility_flask"
+   ],
+   "trigger": "Used when you are affected by a Slow",
+   "duration": 3,
+   "charges_used": 20,
+   "charges_max": 40,
+   "buff": [
+    "Your speed is unaffected by Slows"
+   ]
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourCharm1",
+   "name": "Thawing Charm",
+   "type": "Charm",
+   "sub_type": null,
+   "level": 12,
+   "tags": [
+    "default",
+    "flask",
+    "utility_flask"
+   ],
+   "trigger": "Used when you become Frozen",
+   "duration": 3,
+   "charges_used": 40,
+   "charges_max": 40,
+   "buff": [
+    "Immune to Freeze"
+   ]
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourCharm2",
+   "name": "Staunching Charm",
+   "type": "Charm",
+   "sub_type": null,
+   "level": 18,
+   "tags": [
+    "default",
+    "flask",
+    "utility_flask"
+   ],
+   "trigger": "Used when you start Bleeding",
+   "duration": 3,
+   "charges_used": 30,
+   "charges_max": 40,
+   "buff": [
+    "You are Immune to Bleeding"
+   ]
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourCharm3",
+   "name": "Antidote Charm",
+   "type": "Charm",
+   "sub_type": null,
+   "level": 24,
+   "tags": [
+    "default",
+    "flask",
+    "utility_flask"
+   ],
+   "trigger": "Used when you become Poisoned",
+   "duration": 3,
+   "charges_used": 20,
+   "charges_max": 40,
+   "buff": [
+    "Immune to Poison"
+   ]
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourCharm4",
+   "name": "Dousing Charm",
+   "type": "Charm",
+   "sub_type": null,
+   "level": 32,
+   "tags": [
+    "default",
+    "flask",
+    "utility_flask"
+   ],
+   "trigger": "Used when you become Ignited",
+   "duration": 3,
+   "charges_used": 30,
+   "charges_max": 40,
+   "buff": [
+    "Immune to Ignite"
+   ]
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourCharm5",
+   "name": "Grounding Charm",
+   "type": "Charm",
+   "sub_type": null,
+   "level": 32,
+   "tags": [
+    "default",
+    "flask",
+    "utility_flask"
+   ],
+   "trigger": "Used when you become Shocked",
+   "duration": 3,
+   "charges_used": 30,
+   "charges_max": 40,
+   "buff": [
+    "Immune to Shock"
+   ]
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourCharm11",
+   "name": "Amethyst Charm",
+   "type": "Charm",
+   "sub_type": null,
+   "level": 40,
+   "tags": [
+    "default",
+    "flask",
+    "utility_flask"
+   ],
+   "trigger": "Used when you take Chaos damage from a Hit",
+   "duration": 4,
+   "charges_used": 30,
+   "charges_max": 40,
+   "buff": [
+    "+18% to Chaos Resistance"
+   ]
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourCharm13",
+   "name": "Cleansing Charm",
+   "type": "Charm",
+   "sub_type": null,
+   "level": 40,
+   "tags": [
+    "default",
+    "flask",
+    "utility_flask"
+   ],
+   "trigger": "Used when you become Cursed",
+   "duration": 3,
+   "charges_used": 20,
+   "charges_max": 40,
+   "buff": [
+    "Immune to Curses"
+   ]
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourCharm12",
+   "name": "Golden Charm",
+   "type": "Charm",
+   "sub_type": null,
+   "level": 50,
+   "tags": [
+    "default",
+    "flask",
+    "utility_flask"
+   ],
+   "trigger": "Used when you kill a Rare or Unique enemy",
+   "duration": 1,
+   "charges_used": 80,
+   "charges_max": 80,
+   "buff": [
+    "15% increased Rarity of Items found"
+   ]
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourFlaskLife1",
+   "name": "Lesser Life Flask",
+   "type": "Flask",
+   "sub_type": "Life",
+   "level": 1,
+   "tags": [
+    "default",
+    "flask",
+    "life_flask"
+   ],
+   "life": 50,
+   "duration": 3,
+   "charges_used": 10,
+   "charges_max": 60
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourFlaskMana1",
+   "name": "Lesser Mana Flask",
+   "type": "Flask",
+   "sub_type": "Mana",
+   "level": 1,
+   "tags": [
+    "default",
+    "flask",
+    "mana_flask"
+   ],
+   "mana": 50,
+   "duration": 2,
+   "charges_used": 10,
+   "charges_max": 60
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourFlaskLife2",
+   "name": "Medium Life Flask",
+   "type": "Flask",
+   "sub_type": "Life",
+   "level": 4,
+   "tags": [
+    "default",
+    "flask",
+    "life_flask"
+   ],
+   "life": 90,
+   "duration": 5,
+   "charges_used": 10,
+   "charges_max": 65
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourFlaskMana2",
+   "name": "Medium Mana Flask",
+   "type": "Flask",
+   "sub_type": "Mana",
+   "level": 4,
+   "tags": [
+    "default",
+    "flask",
+    "mana_flask"
+   ],
+   "mana": 70,
+   "duration": 3,
+   "charges_used": 10,
+   "charges_max": 65
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourFlaskLife3",
+   "name": "Greater Life Flask",
+   "type": "Flask",
+   "sub_type": "Life",
+   "level": 10,
+   "tags": [
+    "default",
+    "flask",
+    "life_flask"
+   ],
+   "life": 150,
+   "duration": 4,
+   "charges_used": 10,
+   "charges_max": 70
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourFlaskMana3",
+   "name": "Greater Mana Flask",
+   "type": "Flask",
+   "sub_type": "Mana",
+   "level": 10,
+   "tags": [
+    "default",
+    "flask",
+    "mana_flask"
+   ],
+   "mana": 90,
+   "duration": 2.5,
+   "charges_used": 10,
+   "charges_max": 70
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourFlaskLife4",
+   "name": "Grand Life Flask",
+   "type": "Flask",
+   "sub_type": "Life",
+   "level": 16,
+   "tags": [
+    "default",
+    "flask",
+    "life_flask"
+   ],
+   "life": 260,
+   "duration": 5,
+   "charges_used": 10,
+   "charges_max": 75
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourFlaskMana4",
+   "name": "Grand Mana Flask",
+   "type": "Flask",
+   "sub_type": "Mana",
+   "level": 16,
+   "tags": [
+    "default",
+    "flask",
+    "mana_flask"
+   ],
+   "mana": 110,
+   "duration": 2.5,
+   "charges_used": 10,
+   "charges_max": 75
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourFlaskLife5",
+   "name": "Giant Life Flask",
+   "type": "Flask",
+   "sub_type": "Life",
+   "level": 23,
+   "tags": [
+    "default",
+    "flask",
+    "life_flask"
+   ],
+   "life": 340,
+   "duration": 4,
+   "charges_used": 10,
+   "charges_max": 75
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourFlaskMana5",
+   "name": "Giant Mana Flask",
+   "type": "Flask",
+   "sub_type": "Mana",
+   "level": 23,
+   "tags": [
+    "default",
+    "flask",
+    "mana_flask"
+   ],
+   "mana": 165,
+   "duration": 3.5,
+   "charges_used": 10,
+   "charges_max": 75
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourFlaskLife6",
+   "name": "Colossal Life Flask",
+   "type": "Flask",
+   "sub_type": "Life",
+   "level": 30,
+   "tags": [
+    "default",
+    "flask",
+    "life_flask"
+   ],
+   "life": 450,
+   "duration": 4,
+   "charges_used": 10,
+   "charges_max": 75
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourFlaskMana6",
+   "name": "Colossal Mana Flask",
+   "type": "Flask",
+   "sub_type": "Mana",
+   "level": 30,
+   "tags": [
+    "default",
+    "flask",
+    "mana_flask"
+   ],
+   "mana": 165,
+   "duration": 2.5,
+   "charges_used": 10,
+   "charges_max": 75
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourFlaskLife7",
+   "name": "Gargantuan Life Flask",
+   "type": "Flask",
+   "sub_type": "Life",
+   "level": 40,
+   "tags": [
+    "default",
+    "flask",
+    "life_flask"
+   ],
+   "life": 710,
+   "duration": 5,
+   "charges_used": 10,
+   "charges_max": 75
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourFlaskMana7",
+   "name": "Gargantuan Mana Flask",
+   "type": "Flask",
+   "sub_type": "Mana",
+   "level": 40,
+   "tags": [
+    "default",
+    "flask",
+    "mana_flask"
+   ],
+   "mana": 185,
+   "duration": 2,
+   "charges_used": 10,
+   "charges_max": 75
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourFlaskLife8",
+   "name": "Transcendent Life Flask",
+   "type": "Flask",
+   "sub_type": "Life",
+   "level": 50,
+   "tags": [
+    "default",
+    "flask",
+    "life_flask"
+   ],
+   "life": 840,
+   "duration": 4,
+   "charges_used": 10,
+   "charges_max": 75
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourFlaskMana8",
+   "name": "Transcendent Mana Flask",
+   "type": "Flask",
+   "sub_type": "Mana",
+   "level": 50,
+   "tags": [
+    "default",
+    "flask",
+    "mana_flask"
+   ],
+   "mana": 285,
+   "duration": 3.5,
+   "charges_used": 10,
+   "charges_max": 75
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourFlaskManaUnique1",
+   "name": "Anemic Flask",
+   "type": "Flask",
+   "sub_type": "Mana",
+   "level": 60,
+   "tags": [
+    "default",
+    "flask",
+    "mana_flask"
+   ],
+   "mana": 333,
+   "duration": 3,
+   "charges_used": 10,
+   "charges_max": 50
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourFlaskLife9",
+   "name": "Ultimate Life Flask",
+   "type": "Flask",
+   "sub_type": "Life",
+   "level": 60,
+   "tags": [
+    "default",
+    "flask",
+    "life_flask"
+   ],
+   "life": 920,
+   "duration": 3,
+   "charges_used": 10,
+   "charges_max": 75
+  },
+  {
+   "id": "Metadata/Items/Flasks/FourFlaskMana9",
+   "name": "Ultimate Mana Flask",
+   "type": "Flask",
+   "sub_type": "Mana",
+   "level": 60,
+   "tags": [
+    "default",
+    "flask",
+    "mana_flask"
+   ],
+   "mana": 310,
+   "duration": 3,
+   "charges_used": 10,
+   "charges_max": 75
+  }
+ ],
+ "charm_mods": [
+  {
+   "id": "CharmGainLifeOnUse1",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Herbal",
+   "text": [
+    "Recover (8-12) Life when Used"
+   ],
+   "level": 1,
+   "group": "CharmGainLifeOnUse",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm",
+    "resource",
+    "life"
+   ]
+  },
+  {
+   "id": "CharmGainLifeOnUse2",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Floral",
+   "text": [
+    "Recover (35-52) Life when Used"
+   ],
+   "level": 14,
+   "group": "CharmGainLifeOnUse",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm",
+    "resource",
+    "life"
+   ]
+  },
+  {
+   "id": "CharmGainLifeOnUse3",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Blooming",
+   "text": [
+    "Recover (63-92) Life when Used"
+   ],
+   "level": 26,
+   "group": "CharmGainLifeOnUse",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm",
+    "resource",
+    "life"
+   ]
+  },
+  {
+   "id": "CharmGainLifeOnUse4",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Sprouting",
+   "text": [
+    "Recover (96-130) Life when Used"
+   ],
+   "level": 36,
+   "group": "CharmGainLifeOnUse",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm",
+    "resource",
+    "life"
+   ]
+  },
+  {
+   "id": "CharmGainLifeOnUse5",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Petaled",
+   "text": [
+    "Recover (134-180) Life when Used"
+   ],
+   "level": 47,
+   "group": "CharmGainLifeOnUse",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm",
+    "resource",
+    "life"
+   ]
+  },
+  {
+   "id": "CharmGainLifeOnUse6",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Botanic",
+   "text": [
+    "Recover (185-230) Life when Used"
+   ],
+   "level": 58,
+   "group": "CharmGainLifeOnUse",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm",
+    "resource",
+    "life"
+   ]
+  },
+  {
+   "id": "CharmGainLifeOnUse7",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Natural",
+   "text": [
+    "Recover (235-280) Life when Used"
+   ],
+   "level": 67,
+   "group": "CharmGainLifeOnUse",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm",
+    "resource",
+    "life"
+   ]
+  },
+  {
+   "id": "CharmGainLifeOnUse8",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Evergreen",
+   "text": [
+    "Recover (285-350) Life when Used"
+   ],
+   "level": 76,
+   "group": "CharmGainLifeOnUse",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm",
+    "resource",
+    "life"
+   ]
+  },
+  {
+   "id": "CharmGainManaOnUse1",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Drizzling",
+   "text": [
+    "Recover (16-24) Mana when Used"
+   ],
+   "level": 1,
+   "group": "CharmGainManaOnUse",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm",
+    "resource",
+    "mana"
+   ]
+  },
+  {
+   "id": "CharmGainManaOnUse2",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Soaked",
+   "text": [
+    "Recover (33-50) Mana when Used"
+   ],
+   "level": 14,
+   "group": "CharmGainManaOnUse",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm",
+    "resource",
+    "mana"
+   ]
+  },
+  {
+   "id": "CharmGainManaOnUse3",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Mistbound",
+   "text": [
+    "Recover (55-75) Mana when Used"
+   ],
+   "level": 26,
+   "group": "CharmGainManaOnUse",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm",
+    "resource",
+    "mana"
+   ]
+  },
+  {
+   "id": "CharmGainManaOnUse4",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Tidebound",
+   "text": [
+    "Recover (80-110) Mana when Used"
+   ],
+   "level": 36,
+   "group": "CharmGainManaOnUse",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm",
+    "resource",
+    "mana"
+   ]
+  },
+  {
+   "id": "CharmGainManaOnUse5",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Aqueous",
+   "text": [
+    "Recover (115-145) Mana when Used"
+   ],
+   "level": 47,
+   "group": "CharmGainManaOnUse",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm",
+    "resource",
+    "mana"
+   ]
+  },
+  {
+   "id": "CharmGainManaOnUse6",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Flooded",
+   "text": [
+    "Recover (150-180) Mana when Used"
+   ],
+   "level": 58,
+   "group": "CharmGainManaOnUse",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm",
+    "resource",
+    "mana"
+   ]
+  },
+  {
+   "id": "CharmGainManaOnUse7",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Oceanic",
+   "text": [
+    "Recover (185-225) Mana when Used"
+   ],
+   "level": 67,
+   "group": "CharmGainManaOnUse",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm",
+    "resource",
+    "mana"
+   ]
+  },
+  {
+   "id": "CharmGainManaOnUse8",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Raindancer's",
+   "text": [
+    "Recover (230-300) Mana when Used"
+   ],
+   "level": 76,
+   "group": "CharmGainManaOnUse",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm",
+    "resource",
+    "mana"
+   ]
+  },
+  {
+   "id": "CharmGuardWhileActive1",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Sunny",
+   "text": [
+    "Also grants (44-66) Guard"
+   ],
+   "level": 10,
+   "group": "CharmGuardWhileActive",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm"
+   ]
+  },
+  {
+   "id": "CharmGuardWhileActive2",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Dawnlit",
+   "text": [
+    "Also grants (85-128) Guard"
+   ],
+   "level": 21,
+   "group": "CharmGuardWhileActive",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm"
+   ]
+  },
+  {
+   "id": "CharmGuardWhileActive3",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Bright",
+   "text": [
+    "Also grants (148-200) Guard"
+   ],
+   "level": 36,
+   "group": "CharmGuardWhileActive",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm"
+   ]
+  },
+  {
+   "id": "CharmGuardWhileActive4",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Vibrant",
+   "text": [
+    "Also grants (205-260) Guard"
+   ],
+   "level": 48,
+   "group": "CharmGuardWhileActive",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm"
+   ]
+  },
+  {
+   "id": "CharmGuardWhileActive5",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Lustrous",
+   "text": [
+    "Also grants (265-350) Guard"
+   ],
+   "level": 60,
+   "group": "CharmGuardWhileActive",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm"
+   ]
+  },
+  {
+   "id": "CharmGuardWhileActive6",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Sunburst",
+   "text": [
+    "Also grants (355-500) Guard"
+   ],
+   "level": 75,
+   "group": "CharmGuardWhileActive",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm"
+   ]
+  },
+  {
+   "id": "CharmIncreasedDuration1",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Investigator's",
+   "text": [
+    "(16-20)% increased Duration"
+   ],
+   "level": 1,
+   "group": "CharmIncreasedDuration",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm"
+   ]
+  },
+  {
+   "id": "CharmIncreasedDuration2",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Analyst's",
+   "text": [
+    "(21-25)% increased Duration"
+   ],
+   "level": 20,
+   "group": "CharmIncreasedDuration",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm"
+   ]
+  },
+  {
+   "id": "CharmIncreasedDuration3",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Examiner's",
+   "text": [
+    "(26-30)% increased Duration"
+   ],
+   "level": 42,
+   "group": "CharmIncreasedDuration",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm"
+   ]
+  },
+  {
+   "id": "CharmIncreasedDuration4",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Clinician's",
+   "text": [
+    "(31-35)% increased Duration"
+   ],
+   "level": 61,
+   "group": "CharmIncreasedDuration",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm"
+   ]
+  },
+  {
+   "id": "CharmIncreasedDuration5",
+   "pool": "charm",
+   "affix_type": "prefix",
+   "affix": "Experimenter's",
+   "text": [
+    "(36-40)% increased Duration"
+   ],
+   "level": 78,
+   "group": "CharmIncreasedDuration",
+   "weights": {
+    "utility_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "charm"
+   ]
+  },
+  {
+   "id": "FlaskChanceRechargeOnKill1",
+   "pool": "charm",
+   "affix_type": "suffix",
+   "affix": "of the Medic",
+   "text": [
+    "(21-25)% Chance to gain a charge when you kill an enemy"
+   ],
+   "level": 8,
+   "group": "FlaskChanceRechargeOnKill",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChanceRechargeOnKill2",
+   "pool": "charm",
+   "affix_type": "suffix",
+   "affix": "of the Doctor",
+   "text": [
+    "(26-30)% Chance to gain a charge when you kill an enemy"
+   ],
+   "level": 26,
+   "group": "FlaskChanceRechargeOnKill",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChanceRechargeOnKill3",
+   "pool": "charm",
+   "affix_type": "suffix",
+   "affix": "of the Surgeon",
+   "text": [
+    "(31-35)% Chance to gain a charge when you kill an enemy"
+   ],
+   "level": 45,
+   "group": "FlaskChanceRechargeOnKill",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChargesUsed1",
+   "pool": "charm",
+   "affix_type": "suffix",
+   "affix": "of the Apprentice",
+   "text": [
+    "(15-17)% reduced Charges per use"
+   ],
+   "level": 1,
+   "group": "FlaskChargesUsed",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChargesUsed2",
+   "pool": "charm",
+   "affix_type": "suffix",
+   "affix": "of the Practitioner",
+   "text": [
+    "(18-20)% reduced Charges per use"
+   ],
+   "level": 14,
+   "group": "FlaskChargesUsed",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChargesUsed3__",
+   "pool": "charm",
+   "affix_type": "suffix",
+   "affix": "of the Mixologist",
+   "text": [
+    "(21-23)% reduced Charges per use"
+   ],
+   "level": 34,
+   "group": "FlaskChargesUsed",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChargesUsed4__",
+   "pool": "charm",
+   "affix_type": "suffix",
+   "affix": "of the Distiller",
+   "text": [
+    "(24-26)% reduced Charges per use"
+   ],
+   "level": 49,
+   "group": "FlaskChargesUsed",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChargesUsed5",
+   "pool": "charm",
+   "affix_type": "suffix",
+   "affix": "of the Brewer",
+   "text": [
+    "(27-29)% reduced Charges per use"
+   ],
+   "level": 64,
+   "group": "FlaskChargesUsed",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChargesUsed6",
+   "pool": "charm",
+   "affix_type": "suffix",
+   "affix": "of the Chemist",
+   "text": [
+    "(30-32)% reduced Charges per use"
+   ],
+   "level": 83,
+   "group": "FlaskChargesUsed",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskFillChargesPerMinute1",
+   "pool": "charm",
+   "affix_type": "suffix",
+   "affix": "of the Foliage",
+   "text": [
+    "Gains 0.15 Charges per Second"
+   ],
+   "level": 8,
+   "group": "FlaskGainChargePerMinute",
+   "weights": {
+    "default": 1
+   },
+   "tags": []
+  },
+  {
+   "id": "FlaskFillChargesPerMinute2",
+   "pool": "charm",
+   "affix_type": "suffix",
+   "affix": "of the Verdant",
+   "text": [
+    "Gains 0.2 Charges per Second"
+   ],
+   "level": 26,
+   "group": "FlaskGainChargePerMinute",
+   "weights": {
+    "default": 1
+   },
+   "tags": []
+  },
+  {
+   "id": "FlaskFillChargesPerMinute3",
+   "pool": "charm",
+   "affix_type": "suffix",
+   "affix": "of the Sylvan",
+   "text": [
+    "Gains 0.25 Charges per Second"
+   ],
+   "level": 45,
+   "group": "FlaskGainChargePerMinute",
+   "weights": {
+    "default": 1
+   },
+   "tags": []
+  },
+  {
+   "id": "FlaskChargesAddedIncreasePercent1",
+   "pool": "charm",
+   "affix_type": "suffix",
+   "affix": "of the Constant",
+   "text": [
+    "(23-30)% increased Charges gained"
+   ],
+   "level": 1,
+   "group": "FlaskIncreasedChargesAdded",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChargesAddedIncreasePercent2_",
+   "pool": "charm",
+   "affix_type": "suffix",
+   "affix": "of the Continuous",
+   "text": [
+    "(31-38)% increased Charges gained"
+   ],
+   "level": 13,
+   "group": "FlaskIncreasedChargesAdded",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChargesAddedIncreasePercent3_",
+   "pool": "charm",
+   "affix_type": "suffix",
+   "affix": "of the Endless",
+   "text": [
+    "(39-46)% increased Charges gained"
+   ],
+   "level": 33,
+   "group": "FlaskIncreasedChargesAdded",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChargesAddedIncreasePercent4_",
+   "pool": "charm",
+   "affix_type": "suffix",
+   "affix": "of the Bottomless",
+   "text": [
+    "(47-54)% increased Charges gained"
+   ],
+   "level": 48,
+   "group": "FlaskIncreasedChargesAdded",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChargesAddedIncreasePercent5__",
+   "pool": "charm",
+   "affix_type": "suffix",
+   "affix": "of the Perpetual",
+   "text": [
+    "(55-62)% increased Charges gained"
+   ],
+   "level": 63,
+   "group": "FlaskIncreasedChargesAdded",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChargesAddedIncreasePercent6",
+   "pool": "charm",
+   "affix_type": "suffix",
+   "affix": "of the Eternal",
+   "text": [
+    "(63-70)% increased Charges gained"
+   ],
+   "level": 82,
+   "group": "FlaskIncreasedChargesAdded",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskExtraCharges1",
+   "pool": "charm",
+   "affix_type": "suffix",
+   "affix": "of the Wide",
+   "text": [
+    "(23-30)% increased maximum Charges"
+   ],
+   "level": 1,
+   "group": "FlaskIncreasedMaxCharges",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskExtraCharges2__",
+   "pool": "charm",
+   "affix_type": "suffix",
+   "affix": "of the Copious",
+   "text": [
+    "(31-38)% increased maximum Charges"
+   ],
+   "level": 12,
+   "group": "FlaskIncreasedMaxCharges",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskExtraCharges3_",
+   "pool": "charm",
+   "affix_type": "suffix",
+   "affix": "of the Plentiful",
+   "text": [
+    "(39-46)% increased maximum Charges"
+   ],
+   "level": 32,
+   "group": "FlaskIncreasedMaxCharges",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskExtraCharges4__",
+   "pool": "charm",
+   "affix_type": "suffix",
+   "affix": "of the Bountiful",
+   "text": [
+    "(47-54)% increased maximum Charges"
+   ],
+   "level": 47,
+   "group": "FlaskIncreasedMaxCharges",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskExtraCharges5",
+   "pool": "charm",
+   "affix_type": "suffix",
+   "affix": "of the Abundant",
+   "text": [
+    "(55-62)% increased maximum Charges"
+   ],
+   "level": 62,
+   "group": "FlaskIncreasedMaxCharges",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskExtraCharges6",
+   "pool": "charm",
+   "affix_type": "suffix",
+   "affix": "of the Ample",
+   "text": [
+    "(63-70)% increased maximum Charges"
+   ],
+   "level": 81,
+   "group": "FlaskIncreasedMaxCharges",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  }
+ ],
+ "flask_mods": [
+  {
+   "id": "FlaskBleedCorruptingBloodImmunity1",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of Sealing",
+   "text": [
+    "Grants Immunity to Bleeding for (6-8) seconds if used while Bleeding",
+    "Grants Immunity to Corrupted Blood for (6-8) seconds if used while affected by Corrupted Blood"
+   ],
+   "level": 8,
+   "group": "FlaskBleedCorruptingBloodImmunity",
+   "weights": {
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskBleedingAndCorruptedBloodImmunityDuringEffect_1",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Lizard",
+   "text": [
+    "(45-49)% less Duration",
+    "Immunity to Bleeding and Corrupted Blood during Effect"
+   ],
+   "level": 8,
+   "group": "FlaskBleedingAndCorruptedBloodImmunityDuringEffect",
+   "weights": {
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChanceRechargeOnKill1",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Medic",
+   "text": [
+    "(21-25)% Chance to gain a charge when you kill an enemy"
+   ],
+   "level": 8,
+   "group": "FlaskChanceRechargeOnKill",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChanceRechargeOnKill2",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Doctor",
+   "text": [
+    "(26-30)% Chance to gain a charge when you kill an enemy"
+   ],
+   "level": 26,
+   "group": "FlaskChanceRechargeOnKill",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChanceRechargeOnKill3",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Surgeon",
+   "text": [
+    "(31-35)% Chance to gain a charge when you kill an enemy"
+   ],
+   "level": 45,
+   "group": "FlaskChanceRechargeOnKill",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChargesUsed1",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Apprentice",
+   "text": [
+    "(15-17)% reduced Charges per use"
+   ],
+   "level": 1,
+   "group": "FlaskChargesUsed",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChargesUsed2",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Practitioner",
+   "text": [
+    "(18-20)% reduced Charges per use"
+   ],
+   "level": 14,
+   "group": "FlaskChargesUsed",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChargesUsed3__",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Mixologist",
+   "text": [
+    "(21-23)% reduced Charges per use"
+   ],
+   "level": 34,
+   "group": "FlaskChargesUsed",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChargesUsed4__",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Distiller",
+   "text": [
+    "(24-26)% reduced Charges per use"
+   ],
+   "level": 49,
+   "group": "FlaskChargesUsed",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChargesUsed5",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Brewer",
+   "text": [
+    "(27-29)% reduced Charges per use"
+   ],
+   "level": 64,
+   "group": "FlaskChargesUsed",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChargesUsed6",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Chemist",
+   "text": [
+    "(30-32)% reduced Charges per use"
+   ],
+   "level": 83,
+   "group": "FlaskChargesUsed",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChillFreezeImmunity1",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of Convection",
+   "text": [
+    "Grants Immunity to Chill for (6-8) seconds if used while Chilled",
+    "Grants Immunity to Freeze for (6-8) seconds if used while Frozen"
+   ],
+   "level": 4,
+   "group": "FlaskChillFreezeImmunity",
+   "weights": {
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskCurseImmunity1",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of Warding",
+   "text": [
+    "Removes Curses on use"
+   ],
+   "level": 18,
+   "group": "FlaskCurseImmunity",
+   "weights": {
+    "default": 0
+   },
+   "tags": [
+    "flask",
+    "caster",
+    "curse"
+   ]
+  },
+  {
+   "id": "FlaskExtraLifeCostsMana1",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Impairing",
+   "text": [
+    "(61-68)% increased Life Recovered",
+    "Removes 15% of Life Recovered from Mana when used"
+   ],
+   "level": 13,
+   "group": "FlaskExtraLifeCostsMana",
+   "weights": {
+    "life_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask",
+    "resource",
+    "life",
+    "mana"
+   ]
+  },
+  {
+   "id": "FlaskExtraLifeCostsMana2",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Dizzying",
+   "text": [
+    "(69-76)% increased Life Recovered",
+    "Removes 15% of Life Recovered from Mana when used"
+   ],
+   "level": 30,
+   "group": "FlaskExtraLifeCostsMana",
+   "weights": {
+    "life_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask",
+    "resource",
+    "life",
+    "mana"
+   ]
+  },
+  {
+   "id": "FlaskExtraLifeCostsMana3",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Depleting",
+   "text": [
+    "(77-84)% increased Life Recovered",
+    "Removes 15% of Life Recovered from Mana when used"
+   ],
+   "level": 47,
+   "group": "FlaskExtraLifeCostsMana",
+   "weights": {
+    "life_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask",
+    "resource",
+    "life",
+    "mana"
+   ]
+  },
+  {
+   "id": "FlaskExtraLifeCostsMana4",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Vitiating",
+   "text": [
+    "(85-92)% increased Life Recovered",
+    "Removes 15% of Life Recovered from Mana when used"
+   ],
+   "level": 64,
+   "group": "FlaskExtraLifeCostsMana",
+   "weights": {
+    "life_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask",
+    "resource",
+    "life",
+    "mana"
+   ]
+  },
+  {
+   "id": "FlaskExtraLifeCostsMana5_",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Sapping",
+   "text": [
+    "(93-100)% increased Life Recovered",
+    "Removes 15% of Life Recovered from Mana when used"
+   ],
+   "level": 81,
+   "group": "FlaskExtraLifeCostsMana",
+   "weights": {
+    "life_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask",
+    "resource",
+    "life",
+    "mana"
+   ]
+  },
+  {
+   "id": "FlaskExtraManaCostsLife1",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Aged",
+   "text": [
+    "(61-68)% increased Mana Recovered",
+    "Removes 15% of Mana Recovered from Life when used"
+   ],
+   "level": 13,
+   "group": "FlaskExtraManaCostsLife",
+   "weights": {
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask",
+    "resource",
+    "life",
+    "mana"
+   ]
+  },
+  {
+   "id": "FlaskExtraManaCostsLife2",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Fermented",
+   "text": [
+    "(69-76)% increased Mana Recovered",
+    "Removes 15% of Mana Recovered from Life when used"
+   ],
+   "level": 30,
+   "group": "FlaskExtraManaCostsLife",
+   "weights": {
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask",
+    "resource",
+    "life",
+    "mana"
+   ]
+  },
+  {
+   "id": "FlaskExtraManaCostsLife3_",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Congealed",
+   "text": [
+    "(77-84)% increased Mana Recovered",
+    "Removes 15% of Mana Recovered from Life when used"
+   ],
+   "level": 47,
+   "group": "FlaskExtraManaCostsLife",
+   "weights": {
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask",
+    "resource",
+    "life",
+    "mana"
+   ]
+  },
+  {
+   "id": "FlaskExtraManaCostsLife4",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Turbid",
+   "text": [
+    "(85-92)% increased Mana Recovered",
+    "Removes 15% of Mana Recovered from Life when used"
+   ],
+   "level": 64,
+   "group": "FlaskExtraManaCostsLife",
+   "weights": {
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask",
+    "resource",
+    "life",
+    "mana"
+   ]
+  },
+  {
+   "id": "FlaskExtraManaCostsLife5_",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Caustic",
+   "text": [
+    "(93-100)% increased Mana Recovered",
+    "Removes 15% of Mana Recovered from Life when used"
+   ],
+   "level": 81,
+   "group": "FlaskExtraManaCostsLife",
+   "weights": {
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask",
+    "resource",
+    "life",
+    "mana"
+   ]
+  },
+  {
+   "id": "FlaskFreezeAndChillImmunityDuringEffect",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Deer",
+   "text": [
+    "(45-49)% less Duration",
+    "Immunity to Freeze and Chill during Effect"
+   ],
+   "level": 4,
+   "group": "FlaskFreezeAndChillImmunityDuringEffect",
+   "weights": {
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskFullInstantRecovery1",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Seething",
+   "text": [
+    "50% reduced Amount Recovered",
+    "Instant Recovery"
+   ],
+   "level": 42,
+   "group": "FlaskFullInstantRecovery",
+   "weights": {
+    "life_flask": 1,
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskFillChargesPerMinute1",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Foliage",
+   "text": [
+    "Gains 0.15 Charges per Second"
+   ],
+   "level": 8,
+   "group": "FlaskGainChargePerMinute",
+   "weights": {
+    "default": 1
+   },
+   "tags": []
+  },
+  {
+   "id": "FlaskFillChargesPerMinute2",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Verdant",
+   "text": [
+    "Gains 0.2 Charges per Second"
+   ],
+   "level": 26,
+   "group": "FlaskGainChargePerMinute",
+   "weights": {
+    "default": 1
+   },
+   "tags": []
+  },
+  {
+   "id": "FlaskFillChargesPerMinute3",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Sylvan",
+   "text": [
+    "Gains 0.25 Charges per Second"
+   ],
+   "level": 45,
+   "group": "FlaskGainChargePerMinute",
+   "weights": {
+    "default": 1
+   },
+   "tags": []
+  },
+  {
+   "id": "FlaskHealsMinions1",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Novice's",
+   "text": [
+    "Grants (51-56)% of Life Recovery to Minions"
+   ],
+   "level": 10,
+   "group": "FlaskHealsMinions",
+   "weights": {
+    "life_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask",
+    "resource",
+    "life",
+    "minion"
+   ]
+  },
+  {
+   "id": "FlaskHealsMinions2",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Acolyte's",
+   "text": [
+    "Grants (57-62)% of Life Recovery to Minions"
+   ],
+   "level": 28,
+   "group": "FlaskHealsMinions",
+   "weights": {
+    "life_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask",
+    "resource",
+    "life",
+    "minion"
+   ]
+  },
+  {
+   "id": "FlaskHealsMinions3",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Summoner's",
+   "text": [
+    "Grants (63-68)% of Life Recovery to Minions"
+   ],
+   "level": 46,
+   "group": "FlaskHealsMinions",
+   "weights": {
+    "life_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask",
+    "resource",
+    "life",
+    "minion"
+   ]
+  },
+  {
+   "id": "FlaskHealsMinions4____",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Conjurer's",
+   "text": [
+    "Grants (69-74)% of Life Recovery to Minions"
+   ],
+   "level": 64,
+   "group": "FlaskHealsMinions",
+   "weights": {
+    "life_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask",
+    "resource",
+    "life",
+    "minion"
+   ]
+  },
+  {
+   "id": "FlaskHealsMinions5",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Necromancer's",
+   "text": [
+    "Grants (75-80)% of Life Recovery to Minions"
+   ],
+   "level": 82,
+   "group": "FlaskHealsMinions",
+   "weights": {
+    "life_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask",
+    "resource",
+    "life",
+    "minion"
+   ]
+  },
+  {
+   "id": "FlaskIgniteImmunity1",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of Damping",
+   "text": [
+    "Grants Immunity to Ignite for (6-8) seconds if used while Ignited",
+    "Removes all Burning when used"
+   ],
+   "level": 6,
+   "group": "FlaskIgniteImmunity",
+   "weights": {
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIgniteImmunityDuringEffect_",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Urchin",
+   "text": [
+    "(45-49)% less Duration",
+    "Immunity to Ignite during Effect",
+    "Removes Burning on use"
+   ],
+   "level": 6,
+   "group": "FlaskIgniteImmunityDuringEffect",
+   "weights": {
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChargesAddedIncreasePercent1",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Constant",
+   "text": [
+    "(23-30)% increased Charges gained"
+   ],
+   "level": 1,
+   "group": "FlaskIncreasedChargesAdded",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChargesAddedIncreasePercent2_",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Continuous",
+   "text": [
+    "(31-38)% increased Charges gained"
+   ],
+   "level": 13,
+   "group": "FlaskIncreasedChargesAdded",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChargesAddedIncreasePercent3_",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Endless",
+   "text": [
+    "(39-46)% increased Charges gained"
+   ],
+   "level": 33,
+   "group": "FlaskIncreasedChargesAdded",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChargesAddedIncreasePercent4_",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Bottomless",
+   "text": [
+    "(47-54)% increased Charges gained"
+   ],
+   "level": 48,
+   "group": "FlaskIncreasedChargesAdded",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChargesAddedIncreasePercent5__",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Perpetual",
+   "text": [
+    "(55-62)% increased Charges gained"
+   ],
+   "level": 63,
+   "group": "FlaskIncreasedChargesAdded",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskChargesAddedIncreasePercent6",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Eternal",
+   "text": [
+    "(63-70)% increased Charges gained"
+   ],
+   "level": 82,
+   "group": "FlaskIncreasedChargesAdded",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskExtraCharges1",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Wide",
+   "text": [
+    "(23-30)% increased maximum Charges"
+   ],
+   "level": 1,
+   "group": "FlaskIncreasedMaxCharges",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskExtraCharges2__",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Copious",
+   "text": [
+    "(31-38)% increased maximum Charges"
+   ],
+   "level": 12,
+   "group": "FlaskIncreasedMaxCharges",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskExtraCharges3_",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Plentiful",
+   "text": [
+    "(39-46)% increased maximum Charges"
+   ],
+   "level": 32,
+   "group": "FlaskIncreasedMaxCharges",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskExtraCharges4__",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Bountiful",
+   "text": [
+    "(47-54)% increased maximum Charges"
+   ],
+   "level": 47,
+   "group": "FlaskIncreasedMaxCharges",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskExtraCharges5",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Abundant",
+   "text": [
+    "(55-62)% increased maximum Charges"
+   ],
+   "level": 62,
+   "group": "FlaskIncreasedMaxCharges",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskExtraCharges6",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Ample",
+   "text": [
+    "(63-70)% increased maximum Charges"
+   ],
+   "level": 81,
+   "group": "FlaskIncreasedMaxCharges",
+   "weights": {
+    "default": 1
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIncreasedRecoveryAmount1",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Opaque",
+   "text": [
+    "(41-45)% increased Amount Recovered"
+   ],
+   "level": 1,
+   "group": "FlaskIncreasedRecoveryAmount",
+   "weights": {
+    "life_flask": 1,
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIncreasedRecoveryAmount2_",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Compact",
+   "text": [
+    "(46-50)% increased Amount Recovered"
+   ],
+   "level": 11,
+   "group": "FlaskIncreasedRecoveryAmount",
+   "weights": {
+    "life_flask": 1,
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIncreasedRecoveryAmount3",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Full-bodied",
+   "text": [
+    "(51-55)% increased Amount Recovered"
+   ],
+   "level": 23,
+   "group": "FlaskIncreasedRecoveryAmount",
+   "weights": {
+    "life_flask": 1,
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIncreasedRecoveryAmount4",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Abundant",
+   "text": [
+    "(56-60)% increased Amount Recovered"
+   ],
+   "level": 34,
+   "group": "FlaskIncreasedRecoveryAmount",
+   "weights": {
+    "life_flask": 1,
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIncreasedRecoveryAmount5",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Substantial",
+   "text": [
+    "(61-65)% increased Amount Recovered"
+   ],
+   "level": 46,
+   "group": "FlaskIncreasedRecoveryAmount",
+   "weights": {
+    "life_flask": 1,
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIncreasedRecoveryAmount6",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Concentrated",
+   "text": [
+    "(66-70)% increased Amount Recovered"
+   ],
+   "level": 56,
+   "group": "FlaskIncreasedRecoveryAmount",
+   "weights": {
+    "life_flask": 1,
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIncreasedRecoveryAmount7",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Potent",
+   "text": [
+    "(71-75)% increased Amount Recovered"
+   ],
+   "level": 67,
+   "group": "FlaskIncreasedRecoveryAmount",
+   "weights": {
+    "life_flask": 1,
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIncreasedRecoveryAmount8",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Saturated",
+   "text": [
+    "(76-80)% increased Amount Recovered"
+   ],
+   "level": 83,
+   "group": "FlaskIncreasedRecoveryAmount",
+   "weights": {
+    "life_flask": 1,
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIncreasedRecoveryOnLowLife1",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Prudent",
+   "text": [
+    "(51-60)% more Recovery if used while on Low Life"
+   ],
+   "level": 2,
+   "group": "FlaskIncreasedRecoveryOnLowLife",
+   "weights": {
+    "life_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIncreasedRecoveryOnLowLife2_",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Prepared",
+   "text": [
+    "(61-70)% more Recovery if used while on Low Life"
+   ],
+   "level": 25,
+   "group": "FlaskIncreasedRecoveryOnLowLife",
+   "weights": {
+    "life_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIncreasedRecoveryOnLowLife3",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Wary",
+   "text": [
+    "(71-80)% more Recovery if used while on Low Life"
+   ],
+   "level": 44,
+   "group": "FlaskIncreasedRecoveryOnLowLife",
+   "weights": {
+    "life_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIncreasedRecoveryOnLowLife4",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Careful",
+   "text": [
+    "(81-90)% more Recovery if used while on Low Life"
+   ],
+   "level": 63,
+   "group": "FlaskIncreasedRecoveryOnLowLife",
+   "weights": {
+    "life_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIncreasedRecoveryOnLowLife5",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Cautious",
+   "text": [
+    "(91-100)% more Recovery if used while on Low Life"
+   ],
+   "level": 82,
+   "group": "FlaskIncreasedRecoveryOnLowLife",
+   "weights": {
+    "life_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIncreasedRecoveryOnLowMana1",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Sustained",
+   "text": [
+    "(51-60)% more Recovery if used while on Low Mana"
+   ],
+   "level": 2,
+   "group": "FlaskIncreasedRecoveryOnLowMana",
+   "weights": {
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIncreasedRecoveryOnLowMana2",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Tenacious",
+   "text": [
+    "(61-70)% more Recovery if used while on Low Mana"
+   ],
+   "level": 25,
+   "group": "FlaskIncreasedRecoveryOnLowMana",
+   "weights": {
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIncreasedRecoveryOnLowMana3",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Persistent",
+   "text": [
+    "(71-80)% more Recovery if used while on Low Mana"
+   ],
+   "level": 44,
+   "group": "FlaskIncreasedRecoveryOnLowMana",
+   "weights": {
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIncreasedRecoveryOnLowMana4",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Persevering",
+   "text": [
+    "(81-90)% more Recovery if used while on Low Mana"
+   ],
+   "level": 63,
+   "group": "FlaskIncreasedRecoveryOnLowMana",
+   "weights": {
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIncreasedRecoveryOnLowMana5",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Prolonged",
+   "text": [
+    "(91-100)% more Recovery if used while on Low Mana"
+   ],
+   "level": 82,
+   "group": "FlaskIncreasedRecoveryOnLowMana",
+   "weights": {
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIncreasedRecoverySpeed1",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Dense",
+   "text": [
+    "(41-45)% increased Recovery rate"
+   ],
+   "level": 1,
+   "group": "FlaskIncreasedRecoverySpeed",
+   "weights": {
+    "life_flask": 1,
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIncreasedRecoverySpeed2",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Undiluted",
+   "text": [
+    "(46-50)% increased Recovery rate"
+   ],
+   "level": 15,
+   "group": "FlaskIncreasedRecoverySpeed",
+   "weights": {
+    "life_flask": 1,
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIncreasedRecoverySpeed3_",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Hearty",
+   "text": [
+    "(51-55)% increased Recovery rate"
+   ],
+   "level": 31,
+   "group": "FlaskIncreasedRecoverySpeed",
+   "weights": {
+    "life_flask": 1,
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIncreasedRecoverySpeed4",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Viscous",
+   "text": [
+    "(56-60)% increased Recovery rate"
+   ],
+   "level": 46,
+   "group": "FlaskIncreasedRecoverySpeed",
+   "weights": {
+    "life_flask": 1,
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIncreasedRecoverySpeed5",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Condensed",
+   "text": [
+    "(61-65)% increased Recovery rate"
+   ],
+   "level": 61,
+   "group": "FlaskIncreasedRecoverySpeed",
+   "weights": {
+    "life_flask": 1,
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskIncreasedRecoverySpeed6",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Catalysed",
+   "text": [
+    "(66-70)% increased Recovery rate"
+   ],
+   "level": 81,
+   "group": "FlaskIncreasedRecoverySpeed",
+   "weights": {
+    "life_flask": 1,
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskPartialInstantRecovery1",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Simmering",
+   "text": [
+    "(20-23)% of Recovery applied Instantly"
+   ],
+   "level": 3,
+   "group": "FlaskPartialInstantRecovery",
+   "weights": {
+    "life_flask": 1,
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskPartialInstantRecovery2",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Effervescent",
+   "text": [
+    "(24-27)% of Recovery applied Instantly"
+   ],
+   "level": 27,
+   "group": "FlaskPartialInstantRecovery",
+   "weights": {
+    "life_flask": 1,
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskPartialInstantRecovery3",
+   "pool": "flask",
+   "affix_type": "prefix",
+   "affix": "Bubbling",
+   "text": [
+    "(28-30)% of Recovery applied Instantly"
+   ],
+   "level": 46,
+   "group": "FlaskPartialInstantRecovery",
+   "weights": {
+    "life_flask": 1,
+    "mana_flask": 1,
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskPoisonImmunity1__",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Antitoxin",
+   "text": [
+    "Grants Immunity to Poison for (6-8) seconds if used while Poisoned"
+   ],
+   "level": 16,
+   "group": "FlaskPoisonImmunity",
+   "weights": {
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskPoisonImmunityDuringEffect",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Skunk",
+   "text": [
+    "(45-49)% less Duration",
+    "Immunity to Poison during Effect"
+   ],
+   "level": 16,
+   "group": "FlaskPoisonImmunityDuringEffect",
+   "weights": {
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskShockImmunity1",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of Earthing",
+   "text": [
+    "Grants Immunity to Shock for (6-8) seconds if used while Shocked"
+   ],
+   "level": 6,
+   "group": "FlaskShockImmunity",
+   "weights": {
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  },
+  {
+   "id": "FlaskShockImmunityDuringEffect",
+   "pool": "flask",
+   "affix_type": "suffix",
+   "affix": "of the Conger",
+   "text": [
+    "(45-49)% less Duration",
+    "Immunity to Shock during Effect"
+   ],
+   "level": 6,
+   "group": "FlaskShockImmunityDuringEffect",
+   "weights": {
+    "default": 0
+   },
+   "tags": [
+    "flask"
+   ]
+  }
+ ],
+ "charm_empowerments": {
+  "amethyst charm": [
+   "+20% to Chaos Resistance",
+   "5% less Chaos Damage taken"
+  ],
+  "antidote charm": [
+   "75% reduced Poison Duration on you"
+  ],
+  "arakaali's gift": [
+   "35% less Damage over Time taken while Poisoned"
+  ],
+  "beira's anguish": [
+   "Drop Ignited Ground while moving, which lasts 8 seconds and Ignites as though dealing Fire Damage equal to 20% of your maximum Life"
+  ],
+  "breath of the mountains": [
+   "Gain a Power Charge every 10 seconds"
+  ],
+  "cleansing charm": [
+   "75% reduced effect of Curses on you"
+  ],
+  "dousing charm": [
+   "75% reduced Ignite Duration on you"
+  ],
+  "for utopia": [
+   "30% chance to Defend with 200% of Armour"
+  ],
+  "forsaken bangle": [
+   "10% of Chaos damage you prevent when Hit Recouped as Life and Mana"
+  ],
+  "golden charm": [
+   "Damage of Rare and Unique enemies Hitting you is Unlucky"
+  ],
+  "grounding charm": [
+   "75% reduced Shock duration on you"
+  ],
+  "nascent hope": [
+   "10% chance for Energy Shield Recharge to start when you Kill an Enemy"
+  ],
+  "ngamahu's chosen": [
+   "20% chance that if you would gain Rage on Hit, you instead gain up to your maximum Rage"
+  ],
+  "rite of passage": [
+   "You are Possessed by random Azmeri Spirits, changing every 20 seconds"
+  ],
+  "ruby charm": [
+   "+20% to Fire Resistance",
+   "5% less Fire Damage taken"
+  ],
+  "sanguis heroum": [
+   "You have Consecrated Ground around you while stationary"
+  ],
+  "sapphire charm": [
+   "+20% to Cold Resistance",
+   "5% less Cold Damage taken"
+  ],
+  "silver charm": [
+   "75% reduced Slowing Potency of Debuffs on You"
+  ],
+  "staunching charm": [
+   "75% reduced Duration of Bleeding on You"
+  ],
+  "stone charm": [
+   "+1000 to Stun Threshold"
+  ],
+  "thawing charm": [
+   "75% reduced Freeze Duration on you"
+  ],
+  "the black cat": [
+   "Lightning Damage of Enemies Hitting you is Unlucky"
+  ],
+  "the fall of the axe": [
+   "20% chance to gain Onslaught for 4 seconds on Kill"
+  ],
+  "topaz charm": [
+   "+20% to Lightning Resistance",
+   "5% less Lightning Damage taken"
+  ],
+  "valako's roar": [
+   "Gain a Frenzy Charge every 10 seconds"
+  ]
+ }
+}

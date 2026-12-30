@@ -104,7 +104,7 @@
     if (EN) return EN;
     const files = ['engine', 'calc', 'sets', 'resist', 'import', 'roles', 'advise', 'spirit', 'export', 'def'];
     for (const f of files) {
-      await new Promise((ok, no) => { const el = document.createElement('script'); el.src = `../${f}.js?v=${Date.now() >> 20}`; el.onload = ok; el.onerror = () => no(new Error(f + '.js')); document.head.append(el); });
+      await new Promise((ok, no) => { const el = document.createElement('script'); el.src = `../${f}.js?v=${Math.floor(Date.now() / 864e5)}`; el.onload = ok; el.onerror = () => no(new Error(f + '.js')); document.head.append(el); });
     }
     const D = (await (await fetch('../data.json')).json())[0];
     D.G0 = D.G;
@@ -265,7 +265,7 @@
     const slot = (sl, area) => {
       const list = I.gear.filter(gg => gg.sl === sl), gg = list[used[sl] = (used[sl] || 0)];
       used[sl]++;
-      return `<div class="sim-slot${gg && gg.uni ? ' uni' : ''}" style="grid-area:${area}"><div class="kind">${esc(sl)}${gg && gg.uni ? ' · 고유' : ''}</div>${gg ? `<b>${esc(gg.use || gg.base || '')}</b>${gg.uni ? `<div class="m">${esc(gg.base)}</div>` : ''}${gg.mods.slice(0, 5).map(m => `<div class="m">${esc(m)}</div>`).join('')}` : '<span class="muted">비어 있음</span>'}</div>`;
+      return `<div class="sim-slot${gg && gg.uni ? ' uni' : ''}" style="grid-area:${area}"><div class="kind">${esc(sl)}${gg && gg.uni ? ' · 고유' : ''}</div>${gg ? `<b>${esc(gg.use || gg.base || '')}</b>${gg.uni ? `<div class="m">${esc(gg.base)}</div>` : ''}${gg.mods.slice(0, 9).map(m => `<div class="m">${esc(m)}</div>`).join('')}` : '<span class="muted">비어 있음</span>'}</div>`;
     };
     const card = (title, rows, cls = '') => `<div class="sim-card ${cls}"><div class="kind">${title}</div>${rows}</div>`;
     const gem = (z, cls) => card(esc(z.name), (z.sup.length ? z.sup.map(s => `<div class="m">· ${esc(s)}</div>`).join('') : '<div class="m muted">보조젬 없음</div>'), cls);

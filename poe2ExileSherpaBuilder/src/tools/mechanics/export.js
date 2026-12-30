@@ -2138,7 +2138,11 @@ fs.writeFileSync(path.join(OUT, 'mechanics-data.js'), `window.MECHANICS_DATA=${J
 const viewerPath = path.join(__dirname, 'viewer.html');
 const viewerTemplate = fs.readFileSync(viewerPath, 'utf8');
 if (viewerTemplate.includes('__MECHANICS_DATA__')) throw new Error('Viewer template must load data files from the selected folder.');
-fs.writeFileSync(path.join(OUT, 'index.html'), viewerTemplate);
+// 시뮬레이션 파일은 내용이 바뀌면 브라우저가 새로 받도록 주소에 내용 값을 붙인다
+const simHash = f => require('crypto').createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0, 8);
+fs.writeFileSync(path.join(OUT, 'index.html'), viewerTemplate
+  .replace('src="sim-core.js"', `src="sim-core.js?v=${simHash(path.join(__dirname, '../sim/sim-core.js'))}"`)
+  .replace('src="sim-viewer.js"', `src="sim-viewer.js?v=${simHash(path.join(__dirname, 'viewer-sim.js'))}"`));
 // 시뮬레이션 탭: 계산 파일과 화면 파일을 뷰어 옆에 둔다
 fs.copyFileSync(path.join(__dirname, '../sim/sim-core.js'), path.join(OUT, 'sim-core.js'));
 fs.copyFileSync(path.join(__dirname, 'viewer-sim.js'), path.join(OUT, 'sim-viewer.js'));

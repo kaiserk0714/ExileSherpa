@@ -107,7 +107,7 @@
     if (EN) return EN;
     const files = ['engine', 'calc', 'sets', 'resist', 'import', 'roles', 'advise', 'spirit', 'export', 'def'];
     for (const f of files) {
-      await new Promise((ok, no) => { const el = document.createElement('script'); el.src = `../${f}.js?v=${Math.floor(Date.now() / 864e5)}`; el.onload = ok; el.onerror = () => no(new Error(f + '.js')); document.head.append(el); });
+      await new Promise((ok, no) => { const el = document.createElement('script'); el.src = `../${f}.js?v=${window.SIM_ENGINE_V || Math.floor(Date.now() / 864e5)}`; el.onload = ok; el.onerror = () => no(new Error(f + '.js')); document.head.append(el); });
     }
     const D = (await (await fetch('../data.json')).json())[0];
     D.G0 = D.G;
@@ -184,7 +184,8 @@
       tree: { nodes: new Set(nodes), sum: GearPlan.treeSummary(CTX, nodes, PLAN.dt.type) },
       info: {
         main: { name: ko(g), en: g.n, sup: (r.U && r.U.main || []).map(s => ko(s.s || s)).filter(Boolean) },
-        helpers: (r.F || []).map(z => ({ name: ko(z.g), sup: supOf(z) })),
+        helpers: (r.F || []).map(z => ({ name: ko(z.g), sup: supOf(z), why: z.k || '' })),
+        spiritBudget: { act: (r.S && r.S.budget || 0) - (r.P.spGear || 0), gear: r.P.spGear || 0, spent: r.S && r.S.spent || 0 },
         spirit: (r.S && r.S.use || []).map(z => ({ name: ko(z.g), sup: supOf(z) })),
         gear,
         granted: gear.flatMap(gg => gg.en.map((m, k) => (/Grants? (Level \d+ )?Skill|Trigger/i.test(m) ? { sl: gg.sl, line: gg.mods[k] } : null)).filter(Boolean)),
@@ -280,14 +281,14 @@
       return `<div class="sim-slot${gg && gg.uni ? ' uni' : ''}" style="grid-area:${area}"><div class="kind">${esc(sl)}${gg && gg.uni ? ' · 고유' : ''}</div>${gg ? `<b>${esc(gg.use || gg.base || '')}</b>${gg.uni ? `<div class="m">${esc(gg.base)}</div>` : ''}${gg.mods.slice(0, 9).map(m => `<div class="m">${esc(m)}</div>`).join('')}` : '<span class="muted">비어 있음</span>'}</div>`;
     };
     const card = (title, rows, cls = '') => `<div class="sim-card ${cls}"><div class="kind">${title}</div>${rows}</div>`;
-    const gem = (z, cls) => card(esc(z.name), (z.sup.length ? z.sup.map(s => `<div class="m">· ${esc(s)}</div>`).join('') : '<div class="m muted">보조젬 없음</div>'), cls);
+    const gem = (z, cls) => card(esc(z.name) + (z.why ? `<div class="m">${esc(z.why)}</div>` : ''), (z.sup.length ? z.sup.map(s => `<div class="m">· ${esc(s)}</div>`).join('') : '<div class="m muted">보조젬 없음</div>'), cls);
     return `<p class="muted">${esc(B.name)} · 시트 DPS ${fmt(I.sheet.dps)} (조건 모두 켬 ${fmt(I.sheet.dpsAll)}) · 생명력 ${fmt(I.sheet.life)} · 보호막 ${fmt(I.sheet.es)} · 이동 속도 ${Math.round(I.sheet.ms * 100)}% · 저항 ${I.sheet.res.join(' / ')}</p>
       <div class="sim-build">
         <section><h3>장비</h3><div class="sim-gear">${SLOT_ORDER.map(([sl, a]) => slot(sl, a)).join('')}</div>
           <h3>호신부</h3><div class="chips">${B.charms.map(c => `<span class="chip">${esc(c.name)} · ${esc(c.trigger || '')}</span>`).join('') || '<span class="muted">없음</span>'}</div>
           <h3>장비 부여 스킬</h3><div class="chips">${I.granted.map(gg => `<span class="chip">${esc(gg.sl)} · ${esc(gg.line)}</span>`).join('') || '<span class="muted">없음</span>'}</div></section>
         <section><h3>스킬</h3><div class="sim-gems">${gem(I.main, 'main')}${I.helpers.map(h => gem(h, '')).join('')}</div>
-          <h3>정신력 젬</h3><div class="sim-gems">${I.spirit.map(h => gem(h, 'spirit')).join('') || '<span class="muted">없음</span>'}</div>
+          <h3>정신력 젬 · 예산 ${I.spiritBudget.act + I.spiritBudget.gear} (액트 보상 ${I.spiritBudget.act}${I.spiritBudget.gear ? ` + 장비 ${I.spiritBudget.gear}` : ', 장비 정신력 안 챙김'}) · 사용 ${I.spiritBudget.spent}</h3><div class="sim-gems">${I.spirit.map(h => gem(h, 'spirit')).join('') || '<span class="muted">없음</span>'}</div>
           <h3>전직 · ${esc(I.ascName)}</h3><div class="chips">${I.asc.map(n => `<span class="chip${n.t ? ' strong' : ''}">${esc(n.n)}</span>`).join('') || '<span class="muted">없음</span>'}</div></section>
       </div>
       <h3>패시브 트리 · 찍은 노드 ${I.passives}개</h3>${treeSvg()}${treeList()}`;

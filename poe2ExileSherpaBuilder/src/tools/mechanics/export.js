@@ -2142,6 +2142,7 @@ if (viewerTemplate.includes('__MECHANICS_DATA__')) throw new Error('Viewer templ
 const simHash = f => require('crypto').createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0, 8);
 fs.writeFileSync(path.join(OUT, 'index.html'), viewerTemplate
   .replace('src="sim-core.js"', `src="sim-core.js?v=${simHash(path.join(__dirname, '../sim/sim-core.js'))}"`)
+  .replace('<script src="sim-core.js', `<script>window.SIM_ENGINE_V = ${JSON.stringify(require('crypto').createHash('sha1').update(['engine', 'calc', 'sets', 'resist', 'import', 'roles', 'advise', 'spirit', 'export', 'def'].map(f => fs.readFileSync(path.join(__dirname, '../../engine', f + '.js'), 'utf8')).join('\n')).digest('hex').slice(0, 8))};</script>\n    <script src="sim-core.js`)
   .replace('src="gear-plan.js"', `src="gear-plan.js?v=${simHash(path.join(__dirname, '../sim/gear-plan.js'))}"`)
   .replace('src="sim-viewer.js"', `src="sim-viewer.js?v=${simHash(path.join(__dirname, 'viewer-sim.js'))}"`));
 // 시뮬레이션 탭: 계산 파일과 화면 파일을 뷰어 옆에 둔다

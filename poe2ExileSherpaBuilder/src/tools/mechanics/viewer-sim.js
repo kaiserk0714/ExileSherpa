@@ -6,8 +6,8 @@
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const fmt = v => (v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e4 ? (v / 1e3).toFixed(1) + 'k' : Math.round(v).toLocaleString());
   const mm = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  const SUB = [['build', '빌드'], ['log', '진행 기록'], ['kills', '처치 통계'], ['triggers', '발동 집계'], ['usage', '빌드 사용 내역'], ['map', '지도 속성']];
-  let P = null, B = null, last = null, sub = 'build', loading = null, EN = null;
+  const SUB = [['build', '빌드'], ['gear', '장비 판단'], ['log', '진행 기록'], ['kills', '처치 통계'], ['triggers', '발동 집계'], ['usage', '빌드 사용 내역'], ['map', '지도 속성']];
+  let P = null, B = null, PLAN = null, CTX = null, last = null, sub = 'build', loading = null, EN = null;
 
   function mount() {
     const nav = document.querySelector('nav.entity-tabs');
@@ -88,6 +88,8 @@
         lines('waystone-mods.jsonl'), lines('monster-mod-pool.jsonl'), lines('player-sources.jsonl'), fetch('manifest.json').then(r => r.json())
       ]);
       await loadEngine();
+      const [catalog, equip, affix] = await Promise.all([lines('catalog.jsonl'), lines('equipment-sources.jsonl'), fetch('../affix.json').then(r => r.json())]);
+      CTX = { ...EN, A: affix, skillFx: new Map(catalog.filter(c => c.skill_effects).map(c => [c.name.en, c.skill_effects])), uniqFx: new Map(equip.map(c => [c.name.en, c])) };
       P = SimCore.prepare({ levels, monsters, areas, rules, waystone, modPool, players, calibration: manifest.counts.pinnacle_life_calibration });
       $('#sim-map').innerHTML = '<option value="">무작위</option>' + [...P.maps].sort((a, b) => a.base_name.localeCompare(b.base_name)).map(m => `<option value="${esc(m.id)}">${esc(m.base_name)} (몬스터 ${m.monster_ids.length})</option>`).join('');
       fillCharms();
@@ -150,15 +152,18 @@
     try {
       r = E.generate({ cls, asc, main, lv: +$('#sim-lv').value, style: 'bal', weapon: E.weaponsFor(g, c.n, asc)[0], boost: [], uni: 1, qp: 0 });
     } catch (e) { say('빌드를 만들지 못했습니다: ' + e.message, 'error'); return; }
-    const nodes = r.T.order, o = { boss: 0, q: 0, uni: {}, part: null };
-    r.at3 = K.dfn(r, nodes, {}, null);
-    // 저항은 사이트처럼 저항 계산기로 구해서 방어 계산에 넣는다
-    const rs = EN.RES.solve(r, [{ nodes, slots: r.E, uni: {} }])[0];
-    const x = K.calc(r, o, nodes), d = K.dfn(r, nodes, {}, rs);
-    if (!x) { say('이 빌드는 DPS를 계산할 수 없습니다.', 'error'); return; }
-    const gains = SimCore.conditionGains(K, r, o, nodes, x);
+    const nodes = r.T.order;
+    say(`장비를 판단하는 중입니다 · 방어 방식, 희귀 옵션, 고유 후보 시뮬레이션 (몇 초 걸립니다)`);
+    await new Promise(q => setTimeout(q, 30));
+    CTX.charms = charmsPicked();
+    try { PLAN = GearPlan.plan(CTX, r, P, SimCore, { tier: +$('#sim-tier').value }); } catch (e) { say('장비 판단에 실패했습니다: ' + e.message, 'error'); return; }
+    const M = PLAN.after, x = M.x, d = M.d, gains = M.gains;
     const supOf = z => (z.sup || []).map(s => ko(s.s || s)).filter(Boolean);
-    const gear = (r.E || []).map(e => ({ sl: e.sl, base: Array.isArray(e.base) ? e.base[1] || e.base[0] : e.base, use: typeof e.use === 'string' ? e.use : '', why: e.why, mods: (e.mods || []).map(m => (Array.isArray(m) ? m[1] || m[0] : m)), en: (e.mods || []).map(m => (Array.isArray(m) ? m[0] : m)) }));
+    const gear = PLAN.gear.map(e => {
+      const u = PLAN.uni[e.id];
+      if (u) { const L = u.m.map(i => D.S[i] || ['']); return { sl: e.sl, uni: true, base: u.bk || u.b, use: ko(u), mods: L.map(l => l[1] || l[0]), en: L.map(l => l[0]) }; }
+      return { sl: e.sl, base: Array.isArray(e.base) ? e.base[1] || e.base[0] : e.base, use: '', mods: (e.mods || []).map(m => (Array.isArray(m) ? m[1] || m[0] : m)), en: (e.mods || []).map(m => (Array.isArray(m) ? m[0] : m)) };
+    });
     const AN = E.AN[asc];
     B = {
       name: `${c.n}/${asc} · ${ko(g)}`,
@@ -172,12 +177,13 @@
         granted: gear.flatMap(gg => gg.en.map((m, k) => (/Grants? (Level \d+ )?Skill|Trigger/i.test(m) ? { sl: gg.sl, line: gg.mods[k] } : null)).filter(Boolean)),
         asc: (r.A && r.A.order || []).map(id => { const nd = AN && AN.get(id); return nd ? { n: ko(nd), t: nd.t } : null; }).filter(Boolean),
         ascName: asc, passives: nodes.length,
-        sheet: { dps: x.a.dps, dpsAll: x.b.dps, life: d.life, es: d.es, ms: d.ms, res: d.res }
+        sheet: { dps: x.a.dps, dpsAll: x.b.dps, life: d.life, es: d.es, ms: d.ms, res: M.res }
       }
     };
     last = null;
     sub = 'build';
-    say(`빌드 완성 · ${B.name} · 시트 DPS ${fmt(x.a.dps)} · 생명력+보호막 ${fmt(d.life + d.es)} · 이동 속도 ${Math.round(d.ms * 100)}% · 조건부 효과 ${gains.length}묶음`);
+    const nU = Object.keys(PLAN.uni).length;
+    say(`빌드 완성 · ${PLAN.dt.label} 빌드 · 고유 ${nU}개 착용 · ${B.name} · 시트 DPS ${fmt(x.a.dps)} · 생명력+보호막 ${fmt(d.life + d.es)} · 이동 속도 ${Math.round(d.ms * 100)}% · 조건부 효과 ${gains.length}묶음`);
     paint();
   }
 
@@ -202,7 +208,7 @@
       ? [stat(mm(R.total), '클리어 시간'), stat(R.stats.normal.n.toLocaleString(), '일반 처치'), stat(R.stats.magic.n, '마법 처치'), stat(R.stats.rare.n, '희귀 처치'), stat(R.stats.unique.n, '맵 보스 처치'),
         stat(fmt(B.x.a.dps), '시트 DPS'), stat(fmt(R.biggest.v), `가장 큰 한 방 (풀 ${fmt(R.pool)})`), stat(Math.round((R.uptime.moving || 0) * 100) + '%', '이동 비율'), stat(R.shrines.length, '성소')].join('')
       : B ? [stat(fmt(B.x.a.dps), '시트 DPS'), stat(fmt(B.d.life + B.d.es), '생명력+보호막'), stat(Math.round(B.d.ms * 100) + '%', '이동 속도'), stat(B.gains.length, '조건부 효과 묶음')].join('') : '';
-    $('#sim-body').innerHTML = (sub === 'build' ? buildView() : sub === 'usage' ? usage() : !R ? '<p class="empty">시뮬레이션 실행을 누르면 결과가 나옵니다.</p>' : { log: logView, kills: killView, triggers: trigView, map: mapView }[sub]());
+    $('#sim-body').innerHTML = (sub === 'build' ? buildView() : sub === 'gear' ? gearView() : sub === 'usage' ? usage() : !R ? '<p class="empty">시뮬레이션 실행을 누르면 결과가 나옵니다.</p>' : { log: logView, kills: killView, triggers: trigView, map: mapView }[sub]());
   }
 
   function logView() {
@@ -258,7 +264,7 @@
     const slot = (sl, area) => {
       const list = I.gear.filter(gg => gg.sl === sl), gg = list[used[sl] = (used[sl] || 0)];
       used[sl]++;
-      return `<div class="sim-slot" style="grid-area:${area}"><div class="kind">${esc(sl)}</div>${gg ? `<b>${esc(gg.use || gg.base || '')}</b>${gg.mods.slice(0, 5).map(m => `<div class="m">${esc(m)}</div>`).join('')}` : '<span class="muted">비어 있음</span>'}</div>`;
+      return `<div class="sim-slot${gg && gg.uni ? ' uni' : ''}" style="grid-area:${area}"><div class="kind">${esc(sl)}${gg && gg.uni ? ' · 고유' : ''}</div>${gg ? `<b>${esc(gg.use || gg.base || '')}</b>${gg.uni ? `<div class="m">${esc(gg.base)}</div>` : ''}${gg.mods.slice(0, 5).map(m => `<div class="m">${esc(m)}</div>`).join('')}` : '<span class="muted">비어 있음</span>'}</div>`;
     };
     const card = (title, rows, cls = '') => `<div class="sim-card ${cls}"><div class="kind">${title}</div>${rows}</div>`;
     const gem = (z, cls) => card(esc(z.name), (z.sup.length ? z.sup.map(s => `<div class="m">· ${esc(s)}</div>`).join('') : '<div class="m muted">보조젬 없음</div>'), cls);
@@ -272,6 +278,26 @@
           <h3>전직 · ${esc(I.ascName)}</h3><div class="chips">${I.asc.map(n => `<span class="chip${n.t ? ' strong' : ''}">${esc(n.n)}</span>`).join('') || '<span class="muted">없음</span>'}</div></section>
       </div>
       <h3>패시브 트리 · 찍은 노드 ${I.passives}개</h3>${treeSvg()}`;
+  }
+  function gearView() {
+    if (!PLAN) return '<p class="empty">\'빌드 만들기\'를 누르면 장비 판단 결과가 나옵니다.</p>';
+    const L = PLAN, pc = v => (v >= 0 ? '+' : '') + Math.round(v * 100) + '%';
+    const col = (t, m) => `<td class="n">${fmt(m.dps)}</td><td class="n">${fmt(m.life)}</td><td class="n">${fmt(m.es)}</td><td class="n">${m.res.join(' / ')}</td><td class="n">${mm(m.clear)}</td><td class="n">${fmt(m.taken)}</td>`;
+    const seen = new Set();
+    const rows = L.rows.filter(z => z.m).sort((a, b) => (a.verdict === '착용' ? -1 : 0) - (b.verdict === '착용' ? -1 : 0) || a.dClear - b.dClear).filter(z => { const k = z.u.n; if (seen.has(k)) return false; seen.add(k); return true; });
+    const nNo = L.rows.filter(z => !z.m).length;
+    return `<h2>장비 판단</h2>
+      <h3>방어 방식: ${esc(L.dt.label)}</h3><p class="muted">${L.dt.why.map(esc).join(' · ')}</p>
+      <h3>비교 (${L.tier}티어 맵, 같은 지도 속성 ${L.seeds.length}판 평균)</h3>
+      <table class="sim"><tr><th>구성</th><th class="n">시트 DPS</th><th class="n">생명력</th><th class="n">보호막</th><th class="n">저항</th><th class="n">클리어</th><th class="n">받은 피해</th></tr>
+        <tr><td>지금 방식 (희귀, 생명력 옵션)</td>${col('', L.before)}</tr>
+        <tr><td>방어 방식 맞춘 희귀</td>${col('', L.base)}</tr>
+        <tr><td><b>+ 판단한 고유 ${Object.keys(L.uni).length}개</b></td>${col('', L.after)}</tr></table>
+      <h3>희귀 옵션 바꾼 내역</h3>${L.changes.length ? `<table class="sim">${L.changes.map(c => `<tr><td>${esc(c.sl)}</td><td>${esc(c.from)}</td><td>→ ${esc(c.to)}</td></tr>`).join('')}</table>` : '<p class="muted">바꾼 옵션 없음</p>'}
+      <h3>고유 후보 (시뮬레이션한 ${rows.length}종, 시너지가 없어 제외한 ${nNo}건은 생략)</h3>
+      <table class="sim"><tr><th>판정</th><th>칸</th><th>고유</th><th>근거</th><th>시너지</th><th class="n">시트 DPS</th><th class="n">클리어</th><th class="n">생명력+보호막</th><th>이유</th></tr>
+      ${rows.map(z => `<tr><td class="${z.verdict === '착용' ? 'ev-mine' : 'muted'}">${z.verdict}</td><td>${esc(z.sl)}</td><td>${esc(ko(z.u))}<div class="muted">${esc(z.u.n)}</div></td><td>${esc(z.basis || '-')}</td><td>${esc(z.syn.reasons.join(' · ') || '-')}${z.syn.minus.length ? `<div class="ev-hit">${esc(z.syn.minus.join(' · '))}</div>` : ''}</td><td class="n">${pc(z.dpsGain)}</td><td class="n">${pc(z.dClear)}</td><td class="n">${pc(z.dEhp)}</td><td>${esc(z.why)}</td></tr>`).join('')}</table>
+      <p class="muted">착용 기준: 시너지(주력 스킬과 조건·태그가 이어지고 클리어 3% 이상 빨라짐), 실제 딜(클리어 15% 이상 빨라짐), 생존(생명력+보호막 20% 이상 늘고 클리어가 3% 넘게 느려지지 않음). 칸마다 하나, 함께 넣어 나빠지면 뺍니다.</p>`;
   }
   let TREE = null;
   function treeSvg() {

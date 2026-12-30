@@ -57,6 +57,7 @@
       .sim-build { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; }
       .sim-gear { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "a b c" "d e f" "g h i" ". j ."; }
       .sim-slot, .sim-card { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 8px 10px; font-size: 12.5px; min-width: 0; }
+      .sim-slot.uni { border-color: #b5651d; } .sim-slot.uni b { color: #e8873a; }
       .sim-slot b { display: block; color: var(--accent); margin-bottom: 3px; }
       .sim-slot .m, .sim-card .m { color: var(--muted); overflow-wrap: anywhere; }
       .sim-slot .kind, .sim-card .kind { font-weight: 600; margin-bottom: 3px; }
@@ -169,6 +170,7 @@
     <footer id="footer"></footer>
     <script src="mechanics-data.js"></script>
     <script src="sim-core.js"></script>
+    <script src="gear-plan.js"></script>
     <script src="sim-viewer.js"></script>
     <script>
       (() => {

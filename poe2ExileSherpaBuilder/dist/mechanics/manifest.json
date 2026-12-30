@@ -1857,8 +1857,18 @@
     "monster_rule_records": 27,
     "pinnacle_boss_records": 8,
     "player_source_records": 1328,
-    "atlas_passive_records": 184,
-    "atlas_passives_for_map_simulation": 36,
+    "atlas_passive_records": 281,
+    "atlas_passives_by_tree": {
+      "abyss": 36,
+      "atlas": 81,
+      "breach": 33,
+      "delirium": 32,
+      "expedition": 25,
+      "ritual": 37,
+      "temple": 37
+    },
+    "atlas_points_total": 123,
+    "atlas_passives_for_map_simulation": 48,
     "player_sources_by_kind": {
       "abyssal_eye": 12,
       "charm_base": 13,
@@ -1969,7 +1979,7 @@
     "src/data/pob-mods/flask-charm.json",
     "src/data/pob-mods/mod-conds.json",
     "src/tools/mechanics/shrines.json",
-    "src/data/input/poe2db/poe2db-atlas-passives.json"
+    "src/data/input/poe2db/poe2db-atlas-tree-1.0.json"
   ],
   "files": [
     "index.html",

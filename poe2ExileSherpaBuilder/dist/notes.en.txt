@@ -1,3 +1,9 @@
+# 1.75.0 | 2026-12-31 | Change
+## Helper skills and gear Spirit in auto builds
+- Helper skills are now chosen by role (warcry, charge/resource generation, mark/curse, movement, buff spell, shield/block) instead of a fixed list, using gem tags and weapon requirements and how well each fits the main skill
+- Skills whose old rule names a condition (Seismic Cry for slams, Infernal Cry for melee, etc.) are left out when that condition doesn't hold
+- Removed the fixed +50 Spirit on body armour and amulet. Spirit gems are picked from act-reward Spirit first; gear Spirit is taken only when there are Spirit gems worth adding, and those gems are added. Otherwise that slot gets a resistance
+
 # 1.74.9 | 2026-12-29 | Add
 ## Estimated enemy damage added to Survival tab
 - Under "Largest hit" in the Survival tab, added an estimate of how hard the selected combat target (including bosses) hits on average, shown separately for non-chaos/chaos and compared as a % of what you survive

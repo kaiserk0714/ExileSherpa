@@ -2385,11 +2385,21 @@ function makeEngine(D, ASC, SPI) {
     return { main: out.slice(0, n), alt: out.slice(n, n + 3), lin };
   }
 
+  function gearSpirit(P, S) {
+    if (P.minion && P.g.sp > 0) return 100;
+    let extra = 0;
+    for (const z of [...S.add].filter(z => !z.main && z.c > 0).sort((a, b) => b.v / b.c - a.v / a.c)) {
+      if ((z.v * 30) / z.c < 15 || extra + z.c > 100 + S.left) continue;
+      extra += z.c;
+    }
+    const need = extra - S.left;
+    return need <= 0 ? 0 : need <= 50 ? 50 : 100;
+  }
   function spirit(P, o, extra) {
     const mainSp = P.g.sp || 0,
       camp = o.qp ? (o.lv >= 58 ? 100 : o.lv >= 40 ? 60 : o.lv >= 11 ? 30 : 0) : o.lv >= 65 ? 100 : o.lv >= 45 ? 60 : o.lv >= 12 ? 30 : 0,
       eff = extra.cut || 1,
-      budget = camp;
+      budget = camp + (extra.gear || 0);
     const has = r => !r || (P.k[r] && !P.minion);
     const ju = P.U.e,
       jl = ju
@@ -2733,8 +2743,8 @@ function makeEngine(D, ASC, SPI) {
       '갑옷',
       '갑옷',
       'Body Armour|' + sub,
-      [life(150), dfl(100), ['+50 to Spirit', '정신력 +50'], res('Fire', '화염', 40), res('Lightning', '번개', 40)],
-      '정신력 옵션이 있으면 지속 스킬을 하나 더 켤 수 있어요'
+      [life(150), dfl(100), P.spGear >= 100 ? ['+50 to Spirit', '정신력 +50'] : res('Cold', '냉기', 40), res('Fire', '화염', 40), res('Lightning', '번개', 40)],
+      P.spGear >= 100 ? '정신력을 챙겨 지속 스킬을 더 켜요' : '생명력·저항'
     );
     slot(
       'Gloves',
@@ -2785,11 +2795,11 @@ function makeEngine(D, ASC, SPI) {
                   ? ['Projectile', '투사체']
                   : ['Melee', '근접']
         ),
-        ['+50 to Spirit', '정신력 +50'],
+        P.spGear >= 50 ? ['+50 to Spirit', '정신력 +50'] : res('Chaos', '카오스', 25),
         life(80),
         P.crit ? ['30% increased Critical Damage Bonus', '치명타 피해 보너스 30% 증가'] : [`+30 to ${at[0]}`, `${at[1]} +30`]
       ],
-      '스킬 레벨 + 정신력이 핵심'
+      P.spGear >= 50 ? '스킬 레벨 + 정신력이 핵심' : '스킬 레벨이 핵심'
     );
     slot(
       'Ring 1',
@@ -3138,6 +3148,60 @@ function makeEngine(D, ASC, SPI) {
     ['Disengage', P => (P.weapon === 'spear' ? 8 : 0), '이동·격분 충전'],
     ['Shadowstep', P => (P.weapon === 'dagger' ? 11 : 0), '이동·기습']
   ];
+  // 보조 스킬: 고정 목록 대신 역할 칸을 두고, 칸마다 젬 태그로 후보를 정해 주력과 맞는 정도로 점수를 매긴다
+  // 칸: 함성, 충전·자원 생성, 표식·저주, 이동기, 버프 주문, 방패·막기. 칸마다 정해진 수까지 넣는다 (함성 2, 버프 2, 나머지 1)
+  // FRIEND의 점수는 근거가 있는 경우(계산이 아는 효과 등)에 더하는 가산점으로만 쓴다
+  const WNAME = {
+    bow: 'Bow', crossbow: 'Crossbow', spear: 'Spear', sword1: 'One Hand Sword', sword2: 'Two Hand Sword', talisman: 'Talisman',
+    dagger: 'Dagger', mace1: 'One Hand Mace', mace2: 'Two Hand Mace', quarterstaff: 'Quarterstaff', wand: 'Wand', staff: 'Staff',
+    sceptre: 'Sceptre', flail: 'Flail', claw: 'Claw', axe1: 'One Hand Axe', axe2: 'Two Hand Axe'
+  };
+  const CASTER_W = /wand|staff|sceptre|unarmed/;
+  function wFits(g, P) {
+    const w = g.w || '';
+    if (!w) return true;
+    if (/Armoured Shield|Shield/.test(w) && !/Martial|Melee/.test(w)) return !!P.shield;
+    if (/Any Martial/.test(w)) return !CASTER_W.test(P.weapon) || P.weapon === 'unarmed' && /Unarmed/.test(w);
+    if (/Any Melee/.test(w)) return !!P.k.melee || /Unarmed/.test(w) && P.weapon === 'unarmed';
+    const n = WNAME[P.weapon];
+    return !!n && w.split(/,\s*|\s+or\s+/).some(x => x.trim() === n);
+  }
+  const ROLES = [
+    ['cry', '함성', 2, g => g.st.includes('Warcry')],
+    ['gen', '충전·자원 생성', 1, g => g.st.some(t => /^Generates(Charges|Infusion|Energy)$/.test(t))],
+    ['mark', '표식·저주', 1, g => g.st.includes('Mark') || g.st.includes('AppliesCurse')],
+    ['move', '이동기', 1, g => g.st.includes('Travel') || g.st.includes('Jumping') || g.st.includes('DodgeReplacement')],
+    ['buff', '버프 주문', 2, g => g.st.includes('Buff') && !g.st.includes('Persistent') && !g.st.includes('Warcry') && !g.st.includes('Mark') && !g.st.includes('AppliesCurse') && !(g.sp > 0)],
+    ['guard', '방패·막기', 1, g => g.st.includes('ShieldSkill') || g.st.includes('ActiveBlock')]
+  ];
+  const ELS = ['Fire', 'Cold', 'Lightning', 'Chaos', 'Physical'];
+  function friendScore(role, g, P) {
+    const st = g.st, M = P.g.st || [];
+    if (P.minion && !st.includes('Minion') && role !== 'move' && role !== 'mark') return 0;
+    let v = 6;
+    const elHit = ELS.find(e => st.includes(e) && (P.el[e.toLowerCase()] || 0) >= 0.3);
+    if (elHit) v += 4;
+    if (role === 'cry') v += (st.includes('EmpowersOtherSkill') && P.k.attack ? 5 : 0) + (P.k.melee ? 2 : 0) - (P.k.spell && !P.k.attack ? 6 : 0);
+    if (role === 'gen') {
+      // 주력이 충전·주입을 쓸 때만 넣는다. 표식은 표식 칸에서 고르고, 같은 무기로 쓰는 공격을 먼저
+      const need = M.some(t => /RequiresCharges|ConsumesCharges|Consumes(Frenzy|Endurance|Power)Charges|ConsumesInfusion/.test(t));
+      if (!need) return 0;
+      return 14 + (st.includes('Mark') ? -4 : 0) + (P.k.melee && st.includes('Melee') ? 2 : 0) + (elHit ? 2 : 0);
+    }
+    if (role === 'mark') v += P.k.attack && st.includes('Mark') ? 3 : P.k.spell && st.includes('AppliesCurse') ? 3 : -3;
+    if (role === 'move') v += 2;
+    if (role === 'buff') v += st.includes('HasUsageCondition') ? 0 : 1;
+    if (role === 'guard') v += P.shield ? 4 : -99;
+    if (st.includes('Minion') && !P.minion) v -= 99;
+    if (st.includes('SummonsTotem') && !P.k.totem) v -= 99;
+    // 예전 규칙이 맞는 조건을 따로 적어 둔 스킬(지진 함성은 강타, 지옥불 함성은 근접 등)은 그 조건이 안 맞으면 뺀다
+    const f = FRIEND.find(q => q[0] === g.n);
+    if (f) {
+      const fv = +f[1](P) || 0;
+      v += fv > 0 ? fv * 0.5 : -8;
+    }
+    return v;
+  }
   function friends(P) {
     const u = P.U.e;
     if (u) {
@@ -3151,10 +3215,30 @@ function makeEngine(D, ASC, SPI) {
         .slice(0, 5);
       if (L.length) return L;
     }
-    return FRIEND.map(([n, f, k]) => ({ g: D.G.find(g => g.n === n), v: +f(P) || 0, k }))
+    // 예전 규칙에서 점수가 난 스킬(계산이 효과를 아는 것 포함). 빌드 최적화는 이것만 보고 한다
+    return FRIEND.map(([n, f, k]) => ({ g: D.G.find(g => g.n === n), v: +f(P) || 0, k, role: 'rule' }))
       .filter(z => z.g && z.v >= 6 && z.g.n !== P.g.n)
       .sort((a, b) => b.v - a.v)
       .slice(0, 4);
+  }
+  // 역할 칸 보조 스킬: 최적화가 끝난 뒤 덧붙인다 (계산이 효과를 모르는 스킬이 패시브·보조젬 탐색을 흔들지 않게)
+  function friendsRole(P, have) {
+    const pool = D.G0.filter(g => g.n !== P.g.n && !(g.sp > 0) && g.st && wFits(g, P));
+    const out = [], used = new Set(have.map(z => z.g.n));
+    for (const [key, label, max, is] of ROLES) {
+      const C = pool
+        .filter(g => !used.has(g.n) && is(g))
+        .map(g => ({ g, v: friendScore(key, g, P) }))
+        .filter(z => z.v >= 8)
+        .sort((a, b) => b.v - a.v)
+        .slice(0, max);
+      for (const z of C) {
+        used.add(z.g.n);
+        const f = FRIEND.find(q => q[0] === z.g.n);
+        out.push({ g: z.g, v: Math.round(z.v), k: `${label}${f && f[2] ? ' · ' + f[2] : ''}`, role: key });
+      }
+    }
+    return out;
   }
 
   const opt = {};
@@ -3354,8 +3438,11 @@ function makeEngine(D, ASC, SPI) {
     const A = ascend(P, o),
       notable = A.order.map(i => AN[o.asc].get(i).n);
     const ex = { cut: notable.includes('A Solid Plan') ? 0.5 : 1 };
-    const S = spirit(P, o, ex),
-      U0 = supports(P, P.g),
+    // 정신력: 액트 보상만으로 먼저 고르고, 더 넣을 만한 정신력 젬(정신력 30당 점수 15 이상)이 있을 때만 장비에서 정신력을 챙긴다
+    let S = spirit(P, o, ex);
+    P.spGear = gearSpirit(P, S);
+    if (P.spGear) S = spirit(P, o, { ...ex, gear: P.spGear });
+    const U0 = supports(P, P.g),
       E = gear(P, o),
       F = friends(P);
     if (notable.includes('Lead me through Grace...')) for (const s of E) s.mods = s.mods.filter(m => !/Spirit/.test(m[0]));
@@ -3477,6 +3564,8 @@ function makeEngine(D, ASC, SPI) {
         Object.assign(R, bk);
       }
     }
+    // 역할 칸 보조 스킬을 덧붙인다
+    if (!(P.U && P.U.e)) R.F = [...R.F, ...friendsRole(P, R.F).map(wsub)];
     return R;
   }
   // 최근 조건 몇 개의 결과를 남겨 두고(두 빌드를 오갈 때), 같은 조건으로 다시 부르면 앞서 만든 결과를 복사해 준다. D의 객체는 그대로 가리킨다

@@ -6,8 +6,8 @@
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const fmt = v => (v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e4 ? (v / 1e3).toFixed(1) + 'k' : Math.round(v).toLocaleString());
   const mm = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  const SUB = [['site', '빌드 (사이트 화면)'], ['log', '진행 기록'], ['kills', '처치 통계'], ['triggers', '발동 집계'], ['usage', '빌드 사용 내역'], ['map', '지도 속성']];
-  let P = null, B = null, last = null, sub = 'site', loading = null;
+  const SUB = [['build', '빌드'], ['log', '진행 기록'], ['kills', '처치 통계'], ['triggers', '발동 집계'], ['usage', '빌드 사용 내역'], ['map', '지도 속성']];
+  let P = null, B = null, last = null, sub = 'build', loading = null, EN = null;
 
   function mount() {
     const nav = document.querySelector('nav.entity-tabs');
@@ -23,26 +23,37 @@
     root.hidden = true;
     root.innerHTML = `
       <div class="subnav-shell">
-        <strong>시뮬레이션 설정</strong>
+        <strong>빌드</strong>
+        <div class="controls" style="margin-top:0">
+          <label class="sim-lab">직업 <select id="sim-cls"></select></label>
+          <label class="sim-lab">전직 <select id="sim-asc"></select></label>
+          <label class="sim-lab">주력 스킬 <select id="sim-main"></select></label>
+          <label class="sim-lab">레벨 <select id="sim-lv">${[100, 95, 90, 85, 80].map(v => `<option${v === 95 ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
+          <button type="button" class="stats-toggle" id="sim-gen">빌드 만들기</button>
+        </div>
+        <div class="controls" style="margin-top:6px">
+          ${[1, 2, 3].map(k => `<label class="sim-lab">호신부 ${k} <select class="sim-charm" data-k="${k}"></select></label>`).join('')}
+        </div>
+        <strong style="display:block;margin-top:10px">시뮬레이션 설정</strong>
         <div class="controls" style="margin-top:0">
           <label class="sim-lab">맵 티어 <select id="sim-tier">${Array.from({ length: 16 }, (_, i) => `<option value="${i + 1}"${i + 1 === 15 ? ' selected' : ''}>${i + 1}티어 (지역 레벨 ${65 + i})</option>`).join('')}</select></label>
           <label class="sim-lab">몬스터 수 <select id="sim-mode"><option value="avg">평균 (일반 1,500~2,000)</option><option value="max">최대 (일반 3,000~4,000)</option></select></label>
           <label class="sim-lab">맵 <select id="sim-map"><option value="">무작위</option></select></label>
-          <button type="button" class="stats-toggle" id="sim-read">빌드 읽기</button>
           <button type="button" class="folder-button" id="sim-run">시뮬레이션 실행</button>
         </div>
-        <p class="muted" id="sim-msg" role="status" style="margin:8px 0 0">직업·전직·주력 스킬은 '빌드 (사이트 화면)'에서 고르세요. 고른 뒤 '빌드 읽기'를 누르면 그 빌드로 시뮬레이션합니다. 지도 속성은 실행할 때마다 무작위로 정해집니다.</p>
+        <p class="muted" id="sim-msg" role="status" style="margin:8px 0 0">직업·전직·주력 스킬을 고르고 '빌드 만들기'를 누르세요. 지도 속성은 실행할 때마다 무작위로 정해집니다.</p>
       </div>
       <div class="stats" id="sim-stats"></div>
       <nav class="sim-sub" aria-label="시뮬레이션 하위 탭">${SUB.map(([k, t]) => `<button type="button" data-sim-sub="${k}" aria-pressed="${k === sub}">${t}</button>`).join('')}</nav>
-      <div id="sim-site" class="sim-pane"><iframe id="sim-frame" title="사이트 빌드 화면" src="../index.html"></iframe></div>
-      <div id="sim-body" class="detail sim-pane" hidden></div>`;
+      <div id="sim-body" class="detail sim-pane"></div>`;
     const panels = $('#panels');
     panels.parentNode.insertBefore(root, panels);
     btn.addEventListener('click', () => show(true));
     document.querySelectorAll('[data-entity-type]').forEach(b => b.addEventListener('click', () => show(false)));
     root.querySelectorAll('[data-sim-sub]').forEach(b => b.addEventListener('click', () => { sub = b.dataset.simSub; paint(); }));
-    $('#sim-read').addEventListener('click', () => readBuild(true));
+    $('#sim-gen').addEventListener('click', makeBuild);
+    $('#sim-cls').addEventListener('change', () => fillAsc());
+    $('#sim-asc').addEventListener('change', () => fillMain());
     $('#sim-run').addEventListener('click', runOnce);
   }
 
@@ -76,77 +87,105 @@
         lines('monster-levels.jsonl'), lines('monster-details.jsonl'), lines('world-areas.jsonl'), lines('monster-rules.jsonl'),
         lines('waystone-mods.jsonl'), lines('monster-mod-pool.jsonl'), lines('player-sources.jsonl'), fetch('manifest.json').then(r => r.json())
       ]);
+      await loadEngine();
       P = SimCore.prepare({ levels, monsters, areas, rules, waystone, modPool, players, calibration: manifest.counts.pinnacle_life_calibration });
       $('#sim-map').innerHTML = '<option value="">무작위</option>' + [...P.maps].sort((a, b) => a.base_name.localeCompare(b.base_name)).map(m => `<option value="${esc(m.id)}">${esc(m.base_name)} (몬스터 ${m.monster_ids.length})</option>`).join('');
+      fillCharms();
+      fillCls();
       say(`자료 준비 완료 · 맵 ${P.maps.length}곳, 몬스터 ${P.monsters.size}종, 경로석 옵션 ${P.waystone.length}개, 희귀 수정자 ${P.rareMods.length}개, 성소 ${P.shrines.length}종`);
     })().catch(e => { say('시뮬레이션 자료를 읽지 못했습니다: ' + e.message, 'error'); loading = null; });
     return loading;
   }
 
-  // 사이트 창의 현재 빌드를 읽는다 (같은 주소라 사이트의 전역 상태를 바로 읽을 수 있다)
-  function readBuild(verbose) {
-    const win = $('#sim-frame').contentWindow;
-    let ev;
-    try { ev = s => win.eval(s); ev('1'); } catch (e) { say('사이트 화면에 접근하지 못했습니다. 뷰어를 사이트와 같은 주소에서 열어야 합니다.', 'error'); return null; }
-    const r = ev('typeof r === "undefined" ? null : r');
-    if (!r || !r.P || !r.P.g) { if (verbose) say("사이트 화면에서 직업·전직·주력 스킬을 골라 빌드를 먼저 만드세요.", 'error'); return null; }
-    const K = ev('K'), E = ev('E'), S = ev('S'), nodes = ev('nodes'), WU = ev('typeof WU === "undefined" ? {} : WU') || {};
-    const ON = { ...K.ON };
-    for (const k of Object.keys(K.ON)) delete K.ON[k];
-    let x, d, gains;
-    try {
-      const o = { boss: 0, q: S.q, uni: WU, part: null };
-      x = K.calc(r, o, nodes);
-      d = K.dfn(r, nodes, WU, null);
-      gains = x ? SimCore.conditionGains(K, r, o, nodes, x) : [];
-    } finally {
-      for (const k of Object.keys(K.ON)) delete K.ON[k];
-      Object.assign(K.ON, ON);
+  // 사이트와 같은 계산 파일(../engine.js 등)과 자료(../data.json)를 불러 빌드를 직접 만든다
+  async function loadEngine() {
+    if (EN) return EN;
+    const files = ['engine', 'calc', 'sets', 'resist', 'import', 'roles', 'advise', 'spirit', 'export', 'def'];
+    for (const f of files) {
+      await new Promise((ok, no) => { const el = document.createElement('script'); el.src = `../${f}.js?v=${Date.now() >> 20}`; el.onload = ok; el.onerror = () => no(new Error(f + '.js')); document.head.append(el); });
     }
-    if (!x) { say('이 빌드는 DPS를 계산할 수 없습니다.', 'error'); return null; }
-    const nm = z => (z && (z.k || z.n)) || '';
-    const charms = [];
+    const D = (await (await fetch('../data.json')).json())[0];
+    D.G0 = D.G;
+    D.G = [...D.G, ...(D.GR || [])];
+    const E = makeEngine(D, D.ASC, D.SPI), K = makeCalc(D, E);
+    K.dfn = makeDef(D, E);
+    E.opt.pickSup = K.pickSup;
+    E.opt.nodeVal = K.nodeVal;
+    E.opt.objective = K.objective;
+    EN = { D, E, K };
+    return EN;
+  }
+  const ko = z => (z && (z.k || z.n)) || '';
+  function fillCls() {
+    $('#sim-cls').innerHTML = EN.D.C.map((c, i) => `<option value="${i}">${esc(c.n)}</option>`).join('');
+    fillAsc();
+  }
+  function fillAsc() {
+    const c = EN.D.C[+$('#sim-cls').value];
+    $('#sim-asc').innerHTML = c.as_.map(a => `<option value="${esc(a[0])}">${esc(a[0])}</option>`).join('');
+    fillMain();
+  }
+  function fillMain() {
+    const { D, E } = EN, c = D.C[+$('#sim-cls').value], asc = $('#sim-asc').value;
+    const list = D.G0.filter(g => E.isMain(g) && E.weaponsFor(g, c.n, asc).length).sort((a, b) => ko(a).localeCompare(ko(b), 'ko'));
+    $('#sim-main').innerHTML = list.map(g => `<option value="${D.G.indexOf(g)}">${esc(ko(g))} (${esc(g.n)})</option>`).join('');
+  }
+  function fillCharms() {
+    const opts = '<option value="">없음</option>' + P.charmBases.map(b => `<option>${esc(b.name)}</option>`).join('');
+    const def = ['Thawing Charm', 'Staunching Charm', 'Silver Charm'];
+    document.querySelectorAll('.sim-charm').forEach((el, i) => { el.innerHTML = opts; el.value = P.charmBases.some(b => b.name === def[i]) ? def[i] : ''; });
+  }
+  function charmsPicked() {
+    return [...document.querySelectorAll('.sim-charm')].map(el => P.charmBases.find(b => b.name === el.value)).filter(Boolean)
+      .map(b => ({ name: b.name, event: b.trigger_event, used: b.values.charges_used, max: b.values.charges_max, duration: b.values.duration, buff: b.text.join(', '), trigger: b.trigger_text }));
+  }
+
+  async function makeBuild() {
+    await loadData();
+    if (!EN) return;
+    const { D, E, K } = EN, cls = +$('#sim-cls').value, c = D.C[cls], asc = $('#sim-asc').value, main = +$('#sim-main').value, g = D.G[main];
+    say(`빌드를 만드는 중입니다 · ${c.n}/${asc} · ${ko(g)} (몇 초 걸립니다)`);
+    await new Promise(r => setTimeout(r, 30));
+    let r;
     try {
-      const n = ev('typeof chN === "function" ? chN() : 0');
-      for (let k = 1; k <= n; k++) {
-        const c = ev(`chAt(${k})`);
-        if (!c) continue;
-        const base = P && P.charmBases.find(b => b.name === (c.b || ''));
-        if (base) charms.push({ name: base.name, event: base.trigger_event, used: base.values.charges_used, max: base.values.charges_max, duration: base.values.duration, buff: base.text.join(', '), trigger: base.trigger_text });
-        else if (c.u) charms.push({ name: c.u, event: null, used: 99, max: 0, duration: 0, buff: '고유 호신부 (발동 조건은 아직 계산하지 않음)' });
-      }
-    } catch (e) { /* 호신부 칸을 읽지 못하면 빈 채로 */ }
-    const supOf = z => (z.sup || []).map(s => nm(s.s || s)).filter(Boolean);
-    const asc = r.o && r.o.asc;
-    const ascNodes = (r.A && r.A.order || []).map(id => { const nd = E.AN && E.AN[asc] && E.AN[asc].get(id); return nd ? nd.n : String(id); });
-    const gear = (r.E || []).map(e => ({ sl: e.sl, base: Array.isArray(e.base) ? e.base[1] || e.base[0] : e.base, use: e.use, mods: (e.mods || []).map(m => (Array.isArray(m) ? m[0] : m)) }));
+      r = E.generate({ cls, asc, main, lv: +$('#sim-lv').value, style: 'bal', weapon: E.weaponsFor(g, c.n, asc)[0], boost: [], uni: 1, qp: 0 });
+    } catch (e) { say('빌드를 만들지 못했습니다: ' + e.message, 'error'); return; }
+    const nodes = r.T.order, o = { boss: 0, q: 0, uni: {}, part: null };
+    const x = K.calc(r, o, nodes), d = K.dfn(r, nodes, {}, null);
+    if (!x) { say('이 빌드는 DPS를 계산할 수 없습니다.', 'error'); return; }
+    const gains = SimCore.conditionGains(K, r, o, nodes, x);
+    const supOf = z => (z.sup || []).map(s => ko(s.s || s)).filter(Boolean);
+    const gear = (r.E || []).map(e => ({ sl: e.sl, base: Array.isArray(e.base) ? e.base[1] || e.base[0] : e.base, use: e.use, why: e.why, mods: (e.mods || []).map(m => (Array.isArray(m) ? m[1] || m[0] : m)), en: (e.mods || []).map(m => (Array.isArray(m) ? m[0] : m)) }));
+    const AN = E.AN[asc];
     B = {
-      name: `${D_cls(S, ev)} · ${nm(r.P.g)}`,
-      x, d, gains, tags: r.P.g.st || [], rate: x.a.rate || 1, charms,
+      name: `${c.n}/${asc} · ${ko(g)}`,
+      x, d, gains, tags: g.st || [], rate: x.a.rate || 1, charms: charmsPicked(),
+      tree: { nodes: new Set(nodes) },
       info: {
-        main: { name: nm(r.P.g), en: r.P.g.n, sup: (r.U && r.U.main || []).map(s => nm(s.s || s)).filter(Boolean) },
-        helpers: (r.F || []).map(z => ({ name: nm(z.g), sup: supOf(z), off: !!z.off })),
-        spirit: (r.S && r.S.use || []).map(z => ({ name: nm(z.g), sup: supOf(z), off: !!z.off })),
-        gear, granted: gear.flatMap(g => g.mods.filter(m => /Grants Skill|Trigger/i.test(m)).map(m => ({ sl: g.sl, line: m }))),
-        asc: ascNodes, ascName: asc, passives: nodes.length,
-        sheet: { dps: x.a.dps, dpsAll: x.b.dps, life: d.life, es: d.es, ms: d.ms, res: d.res, ar: d.ar, ev: d.ev, maxHit: d.ph }
+        main: { name: ko(g), en: g.n, sup: (r.U && r.U.main || []).map(s => ko(s.s || s)).filter(Boolean) },
+        helpers: (r.F || []).map(z => ({ name: ko(z.g), sup: supOf(z) })),
+        spirit: (r.S && r.S.use || []).map(z => ({ name: ko(z.g), sup: supOf(z) })),
+        gear,
+        granted: gear.flatMap(gg => gg.en.map((m, k) => (/Grants? (Level \d+ )?Skill|Trigger/i.test(m) ? { sl: gg.sl, line: gg.mods[k] } : null)).filter(Boolean)),
+        asc: (r.A && r.A.order || []).map(id => { const nd = AN && AN.get(id); return nd ? { n: ko(nd), t: nd.t } : null; }).filter(Boolean),
+        ascName: asc, passives: nodes.length,
+        sheet: { dps: x.a.dps, dpsAll: x.b.dps, life: d.life, es: d.es, ms: d.ms, res: d.res }
       }
     };
-    if (verbose) say(`빌드를 읽었습니다 · ${B.name} · 시트 DPS ${fmt(x.a.dps)} · 생명력+보호막 ${fmt(d.life + d.es)} · 이동 속도 ${Math.round(d.ms * 100)}% · 조건부 효과 ${gains.length}묶음 · 호신부 ${charms.length}개`);
+    last = null;
+    sub = 'build';
+    say(`빌드 완성 · ${B.name} · 시트 DPS ${fmt(x.a.dps)} · 생명력+보호막 ${fmt(d.life + d.es)} · 이동 속도 ${Math.round(d.ms * 100)}% · 조건부 효과 ${gains.length}묶음`);
     paint();
-    return B;
-  }
-  function D_cls(S, ev) {
-    try { const D = ev('D'); return `${(D.C[S.cls] || {}).n || ''}/${S.asc || ''}`; } catch (e) { return ''; }
   }
 
   async function runOnce() {
     await loadData();
     if (!P) return;
-    if (!readBuild(false) && !B) { say("사이트 화면에서 빌드를 먼저 만드세요.", 'error'); return; }
+    if (!B) { say("'빌드 만들기'를 먼저 누르세요.", 'error'); return; }
+    B.charms = charmsPicked();
     last = SimCore.run(B, P, { tier: +$('#sim-tier').value, mode: $('#sim-mode').value, mapId: $('#sim-map').value || null, seed: (Math.random() * 1e9) | 0 });
     say(`한 판 완료 · ${B.name} · ${last.map} · 클리어 ${mm(last.total)}`);
-    if (sub === 'site') sub = 'log';
+    if (sub === 'build') sub = 'log';
     paint();
   }
 
@@ -155,15 +194,12 @@
     const root = $('#sim-root');
     if (!root || root.hidden) return;
     root.querySelectorAll('[data-sim-sub]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.simSub === sub)));
-    $('#sim-site').hidden = sub !== 'site';
-    $('#sim-body').hidden = sub === 'site';
     const R = last;
     $('#sim-stats').innerHTML = R
       ? [stat(mm(R.total), '클리어 시간'), stat(R.stats.normal.n.toLocaleString(), '일반 처치'), stat(R.stats.magic.n, '마법 처치'), stat(R.stats.rare.n, '희귀 처치'), stat(R.stats.unique.n, '맵 보스 처치'),
-        stat(fmt(B.x.a.dps * (1 + 0)), '시트 DPS'), stat(fmt(R.biggest.v), `가장 큰 한 방 (풀 ${fmt(R.pool)})`), stat(Math.round((R.uptime.moving || 0) * 100) + '%', '이동 비율'), stat(R.shrines.length, '성소')].join('')
+        stat(fmt(B.x.a.dps), '시트 DPS'), stat(fmt(R.biggest.v), `가장 큰 한 방 (풀 ${fmt(R.pool)})`), stat(Math.round((R.uptime.moving || 0) * 100) + '%', '이동 비율'), stat(R.shrines.length, '성소')].join('')
       : B ? [stat(fmt(B.x.a.dps), '시트 DPS'), stat(fmt(B.d.life + B.d.es), '생명력+보호막'), stat(Math.round(B.d.ms * 100) + '%', '이동 속도'), stat(B.gains.length, '조건부 효과 묶음')].join('') : '';
-    if (sub === 'site') return;
-    $('#sim-body').innerHTML = (sub === 'usage' ? usage() : !R ? '<p class="empty">시뮬레이션 실행을 누르면 결과가 나옵니다.</p>' : { log: logView, kills: killView, triggers: trigView, map: mapView }[sub]());
+    $('#sim-body').innerHTML = (sub === 'build' ? buildView() : sub === 'usage' ? usage() : !R ? '<p class="empty">시뮬레이션 실행을 누르면 결과가 나옵니다.</p>' : { log: logView, kills: killView, triggers: trigView, map: mapView }[sub]());
   }
 
   function logView() {
@@ -208,7 +244,50 @@
       <h3>장비</h3>${list(I.gear.map(g => `<tr><td>${esc(g.sl)}</td><td>${esc(g.use || g.base || '')}</td><td>${esc(g.mods.slice(0, 6).join(' · '))}</td></tr>`), ['칸', '아이템', '옵션'])}
       <h3>장비 부여 스킬</h3>${list(I.granted.map(g => `<tr><td>${esc(g.sl)}</td><td>${esc(g.line)}</td></tr>`), ['칸', '문구'])}
       <h3>전직 (${esc(I.ascName || '')})</h3><div class="chips">${I.asc.map(n => `<span class="chip">${esc(n)}</span>`).join('') || '<span class="muted">없음</span>'}</div>
-      <h3>패시브</h3><p>찍은 노드 ${I.passives}개 · 트리 그림은 '빌드 (사이트 화면)'의 패시브 화면에서 봅니다.</p>`;
+      <h3>패시브</h3><p>찍은 노드 ${I.passives}개 · 트리 그림은 '빌드' 탭에서 봅니다.</p>`;
+  }
+
+  // 빌드 한눈에 보기: 장비 칸, 스킬 묶음, 전직, 패시브 트리 그림
+  const SLOT_ORDER = [['무기', 'a'], ['투구', 'b'], ['보조', 'c'], ['반지', 'd'], ['갑옷', 'e'], ['반지', 'f'], ['장갑', 'g'], ['허리띠', 'h'], ['장화', 'i'], ['목걸이', 'j']];
+  function buildView() {
+    if (!B) return '<p class="empty">직업·전직·주력 스킬을 고르고 \'빌드 만들기\'를 누르세요.</p>';
+    const I = B.info, used = {};
+    const slot = (sl, area) => {
+      const list = I.gear.filter(gg => gg.sl === sl), gg = list[used[sl] = (used[sl] || 0)];
+      used[sl]++;
+      return `<div class="sim-slot" style="grid-area:${area}"><div class="kind">${esc(sl)}</div>${gg ? `<b>${esc(gg.use || gg.base || '')}</b>${gg.mods.slice(0, 5).map(m => `<div class="m">${esc(m)}</div>`).join('')}` : '<span class="muted">비어 있음</span>'}</div>`;
+    };
+    const card = (title, rows, cls = '') => `<div class="sim-card ${cls}"><div class="kind">${title}</div>${rows}</div>`;
+    const gem = (z, cls) => card(esc(z.name), (z.sup.length ? z.sup.map(s => `<div class="m">· ${esc(s)}</div>`).join('') : '<div class="m muted">보조젬 없음</div>'), cls);
+    return `<p class="muted">${esc(B.name)} · 시트 DPS ${fmt(I.sheet.dps)} (조건 모두 켬 ${fmt(I.sheet.dpsAll)}) · 생명력 ${fmt(I.sheet.life)} · 보호막 ${fmt(I.sheet.es)} · 이동 속도 ${Math.round(I.sheet.ms * 100)}% · 저항 ${I.sheet.res.join(' / ')}</p>
+      <div class="sim-build">
+        <section><h3>장비</h3><div class="sim-gear">${SLOT_ORDER.map(([sl, a]) => slot(sl, a)).join('')}</div>
+          <h3>호신부</h3><div class="chips">${B.charms.map(c => `<span class="chip">${esc(c.name)} · ${esc(c.trigger || '')}</span>`).join('') || '<span class="muted">없음</span>'}</div>
+          <h3>장비 부여 스킬</h3><div class="chips">${I.granted.map(gg => `<span class="chip">${esc(gg.sl)} · ${esc(gg.line)}</span>`).join('') || '<span class="muted">없음</span>'}</div></section>
+        <section><h3>스킬</h3><div class="sim-gems">${gem(I.main, 'main')}${I.helpers.map(h => gem(h, '')).join('')}</div>
+          <h3>정신력 젬</h3><div class="sim-gems">${I.spirit.map(h => gem(h, 'spirit')).join('') || '<span class="muted">없음</span>'}</div>
+          <h3>전직 · ${esc(I.ascName)}</h3><div class="chips">${I.asc.map(n => `<span class="chip${n.t ? ' strong' : ''}">${esc(n.n)}</span>`).join('') || '<span class="muted">없음</span>'}</div></section>
+      </div>
+      <h3>패시브 트리 · 찍은 노드 ${I.passives}개</h3>${treeSvg()}`;
+  }
+  let TREE = null;
+  function treeSvg() {
+    const N = EN.E.N;
+    if (!TREE) {
+      const pts = [], edges = [];
+      for (const n of N.values()) {
+        pts.push(n);
+        for (const a of n.a || []) if (a > n.id && N.has(a)) edges.push([n.id, a]);
+      }
+      TREE = { pts, edges };
+    }
+    const on = B.tree.nodes, X = v => ((v + 13000) / 26000) * 1000, Y = v => ((v + 12700) / 25600) * 1000;
+    const line = (a, b, c) => { const p = N.get(a), q = N.get(b); return `<line x1="${X(p.x).toFixed(1)}" y1="${Y(p.y).toFixed(1)}" x2="${X(q.x).toFixed(1)}" y2="${Y(q.y).toFixed(1)}" class="${c}"/>`; };
+    const dim = TREE.edges.filter(([a, b]) => !(on.has(a) && on.has(b))).map(([a, b]) => line(a, b, 'te')).join('');
+    const lit = TREE.edges.filter(([a, b]) => on.has(a) && on.has(b)).map(([a, b]) => line(a, b, 'ton')).join('');
+    const dot = n => `<circle cx="${X(n.x).toFixed(1)}" cy="${Y(n.y).toFixed(1)}" r="${n.t === 2 ? 6 : n.t === 1 ? 4 : 2.2}" class="${on.has(n.id) ? 'non' : 'nd'}${n.t ? ' big' : ''}"><title>${esc(ko(n))}</title></circle>`;
+    return `<svg class="sim-tree" viewBox="0 0 1000 1000" role="img" aria-label="패시브 트리에서 찍은 노드">${dim}${lit}${TREE.pts.filter(n => !on.has(n.id)).map(dot).join('')}${TREE.pts.filter(n => on.has(n.id)).map(dot).join('')}</svg>
+      <p class="muted">밝은 점과 선이 찍은 노드입니다. 큰 점은 특화·핵심 노드입니다. 점에 마우스를 올리면 이름이 나옵니다.</p>`;
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();

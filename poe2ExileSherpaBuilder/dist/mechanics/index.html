@@ -54,7 +54,18 @@
       .sim-sub { display: flex; gap: 6px; flex-wrap: wrap; }
       .sim-sub button { background: var(--panel); border: 1px solid var(--line); color: var(--text); padding: 6px 12px; border-radius: 6px; cursor: pointer; }
       .sim-sub button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
-      #sim-frame { width: 100%; height: calc(100vh - 300px); min-height: 720px; border: 1px solid var(--line); border-radius: 8px; background: #000; }
+      .sim-build { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; }
+      .sim-gear { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "a b c" "d e f" "g h i" ". j ."; }
+      .sim-slot, .sim-card { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 8px 10px; font-size: 12.5px; min-width: 0; }
+      .sim-slot b { display: block; color: var(--accent); margin-bottom: 3px; }
+      .sim-slot .m, .sim-card .m { color: var(--muted); overflow-wrap: anywhere; }
+      .sim-slot .kind, .sim-card .kind { font-weight: 600; margin-bottom: 3px; }
+      .sim-gems { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sim-card.main { border-color: var(--accent); } .sim-card.spirit { border-color: #6a5a8a; }
+      .chip.strong { border-color: var(--accent); color: var(--accent); }
+      .sim-tree { width: 100%; max-width: 760px; display: block; margin: 0 auto; background: #0f0d0b; border: 1px solid var(--line); border-radius: 8px; }
+      .sim-tree .te { stroke: #2c251e; stroke-width: 1; } .sim-tree .ton { stroke: var(--accent); stroke-width: 2.5; }
+      .sim-tree .nd { fill: #3a3026; } .sim-tree .nd.big { fill: #4d4033; } .sim-tree .non { fill: #ffd28a; }
       .sim-pane[hidden] { display: none; }
       .sim-log { font-family: ui-monospace, Consolas, monospace; font-size: 13px; max-height: calc(100vh - 340px); overflow: auto; }
       .sim-log .line { display: grid; grid-template-columns: 52px 1fr; gap: 8px; padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,.04); }
@@ -158,7 +169,7 @@
     <footer id="footer"></footer>
     <script src="mechanics-data.js"></script>
     <script src="sim-core.js?v=a38672e9"></script>
-    <script src="sim-viewer.js?v=fac40c1f"></script>
+    <script src="sim-viewer.js?v=646e3e7f"></script>
     <script>
       (() => {
         const $ = s => document.querySelector(s),

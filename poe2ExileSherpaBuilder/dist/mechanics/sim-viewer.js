@@ -55,8 +55,8 @@
     // 직업·전직·주력 스킬·레벨을 바꾸면 이전 빌드 결과는 지운다 (다른 빌드 정보가 남아 보이지 않게)
     $('#sim-cls').addEventListener('change', () => { fillAsc(); clearBuild(); });
     $('#sim-asc').addEventListener('change', () => { fillMain(); clearBuild(); });
-    $('#sim-main').addEventListener('change', clearBuild);
-    $('#sim-lv').addEventListener('change', clearBuild);
+    $('#sim-main').addEventListener('change', () => clearBuild());
+    $('#sim-lv').addEventListener('change', () => clearBuild());
     $('#sim-run').addEventListener('click', runOnce);
   }
 

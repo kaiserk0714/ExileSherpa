@@ -55,8 +55,10 @@
     es += esBases * 0.5;
     why.push(`보호막 베이스 장비 ${esBases}칸`);
     // 직업 방어 성향에 보호막이 있으면 찍은 패시브와 상관없이 보호막을 먼저 챙긴다 (마법사 계열은 생명력보다 보호막)
-    const type = def.includes('es') ? 'es' : es >= life * 1.5 ? 'es' : life >= es * 1.5 ? 'life' : 'hybrid';
-    if (def.includes('es')) why.push('보호막 성향 직업이라 보호막 우선');
+    // 방어 방식은 직업 방어 성향으로 정한다. 보호막 성향 직업만 보호막 빌드, 나머지는 생명력 빌드
+    // (찍힌 패시브와 장비 베이스는 참고 정보로만 보여 준다. 엔진이 경로상 혼합 노드를 찍었다고 보호막 빌드가 되지는 않는다)
+    const type = def.includes('es') ? 'es' : 'life';
+    why.push(def.includes('es') ? '보호막 성향 직업이라 보호막 우선' : '보호막 성향이 없는 직업이라 생명력 우선');
     return { type, es, life, why, label: { es: '에너지 보호막', life: '생명력', hybrid: '생명력+보호막 혼합' }[type] };
   }
 
@@ -343,16 +345,18 @@
     return { r: best.r, dt, tries: tries.map(t => ({ w: t.w, label: t.label, m: t.m, esLines: t.esLines, score: t.score, chosen: t === best })) };
   }
   const CATS = [
+    ['minion', '소환수', t => /Minion/.test(t)],
+    ['mix', '방어 혼합 (보호막+방어도·회피)', () => false],
     ['es', '에너지 보호막', t => esLine(t)], ['life', '생명력', t => /Life/.test(t)], ['mana', '마나', t => /Mana/.test(t)],
     ['res', '저항', t => /Resistance/.test(t)], ['def', '방어도·회피·막기', t => /Armour|Evasion|Block|Deflect/.test(t)],
     ['crit', '치명타', t => /Critical/.test(t)], ['speed', '시전·공격 속도', t => /Cast Speed|Attack Speed|Skill Speed/.test(t)],
     ['ail', '상태 이상', t => /Shock|Ignite|Chill|Freez|Poison|Bleed|Ailment|Electrocut|Stun|Daze/.test(t)],
     ['spell', '주문 피해', t => /Spell/.test(t)], ['elem', '원소·속성 피해', t => /(Lightning|Cold|Fire|Chaos|Physical|Elemental) Damage|Penetrat/.test(t)],
-    ['area', '투사체·범위', t => /Projectile|Area/.test(t)], ['minion', '소환수', t => /Minion/.test(t)],
+    ['area', '투사체·범위', t => /Projectile|Area/.test(t)],
     ['attr', '능력치', t => /Strength|Dexterity|Intelligence|Attribute/.test(t)], ['move', '이동', t => /Movement Speed/.test(t)], ['etc', '기타', () => true]
   ];
   const catOf = t => CATS.find(c => c[2](t))[0];
-  function treeSummary(ctx, order) {
+  function treeSummary(ctx, order, dtype) {
     const { E, D } = ctx, nodes = [], cats = new Map(CATS.map(c => [c[0], { key: c[0], label: c[1], nodes: new Set(), lines: new Map() }]));
     const TYPE = { 0: '일반', 1: '특화', 2: '핵심', 3: '능력치', 4: '주얼 칸', 5: '시작' };
     const count = {};
@@ -363,8 +367,11 @@
       const ty = TYPE[n.t] || '기타';
       count[ty] = (count[ty] || 0) + 1;
       const nc = new Set();
+      // 보호막 문구와 방어도·회피 문구가 한 노드에 같이 있으면 혼합 노드로 따로 센다
+      const mixNode = lines.some(l => esLine(l[0])) && lines.some(l => /Armour|Evasion/.test(l[0]) && !esLine(l[0]));
       for (const [en, ko] of lines) {
-        const k = catOf(en);
+        let k = catOf(en);
+        if (mixNode && (k === 'es' || k === 'def')) k = 'mix';
         nc.add(k);
         const c = cats.get(k);
         c.nodes.add(id);
@@ -376,7 +383,9 @@
         e.sum += +v;
         c.lines.set(norm, e);
       }
-      nodes.push({ id, name: n.k || n.n, en: n.n, t: n.t, type: ty, lines, cats: [...nc] });
+      // 빌드 방어 방식과 안 맞는 효과: 생명력 빌드의 보호막 문구, 보호막 빌드의 생명력 문구
+      const unused = lines.filter(l => (dtype === 'life' && esLine(l[0])) || (dtype === 'es' && /maximum Life/.test(l[0]) && !/Minion/.test(l[0]))).map(l => l[1] || l[0]);
+      nodes.push({ id, name: n.k || n.n, en: n.n, t: n.t, type: ty, lines, cats: [...nc], unused });
     }
     return { count, nodes, cats: [...cats.values()].filter(c => c.nodes.size).map(c => ({ ...c, nodes: [...c.nodes], lines: [...c.lines.values()].sort((a, b) => b.n - a.n) })), CATS: CATS.map(c => [c[0], c[1]]) };
   }

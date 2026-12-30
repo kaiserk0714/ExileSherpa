@@ -181,7 +181,7 @@
     B = {
       name: `${c.n}/${asc} · ${ko(g)}`,
       x, d, gains, tags: g.st || [], rate: x.a.rate || 1, charms: charmsPicked(),
-      tree: { nodes: new Set(nodes), sum: GearPlan.treeSummary(CTX, nodes) },
+      tree: { nodes: new Set(nodes), sum: GearPlan.treeSummary(CTX, nodes, PLAN.dt.type) },
       info: {
         main: { name: ko(g), en: g.n, sup: (r.U && r.U.main || []).map(s => ko(s.s || s)).filter(Boolean) },
         helpers: (r.F || []).map(z => ({ name: ko(z.g), sup: supOf(z) })),
@@ -321,11 +321,14 @@
     const T = B.tree.sum, cnt = Object.entries(T.count).map(([k, v]) => `${k} ${v}`).join(' · ');
     const catRows = T.cats.map(c => `<tr data-cat="${c.key}" class="sim-cat${treeCat === c.key ? ' on' : ''}"><td><b>${esc(c.label)}</b></td><td class="n">${c.nodes.length}개</td><td>${c.lines.slice(0, 4).map(l => `${esc(l.ko.replace('#', l.sum % 1 ? l.sum.toFixed(1) : l.sum))}${l.n > 1 ? ` <span class="muted">(${l.n}노드)</span>` : ''}`).join('<br>')}${c.lines.length > 4 ? `<br><span class="muted">외 ${c.lines.length - 4}가지</span>` : ''}</td></tr>`).join('');
     const has = (T.cats.find(c => c.key === 'es') || { nodes: [] }).nodes.length;
+    const mix = (T.cats.find(c => c.key === 'mix') || { nodes: [] }).nodes.length;
+    const waste = T.nodes.filter(n => n.unused.length);
     const list = T.nodes.filter(n => !treeCat || n.cats.includes(treeCat)).sort((a, b) => (b.t === 2) - (a.t === 2) || (b.t === 1) - (a.t === 1) || a.name.localeCompare(b.name, 'ko'));
-    return `<h3>찍은 노드 요약</h3><p>${esc(cnt)} · <b class="${has ? '' : 'ev-hit'}">에너지 보호막 노드 ${has}개</b></p>
+    const dtl = PLAN ? PLAN.dt.label : '';
+    return `<h3>찍은 노드 요약</h3><p>${esc(cnt)} · 방어 방식 <b>${esc(dtl)}</b> · 순수 에너지 보호막 노드 ${has}개 · 방어 혼합 노드 ${mix}개${waste.length ? ` · <b class="ev-hit">방어 방식과 안 맞는 효과가 있는 노드 ${waste.length}개</b>` : ''}</p>
       <table class="sim"><tr><th>효과 분류</th><th class="n">노드</th><th>합계 (같은 효과끼리 더함, # 자리에 합계)</th></tr>${catRows}</table>
       <h3>노드 목록 ${treeCat ? `· ${esc((T.cats.find(c => c.key === treeCat) || {}).label)} <button type="button" class="stats-toggle" data-cat="">전체 보기</button>` : '· 분류를 누르면 걸러집니다'}</h3>
-      <table class="sim"><tr><th>노드</th><th>종류</th><th>효과</th></tr>${list.map(n => `<tr class="sim-node" data-nid="${n.id}"><td>${esc(n.name)}<div class="muted">${esc(n.en)}</div></td><td>${esc(n.type)}</td><td>${n.lines.map(l => esc(l[1] || l[0])).join('<br>')}</td></tr>`).join('')}</table>`;
+      <table class="sim"><tr><th>노드</th><th>종류</th><th>효과</th></tr>${list.map(n => `<tr class="sim-node" data-nid="${n.id}"><td>${esc(n.name)}<div class="muted">${esc(n.en)}</div></td><td>${esc(n.type)}</td><td>${n.lines.map(l => (n.unused.includes(l[1] || l[0]) ? `<span class="ev-hit">${esc(l[1] || l[0])} (안 쓰는 효과)</span>` : esc(l[1] || l[0]))).join('<br>')}</td></tr>`).join('')}</table>`;
   }
   document.addEventListener('click', ev => {
     const cat = ev.target.closest('#sim-body [data-cat]');

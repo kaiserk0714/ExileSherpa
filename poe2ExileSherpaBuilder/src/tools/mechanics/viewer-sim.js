@@ -148,15 +148,16 @@
     const { D, E, K } = EN, cls = +$('#sim-cls').value, c = D.C[cls], asc = $('#sim-asc').value, main = +$('#sim-main').value, g = D.G[main];
     say(`빌드를 만드는 중입니다 · ${c.n}/${asc} · ${ko(g)} (몇 초 걸립니다)`);
     await new Promise(r => setTimeout(r, 30));
-    let r;
+    let r, CT;
     try {
-      r = E.generate({ cls, asc, main, lv: +$('#sim-lv').value, style: 'bal', weapon: E.weaponsFor(g, c.n, asc)[0], boost: [], uni: 1, qp: 0 });
+      CT = GearPlan.chooseTree(CTX, { cls, asc, main, lv: +$('#sim-lv').value, style: 'bal', weapon: E.weaponsFor(g, c.n, asc)[0], boost: [], uni: 1, qp: 0 });
+      r = CT.r;
     } catch (e) { say('빌드를 만들지 못했습니다: ' + e.message, 'error'); return; }
     const nodes = r.T.order;
     say(`장비를 판단하는 중입니다 · 방어 방식, 희귀 옵션, 고유 후보 시뮬레이션 (몇 초 걸립니다)`);
     await new Promise(q => setTimeout(q, 30));
     CTX.charms = charmsPicked();
-    try { PLAN = GearPlan.plan(CTX, r, P, SimCore, { tier: +$('#sim-tier').value }); } catch (e) { say('장비 판단에 실패했습니다: ' + e.message, 'error'); return; }
+    try { PLAN = GearPlan.plan(CTX, r, P, SimCore, { tier: +$('#sim-tier').value }); PLAN.trees = CT.tries; } catch (e) { say('장비 판단에 실패했습니다: ' + e.message, 'error'); return; }
     const M = PLAN.after, x = M.x, d = M.d, gains = M.gains;
     const supOf = z => (z.sup || []).map(s => ko(s.s || s)).filter(Boolean);
     const gear = PLAN.gear.map(e => {
@@ -168,7 +169,7 @@
     B = {
       name: `${c.n}/${asc} · ${ko(g)}`,
       x, d, gains, tags: g.st || [], rate: x.a.rate || 1, charms: charmsPicked(),
-      tree: { nodes: new Set(nodes) },
+      tree: { nodes: new Set(nodes), sum: GearPlan.treeSummary(CTX, nodes) },
       info: {
         main: { name: ko(g), en: g.n, sup: (r.U && r.U.main || []).map(s => ko(s.s || s)).filter(Boolean) },
         helpers: (r.F || []).map(z => ({ name: ko(z.g), sup: supOf(z) })),
@@ -277,7 +278,7 @@
           <h3>정신력 젬</h3><div class="sim-gems">${I.spirit.map(h => gem(h, 'spirit')).join('') || '<span class="muted">없음</span>'}</div>
           <h3>전직 · ${esc(I.ascName)}</h3><div class="chips">${I.asc.map(n => `<span class="chip${n.t ? ' strong' : ''}">${esc(n.n)}</span>`).join('') || '<span class="muted">없음</span>'}</div></section>
       </div>
-      <h3>패시브 트리 · 찍은 노드 ${I.passives}개</h3>${treeSvg()}`;
+      <h3>패시브 트리 · 찍은 노드 ${I.passives}개</h3>${treeSvg()}${treeList()}`;
   }
   function gearView() {
     if (!PLAN) return '<p class="empty">\'빌드 만들기\'를 누르면 장비 판단 결과가 나옵니다.</p>';
@@ -288,6 +289,10 @@
     const nNo = L.rows.filter(z => !z.m).length;
     return `<h2>장비 판단</h2>
       <h3>방어 방식: ${esc(L.dt.label)}</h3><p class="muted">${L.dt.why.map(esc).join(' · ')}</p>
+      <h3>패시브 비교 (방어 방식에 맞춘 희귀 장비 기준)</h3>
+      <table class="sim"><tr><th>패시브</th><th class="n">보호막 문구</th><th class="n">시트 DPS</th><th class="n">생명력</th><th class="n">보호막</th><th>사용</th></tr>
+      ${(L.trees || []).map(t => `<tr><td>${esc(t.label)}${t.w ? ` (보호막 노드 가중 ${t.w})` : ''}</td><td class="n">${t.esLines}</td><td class="n">${fmt(t.m.dps)}</td><td class="n">${fmt(t.m.life)}</td><td class="n">${fmt(t.m.es)}</td><td class="${t.chosen ? 'ev-mine' : 'muted'}">${t.chosen ? '사용' : '-'}</td></tr>`).join('')}</table>
+      <p class="muted">시트 DPS × (생명력+보호막)이 큰 쪽을 씁니다. 보호막 성향이 아닌 직업은 엔진 기본 패시브만 씁니다.</p>
       <h3>비교 (${L.tier}티어 맵, 같은 지도 속성 ${L.seeds.length}판 평균)</h3>
       <table class="sim"><tr><th>구성</th><th class="n">시트 DPS</th><th class="n">생명력</th><th class="n">보호막</th><th class="n">저항</th><th class="n">클리어</th><th class="n">받은 피해</th></tr>
         <tr><td>지금 방식 (희귀, 생명력 옵션)</td>${col('', L.before)}</tr>
@@ -299,6 +304,28 @@
       ${rows.map(z => `<tr><td class="${z.verdict === '착용' ? 'ev-mine' : 'muted'}">${z.verdict}</td><td>${esc(z.sl)}</td><td>${esc(ko(z.u))}<div class="muted">${esc(z.u.n)}</div></td><td>${esc(z.basis || '-')}</td><td>${esc(z.syn.reasons.join(' · ') || '-')}${z.syn.minus.length ? `<div class="ev-hit">${esc(z.syn.minus.join(' · '))}</div>` : ''}</td><td class="n">${pc(z.dpsGain)}</td><td class="n">${pc(z.dClear)}</td><td class="n">${pc(z.dEhp)}</td><td>${esc(z.why)}</td></tr>`).join('')}</table>
       <p class="muted">착용 기준: 시너지(주력 스킬과 조건·태그가 이어지고 클리어 3% 이상 빨라짐), 실제 딜(클리어 15% 이상 빨라짐), 생존(생명력+보호막 20% 이상 늘고 클리어가 3% 넘게 느려지지 않음). 칸마다 하나, 함께 넣어 나빠지면 뺍니다.</p>`;
   }
+  let treeCat = '';
+  function treeList() {
+    const T = B.tree.sum, cnt = Object.entries(T.count).map(([k, v]) => `${k} ${v}`).join(' · ');
+    const catRows = T.cats.map(c => `<tr data-cat="${c.key}" class="sim-cat${treeCat === c.key ? ' on' : ''}"><td><b>${esc(c.label)}</b></td><td class="n">${c.nodes.length}개</td><td>${c.lines.slice(0, 4).map(l => `${esc(l.ko.replace('#', l.sum % 1 ? l.sum.toFixed(1) : l.sum))}${l.n > 1 ? ` <span class="muted">(${l.n}노드)</span>` : ''}`).join('<br>')}${c.lines.length > 4 ? `<br><span class="muted">외 ${c.lines.length - 4}가지</span>` : ''}</td></tr>`).join('');
+    const has = (T.cats.find(c => c.key === 'es') || { nodes: [] }).nodes.length;
+    const list = T.nodes.filter(n => !treeCat || n.cats.includes(treeCat)).sort((a, b) => (b.t === 2) - (a.t === 2) || (b.t === 1) - (a.t === 1) || a.name.localeCompare(b.name, 'ko'));
+    return `<h3>찍은 노드 요약</h3><p>${esc(cnt)} · <b class="${has ? '' : 'ev-hit'}">에너지 보호막 노드 ${has}개</b></p>
+      <table class="sim"><tr><th>효과 분류</th><th class="n">노드</th><th>합계 (같은 효과끼리 더함, # 자리에 합계)</th></tr>${catRows}</table>
+      <h3>노드 목록 ${treeCat ? `· ${esc((T.cats.find(c => c.key === treeCat) || {}).label)} <button type="button" class="stats-toggle" data-cat="">전체 보기</button>` : '· 분류를 누르면 걸러집니다'}</h3>
+      <table class="sim"><tr><th>노드</th><th>종류</th><th>효과</th></tr>${list.map(n => `<tr class="sim-node" data-nid="${n.id}"><td>${esc(n.name)}<div class="muted">${esc(n.en)}</div></td><td>${esc(n.type)}</td><td>${n.lines.map(l => esc(l[1] || l[0])).join('<br>')}</td></tr>`).join('')}</table>`;
+  }
+  document.addEventListener('click', ev => {
+    const cat = ev.target.closest('#sim-body [data-cat]');
+    if (cat) { treeCat = treeCat === cat.dataset.cat ? '' : cat.dataset.cat; paint(); return; }
+    const row = ev.target.closest('#sim-body .sim-node');
+    if (row) {
+      document.querySelectorAll('.sim-tree .sel, .sim-node.sel').forEach(e => e.classList.remove('sel'));
+      row.classList.add('sel');
+      const c = document.querySelector(`.sim-tree circle[data-nid="${row.dataset.nid}"]`);
+      if (c) { c.classList.add('sel'); c.parentNode.append(c); c.closest('svg').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    }
+  });
   let TREE = null;
   function treeSvg() {
     const N = EN.E.N;
@@ -314,7 +341,7 @@
     const line = (a, b, c) => { const p = N.get(a), q = N.get(b); return `<line x1="${X(p.x).toFixed(1)}" y1="${Y(p.y).toFixed(1)}" x2="${X(q.x).toFixed(1)}" y2="${Y(q.y).toFixed(1)}" class="${c}"/>`; };
     const dim = TREE.edges.filter(([a, b]) => !(on.has(a) && on.has(b))).map(([a, b]) => line(a, b, 'te')).join('');
     const lit = TREE.edges.filter(([a, b]) => on.has(a) && on.has(b)).map(([a, b]) => line(a, b, 'ton')).join('');
-    const dot = n => `<circle cx="${X(n.x).toFixed(1)}" cy="${Y(n.y).toFixed(1)}" r="${n.t === 2 ? 6 : n.t === 1 ? 4 : 2.2}" class="${on.has(n.id) ? 'non' : 'nd'}${n.t ? ' big' : ''}"><title>${esc(ko(n))}</title></circle>`;
+    const dot = n => `<circle data-nid="${n.id}" cx="${X(n.x).toFixed(1)}" cy="${Y(n.y).toFixed(1)}" r="${n.t === 2 ? 6 : n.t === 1 ? 4 : 2.2}" class="${on.has(n.id) ? 'non' : 'nd'}${n.t ? ' big' : ''}"><title>${esc(ko(n))}</title></circle>`;
     return `<svg class="sim-tree" viewBox="0 0 1000 1000" role="img" aria-label="패시브 트리에서 찍은 노드">${dim}${lit}${TREE.pts.filter(n => !on.has(n.id)).map(dot).join('')}${TREE.pts.filter(n => on.has(n.id)).map(dot).join('')}</svg>
       <p class="muted">밝은 점과 선이 찍은 노드입니다. 큰 점은 특화·핵심 노드입니다. 점에 마우스를 올리면 이름이 나옵니다.</p>`;
   }

@@ -54,7 +54,9 @@
     const esBases = (r.E || []).filter(e => /Energy Shield/.test(e.key || '')).length;
     es += esBases * 0.5;
     why.push(`보호막 베이스 장비 ${esBases}칸`);
-    const type = es >= life * 1.5 ? 'es' : life >= es * 1.5 ? 'life' : 'hybrid';
+    // 직업 방어 성향에 보호막이 있으면 찍은 패시브와 상관없이 보호막을 먼저 챙긴다 (마법사 계열은 생명력보다 보호막)
+    const type = def.includes('es') ? 'es' : es >= life * 1.5 ? 'es' : life >= es * 1.5 ? 'life' : 'hybrid';
+    if (def.includes('es')) why.push('보호막 성향 직업이라 보호막 우선');
     return { type, es, life, why, label: { es: '에너지 보호막', life: '생명력', hybrid: '생명력+보호막 혼합' }[type] };
   }
 
@@ -221,7 +223,80 @@
     return { dt, changes: fit.changes, gear: fit.E, uni, before, base, after, rows, B, seeds, tier };
   }
 
-  const api = { plan, defenseType, fitGear, synergy, canon, koCond };
+  // 패시브: 보호막 옵션 판정, 보호막 노드에 가중치를 더해 다시 찍기, 찍은 노드 묶어 보기
+  const esLine = t => /Energy Shield/.test(t) && !/Threshold|bypass|reduced|less|lose|cannot|Recharge|Delay|faster start|Recoup|Leech/i.test(t);
+  function genTree(ctx, genOpt, w) {
+    const { E, D } = ctx, nv = E.opt.nodeVal, ob = E.opt.objective;
+    const esN = order => { let n = 0; for (const id of order) for (const i of (E.N.get(id) || {}).s || []) if (esLine(D.S[i][0])) n++; return n; };
+    if (w) {
+      E.opt.nodeVal = (R, ls) => { const v = nv(R, ls); return v && (st => v(st) + st.reduce((a, i) => a + (esLine(D.S[i][0]) ? w : 0), 0)); };
+      E.opt.objective = (R, ls) => { const s0 = ob(R, ls); return s0 === null ? s0 : s0 + esN(R.T.order) * w * 0.2; };
+    }
+    try { return E.generate(genOpt); } finally { E.opt.nodeVal = nv; E.opt.objective = ob; }
+  }
+  function sheet(ctx, r, E2, uni = {}) {
+    const { K, RES } = ctx, nodes = r.T.order, z = { ...r, E: E2 };
+    z.at3 = K.dfn(z, nodes, uni, null);
+    const rs = RES.solve(z, [{ nodes, slots: E2, uni }])[0];
+    const x = K.calc(z, { boss: 0, q: 0, uni, part: null }, nodes);
+    const d = K.dfn(z, nodes, uni, rs);
+    return { dps: x ? x.a.dps : 0, life: d.life, es: d.es, ehp: d.life + d.es };
+  }
+  // 엔진 기본 패시브와 보호막 반영 패시브를 만들어, 방어 방식에 맞춘 장비로 시트 DPS × 생명력+보호막이 큰 쪽을 고른다
+  function chooseTree(ctx, genOpt, weights = [50]) {
+    const r0 = genTree(ctx, genOpt, 0);
+    const dt = defenseType(ctx.D, ctx.E, r0);
+    const tries = [{ w: 0, r: r0, label: '엔진 기본 패시브' }];
+    if (dt.type === 'es') for (const w of weights) tries.push({ w, r: genTree(ctx, genOpt, w), label: '보호막 반영 패시브' });
+    for (const t of tries) {
+      t.m = sheet(ctx, t.r, fitGear(ctx.A, t.r, dt).E);
+      t.esLines = 0;
+      for (const id of t.r.T.order) for (const i of (ctx.E.N.get(id) || {}).s || []) if (esLine(ctx.D.S[i][0])) t.esLines++;
+      t.score = t.m.dps * t.m.ehp;
+    }
+    const best = tries.reduce((a, b) => (b.score > a.score ? b : a));
+    return { r: best.r, dt, tries: tries.map(t => ({ w: t.w, label: t.label, m: t.m, esLines: t.esLines, score: t.score, chosen: t === best })) };
+  }
+  const CATS = [
+    ['es', '에너지 보호막', t => esLine(t)], ['life', '생명력', t => /Life/.test(t)], ['mana', '마나', t => /Mana/.test(t)],
+    ['res', '저항', t => /Resistance/.test(t)], ['def', '방어도·회피·막기', t => /Armour|Evasion|Block|Deflect/.test(t)],
+    ['crit', '치명타', t => /Critical/.test(t)], ['speed', '시전·공격 속도', t => /Cast Speed|Attack Speed|Skill Speed/.test(t)],
+    ['ail', '상태 이상', t => /Shock|Ignite|Chill|Freez|Poison|Bleed|Ailment|Electrocut|Stun|Daze/.test(t)],
+    ['spell', '주문 피해', t => /Spell/.test(t)], ['elem', '원소·속성 피해', t => /(Lightning|Cold|Fire|Chaos|Physical|Elemental) Damage|Penetrat/.test(t)],
+    ['area', '투사체·범위', t => /Projectile|Area/.test(t)], ['minion', '소환수', t => /Minion/.test(t)],
+    ['attr', '능력치', t => /Strength|Dexterity|Intelligence|Attribute/.test(t)], ['move', '이동', t => /Movement Speed/.test(t)], ['etc', '기타', () => true]
+  ];
+  const catOf = t => CATS.find(c => c[2](t))[0];
+  function treeSummary(ctx, order) {
+    const { E, D } = ctx, nodes = [], cats = new Map(CATS.map(c => [c[0], { key: c[0], label: c[1], nodes: new Set(), lines: new Map() }]));
+    const TYPE = { 0: '일반', 1: '특화', 2: '핵심', 3: '능력치', 4: '주얼 칸', 5: '시작' };
+    const count = {};
+    for (const id of order) {
+      const n = E.N.get(id);
+      if (!n) continue;
+      const lines = (n.s || []).map(i => D.S[i] || ['', '']);
+      const ty = TYPE[n.t] || '기타';
+      count[ty] = (count[ty] || 0) + 1;
+      const nc = new Set();
+      for (const [en, ko] of lines) {
+        const k = catOf(en);
+        nc.add(k);
+        const c = cats.get(k);
+        c.nodes.add(id);
+        const norm = en.replace(/[+-]?\d+(\.\d+)?/g, '#');
+        const v = (en.match(/[+-]?\d+(\.\d+)?/) || [0])[0];
+        const koNorm = (ko || en).replace(/[+-]?\d+(\.\d+)?/g, '#');
+        const e = c.lines.get(norm) || { en: norm, ko: koNorm, n: 0, sum: 0 };
+        e.n++;
+        e.sum += +v;
+        c.lines.set(norm, e);
+      }
+      nodes.push({ id, name: n.k || n.n, en: n.n, t: n.t, type: ty, lines, cats: [...nc] });
+    }
+    return { count, nodes, cats: [...cats.values()].filter(c => c.nodes.size).map(c => ({ ...c, nodes: [...c.nodes], lines: [...c.lines.values()].sort((a, b) => b.n - a.n) })), CATS: CATS.map(c => [c[0], c[1]]) };
+  }
+
+  const api = { chooseTree, genTree, treeSummary, esLine, plan, defenseType, fitGear, synergy, canon, koCond };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.GearPlan = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -66,6 +66,8 @@
       .chip.strong { border-color: var(--accent); color: var(--accent); }
       .sim-tree { width: 100%; max-width: 760px; display: block; margin: 0 auto; background: #0f0d0b; border: 1px solid var(--line); border-radius: 8px; }
       .sim-tree .te { stroke: #2c251e; stroke-width: 1; } .sim-tree .ton { stroke: var(--accent); stroke-width: 2.5; }
+      .sim-tree .sel { fill: #7fd3ff; r: 14; stroke: #fff; stroke-width: 3; }
+      .sim-cat, .sim-node { cursor: pointer; } .sim-cat:hover, .sim-node:hover, .sim-cat.on, .sim-node.sel { background: rgba(231,173,88,.08); }
       .sim-tree .nd { fill: #3a3026; } .sim-tree .nd.big { fill: #4d4033; } .sim-tree .non { fill: #ffd28a; }
       .sim-pane[hidden] { display: none; }
       .sim-log { font-family: ui-monospace, Consolas, monospace; font-size: 13px; max-height: calc(100vh - 340px); overflow: auto; }

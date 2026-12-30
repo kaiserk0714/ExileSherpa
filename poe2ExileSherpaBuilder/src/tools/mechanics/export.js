@@ -2139,4 +2139,7 @@ const viewerPath = path.join(__dirname, 'viewer.html');
 const viewerTemplate = fs.readFileSync(viewerPath, 'utf8');
 if (viewerTemplate.includes('__MECHANICS_DATA__')) throw new Error('Viewer template must load data files from the selected folder.');
 fs.writeFileSync(path.join(OUT, 'index.html'), viewerTemplate);
+// 시뮬레이션 탭: 계산 파일과 화면 파일을 뷰어 옆에 둔다
+fs.copyFileSync(path.join(__dirname, '../sim/sim-core.js'), path.join(OUT, 'sim-core.js'));
+fs.copyFileSync(path.join(__dirname, 'viewer-sim.js'), path.join(OUT, 'sim-viewer.js'));
 console.log(`mechanics data pool: ${catalog.length} skill sources, ${equipmentSources.length} unique items, ${gearEffects.length} unique effects, ${affixSources.length} affix records`);

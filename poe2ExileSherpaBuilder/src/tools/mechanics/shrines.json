@@ -1,0 +1,234 @@
+{
+ "_source": "https://poe2db.tw/us/Shrine",
+ "_retrieved_at": "2026-12-31",
+ "_note": "성소 효과와 지속시간. 4종(Meteoric, Tempest, Freezing, Gloom)은 60초짜리 변형도 있음. vampiric_variant는 흡혈 성소로 바뀔 때의 대응. 맵당 성소 수는 자료 없음(아틀라스 패시브로 늘어남)",
+ "long_duration_variants": {
+  "Meteoric Shrine": 60,
+  "Tempest Shrine": 60,
+  "Freezing Shrine": 60,
+  "Gloom Shrine": 60
+ },
+ "vampiric_variant": {
+  "Meteoric Shrine": "Romira's Swarming Shrine",
+  "Tempest Shrine": "Romira's Reaping Shrine",
+  "Freezing Shrine": "Romira's Swarming Shrine",
+  "Gloom Shrine": "Romira's Reaping Shrine",
+  "Acceleration Shrine": "Romira's Finality Shrine",
+  "Divine Shrine": "Romira's Soul Shrine",
+  "Seeking Shrine": "Romira's Soul Shrine",
+  "Enduring Shrine": "Romira's Laceration Shrine",
+  "Replenishing Shrine": "Romira's Invigoration Shrine",
+  "Enlightning Shrine": "Romira's Soul Shrine",
+  "Greed Shrine": "Romira's Detrition Shrine",
+  "Resistance Shrine": "Romira's Invigoration Shrine",
+  "Diamond Shrine": "Romira's Detrition Shrine"
+ },
+ "shrines": [
+  {
+   "name": "Meteoric Shrine",
+   "duration": 45,
+   "pool": "normal",
+   "description": "You Gain Damage as Fire Damage and Meteors rain down around you.",
+   "text": [
+    "Gain 50% of Damage as Extra Fire Damage"
+   ]
+  },
+  {
+   "name": "Tempest Shrine",
+   "duration": 45,
+   "pool": "normal",
+   "description": "You Gain Damage as Lightning Damage and bolts strike the ground around you.",
+   "text": [
+    "Gain 50% of Damage as Extra Lightning Damage"
+   ]
+  },
+  {
+   "name": "Freezing Shrine",
+   "duration": 45,
+   "pool": "normal",
+   "description": "You Gain Damage as Cold Damage and freezing shards fire around you in a spiral.",
+   "text": [
+    "Gain 50% of Damage as Extra Cold Damage"
+   ]
+  },
+  {
+   "name": "Gloom Shrine",
+   "duration": 45,
+   "pool": "normal",
+   "description": "You Gain Damage as Chaos Damage and slain enemies can explode dealing Chaos Damage based on their maximum Life.",
+   "text": [
+    "Gain 25% of Damage as Extra Chaos Damage",
+    "Enemies you kill have a 100% chance to explode, dealing a quarter of their maximum Life as Chaos damage"
+   ]
+  },
+  {
+   "name": "Acceleration Shrine",
+   "duration": 45,
+   "pool": "normal",
+   "description": "You have increased Skill and Movement Speed.",
+   "text": [
+    "40% increased Movement Speed",
+    "60% increased Skill Speed"
+   ]
+  },
+  {
+   "name": "Divine Shrine",
+   "duration": 45,
+   "pool": "normal",
+   "description": "You cannot be Damaged.",
+   "text": [
+    "You cannot be Damaged"
+   ]
+  },
+  {
+   "name": "Seeking Shrine",
+   "duration": 45,
+   "pool": "normal",
+   "description": "You have increased Rarity of Items Found.",
+   "text": [
+    "100% increased Rarity of Items found"
+   ]
+  },
+  {
+   "name": "Enduring Shrine",
+   "duration": 45,
+   "pool": "normal",
+   "description": "You have increased Life and Defences.",
+   "text": [
+    "50% increased maximum Life",
+    "100% increased Global Armour, Evasion and Energy Shield"
+   ]
+  },
+  {
+   "name": "Replenishing Shrine",
+   "duration": 45,
+   "pool": "normal",
+   "description": "You are regenerating Life and Mana.",
+   "text": [
+    "Regenerate 10% of maximum Mana per second",
+    "Regenerate 10% of maximum Life per second"
+   ]
+  },
+  {
+   "name": "Enlightning Shrine",
+   "duration": 45,
+   "pool": "normal",
+   "description": "You gain increased Experience.",
+   "text": [
+    "100% increased Experience gain"
+   ]
+  },
+  {
+   "name": "Greed Shrine",
+   "duration": 45,
+   "pool": "normal",
+   "description": "Monsters you kill only drop gold.",
+   "text": [
+    "100% increased Quantity of Gold Dropped by Slain Enemies"
+   ]
+  },
+  {
+   "name": "Resistance Shrine",
+   "duration": 45,
+   "pool": "normal",
+   "description": "You have additional Resistance to Elemental Damage.",
+   "text": [
+    "+50% to all Elemental Resistances",
+    "+10% to all maximum Resistances"
+   ]
+  },
+  {
+   "name": "Diamond Shrine",
+   "duration": 45,
+   "pool": "normal",
+   "description": "You always deal Critical Hits.",
+   "text": [
+    "You always deal Critical Hits"
+   ]
+  },
+  {
+   "name": "Tainted Shrine",
+   "duration": 45,
+   "pool": "normal",
+   "description": "All item drops are Corrupted.",
+   "text": []
+  },
+  {
+   "name": "Romira's Detrition Shrine",
+   "duration": 45,
+   "pool": "vampiric",
+   "description": "You are applying Corrupted Blood to enemies",
+   "text": []
+  },
+  {
+   "name": "Romira's Servitude Shrine",
+   "duration": 45,
+   "pool": "vampiric",
+   "description": "Enemies you kill attract the Sanguar.",
+   "text": []
+  },
+  {
+   "name": "Romira's Laceration Shrine",
+   "duration": 45,
+   "pool": "vampiric",
+   "description": "All damage you deal inflicts Bleeding on Hit and you have increased Bleeding magnitude.",
+   "text": [
+    "Inflict Bleeding on Hit",
+    "50% increased Magnitude of Bleeding you inflict",
+    "Elemental Damage also Contributes to Bleeding Magnitude"
+   ]
+  },
+  {
+   "name": "Romira's Finality Shrine",
+   "duration": 45,
+   "pool": "vampiric",
+   "description": "You have Culling Strike and increased Culling Strike Threshold.",
+   "text": [
+    "Culling Strike",
+    "50% increased Culling Strike Threshold"
+   ]
+  },
+  {
+   "name": "Romira's Invigoration Shrine",
+   "duration": 45,
+   "pool": "vampiric",
+   "description": "You Leech Life from all damage you deal and a portion of Life Leech is instant.",
+   "text": [
+    "60% of Spell Damage Leeched as Life",
+    "60% of Thorns Damage Leeched as Life"
+   ]
+  },
+  {
+   "name": "Romira's Portent Shrine",
+   "duration": 45,
+   "pool": "vampiric",
+   "description": "Your Opening Blows inflict Corrupted Blood.",
+   "text": []
+  },
+  {
+   "name": "Romira's Soul Shrine",
+   "duration": 45,
+   "pool": "vampiric",
+   "description": "You have a chance to Eat Souls of monsters you kill.",
+   "text": []
+  },
+  {
+   "name": "Romira's Swarming Shrine",
+   "duration": 45,
+   "pool": "vampiric",
+   "description": "You Gain Damage as Extra Physical Damage and you are swarmed by a vortex of vampiric bats.",
+   "text": [
+    "Gain 50% of Damage as Extra Physical Damage"
+   ]
+  },
+  {
+   "name": "Romira's Reaping Shrine",
+   "duration": 45,
+   "pool": "vampiric",
+   "description": "You Gain Damage as Physical Damage and and Rending scythes periodically cleave around you.",
+   "text": [
+    "Gain 50% of Damage as Extra Physical Damage"
+   ]
+  }
+ ]
+}

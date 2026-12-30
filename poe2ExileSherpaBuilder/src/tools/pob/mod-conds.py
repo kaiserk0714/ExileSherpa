@@ -46,6 +46,8 @@ for m in fc['flask_mods']:
     put(f"flask_mod:{m['id']}", m['text'])
 for name, lines in fc['charm_empowerments'].items():
     put(f'charm_empowerment:{name}', lines)
+for sh in json.load(open(os.path.join(SRC, 'tools', 'mechanics', 'shrines.json'), encoding='utf-8'))['shrines']:
+    put(f"shrine:{sh['name']}", sh['text'])
 tree = D('pob-mods/tree.json')
 for nid, L in tree.items():
     put(f'passive:{nid}', [z['l'] for z in L])

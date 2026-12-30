@@ -1856,7 +1856,7 @@
     "world_areas_with_monsters": 315,
     "monster_rule_records": 27,
     "pinnacle_boss_records": 8,
-    "player_source_records": 1305,
+    "player_source_records": 1328,
     "player_sources_by_kind": {
       "abyssal_eye": 12,
       "charm_base": 13,
@@ -1870,9 +1870,10 @@
       "jewel_affix_greater": 73,
       "jewel_radius_affix": 226,
       "rune": 456,
+      "shrine": 23,
       "soul_core": 104
     },
-    "player_sources_with_conditions": 262,
+    "player_sources_with_conditions": 263,
     "unique_items_with_conditions": 258,
     "unique_effects_with_conditions": 414,
     "affix_records_with_conditions": 121,
@@ -1964,7 +1965,8 @@
     "src/data/jewel.json",
     "src/data/runes.json",
     "src/data/pob-mods/flask-charm.json",
-    "src/data/pob-mods/mod-conds.json"
+    "src/data/pob-mods/mod-conds.json",
+    "src/tools/mechanics/shrines.json"
   ],
   "files": [
     "index.html",

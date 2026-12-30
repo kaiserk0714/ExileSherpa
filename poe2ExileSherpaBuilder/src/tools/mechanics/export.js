@@ -29,6 +29,7 @@ const modConds = read(path.join('pob-mods', 'mod-conds.json'));
 const flaskCharm = read(path.join('pob-mods', 'flask-charm.json'));
 const jewelData = read('jewel.json');
 const runeData = read('runes.json');
+const shrineData = readLocal('shrines.json');
 const treeVersion = fs.readFileSync(path.join(DATA, 'ggg-tree', 'VERSION.txt'), 'utf8').trim();
 const passiveSourceNodes = Object.entries(passiveTree.nodes).map(([key, raw]) => ({
   id: `passive-node:${key}`,
@@ -1167,6 +1168,11 @@ for (const [pool, list] of [['charm', flaskCharm.charm_mods], ['flask', flaskCha
     source_ref: sourceRef(`../pob-mods/flask-charm.json`, `/${pool}_mods`, m.id)
   }, `${pool}_mod:${m.id}`, m.text);
 }
+for (const sh of shrineData.shrines) pushPlayer({
+  id: `player-source:shrine:${sh.name}`, source_kind: 'shrine', name: sh.name, name_ko: null, slot: 'shrine', affix_type: null, level: null,
+  values: { duration: sh.duration, ...(shrineData.long_duration_variants[sh.name] ? { long_duration: shrineData.long_duration_variants[sh.name] } : {}) },
+  group: sh.pool, source_ref: sourceRef('../../tools/mechanics/shrines.json', '/shrines', sh.name)
+}, `shrine:${sh.name}`, sh.text.length ? sh.text : [sh.description]);
 for (const [name, lines] of Object.entries(flaskCharm.charm_empowerments)) pushPlayer({
   id: `player-source:charm_empowerment:${name}`, source_kind: 'charm_empowerment', name, name_ko: null, slot: 'charm',
   affix_type: null, level: null, values: {}, source_ref: sourceRef('../pob-mods/flask-charm.json', '/charm_empowerments', name)
@@ -1370,7 +1376,7 @@ writeJson('schema.json', {
     'waystone-mods.jsonl': 'PoE2DB waystone and desecrated waystone modifiers by level and affix.',
     'world-areas.jsonl': 'PoB world areas (src/data/pob-mods/world-areas.json) by act or map with area level, PoB monster and boss names, and matched monster-details IDs (PoB names plus PoE2DB spawn areas).',
     'monster-rules.jsonl': 'Monster rarity stat tables, default monster stats, waystone tier area levels and player resistance penalty by area level.',
-    'player-sources.jsonl': 'Player-side sources not covered by the item files: rare jewel affixes (src/data/jewel.json), runes, soul cores, idols and abyssal eyes per slot (src/data/runes.json), charm and flask bases, mods and charm empowerments (src/data/pob-mods/flask-charm.json). Each has provisional impact categories, PoB-parsed condition_effects (pob-mods/mod-conds.json) and, for charms, the trigger event.',
+    'player-sources.jsonl': 'Player-side sources not covered by the item files: map shrine buffs (src/tools/mechanics/shrines.json), rare jewel affixes (src/data/jewel.json), runes, soul cores, idols and abyssal eyes per slot (src/data/runes.json), charm and flask bases, mods and charm empowerments (src/data/pob-mods/flask-charm.json). Each has provisional impact categories, PoB-parsed condition_effects (pob-mods/mod-conds.json) and, for charms, the trigger event.',
     'pinnacle-bosses.jsonl': 'Pinnacle boss fights (src/tools/mechanics/pinnacle-bosses.json): community-measured life where known, otherwise level-table life × boss life multiplier × a calibration factor from the measured bosses; phases with life thresholds and abilities summarized from community guides (no damage numbers).',
     'passive-nodes.jsonl': 'Local passive tree nodes; identical name, effect and behaviour are listed once with every source node ID, node type and provisional text-rule impact categories. Effects and game version are not independently validated.',
     'monster-bases.jsonl': 'PoE2DB monster table rows; percentage columns are source values, not calculated final monster stats.',
@@ -1513,7 +1519,7 @@ writeJson('schema.json', {
       required: ['id', 'source_kind', 'name', 'name_ko', 'slot', 'affix_type', 'level', 'values', 'text', 'classification_status', 'impact_categories', 'impact_subcategories', 'classification_rules', 'classification_note', 'condition_effects', 'analysis_status', 'source_ref'],
       properties: {
         id: { type: 'string' },
-        source_kind: { enum: ['jewel_affix', 'jewel_affix_greater', 'jewel_radius_affix', 'rune', 'soul_core', 'idol', 'abyssal_eye', 'congealed_mist', 'charm_base', 'flask_base', 'charm_mod', 'flask_mod', 'charm_empowerment'] },
+        source_kind: { enum: ['jewel_affix', 'jewel_affix_greater', 'jewel_radius_affix', 'rune', 'soul_core', 'idol', 'abyssal_eye', 'congealed_mist', 'charm_base', 'flask_base', 'charm_mod', 'flask_mod', 'charm_empowerment', 'shrine'] },
         name: { type: 'string' }, name_ko: { type: ['string', 'null'] }, slot: { type: 'string' },
         affix_type: { type: ['string', 'null'] }, level: { type: ['integer', 'null'] }, group: { type: 'string' }, sub_type: { type: ['string', 'null'] },
         values: { type: 'object', additionalProperties: { type: 'number' } },
@@ -2051,7 +2057,7 @@ const manifest = {
     { id: 'player', label: '플레이어', views: ['passive-nodes', 'skill-gems', 'support-gems', 'spirit-gems', 'ascendancy-skills', 'equipment-skills', 'equipment', 'gear-effects', 'affixes', 'implicit-options', 'terms', 'conditions', 'issues', 'weights', 'unclassified'] },
     { id: 'monster', label: '몬스터', views: ['monster-bases', 'monster-levels', 'pob-spectres', 'monster-modifiers'], coverage_status: 'partial_reference_summary' }
   ],
-  generated_from: ['src/data/data.json', 'src/data/skills.json', 'src/data/skills.en.json', 'src/data/ggg-tree/data.json', 'src/data/ggg-tree/VERSION.txt', 'src/data/input/p2db.json', 'src/data/pob-mods/conds.json', 'src/data/pob-mods/skill-fx.json', 'src/data/pob-mods/support-fx.json', 'src/data/pob-mods/keywords.json', 'src/data/affix.json', 'src/engine/engine.js', 'src/tools/mechanics/monster-modifiers.json', 'src/tools/mechanics/monster-modifier-values.json', 'src/tools/mechanics/poe2db-monsters.json', 'src/tools/mechanics/pob-spectres.json', 'src/data/input/poe2db/poe2db-monsters-structured.json.gz', 'src/data/pob-mods/world-areas.json', 'src/tools/mechanics/pinnacle-bosses.json', 'src/data/jewel.json', 'src/data/runes.json', 'src/data/pob-mods/flask-charm.json', 'src/data/pob-mods/mod-conds.json'],
+  generated_from: ['src/data/data.json', 'src/data/skills.json', 'src/data/skills.en.json', 'src/data/ggg-tree/data.json', 'src/data/ggg-tree/VERSION.txt', 'src/data/input/p2db.json', 'src/data/pob-mods/conds.json', 'src/data/pob-mods/skill-fx.json', 'src/data/pob-mods/support-fx.json', 'src/data/pob-mods/keywords.json', 'src/data/affix.json', 'src/engine/engine.js', 'src/tools/mechanics/monster-modifiers.json', 'src/tools/mechanics/monster-modifier-values.json', 'src/tools/mechanics/poe2db-monsters.json', 'src/tools/mechanics/pob-spectres.json', 'src/data/input/poe2db/poe2db-monsters-structured.json.gz', 'src/data/pob-mods/world-areas.json', 'src/tools/mechanics/pinnacle-bosses.json', 'src/data/jewel.json', 'src/data/runes.json', 'src/data/pob-mods/flask-charm.json', 'src/data/pob-mods/mod-conds.json', 'src/tools/mechanics/shrines.json'],
   files: ['index.html', 'mechanics-data.js', 'schema.json', 'manifest.json', 'catalog.jsonl', 'tooltip-lines.jsonl', 'term-candidates.jsonl', 'tag-links.jsonl', 'equipment-sources.jsonl', 'gear-effects.jsonl', 'affix-sources.jsonl', 'monster-modifiers.jsonl', 'passive-nodes.jsonl', 'monster-bases.jsonl', 'monster-levels.jsonl', 'pob-spectres.jsonl', 'granted-skills.jsonl', 'condition-usage.jsonl', 'data-pool-issues.jsonl', 'monster-details.jsonl', 'monster-mod-pool.jsonl', 'waystone-mods.jsonl', 'world-areas.jsonl', 'monster-rules.jsonl', 'pinnacle-bosses.jsonl', 'player-sources.jsonl']
 };
 writeJson('manifest.json', manifest);

@@ -1,0 +1,801 @@
+{"id":"poe2db-monster-mod:1","source_type":"Unique","level":1,"name":"Plated","text":["30% additional Physical Damage Reduction"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:2","source_type":"Archnemesis Suffix","level":1,"name":"Additional Projectiles","text":["Skills fire 4 additional Projectiles"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:3","source_type":"Archnemesis Suffix","level":10,"name":"Additional Projectiles","text":["Skills fire 4 additional Projectiles"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:4","source_type":"Archnemesis Suffix","level":1,"name":"Breaks Armour","text":["Break Armour equal to 1000% of Physical Damage dealt"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:5","source_type":"Archnemesis Suffix","level":1,"name":"Breaks Armour","text":["Break Armour equal to 1000% of Physical Damage dealt"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:6","source_type":"Bestiary","level":1,"name":"Aspect of the Hellion","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:7","source_type":"Bestiary","level":1,"name":"Erupting Winds","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:8","source_type":"Bestiary","level":1,"name":"Blood Geyser","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:9","source_type":"Bestiary","level":1,"name":"Incendiary Mite","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:10","source_type":"Bestiary","level":1,"name":"Putrid Flight","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:11","source_type":"Bestiary","level":1,"name":"Churning Claws","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:12","source_type":"Bestiary","level":1,"name":"Spectral Swipe","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:13","source_type":"Bestiary","level":20,"name":"Saqawine Presence","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:14","source_type":"Bestiary","level":20,"name":"Fertile Presence","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:15","source_type":"Bestiary","level":20,"name":"Farric Presence","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:16","source_type":"Bestiary","level":20,"name":"Craicic Presence","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:17","source_type":"Bestiary","level":1,"name":"Spectral Stampede","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:18","source_type":"Bestiary","level":20,"name":"Deep One's Presence","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:19","source_type":"Bestiary","level":20,"name":"Fenumal Presence","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:20","source_type":"Bestiary","level":1,"name":"Winter Bloom","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:21","source_type":"Bestiary","level":1,"name":"Hadal Dive","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:22","source_type":"Bestiary","level":1,"name":"Crimson Flock","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:23","source_type":"Bestiary","level":1,"name":"Tiger Prey","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:24","source_type":"Bestiary","level":1,"name":"Crushing Claws","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:25","source_type":"Bestiary","level":1,"name":"Raven Caller","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:26","source_type":"Bestiary","level":1,"name":"Vile Hatchery","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:27","source_type":"Bestiary","level":1,"name":"Satyr Storm","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:28","source_type":"Bestiary","level":1,"name":"Unstable Swarm","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:29","source_type":"Bestiary","level":1,"name":"Infested Earth","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:30","source_type":"Archnemesis Suffix","level":1,"name":"Always Bleeds","text":["Inflict Bleeding on Hit"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:31","source_type":"Archnemesis Suffix","level":16,"name":"Always Bleeds","text":["Inflict Bleeding on Hit"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:32","source_type":"Archnemesis Suffix","level":1,"name":"Increased Stun Threshold","text":["Cannot be Stunned"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:33","source_type":"Archnemesis Suffix","level":1,"name":"Increased Stun Threshold","text":["Cannot be Stunned"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:34","source_type":"Archnemesis Suffix","level":1,"name":"Extra Chaos Damage","text":["Gain 40% of Damage as Extra Chaos Damage"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:35","source_type":"Archnemesis Suffix","level":1,"name":"Extra Chaos Damage","text":["Gain 40% of Damage as Extra Chaos Damage"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:36","source_type":"Unique","level":8,"name":"of Exile","text":["+40% to Chaos Resistance"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:37","source_type":"Archnemesis Suffix","level":1,"name":"Chaos Resistant","text":["+50% to Chaos Resistance"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:38","source_type":"Archnemesis Suffix","level":1,"name":"Chaos Resistant","text":["+50% to Chaos Resistance"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:39","source_type":"Archnemesis Suffix","level":1,"name":"Extra Cold Damage","text":["Gain 40% of Damage as Extra Cold Damage"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:40","source_type":"Archnemesis Suffix","level":1,"name":"Extra Cold Damage","text":["Gain 40% of Damage as Extra Cold Damage"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:41","source_type":"Unique","level":1,"name":"of Frost","text":["Gain 25% of Physical Damage as Extra Cold Damage"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:42","source_type":"Archnemesis Suffix","level":1,"name":"Cold Resistant","text":["+10% to Maximum Cold Resistance\n+50% to Cold Resistance"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:43","source_type":"Archnemesis Suffix","level":1,"name":"Cold Resistant","text":["+10% to Maximum Cold Resistance\n+50% to Cold Resistance"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:44","source_type":"Archnemesis Suffix","level":1,"name":"Extra Crits","text":["300% increased Critical Hit Chance"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:45","source_type":"Archnemesis Suffix","level":12,"name":"Extra Crits","text":["300% increased Critical Hit Chance"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:46","source_type":"Unique","level":1,"name":"Shaped","text":["maven map boss buffed [50]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:47","source_type":"Unique","level":1,"name":"Shaped","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:48","source_type":"Unique","level":1,"name":"Shaped","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:49","source_type":"Unique","level":1,"name":"Shaped","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:50","source_type":"Unique","level":1,"name":"Shaped","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:51","source_type":"Unique","level":1,"name":"Reshaped","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:52","source_type":"Unique","level":1,"name":"Shaped","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:53","source_type":"Unique","level":1,"name":"[DNT-UNUSED] [Disabled]","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:54","source_type":"Torment","level":1,"name":"Spirit Of The Abyss","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:55","source_type":"Archnemesis Corrupted","level":1,"name":"Corrupted","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:56","source_type":"Archnemesis Corrupted","level":1,"name":"Corrupted","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:57","source_type":"Essence","level":1,"name":"Bloodbound Essence","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:58","source_type":"Essence","level":1,"name":"Essence of the Sanguar","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:59","source_type":"Unique","level":1,"name":"Shimmering","text":["100% increased maximum Energy Shield"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:60","source_type":"Essence","level":1,"name":"Essence of Command","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:61","source_type":"Essence","level":1,"name":"Essence of Hysteria","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:62","source_type":"Essence","level":1,"name":"Shrieking Essence of Anger","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:63","source_type":"Essence","level":1,"name":"Essence of the Breach","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:64","source_type":"Essence","level":1,"name":"Essence of the Abyss","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:65","source_type":"Essence","level":1,"name":"Essence of Insanity","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:66","source_type":"Essence","level":1,"name":"Essence of Horror","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:67","source_type":"Essence","level":1,"name":"Essence of Delirium","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:68","source_type":"Essence","level":1,"name":"Essence of Hysteria","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:69","source_type":"Essence","level":1,"name":"Essence of Command","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:70","source_type":"Essence","level":1,"name":"Essence of Command","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:71","source_type":"Essence","level":1,"name":"Essence of Command","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:72","source_type":"Essence","level":1,"name":"Essence of Command","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:73","source_type":"Essence","level":1,"name":"Essence of Opulence","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:74","source_type":"Essence","level":1,"name":"Essence of Opulence","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:75","source_type":"Essence","level":1,"name":"Essence of Opulence","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:76","source_type":"Essence","level":1,"name":"Essence of Opulence","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:77","source_type":"Essence","level":1,"name":"Essence of Alacrity","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:78","source_type":"Essence","level":1,"name":"Essence of Alacrity","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:79","source_type":"Essence","level":1,"name":"Essence of Alacrity","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:80","source_type":"Essence","level":1,"name":"Essence of Alacrity","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:81","source_type":"Essence","level":1,"name":"Essence of Grounding","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:82","source_type":"Essence","level":1,"name":"Essence of Grounding","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:83","source_type":"Essence","level":1,"name":"Essence of Grounding","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:84","source_type":"Essence","level":1,"name":"Essence of Grounding","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:85","source_type":"Essence","level":1,"name":"Essence of Thawing","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:86","source_type":"Essence","level":1,"name":"Essence of Thawing","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:87","source_type":"Essence","level":1,"name":"Essence of Thawing","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:88","source_type":"Essence","level":1,"name":"Essence of Thawing","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:89","source_type":"Essence","level":1,"name":"Essence of Insulation","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:90","source_type":"Essence","level":1,"name":"Essence of Insulation","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:91","source_type":"Essence","level":1,"name":"Essence of Insulation","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:92","source_type":"Essence","level":1,"name":"Essence of Insulation","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:93","source_type":"Essence","level":1,"name":"Essence of Seeking","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:94","source_type":"Essence","level":1,"name":"Essence of Seeking","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:95","source_type":"Essence","level":1,"name":"Essence of Seeking","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:96","source_type":"Essence","level":1,"name":"Essence of Seeking","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:97","source_type":"Essence","level":1,"name":"Essence of the Infinite","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:98","source_type":"Essence","level":1,"name":"Essence of Sorcery","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:99","source_type":"Essence","level":1,"name":"Essence of Battle","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:100","source_type":"Essence","level":1,"name":"Essence of Ruin","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:101","source_type":"Essence","level":1,"name":"Essence of Abrasion","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:102","source_type":"Essence","level":1,"name":"Essence of Enhancement","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:103","source_type":"Essence","level":1,"name":"Essence of the Mind","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:104","source_type":"Essence","level":1,"name":"Essence of the Body","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:105","source_type":"Essence","level":1,"name":"Essence of Haste","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:106","source_type":"Essence","level":1,"name":"Essence of Electricity","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:107","source_type":"Essence","level":1,"name":"Essence of Ice","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:108","source_type":"Essence","level":1,"name":"Essence of Flames","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:109","source_type":"Essence","level":1,"name":"Essence of the Infinite","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:110","source_type":"Essence","level":1,"name":"Essence of Sorcery","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:111","source_type":"Essence","level":1,"name":"Essence of Battle","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:112","source_type":"Essence","level":1,"name":"Essence of Ruin","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:113","source_type":"Essence","level":1,"name":"Essence of Abrasion","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:114","source_type":"Essence","level":1,"name":"Essence of Enhancement","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:115","source_type":"Essence","level":1,"name":"Essence of the Mind","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:116","source_type":"Essence","level":1,"name":"Essence of the Body","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:117","source_type":"Essence","level":1,"name":"Essence of Haste","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:118","source_type":"Essence","level":1,"name":"Essence of Electricity","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:119","source_type":"Essence","level":1,"name":"Essence of Ice","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:120","source_type":"Essence","level":1,"name":"Essence of Flames","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:121","source_type":"Essence","level":1,"name":"Essence of the Infinite","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:122","source_type":"Essence","level":1,"name":"Essence of Sorcery","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:123","source_type":"Essence","level":1,"name":"Essence of Battle","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:124","source_type":"Essence","level":1,"name":"Essence of Ruin","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:125","source_type":"Essence","level":1,"name":"Essence of Abrasion","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:126","source_type":"Essence","level":1,"name":"Essence of Enhancement","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:127","source_type":"Essence","level":1,"name":"Essence of the Mind","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:128","source_type":"Essence","level":1,"name":"Essence of the Body","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:129","source_type":"Essence","level":1,"name":"Essence of Haste","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:130","source_type":"Essence","level":1,"name":"Essence of Electricity","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:131","source_type":"Essence","level":1,"name":"Essence of Ice","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:132","source_type":"Essence","level":1,"name":"Essence of Flames","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:133","source_type":"Essence","level":1,"name":"Essence of the Infinite","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:134","source_type":"Essence","level":1,"name":"Essence of Sorcery","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:135","source_type":"Essence","level":1,"name":"Essence of Battle","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:136","source_type":"Essence","level":1,"name":"Essence of Ruin","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:137","source_type":"Essence","level":1,"name":"Essence of Abrasion","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:138","source_type":"Essence","level":1,"name":"Essence of Enhancement","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:139","source_type":"Essence","level":1,"name":"Essence of the Mind","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:140","source_type":"Essence","level":1,"name":"Essence of the Body","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:141","source_type":"Essence","level":1,"name":"Essence of Haste","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:142","source_type":"Essence","level":1,"name":"Essence of Electricity","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:143","source_type":"Essence","level":1,"name":"Essence of Ice","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:144","source_type":"Essence","level":1,"name":"Essence of Flames","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:145","source_type":"Unique","level":1,"name":"Evasive","text":["40% increased Evasion Rating"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:146","source_type":"Unique","level":1,"name":"<>{Adaptive Rune} {Resist the Elements}","text":["+5% to all Maximum Elemental Resistances\n30% increased Elemental Resistances"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:147","source_type":"Unique","level":1,"name":"<>{Adaptive Rune} {{{Monsters gain:}}} {Adaptation}","text":["Adapt 1 times to the highest Elemental Damage Type of each Hit you take\n30% less Damage taken of each Elemental Damage Type per matching Adaptation\nadaptation duration ms [4000]\nbase max adaptations [1]\ndouble adaptation effect [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:148","source_type":"Unique","level":1,"name":"<>{Adaptive Rune} {{{Monsters gain:}}} {Adaptation}","text":["Adapt 1 times to the highest Elemental Damage Type of each Hit you take\n30% less Damage taken of each Elemental Damage Type per matching Adaptation\nadaptation duration ms [4000]\nbase max adaptations [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:149","source_type":"Unique","level":1,"name":"<>{Arcane Rune} {Extra Energy Shield} {Trigger a Stunning nova when Energy Shield is depleted}","text":["base maximum life % to gain as total energy shield [30]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:150","source_type":"Unique","level":1,"name":"<>{Arcane Rune} {{{Monsters gain:}}} {Extra Energy Shield} {Trigger a Stunning nova when Energy Shield is depleted}","text":["base maximum life % to gain as total energy shield [60]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:151","source_type":"Unique","level":1,"name":"<>{Arcane Rune} {{{Monsters gain:}}} {Extra Energy Shield} {Trigger a Stunning nova when Energy Shield is depleted}","text":["base maximum life % to gain as total energy shield [30]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:152","source_type":"Unique","level":1,"name":"<>{Bloodletting Rune} {Life Leech} {Cannot have Life Leeched from}","text":["Leech 190% of Physical Attack Damage as Life\nbase cannot have energy shield leeched from [1]\nbase cannot have life leeched from [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:153","source_type":"Unique","level":1,"name":"<>{Bloodletting Rune} {{{Monsters gain:}}} {Life Leech} {Cannot have Life Leeched from} {Inflicts Corrupted Blood on Hit}","text":["Leech 260% of Physical Attack Damage as Life\nHits Inflict Corrupted Blood equal to 40% of Damage\nbase cannot have energy shield leeched from [1]\nbase cannot have life leeched from [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:154","source_type":"Unique","level":1,"name":"<>{Bloodletting Rune} {{{Monsters gain:}}} {Life Leech} {Cannot have Life Leeched from} {Inflicts Corrupted Blood on Hit}","text":["Leech 190% of Physical Attack Damage as Life\nHits Inflict Corrupted Blood equal to 40% of Damage\nbase cannot have energy shield leeched from [1]\nbase cannot have life leeched from [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:155","source_type":"Unique","level":1,"name":"<>{Bond Rune} {{{Monsters gain:}}} {Rare Monsters may transfer a Mod on death} {{{Remnant gains:}}} {Increased chance to spawn Rare Monsters} {Rare Monsters have more Monster Modifiers}","text":["chance % to transfer rare mod and heal rare monster within 80 units on death [50]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:156","source_type":"Unique","level":1,"name":"<>{Bond Rune} {{{Monsters gain:}}} {Rare Monsters may transfer a Mod on death} {{{Remnant gains:}}} {Increased chance to spawn Rare Monsters} {Rare Monsters have more Monster Modifiers}","text":["chance % to transfer rare mod and heal rare monster within 80 units on death [25]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:157","source_type":"Unique","level":1,"name":"<>{Celestial Rune} {{{Monsters gain:}}} {Chance for a Fire Explosion on Death} {Chance for a Cold Explosion on Death} {Chance for a Lightning Explosion on Death}","text":["dummy expedition rune celestial [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:158","source_type":"Unique","level":1,"name":"<>{Celestial Rune} {{{Monsters gain:}}} {Chance for a Fire Explosion on Death} {Chance for a Cold Explosion on Death} {Chance for a Lightning Explosion on Death}","text":["dummy expedition rune celestial [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:159","source_type":"Unique","level":1,"name":"<>{Cold Rune} {Extra Cold Damage}","text":["Gain 15% of Damage as Extra Cold Damage"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:160","source_type":"Unique","level":1,"name":"<>{Cold Rune} {{{Monsters gain:}}} {Extra Cold Damage}","text":["Gain 20% of Damage as Extra Cold Damage"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:161","source_type":"Unique","level":1,"name":"<>{Cold Rune} {{{Monsters gain:}}} {Extra Cold Damage}","text":["Gain 10% of Damage as Extra Cold Damage"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:162","source_type":"Unique","level":1,"name":"<>{Cyclonic Rune} {{{Monsters gain:}}} {Chance to inflict Exposure on Hit} {Armour Break on Hit} {Wither on Hit}","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:163","source_type":"Unique","level":1,"name":"<>{Cyclonic Rune} {{{Monsters gain:}}} {Chance to inflict Exposure on Hit} {Armour Break on Hit} {Wither on Hit}","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:164","source_type":"Unique","level":1,"name":"<>{Death Rune} {Become Death}","text":["Culling Strike\n100% increased Culling Strike Threshold\nYou have Unholy Might"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:165","source_type":"Unique","level":1,"name":"<>{Death Rune} {{{Monsters gain:}}} {Slain Monsters may merge into stronger Monsters}","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:166","source_type":"Unique","level":1,"name":"<>{Death Rune} {{{Monsters gain:}}} {Slain Monsters may merge into stronger Monsters}","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:167","source_type":"Unique","level":1,"name":"<>{Earth Rune} {{{Remnant gains:}}} {Conjures Earthly Spires}","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:168","source_type":"Unique","level":1,"name":"<>{Earth Rune} {{{Remnant gains:}}} {Conjures Earthly Spires}","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:169","source_type":"Unique","level":1,"name":"<>{Electrocuting Rune} {Extra Lightning Damage} {Lightning Damage Electrocutes}","text":["Gain 10% of Damage as Extra Lightning Damage\nLightning damage from Hits Contributes to Electrocution Buildup\nactive skill electrocutes as though dealt damage +% final [-15]\ndummy expedition rune electrocuting [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:170","source_type":"Unique","level":1,"name":"<>{Electrocuting Rune} {{{Monsters gain:}}} {Extra Lightning Damage} {Lightning Damage Electrocutes} {Shocked Ground Trails}","text":["Gain 20% of Damage as Extra Lightning Damage\nLightning damage from Hits Contributes to Electrocution Buildup\nactive skill electrocutes as though dealt damage +% final [-15]\ndummy expedition rune electrocuting [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:171","source_type":"Unique","level":1,"name":"<>{Electrocuting Rune} {{{Monsters gain:}}} {Extra Lightning Damage} {Lightning Damage Electrocutes} {Shocked Ground Trails}","text":["Gain 10% of Damage as Extra Lightning Damage\nLightning damage from Hits Contributes to Electrocution Buildup\nactive skill electrocutes as though dealt damage +% final [-50]\ndummy expedition rune electrocuting [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:172","source_type":"Unique","level":1,"name":"<>{Fire Rune} {Extra Fire Damage}","text":["Gain 15% of Damage as Extra Fire Damage"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:173","source_type":"Unique","level":1,"name":"<>{Fire Rune} {{{Monsters gain:}}} {Extra Fire Damage}","text":["Gain 20% of Damage as Extra Fire Damage"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:174","source_type":"Unique","level":1,"name":"<>{Fire Rune} {{{Monsters gain:}}} {Extra Fire Damage}","text":["Gain 10% of Damage as Extra Fire Damage"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:175","source_type":"Unique","level":1,"name":"<>{Volcanic Rune} {Extra Fire Damage} {All Damage can Ignite}","text":["Gain 15% of Damage as Extra Fire Damage\nAll Damage from Hits Contributes to Flammability and Ignite Magnitudes\ndummy expedition rune gasp [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:176","source_type":"Unique","level":1,"name":"<>{Volcanic Rune} {{{Monsters gain:}}} {Extra Fire Damage} {All Damage can Ignite} {Ignited Ground Trails}","text":["Gain 30% of Damage as Extra Fire Damage\nAll Damage from Hits Contributes to Flammability and Ignite Magnitudes\ndummy expedition rune gasp [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:177","source_type":"Unique","level":1,"name":"<>{Volcanic Rune} {{{Monsters gain:}}} {Extra Fire Damage} {All Damage can Ignite} {Ignited Ground Trails}","text":["Gain 15% of Damage as Extra Fire Damage\nAll Damage from Hits Contributes to Flammability and Ignite Magnitudes\ndummy expedition rune gasp [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:178","source_type":"Unique","level":1,"name":"<>{Life Rune} {{{Monsters gain:}}} {Shared Life}","text":["60% reduced Life Regeneration rate\nmonster difficulty tankiness +% [50]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:179","source_type":"Unique","level":1,"name":"<>{Life Rune} {{{Monsters gain:}}} {Shared Life}","text":["80% reduced Life Regeneration rate\nmonster difficulty tankiness +% [25]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:180","source_type":"Unique","level":1,"name":"<>{Lightning Rune} {Extra Lightning Damage}","text":["Gain 15% of Damage as Extra Lightning Damage"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:181","source_type":"Unique","level":1,"name":"<>{Lightning Rune} {{{Monsters gain:}}} {Extra Lightning Damage}","text":["Gain 20% of Damage as Extra Lightning Damage"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:182","source_type":"Unique","level":1,"name":"<>{Lightning Rune} {{{Monsters gain:}}} {Extra Lightning Damage}","text":["Gain 10% of Damage as Extra Lightning Damage"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:183","source_type":"Unique","level":1,"name":"<>{Momentum Rune} {Increased Movement Speed} {Reduced Slow Potency on You}","text":["50% less Slowing Potency of Debuffs on me\n15% increased Movement Speed"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:184","source_type":"Unique","level":1,"name":"<>{Momentum Rune} {{{Monsters gain:}}} {Increased Movement Speed} {Movement Speed Cannot be Slowed below base}","text":["50% less Slowing Potency of Debuffs on me\n30% increased Movement Speed\nMovement Speed cannot be modified to below base value"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:185","source_type":"Unique","level":1,"name":"<>{Momentum Rune} {{{Monsters gain:}}} {Increased Movement Speed} {Movement Speed Cannot be Slowed below base}","text":["50% less Slowing Potency of Debuffs on me\n15% increased Movement Speed"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:186","source_type":"Unique","level":1,"name":"<>{Moon Rune} {{{Remnant gains:}}} {Conjures moon beams}","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:187","source_type":"Unique","level":1,"name":"<>{Moon Rune} {{{Remnant gains:}}} {Conjures moon beams}","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:188","source_type":"Unique","level":1,"name":"<>{Oath Rune} {{{Monsters gain:}}} {May spawn a Monster that summons Allies}","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:189","source_type":"Unique","level":1,"name":"<>{Oath Rune} {{{Monsters gain:}}} {May spawn a Monster that summons Allies}","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:190","source_type":"Unique","level":1,"name":"<>{Opulent Rune} {{{Monsters gain:}}} {Increased Monster Rarity}","text":["has opulent rune mod [1]\nhas opulent rune mod with power [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:191","source_type":"Unique","level":1,"name":"<>{Opulent Rune} {{{Monsters gain:}}} {Increased Monster Rarity}","text":["has opulent rune mod [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:192","source_type":"Unique","level":1,"name":"<>{Power Rune} {Empowered}","text":["20% increased Movement Speed\n20% increased Skill Speed\nGain 20% of Damage as Extra Damage of a random Element\nRunic Ward recovery can Overflow maximum Runic Ward\nall damage can chill ignite shock [1]\nmaximum life % to gain as total ward [20]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:193","source_type":"Unique","level":1,"name":"<>{Power Rune} {{{Runes gain:}}} {Empowered}","text":["dummy expedition rune power [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:194","source_type":"Unique","level":1,"name":"<>{Prismatic Rune} {All Damage can Shock} {All Damage can Chill} {All Damage can Ignite} {Increased Elemental Resistances}","text":["+15% to all Elemental Resistances\nAll Damage from Hits Contributes to Flammability and Ignite Magnitudes\nAll Damage from Hits Contributes to Chill Magnitude\nAll Damage from Hits Contributes to Shock Chance"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:195","source_type":"Unique","level":1,"name":"<>{Prismatic Rune} {{{Monsters gain:}}} {All Damage can Shock} {All Damage can Chill} {All Damage can Ignite} {Increased Elemental Resistances}","text":["Gain 20% of Damage as Extra Damage of a random Element\n+30% to all Elemental Resistances\nAll Damage from Hits Contributes to Flammability and Ignite Magnitudes\nAll Damage from Hits Contributes to Chill Magnitude\nAll Damage from Hits Contributes to Shock Chance"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:196","source_type":"Unique","level":1,"name":"<>{Prismatic Rune} {{{Monsters gain:}}} {All Damage can Shock} {All Damage can Chill} {All Damage can Ignite} {Increased Elemental Resistances}","text":["+15% to all Elemental Resistances\nAll Damage from Hits Contributes to Flammability and Ignite Magnitudes\nAll Damage from Hits Contributes to Chill Magnitude\nAll Damage from Hits Contributes to Shock Chance"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:197","source_type":"Unique","level":1,"name":"<>{Protective Rune} {Greatly increased Ward Regeneration}","text":["+100 to maximum Runic Ward\nbase ward regeneration per minute % [60]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:198","source_type":"Unique","level":1,"name":"<>{Protective Rune} {{{Monsters gain:}}} {Periodically gain Verisium Proximity Shields}","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:199","source_type":"Unique","level":1,"name":"<>{Protective Rune} {{{Monsters gain:}}} {Periodically gain Verisium Proximity Shields}","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:200","source_type":"Unique","level":1,"name":"<>{Rage Rune} {{{Monsters gain:}}} {Periodically Enrage}","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:201","source_type":"Unique","level":1,"name":"<>{Rage Rune} {{{Monsters gain:}}} {Periodically Enrage}","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:202","source_type":"Unique","level":1,"name":"<>{Rebirth Rune} {{{Monsters gain:}}} {Chance to Rebirth on death}","text":["dummy expedition rune rebirth [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:203","source_type":"Unique","level":1,"name":"<>{Rebirth Rune} {{{Monsters gain:}}} {Chance to Rebirth on death}","text":["dummy expedition rune rebirth [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:204","source_type":"Unique","level":1,"name":"<>{Sky Rune} {{{Remnant gains:}}} {Conjures Elemental Tornados}","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:205","source_type":"Unique","level":1,"name":"<>{Sky Rune} {{{Remnant gains:}}} {Conjures Elemental Tornados}","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:206","source_type":"Unique","level":1,"name":"<>{Soul Rune} {Increased Mana} {Mana protects Life} {Damage on full Mana}","text":["20% increased maximum Mana\n50% increased Mana Regeneration Rate\n20% of Damage is taken from Mana before Life\ndamage +% on full mana [100]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:207","source_type":"Unique","level":1,"name":"<>{Soul Rune} {{{Monsters gain:}}} {Union of Souls}","text":["monster has expedition2 remnant union of souls [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:208","source_type":"Unique","level":1,"name":"<>{Soul Rune} {{{Monsters gain:}}} {Union of Souls}","text":["monster has expedition2 remnant union of souls [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:209","source_type":"Unique","level":1,"name":"<>{Stone Rune} {Increased Defences} {Cannot be Light Stunned}","text":["60% increased Global Armour, Evasion and Energy Shield\nCannot be Light Stunned"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:210","source_type":"Unique","level":1,"name":"<>{Stone Rune} {{{Monsters gain:}}} {Armoured} {Increased Stun Threshold} {Earthly Prison}","text":["200% increased Stun Threshold\nmonster additional strength ratio % for armour [100]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:211","source_type":"Unique","level":1,"name":"<>{Stone Rune} {{{Monsters gain:}}} {Armoured} {Increased Stun Threshold} {Earthly Prison}","text":["100% increased Stun Threshold\nmonster additional strength ratio % for armour [50]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:212","source_type":"Unique","level":1,"name":"<>{Tempest Rune} {Cannot be Shocked or Chilled} {All Damage contributes to chance to Shock and Chill Magnitude}","text":["60% chance to Avoid being Chilled\n60% chance to Avoid being Shocked\nAll Damage from Hits Contributes to Chill Magnitude\nAll Damage from Hits Contributes to Shock Chance"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:213","source_type":"Unique","level":1,"name":"<>{Tempest Rune} {{{Monsters gain:}}} {Cannot be Shocked or Chilled} {All Damage contributes to chance to Shock and Chill Magnitude}","text":["Cannot be Chilled\nCannot be Shocked\n60% chance to Avoid being Chilled\n60% chance to Avoid being Shocked\nAll Damage from Hits Contributes to Chill Magnitude\nAll Damage from Hits Contributes to Shock Chance\nactive skill chill as though damage +% final [100]\nactive skill shock chance +% final [100]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:214","source_type":"Unique","level":1,"name":"<>{Tempest Rune} {{{Monsters gain:}}} {Cannot be Shocked or Chilled} {All Damage contributes to chance to Shock and Chill Magnitude}","text":["60% chance to Avoid being Chilled\n60% chance to Avoid being Shocked\nAll Damage from Hits Contributes to Chill Magnitude\nAll Damage from Hits Contributes to Shock Chance"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:215","source_type":"Unique","level":1,"name":"<>{Tidal Rune} {{{Remnant gains:}}} {Conjures Tidal Waves}","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:216","source_type":"Unique","level":1,"name":"<>{Tidal Rune} {{{Remnant gains:}}} {Conjures Tidal Waves}","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:217","source_type":"Unique","level":1,"name":"<>{Time Rune} {{{Monsters gain:}}} {Slain Monsters may respawn as a higher Rarity}","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:218","source_type":"Unique","level":1,"name":"<>{Time Rune} {{{Monsters gain:}}} {Slain Monsters may respawn as a higher Rarity}","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:219","source_type":"Unique","level":1,"name":"<>{Toxic Rune} {Chance to Poison on Hit} {All Damage from Hits Contributes to Poison Magnitude}","text":["All Damage from Hits Contributes to Poison Magnitude\n35% chance to Poison on Hit"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:220","source_type":"Unique","level":1,"name":"<>{Toxic Rune} {{{Monsters gain:}}} {Chance to Poison on Hit} {Chance for Toxic Volatiles on death} {All Damage from Hits Contributes to Poison Magnitude}","text":["All Damage from Hits Contributes to Poison Magnitude\n70% chance to Poison on Hit"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:221","source_type":"Unique","level":1,"name":"<>{Toxic Rune} {{{Monsters gain:}}} {Chance to Poison on Hit} {Chance for Toxic Volatiles on death} {All Damage from Hits Contributes to Poison Magnitude}","text":["All Damage from Hits Contributes to Poison Magnitude\n35% chance to Poison on Hit"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:222","source_type":"Unique","level":1,"name":"<>{Vision Rune} {Reflect Curses} {Chance to Reflect Shock} {Chance to Reflect Chill}","text":["Curse Reflection\nreflect chills % chance [50]\nreflect shocks % chance [50]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:223","source_type":"Unique","level":1,"name":"<>{Vision Rune} {{{Monsters gain:}}} {Reflect Curses} {Chance to Reflect Shock} {Chance to Reflect Chill}","text":["Curse Reflection\nreflect chills % chance [60]\nreflect shocks % chance [60]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:224","source_type":"Unique","level":1,"name":"<>{Vision Rune} {{{Monsters gain:}}} {Reflect Curses} {Chance to Reflect Shock} {Chance to Reflect Chill}","text":["Curse Reflection\nreflect chills % chance [20]\nreflect shocks % chance [20]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:225","source_type":"Unique","level":1,"name":"<>{Ward Rune} {Protected by Runic Ward}","text":["maximum life % to gain as total ward [35]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:226","source_type":"Unique","level":1,"name":"<>{Ward Rune} {{{Monsters gain:}}} {Protected by Runic Ward}","text":["80% reduced Runic Ward Regeneration Rate\ndamage +% while on ward [40]\nmaximum life % to gain as total ward [70]\nmovement velocity +% while on ward [30]\nskill speed +% while on ward [30]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:227","source_type":"Unique","level":1,"name":"<>{Ward Rune} {{{Monsters gain:}}} {Protected by Runic Ward}","text":["80% reduced Runic Ward Regeneration Rate\ndamage +% while on ward [20]\nmaximum life % to gain as total ward [35]\nmovement velocity +% while on ward [15]\nskill speed +% while on ward [15]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:228","source_type":"Unique","level":1,"name":"<>{Wisdom Rune} {{{Monsters gain:}}} {Increased Experience}","text":["monster slain experience +% [200]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:229","source_type":"Unique","level":1,"name":"<>{Wisdom Rune} {{{Monsters gain:}}} {Increased Experience}","text":["monster slain experience +% [100]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:230","source_type":"Archnemesis Suffix","level":1,"name":"Extra Fire Damage","text":["Gain 40% of Damage as Extra Fire Damage"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:231","source_type":"Archnemesis Suffix","level":1,"name":"Extra Fire Damage","text":["Gain 40% of Damage as Extra Fire Damage"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:232","source_type":"Unique","level":1,"name":"of Flames","text":["Gain 25% of Physical Damage as Extra Fire Damage"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:233","source_type":"Archnemesis Suffix","level":1,"name":"Fire Resistant","text":["+10% to Maximum Fire Resistance\n+50% to Fire Resistance"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:234","source_type":"Archnemesis Suffix","level":1,"name":"Fire Resistant","text":["+10% to Maximum Fire Resistance\n+50% to Fire Resistance"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:235","source_type":"Archnemesis Suffix","level":1,"name":"All Damage Chills","text":["All Damage from Hits Contributes to Chill Magnitude\nChills from your Hits always reduce Action Speed by at least 10%"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:236","source_type":"Archnemesis Suffix","level":12,"name":"All Damage Chills","text":["All Damage from Hits Contributes to Chill Magnitude\nChills from your Hits always reduce Action Speed by at least 10%"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:237","source_type":"Archnemesis Suffix","level":1,"name":"All Damage Ignites","text":["Hits always Ignite\nAll Damage from Hits Contributes to Flammability and Ignite Magnitudes"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:238","source_type":"Archnemesis Suffix","level":12,"name":"All Damage Ignites","text":["Hits always Ignite\nAll Damage from Hits Contributes to Flammability and Ignite Magnitudes"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:239","source_type":"Archnemesis Suffix","level":18,"name":"All Damage Impales","text":["Cannot Extract Impale\nHits Impale 1 times"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:240","source_type":"Archnemesis Suffix","level":18,"name":"All Damage Impales","text":["Cannot Extract Impale\nHits Impale 1 times"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:241","source_type":"Unique","level":1,"name":"Precise","text":["40% increased Accuracy Rating"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:242","source_type":"Archnemesis Suffix","level":1,"name":"Accurate","text":["200% increased Accuracy Rating"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:243","source_type":"Archnemesis Suffix","level":1,"name":"Accurate","text":["200% increased Accuracy Rating"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:244","source_type":"Unique","level":1,"name":"of Fervor","text":["40% increased Attack Speed"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:245","source_type":"Unique","level":1,"name":"of Expertise","text":["40% increased Cast Speed"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:246","source_type":"Archnemesis Suffix","level":1,"name":"Extra Energy Shield","text":["base maximum life % to gain as total energy shield [25]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:247","source_type":"Archnemesis Suffix","level":1,"name":"Extra Energy Shield","text":["base maximum life % to gain as total energy shield [25]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:248","source_type":"Archnemesis Suffix","level":1,"name":"Evasive","text":["monster additional dexterity ratio % for evasion [100]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:249","source_type":"Archnemesis Suffix","level":1,"name":"Evasive","text":["monster additional dexterity ratio % for evasion [100]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:250","source_type":"Archnemesis Prefix","level":1,"name":"Increased Life","text":["50% increased maximum Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:251","source_type":"Archnemesis Suffix","level":1,"name":"Armoured","text":["monster additional strength ratio % for armour [100]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:252","source_type":"Archnemesis Suffix","level":1,"name":"Armoured","text":["monster additional strength ratio % for armour [100]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:253","source_type":"Archnemesis Suffix","level":1,"name":"Hasted","text":["30% increased Movement Speed\n30% increased Attack and Cast Speed"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:254","source_type":"Archnemesis Suffix","level":7,"name":"Hasted","text":["30% increased Movement Speed\n30% increased Attack and Cast Speed"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:255","source_type":"Unique","level":40,"name":"of the Lamprey","text":["Leech 100% of Physical Attack Damage as Life"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:256","source_type":"Unique","level":8,"name":"Sanguine","text":["Regenerate 0.67% of maximum Life per second"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:257","source_type":"Archnemesis Suffix","level":1,"name":"Regenerates Life","text":["Regenerate 2% of maximum Life per second"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:258","source_type":"Archnemesis Suffix","level":65,"name":"Regenerates Life","text":["Regenerate 2% of maximum Life per second"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:259","source_type":"Archnemesis Suffix","level":1,"name":"Lightning Resistant","text":["+10% to Maximum Lightning Resistance\n+50% to Lightning Resistance"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:260","source_type":"Archnemesis Suffix","level":1,"name":"Lightning Resistant","text":["+10% to Maximum Lightning Resistance\n+50% to Lightning Resistance"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:261","source_type":"Archnemesis Suffix","level":1,"name":"Extra Lightning Damage","text":["Gain 40% of Damage as Extra Lightning Damage"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:262","source_type":"Archnemesis Suffix","level":1,"name":"Extra Lightning Damage","text":["Gain 40% of Damage as Extra Lightning Damage"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:263","source_type":"Unique","level":1,"name":"of Voltage","text":["Gain 25% of Physical Damage as Extra Lightning Damage"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:264","source_type":"Unique","level":1,"name":"Mark of Cannibalism","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:265","source_type":"Unique","level":1,"name":"Massive","text":["25% increased maximum Life\n20% increased Character Size"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:266","source_type":"Archnemesis Prefix","level":1,"name":"Crystalline Barrier","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:267","source_type":"Archnemesis Prefix","level":1,"name":"Crystalline Barrier","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:268","source_type":"Delirium","level":1,"name":"Diluting Touch","text":["affliction monster debuff flask charges gained +% on hit [-9]\naffliction monster debuff flask effect +% on hit [-9]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:269","source_type":"Delirium","level":1,"name":"Eroding Touch","text":["affliction monster debuff damage taken +% on hit [6]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:270","source_type":"Delirium","level":1,"name":"Paralysing Touch","text":["affliction monster debuff action speed +% on hit [-6]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:271","source_type":"Delirium","level":1,"name":"Wasting Touch","text":["affliction monster debuff energy shield recovery rate +% on hit [-9]\naffliction monster debuff life recovery rate +% on hit [-9]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:272","source_type":"Delirium","level":1,"name":"Vengeful Skyfire","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:273","source_type":"Delirium","level":1,"name":"Vengeful Gang","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:274","source_type":"Delirium","level":1,"name":"Vengeful Pack","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:275","source_type":"Delirium","level":1,"name":"Vengeful Grip","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:276","source_type":"Delirium","level":1,"name":"Vengeful Chase","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:277","source_type":"Delirium","level":1,"name":"Vengeful Blast","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:278","source_type":"Delirium","level":1,"name":"Vengeful Stalker","text":["base monster will be deleted on death [1]\ncannot die [1]\ndelete on death [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:279","source_type":"Delirium","level":1,"name":"Putrify Dead","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:280","source_type":"Delirium","level":1,"name":"Shatter Dead","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:281","source_type":"Delirium","level":1,"name":"Spawn Dead","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:282","source_type":"Delirium","level":1,"name":"Vengeful Bones","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:283","source_type":"Delirium","level":1,"name":"Vengeful Soul","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:284","source_type":"Delirium","level":1,"name":"Crushing Terror","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:285","source_type":"Delirium","level":1,"name":"Winter Whorl","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:286","source_type":"Delirium","level":1,"name":"Banishing Flame","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:287","source_type":"Delirium","level":1,"name":"Cascading Storm","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:288","source_type":"Delirium","level":1,"name":"Spatial Distortion","text":["corpse cannot be destroyed [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:289","source_type":"Delirium","level":1,"name":"Isolation","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:290","source_type":"Delirium","level":1,"name":"Suffering","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:291","source_type":"Delirium","level":1,"name":"Fear","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:292","source_type":"Delirium","level":1,"name":"Despair","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:293","source_type":"Delirium","level":1,"name":"Disgust","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:294","source_type":"Delirium","level":1,"name":"Envy","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:295","source_type":"Delirium","level":1,"name":"Paranoia","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:296","source_type":"Delirium","level":1,"name":"Greed","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:297","source_type":"Delirium","level":1,"name":"Guilt","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:298","source_type":"Delirium","level":1,"name":"Ire","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:299","source_type":"Delirium","level":1,"name":"Crushing Leap","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:300","source_type":"Delirium","level":1,"name":"Burrowing Blade","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:301","source_type":"Delirium","level":1,"name":"Jagged Swell","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:302","source_type":"Delirium","level":1,"name":"Scatter Storm","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:303","source_type":"Delirium","level":1,"name":"Bolt Cross","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:304","source_type":"Delirium","level":1,"name":"Shockbomb","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:305","source_type":"Delirium","level":1,"name":"Ring of Fire","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:306","source_type":"Delirium","level":1,"name":"Scorched Earth","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:307","source_type":"Delirium","level":1,"name":"Conflagrating Path","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:308","source_type":"Delirium","level":1,"name":"Icicle Wreath","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:309","source_type":"Delirium","level":1,"name":"Frozen Flume","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:310","source_type":"Delirium","level":1,"name":"Glaciator","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:311","source_type":"Delirium","level":1,"name":"Isolation","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:312","source_type":"Delirium","level":1,"name":"Suffering","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:313","source_type":"Delirium","level":1,"name":"Fear","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:314","source_type":"Delirium","level":1,"name":"Despair","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:315","source_type":"Delirium","level":1,"name":"Disgust","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:316","source_type":"Delirium","level":1,"name":"Envy","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:317","source_type":"Delirium","level":1,"name":"Paranoia","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:318","source_type":"Delirium","level":1,"name":"Greed","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:319","source_type":"Delirium","level":1,"name":"Guilt","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:320","source_type":"Delirium","level":1,"name":"Ire","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:321","source_type":"Delirium","level":1,"name":"Crushing Leap","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:322","source_type":"Delirium","level":1,"name":"Burrowing Blade","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:323","source_type":"Delirium","level":1,"name":"Jagged Swell","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:324","source_type":"Delirium","level":1,"name":"Scatter Storm","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:325","source_type":"Delirium","level":1,"name":"Bolt Cross","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:326","source_type":"Delirium","level":1,"name":"Shockbomb","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:327","source_type":"Delirium","level":1,"name":"Ring of Fire","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:328","source_type":"Delirium","level":1,"name":"Scorched Earth","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:329","source_type":"Delirium","level":1,"name":"Conflagrating Path","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:330","source_type":"Delirium","level":1,"name":"Icicle Wreath","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:331","source_type":"Delirium","level":1,"name":"Frozen Flume","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:332","source_type":"Delirium","level":1,"name":"Glaciator","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:333","source_type":"Unique","level":1,"name":"Elemental Reflection Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:334","source_type":"Unique","level":1,"name":"Physical Reflection Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:335","source_type":"Unique","level":4,"name":"Slow Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:336","source_type":"Unique","level":12,"name":"Cannot Die Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:337","source_type":"Unique","level":1,"name":"Accuracy and Crits Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:338","source_type":"Unique","level":1,"name":"Accuracy and Crits Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:339","source_type":"Unique","level":4,"name":"Accuracy and Crits Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:340","source_type":"Unique","level":12,"name":"Energy Shield Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:341","source_type":"Unique","level":8,"name":"Life Regen Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:342","source_type":"Unique","level":8,"name":"Large Physical Damage Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:343","source_type":"Unique","level":4,"name":"Medium Physical Damage Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:344","source_type":"Unique","level":40,"name":"Elemental Reflection Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:345","source_type":"Unique","level":40,"name":"Physical Reflection Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:346","source_type":"Archnemesis Prefix","level":1,"name":"Pustules of Blood","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:347","source_type":"Archnemesis Prefix","level":1,"name":"Pustules of Blood","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:348","source_type":"Archnemesis Prefix","level":1,"name":"Bone Armour","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:349","source_type":"Archnemesis Prefix","level":1,"name":"Bone Armour","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:350","source_type":"Archnemesis Prefix","level":1,"name":"Avarice's Grasp","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:351","source_type":"Archnemesis Prefix","level":1,"name":"Avarice's Grasp","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:352","source_type":"Archnemesis Prefix","level":1,"name":"Bramble Volatiles","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:353","source_type":"Archnemesis Prefix","level":1,"name":"Bramble Volatiles","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:354","source_type":"Unique","level":1,"name":"Steadfast","text":["Cannot be Stunned"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:355","source_type":"Unique","level":1,"name":"Deadly","text":["300% increased Critical Hit Chance\n65% increased Critical Damage Bonus"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:356","source_type":"Unique","level":1,"name":"Savage","text":["25% increased Damage"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:357","source_type":"Archnemesis Prefix","level":1,"name":"Resonating Relic","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:358","source_type":"Archnemesis Prefix","level":1,"name":"Resonating Relic","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:359","source_type":"Prefix","level":1,"name":"Elite","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:360","source_type":"Prefix","level":1,"name":"Veteran","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:361","source_type":"Archnemesis Prefix","level":1,"name":"Spectral Cannons","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:362","source_type":"Archnemesis Prefix","level":1,"name":"Spectral Cannons","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:363","source_type":"Unique","level":1,"name":"of Power","text":["50% chance to gain a Power Charge on Hit"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:364","source_type":"Unique","level":1,"name":"of Frenzy","text":["50% chance to gain a Frenzy Charge on Hit"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:365","source_type":"Unique","level":1,"name":"of Endurance","text":["50% chance to gain an Endurance Charge on Hit"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:366","source_type":"Unique","level":1,"name":"of Anger","text":["gain frenzy charge for each quarter life removed [100]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:367","source_type":"Unique","level":1,"name":"Vengeful","text":["monster grants frenzy charges to allies within distance on death [50]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:368","source_type":"Unique","level":23,"name":"Hexproof","text":["Hexproof"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:369","source_type":"Suffix","level":1,"name":"of Hexproof","text":["Hexproof"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:370","source_type":"Suffix","level":1,"name":"of Hexproof","text":["Hexproof"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:371","source_type":"Archnemesis Prefix","level":1,"name":"Infestation","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:372","source_type":"Archnemesis Prefix","level":1,"name":"Infestation","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:373","source_type":"Archnemesis Prefix","level":1,"name":"Covered in Ivory","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:374","source_type":"Archnemesis Prefix","level":1,"name":"Covered in Ivory","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:375","source_type":"Archnemesis Prefix","level":1,"name":"Shards of Jade","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:376","source_type":"Archnemesis Prefix","level":1,"name":"Shards of Jade","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:377","source_type":"Archnemesis Prefix","level":1,"name":"Damage Taken From Minions First","text":["damage removed from pack minions before life or es % [50]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:378","source_type":"Archnemesis Prefix","level":7,"name":"Damage Taken From Minions First","text":["damage removed from pack minions before life or es % [50]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:379","source_type":"Suffix","level":1,"name":"of Chaining","text":["Skills Chain +2 times\nProjectiles have 50% chance to be able to Chain when colliding with terrain"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:380","source_type":"Suffix","level":10,"name":"of Chaining","text":["Skills Chain +2 times\nProjectiles have 50% chance to be able to Chain when colliding with terrain"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:381","source_type":"Archnemesis Suffix","level":1,"name":"Increased Area of Effect","text":["100% more Area of Effect"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:382","source_type":"Archnemesis Suffix","level":10,"name":"Increased Area of Effect","text":["100% more Area of Effect"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:383","source_type":"Suffix","level":1,"name":"of Congealment","text":["energy shield leeched from -permyriad [6000]\nlife leeched from -permyriad [6000]\nmana leeched from -permyriad [4000]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:384","source_type":"Suffix","level":14,"name":"of Congealment","text":["energy shield leeched from -permyriad [6000]\nlife leeched from -permyriad [6000]\nmana leeched from -permyriad [4000]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:385","source_type":"Archnemesis Prefix","level":1,"name":"Explodes Nearby Corpses","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:386","source_type":"Archnemesis Prefix","level":16,"name":"Explodes Nearby Corpses","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:387","source_type":"Archnemesis Prefix","level":1,"name":"Conjures Elemental Hazards","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:388","source_type":"Archnemesis Prefix","level":1,"name":"Conjures Elemental Hazards","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:389","source_type":"Archnemesis Unique","level":1,"name":"Volatile Crystals","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:390","source_type":"Archnemesis Unique","level":16,"name":"Volatile Crystals","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:391","source_type":"Prefix","level":1,"name":"TBD","text":["cannot be dominated [1]\ncorpse cannot be destroyed [1]\nretaliation godmode ghost duration ms [10000]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:392","source_type":"Prefix","level":10,"name":"TBD","text":["cannot be dominated [1]\ncorpse cannot be destroyed [1]\nretaliation godmode ghost duration ms [10000]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:393","source_type":"Archnemesis Prefix","level":1,"name":"Meteoric Demise","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:394","source_type":"Archnemesis Prefix","level":1,"name":"Meteoric Demise","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:395","source_type":"Archnemesis Prefix","level":1,"name":"Periodically unleashes Fire","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:396","source_type":"Archnemesis Prefix","level":1,"name":"Bombardier","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:397","source_type":"Archnemesis Prefix","level":1,"name":"Soulflame Geysers","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:398","source_type":"Archnemesis Prefix","level":1,"name":"Soulflame Geysers","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:399","source_type":"Archnemesis Prefix","level":1,"name":"Conjures Flamewalls","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:400","source_type":"Archnemesis Prefix","level":16,"name":"Conjures Flamewalls","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:401","source_type":"Archnemesis Prefix","level":1,"name":"Enraged","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:402","source_type":"Archnemesis Prefix","level":1,"name":"Enraged","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:403","source_type":"Archnemesis Prefix","level":45,"name":"Enraged","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:404","source_type":"Archnemesis Prefix","level":1,"name":"Periodically Enrages","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:405","source_type":"Archnemesis Prefix","level":16,"name":"Periodically Enrages","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:406","source_type":"Archnemesis Corrupted","level":1,"name":"Corrupted","text":["is gigantic [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:407","source_type":"Unique","level":18,"name":"Vined","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:408","source_type":"Archnemesis Prefix","level":1,"name":"Bubonic Trail","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:409","source_type":"Archnemesis Prefix","level":1,"name":"Bubonic Trail","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:410","source_type":"Archnemesis Suffix","level":1,"name":"Trail of Lightning","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:411","source_type":"Archnemesis Suffix","level":4,"name":"Trail of Lightning","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:412","source_type":"Archnemesis Suffix","level":1,"name":"Trail of Ice","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:413","source_type":"Archnemesis Suffix","level":4,"name":"Trail of Ice","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:414","source_type":"Archnemesis Suffix","level":1,"name":"Trail of Fire","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:415","source_type":"Archnemesis Suffix","level":4,"name":"Trail of Fire","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:416","source_type":"Archnemesis Unique","level":1,"name":"Shocked Ground on Death","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:417","source_type":"Archnemesis Prefix","level":1,"name":"Periodically unleashes Lightning","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:418","source_type":"Archnemesis Prefix","level":4,"name":"Periodically unleashes Lightning","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:419","source_type":"Archnemesis Unique","level":1,"name":"Chilled Ground on Death","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:420","source_type":"Archnemesis Prefix","level":1,"name":"Periodically unleashes Ice","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:421","source_type":"Archnemesis Prefix","level":4,"name":"Periodically unleashes Ice","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:422","source_type":"Archnemesis Unique","level":1,"name":"Burning Ground on Death","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:423","source_type":"Archnemesis Prefix","level":1,"name":"Burning Ground on Death","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:424","source_type":"Archnemesis Prefix","level":4,"name":"Periodically unleashes Fire","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:425","source_type":"Archnemesis Corrupted","level":1,"name":"Corrupted","text":["hits against you have culling strike [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:426","source_type":"Archnemesis Corrupted","level":1,"name":"Corrupted","text":["hits against you have decimating strike [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:427","source_type":"Archnemesis Prefix","level":1,"name":"Conjures Ice Prisons","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:428","source_type":"Archnemesis Prefix","level":16,"name":"Conjures Ice Prisons","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:429","source_type":"Archnemesis Prefix","level":1,"name":"Kulemak's Desecration","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:430","source_type":"Archnemesis Prefix","level":1,"name":"Kulemak's Desecration","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:431","source_type":"Archnemesis Prefix","level":1,"name":"Unstable Revenants","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:432","source_type":"Archnemesis Prefix","level":1,"name":"Lightning Mirages When Hit","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:433","source_type":"Archnemesis Prefix","level":45,"name":"Lightning Mirages When Hit","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:434","source_type":"Archnemesis Prefix","level":1,"name":"Lightning Mirage When Hit","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:435","source_type":"Archnemesis Prefix","level":1,"name":"Lightning Mirage When Hit","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:436","source_type":"Archnemesis Prefix","level":1,"name":"Magma Barrier","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:437","source_type":"Archnemesis Prefix","level":16,"name":"Magma Barrier","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:438","source_type":"Archnemesis Prefix","level":1,"name":"Lithomantic Runes","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:439","source_type":"Archnemesis Prefix","level":1,"name":"Lithomantic Runes","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:440","source_type":"Archnemesis Prefix","level":1,"name":"Periodic Elemental Explosions","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:441","source_type":"Archnemesis Prefix","level":1,"name":"Periodic Elemental Explosions","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:442","source_type":"Archnemesis Prefix","level":1,"name":"Periodic Lightning Explosions","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:443","source_type":"Archnemesis Prefix","level":1,"name":"Periodic Lightning Explosions","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:444","source_type":"Archnemesis Prefix","level":1,"name":"Periodic Cold Explosions","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:445","source_type":"Archnemesis Prefix","level":1,"name":"Periodic Cold Explosions","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:446","source_type":"Archnemesis Prefix","level":1,"name":"Periodic Fire Explosions","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:447","source_type":"Archnemesis Prefix","level":1,"name":"Periodic Fire Explosions","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:448","source_type":"Archnemesis Suffix","level":10,"name":"Crit Resistant","text":["Hits against you have 80% reduced Critical Damage Bonus"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:449","source_type":"Archnemesis Suffix","level":10,"name":"Crit Resistant","text":["Hits against you have 80% reduced Critical Damage Bonus"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:450","source_type":"Suffix","level":1,"name":"of Far Shot","text":["Projectiles gain Damage as they travel farther, dealing up\nto 60% increased Damage with Hits to targets"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:451","source_type":"Suffix","level":10,"name":"of Far Shot","text":["Projectiles gain Damage as they travel farther, dealing up\nto 60% increased Damage with Hits to targets"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:452","source_type":"Archnemesis Prefix","level":1,"name":"Amanamu's Void","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:453","source_type":"Archnemesis Prefix","level":1,"name":"Amanamu's Void","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:454","source_type":"Archnemesis Prefix","level":1,"name":"Kurgal's Last Gasp","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:455","source_type":"Archnemesis Prefix","level":1,"name":"Kurgal's Last Gasp","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:456","source_type":"Archnemesis Prefix","level":1,"name":"Empowered Reviving Minions","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:457","source_type":"Archnemesis Prefix","level":45,"name":"Empowered Reviving Minions","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:458","source_type":"Archnemesis Prefix","level":1,"name":"Reviving Minions","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:459","source_type":"Archnemesis Prefix","level":7,"name":"Reviving Minions","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:460","source_type":"Archnemesis Prefix","level":1,"name":"Shade Walker","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:461","source_type":"Archnemesis Prefix","level":1,"name":"Shade Walker","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:462","source_type":"Archnemesis Prefix","level":1,"name":"Dark Wings","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:463","source_type":"Archnemesis Prefix","level":1,"name":"Dark Wings","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:464","source_type":"Archnemesis Prefix","level":16,"name":"Shroud Walker","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:465","source_type":"Archnemesis Prefix","level":16,"name":"Shroud Walker","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:466","source_type":"Archnemesis Prefix","level":1,"name":"Shroud Walker","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:467","source_type":"Archnemesis Prefix","level":16,"name":"Shroud Walker","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:468","source_type":"Archnemesis Corrupted","level":1,"name":"Corrupted","text":["cannot be dominated [1]\ncorpse cannot be destroyed [1]\nmonster raises after death [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:469","source_type":"Archnemesis Prefix","level":1,"name":"Ulaman's Legion","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:470","source_type":"Archnemesis Prefix","level":1,"name":"Ulaman's Legion","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:471","source_type":"Archnemesis Prefix","level":1,"name":"Soul Eater","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:472","source_type":"Archnemesis Prefix","level":1,"name":"Soul Eater","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:473","source_type":"Archnemesis Prefix","level":1,"name":"Lifestealer Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:474","source_type":"Archnemesis Prefix","level":1,"name":"Soul Siphoner","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:475","source_type":"Archnemesis Prefix","level":1,"name":"Soul Siphoner","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:476","source_type":"Unique","level":40,"name":"Resists Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:477","source_type":"Unique","level":4,"name":"Speed Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:478","source_type":"Archnemesis Prefix","level":1,"name":"Siphons Flask Charges","text":["Flasks gain -0.05 charges per Second"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:479","source_type":"Archnemesis Prefix","level":16,"name":"Siphons Flask Charges","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:480","source_type":"Archnemesis Prefix","level":1,"name":"Heals Allies and Suppresses Foe Recovery","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:481","source_type":"Archnemesis Prefix","level":16,"name":"Heals Allies and Suppresses Foe Recovery","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:482","source_type":"Archnemesis Prefix","level":1,"name":"Siphons Mana and Deals Lightning Damage","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:483","source_type":"Archnemesis Prefix","level":45,"name":"Siphons Mana and Deals Lightning Damage","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:484","source_type":"Archnemesis Prefix","level":1,"name":"Siphons Mana and Deals Lightning Damage","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:485","source_type":"Archnemesis Prefix","level":10,"name":"Siphons Mana and Deals Lightning Damage","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:486","source_type":"Archnemesis Prefix","level":1,"name":"Empowered Periodic Invulnerability Aura","text":["monster allies cannot take damage pulse owner [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:487","source_type":"Archnemesis Prefix","level":45,"name":"Empowered Periodic Invulnerability Aura","text":["monster allies cannot take damage pulse owner [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:488","source_type":"Archnemesis Prefix","level":1,"name":"Periodic Invulnerability Aura","text":["monster allies cannot take damage pulse owner [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:489","source_type":"Archnemesis Prefix","level":7,"name":"Periodic Invulnerability Aura","text":["monster allies cannot take damage pulse owner [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:490","source_type":"Archnemesis Prefix","level":14,"name":"Prevents Recovery Above 50%","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:491","source_type":"Archnemesis Prefix","level":1,"name":"Hinder Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:492","source_type":"Archnemesis Prefix","level":5,"name":"Hinder Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:493","source_type":"Archnemesis Prefix","level":1,"name":"Temporal Bubble","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:494","source_type":"Archnemesis Prefix","level":1,"name":"Temporal Bubble","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:495","source_type":"Archnemesis Prefix","level":5,"name":"Temporal Bubble","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:496","source_type":"Archnemesis Prefix","level":1,"name":"Elemental Resistance Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:497","source_type":"Archnemesis Prefix","level":1,"name":"Elemental Resistance Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:498","source_type":"Archnemesis Prefix","level":1,"name":"Energy Shield Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:499","source_type":"Archnemesis Prefix","level":1,"name":"Energy Shield Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:500","source_type":"Archnemesis Prefix","level":1,"name":"Energy Shield Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:501","source_type":"Archnemesis Prefix","level":1,"name":"Haste Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:502","source_type":"Archnemesis Prefix","level":1,"name":"Haste Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:503","source_type":"Archnemesis Prefix","level":10,"name":"Haste Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:504","source_type":"Archnemesis Prefix","level":1,"name":"Extra Physical Damage Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:505","source_type":"Archnemesis Prefix","level":10,"name":"Extra Physical Damage Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:506","source_type":"Archnemesis Prefix","level":1,"name":"Eruption of Souls","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:507","source_type":"Archnemesis Prefix","level":1,"name":"Eruption of Souls","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:508","source_type":"Archnemesis Prefix","level":1,"name":"Conjures Lightning Storms","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:509","source_type":"Archnemesis Prefix","level":16,"name":"Conjures Lightning Storms","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:510","source_type":"Archnemesis Prefix","level":1,"name":"Powerful Minions","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:511","source_type":"Archnemesis Prefix","level":7,"name":"Powerful Minions","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:512","source_type":"Archnemesis Suffix","level":1,"name":"Stun Resistant","text":["250% increased Stun Threshold"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:513","source_type":"Archnemesis Suffix","level":1,"name":"Stun Resistant","text":["250% increased Stun Threshold"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:514","source_type":"Unique","level":1,"name":"Splitting","text":["Skills fire 2 additional Projectiles"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:515","source_type":"Prefix","level":16,"name":"Ethereal","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:516","source_type":"Archnemesis Prefix","level":1,"name":"Undying Will","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:517","source_type":"Archnemesis Prefix","level":1,"name":"Undying Will","text":["ignore cannot be damaged by enemies [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:518","source_type":"Archnemesis Prefix","level":1,"name":"Proximal Tangibility","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:519","source_type":"Archnemesis Prefix","level":16,"name":"Proximal Tangibility","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:520","source_type":"Unique","level":8,"name":"of Elemental Resistance","text":["+40% to all Elemental Resistances"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:521","source_type":"Unique","level":1,"name":"Dominated by Sirus","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:522","source_type":"Archnemesis Prefix","level":1,"name":"[DNT-UNUSED] Smoke Clone","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:523","source_type":"Archnemesis Prefix","level":1,"name":"[DNT-UNUSED] Smoke Clone","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:524","source_type":"Archnemesis Prefix","level":1,"name":"Echoes","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:525","source_type":"Archnemesis Prefix","level":1,"name":"Echoes","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:526","source_type":"Archnemesis Prefix","level":1,"name":"Watchers","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:527","source_type":"Archnemesis Prefix","level":1,"name":"Watchers","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:528","source_type":"Unique","level":1,"name":"Adept","text":["40% increased Spell Damage"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:529","source_type":"Archnemesis Prefix","level":1,"name":"Test of Virtue","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:530","source_type":"Archnemesis Prefix","level":1,"name":"Test of Virtue","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:531","source_type":"Archnemesis Prefix","level":1,"name":"Vampiric Swarms","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:532","source_type":"Archnemesis Prefix","level":1,"name":"Vampiric Swarms","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:533","source_type":"Archnemesis Prefix","level":0,"name":"I am the Night","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:534","source_type":"Archnemesis Prefix","level":0,"name":"I am the Night","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:535","source_type":"Archnemesis Prefix","level":0,"name":"Sanguine Storm","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:536","source_type":"Archnemesis Prefix","level":0,"name":"Sanguine Storm","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:537","source_type":"Archnemesis Prefix","level":0,"name":"Red Tides","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:538","source_type":"Archnemesis Prefix","level":0,"name":"Red Tides","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:539","source_type":"Archnemesis Prefix","level":0,"name":"Every Last Drop","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:540","source_type":"Archnemesis Prefix","level":0,"name":"Every Last Drop","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:541","source_type":"Archnemesis Prefix","level":0,"name":"Forced Transfusion","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:542","source_type":"Archnemesis Prefix","level":0,"name":"Forced Transfusion","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:543","source_type":"Archnemesis Prefix","level":0,"name":"Quenchless Thirst","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:544","source_type":"Archnemesis Prefix","level":0,"name":"Quenchless Thirst","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:545","source_type":"Archnemesis Prefix","level":0,"name":"Compulsive Glare","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:546","source_type":"Archnemesis Prefix","level":0,"name":"Compulsive Glare","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:547","source_type":"Archnemesis Prefix","level":0,"name":"Revengeance","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:548","source_type":"Archnemesis Prefix","level":0,"name":"Revengeance","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:549","source_type":"Archnemesis Prefix","level":0,"name":"Blood Harvest","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:550","source_type":"Archnemesis Prefix","level":0,"name":"Blood Harvest","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:551","source_type":"Archnemesis Prefix","level":1,"name":"Empowering Volatile Plants","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:552","source_type":"Archnemesis Prefix","level":1,"name":"Empowering Volatile Plants","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:553","source_type":"Archnemesis Prefix","level":1,"name":"Volatile Plants","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:554","source_type":"Archnemesis Prefix","level":1,"name":"Volatile Plants","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:555","source_type":"Archnemesis Prefix","level":1,"name":"Volatile Souls","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:556","source_type":"Archnemesis Prefix","level":1,"name":"Volatile Souls","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:557","source_type":"Archnemesis Prefix","level":1,"name":"Empowering Volatile Crag","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:558","source_type":"Archnemesis Prefix","level":45,"name":"Empowering Volatile Crag","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:559","source_type":"Archnemesis Prefix","level":1,"name":"Volatile Crag","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:560","source_type":"Archnemesis Prefix","level":16,"name":"Volatile Crag","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:561","source_type":"Unique","level":1,"name":"of Wealth","text":["display monster wealth mod [1]\nmonster dropped item quantity +% [2000]\nmonster dropped item rarity +% [2000]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:562","source_type":"Unique","level":1,"name":"Swift","text":["50% increased Movement Speed"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:563","source_type":"Archnemesis Prefix","level":1,"name":"Blinding Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:564","source_type":"Archnemesis Prefix","level":1,"name":"Blinding Aura","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:565","source_type":"Archnemesis Prefix","level":0,"name":"Bloodbound to Romira","text":["15% increased Attack and Cast Speed\n30% increased Damage with Hits against Enemies that are on Low Life\n20% of Spell Damage Leeched as Life\nbase life leech from any attack damage permyriad [2000]\nopening strikes inflict up to permyriad target maximum life as corrupted blood [15]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:566","source_type":"Blight","level":1,"name":"Blighted","text":["spawn monster on death variation [18]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:567","source_type":"Blight","level":1,"name":"Blighted","text":["spawn monster on death variation [17]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:568","source_type":"Blight","level":1,"name":"Blighted","text":["spawn monster on death variation [16]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:569","source_type":"Blight","level":1,"name":"Blighted","text":["spawn monster on death variation [15]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:570","source_type":"Blight","level":1,"name":"Blighted","text":["spawn monster on death variation [14]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:571","source_type":"Unique","level":1,"name":"Camouflaged Predator","text":["avoid damage % [25]\ndisable light [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:572","source_type":"Archnemesis Prefix","level":1,"name":"Prevents Recovery Above 50%","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:573","source_type":"Unique","level":1,"name":"<>{Bond Rune} {Steal Mods from Rare monsters}","text":["gain 1 rare monster mods on kill for 20 seconds % [100]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:574","source_type":"Unique","level":1,"name":"<>{Cyclonic Rune} {Armour Break on Hit} {Chance to inflict Exposure on Hit} {Chance to Wither on Hit}","text":["Hits Break 100 Armour\n10% chance to inflict Withered for 4 seconds on Hit\ninflict exposure on hit % chance [10]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:575","source_type":"Unique","level":1,"name":"<>{Life Rune} {Increased Life} {Life Regeneration}","text":["15% increased maximum Life\n15% increased Life Regeneration rate"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:576","source_type":"Unique","level":1,"name":"<>{Opulent Rune} {Increased Rarity}","text":["80% increased Rarity of Items found"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:577","source_type":"Unique","level":1,"name":"<>{Time Rune} {Increased Cooldown Recovery Rate}","text":["50% increased Cooldown Recovery Rate"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:578","source_type":"Unique","level":1,"name":"<>{Wisdom Rune} {Increased Experience}","text":["50% increased Experience gain"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:579","source_type":"Archnemesis Suffix","level":1,"name":"Always Poisons","text":["Poison on Hit"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:580","source_type":"Archnemesis Suffix","level":10,"name":"Always Poisons","text":["Poison on Hit"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:581","source_type":"Torment","level":1,"name":"Change of the Chrysalis","text":["all items drop as gold [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:582","source_type":"Torment","level":1,"name":"Trickery of the Web","text":["drop no gold [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:583","source_type":"Torment","level":1,"name":"Gluttony of the Beast","text":["monster slain experience +% [200]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:584","source_type":"Torment","level":1,"name":"Decay of the Husk","text":["monster no experience [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:585","source_type":"Torment","level":1,"name":"Bounty of the Hunt","text":["monster double dropped item quantity [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:586","source_type":"Torment","level":1,"name":"Runt of the Litter","text":["monster half dropped item quantity [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:587","source_type":"Torment","level":1,"name":"Pelts of the Wild","text":["dropped items are converted to equipment [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:588","source_type":"Torment","level":1,"name":"Transformation of the Cocoon","text":["dropped items are converted to currency based on rarity [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:589","source_type":"Torment","level":1,"name":"Alpha of the Pack","text":["monster drop additional unique items [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:590","source_type":"Torment","level":1,"name":"Hunger of the Stalker","text":["You cannot increase the Rarity of Items found"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:591","source_type":"Torment","level":1,"name":"Scent of the Prey","text":["always take critical strikes [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:592","source_type":"Torment","level":1,"name":"Fang of the Predator","text":["always crit [1]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:593","source_type":"Archnemesis Suffix","level":1,"name":"All Damage Shocks","text":["Hits always Shock\nAll Damage from Hits Contributes to Shock Chance"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:594","source_type":"Archnemesis Suffix","level":12,"name":"All Damage Shocks","text":["Hits always Shock\nAll Damage from Hits Contributes to Shock Chance"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:595","source_type":"Archnemesis Suffix","level":1,"name":"Slow Resistant","text":["50% less Slowing Potency of Debuffs on me"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:596","source_type":"Archnemesis Suffix","level":7,"name":"Slow Resistant","text":["50% less Slowing Potency of Debuffs on me"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:597","source_type":"Archnemesis Suffix","level":1,"name":"Stuns","text":["100% increased Stun Buildup"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:598","source_type":"Archnemesis Suffix","level":1,"name":"Stuns","text":["100% increased Stun Buildup"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:599","source_type":"Talisman","level":1,"name":"Greatwolf Talisman","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:600","source_type":"Talisman","level":1,"name":"Longtooth Talisman","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:601","source_type":"Talisman","level":1,"name":"Avian Twins Talisman","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:602","source_type":"Talisman","level":1,"name":"Avian Twins Talisman","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:603","source_type":"Talisman","level":1,"name":"Avian Twins Talisman","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:604","source_type":"Talisman","level":1,"name":"Three Rat Talisman","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:605","source_type":"Talisman","level":1,"name":"Fangjaw Talisman","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:606","source_type":"Talisman","level":1,"name":"Monkey Twins Talisman","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:607","source_type":"Talisman","level":1,"name":"Monkey Paw Talisman","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:608","source_type":"Talisman","level":1,"name":"Rotfeather Talisman","text":["20% increased Damage\n20% increased Character Size\n20% reduced Damage taken"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:609","source_type":"Talisman","level":1,"name":"Splitnewt Talisman","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:610","source_type":"Talisman","level":1,"name":"Hexclaw Talisman","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:611","source_type":"Talisman","level":1,"name":"Wereclaw Talisman","text":["Gain 35% of Physical Damage as Extra Cold Damage\n10% additional Physical Damage Reduction"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:612","source_type":"Talisman","level":1,"name":"Spinefuse Talisman","text":[""],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:613","source_type":"Talisman","level":1,"name":"Clutching Talisman","text":["Poison on Hit\nmonsters only old bad add % of total maximum life to base maximum energy shield [10]"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:614","source_type":"Talisman","level":1,"name":"Primal Skull Talisman","text":["35% increased Movement Speed\nGain 35% of Physical Damage as Extra Fire Damage"],"record_type":"monster_mod"}
+{"id":"poe2db-monster-mod:615","source_type":"Talisman","level":1,"name":"Three Hands Talisman","text":["Gain 30% of Physical Damage as Extra Damage of a random Element\n50% chance to Freeze\n50% chance to Shock\nbase chance to ignite % [50]"],"record_type":"monster_mod"}
+{"id":"poe2db-rare-mod:1","name":"Extra Fire Damage","text":["Gain 40% of Damage as Extra Fire Damage"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:2","name":"Extra Cold Damage","text":["Gain 40% of Damage as Extra Cold Damage"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:3","name":"Extra Lightning Damage","text":["Gain 40% of Damage as Extra Lightning Damage"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:4","name":"Hasted","text":["30% increased Movement Speed","30% increased Attack and Cast Speed"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:5","name":"Extra Crits","text":["300% increased Critical Hit Chance"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:6","name":"Stuns","text":["100% increased Stun Buildup"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:7","name":"Armoured","text":["monster additional strength ratio % for armour [100]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:8","name":"Evasive","text":["monster additional dexterity ratio % for evasion [100]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:9","name":"Extra Energy Shield","text":["base maximum life % to gain as total energy shield [25]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:10","name":"Always Poisons","text":["Poison on Hit"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:11","name":"Always Bleeds","text":["Inflict Bleeding on Hit"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:12","name":"Periodically unleashes Fire","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:13","name":"Burning Ground on Death","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:14","name":"Periodically unleashes Ice","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:15","name":"Chilled Ground on Death","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:16","name":"Periodically unleashes Lightning","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:17","name":"Shocked Ground on Death","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:18","name":"Increased Stun Threshold","text":["Cannot be Stunned"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:19","name":"Stun Resistant","text":["250% increased Stun Threshold"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:20","name":"Fire Resistant","text":["+10% to Maximum Fire Resistance","+50% to Fire Resistance"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:21","name":"Cold Resistant","text":["+10% to Maximum Cold Resistance","+50% to Cold Resistance"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:22","name":"Lightning Resistant","text":["+10% to Maximum Lightning Resistance","+50% to Lightning Resistance"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:23","name":"Breaks Armour","text":["Break Armour equal to 1000% of Physical Damage dealt"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:24","name":"Accurate","text":["200% increased Accuracy Rating"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:25","name":"Extra Chaos Damage","text":["Gain 40% of Damage as Extra Chaos Damage"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:26","name":"Regenerates Life","text":["Regenerate 2% of maximum Life per second"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:27","name":"Additional Projectiles","text":["Skills fire 4 additional Projectiles"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:28","name":"Increased Area of Effect","text":["100% more Area of Effect"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:29","name":"All Damage Ignites","text":["Hits always Ignite","All Damage from Hits Contributes to Flammability and Ignite Magnitudes"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:30","name":"All Damage Chills","text":["All Damage from Hits Contributes to Chill Magnitude","Chills from your Hits always reduce Action Speed by at least 10%"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:31","name":"All Damage Shocks","text":["Hits always Shock","All Damage from Hits Contributes to Shock Chance"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:32","name":"All Damage Impales","text":["Cannot Extract Impale","Hits Impale 1 times"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:33","name":"Trail of Fire","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:34","name":"Trail of Ice","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:35","name":"Trail of Lightning","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:36","name":"Slow Resistant","text":["50% less Slowing Potency of Debuffs on me"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:37","name":"Crit Resistant","text":["Hits against you have 80% reduced Critical Damage Bonus"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:38","name":"Chaos Resistant","text":["+50% to Chaos Resistance"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:39","name":"Periodic Fire Explosions","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:40","name":"Periodic Cold Explosions","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:41","name":"Periodic Lightning Explosions","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:42","name":"Periodic Elemental Explosions","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:43","name":"Fire Explosion on Death","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:44","name":"Cold Explosion on Death","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:45","name":"Lightning Explosion on Death","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:46","name":"Powerful Minions","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:47","name":"Empowered","text":["50% increased maximum Life","25% increased Damage"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:48","name":"Extra Physical Damage Aura","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:49","name":"Haste Aura","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:50","name":"Energy Shield Aura","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:51","name":"Elemental Resistance Aura","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:52","name":"Temporal Bubble","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:53","name":"Hinder Aura","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:54","name":"Prevents Recovery Above 50%","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:55","name":"Blinding Aura","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:56","name":"Spectral Cannons","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:57","name":"[DNT-UNUSED] Smoke Clone","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:58","name":"Echoes","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:59","name":"Test of Virtue","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:60","name":"Covered in Ivory","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:61","name":"Watchers","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:62","name":"Bone Armour","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:63","name":"Resonating Relic","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:64","name":"Infestation","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:65","name":"Shards of Jade","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:66","name":"Dark Wings","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:67","name":"Bramble Volatiles","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:68","name":"Avarice's Grasp","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:69","name":"Periodic Invulnerability Aura","text":["monster allies cannot take damage pulse owner [1]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:70","name":"Empowered Periodic Invulnerability Aura","text":["monster allies cannot take damage pulse owner [1]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:71","name":"Increased Life","text":["50% increased maximum Life"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:72","name":"Siphons Mana and Deals Lightning Damage","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:73","name":"Heals Allies and Suppresses Foe Recovery","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:74","name":"Siphons Flask Charges","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:75","name":"Siphons Flask Charges","text":["Flasks gain -0.05 charges per Second"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:76","name":"Reviving Minions","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:77","name":"Empowered Reviving Minions","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:78","name":"Damage Taken From Minions First","text":["damage removed from pack minions before life or es % [50]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:79","name":"","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:80","name":"Shroud Walker","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:81","name":"Periodically Enrages","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:82","name":"Enraged","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:83","name":"Explodes Nearby Corpses","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:84","name":"Lightning Mirage When Hit","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:85","name":"Lightning Mirages When Hit","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:86","name":"Magma Barrier","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:87","name":"Conjures Ice Prisons","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:88","name":"Conjures Flamewalls","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:89","name":"Conjures Lightning Storms","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:90","name":"Volatile Crystals","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:91","name":"Volatile Plants","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:92","name":"Empowering Volatile Plants","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:93","name":"Volatile Crag","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:94","name":"Empowering Volatile Crag","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:95","name":"Proximal Tangibility","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:96","name":"Bombardier","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:97","name":"Soul Eater","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:98","name":"Conjures Elemental Hazards","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:99","name":"Volatile Souls","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:100","name":"Soul Siphoner","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:101","name":"Kurgal's Last Gasp","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:102","name":"Undying Will","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:103","name":"Lithomantic Runes","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:104","name":"Meteoric Demise","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:105","name":"Kulemak's Desecration","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:106","name":"Ulaman's Legion","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:107","name":"Amanamu's Void","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:108","name":"Bubonic Trail","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:109","name":"Crystalline Barrier","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:110","name":"Soulflame Geysers","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:111","name":"Shade Walker","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:112","name":"Eruption of Souls","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:113","name":"","text":["Gain 10% of Damage as Extra Fire Damage"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:114","name":"","text":["Gain 20% of Damage as Extra Fire Damage"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:115","name":"","text":["Gain 15% of Damage as Extra Fire Damage"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:116","name":"","text":["Gain 10% of Damage as Extra Cold Damage"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:117","name":"","text":["Gain 20% of Damage as Extra Cold Damage"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:118","name":"","text":["Gain 15% of Damage as Extra Cold Damage"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:119","name":"","text":["Gain 10% of Damage as Extra Lightning Damage"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:120","name":"","text":["Gain 20% of Damage as Extra Lightning Damage"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:121","name":"","text":["Gain 15% of Damage as Extra Lightning Damage"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:122","name":"","text":["60% chance to Avoid being Chilled","60% chance to Avoid being Shocked","All Damage from Hits Contributes to Chill Magnitude","All Damage from Hits Contributes to Shock Chance"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:123","name":"","text":["Cannot be Chilled","Cannot be Shocked","60% chance to Avoid being Chilled","60% chance to Avoid being Shocked","All Damage from Hits Contributes to Chill Magnitude","All Damage from Hits Contributes to Shock Chance","active skill chill as though damage +% final [100]","active skill shock chance +% final [100]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:124","name":"","text":["50% less Slowing Potency of Debuffs on me","15% increased Movement Speed"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:125","name":"","text":["50% less Slowing Potency of Debuffs on me","30% increased Movement Speed","Movement Speed cannot be modified to below base value"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:126","name":"","text":["Leech 190% of Physical Attack Damage as Life","Hits Inflict Corrupted Blood equal to 40% of Damage","base cannot have energy shield leeched from [1]","base cannot have life leeched from [1]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:127","name":"","text":["Leech 260% of Physical Attack Damage as Life","Hits Inflict Corrupted Blood equal to 40% of Damage","base cannot have energy shield leeched from [1]","base cannot have life leeched from [1]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:128","name":"","text":["Leech 190% of Physical Attack Damage as Life","base cannot have energy shield leeched from [1]","base cannot have life leeched from [1]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:129","name":"","text":["100% increased Stun Threshold","monster additional strength ratio % for armour [50]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:130","name":"","text":["200% increased Stun Threshold","monster additional strength ratio % for armour [100]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:131","name":"","text":["60% increased Global Armour, Evasion and Energy Shield","Cannot be Light Stunned"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:132","name":"","text":["Adapt 1 times to the highest Elemental Damage Type of each Hit you take","30% less Damage taken of each Elemental Damage Type per matching Adaptation","adaptation duration ms [4000]","base max adaptations [1]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:133","name":"","text":["Adapt 1 times to the highest Elemental Damage Type of each Hit you take","30% less Damage taken of each Elemental Damage Type per matching Adaptation","adaptation duration ms [4000]","base max adaptations [1]","double adaptation effect [1]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:134","name":"","text":["+5% to all Maximum Elemental Resistances","30% increased Elemental Resistances"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:135","name":"","text":["base maximum life % to gain as total energy shield [30]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:136","name":"","text":["base maximum life % to gain as total energy shield [60]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:137","name":"","text":["All Damage from Hits Contributes to Poison Magnitude","35% chance to Poison on Hit"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:138","name":"","text":["All Damage from Hits Contributes to Poison Magnitude","70% chance to Poison on Hit"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:139","name":"","text":["Gain 10% of Damage as Extra Lightning Damage","Lightning damage from Hits Contributes to Electrocution Buildup","active skill electrocutes as though dealt damage +% final [-50]","dummy expedition rune electrocuting [1]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:140","name":"","text":["Gain 20% of Damage as Extra Lightning Damage","Lightning damage from Hits Contributes to Electrocution Buildup","active skill electrocutes as though dealt damage +% final [-15]","dummy expedition rune electrocuting [1]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:141","name":"","text":["Gain 10% of Damage as Extra Lightning Damage","Lightning damage from Hits Contributes to Electrocution Buildup","active skill electrocutes as though dealt damage +% final [-15]","dummy expedition rune electrocuting [1]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:142","name":"","text":["Hits Break 100 Armour","10% chance to inflict Withered for 4 seconds on Hit","inflict exposure on hit % chance [10]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:143","name":"","text":["Curse Reflection","reflect chills % chance [20]","reflect shocks % chance [20]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:144","name":"","text":["Curse Reflection","reflect chills % chance [60]","reflect shocks % chance [60]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:145","name":"","text":["Curse Reflection","reflect chills % chance [50]","reflect shocks % chance [50]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:146","name":"","text":["dummy expedition rune rebirth [1]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:147","name":"","text":["+15% to all Elemental Resistances","All Damage from Hits Contributes to Flammability and Ignite Magnitudes","All Damage from Hits Contributes to Chill Magnitude","All Damage from Hits Contributes to Shock Chance"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:148","name":"","text":["Gain 20% of Damage as Extra Damage of a random Element","+30% to all Elemental Resistances","All Damage from Hits Contributes to Flammability and Ignite Magnitudes","All Damage from Hits Contributes to Chill Magnitude","All Damage from Hits Contributes to Shock Chance"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:149","name":"","text":["Gain 15% of Damage as Extra Fire Damage","All Damage from Hits Contributes to Flammability and Ignite Magnitudes","dummy expedition rune gasp [1]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:150","name":"","text":["Gain 30% of Damage as Extra Fire Damage","All Damage from Hits Contributes to Flammability and Ignite Magnitudes","dummy expedition rune gasp [1]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:151","name":"","text":["dummy expedition rune celestial [1]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:152","name":"","text":["has opulent rune mod [1]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:153","name":"","text":["has opulent rune mod [1]","has opulent rune mod with power [1]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:154","name":"","text":["80% increased Rarity of Items found"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:155","name":"","text":["monster slain experience +% [100]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:156","name":"","text":["monster slain experience +% [200]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:157","name":"","text":["50% increased Experience gain"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:158","name":"","text":["80% reduced Life Regeneration rate","monster difficulty tankiness +% [25]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:159","name":"","text":["60% reduced Life Regeneration rate","monster difficulty tankiness +% [50]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:160","name":"","text":["15% increased maximum Life","15% increased Life Regeneration rate"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:161","name":"","text":["chance % to transfer rare mod and heal rare monster within 80 units on death [25]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:162","name":"","text":["chance % to transfer rare mod and heal rare monster within 80 units on death [50]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:163","name":"","text":["gain 1 rare monster mods on kill for 20 seconds % [100]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:164","name":"","text":["80% reduced Runic Ward Regeneration Rate","damage +% while on ward [20]","maximum life % to gain as total ward [35]","movement velocity +% while on ward [15]","skill speed +% while on ward [15]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:165","name":"","text":["80% reduced Runic Ward Regeneration Rate","damage +% while on ward [40]","maximum life % to gain as total ward [70]","movement velocity +% while on ward [30]","skill speed +% while on ward [30]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:166","name":"","text":["maximum life % to gain as total ward [35]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:167","name":"","text":["monster has expedition2 remnant union of souls [1]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:168","name":"","text":["50% increased Cooldown Recovery Rate"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:169","name":"","text":["dummy expedition rune power [1]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:170","name":"","text":["chance % to transfer rare mod and heal rare monster within 80 units on death [75]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:171","name":"","text":["corpse cannot be destroyed [1]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:172","name":"","text":["affliction monster debuff energy shield recovery rate +% on hit [-9]","affliction monster debuff life recovery rate +% on hit [-9]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:173","name":"","text":["affliction monster debuff action speed +% on hit [-6]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:174","name":"","text":["affliction monster debuff damage taken +% on hit [6]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:175","name":"","text":["affliction monster debuff flask charges gained +% on hit [-9]","affliction monster debuff flask effect +% on hit [-9]"],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:176","name":"Pustules of Blood","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:177","name":"Vampiric Swarms","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:178","name":"I am the Night","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:179","name":"Sanguine Storm","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:180","name":"Red Tides","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:181","name":"Every Last Drop","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:182","name":"Forced Transfusion","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:183","name":"Quenchless Thirst","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:184","name":"Compulsive Glare","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:185","name":"Blood Harvest","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}
+{"id":"poe2db-rare-mod:186","name":"Revengeance","text":[],"record_type":"rare_monster_mod","source_type":"Archnemesis","level":null}

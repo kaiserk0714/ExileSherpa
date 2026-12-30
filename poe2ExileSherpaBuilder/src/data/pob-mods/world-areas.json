@@ -1,0 +1,6359 @@
+{
+ "_source": "PoB(PoE2) src/Data/WorldAreas.lua",
+ "areas": [
+  {
+   "id": "G1_1",
+   "name": "The Riverbank (Act 1)",
+   "base_name": "The Riverbank",
+   "act": 1,
+   "level": 1,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Drowned",
+    "Porcupine Crab"
+   ],
+   "bosses": [
+    "The Bloated Miller"
+   ]
+  },
+  {
+   "id": "G1_2",
+   "name": "Clearfell (Act 1)",
+   "base_name": "Clearfell",
+   "act": 1,
+   "level": 2,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Lumbering Dead",
+    "Rotten Wolf",
+    "Vile Hag",
+    "Vile Imp"
+   ],
+   "bosses": [
+    "Beira of the Rotten Pack"
+   ]
+  },
+  {
+   "id": "G1_3",
+   "name": "Mud Burrow (Act 1)",
+   "base_name": "Mud Burrow",
+   "act": 1,
+   "level": 3,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Flesh Larva",
+    "Mud Simulacrum",
+    "Wretched Rattler"
+   ],
+   "bosses": [
+    "The Devourer"
+   ]
+  },
+  {
+   "id": "G1_4",
+   "name": "The Grelwood (Act 1)",
+   "base_name": "The Grelwood",
+   "act": 1,
+   "level": 4,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Fungal Proliferator",
+    "Fungal Rattler",
+    "Fungal Zombie",
+    "Pack Werewolf",
+    "Vile Hag",
+    "Vile Imp",
+    "Werewolf Prowler"
+   ],
+   "bosses": [
+    "The Brambleghast"
+   ]
+  },
+  {
+   "id": "G1_5",
+   "name": "The Red Vale (Act 1)",
+   "base_name": "The Red Vale",
+   "act": 1,
+   "level": 5,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Ancient Ezomyte",
+    "Bloom Serpent",
+    "Maw Demon",
+    "Risen Arbalest"
+   ],
+   "bosses": [
+    "The Rust King"
+   ]
+  },
+  {
+   "id": "G1_6",
+   "name": "The Grim Tangle (Act 1)",
+   "base_name": "The Grim Tangle",
+   "act": 1,
+   "level": 6,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Fungal Artillery",
+    "Fungal Proliferator",
+    "Fungal Rattler",
+    "Fungal Wolf",
+    "Fungal Zombie"
+   ],
+   "bosses": [
+    "The Rotten Druid"
+   ]
+  },
+  {
+   "id": "Conquerors_Village_Offense",
+   "name": "Corrupted Hamlet (Act 1)",
+   "base_name": "Corrupted Hamlet",
+   "act": 1,
+   "level": 7,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Decrepit Mercenary"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G1_7",
+   "name": "Cemetery of the Eternals (Act 1)",
+   "base_name": "Cemetery of the Eternals",
+   "act": 1,
+   "level": 7,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Bearer of Penitence",
+    "Burdened Wretch",
+    "Death Knight",
+    "Frost Wraith",
+    "Hungering Stalker",
+    "Risen Rattler",
+    "Undertaker"
+   ],
+   "bosses": [
+    "Lachlann of Endless Lament"
+   ]
+  },
+  {
+   "id": "Conquerors_NobleCemetery",
+   "name": "Crimson Cemetery (Act 1)",
+   "base_name": "Crimson Cemetery",
+   "act": 1,
+   "level": 8,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Gargoyle Demon",
+    "Skulking Ghoul",
+    "Spined Necromancer"
+   ],
+   "bosses": [
+    "Stenor, the Dusk Bringer",
+    "Trivian, the Dawn Caller"
+   ]
+  },
+  {
+   "id": "G1_8",
+   "name": "Mausoleum of the Praetor (Act 1)",
+   "base_name": "Mausoleum of the Praetor",
+   "act": 1,
+   "level": 8,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Blood Cretin",
+    "Courtesan",
+    "Eternal Knight",
+    "Ghoul Commander",
+    "Lightning Wraith",
+    "Risen Rattler",
+    "Skulking Ghoul",
+    "Wheelbound Hag"
+   ],
+   "bosses": [
+    "Draven, the Eternal Praetor"
+   ]
+  },
+  {
+   "id": "G1_9",
+   "name": "Tomb of the Consort (Act 1)",
+   "base_name": "Tomb of the Consort",
+   "act": 1,
+   "level": 8,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Bone Stalker",
+    "Dread Servant",
+    "Eternal Knight",
+    "Knight-Gaunt",
+    "Risen Rattler"
+   ],
+   "bosses": [
+    "Asinia, the Praetor's Consort"
+   ]
+  },
+  {
+   "id": "G1_11",
+   "name": "Hunting Grounds (Act 1)",
+   "base_name": "Hunting Grounds",
+   "act": 1,
+   "level": 10,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Bramble Ape",
+    "Bramble Burrower",
+    "Bramble Hulk",
+    "Bramble Rhoa",
+    "Venomous Crab",
+    "Venomous Crab Matriarch"
+   ],
+   "bosses": [
+    "The Crowbell"
+   ]
+  },
+  {
+   "id": "G1_12",
+   "name": "Freythorn (Act 1)",
+   "base_name": "Freythorn",
+   "act": 1,
+   "level": 11,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Cultist Archer",
+    "Cultist Brute",
+    "Cultist Daggerdancer",
+    "Cultist Warrior",
+    "Cultist Witch",
+    "Ribrattle",
+    "Skeleton Spriggan",
+    "Skullslinger",
+    "Spinesnatcher"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "ExpeditionSubArea_Kalguur_Act1",
+   "name": "Lost Catacombs (Act 1)",
+   "base_name": "Lost Catacombs",
+   "act": 1,
+   "level": 12,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Fungal Artillery",
+    "Fungal Proliferator",
+    "Fungal Rattler",
+    "Fungal Wolf",
+    "Fungal Zombie",
+    "Priest of the Chalice",
+    "Runed Knight",
+    "Unearthed Rampager",
+    "Unearthed Runecaster",
+    "Unearthed Skeletal Archer",
+    "Unearthed Skeletal Swordsman",
+    "Unearthed Skeletal Warrior",
+    "Unearthed Zombie"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G1_13_1",
+   "name": "Ogham Farmlands (Act 1)",
+   "base_name": "Ogham Farmlands",
+   "act": 1,
+   "level": 12,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Decrepit Mercenary",
+    "Iron Guard",
+    "Iron Thaumaturgist",
+    "Mangy Dog",
+    "Pack Werewolf",
+    "Risen Farmhand",
+    "Rotting Crow",
+    "Scarecrow Beast",
+    "Voracious Werewolf",
+    "Werewolf Prowler"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G1_13_2",
+   "name": "Ogham Village (Act 1)",
+   "base_name": "Ogham Village",
+   "act": 1,
+   "level": 13,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Blood Collector",
+    "Blood Cretin",
+    "Burning Dead",
+    "Decrepit Mercenary",
+    "Voracious Werewolf",
+    "Werewolf Prowler"
+   ],
+   "bosses": [
+    "The Executioner"
+   ]
+  },
+  {
+   "id": "G1_14",
+   "name": "The Manor Ramparts (Act 1)",
+   "base_name": "The Manor Ramparts",
+   "act": 1,
+   "level": 14,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Blood Carrier",
+    "Blood Collector",
+    "Blood Cretin",
+    "Courtesan",
+    "Death Knight",
+    "Decrepit Mercenary",
+    "Gargoyle Demon",
+    "Iron Guard",
+    "Iron Spearman",
+    "Iron Thaumaturgist"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "Conquerors_Prison",
+   "name": "Ogham Prison (Act 1)",
+   "base_name": "Ogham Prison",
+   "act": 1,
+   "level": 15,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Eternal Guard",
+    "Eternal Torturer",
+    "Iron Thaumaturgist",
+    "Spined Necromancer"
+   ],
+   "bosses": [
+    "Moricar, the Fell Warden"
+   ]
+  },
+  {
+   "id": "G1_10",
+   "name": "Root Hollow (Act 1)",
+   "base_name": "Root Hollow",
+   "act": 1,
+   "level": 15,
+   "is_map": false,
+   "tags": [],
+   "monsters": [],
+   "bosses": [
+    "The Rotten Druid"
+   ]
+  },
+  {
+   "id": "G1_15",
+   "name": "Ogham Manor (Act 1)",
+   "base_name": "Ogham Manor",
+   "act": 1,
+   "level": 15,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Blood Carrier",
+    "Blood Collector",
+    "Blood Cretin",
+    "Courtesan",
+    "Iron Enforcer",
+    "Iron Guard",
+    "Iron Sharpshooter",
+    "Iron Spearman",
+    "Iron Thaumaturgist",
+    "Tendril Prowler",
+    "Tendril Sentinel"
+   ],
+   "bosses": [
+    "Candlemass, the Living Rite",
+    "Count Geonor"
+   ]
+  },
+  {
+   "id": "G2_1",
+   "name": "Vastiri Outskirts (Act 2)",
+   "base_name": "Vastiri Outskirts",
+   "act": 2,
+   "level": 16,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Brimstone Crab",
+    "Crag Leaper",
+    "Hyena Demon",
+    "Rotting Hulk",
+    "Sandscoured Dead",
+    "Sun Clan Scavenger"
+   ],
+   "bosses": [
+    "Rathbreaker"
+   ]
+  },
+  {
+   "id": "G2_10_1",
+   "name": "Mawdun Quarry (Act 2)",
+   "base_name": "Mawdun Quarry",
+   "act": 2,
+   "level": 17,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Armoured Rhex",
+    "Corrupted Corpse",
+    "Faridun Crawler",
+    "Forsaken Hulk",
+    "Forsaken Miner",
+    "Plague Harvester",
+    "Plague Swarm"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G2_10_2",
+   "name": "Mawdun Mine (Act 2)",
+   "base_name": "Mawdun Mine",
+   "act": 2,
+   "level": 18,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Corrupted Corpse",
+    "Faridun Crawler",
+    "Forgotten Crawler",
+    "Forgotten Satyr",
+    "Forgotten Stalker",
+    "Forsaken Miner",
+    "Mantis Rat",
+    "Plague Nymph"
+   ],
+   "bosses": [
+    "Rudja, the Dread Engineer"
+   ]
+  },
+  {
+   "id": "G2_2",
+   "name": "Traitor's Passage (Act 2)",
+   "base_name": "Traitor's Passage",
+   "act": 2,
+   "level": 19,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Desiccated Lich",
+    "Quake Golem",
+    "Risen Arbalest",
+    "Risen Maraketh",
+    "Skitter Golem",
+    "Tombshrieker",
+    "Vault Lurker"
+   ],
+   "bosses": [
+    "Balbala, the Traitor"
+   ]
+  },
+  {
+   "id": "Conquerors_Caravan",
+   "name": "Bandit Caravan (Act 2)",
+   "base_name": "Bandit Caravan",
+   "act": 2,
+   "level": 20,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Faridun Bladedancer",
+    "Faridun Fledgling",
+    "Faridun Heavy Infantry",
+    "Faridun Impaler",
+    "Faridun Infantry",
+    "Faridun Javelineer",
+    "Faridun Neophyte",
+    "Faridun Spearman",
+    "Faridun Spearwoman",
+    "Faridun Swordsman",
+    "Faridun Wind-slicer"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G2_3",
+   "name": "The Halani Gates (Act 2)",
+   "base_name": "The Halani Gates",
+   "act": 2,
+   "level": 20,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Faridun Bladedancer",
+    "Faridun Fledgling",
+    "Faridun Heavy Infantry",
+    "Faridun Infantry",
+    "Faridun Javelineer",
+    "Faridun Neophyte",
+    "Faridun Spearman",
+    "Faridun Spearwoman",
+    "Faridun Swordsman",
+    "Faridun Wind-slicer"
+   ],
+   "bosses": [
+    "Jamanra, the Risen King"
+   ]
+  },
+  {
+   "id": "G2_4_1",
+   "name": "Keth (Act 2)",
+   "base_name": "Keth",
+   "act": 2,
+   "level": 21,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Desiccated Lich",
+    "Living Sand",
+    "Risen Maraketh",
+    "Serpent Clan",
+    "Serpent Shaman",
+    "Tarnished Beetle",
+    "Tarnished Scarab"
+   ],
+   "bosses": [
+    "Kabala, Constrictor Queen"
+   ]
+  },
+  {
+   "id": "G2_5_1",
+   "name": "Mastodon Badlands (Act 2)",
+   "base_name": "Mastodon Badlands",
+   "act": 2,
+   "level": 21,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Cinder Spider",
+    "Gilded Cobra",
+    "Lost Men Brute",
+    "Lost Men Necromancer",
+    "Lost Men Zealot",
+    "Ribrattle",
+    "Skullslinger",
+    "Spinesnatcher"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G2_6",
+   "name": "Valley of the Titans (Act 2)",
+   "base_name": "Valley of the Titans",
+   "act": 2,
+   "level": 21,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Desiccated Lich",
+    "Dune Lurker",
+    "Mantis Rat",
+    "Quake Golem",
+    "Risen Arbalest",
+    "Risen Maraketh",
+    "Skitter Golem",
+    "Walking Goliath"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "Abyss_Depths1",
+   "name": "Abyssal Depths (Act 2)",
+   "base_name": "Abyssal Depths",
+   "act": 2,
+   "level": 22,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Abyssal Shambler",
+    "Abyssal Strangler",
+    "Abyssal Walker",
+    "Flesh Larva",
+    "Gargantuan Larva",
+    "Lightless Abomination",
+    "Lightless Moray",
+    "Lightless Serpent",
+    "Lightless Vengewing"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "Abyss_Depths2",
+   "name": "Abyssal Depths (Act 2)",
+   "base_name": "Abyssal Depths",
+   "act": 2,
+   "level": 22,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Abyssal Shambler",
+    "Abyssal Strangler",
+    "Abyssal Walker",
+    "Blackblooded Blisterboil",
+    "Blackblooded Cretin",
+    "Blackblooded Elite",
+    "Blackblooded Proboscite",
+    "Blackblooded Tarhulk",
+    "Flesh Larva",
+    "Gargantuan Larva"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "Abyss_Depths3",
+   "name": "Abyssal Depths (Act 2)",
+   "base_name": "Abyssal Depths",
+   "act": 2,
+   "level": 22,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Abyssal Shambler",
+    "Abyssal Strangler",
+    "Abyssal Walker",
+    "Flesh Larva",
+    "Fungoid of the Pit",
+    "Gargantuan Larva",
+    "Hound of the Pit",
+    "Primordium of the Pit",
+    "Strider of the Pit"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "Abyss_Intro",
+   "name": "Lightless Passage (Act 2)",
+   "base_name": "Lightless Passage",
+   "act": 2,
+   "level": 22,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Abyssal Shambler",
+    "Abyssal Strangler",
+    "Abyssal Walker",
+    "Blackblooded Blisterboil",
+    "Blackblooded Cretin",
+    "Blackblooded Elite",
+    "Blackblooded Proboscite",
+    "Flesh Larva",
+    "Fungoid of the Pit",
+    "Gargantuan Larva",
+    "Lightless Moray",
+    "Lightless Serpent",
+    "Lightless Vengewing",
+    "Lost Men Brute",
+    "Lost Men Subjugator",
+    "Lost Men Zealot",
+    "Strider of the Pit"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G2_4_2",
+   "name": "The Lost City (Act 2)",
+   "base_name": "The Lost City",
+   "act": 2,
+   "level": 22,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Adorned Beetle",
+    "Adorned Scarab",
+    "Risen Arbalest",
+    "Risen Maraketh",
+    "Sand Spirit",
+    "Serpent Clan",
+    "Serpent Shaman",
+    "Tarnished Beetle"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G2_5_2",
+   "name": "The Bone Pits (Act 2)",
+   "base_name": "The Bone Pits",
+   "act": 2,
+   "level": 22,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Drudge Osseodon",
+    "Gilded Cobra",
+    "Hyena Demon",
+    "Lost Men Brute",
+    "Lost Men Necromancer",
+    "Lost Men Subjugator",
+    "Lost Men Zealot",
+    "Ribrattle",
+    "Skullslinger",
+    "Spinesnatcher",
+    "Sun Clan Scavenger"
+   ],
+   "bosses": [
+    "Ekbab, Ancient Steed"
+   ]
+  },
+  {
+   "id": "G2_7",
+   "name": "The Titan Grotto (Act 2)",
+   "base_name": "The Titan Grotto",
+   "act": 2,
+   "level": 22,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Black Strider",
+    "Goliath",
+    "Sandflesh Mage",
+    "Sandflesh Skeleton",
+    "Sandflesh Warrior",
+    "Winged Horror"
+   ],
+   "bosses": [
+    "Zalmarath, the Colossus"
+   ]
+  },
+  {
+   "id": "Sanctum_1",
+   "name": "Trial of the Sekhemas (Floor 1)",
+   "base_name": "Trial of the Sekhemas",
+   "act": 2,
+   "level": 22,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Black Strider",
+    "Brimstone Crab",
+    "Quake Golem",
+    "Rasp Scavenger",
+    "Serpent Clan",
+    "Serpent Shaman",
+    "Skitter Golem",
+    "Tombshrieker",
+    "Vault Lurker"
+   ],
+   "bosses": [
+    "Rattlecage, the Earthbreaker"
+   ]
+  },
+  {
+   "id": "Sanctum_2",
+   "name": "Trial of the Sekhemas (Floor 2)",
+   "base_name": "Trial of the Sekhemas",
+   "act": 2,
+   "level": 22,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Adorned Beetle",
+    "Adorned Scarab",
+    "Desiccated Lich",
+    "Mar Acolyte",
+    "Risen Arbalest",
+    "Risen Maraketh",
+    "Risen Tale-woman",
+    "Sand Spirit",
+    "Urnwalker"
+   ],
+   "bosses": [
+    "Hadi of the Flaming River",
+    "Rafiq of the Frozen Spring"
+   ]
+  },
+  {
+   "id": "Sanctum_3",
+   "name": "Trial of the Sekhemas (Floor 3)",
+   "base_name": "Trial of the Sekhemas",
+   "act": 2,
+   "level": 22,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Adorned Beetle",
+    "Adorned Scarab",
+    "Brimstone Crab",
+    "Desiccated Lich",
+    "Dune Lurker",
+    "Porcupine Goliath",
+    "Rasp Scavenger",
+    "Sand Spirit",
+    "Serpent Clan",
+    "Serpent Shaman",
+    "Urnwalker",
+    "Vesper Bat",
+    "Walking Goliath"
+   ],
+   "bosses": [
+    "Ashar, the Sand Mother"
+   ]
+  },
+  {
+   "id": "Sanctum_4",
+   "name": "Trial of the Sekhemas (Floor 4)",
+   "base_name": "Trial of the Sekhemas",
+   "act": 2,
+   "level": 22,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Desiccated Lich",
+    "Frost Wraith",
+    "Goliath",
+    "Risen Tale-woman",
+    "Sand Spirit",
+    "Sandflesh Mage",
+    "Urnwalker",
+    "Walking Goliath",
+    "Winged Horror"
+   ],
+   "bosses": [
+    "Zarokh, the Temporal"
+   ]
+  },
+  {
+   "id": "Conquerors_FaridunGates",
+   "name": "Fortified Gate (Act 2)",
+   "base_name": "Fortified Gate",
+   "act": 2,
+   "level": 23,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Faridun Bladedancer",
+    "Faridun Butcher",
+    "Faridun Fledgling",
+    "Faridun Heavy Infantry",
+    "Faridun Impaler",
+    "Faridun Infantry",
+    "Faridun Javelineer",
+    "Faridun Neophyte",
+    "Faridun Plaguebringer",
+    "Faridun Spearman",
+    "Faridun Spearwoman",
+    "Faridun Swordsman",
+    "Faridun Wind-slicer"
+   ],
+   "bosses": [
+    "Vornas, the Fell Flame"
+   ]
+  },
+  {
+   "id": "G2_4_3",
+   "name": "Buried Shrines (Act 2)",
+   "base_name": "Buried Shrines",
+   "act": 2,
+   "level": 23,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Mar Acolyte",
+    "Risen Arbalest",
+    "Risen Maraketh",
+    "Sand Spirit",
+    "Vesper Bat"
+   ],
+   "bosses": [
+    "Azarian, the Forsaken Son"
+   ]
+  },
+  {
+   "id": "Conquerors_SerpentClan",
+   "name": "Serpent Clan Stronghold (Act 2)",
+   "base_name": "Serpent Clan Stronghold",
+   "act": 2,
+   "level": 24,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Bone Stalker",
+    "Desiccated Lich",
+    "Ribrattle",
+    "Risen Arbalest",
+    "Risen Maraketh",
+    "Serpent Clan",
+    "Serpent Shaman",
+    "Skeletal Cobra",
+    "Skullslinger",
+    "Spinesnatcher",
+    "Tarnished Beetle",
+    "Tarnished Scarab"
+   ],
+   "bosses": [
+    "Elzarah, the Cobra Lord"
+   ]
+  },
+  {
+   "id": "ExpeditionSubArea_Kalguur_Act2",
+   "name": "Skull of the Titan (Act 2)",
+   "base_name": "Skull of the Titan",
+   "act": 2,
+   "level": 28,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Black Scythe Arbalest",
+    "Black Scythe Mercenary",
+    "Quake Golem",
+    "Skitter Golem",
+    "Tombshrieker",
+    "Unearthed Rampager",
+    "Unearthed Skeletal Archer",
+    "Unearthed Skeletal Swordsman",
+    "Unearthed Skeletal Warrior",
+    "Unearthed Zombie",
+    "Vault Lurker"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G2_8",
+   "name": "Deshar (Act 2)",
+   "base_name": "Deshar",
+   "act": 2,
+   "level": 28,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Black Strider",
+    "Cinder Spider",
+    "Maraketh Undead",
+    "Porcupine Goliath",
+    "Rasp Scavenger",
+    "Regurgitating Vulture",
+    "Vile Vulture"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G2_9_1",
+   "name": "Path of Mourning (Act 2)",
+   "base_name": "Path of Mourning",
+   "act": 2,
+   "level": 29,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Maraketh Undead",
+    "Risen Maraketh",
+    "Risen Tale-woman"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G2_11",
+   "name": "The Dreadnought's Wake (Act 2)",
+   "base_name": "The Dreadnought's Wake",
+   "act": 2,
+   "level": 30,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Corrupted Corpse",
+    "Plague Harvester",
+    "Plague Nymph",
+    "Plague Swarm",
+    "Rasp Scavenger",
+    "Rhex",
+    "The Punished"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G2_9_2",
+   "name": "The Spires of Deshar (Act 2)",
+   "base_name": "The Spires of Deshar",
+   "act": 2,
+   "level": 30,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Faridun Bladedancer",
+    "Faridun Fledgling",
+    "Faridun Heavy Infantry",
+    "Faridun Impaler",
+    "Faridun Infantry",
+    "Faridun Javelineer",
+    "Faridun Neophyte",
+    "Faridun Spearman",
+    "Faridun Spearwoman",
+    "Faridun Swordsman",
+    "Faridun Wind-slicer",
+    "Maraketh Undead",
+    "Winged Fiend"
+   ],
+   "bosses": [
+    "Tor Gul, the Defiler"
+   ]
+  },
+  {
+   "id": "G2_12",
+   "name": "Dreadnought (Act 2)",
+   "base_name": "Dreadnought",
+   "act": 2,
+   "level": 31,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Faridun Bladedancer",
+    "Faridun Butcher",
+    "Faridun Crawler",
+    "Faridun Fledgling",
+    "Faridun Heavy Infantry",
+    "Faridun Infantry",
+    "Faridun Javelineer",
+    "Faridun Neophyte",
+    "Faridun Plaguebringer",
+    "Faridun Spearman",
+    "Faridun Spearwoman",
+    "Faridun Swordsman",
+    "Faridun Wind-slicer",
+    "Plague Harvester",
+    "Plague Swarm"
+   ],
+   "bosses": [
+    "Jamanra, the Abomination"
+   ]
+  },
+  {
+   "id": "Conquerors_FaridunQimah",
+   "name": "Arid Reservoir (Act 2)",
+   "base_name": "Arid Reservoir",
+   "act": 2,
+   "level": 32,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Faridun Bladedancer",
+    "Faridun Butcher",
+    "Faridun Fledgling",
+    "Faridun Heavy Infantry",
+    "Faridun Impaler",
+    "Faridun Infantry",
+    "Faridun Javelineer",
+    "Faridun Neophyte",
+    "Faridun Spearman",
+    "Faridun Spearwoman",
+    "Faridun Swordsman",
+    "Faridun Wind-slicer"
+   ],
+   "bosses": [
+    "Azmadi, the Faridun Prince"
+   ]
+  },
+  {
+   "id": "G3_1",
+   "name": "Sandswept Marsh (Act 3)",
+   "base_name": "Sandswept Marsh",
+   "act": 3,
+   "level": 33,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Bloodthief Wasp",
+    "Bogfelled Commoner",
+    "Bogfelled Slave",
+    "Dredge Fiend",
+    "Orok Fleshstabber",
+    "Orok Hunter",
+    "Orok Shaman",
+    "Orok Throatcutter",
+    "Rotting Hulk"
+   ],
+   "bosses": [
+    "Rootdredge"
+   ]
+  },
+  {
+   "id": "G3_3",
+   "name": "Jungle Ruins (Act 3)",
+   "base_name": "Jungle Ruins",
+   "act": 3,
+   "level": 34,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Alpha Primate",
+    "Antlion Charger",
+    "Bane Sapling",
+    "Constricted Shambler",
+    "Constricted Spitter",
+    "Entwined Hulk",
+    "Feral Primate",
+    "Quadrilla",
+    "Snakethroat Shambler"
+   ],
+   "bosses": [
+    "Mighty Silverfist"
+   ]
+  },
+  {
+   "id": "ExpeditionSubArea_Kalguur_Act3",
+   "name": "Mystic Refuge (Act 3)",
+   "base_name": "Mystic Refuge",
+   "act": 3,
+   "level": 35,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Constricted Shambler",
+    "Constricted Spitter",
+    "Druid of the Broken Circle",
+    "Entrailhome Shambler",
+    "Entwined Hulk",
+    "Rotted Rat",
+    "Snakethroat Shambler",
+    "Unearthed Runecaster",
+    "Unearthed Soldier",
+    "Unearthed Urchin"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G3_2_1",
+   "name": "Infested Barrens (Act 3)",
+   "base_name": "Infested Barrens",
+   "act": 3,
+   "level": 35,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Antlion Charger",
+    "Bane Sapling",
+    "Diretusk Boar",
+    "Ill-fated Explorer"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G3_4",
+   "name": "The Venom Crypts (Act 3)",
+   "base_name": "The Venom Crypts",
+   "act": 3,
+   "level": 35,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Constricted Shambler",
+    "Constricted Spitter",
+    "Entrailhome Shambler",
+    "Entwined Hulk",
+    "Orok Fleshstabber",
+    "Orok Hunter",
+    "Orok Shaman",
+    "Orok Throatcutter",
+    "Rotted Rat",
+    "Scorpion Monkey",
+    "Slitherspitter",
+    "Snakethroat Shambler"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G3_5",
+   "name": "Chimeral Wetlands (Act 3)",
+   "base_name": "Chimeral Wetlands",
+   "act": 3,
+   "level": 36,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Bloom Serpent",
+    "Diretusk Boar",
+    "Ill-fated Explorer",
+    "Prowling Chimeral",
+    "River Drake"
+   ],
+   "bosses": [
+    "Xyclucian, the Chimera"
+   ]
+  },
+  {
+   "id": "G3_6_1",
+   "name": "Jiquani's Machinarium (Act 3)",
+   "base_name": "Jiquani's Machinarium",
+   "act": 3,
+   "level": 37,
+   "is_map": false,
+   "tags": [
+    "dungeon"
+   ],
+   "monsters": [
+    "Crawler Sentinel",
+    "Pale-stitched Stalker",
+    "Rotted Rat",
+    "Rusted Dyna Golem",
+    "Rusted Reconstructor",
+    "Vaal Skeletal Archer",
+    "Vaal Skeletal Priest",
+    "Vaal Skeletal Squire",
+    "Vaal Skeletal Warrior"
+   ],
+   "bosses": [
+    "Blackjaw, the Remnant"
+   ]
+  },
+  {
+   "id": "Conquerors_Carver",
+   "name": "Azak Village (Act 3)",
+   "base_name": "Azak Village",
+   "act": 3,
+   "level": 38,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Azak Shaman",
+    "Azak Spearthrower",
+    "Azak Throatcutter"
+   ],
+   "bosses": [
+    "Ixlitzi, the Blood Drinker",
+    "Jikatzi, the Flesh Tearer"
+   ]
+  },
+  {
+   "id": "G3_10",
+   "name": "The Trial of Chaos (Act 3)",
+   "base_name": "The Trial of Chaos",
+   "act": 3,
+   "level": 38,
+   "is_map": false,
+   "tags": [
+    "dungeon"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Bahlak, the Sky Seer",
+    "Chetza, the Feathered Plague",
+    "The Trialmaster",
+    "Uxmal, the Beastlord"
+   ]
+  },
+  {
+   "id": "G3_6_2",
+   "name": "Jiquani's Sanctum (Act 3)",
+   "base_name": "Jiquani's Sanctum",
+   "act": 3,
+   "level": 38,
+   "is_map": false,
+   "tags": [
+    "dungeon"
+   ],
+   "monsters": [
+    "Pale-stitched Stalker",
+    "Prowling Shade",
+    "Undead Vaal Bladedancer",
+    "Undead Vaal Guard",
+    "Vaal Skeletal Archer",
+    "Vaal Skeletal Priest",
+    "Vaal Skeletal Squire",
+    "Vaal Skeletal Warrior"
+   ],
+   "bosses": [
+    "Zicoatl, Warden of the Core"
+   ]
+  },
+  {
+   "id": "G3_2_2",
+   "name": "The Matlan Waterways (Act 3)",
+   "base_name": "The Matlan Waterways",
+   "act": 3,
+   "level": 39,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Azak Brute",
+    "Azak Fleshstabber",
+    "Azak Mongrelmaster",
+    "Azak Shaman",
+    "Azak Spearthrower",
+    "Azak Stalker",
+    "Azak Throatcutter",
+    "Chaw Mongrel",
+    "Chyme Skitterer",
+    "River Drake"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "Conquerors_Picts_Ritual",
+   "name": "Menacing Ritual Site (Act 3)",
+   "base_name": "Menacing Ritual Site",
+   "act": 3,
+   "level": 40,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Quadrilla",
+    "Scorpion Monkey",
+    "Skeleton Spriggan"
+   ],
+   "bosses": [
+    "Rakkar, the Frozen Talon"
+   ]
+  },
+  {
+   "id": "G3_7",
+   "name": "The Azak Bog (Act 3)",
+   "base_name": "The Azak Bog",
+   "act": 3,
+   "level": 40,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Azak Brute",
+    "Azak Fledgling",
+    "Azak Fleshstabber",
+    "Azak Mauler",
+    "Azak Shaman",
+    "Azak Spearthrower",
+    "Azak Stalker",
+    "Azak Throatcutter",
+    "Azak Torchbearer",
+    "Chaw Mongrel"
+   ],
+   "bosses": [
+    "Ignagduk, the Bog Witch"
+   ]
+  },
+  {
+   "id": "G3_8",
+   "name": "The Drowned City (Act 3)",
+   "base_name": "The Drowned City",
+   "act": 3,
+   "level": 40,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Chyme Skitterer",
+    "Drowned Crawler",
+    "Drowned Explorer",
+    "Filthy Crone",
+    "Filthy First-born",
+    "Filthy Lobber",
+    "Flathead Clubber",
+    "Flathead Warrior",
+    "Foul Blacksmith",
+    "Foul Mauler",
+    "Foul Sage",
+    "Hunchback Clubber",
+    "River Drake",
+    "River Hag"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G3_11",
+   "name": "Apex of Filth (Act 3)",
+   "base_name": "Apex of Filth",
+   "act": 3,
+   "level": 41,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Filthy Crone",
+    "Filthy First-born",
+    "Filthy Lobber",
+    "Flathead Clubber",
+    "Flathead Warrior",
+    "Flathead Youngling",
+    "Foul Blacksmith",
+    "Foul Mauler",
+    "Foul Sage",
+    "Hunchback Clubber",
+    "Pyromushroom Cultivator"
+   ],
+   "bosses": [
+    "The Queen of Filth"
+   ]
+  },
+  {
+   "id": "G3_9",
+   "name": "The Molten Vault (Act 3)",
+   "base_name": "The Molten Vault",
+   "act": 3,
+   "level": 41,
+   "is_map": false,
+   "tags": [
+    "dungeon"
+   ],
+   "monsters": [
+    "Gold-Melted Sentinel",
+    "Gold-Melted Shambler",
+    "Gold-melted Blacksmith",
+    "Vaal Embalmed Archer",
+    "Vaal Embalmed Axeman",
+    "Vaal Embalmed Bearer",
+    "Vaal Embalmed Rogue",
+    "Vaal Embalmed Spearman"
+   ],
+   "bosses": [
+    "Mektul, the Forgemaster"
+   ]
+  },
+  {
+   "id": "G3_12",
+   "name": "Temple of Kopec (Act 3)",
+   "base_name": "Temple of Kopec",
+   "act": 3,
+   "level": 42,
+   "is_map": false,
+   "tags": [
+    "dungeon"
+   ],
+   "monsters": [
+    "Adorned Miscreation",
+    "Bloodrite Guard",
+    "Bloodrite Priest",
+    "Priest of the Sun"
+   ],
+   "bosses": [
+    "Ketzuli, High Priest of the Sun"
+   ]
+  },
+  {
+   "id": "G3_14",
+   "name": "Utzaal (Act 3)",
+   "base_name": "Utzaal",
+   "act": 3,
+   "level": 43,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Chaotic Zealot",
+    "Gelid Zealot",
+    "Loyal Jaguar",
+    "Vaal Excoriator",
+    "Vaal Goliath",
+    "Vaal Guard",
+    "Vaal Overseer",
+    "Viper Legionnaire"
+   ],
+   "bosses": [
+    "Viper Napuatzi"
+   ]
+  },
+  {
+   "id": "G3_15",
+   "name": "Library of Kamasa (Act 3)",
+   "base_name": "Library of Kamasa",
+   "act": 3,
+   "level": 43,
+   "is_map": false,
+   "tags": [
+    "dungeon"
+   ],
+   "monsters": [
+    "Vaal Enforcer",
+    "Vaal Excoriator",
+    "Vaal Guard",
+    "Vaal Overseer",
+    "Vaal Researcher"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "Conquerors_Picts_Village",
+   "name": "Foreboding Village (Act 3)",
+   "base_name": "Foreboding Village",
+   "act": 3,
+   "level": 44,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Constricted Spitter",
+    "Entwined Hulk",
+    "Quadrilla",
+    "Scorpion Monkey"
+   ],
+   "bosses": [
+    "Lythara, the Wayward Spear"
+   ]
+  },
+  {
+   "id": "Conquerors_Picts_Village2",
+   "name": "Foreboding Village (Act 3)",
+   "base_name": "Foreboding Village",
+   "act": 3,
+   "level": 44,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Constricted Spitter",
+    "Entwined Hulk",
+    "Quadrilla",
+    "Scorpion Monkey"
+   ],
+   "bosses": [
+    "Lythara, the Wayward Spear"
+   ]
+  },
+  {
+   "id": "G3_16",
+   "name": "Aggorat (Act 3)",
+   "base_name": "Aggorat",
+   "act": 3,
+   "level": 44,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Bannerbearing Zealot",
+    "Blood Priest",
+    "Blood Priestess",
+    "Blood Zealot",
+    "Chaotic Zealot",
+    "Fiery Zealot",
+    "Gelid Zealot",
+    "Vaal Axeman",
+    "Vaal Formshifter",
+    "Vaal Goliath"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G3_17",
+   "name": "The Black Chambers (Act 3)",
+   "base_name": "The Black Chambers",
+   "act": 3,
+   "level": 45,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Bladelash Transcendent",
+    "Brutal Transcendent",
+    "Doryani's Elite",
+    "Fused Swordsman",
+    "Goliath Transcendent",
+    "Shielded Transcendent",
+    "Surgical Experimentalist",
+    "Warrior Transcendent"
+   ],
+   "bosses": [
+    "Doryani's Triumph",
+    "Doryani, Royal Thaumaturge"
+   ]
+  },
+  {
+   "id": "G4_1_1",
+   "name": "Isle of Kin (Act 4)",
+   "base_name": "Isle of Kin",
+   "act": 4,
+   "level": 46,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Feral Kin",
+    "Shaman Kin",
+    "Skulltop Kin",
+    "Spearbearer Kin",
+    "Tallwalker Kin",
+    "Tuskbearer Kin",
+    "Wardrum Kin"
+   ],
+   "bosses": [
+    "The Blind Beast"
+   ]
+  },
+  {
+   "id": "G4_2_1",
+   "name": "Kedge Bay (Act 4)",
+   "base_name": "Kedge Bay",
+   "act": 4,
+   "level": 46,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Bloated Anchorman",
+    "Drowned Bearer",
+    "Drowned Crawler",
+    "Drowned Explorer",
+    "Gull Shrike",
+    "Searot Harpooner",
+    "Searot Skeleton",
+    "Searot Sniper"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G4_3_1",
+   "name": "Whakapanu Island (Act 4)",
+   "base_name": "Whakapanu Island",
+   "act": 4,
+   "level": 46,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Caustic Crab",
+    "Coconut Crab",
+    "Elephant Tortoise",
+    "Quill Crab",
+    "Scorpion Monkey",
+    "Spiked Scuttler",
+    "Stoneback Rhoa"
+   ],
+   "bosses": [
+    "Great White One"
+   ]
+  },
+  {
+   "id": "G4_4_1",
+   "name": "Eye of Hinekora (Act 4)",
+   "base_name": "Eye of Hinekora",
+   "act": 4,
+   "level": 46,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Guardian Lizard",
+    "Guardian Turtle"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G4_5_1",
+   "name": "Abandoned Prison (Act 4)",
+   "base_name": "Abandoned Prison",
+   "act": 4,
+   "level": 46,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Eaten Rat",
+    "Eternal Guard",
+    "Eternal Prisoner",
+    "Eternal Torturer",
+    "Prowling Skeleton",
+    "Rattling Gibbet",
+    "Risen Rattler",
+    "Spined Necromancer"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G4_7",
+   "name": "Shrike Island (Act 4)",
+   "base_name": "Shrike Island",
+   "act": 4,
+   "level": 46,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Carrion Gull",
+    "Goliath Shrike",
+    "Gull Shrike",
+    "Manshrike",
+    "Raven Shrike",
+    "Scavenged Skeleton",
+    "Vile Vulture",
+    "Vilespit Gull"
+   ],
+   "bosses": [
+    "Scourge of the Skies"
+   ]
+  },
+  {
+   "id": "MapHideoutShoreline_Claimable",
+   "name": "Shoreline Hideout (Act 4)",
+   "base_name": "Shoreline Hideout",
+   "act": 4,
+   "level": 46,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Caustic Crab",
+    "Coconut Crab",
+    "Elephant Tortoise",
+    "Quill Crab",
+    "Spiked Scuttler",
+    "Stoneback Rhoa"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "Conquerors_GoblinCamp",
+   "name": "Kinfolk Bestiary (Act 4)",
+   "base_name": "Kinfolk Bestiary",
+   "act": 4,
+   "level": 47,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Feral Kin",
+    "Shaman Kin",
+    "Skulltop Kin",
+    "Spearbearer Kin",
+    "Tallwalker Kin",
+    "Tuskbearer Kin",
+    "Vilespit Gull",
+    "Wardrum Kin"
+   ],
+   "bosses": [
+    "Gilgakire, the Sand Stalker"
+   ]
+  },
+  {
+   "id": "Conquerors_Karui_Offence",
+   "name": "Raider Village (Act 4)",
+   "base_name": "Raider Village",
+   "act": 4,
+   "level": 47,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Blood-fevered Axeman",
+    "Blood-fevered Brew-breather",
+    "Blood-fevered Hookman",
+    "Blood-fevered Maceman",
+    "Blood-fevered Plaguespreader",
+    "Blood-fevered Spearman",
+    "Blood-fevered Tuskbeast",
+    "Blood-fevered Warrior",
+    "Blood-fevered Wisewoman"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "Conquerors_LostMen_Ritual",
+   "name": "Lost Men Ritual Site (Act 4)",
+   "base_name": "Lost Men Ritual Site",
+   "act": 4,
+   "level": 47,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Gilded Cobra",
+    "Lost Men Brute",
+    "Lost Men Necromancer",
+    "Lost Men Zealot",
+    "Ribrattle",
+    "Skullslinger",
+    "Spinesnatcher",
+    "Walking Goliath"
+   ],
+   "bosses": [
+    "Tek Bor Gug, the Bonemancer"
+   ]
+  },
+  {
+   "id": "G4_1_2",
+   "name": "Volcanic Warrens (Act 4)",
+   "base_name": "Volcanic Warrens",
+   "act": 4,
+   "level": 47,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Feral Kin",
+    "Molten Imp",
+    "Shaman Kin",
+    "Skulltop Kin",
+    "Spearbearer Kin",
+    "Tallwalker Kin",
+    "Torchbearer Kin",
+    "Tuskbearer Kin",
+    "Wardrum Kin"
+   ],
+   "bosses": [
+    "Krutog, Lord of Kin"
+   ]
+  },
+  {
+   "id": "G4_2_2",
+   "name": "Journey's End (Act 4)",
+   "base_name": "Journey's End",
+   "act": 4,
+   "level": 47,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Drowned Explorer",
+    "Man o' War",
+    "Rotting Cannoneer",
+    "Rotting Demolitionist",
+    "Rotting Soulcatcher"
+   ],
+   "bosses": [
+    "Captain Hartlin"
+   ]
+  },
+  {
+   "id": "G4_3_2",
+   "name": "Singing Caverns (Act 4)",
+   "base_name": "Singing Caverns",
+   "act": 4,
+   "level": 47,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Amphibious Prowler",
+    "Brine Maiden",
+    "Coral-crowned Skeleton",
+    "Ghastly Siren",
+    "Giant Maw",
+    "Luminous Spinefish",
+    "Skittering Jellycrab",
+    "Spiked Ray"
+   ],
+   "bosses": [
+    "Diamora, the Song of Death"
+   ]
+  },
+  {
+   "id": "G4_4_2",
+   "name": "Halls of the Dead (Act 4)",
+   "base_name": "Halls of the Dead",
+   "act": 4,
+   "level": 47,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Ancestral Archer",
+    "Ancestral Channeler",
+    "Ancestral Guardian",
+    "Ancestral Headtaker",
+    "Ancestral Hornbearer",
+    "Ancestral Warrior"
+   ],
+   "bosses": [
+    "Yama The White"
+   ]
+  },
+  {
+   "id": "G4_5_2",
+   "name": "Solitary Confinement (Act 4)",
+   "base_name": "Solitary Confinement",
+   "act": 4,
+   "level": 47,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Angler Maw",
+    "Bulbous Maw",
+    "Coral-crowned Skeleton",
+    "Eternal Guard",
+    "Pale Abductor",
+    "Pale Brinesplitter",
+    "Pale Tidecrasher",
+    "Pale Waterwalker",
+    "Prowling Skeleton",
+    "Spined Necromancer"
+   ],
+   "bosses": [
+    "The Prisoner"
+   ]
+  },
+  {
+   "id": "G4_10",
+   "name": "The Excavation (Act 4)",
+   "base_name": "The Excavation",
+   "act": 4,
+   "level": 52,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Faithful Archer",
+    "Faithful Warrior",
+    "Righteous Axewielder",
+    "Twilight Order Oathsworn",
+    "Twilight Order Officer",
+    "Twilight Order Soldier",
+    "Zealous Courser",
+    "Zealous Excavator",
+    "Zealous Guard",
+    "Zealous Pillarcrusher",
+    "Zealous Shockwarden"
+   ],
+   "bosses": [
+    "Benedictus, First Herald of Utopia"
+   ]
+  },
+  {
+   "id": "G4_8b",
+   "name": "Arastas (Act 4)",
+   "base_name": "Arastas",
+   "act": 4,
+   "level": 52,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Faithful Archer",
+    "Faithful Warrior",
+    "Gargantuan Wasp",
+    "Nymph Wasp",
+    "Righteous Axewielder",
+    "Swarming Wasp",
+    "Twilight Order Oathsworn",
+    "Twilight Order Officer",
+    "Twilight Order Priest",
+    "Twilight Order Soldier"
+   ],
+   "bosses": [
+    "Torvian, Hand of the Saviour"
+   ]
+  },
+  {
+   "id": "ExpeditionSubArea_Kalguur_Act4",
+   "name": "Deserted Post (Act 4)",
+   "base_name": "Deserted Post",
+   "act": 4,
+   "level": 53,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Knight of the Sun",
+    "Order Ostiary",
+    "Unearthed Runecaster",
+    "Unearthed Soldier",
+    "Unearthed Urchin"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G4_11_1b",
+   "name": "Ngakanu (Act 4)",
+   "base_name": "Ngakanu",
+   "act": 4,
+   "level": 53,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Blood-fevered Axeman",
+    "Blood-fevered Brew-breather",
+    "Blood-fevered Hookman",
+    "Blood-fevered Maceman",
+    "Blood-fevered Tuskbeast",
+    "Blood-fevered Warrior",
+    "Blood-fevered Wisewoman"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G4_11_2",
+   "name": "Heart of the Tribe (Act 4)",
+   "base_name": "Heart of the Tribe",
+   "act": 4,
+   "level": 53,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Blood-fevered Axeman",
+    "Blood-fevered Brew-breather",
+    "Blood-fevered Hookman",
+    "Blood-fevered Maceman",
+    "Blood-fevered Plaguespreader",
+    "Blood-fevered Spearman",
+    "Blood-fevered Warrior",
+    "Blood-fevered Wisewoman"
+   ],
+   "bosses": [
+    "Tavakai, the Chieftain"
+   ]
+  },
+  {
+   "id": "G4_9_",
+   "name": "Isle of Decay (Act 4)",
+   "base_name": "Isle of Decay",
+   "act": 4,
+   "level": 53,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Armoured Parasite",
+    "Infested Anglerfish",
+    "Infested Manta",
+    "Infested Octopus",
+    "Infested Turtle",
+    "Kreth Parasite",
+    "Moray Clan"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G5_1",
+   "name": "Oriath Harbour (Act 5)",
+   "base_name": "Oriath Harbour",
+   "act": 5,
+   "level": 54,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Hungering Stalker",
+    "Rotting Cannoneer",
+    "Rotting Demolitionist",
+    "Twilight Order Officer",
+    "Twilight Order Soldier"
+   ],
+   "bosses": [
+    "Odyg, the Watch Sergeant"
+   ]
+  },
+  {
+   "id": "G5_2",
+   "name": "Slums of Theopolis (Act 5)",
+   "base_name": "Slums of Theopolis",
+   "act": 5,
+   "level": 54,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Mangy Dog"
+   ],
+   "bosses": [
+    "Ursea, Matron of the Slumborn"
+   ]
+  },
+  {
+   "id": "Conquerors_QuarryCamp",
+   "name": "Enslavement Quarry (Act 5)",
+   "base_name": "Enslavement Quarry",
+   "act": 5,
+   "level": 55,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Nymph Wasp",
+    "Twilight Order Officer",
+    "Twilight Order Soldier",
+    "Zealous Courser",
+    "Zealous Excavator",
+    "Zealous Guard",
+    "Zealous Pillarcrusher",
+    "Zealous Shockwarden"
+   ],
+   "bosses": [
+    "Valen, the Dread Carnifex"
+   ]
+  },
+  {
+   "id": "G5_3_1",
+   "name": "The Cisterns (Act 5)",
+   "base_name": "The Cisterns",
+   "act": 5,
+   "level": 55,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Mantis Rat",
+    "Plague Nymph"
+   ],
+   "bosses": [
+    "The Vermin Lord"
+   ]
+  },
+  {
+   "id": "G5_5",
+   "name": "Plaza of Patrons (Act 5)",
+   "base_name": "Plaza of Patrons",
+   "act": 5,
+   "level": 55,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [],
+   "bosses": [
+    "The Profane Colossus"
+   ]
+  },
+  {
+   "id": "G5_6",
+   "name": "The Grand Arena (Act 5)",
+   "base_name": "The Grand Arena",
+   "act": 5,
+   "level": 56,
+   "is_map": false,
+   "tags": [],
+   "monsters": [],
+   "bosses": [
+    "Thrax, Cyclops of Trarthus"
+   ]
+  },
+  {
+   "id": "G5_7",
+   "name": "Eternal Pantheon (Act 5)",
+   "base_name": "Eternal Pantheon",
+   "act": 5,
+   "level": 56,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Forgotten Crawler",
+    "Forgotten Satyr",
+    "Forgotten Stag",
+    "Forgotten Stalker"
+   ],
+   "bosses": [
+    "Phanos, Last Disciple of Auria"
+   ]
+  },
+  {
+   "id": "G5_8_1",
+   "name": "The Hallowed Tombs (Act 5)",
+   "base_name": "The Hallowed Tombs",
+   "act": 5,
+   "level": 56,
+   "is_map": false,
+   "tags": [],
+   "monsters": [],
+   "bosses": [
+    "Caelus, Blighted Knight"
+   ]
+  },
+  {
+   "id": "Conquerors_Lighthouse",
+   "name": "Twilight Watchtower (Act 5)",
+   "base_name": "Twilight Watchtower",
+   "act": 5,
+   "level": 57,
+   "is_map": false,
+   "tags": [],
+   "monsters": [],
+   "bosses": [
+    "Pruvius, the Unbroken"
+   ]
+  },
+  {
+   "id": "G5_9",
+   "name": "Gardens of Cecilia (Act 5)",
+   "base_name": "Gardens of Cecilia",
+   "act": 5,
+   "level": 57,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Bane Sapling"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G5_11",
+   "name": "Estate of the High Templar (Act 5)",
+   "base_name": "Estate of the High Templar",
+   "act": 5,
+   "level": 58,
+   "is_map": false,
+   "tags": [],
+   "monsters": [],
+   "bosses": [
+    "Siro, the Tortured Beast"
+   ]
+  },
+  {
+   "id": "G5_12",
+   "name": "The Undercroft (Act 5)",
+   "base_name": "The Undercroft",
+   "act": 5,
+   "level": 58,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Black Strider",
+    "Cinder Spider",
+    "Mantis Rat",
+    "Tombshrieker",
+    "Winged Horror"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "G5_8_2",
+   "name": "Blighted Crypt (Act 5)",
+   "base_name": "Blighted Crypt",
+   "act": 5,
+   "level": 58,
+   "is_map": false,
+   "tags": [],
+   "monsters": [],
+   "bosses": [
+    "Heart of the Blight"
+   ]
+  },
+  {
+   "id": "G5_13",
+   "name": "Cradle of the Nine (Act 5)",
+   "base_name": "Cradle of the Nine",
+   "act": 5,
+   "level": 59,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Faithful Warrior",
+    "Righteous Axewielder",
+    "Twilight Order Oathsworn",
+    "Twilight Order Priest"
+   ],
+   "bosses": [
+    "Paulius, Protector of the Nine"
+   ]
+  },
+  {
+   "id": "G5_14",
+   "name": "The Procession Hall (Act 5)",
+   "base_name": "The Procession Hall",
+   "act": 5,
+   "level": 59,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Faithful Warrior",
+    "Righteous Axewielder",
+    "Twilight Order Priest"
+   ],
+   "bosses": [
+    "Nero, Pontifex of Utopia"
+   ]
+  },
+  {
+   "id": "G5_4",
+   "name": "Den of Pleasure (Act 5)",
+   "base_name": "Den of Pleasure",
+   "act": 5,
+   "level": 59,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Armando, the Showman"
+   ]
+  },
+  {
+   "id": "Conquerors_Docks",
+   "name": "Twilight Watchtower (Act 5)",
+   "base_name": "Twilight Watchtower",
+   "act": 5,
+   "level": 60,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Faithful Archer",
+    "Twilight Order Officer",
+    "Twilight Order Soldier"
+   ],
+   "bosses": [
+    "Pruvius, the Unbroken"
+   ]
+  },
+  {
+   "id": "Conquerors_Lighthouse2",
+   "name": "Twilight Watchtower (Act 5)",
+   "base_name": "Twilight Watchtower",
+   "act": 5,
+   "level": 60,
+   "is_map": false,
+   "tags": [],
+   "monsters": [],
+   "bosses": [
+    "Pruvius, the Unbroken"
+   ]
+  },
+  {
+   "id": "Conquerors_Temples",
+   "name": "Heretical Temple (Act 5)",
+   "base_name": "Heretical Temple",
+   "act": 5,
+   "level": 60,
+   "is_map": false,
+   "tags": [],
+   "monsters": [],
+   "bosses": [
+    "Kyros, the Ruptured"
+   ]
+  },
+  {
+   "id": "G5_15",
+   "name": "Noble Terraces (Act 5)",
+   "base_name": "Noble Terraces",
+   "act": 5,
+   "level": 60,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Faithful Archer",
+    "Faithful Warrior"
+   ],
+   "bosses": [
+    "Magnus, Gavel of the Saviour"
+   ]
+  },
+  {
+   "id": "G5_16",
+   "name": "Square of the Saviour (Act 5)",
+   "base_name": "Square of the Saviour",
+   "act": 5,
+   "level": 60,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Faithful Archer",
+    "Faithful Warrior",
+    "Righteous Axewielder",
+    "Twilight Order Oathsworn",
+    "Twilight Order Officer",
+    "Twilight Order Soldier"
+   ],
+   "bosses": [
+    "Lumerius, the Saviour"
+   ]
+  },
+  {
+   "id": "G6_2",
+   "name": "Asala's Dream (Act 6)",
+   "base_name": "Asala's Dream",
+   "act": 6,
+   "level": 61,
+   "is_map": false,
+   "tags": [],
+   "monsters": [],
+   "bosses": [
+    "Asala, the Divine Sekhema"
+   ]
+  },
+  {
+   "id": "G6_3",
+   "name": "Doryani's Dream (Act 6)",
+   "base_name": "Doryani's Dream",
+   "act": 6,
+   "level": 61,
+   "is_map": false,
+   "tags": [],
+   "monsters": [],
+   "bosses": [
+    "Doryani, the Prodigium"
+   ]
+  },
+  {
+   "id": "G6_4",
+   "name": "Tavakai's Dream (Act 6)",
+   "base_name": "Tavakai's Dream",
+   "act": 6,
+   "level": 61,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Ancestral Archer",
+    "Guardian Lizard"
+   ],
+   "bosses": [
+    "Tavakai, the Ngakuramakoi"
+   ]
+  },
+  {
+   "id": "G6_5",
+   "name": "Oriana's Dream (Act 6)",
+   "base_name": "Oriana's Dream",
+   "act": 6,
+   "level": 63,
+   "is_map": false,
+   "tags": [],
+   "monsters": [],
+   "bosses": [
+    "Oriana, the Fractured"
+   ]
+  },
+  {
+   "id": "G6_6_2",
+   "name": "Nexus of Nightmare (Act 6)",
+   "base_name": "Nexus of Nightmare",
+   "act": 6,
+   "level": 64,
+   "is_map": false,
+   "tags": [],
+   "monsters": [],
+   "bosses": [
+    "The Beast"
+   ]
+  },
+  {
+   "id": "ChayulaLeague_Tower",
+   "name": "Hive Fortress",
+   "base_name": "Hive Fortress",
+   "act": 10,
+   "level": 65,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "It That Controls",
+    "It That Creeps",
+    "It That Guards",
+    "It That Hates",
+    "It That Hunts",
+    "It That Lashes",
+    "It That Shreds",
+    "It That Stalks"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "ChayulaLeague_TowerBoss",
+   "name": "Hive Colony",
+   "base_name": "Hive Colony",
+   "act": 10,
+   "level": 65,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "It That Controls",
+    "It That Creeps",
+    "It That Guards",
+    "It That Hates",
+    "It That Hunts",
+    "It That Lashes",
+    "It That Shreds",
+    "It That Stalks"
+   ],
+   "bosses": [
+    "It That Was Esh",
+    "It That Was Tul"
+   ]
+  },
+  {
+   "id": "ExpeditionLogBook_Tundra",
+   "name": "Frigid Bluffs",
+   "base_name": "Frigid Bluffs",
+   "act": 10,
+   "level": 65,
+   "is_map": false,
+   "tags": [
+    "area_with_water"
+   ],
+   "monsters": [
+    "Blood Zealot",
+    "Gelid Zealot"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "ExpeditionSubArea_Kalguur",
+   "name": "Runic Catacombs",
+   "base_name": "Runic Catacombs",
+   "act": 10,
+   "level": 65,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Black Scythe Arbalest",
+    "Black Scythe Mercenary",
+    "Druid of the Broken Circle",
+    "Knight of the Sun",
+    "Order Ostiary",
+    "Priest of the Chalice",
+    "Runed Knight",
+    "Unearthed Rampager",
+    "Unearthed Runecaster",
+    "Unearthed Skeletal Archer",
+    "Unearthed Skeletal Swordsman",
+    "Unearthed Skeletal Warrior",
+    "Unearthed Soldier",
+    "Unearthed Urchin",
+    "Unearthed Zombie"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "ExpeditionSubArea_MedvedBoss",
+   "name": "Sprawling Jungle",
+   "base_name": "Sprawling Jungle",
+   "act": 10,
+   "level": 65,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Caustic Crab",
+    "Druid of the Broken Circle",
+    "Scorpion Monkey",
+    "Stoneback Rhoa",
+    "Unearthed Soldier",
+    "Unearthed Urchin",
+    "Unearthed Zombie"
+   ],
+   "bosses": [
+    "Medved, the Fallen Seer"
+   ]
+  },
+  {
+   "id": "ExpeditionSubArea_OlrothBoss",
+   "name": "Obscure Island",
+   "base_name": "Obscure Island",
+   "act": 10,
+   "level": 65,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Amphibious Prowler",
+    "Knight of the Sun",
+    "Order Ostiary",
+    "Skittering Jellycrab",
+    "Unearthed Skeletal Archer",
+    "Unearthed Skeletal Swordsman",
+    "Unearthed Skeletal Warrior"
+   ],
+   "bosses": [
+    "Olroth, Origin of the Fall"
+   ]
+  },
+  {
+   "id": "ExpeditionSubArea_UhtredBoss",
+   "name": "Secluded Temple",
+   "base_name": "Secluded Temple",
+   "act": 10,
+   "level": 65,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Goliath Shrike",
+    "Manshrike",
+    "Priest of the Chalice",
+    "Runed Knight",
+    "Unearthed Runecaster",
+    "Unearthed Soldier",
+    "Unearthed Urchin",
+    "Vile Vulture",
+    "Vilespit Gull"
+   ],
+   "bosses": [
+    "Uhtred, the Stardrinker"
+   ]
+  },
+  {
+   "id": "ExpeditionSubArea_VoranaBoss",
+   "name": "Mournful Cliffside",
+   "base_name": "Mournful Cliffside",
+   "act": 10,
+   "level": 65,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Black Scythe Arbalest",
+    "Black Scythe Mercenary",
+    "Gargantuan Wasp",
+    "Nymph Wasp",
+    "Swarming Wasp",
+    "Unearthed Runecaster",
+    "Unearthed Soldier",
+    "Unearthed Zombie"
+   ],
+   "bosses": [
+    "Vorana, Last to Fall"
+   ]
+  },
+  {
+   "id": "Abyss_Boss1",
+   "name": "Lightless Void",
+   "base_name": "Lightless Void",
+   "act": 10,
+   "level": 79,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Abyssal Shambler",
+    "Abyssal Strangler",
+    "Abyssal Walker",
+    "Flesh Larva",
+    "Gargantuan Larva",
+    "Lightless Abomination",
+    "Lightless Moray",
+    "Lightless Serpent",
+    "Lightless Vengewing"
+   ],
+   "bosses": [
+    "Tasgul, Swallower of Light"
+   ]
+  },
+  {
+   "id": "Abyss_Boss2",
+   "name": "Dark Domain",
+   "base_name": "Dark Domain",
+   "act": 10,
+   "level": 79,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Abyssal Shambler",
+    "Abyssal Strangler",
+    "Abyssal Walker",
+    "Blackblooded Blisterboil",
+    "Blackblooded Cretin",
+    "Blackblooded Elite",
+    "Blackblooded Proboscite",
+    "Blackblooded Tarhulk",
+    "Flesh Larva",
+    "Gargantuan Larva"
+   ],
+   "bosses": [
+    "Vandroth, Blackblooded Enslaver"
+   ]
+  },
+  {
+   "id": "Abyss_Pinnacle",
+   "name": "The Well of Souls",
+   "base_name": "The Well of Souls",
+   "act": 10,
+   "level": 79,
+   "is_map": false,
+   "tags": [
+    "pinnacle_boss"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Vessel of Kulemak"
+   ]
+  },
+  {
+   "id": "BreachDomain_01",
+   "name": "Twisted Domain",
+   "base_name": "Twisted Domain",
+   "act": 10,
+   "level": 79,
+   "is_map": false,
+   "tags": [
+    "pinnacle_boss"
+   ],
+   "monsters": [
+    "It That Controls",
+    "It That Crawls",
+    "It That Creeps",
+    "It That Grasps",
+    "It That Guards",
+    "It That Hates",
+    "It That Hunts",
+    "It That Lashes",
+    "It That Shreds",
+    "It That Stalks",
+    "It That Watches"
+   ],
+   "bosses": [
+    "Xesht, We That Are One"
+   ]
+  },
+  {
+   "id": "Conquerors_Castle_Ezomyte",
+   "name": "Rathmire Castle",
+   "base_name": "Rathmire Castle",
+   "act": 10,
+   "level": 80,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Iron Thaumaturgist"
+   ],
+   "bosses": [
+    "Eldra, Warlord of Rathmire"
+   ]
+  },
+  {
+   "id": "Conquerors_Castle_Karui",
+   "name": "Morukoa Castle",
+   "base_name": "Morukoa Castle",
+   "act": 10,
+   "level": 80,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Ancestral Archer",
+    "Ancestral Channeler",
+    "Ancestral Guardian",
+    "Ancestral Headtaker",
+    "Ancestral Hornbearer",
+    "Ancestral Warrior",
+    "Blackbark Demolisher",
+    "Guardian Lizard",
+    "Spearfisher",
+    "Tasalio Trawler"
+   ],
+   "bosses": [
+    "Laukoto, Warlord of Morukoa"
+   ]
+  },
+  {
+   "id": "Conquerors_Castle_Maraketh",
+   "name": "Lazarin Castle",
+   "base_name": "Lazarin Castle",
+   "act": 10,
+   "level": 80,
+   "is_map": false,
+   "tags": [],
+   "monsters": [
+    "Faridun Butcher",
+    "Faridun Heavy Infantry",
+    "Faridun Impaler",
+    "Faridun Javelineer",
+    "Faridun Plaguebringer",
+    "Faridun Spearwoman",
+    "Faridun Swordsman",
+    "Serpent Clan"
+   ],
+   "bosses": [
+    "Rithva, Warlord of Lazarin"
+   ]
+  },
+  {
+   "id": "Conquerors_Castle_Unclaimed",
+   "name": "The Last Bastion",
+   "base_name": "The Last Bastion",
+   "act": 10,
+   "level": 80,
+   "is_map": false,
+   "tags": [],
+   "monsters": [],
+   "bosses": [
+    "The Bloated Miller"
+   ]
+  },
+  {
+   "id": "Conquerors_Castle_Vampire_Arena",
+   "name": "The Sanguar Sanctuary",
+   "base_name": "The Sanguar Sanctuary",
+   "act": 10,
+   "level": 80,
+   "is_map": false,
+   "tags": [
+    "pinnacle_boss"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Sevira, Sovereign of Silas"
+   ]
+  },
+  {
+   "id": "ExpeditionSubArea_BlackKnightBoss",
+   "name": "Tomb of the Fallen Knight",
+   "base_name": "Tomb of the Fallen Knight",
+   "act": 10,
+   "level": 80,
+   "is_map": false,
+   "tags": [],
+   "monsters": [],
+   "bosses": [
+    "Styrn, Fallen Knight of Aldur"
+   ]
+  },
+  {
+   "id": "Conquerors_Caravan_Endgame",
+   "name": "Outlaw Convoy (Map)",
+   "base_name": "Outlaw Convoy",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Faridun Bladedancer",
+    "Faridun Butcher",
+    "Faridun Fledgling",
+    "Faridun Heavy Infantry",
+    "Faridun Impaler",
+    "Faridun Infantry",
+    "Faridun Javelineer",
+    "Faridun Neophyte",
+    "Faridun Spearman",
+    "Faridun Spearwoman",
+    "Faridun Swordsman",
+    "Faridun Wind-slicer"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "Conquerors_Carver_Endgame",
+   "name": "Merciless Tribe (Map)",
+   "base_name": "Merciless Tribe",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Azak Shaman",
+    "Azak Spearthrower",
+    "Azak Throatcutter"
+   ],
+   "bosses": [
+    "Amatili, the Blood Boiler",
+    "Apokito, the Skin Flayer"
+   ]
+  },
+  {
+   "id": "Conquerors_Docks_Endgame",
+   "name": "Neglected Lighthouse (Map)",
+   "base_name": "Neglected Lighthouse",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Faithful Archer",
+    "Twilight Order Officer",
+    "Twilight Order Priest",
+    "Twilight Order Soldier"
+   ],
+   "bosses": [
+    "Avalius, the Faithless"
+   ]
+  },
+  {
+   "id": "Conquerors_FaridunGates_Endgame",
+   "name": "Impenetrable Fortress (Map)",
+   "base_name": "Impenetrable Fortress",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Faridun Bladedancer",
+    "Faridun Butcher",
+    "Faridun Fledgling",
+    "Faridun Heavy Infantry",
+    "Faridun Impaler",
+    "Faridun Infantry",
+    "Faridun Javelineer",
+    "Faridun Neophyte",
+    "Faridun Spearman",
+    "Faridun Spearwoman",
+    "Faridun Swordsman",
+    "Faridun Wind-slicer"
+   ],
+   "bosses": [
+    "Ryaldon, the Flaming Tyrant"
+   ]
+  },
+  {
+   "id": "Conquerors_FaridunQimah_Endgame",
+   "name": "Dried Cistern (Map)",
+   "base_name": "Dried Cistern",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Faridun Bladedancer",
+    "Faridun Butcher",
+    "Faridun Fledgling",
+    "Faridun Heavy Infantry",
+    "Faridun Impaler",
+    "Faridun Infantry",
+    "Faridun Javelineer",
+    "Faridun Neophyte",
+    "Faridun Spearman",
+    "Faridun Spearwoman",
+    "Faridun Swordsman",
+    "Faridun Wind-slicer"
+   ],
+   "bosses": [
+    "Meslar, the Time Sworn"
+   ]
+  },
+  {
+   "id": "Conquerors_GoblinCamp_Endgame",
+   "name": "Raucous Menagerie (Map)",
+   "base_name": "Raucous Menagerie",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Molten Imp",
+    "Rhex"
+   ],
+   "bosses": [
+    "Karash, The Dune Dweller"
+   ]
+  },
+  {
+   "id": "Conquerors_Karui_Offence_Endgame",
+   "name": "Frenzied Village (Map)",
+   "base_name": "Frenzied Village",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Ancestral Channeler",
+    "Ancestral Guardian",
+    "Ancestral Headtaker",
+    "Ancestral Hornbearer",
+    "Ancestral Warrior",
+    "Guardian Lizard"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "Conquerors_Lighthouse_Endgame",
+   "name": "Twilight Watchtower (Map)",
+   "base_name": "Twilight Watchtower",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Pruvius, the Unbroken"
+   ]
+  },
+  {
+   "id": "Conquerors_LostMen_Ritual_Endgame",
+   "name": "Necromancer's Gathering (Map)",
+   "base_name": "Necromancer's Gathering",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Chaos Zealot",
+    "Skeletal Cobra",
+    "Walking Goliath"
+   ],
+   "bosses": [
+    "Rek Tak Por, the Vile Tongued"
+   ]
+  },
+  {
+   "id": "Conquerors_NobleCemetery_Endgame",
+   "name": "Noble Necropolis (Map)",
+   "base_name": "Noble Necropolis",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Gargoyle Demon",
+    "Skulking Ghoul",
+    "Spined Necromancer"
+   ],
+   "bosses": [
+    "Godwin of the Shattered Creed",
+    "Sigbert of the Sullied Oath"
+   ]
+  },
+  {
+   "id": "Conquerors_Picts_Ritual_Endgame",
+   "name": "Ominous Altar (Map)",
+   "base_name": "Ominous Altar",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Quadrilla",
+    "Scorpion Monkey",
+    "Skeleton Spriggan"
+   ],
+   "bosses": [
+    "Crizar, the Glacial Screech"
+   ]
+  },
+  {
+   "id": "Conquerors_Picts_Village_Endgame",
+   "name": "Commune of the Lost (Map)",
+   "base_name": "Commune of the Lost",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Constricted Spitter",
+    "Entwined Hulk",
+    "Quadrilla",
+    "Scorpion Monkey"
+   ],
+   "bosses": [
+    "Vasya, the Mistbound"
+   ]
+  },
+  {
+   "id": "Conquerors_Prison_Endgame",
+   "name": "Fortified Penitentiary (Map)",
+   "base_name": "Fortified Penitentiary",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Eternal Guard",
+    "Iron Thaumaturgist",
+    "Spined Necromancer"
+   ],
+   "bosses": [
+    "Oswin, the Dread Warden"
+   ]
+  },
+  {
+   "id": "Conquerors_QuarryCamp_Endgame",
+   "name": "Treacherous Dig Site (Map)",
+   "base_name": "Treacherous Dig Site",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Faithful Archer",
+    "Faithful Warrior",
+    "Righteous Axewielder",
+    "Twilight Order Officer",
+    "Twilight Order Soldier"
+   ],
+   "bosses": [
+    "Bodom, the Scorned Axe"
+   ]
+  },
+  {
+   "id": "Conquerors_SerpentClan_Endgame",
+   "name": "Serpent Territory (Map)",
+   "base_name": "Serpent Territory",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Serpent Clan"
+   ],
+   "bosses": [
+    "Ihemod, the Rattling King"
+   ]
+  },
+  {
+   "id": "Conquerors_Temples_Endgame",
+   "name": "Gemling Sanctum (Map)",
+   "base_name": "Gemling Sanctum",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Paron, the Suffering"
+   ]
+  },
+  {
+   "id": "Conquerors_Village_Offense_Endgame",
+   "name": "Defiled Village (Map)",
+   "base_name": "Defiled Village",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Decrepit Mercenary"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "MapAcademy",
+   "name": "Epitaph (Map)",
+   "base_name": "Epitaph",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Dread Servant",
+    "Eternal Knight",
+    "Risen Rattler"
+   ],
+   "bosses": [
+    "Saphira, The Dread Consort"
+   ]
+  },
+  {
+   "id": "MapAlpineRidge",
+   "name": "Alpine Ridge (Map)",
+   "base_name": "Alpine Ridge",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "map_tower"
+   ],
+   "monsters": [
+    "Winged Fiend"
+   ],
+   "bosses": [
+    "Gelida, the Frost-Tongue",
+    "Ignatia, the Flame-Sworn"
+   ]
+  },
+  {
+   "id": "MapAmphitheatre",
+   "name": "Amphitheatre (Map)",
+   "base_name": "Amphitheatre",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Incarnation of Death"
+   ]
+  },
+  {
+   "id": "MapArchives",
+   "name": "Archives (Map)",
+   "base_name": "Archives",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Righteous Axewielder",
+    "Twilight Order Priest"
+   ],
+   "bosses": [
+    "Acheron, Priest of the Damned"
+   ]
+  },
+  {
+   "id": "MapAridPlains",
+   "name": "Arid Plains (Map)",
+   "base_name": "Arid Plains",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "has_desert_biome_monsters"
+   ],
+   "monsters": [
+    "Mar Acolyte",
+    "Sand Spirit"
+   ],
+   "bosses": [
+    "Akthi, the Final Sting",
+    "Anundr, the Sandworm"
+   ]
+  },
+  {
+   "id": "MapArroyo",
+   "name": "Arroyo (Map)",
+   "base_name": "Arroyo",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Akthi, the Final Sting",
+    "Anundr, the Sandworm"
+   ]
+  },
+  {
+   "id": "MapAshlands",
+   "name": "Ashlands (Map)",
+   "base_name": "Ashlands",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Sandflesh Mage",
+    "Sandflesh Skeleton",
+    "Sandflesh Warrior"
+   ],
+   "bosses": [
+    "The Queen of Filth"
+   ]
+  },
+  {
+   "id": "MapAsylum",
+   "name": "Asylum (Map)",
+   "base_name": "Asylum",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Margot, the Castrator"
+   ]
+  },
+  {
+   "id": "MapAugury",
+   "name": "Augury (Map)",
+   "base_name": "Augury",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Constricted Spitter",
+    "Slitherspitter"
+   ],
+   "bosses": [
+    "Gressor-Kul, the Apex"
+   ]
+  },
+  {
+   "id": "MapAzmerianRanges",
+   "name": "Azmerian Ranges (Map)",
+   "base_name": "Azmerian Ranges",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Elephant Tortoise",
+    "Stoneback Rhoa"
+   ],
+   "bosses": [
+    "Morwyn, the Kinslayer"
+   ]
+  },
+  {
+   "id": "MapBackwash",
+   "name": "Backwash (Map)",
+   "base_name": "Backwash",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Filthy Crone",
+    "Filthy First-born",
+    "Filthy Lobber",
+    "Flathead Clubber",
+    "Flathead Warrior",
+    "Foul Blacksmith",
+    "Foul Mauler",
+    "Foul Sage",
+    "Pyromushroom Cultivator"
+   ],
+   "bosses": [
+    "Yaota, the Loathsome"
+   ]
+  },
+  {
+   "id": "MapBastille",
+   "name": "Bastille (Map)",
+   "base_name": "Bastille",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Decrepit Mercenary",
+    "Iron Guard"
+   ],
+   "bosses": [
+    "Veynar, the Frostbane"
+   ]
+  },
+  {
+   "id": "MapBazaar",
+   "name": "Bazaar (Map)",
+   "base_name": "Bazaar",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "area_with_water"
+   ],
+   "monsters": [
+    "Chaotic Zealot",
+    "Vaal Goliath",
+    "Vaal Overseer"
+   ],
+   "bosses": [
+    "Viper Napuatzi"
+   ]
+  },
+  {
+   "id": "MapBirdColony",
+   "name": "Colony (Map)",
+   "base_name": "Colony",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "area_with_water"
+   ],
+   "monsters": [
+    "Goliath Shrike",
+    "Manshrike"
+   ],
+   "bosses": [
+    "Chetza, the Feathered Plague"
+   ]
+  },
+  {
+   "id": "MapBloodwood",
+   "name": "Bloodwood (Map)",
+   "base_name": "Bloodwood",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Blood Collector",
+    "Blood Cretin",
+    "Courtesan"
+   ],
+   "bosses": [
+    "Gorian, the Moving Earth"
+   ]
+  },
+  {
+   "id": "MapBloomingField",
+   "name": "Blooming Field (Map)",
+   "base_name": "Blooming Field",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "has_grass_biome_monsters"
+   ],
+   "monsters": [
+    "Bloom Serpent"
+   ],
+   "bosses": [
+    "The Black Crow"
+   ]
+  },
+  {
+   "id": "MapBluff",
+   "name": "Bluff (Map)",
+   "base_name": "Bluff",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "map_tower"
+   ],
+   "monsters": [
+    "Constricted Spitter",
+    "Entrailhome Shambler",
+    "Slitherspitter"
+   ],
+   "bosses": [
+    "Gressor-Kul, the Apex"
+   ]
+  },
+  {
+   "id": "MapBurialBog",
+   "name": "Burial Bog (Map)",
+   "base_name": "Burial Bog",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Bogfelled Commoner",
+    "Bogfelled Slave",
+    "Dredge Fiend"
+   ],
+   "bosses": [
+    "Grudgelash, Vile Thorn"
+   ]
+  },
+  {
+   "id": "MapCabaret",
+   "name": "Cabaret (Map)",
+   "base_name": "Cabaret",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Valentino, the Bohemian"
+   ]
+  },
+  {
+   "id": "MapCaldera",
+   "name": "Caldera (Map)",
+   "base_name": "Caldera",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "area_with_water"
+   ],
+   "monsters": [
+    "Feral Kin",
+    "Shaman Kin",
+    "Skulltop Kin",
+    "Spearbearer Kin",
+    "Tallwalker Kin",
+    "Torchbearer Kin",
+    "Tuskbearer Kin",
+    "Wardrum Kin"
+   ],
+   "bosses": [
+    "The Ravenous Fang"
+   ]
+  },
+  {
+   "id": "MapCanyon",
+   "name": "Canyon (Map)",
+   "base_name": "Canyon",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "has_mountain_biome_monsters"
+   ],
+   "monsters": [
+    "Maraketh Undead",
+    "Risen Tale-woman"
+   ],
+   "bosses": [
+    "Morvak, the Infernal"
+   ]
+  },
+  {
+   "id": "MapCatacombs",
+   "name": "Catacombs (Map)",
+   "base_name": "Catacombs",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Core of the Blight"
+   ]
+  },
+  {
+   "id": "MapCavernCity",
+   "name": "Sacred Reservoir (Map)",
+   "base_name": "Sacred Reservoir",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Faridun Bladedancer",
+    "Faridun Butcher",
+    "Faridun Fledgling",
+    "Faridun Heavy Infantry",
+    "Faridun Infantry",
+    "Faridun Javelineer",
+    "Faridun Neophyte",
+    "Faridun Spearman",
+    "Faridun Swordsman",
+    "Faridun Wind-slicer"
+   ],
+   "bosses": [
+    "Zahmir, the Blade Sovereign"
+   ]
+  },
+  {
+   "id": "MapCenotes",
+   "name": "Cenotes (Map)",
+   "base_name": "Cenotes",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Bogfelled Commoner",
+    "Bogfelled Slave",
+    "Rotting Hulk",
+    "Swamp Golem"
+   ],
+   "bosses": [
+    "Bahlak, the Sky Seer"
+   ]
+  },
+  {
+   "id": "MapChannel",
+   "name": "Channel (Map)",
+   "base_name": "Channel",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Mar Acolyte",
+    "Sand Spirit"
+   ],
+   "bosses": [
+    "Hask, the Fallen Son"
+   ]
+  },
+  {
+   "id": "MapChasm",
+   "name": "Chasm (Map)",
+   "base_name": "Chasm",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "area_with_water"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Diamora, the Song of Death"
+   ]
+  },
+  {
+   "id": "MapCircuit",
+   "name": "Circuit (Map)",
+   "base_name": "Circuit",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Netor, the Gem-Crusted"
+   ]
+  },
+  {
+   "id": "MapCliffside",
+   "name": "Cliffside (Map)",
+   "base_name": "Cliffside",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "area_with_water"
+   ],
+   "monsters": [
+    "Faithful Archer",
+    "Faithful Warrior",
+    "Righteous Axewielder",
+    "Twilight Order Oathsworn",
+    "Twilight Order Officer",
+    "Twilight Order Priest",
+    "Twilight Order Soldier"
+   ],
+   "bosses": [
+    "Brakkus, the Juggernaut"
+   ]
+  },
+  {
+   "id": "MapCloister",
+   "name": "Cloister (Map)",
+   "base_name": "Cloister",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Forgotten Stalker"
+   ],
+   "bosses": [
+    "Remius, Auria's Chosen Son"
+   ]
+  },
+  {
+   "id": "MapCreek",
+   "name": "Creek (Map)",
+   "base_name": "Creek",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "River Drake"
+   ],
+   "bosses": [
+    "Tierney, the Hateful"
+   ]
+  },
+  {
+   "id": "MapCrimsonShores",
+   "name": "Crimson Shores (Map)",
+   "base_name": "Crimson Shores",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Brimstone Crab"
+   ],
+   "bosses": [
+    "Volkhar, the Emberborn"
+   ]
+  },
+  {
+   "id": "MapCrossing",
+   "name": "Crossing (Map)",
+   "base_name": "Crossing",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "area_with_water"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Remius, Auria's Chosen Son"
+   ]
+  },
+  {
+   "id": "MapCrypt",
+   "name": "Crypt (Map)",
+   "base_name": "Crypt",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Knight-Gaunt",
+    "Risen Rattler"
+   ],
+   "bosses": [
+    "Meltwax, Mockery of Faith"
+   ]
+  },
+  {
+   "id": "MapDecay",
+   "name": "Decay (Map)",
+   "base_name": "Decay",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Fungal Artillery",
+    "Fungal Proliferator",
+    "Fungal Zombie"
+   ],
+   "bosses": [
+    "The Fungus Behemoth"
+   ]
+  },
+  {
+   "id": "MapDeforestation",
+   "name": "Deforestation (Map)",
+   "base_name": "Deforestation",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "has_forest_biome_monsters"
+   ],
+   "monsters": [
+    "Cultist Archer",
+    "Cultist Brute",
+    "Cultist Warrior",
+    "Cultist Witch"
+   ],
+   "bosses": [
+    "Morwyn, the Kinslayer"
+   ]
+  },
+  {
+   "id": "MapDerelictMansion",
+   "name": "Derelict Mansion (Map)",
+   "base_name": "Derelict Mansion",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Tendril Sentinel"
+   ],
+   "bosses": [
+    "Avelyne, the Withered Rose",
+    "Varloch, the Ashen Lord"
+   ]
+  },
+  {
+   "id": "MapDeserted",
+   "name": "Deserted (Map)",
+   "base_name": "Deserted",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Desiccated Lich",
+    "Living Sand"
+   ],
+   "bosses": [
+    "Lord of the Pit"
+   ]
+  },
+  {
+   "id": "MapDivineHeights",
+   "name": "Lofty Summit (Map)",
+   "base_name": "Lofty Summit",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Frost Wraith",
+    "Risen Rattler"
+   ],
+   "bosses": [
+    "Oloton, the Remorseless"
+   ]
+  },
+  {
+   "id": "MapDocks",
+   "name": "Docks (Map)",
+   "base_name": "Docks",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "area_with_water",
+    "has_grass_biome_monsters",
+    "has_water_biome_monsters"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Ultor, Reckoning's Hammer"
+   ]
+  },
+  {
+   "id": "MapDomes",
+   "name": "Domes (Map)",
+   "base_name": "Domes",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Trividon, the One-Eyed"
+   ]
+  },
+  {
+   "id": "MapDomicile",
+   "name": "Domicile (Map)",
+   "base_name": "Domicile",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Netor, the Gem-Crusted"
+   ]
+  },
+  {
+   "id": "MapEpitaph",
+   "name": "Epitaph (Map)",
+   "base_name": "Epitaph",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Dread Servant",
+    "Eternal Knight",
+    "Risen Rattler"
+   ],
+   "bosses": [
+    "Saphira, The Dread Consort"
+   ]
+  },
+  {
+   "id": "MapExcavation",
+   "name": "Digsite (Map)",
+   "base_name": "Digsite",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "has_grass_biome_monsters"
+   ],
+   "monsters": [
+    "Zealous Courser",
+    "Zealous Excavator",
+    "Zealous Guard",
+    "Zealous Pillarcrusher",
+    "Zealous Shockwarden"
+   ],
+   "bosses": [
+    "Aurelian, the Grand Adjudicator"
+   ]
+  },
+  {
+   "id": "MapFetid",
+   "name": "Fetid (Map)",
+   "base_name": "Fetid",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Valentino, the Bohemian"
+   ]
+  },
+  {
+   "id": "MapFlotsam",
+   "name": "Flotsam (Map)",
+   "base_name": "Flotsam",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "area_with_water"
+   ],
+   "monsters": [
+    "Bloated Anchorman",
+    "Drowned Bearer",
+    "Drowned Explorer",
+    "Rotting Cannoneer",
+    "Rotting Demolitionist",
+    "Rotting Soulcatcher"
+   ],
+   "bosses": [
+    "Malgor, the Nautilord"
+   ]
+  },
+  {
+   "id": "MapForge",
+   "name": "Forge (Map)",
+   "base_name": "Forge",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Goliath"
+   ],
+   "bosses": [
+    "Vastweld, the Colossal Guardian"
+   ]
+  },
+  {
+   "id": "MapFortress",
+   "name": "Fortress (Map)",
+   "base_name": "Fortress",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Vaal Skeletal Priest",
+    "Vaal Skeletal Squire"
+   ],
+   "bosses": [
+    "Pirasha, the Forgotten Prisoner"
+   ]
+  },
+  {
+   "id": "MapFrozenFalls",
+   "name": "Frozen Falls (Map)",
+   "base_name": "Frozen Falls",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Bulbous Maw",
+    "Pale Abductor",
+    "Pale Brinesplitter",
+    "Pale Tidecrasher",
+    "Pale Waterwalker"
+   ],
+   "bosses": [
+    "Thraeven, Wing of Winter"
+   ]
+  },
+  {
+   "id": "MapGeode",
+   "name": "Geode (Map)",
+   "base_name": "Geode",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Rattlecage, the Earthbreaker"
+   ]
+  },
+  {
+   "id": "MapGhetto",
+   "name": "Ghetto (Map)",
+   "base_name": "Ghetto",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Margot, the Castrator"
+   ]
+  },
+  {
+   "id": "MapGreenhouse",
+   "name": "Greenhouse (Map)",
+   "base_name": "Greenhouse",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "has_forest_biome_monsters",
+    "has_swamp_biome_monsters"
+   ],
+   "monsters": [
+    "Vaal Skeletal Priest",
+    "Vaal Skeletal Squire"
+   ],
+   "bosses": [
+    "Rootgrasp, the Hateful Forest"
+   ]
+  },
+  {
+   "id": "MapGrimhaven",
+   "name": "Grimhaven (Map)",
+   "base_name": "Grimhaven",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Decrepit Mercenary",
+    "Iron Thaumaturgist"
+   ],
+   "bosses": [
+    "Saphira, The Dread Consort"
+   ]
+  },
+  {
+   "id": "MapHeadland",
+   "name": "Headland (Map)",
+   "base_name": "Headland",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Pale-stitched Stalker"
+   ],
+   "bosses": [
+    "Hask, the Fallen Son"
+   ]
+  },
+  {
+   "id": "MapHiddenGrotto",
+   "name": "Hidden Grotto (Map)",
+   "base_name": "Hidden Grotto",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Quake Golem",
+    "Skitter Golem"
+   ],
+   "bosses": [
+    "Zar Wali, the Bone Tyrant"
+   ]
+  },
+  {
+   "id": "MapHideoutFarmlands_Claimable",
+   "name": "Farmlands Hideout (Map)",
+   "base_name": "Farmlands Hideout",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Decrepit Mercenary",
+    "Risen Farmhand",
+    "Scarecrow Beast"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "MapHideoutPrison_Claimable",
+   "name": "Prison Hideout (Map)",
+   "base_name": "Prison Hideout",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Eternal Torturer"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "MapHive",
+   "name": "Hive (Map)",
+   "base_name": "Hive",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Plague Nymph"
+   ],
+   "bosses": [
+    "The Fungus Behemoth"
+   ]
+  },
+  {
+   "id": "MapIceCave",
+   "name": "Ice Cave (Map)",
+   "base_name": "Ice Cave",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "has_mountain_biome_monsters"
+   ],
+   "monsters": [
+    "Quill Crab",
+    "Spiked Scuttler"
+   ],
+   "bosses": [
+    "The Frostborn Fiend"
+   ]
+  },
+  {
+   "id": "MapInferno",
+   "name": "Inferno (Map)",
+   "base_name": "Inferno",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "has_forest_biome_monsters"
+   ],
+   "monsters": [
+    "Burning Dead"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "MapKingdomsEdge",
+   "name": "Deserted (Map)",
+   "base_name": "Deserted",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Desiccated Lich",
+    "Living Sand"
+   ],
+   "bosses": [
+    "Lord of the Pit"
+   ]
+  },
+  {
+   "id": "MapLoftySummit",
+   "name": "Lofty Summit (Map)",
+   "base_name": "Lofty Summit",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Frost Wraith",
+    "Risen Rattler"
+   ],
+   "bosses": [
+    "Oloton, the Remorseless"
+   ]
+  },
+  {
+   "id": "MapLostTowers",
+   "name": "Lost Towers (Map)",
+   "base_name": "Lost Towers",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "map_tower"
+   ],
+   "monsters": [
+    "Blood Priest",
+    "Blood Priestess",
+    "Blood Zealot",
+    "Vaal Formshifter"
+   ],
+   "bosses": [
+    "Chetza, the Feathered Plague"
+   ]
+  },
+  {
+   "id": "MapMarooned",
+   "name": "Sandspit (Map)",
+   "base_name": "Sandspit",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Venomous Crab",
+    "Venomous Crab Matriarch"
+   ],
+   "bosses": [
+    "The Sandstrider"
+   ]
+  },
+  {
+   "id": "MapMarrow",
+   "name": "Marrow (Map)",
+   "base_name": "Marrow",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Mar Acolyte",
+    "Risen Arbalest",
+    "Risen Maraketh"
+   ],
+   "bosses": [
+    "Zar Wali, the Bone Tyrant"
+   ]
+  },
+  {
+   "id": "MapMausoleum",
+   "name": "Mausoleum (Map)",
+   "base_name": "Mausoleum",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Ravaging Blightfiend"
+   ]
+  },
+  {
+   "id": "MapMesa",
+   "name": "Mesa (Map)",
+   "base_name": "Mesa",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "map_tower"
+   ],
+   "monsters": [
+    "Hyena Demon",
+    "Sun Clan Scavenger"
+   ],
+   "bosses": [
+    "Karash, The Dune Dweller"
+   ]
+  },
+  {
+   "id": "MapMezzanine",
+   "name": "Mezzanine (Map)",
+   "base_name": "Mezzanine",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Faithful Warrior"
+   ],
+   "bosses": [
+    "Acheron, Priest of the Damned"
+   ]
+  },
+  {
+   "id": "MapMineshaft",
+   "name": "Mineshaft (Map)",
+   "base_name": "Mineshaft",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Forsaken Miner"
+   ],
+   "bosses": [
+    "Vorrik, The Infernal Engineer"
+   ]
+  },
+  {
+   "id": "MapMire",
+   "name": "Mire (Map)",
+   "base_name": "Mire",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Cultist Archer",
+    "Cultist Daggerdancer"
+   ],
+   "bosses": [
+    "Riona, Winter's Cackle"
+   ]
+  },
+  {
+   "id": "MapMortuary",
+   "name": "Mortuary (Map)",
+   "base_name": "Mortuary",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Bladelash Transcendent",
+    "Brutal Transcendent",
+    "Surgical Experimentalist",
+    "Warrior Transcendent"
+   ],
+   "bosses": [
+    "Micata, the Remade"
+   ]
+  },
+  {
+   "id": "MapMothersoul_Female",
+   "name": "The Matriarch Halls (Map)",
+   "base_name": "The Matriarch Halls",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Black Strider",
+    "Precursor Driller",
+    "Precursor Fabricator",
+    "Precursor Refractor",
+    "Precursor Spherator",
+    "Tombshrieker"
+   ],
+   "bosses": [
+    "Phya, Sentinel of the Cradle"
+   ]
+  },
+  {
+   "id": "MapMothersoul_Female_Quest",
+   "name": "The Matriarch Halls (Map)",
+   "base_name": "The Matriarch Halls",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Phya, Sentinel of the Cradle"
+   ]
+  },
+  {
+   "id": "MapMothersoul_Male",
+   "name": "The Patriarch Halls (Map)",
+   "base_name": "The Patriarch Halls",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Black Strider",
+    "Precursor Driller",
+    "Precursor Fabricator",
+    "Precursor Refractor",
+    "Precursor Spherator",
+    "Tombshrieker"
+   ],
+   "bosses": [
+    "Phyx, Sentinel of the Spark"
+   ]
+  },
+  {
+   "id": "MapMothersoul_Male_Quest",
+   "name": "The Patriarch Halls (Map)",
+   "base_name": "The Patriarch Halls",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Phyx, Sentinel of the Spark"
+   ]
+  },
+  {
+   "id": "MapNecropolis",
+   "name": "Necropolis (Map)",
+   "base_name": "Necropolis",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Death Knight",
+    "Risen Rattler"
+   ],
+   "bosses": [
+    "Tycho, the Black Praetor"
+   ]
+  },
+  {
+   "id": "MapOasis",
+   "name": "Oasis (Map)",
+   "base_name": "Oasis",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Faridun Heavy Infantry",
+    "Faridun Neophyte",
+    "Faridun Spearman",
+    "Faridun Swordsman"
+   ],
+   "bosses": [
+    "Ishtaroth, the Perennial"
+   ]
+  },
+  {
+   "id": "MapOrbalasCrossing",
+   "name": "Orbala's Crossing (Map)",
+   "base_name": "Orbala's Crossing",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "has_mountain_biome_monsters"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Serath, the Scaled One"
+   ]
+  },
+  {
+   "id": "MapOrnateChambers",
+   "name": "Ornate Chambers (Map)",
+   "base_name": "Ornate Chambers",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "has_mountain_biome_monsters"
+   ],
+   "monsters": [
+    "Serpent Clan",
+    "Serpent Shaman"
+   ],
+   "bosses": [
+    "Serath, the Scaled One"
+   ]
+  },
+  {
+   "id": "MapOutlands",
+   "name": "Outlands (Map)",
+   "base_name": "Outlands",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Faridun Heavy Infantry",
+    "Faridun Neophyte",
+    "Faridun Spearman",
+    "Faridun Swordsman"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "MapOvergrown",
+   "name": "Overgrown (Map)",
+   "base_name": "Overgrown",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "area_with_water"
+   ],
+   "monsters": [
+    "Constricted Shambler",
+    "Constricted Spitter",
+    "Entwined Hulk",
+    "Scorpion Monkey",
+    "Snakethroat Shambler"
+   ],
+   "bosses": [
+    "Tetzcatl, the Blazing Guardian"
+   ]
+  },
+  {
+   "id": "MapOverlook",
+   "name": "Vaal City (Map)",
+   "base_name": "Vaal City",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Viper Legionnaire"
+   ],
+   "bosses": [
+    "Viper Napuatzi"
+   ]
+  },
+  {
+   "id": "MapPenitentiary",
+   "name": "Penitentiary (Map)",
+   "base_name": "Penitentiary",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Gilded Cobra",
+    "Lost Men Zealot"
+   ],
+   "bosses": [
+    "Incarnation of Death"
+   ]
+  },
+  {
+   "id": "MapPit",
+   "name": "Pit (Map)",
+   "base_name": "Pit",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Faridun Crawler"
+   ],
+   "bosses": [
+    "Brakkus, the Juggernaut"
+   ]
+  },
+  {
+   "id": "MapPlantation",
+   "name": "Plantation (Map)",
+   "base_name": "Plantation",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "has_grass_biome_monsters"
+   ],
+   "monsters": [
+    "Risen Farmhand",
+    "Scarecrow Beast"
+   ],
+   "bosses": [
+    "Varloch, the Ashen Lord"
+   ]
+  },
+  {
+   "id": "MapPlaza",
+   "name": "Plaza (Map)",
+   "base_name": "Plaza",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [],
+   "bosses": [
+    "The Heinous Violation"
+   ]
+  },
+  {
+   "id": "MapPort",
+   "name": "Port (Map)",
+   "base_name": "Port",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "area_with_water",
+    "has_grass_biome_monsters",
+    "has_water_biome_monsters"
+   ],
+   "monsters": [
+    "Drowned Explorer",
+    "Rotting Cannoneer"
+   ],
+   "bosses": [
+    "Malgor, the Nautilord"
+   ]
+  },
+  {
+   "id": "MapPrecipice",
+   "name": "Forge (Map)",
+   "base_name": "Forge",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Goliath"
+   ],
+   "bosses": [
+    "Vastweld, the Colossal Guardian"
+   ]
+  },
+  {
+   "id": "MapPrecursorTower",
+   "name": "Precursor Tower (Map)",
+   "base_name": "Precursor Tower",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "map_tower"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Precursor Displacer",
+    "Precursor Extractor"
+   ]
+  },
+  {
+   "id": "MapPrecursorTowerDesert",
+   "name": "Precursor Tower (Map)",
+   "base_name": "Precursor Tower",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "map_tower",
+    "desert_biome"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Precursor Displacer",
+    "Precursor Extractor"
+   ]
+  },
+  {
+   "id": "MapPrecursorTowerForest",
+   "name": "Precursor Tower (Map)",
+   "base_name": "Precursor Tower",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "map_tower",
+    "forest_biome"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Precursor Displacer",
+    "Precursor Extractor"
+   ]
+  },
+  {
+   "id": "MapPrecursorTowerGrass",
+   "name": "Precursor Tower (Map)",
+   "base_name": "Precursor Tower",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "map_tower",
+    "grass_biome"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Precursor Displacer",
+    "Precursor Extractor"
+   ]
+  },
+  {
+   "id": "MapPrecursorTowerMountain",
+   "name": "Precursor Tower (Map)",
+   "base_name": "Precursor Tower",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "mountain_biome"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Precursor Displacer",
+    "Precursor Extractor"
+   ]
+  },
+  {
+   "id": "MapPrecursorTowerSwamp",
+   "name": "Precursor Tower (Map)",
+   "base_name": "Precursor Tower",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "map_tower",
+    "swamp_biome"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Precursor Displacer",
+    "Precursor Extractor"
+   ]
+  },
+  {
+   "id": "MapRavine",
+   "name": "Ravine (Map)",
+   "base_name": "Ravine",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Constricted Spitter",
+    "Snakethroat Shambler"
+   ],
+   "bosses": [
+    "Tetzcatl, the Blazing Guardian"
+   ]
+  },
+  {
+   "id": "MapRazedFields",
+   "name": "Razed Fields (Map)",
+   "base_name": "Razed Fields",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "has_grass_biome_monsters"
+   ],
+   "monsters": [
+    "Decrepit Mercenary"
+   ],
+   "bosses": [
+    "Elvara, the Savage Flame",
+    "Rael, the Frost Hand"
+   ]
+  },
+  {
+   "id": "MapReservoir",
+   "name": "Reservoir (Map)",
+   "base_name": "Reservoir",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "area_with_water",
+    "has_swamp_biome_monsters",
+    "has_forest_biome_monsters"
+   ],
+   "monsters": [
+    "Azak Fleshstabber",
+    "Azak Mauler",
+    "Azak Spearthrower",
+    "Azak Stalker",
+    "Azak Throatcutter"
+   ],
+   "bosses": [
+    "Grudgelash, Vile Thorn"
+   ]
+  },
+  {
+   "id": "MapRiverhold",
+   "name": "Riverhold (Map)",
+   "base_name": "Riverhold",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "has_forest_biome_monsters"
+   ],
+   "monsters": [
+    "Mangy Dog",
+    "Rabid Dog"
+   ],
+   "bosses": [
+    "Thariel, the Umbral Wraith"
+   ]
+  },
+  {
+   "id": "MapRiverside",
+   "name": "Riverside (Map)",
+   "base_name": "Riverside",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Quadrilla",
+    "Scorpion Monkey"
+   ],
+   "bosses": [
+    "Zekoa, the Headcrusher"
+   ]
+  },
+  {
+   "id": "MapRockpools",
+   "name": "Rockpools (Map)",
+   "base_name": "Rockpools",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Constricted Shambler",
+    "Constricted Spitter",
+    "Snakethroat Shambler"
+   ],
+   "bosses": [
+    "Brughor, the Insatiable"
+   ]
+  },
+  {
+   "id": "MapRugosa",
+   "name": "Rugosa (Map)",
+   "base_name": "Rugosa",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "area_with_water"
+   ],
+   "monsters": [
+    "Giant Maw",
+    "Skittering Jellycrab"
+   ],
+   "bosses": [
+    "Syvora, Daughter of the Deep"
+   ]
+  },
+  {
+   "id": "MapRupture",
+   "name": "Rupture (Map)",
+   "base_name": "Rupture",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "area_with_water"
+   ],
+   "monsters": [
+    "Quadrilla",
+    "Scorpion Monkey"
+   ],
+   "bosses": [
+    "Zekoa, the Headcrusher"
+   ]
+  },
+  {
+   "id": "MapRustbowl",
+   "name": "Rustbowl (Map)",
+   "base_name": "Rustbowl",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Ancient Ezomyte",
+    "Risen Arbalest"
+   ],
+   "bosses": [
+    "Gozen, Rebellious Rustlord"
+   ]
+  },
+  {
+   "id": "MapSanctuary",
+   "name": "Sanctuary (Map)",
+   "base_name": "Sanctuary",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "has_desert_biome_monsters"
+   ],
+   "monsters": [
+    "Faridun Heavy Infantry",
+    "Faridun Neophyte",
+    "Faridun Spearman",
+    "Faridun Swordsman"
+   ],
+   "bosses": [
+    "Pirasha, the Forgotten Prisoner"
+   ]
+  },
+  {
+   "id": "MapSandspit",
+   "name": "Sandspit (Map)",
+   "base_name": "Sandspit",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Venomous Crab",
+    "Venomous Crab Matriarch"
+   ],
+   "bosses": [
+    "The Sandstrider"
+   ]
+  },
+  {
+   "id": "MapSavanna",
+   "name": "Savannah (Map)",
+   "base_name": "Savannah",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Hyena Demon",
+    "Sun Clan Scavenger"
+   ],
+   "bosses": [
+    "Caedron, the Hyena Lord"
+   ]
+  },
+  {
+   "id": "MapSeepage",
+   "name": "Seepage (Map)",
+   "base_name": "Seepage",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Fungal Artillery",
+    "Fungal Proliferator",
+    "Fungal Rattler"
+   ],
+   "bosses": [
+    "The Fungus Behemoth"
+   ]
+  },
+  {
+   "id": "MapSeptic",
+   "name": "Septic (Map)",
+   "base_name": "Septic",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "area_with_water"
+   ],
+   "monsters": [],
+   "bosses": [
+    "The Rabid King"
+   ]
+  },
+  {
+   "id": "MapSevenWaters",
+   "name": "Confluence (Map)",
+   "base_name": "Confluence",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "area_with_water"
+   ],
+   "monsters": [
+    "Rasp Scavenger",
+    "Vile Vulture"
+   ],
+   "bosses": [
+    "Manassa, the Serpent Queen"
+   ]
+  },
+  {
+   "id": "MapSinkhole",
+   "name": "Sinkhole (Map)",
+   "base_name": "Sinkhole",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "area_with_water"
+   ],
+   "monsters": [
+    "Ancestral Archer",
+    "Ancestral Channeler",
+    "Ancestral Guardian",
+    "Ancestral Headtaker",
+    "Ancestral Hornbearer",
+    "Ancestral Warrior",
+    "Guardian Lizard",
+    "Guardian Turtle"
+   ],
+   "bosses": [
+    "Yama The White"
+   ]
+  },
+  {
+   "id": "MapSinterRift",
+   "name": "Sinter Rift (Map)",
+   "base_name": "Sinter Rift",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Quake Golem",
+    "Skitter Golem"
+   ],
+   "bosses": [
+    "Brughor, the Insatiable"
+   ]
+  },
+  {
+   "id": "MapSlash",
+   "name": "Slash (Map)",
+   "base_name": "Slash",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "has_forest_biome_monsters"
+   ],
+   "monsters": [
+    "Cultivated Grove",
+    "Skeleton Spriggan"
+   ],
+   "bosses": [
+    "The Black Crow"
+   ]
+  },
+  {
+   "id": "MapSlick",
+   "name": "Slick (Map)",
+   "base_name": "Slick",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Undead Vaal Guard"
+   ],
+   "bosses": [
+    "Vorrik, The Infernal Engineer"
+   ]
+  },
+  {
+   "id": "MapSnowfall",
+   "name": "Snowfall (Map)",
+   "base_name": "Snowfall",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "has_mountain_biome_monsters"
+   ],
+   "monsters": [
+    "Twilight Order Officer",
+    "Twilight Order Soldier"
+   ],
+   "bosses": [
+    "Thariel, the Umbral Wraith"
+   ]
+  },
+  {
+   "id": "MapSpiderWoods",
+   "name": "Spider Woods (Map)",
+   "base_name": "Spider Woods",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Black Strider",
+    "Vault Lurker"
+   ],
+   "bosses": [
+    "Rootgrasp, the Hateful Forest"
+   ]
+  },
+  {
+   "id": "MapSpring_",
+   "name": "Spring (Map)",
+   "base_name": "Spring",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "area_with_water"
+   ],
+   "monsters": [
+    "Adorned Beetle",
+    "Adorned Scarab"
+   ],
+   "bosses": [
+    "Manassa, the Serpent Queen"
+   ]
+  },
+  {
+   "id": "MapSteamingSprings",
+   "name": "Steaming Springs (Map)",
+   "base_name": "Steaming Springs",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Bramble Rhoa"
+   ],
+   "bosses": [
+    "Manassa, the Serpent Queen"
+   ]
+  },
+  {
+   "id": "MapSteppe",
+   "name": "Steppe (Map)",
+   "base_name": "Steppe",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Diretusk Boar"
+   ],
+   "bosses": [
+    "Gozen, Rebellious Rustlord"
+   ]
+  },
+  {
+   "id": "MapStronghold",
+   "name": "Stronghold (Map)",
+   "base_name": "Stronghold",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "area_with_water"
+   ],
+   "monsters": [
+    "Rattling Gibbet",
+    "Risen Rattler"
+   ],
+   "bosses": [
+    "The Shackled Horror"
+   ]
+  },
+  {
+   "id": "MapSuburb",
+   "name": "Necropolis (Map)",
+   "base_name": "Necropolis",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Death Knight",
+    "Risen Rattler"
+   ],
+   "bosses": [
+    "Tycho, the Black Praetor"
+   ]
+  },
+  {
+   "id": "MapSulphuricCaverns",
+   "name": "Sulphuric Caverns (Map)",
+   "base_name": "Sulphuric Caverns",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Orok Fleshstabber",
+    "Orok Hunter",
+    "Orok Shaman",
+    "Orok Throatcutter"
+   ],
+   "bosses": [
+    "Lord of the Pit",
+    "The Bone Colossus"
+   ]
+  },
+  {
+   "id": "MapSump",
+   "name": "Sump (Map)",
+   "base_name": "Sump",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Diretusk Boar",
+    "Ill-fated Explorer"
+   ],
+   "bosses": [
+    "Brakka, the Withered Crone"
+   ]
+  },
+  {
+   "id": "MapSunTemple",
+   "name": "Sun Temple (Map)",
+   "base_name": "Sun Temple",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Bloodrite Guard",
+    "Bloodrite Priest",
+    "Priest of the Sun"
+   ],
+   "bosses": [
+    "Tonqui, Seer of the Sun"
+   ]
+  },
+  {
+   "id": "MapSwampTower",
+   "name": "Sinking Spire (Map)",
+   "base_name": "Sinking Spire",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "map_tower"
+   ],
+   "monsters": [
+    "Filthy Crone",
+    "Flathead Clubber",
+    "Hunchback Clubber"
+   ],
+   "bosses": [
+    "Stormgore, the Guardian"
+   ]
+  },
+  {
+   "id": "MapSwarm",
+   "name": "Swarm (Map)",
+   "base_name": "Swarm",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Gorian, the Moving Earth"
+   ]
+  },
+  {
+   "id": "MapTerrace",
+   "name": "Terrace (Map)",
+   "base_name": "Terrace",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Benedictus, First Herald of Utopia"
+   ]
+  },
+  {
+   "id": "MapTrail",
+   "name": "Creek (Map)",
+   "base_name": "Creek",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "River Drake"
+   ],
+   "bosses": [
+    "Tierney, the Hateful"
+   ]
+  },
+  {
+   "id": "MapTrenches",
+   "name": "Trenches (Map)",
+   "base_name": "Trenches",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Gargantuan Wasp",
+    "Swarming Wasp"
+   ],
+   "bosses": [
+    "Gorian, the Moving Earth"
+   ]
+  },
+  {
+   "id": "MapUberBoss_JadeCitadel",
+   "name": "The Jade Isles (Map)",
+   "base_name": "The Jade Isles",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Blood-fevered Axeman",
+    "Blood-fevered Brew-breather",
+    "Blood-fevered Hookman",
+    "Blood-fevered Maceman",
+    "Blood-fevered Plaguespreader",
+    "Blood-fevered Spearman",
+    "Blood-fevered Tuskbeast",
+    "Blood-fevered Warrior",
+    "Blood-fevered Wisewoman"
+   ],
+   "bosses": [
+    "Manoki, the Chosen",
+    "Manoki, the Defiled",
+    "Manoki, the Fevered"
+   ]
+  },
+  {
+   "id": "MapUniqueCastaway",
+   "name": "Castaway (Map)",
+   "base_name": "Castaway",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Bloated Anchorman",
+    "Drowned Bearer",
+    "Drowned Crawler",
+    "Drowned Explorer",
+    "Gull Shrike",
+    "Man o' War",
+    "Rotting Cannoneer",
+    "Rotting Demolitionist",
+    "Rotting Soulcatcher",
+    "Searot Harpooner",
+    "Searot Skeleton",
+    "Searot Sniper"
+   ],
+   "bosses": [
+    "Torrek of the Drowned Fleet"
+   ]
+  },
+  {
+   "id": "MapUniqueInitialTower",
+   "name": "Precursor Tower (Map)",
+   "base_name": "Precursor Tower",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "map_tower"
+   ],
+   "monsters": [
+    "Hyena Demon",
+    "Sun Clan Scavenger"
+   ],
+   "bosses": [
+    "Karash, The Dune Dweller"
+   ]
+  },
+  {
+   "id": "MapUniqueMegalith",
+   "name": "The Ezomyte Megaliths (Map)",
+   "base_name": "The Ezomyte Megaliths",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Ancient Ezomyte",
+    "Pack Werewolf",
+    "Risen Arbalest",
+    "Skeleton Spriggan",
+    "Vile Hag",
+    "Vile Imp",
+    "Werewolf Prowler"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "MapUniqueReactor_01",
+   "name": "Western Gateway (Map)",
+   "base_name": "Western Gateway",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "has_forest_biome_monsters"
+   ],
+   "monsters": [
+    "Black Strider",
+    "Precursor Driller",
+    "Precursor Fabricator",
+    "Precursor Refractor",
+    "Precursor Spherator",
+    "Tombshrieker"
+   ],
+   "bosses": [
+    "Precursor Separator"
+   ]
+  },
+  {
+   "id": "MapUniqueReactor_02",
+   "name": "Ancient Gateway (Map)",
+   "base_name": "Ancient Gateway",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "has_forest_biome_monsters"
+   ],
+   "monsters": [
+    "Black Strider",
+    "Precursor Driller",
+    "Precursor Fabricator",
+    "Precursor Refractor",
+    "Precursor Spherator",
+    "Tombshrieker"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "MapUniqueReactor_03",
+   "name": "Eastern Gateway (Map)",
+   "base_name": "Eastern Gateway",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "has_forest_biome_monsters"
+   ],
+   "monsters": [
+    "Black Strider",
+    "Precursor Driller",
+    "Precursor Fabricator",
+    "Precursor Refractor",
+    "Precursor Spherator",
+    "Tombshrieker"
+   ],
+   "bosses": [
+    "Precursor Refiner"
+   ]
+  },
+  {
+   "id": "MapUniqueUntaintedParadise",
+   "name": "Untainted Paradise (Map)",
+   "base_name": "Untainted Paradise",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Bramble Ape",
+    "Bramble Burrower",
+    "Bramble Hulk",
+    "Bramble Rhoa",
+    "Caustic Crab",
+    "Quill Crab"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "MapUniqueWildwood",
+   "name": "The Viridian Wildwood (Map)",
+   "base_name": "The Viridian Wildwood",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Cultist Archer",
+    "Cultist Brute",
+    "Cultist Daggerdancer",
+    "Cultist Warrior",
+    "Cultist Witch",
+    "Forgotten Stag",
+    "Nameless Burrower",
+    "Nameless Dweller",
+    "Nameless Horror",
+    "Nameless Hulk",
+    "Nameless Lurker",
+    "Nameless Vermin",
+    "Treant Foulspawn",
+    "Treant Fungalreaver",
+    "Treant Hookhorror",
+    "Treant Mystic",
+    "Treant Sage",
+    "Treant Spriggan"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "MapUrbanPark",
+   "name": "Riverhold (Map)",
+   "base_name": "Riverhold",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "has_forest_biome_monsters"
+   ],
+   "monsters": [
+    "Mangy Dog",
+    "Rabid Dog"
+   ],
+   "bosses": [
+    "Thariel, the Umbral Wraith"
+   ]
+  },
+  {
+   "id": "MapVaalCity",
+   "name": "Vaal City (Map)",
+   "base_name": "Vaal City",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Viper Legionnaire"
+   ],
+   "bosses": [
+    "Viper Napuatzi"
+   ]
+  },
+  {
+   "id": "MapVaalFactory",
+   "name": "The Assembly (Map)",
+   "base_name": "The Assembly",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Rusted Dyna Golem"
+   ],
+   "bosses": [
+    "Tetzcatl, the Blazing Guardian"
+   ]
+  },
+  {
+   "id": "MapVaalFoundry",
+   "name": "Molten Vault (Map)",
+   "base_name": "Molten Vault",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Gold-Melted Sentinel",
+    "Gold-Melted Shambler",
+    "Gold-melted Blacksmith"
+   ],
+   "bosses": [
+    "Gulzal, the Living Furnace"
+   ]
+  },
+  {
+   "id": "MapVaalVault",
+   "name": "Sealed Vault (Map)",
+   "base_name": "Sealed Vault",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "has_mountain_biome_monsters"
+   ],
+   "monsters": [
+    "Blood Priest",
+    "Blood Priestess",
+    "Blood Zealot",
+    "Vaal Formshifter"
+   ],
+   "bosses": [
+    "Maztli, Flesh-Shaper",
+    "Ytzara, Blood Oracle"
+   ]
+  },
+  {
+   "id": "MapVaalVillage",
+   "name": "Vaal Village (Map)",
+   "base_name": "Vaal Village",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Vaal Goliath"
+   ],
+   "bosses": []
+  },
+  {
+   "id": "MapWaywardIsle",
+   "name": "Wayward Isle (Map)",
+   "base_name": "Wayward Isle",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "area_with_water"
+   ],
+   "monsters": [
+    "Gilded Cobra",
+    "Lost Men Necromancer",
+    "Lost Men Zealot",
+    "Ribrattle",
+    "Skullslinger",
+    "Spinesnatcher"
+   ],
+   "bosses": [
+    "Lord of the Pit"
+   ]
+  },
+  {
+   "id": "MapWetlands",
+   "name": "Wetlands (Map)",
+   "base_name": "Wetlands",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Hyena Demon",
+    "Sun Clan Scavenger"
+   ],
+   "bosses": [
+    "Caedron, the Hyena Lord"
+   ]
+  },
+  {
+   "id": "MapWharf",
+   "name": "Wharf (Map)",
+   "base_name": "Wharf",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map",
+    "area_with_water"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Raynor, the Subjugator"
+   ]
+  },
+  {
+   "id": "MapWillow",
+   "name": "Willow (Map)",
+   "base_name": "Willow",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Lightning Wraith",
+    "Risen Rattler"
+   ],
+   "bosses": [
+    "Connal, the Tormented"
+   ]
+  },
+  {
+   "id": "MapWoodland",
+   "name": "Woodland (Map)",
+   "base_name": "Woodland",
+   "act": 10,
+   "level": 65,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Antlion Charger",
+    "Ill-fated Explorer"
+   ],
+   "bosses": [
+    "Colm, the Rancorous",
+    "Murtagh, the Engorged"
+   ]
+  },
+  {
+   "id": "MapUberBoss_Monolith",
+   "name": "The Burning Monolith (Map)",
+   "base_name": "The Burning Monolith",
+   "act": 10,
+   "level": 74,
+   "is_map": true,
+   "tags": [
+    "map",
+    "pinnacle_boss",
+    "lightning",
+    "maraketh",
+    "bloodbather",
+    "area_with_water",
+    "machinarium",
+    "giant",
+    "earth_elemental",
+    "construct",
+    "bones",
+    "reptile_beast",
+    "beach",
+    "vaal",
+    "devourer",
+    "rodent_beast",
+    "insect",
+    "demon",
+    "rust",
+    "cultist",
+    "mutewind",
+    "avian_beast",
+    "spider",
+    "stone_construct",
+    "corrupted",
+    "chaos",
+    "gardens",
+    "desert_area",
+    "inca",
+    "forest",
+    "undead",
+    "mammal_beast",
+    "primate_beast",
+    "cenobite",
+    "amphibian_beast",
+    "skeleton",
+    "snake",
+    "cavern",
+    "feline_beast",
+    "crustacean_beast",
+    "canine_beast",
+    "urban",
+    "cold",
+    "fire",
+    "swamp",
+    "ghost",
+    "werewolf"
+   ],
+   "monsters": [],
+   "bosses": [
+    "The Arbiter of Ash"
+   ]
+  },
+  {
+   "id": "MapUberBoss_CopperCitadel_Quest",
+   "name": "The Copper Citadel (Map)",
+   "base_name": "The Copper Citadel",
+   "act": 10,
+   "level": 75,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Jamanra, the Abomination"
+   ]
+  },
+  {
+   "id": "MapUberBoss_IronCitadel_Quest",
+   "name": "Western Enigma Chamber (Map)",
+   "base_name": "Western Enigma Chamber",
+   "act": 10,
+   "level": 75,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Iron Sharpshooter",
+    "Iron Spearman"
+   ],
+   "bosses": [
+    "Count Geonor",
+    "Geonor, the Putrid Wolf"
+   ]
+  },
+  {
+   "id": "MapUberBoss_Delirium",
+   "name": "The Withered Willow (Map)",
+   "base_name": "The Withered Willow",
+   "act": 10,
+   "level": 79,
+   "is_map": true,
+   "tags": [
+    "map",
+    "pinnacle_boss",
+    "lightning",
+    "maraketh",
+    "bloodbather",
+    "area_with_water",
+    "machinarium",
+    "giant",
+    "earth_elemental",
+    "construct",
+    "bones",
+    "reptile_beast",
+    "beach",
+    "vaal",
+    "devourer",
+    "rodent_beast",
+    "insect",
+    "demon",
+    "rust",
+    "cultist",
+    "mutewind",
+    "avian_beast",
+    "spider",
+    "stone_construct",
+    "corrupted",
+    "chaos",
+    "gardens",
+    "desert_area",
+    "inca",
+    "forest",
+    "undead",
+    "mammal_beast",
+    "primate_beast",
+    "cenobite",
+    "amphibian_beast",
+    "skeleton",
+    "snake",
+    "cavern",
+    "feline_beast",
+    "crustacean_beast",
+    "canine_beast",
+    "urban",
+    "cold",
+    "fire",
+    "swamp",
+    "ghost",
+    "werewolf"
+   ],
+   "monsters": [],
+   "bosses": [
+    "The Raven Trickster"
+   ]
+  },
+  {
+   "id": "MapUberBoss_Divinity",
+   "name": "The Origin Tower (Map)",
+   "base_name": "The Origin Tower",
+   "act": 10,
+   "level": 79,
+   "is_map": true,
+   "tags": [
+    "map",
+    "pinnacle_boss",
+    "lightning",
+    "maraketh",
+    "bloodbather",
+    "area_with_water",
+    "machinarium",
+    "giant",
+    "earth_elemental",
+    "construct",
+    "bones",
+    "reptile_beast",
+    "beach",
+    "vaal",
+    "devourer",
+    "rodent_beast",
+    "insect",
+    "demon",
+    "rust",
+    "cultist",
+    "mutewind",
+    "avian_beast",
+    "spider",
+    "stone_construct",
+    "corrupted",
+    "chaos",
+    "gardens",
+    "desert_area",
+    "inca",
+    "forest",
+    "undead",
+    "mammal_beast",
+    "primate_beast",
+    "cenobite",
+    "amphibian_beast",
+    "skeleton",
+    "snake",
+    "cavern",
+    "feline_beast",
+    "crustacean_beast",
+    "canine_beast",
+    "urban",
+    "cold",
+    "fire",
+    "swamp",
+    "ghost",
+    "werewolf"
+   ],
+   "monsters": [],
+   "bosses": [
+    "The Arbiter of Divinity"
+   ]
+  },
+  {
+   "id": "MapUberBoss_FallenStar",
+   "name": "Ruins of Kingsmarch (Map)",
+   "base_name": "Ruins of Kingsmarch",
+   "act": 10,
+   "level": 79,
+   "is_map": true,
+   "tags": [
+    "map",
+    "pinnacle_boss",
+    "lightning",
+    "maraketh",
+    "bloodbather",
+    "area_with_water",
+    "machinarium",
+    "giant",
+    "earth_elemental",
+    "construct",
+    "bones",
+    "reptile_beast",
+    "beach",
+    "vaal",
+    "devourer",
+    "rodent_beast",
+    "insect",
+    "demon",
+    "rust",
+    "cultist",
+    "mutewind",
+    "avian_beast",
+    "spider",
+    "stone_construct",
+    "corrupted",
+    "chaos",
+    "gardens",
+    "desert_area",
+    "inca",
+    "forest",
+    "undead",
+    "mammal_beast",
+    "primate_beast",
+    "cenobite",
+    "amphibian_beast",
+    "skeleton",
+    "snake",
+    "cavern",
+    "feline_beast",
+    "crustacean_beast",
+    "canine_beast",
+    "urban",
+    "cold",
+    "fire",
+    "swamp",
+    "ghost",
+    "werewolf"
+   ],
+   "monsters": [],
+   "bosses": [
+    "The Aberration"
+   ]
+  },
+  {
+   "id": "MapUberBoss_Ritual",
+   "name": "Caer Tarth (Map)",
+   "base_name": "Caer Tarth",
+   "act": 10,
+   "level": 79,
+   "is_map": true,
+   "tags": [
+    "map",
+    "pinnacle_boss",
+    "lightning",
+    "maraketh",
+    "bloodbather",
+    "area_with_water",
+    "machinarium",
+    "giant",
+    "earth_elemental",
+    "construct",
+    "bones",
+    "reptile_beast",
+    "beach",
+    "vaal",
+    "devourer",
+    "rodent_beast",
+    "insect",
+    "demon",
+    "rust",
+    "cultist",
+    "mutewind",
+    "avian_beast",
+    "spider",
+    "stone_construct",
+    "corrupted",
+    "chaos",
+    "gardens",
+    "desert_area",
+    "inca",
+    "forest",
+    "undead",
+    "mammal_beast",
+    "primate_beast",
+    "cenobite",
+    "amphibian_beast",
+    "skeleton",
+    "snake",
+    "cavern",
+    "feline_beast",
+    "crustacean_beast",
+    "canine_beast",
+    "urban",
+    "cold",
+    "fire",
+    "swamp",
+    "ghost",
+    "werewolf"
+   ],
+   "monsters": [],
+   "bosses": [
+    "The Bodach"
+   ]
+  },
+  {
+   "id": "ExpeditionLeagueBoss",
+   "name": "Kalguuran Tomb (Map)",
+   "base_name": "Kalguuran Tomb",
+   "act": 10,
+   "level": 80,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [],
+   "bosses": [
+    "Olroth, Origin of the Fall"
+   ]
+  },
+  {
+   "id": "MapUberBoss_CopperCitadel",
+   "name": "The Copper Citadel (Map)",
+   "base_name": "The Copper Citadel",
+   "act": 10,
+   "level": 80,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Faridun Butcher",
+    "Faridun Infantry"
+   ],
+   "bosses": [
+    "Jamanra, the Abomination"
+   ]
+  },
+  {
+   "id": "MapUberBoss_IronCitadel",
+   "name": "The Iron Citadel (Map)",
+   "base_name": "The Iron Citadel",
+   "act": 10,
+   "level": 80,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Iron Sharpshooter",
+    "Iron Spearman"
+   ],
+   "bosses": [
+    "Count Geonor",
+    "Geonor, the Putrid Wolf"
+   ]
+  },
+  {
+   "id": "MapUberBoss_StoneCitadel",
+   "name": "The Stone Citadel (Map)",
+   "base_name": "The Stone Citadel",
+   "act": 10,
+   "level": 80,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Bladelash Transcendent",
+    "Brutal Transcendent",
+    "Surgical Experimentalist",
+    "Warrior Transcendent"
+   ],
+   "bosses": [
+    "Doryani's Triumph",
+    "Doryani, Royal Thaumaturge"
+   ]
+  },
+  {
+   "id": "MapUberBoss_StoneCitadel_Quest",
+   "name": "Eastern Enigma Chamber (Map)",
+   "base_name": "Eastern Enigma Chamber",
+   "act": 10,
+   "level": 80,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Bladelash Transcendent",
+    "Brutal Transcendent",
+    "Surgical Experimentalist",
+    "Warrior Transcendent"
+   ],
+   "bosses": [
+    "Doryani's Triumph",
+    "Doryani, Royal Thaumaturge"
+   ]
+  },
+  {
+   "id": "RitualLeagueBoss",
+   "name": "Crux of Nothingness (Map)",
+   "base_name": "Crux of Nothingness",
+   "act": 10,
+   "level": 80,
+   "is_map": true,
+   "tags": [
+    "map"
+   ],
+   "monsters": [
+    "Cultist Archer",
+    "Cultist Brute",
+    "Cultist Daggerdancer",
+    "Cultist Warrior",
+    "Cultist Witch"
+   ],
+   "bosses": [
+    "The King in the Mists"
+   ]
+  }
+ ]
+}

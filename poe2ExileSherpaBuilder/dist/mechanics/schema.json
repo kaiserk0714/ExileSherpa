@@ -12,6 +12,11 @@
     "gear-effects.jsonl": "Per-item unique modifier records with provisional text-rule impact categories.",
     "affix-sources.jsonl": "Explicit and implicit modifier records with provisional categories, plus base tags and spawn weights.",
     "monster-modifiers.jsonl": "Monster modifier summaries with source-listed numeric effects, grouped by effect form and target.",
+    "monster-details.jsonl": "PoE2DB monster and boss pages (src/data/input/poe2db): per-variant multipliers, resistances by rarity, sample-level stats, tags, areas, packs and skills with damage types, cooldowns and ailments. Values exclude map, buff and atlas bonuses.",
+    "monster-mod-pool.jsonl": "PoE2DB monster modifier table (monster_mod) and rare monster (Archnemesis) modifiers (rare_monster_mod).",
+    "waystone-mods.jsonl": "PoE2DB waystone and desecrated waystone modifiers by level and affix.",
+    "world-areas.jsonl": "PoB world areas (src/data/pob-mods/world-areas.json) by act or map with area level, PoB monster and boss names, and matched monster-details IDs (PoB names plus PoE2DB spawn areas).",
+    "monster-rules.jsonl": "Monster rarity stat tables, default monster stats, waystone tier area levels and player resistance penalty by area level.",
     "passive-nodes.jsonl": "Local passive tree nodes; identical name, effect and behaviour are listed once with every source node ID, node type and provisional text-rule impact categories. Effects and game version are not independently validated.",
     "monster-bases.jsonl": "PoE2DB monster table rows; percentage columns are source values, not calculated final monster stats.",
     "monster-levels.jsonl": "PoE2DB monster level base-stat table; relationship to individual monsters is not yet validated.",
@@ -44,6 +49,21 @@
     },
     "monster-modifiers.jsonl": {
       "$ref": "#/$defs/monsterModifier"
+    },
+    "monster-details.jsonl": {
+      "$ref": "#/$defs/monsterDetail"
+    },
+    "monster-mod-pool.jsonl": {
+      "$ref": "#/$defs/monsterModPool"
+    },
+    "waystone-mods.jsonl": {
+      "$ref": "#/$defs/waystoneMod"
+    },
+    "world-areas.jsonl": {
+      "$ref": "#/$defs/worldArea"
+    },
+    "monster-rules.jsonl": {
+      "$ref": "#/$defs/monsterRule"
     },
     "passive-nodes.jsonl": {
       "$ref": "#/$defs/passiveNode"
@@ -393,6 +413,330 @@
         },
         "spectre_listed": {
           "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "monsterDetail": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "source_url",
+        "header",
+        "variants"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "monster",
+            "boss",
+            "pinnacle_boss"
+          ]
+        },
+        "source_url": {
+          "type": "string"
+        },
+        "header": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "variant_id",
+              "multipliers",
+              "resistances",
+              "sample_level",
+              "skills",
+              "tags",
+              "areas"
+            ],
+            "properties": {
+              "variant_id": {
+                "type": "string"
+              },
+              "tab": {
+                "type": "string"
+              },
+              "type": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "metadata": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "spectre_override": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "areas": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "packs": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "multipliers": {
+                "type": "object"
+              },
+              "resistances": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "sample_level": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "skills": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "tags",
+                    "damage",
+                    "effects",
+                    "stats",
+                    "ailments"
+                  ]
+                }
+              },
+              "ai_stats": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "number"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "monsterModPool": {
+      "type": "object",
+      "required": [
+        "id",
+        "record_type",
+        "source_type",
+        "level",
+        "name",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "record_type": {
+          "enum": [
+            "monster_mod",
+            "rare_monster_mod"
+          ]
+        },
+        "source_type": {
+          "type": "string"
+        },
+        "level": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "text": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "waystoneMod": {
+      "type": "object",
+      "required": [
+        "id",
+        "pool",
+        "level",
+        "affix",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "pool": {
+          "enum": [
+            "waystone",
+            "desecrated"
+          ]
+        },
+        "level": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "affix": {
+          "enum": [
+            "prefix",
+            "suffix"
+          ]
+        },
+        "text": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "worldArea": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "base_name",
+        "stage",
+        "act",
+        "level",
+        "is_map",
+        "tags",
+        "pob_monsters",
+        "pob_bosses",
+        "monster_ids",
+        "unmatched_names"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "base_name": {
+          "type": "string"
+        },
+        "stage": {
+          "enum": [
+            "act1",
+            "act2",
+            "act3",
+            "act4",
+            "act5",
+            "act6",
+            "map",
+            "endgame"
+          ]
+        },
+        "act": {
+          "type": "integer"
+        },
+        "level": {
+          "type": "integer"
+        },
+        "is_map": {
+          "type": "boolean"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "pob_monsters": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "pob_bosses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "monster_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unmatched_names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "monsterRule": {
+      "type": "object",
+      "required": [
+        "id",
+        "rule_type",
+        "key",
+        "values"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "rule_type": {
+          "enum": [
+            "rarity_stats",
+            "default_stats",
+            "waystone_tier",
+            "player_resist_penalty"
+          ]
+        },
+        "key": {
+          "type": "string"
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
         }
       },
       "additionalProperties": false

@@ -22,6 +22,8 @@ const monsterModifierDefinitions = readLocal('monster-modifiers.json');
 const monsterModifierValues = readLocal('monster-modifier-values.json');
 const monsterSnapshot = readLocal('poe2db-monsters.json');
 const spectreSnapshot = readLocal('pob-spectres.json');
+const monsterDetailSnapshot = require('./import-poe2db-structured.js').build();
+const worldAreaSnapshot = read(path.join('pob-mods', 'world-areas.json'));
 const treeVersion = fs.readFileSync(path.join(DATA, 'ggg-tree', 'VERSION.txt'), 'utf8').trim();
 const passiveSourceNodes = Object.entries(passiveTree.nodes).map(([key, raw]) => ({
   id: `passive-node:${key}`,
@@ -98,6 +100,49 @@ const passiveNodes = [...passiveGroups.values()];
 const attributeRecords = passiveNodes.filter(row => row.attribute_tier);
 const monsterBases = monsterSnapshot.monsters;
 const monsterLevels = monsterSnapshot.levels.map(row => ({ id: `monster-level:${row.level}`, ...row }));
+// poe2db 상세 페이지 몬스터·보스와 등급 배수, 수정자, 경로석 옵션, PoB 지역별 출현 목록
+const monsterDetails = monsterDetailSnapshot.monsters;
+const monsterIdsByName = new Map();
+for (const m of monsterDetails) {
+  if (!monsterIdsByName.has(m.name)) monsterIdsByName.set(m.name, []);
+  monsterIdsByName.get(m.name).push(m.id);
+}
+const poe2dbAreaMonsters = new Map();
+for (const m of monsterDetails) {
+  for (const area of new Set(m.variants.flatMap(v => v.areas))) {
+    if (!poe2dbAreaMonsters.has(area)) poe2dbAreaMonsters.set(area, new Set());
+    poe2dbAreaMonsters.get(area).add(m.id);
+  }
+}
+const worldAreas = worldAreaSnapshot.areas.map(a => {
+  const pobIds = [...a.monsters, ...a.bosses].flatMap(n => monsterIdsByName.get(n) || []);
+  const poe2dbIds = [...(poe2dbAreaMonsters.get(a.base_name) || [])];
+  return {
+    id: `world-area:${a.id}`,
+    name: a.name,
+    base_name: a.base_name,
+    stage: a.is_map ? 'map' : a.act <= 6 ? `act${a.act}` : 'endgame',
+    act: a.act,
+    level: a.level,
+    is_map: a.is_map,
+    tags: a.tags,
+    pob_monsters: a.monsters,
+    pob_bosses: a.bosses,
+    monster_ids: [...new Set([...pobIds, ...poe2dbIds])].sort(),
+    unmatched_names: [...a.monsters, ...a.bosses].filter(n => !monsterIdsByName.has(n))
+  };
+});
+const monsterModPool = [
+  ...monsterDetailSnapshot.monster_mod_pool.map(row => ({ ...row, record_type: 'monster_mod', text: [row.text] })),
+  ...monsterDetailSnapshot.rare_monster_mods.map(row => ({ ...row, record_type: 'rare_monster_mod', source_type: 'Archnemesis', level: null }))
+];
+const waystoneMods = monsterDetailSnapshot.waystone_mods;
+const monsterRules = [
+  ...['magic', 'rare', 'unique'].map(r => ({ id: `monster-rule:rarity-${r}`, rule_type: 'rarity_stats', key: r, values: monsterDetailSnapshot.rarity[r] })),
+  { id: 'monster-rule:default-stats', rule_type: 'default_stats', key: 'default', values: monsterDetailSnapshot.rarity.default },
+  ...monsterDetailSnapshot.waystone_tiers.map(t => ({ id: `monster-rule:waystone-tier-${t.tier}`, rule_type: 'waystone_tier', key: String(t.tier), values: { area_level: t.area_level } })),
+  ...monsterDetailSnapshot.player_resist_penalty.map(r => ({ id: `monster-rule:player-resist-penalty-${r.from_level}`, rule_type: 'player_resist_penalty', key: String(r.from_level), values: { from_level: r.from_level, resist_penalty: r.resist_penalty } }))
+];
 const spectreRecords = spectreSnapshot.records;
 const monsterModifierIds = new Set(monsterModifierDefinitions.map(row => row.id));
 for (const id of Object.keys(monsterModifierValues)) {
@@ -1127,6 +1172,11 @@ writeJson('schema.json', {
     'gear-effects.jsonl': 'Per-item unique modifier records with provisional text-rule impact categories.',
     'affix-sources.jsonl': 'Explicit and implicit modifier records with provisional categories, plus base tags and spawn weights.',
     'monster-modifiers.jsonl': 'Monster modifier summaries with source-listed numeric effects, grouped by effect form and target.',
+    'monster-details.jsonl': 'PoE2DB monster and boss pages (src/data/input/poe2db): per-variant multipliers, resistances by rarity, sample-level stats, tags, areas, packs and skills with damage types, cooldowns and ailments. Values exclude map, buff and atlas bonuses.',
+    'monster-mod-pool.jsonl': 'PoE2DB monster modifier table (monster_mod) and rare monster (Archnemesis) modifiers (rare_monster_mod).',
+    'waystone-mods.jsonl': 'PoE2DB waystone and desecrated waystone modifiers by level and affix.',
+    'world-areas.jsonl': 'PoB world areas (src/data/pob-mods/world-areas.json) by act or map with area level, PoB monster and boss names, and matched monster-details IDs (PoB names plus PoE2DB spawn areas).',
+    'monster-rules.jsonl': 'Monster rarity stat tables, default monster stats, waystone tier area levels and player resistance penalty by area level.',
     'passive-nodes.jsonl': 'Local passive tree nodes; identical name, effect and behaviour are listed once with every source node ID, node type and provisional text-rule impact categories. Effects and game version are not independently validated.',
     'monster-bases.jsonl': 'PoE2DB monster table rows; percentage columns are source values, not calculated final monster stats.',
     'monster-levels.jsonl': 'PoE2DB monster level base-stat table; relationship to individual monsters is not yet validated.',
@@ -1144,6 +1194,11 @@ writeJson('schema.json', {
     'gear-effects.jsonl': { $ref: '#/$defs/gearEffect' },
     'affix-sources.jsonl': { $ref: '#/$defs/affixSource' },
     'monster-modifiers.jsonl': { $ref: '#/$defs/monsterModifier' },
+    'monster-details.jsonl': { $ref: '#/$defs/monsterDetail' },
+    'monster-mod-pool.jsonl': { $ref: '#/$defs/monsterModPool' },
+    'waystone-mods.jsonl': { $ref: '#/$defs/waystoneMod' },
+    'world-areas.jsonl': { $ref: '#/$defs/worldArea' },
+    'monster-rules.jsonl': { $ref: '#/$defs/monsterRule' },
     'passive-nodes.jsonl': { $ref: '#/$defs/passiveNode' },
     'monster-bases.jsonl': { $ref: '#/$defs/monsterBase' },
     'monster-levels.jsonl': { $ref: '#/$defs/monsterLevel' },
@@ -1196,6 +1251,71 @@ writeJson('schema.json', {
       properties: {
         id: { type: 'string' }, name: { type: 'string' }, source_url: { type: 'string' },
         damage_percent: { type: 'number' }, life_percent: { type: 'number' }, spectre_listed: { type: 'boolean' }
+      },
+      additionalProperties: false
+    },
+    monsterDetail: {
+      type: 'object',
+      required: ['id', 'name', 'kind', 'source_url', 'header', 'variants'],
+      properties: {
+        id: { type: 'string' }, name: { type: 'string' }, kind: { enum: ['monster', 'boss', 'pinnacle_boss'] },
+        source_url: { type: 'string' }, header: { type: 'array', items: { type: 'string' } },
+        variants: {
+          type: 'array',
+          items: {
+            type: 'object',
+            required: ['variant_id', 'multipliers', 'resistances', 'sample_level', 'skills', 'tags', 'areas'],
+            properties: {
+              variant_id: { type: 'string' }, tab: { type: 'string' }, type: { type: ['string', 'null'] }, metadata: { type: ['string', 'null'] },
+              spectre_override: { type: ['string', 'null'] }, tags: { type: 'array', items: { type: 'string' } },
+              areas: { type: 'array', items: { type: 'string' } }, packs: { type: ['string', 'null'] },
+              multipliers: { type: 'object' }, resistances: { type: ['object', 'null'] }, sample_level: { type: ['object', 'null'] },
+              skills: { type: 'array', items: { type: 'object', required: ['id', 'tags', 'damage', 'effects', 'stats', 'ailments'] } },
+              ai_stats: { type: 'object', additionalProperties: { type: 'number' } }
+            },
+            additionalProperties: false
+          }
+        }
+      },
+      additionalProperties: false
+    },
+    monsterModPool: {
+      type: 'object',
+      required: ['id', 'record_type', 'source_type', 'level', 'name', 'text'],
+      properties: {
+        id: { type: 'string' }, record_type: { enum: ['monster_mod', 'rare_monster_mod'] }, source_type: { type: 'string' },
+        level: { type: ['integer', 'null'] }, name: { type: 'string' }, text: { type: 'array', items: { type: 'string' } }
+      },
+      additionalProperties: false
+    },
+    waystoneMod: {
+      type: 'object',
+      required: ['id', 'pool', 'level', 'affix', 'text'],
+      properties: {
+        id: { type: 'string' }, pool: { enum: ['waystone', 'desecrated'] }, level: { type: ['integer', 'null'] },
+        affix: { enum: ['prefix', 'suffix'] }, text: { type: 'array', items: { type: 'string' } }
+      },
+      additionalProperties: false
+    },
+    worldArea: {
+      type: 'object',
+      required: ['id', 'name', 'base_name', 'stage', 'act', 'level', 'is_map', 'tags', 'pob_monsters', 'pob_bosses', 'monster_ids', 'unmatched_names'],
+      properties: {
+        id: { type: 'string' }, name: { type: 'string' }, base_name: { type: 'string' },
+        stage: { enum: ['act1', 'act2', 'act3', 'act4', 'act5', 'act6', 'map', 'endgame'] },
+        act: { type: 'integer' }, level: { type: 'integer' }, is_map: { type: 'boolean' },
+        tags: { type: 'array', items: { type: 'string' } }, pob_monsters: { type: 'array', items: { type: 'string' } },
+        pob_bosses: { type: 'array', items: { type: 'string' } }, monster_ids: { type: 'array', items: { type: 'string' } },
+        unmatched_names: { type: 'array', items: { type: 'string' } }
+      },
+      additionalProperties: false
+    },
+    monsterRule: {
+      type: 'object',
+      required: ['id', 'rule_type', 'key', 'values'],
+      properties: {
+        id: { type: 'string' }, rule_type: { enum: ['rarity_stats', 'default_stats', 'waystone_tier', 'player_resist_penalty'] },
+        key: { type: 'string' }, values: { type: 'object', additionalProperties: { type: 'number' } }
       },
       additionalProperties: false
     },
@@ -1524,6 +1644,11 @@ writeJsonl('monster-modifiers.jsonl', monsterModifiers);
 writeJsonl('passive-nodes.jsonl', passiveNodes);
 writeJsonl('monster-bases.jsonl', monsterBases);
 writeJsonl('monster-levels.jsonl', monsterLevels);
+writeJsonl('monster-details.jsonl', monsterDetails);
+writeJsonl('monster-mod-pool.jsonl', monsterModPool);
+writeJsonl('waystone-mods.jsonl', waystoneMods);
+writeJsonl('world-areas.jsonl', worldAreas);
+writeJsonl('monster-rules.jsonl', monsterRules);
 writeJsonl('pob-spectres.jsonl', spectreRecords);
 writeJsonl('granted-skills.jsonl', grantedSkillLinks);
 writeJsonl('condition-usage.jsonl', conditionUsage);
@@ -1563,7 +1688,7 @@ const manifest = {
   dataset: 'ExileSherpa mechanics data pool',
   schema_version: 10,
   exilesherpa_version: fs.existsSync(path.join(SRC, 'version.txt')) ? fs.readFileSync(path.join(SRC, 'version.txt'), 'utf8').trim() : null,
-  source_versions: { pob_commit: null, game_patch: null, status: 'not_pinned', passive_tree_source_version: treeVersion, monster_source_url: monsterSnapshot.source_url, monster_retrieved_at: monsterSnapshot.retrieved_at, monster_game_patch: monsterSnapshot.game_patch, spectre_pob_commit: spectreSnapshot.commit, spectre_source_url: spectreSnapshot.source_url, spectre_source_sha256: spectreSnapshot.sha256 },
+  source_versions: { pob_commit: null, game_patch: null, status: 'not_pinned', passive_tree_source_version: treeVersion, monster_source_url: monsterSnapshot.source_url, monster_retrieved_at: monsterSnapshot.retrieved_at, monster_game_patch: monsterSnapshot.game_patch, monster_detail_source_url: monsterDetailSnapshot._source, monster_detail_retrieved_at: monsterDetailSnapshot._retrieved_at, world_area_source: worldAreaSnapshot._source, spectre_pob_commit: spectreSnapshot.commit, spectre_source_url: spectreSnapshot.source_url, spectre_source_sha256: spectreSnapshot.sha256 },
   scope_status: 'player_sources_segmented; monster_modifier_summary_grouped; monster_coverage_partial; effect_interactions_and_formulas_not_analyzed',
   classification_policy: {
     status: 'candidate_only',
@@ -1634,6 +1759,17 @@ const manifest = {
     passive_attribute_records: attributeRecords.length,
     monster_base_records: monsterBases.length,
     monster_level_records: monsterLevels.length,
+    monster_detail_records: monsterDetails.length,
+    monster_detail_variants: monsterDetails.reduce((n, m) => n + m.variants.length, 0),
+    monster_detail_bosses: monsterDetails.filter(m => m.kind !== 'monster').length,
+    monster_detail_pinnacle_bosses: monsterDetails.filter(m => m.kind === 'pinnacle_boss').length,
+    monster_detail_skills: monsterDetails.reduce((n, m) => n + m.variants.reduce((k, v) => k + v.skills.length, 0), 0),
+    monster_mod_pool_records: monsterModPool.length,
+    rare_monster_mod_records: monsterModPool.filter(x => x.record_type === 'rare_monster_mod').length,
+    waystone_mod_records: waystoneMods.length,
+    world_area_records: worldAreas.length,
+    world_areas_with_monsters: worldAreas.filter(a => a.monster_ids.length).length,
+    monster_rule_records: monsterRules.length,
     pob_spectre_records: spectreRecords.length,
     monster_modifier_groups: [...new Set(monsterModifiers.map(x => x.source_group))].length,
     monster_modifiers_classified: monsterModifiers.filter(x => x.classification_status === 'candidate').length,
@@ -1664,8 +1800,8 @@ const manifest = {
     { id: 'player', label: '플레이어', views: ['passive-nodes', 'skill-gems', 'support-gems', 'spirit-gems', 'ascendancy-skills', 'equipment-skills', 'equipment', 'gear-effects', 'affixes', 'implicit-options', 'terms', 'conditions', 'issues', 'weights', 'unclassified'] },
     { id: 'monster', label: '몬스터', views: ['monster-bases', 'monster-levels', 'pob-spectres', 'monster-modifiers'], coverage_status: 'partial_reference_summary' }
   ],
-  generated_from: ['src/data/data.json', 'src/data/skills.json', 'src/data/skills.en.json', 'src/data/ggg-tree/data.json', 'src/data/ggg-tree/VERSION.txt', 'src/data/input/p2db.json', 'src/data/pob-mods/conds.json', 'src/data/pob-mods/skill-fx.json', 'src/data/pob-mods/support-fx.json', 'src/data/pob-mods/keywords.json', 'src/data/affix.json', 'src/engine/engine.js', 'src/tools/mechanics/monster-modifiers.json', 'src/tools/mechanics/monster-modifier-values.json', 'src/tools/mechanics/poe2db-monsters.json', 'src/tools/mechanics/pob-spectres.json'],
-  files: ['index.html', 'mechanics-data.js', 'schema.json', 'manifest.json', 'catalog.jsonl', 'tooltip-lines.jsonl', 'term-candidates.jsonl', 'tag-links.jsonl', 'equipment-sources.jsonl', 'gear-effects.jsonl', 'affix-sources.jsonl', 'monster-modifiers.jsonl', 'passive-nodes.jsonl', 'monster-bases.jsonl', 'monster-levels.jsonl', 'pob-spectres.jsonl', 'granted-skills.jsonl', 'condition-usage.jsonl', 'data-pool-issues.jsonl']
+  generated_from: ['src/data/data.json', 'src/data/skills.json', 'src/data/skills.en.json', 'src/data/ggg-tree/data.json', 'src/data/ggg-tree/VERSION.txt', 'src/data/input/p2db.json', 'src/data/pob-mods/conds.json', 'src/data/pob-mods/skill-fx.json', 'src/data/pob-mods/support-fx.json', 'src/data/pob-mods/keywords.json', 'src/data/affix.json', 'src/engine/engine.js', 'src/tools/mechanics/monster-modifiers.json', 'src/tools/mechanics/monster-modifier-values.json', 'src/tools/mechanics/poe2db-monsters.json', 'src/tools/mechanics/pob-spectres.json', 'src/data/input/poe2db/poe2db-monsters-structured.json.gz', 'src/data/pob-mods/world-areas.json'],
+  files: ['index.html', 'mechanics-data.js', 'schema.json', 'manifest.json', 'catalog.jsonl', 'tooltip-lines.jsonl', 'term-candidates.jsonl', 'tag-links.jsonl', 'equipment-sources.jsonl', 'gear-effects.jsonl', 'affix-sources.jsonl', 'monster-modifiers.jsonl', 'passive-nodes.jsonl', 'monster-bases.jsonl', 'monster-levels.jsonl', 'pob-spectres.jsonl', 'granted-skills.jsonl', 'condition-usage.jsonl', 'data-pool-issues.jsonl', 'monster-details.jsonl', 'monster-mod-pool.jsonl', 'waystone-mods.jsonl', 'world-areas.jsonl', 'monster-rules.jsonl']
 };
 writeJson('manifest.json', manifest);
 const bundledData = {

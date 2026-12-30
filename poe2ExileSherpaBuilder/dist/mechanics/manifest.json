@@ -10,6 +10,9 @@
     "monster_source_url": "https://poe2db.tw/us/Monster",
     "monster_retrieved_at": "2026-12-29T10:46:05.586Z",
     "monster_game_patch": null,
+    "monster_detail_source_url": "https://poe2db.tw/us/",
+    "monster_detail_retrieved_at": "2026-12-30T15:01:51.679Z",
+    "world_area_source": "PoB(PoE2) src/Data/WorldAreas.lua",
     "spectre_pob_commit": "cce19dded62c037ef570ebbcb7080dc18adb83cb",
     "spectre_source_url": "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/cce19dded62c037ef570ebbcb7080dc18adb83cb/src/Data/Spectres.lua",
     "spectre_source_sha256": "a631480458aa3a6965e18d64bf24b259250cbab0935f1f2a01e3a1b6920c39de"
@@ -1841,6 +1844,17 @@
     "passive_attribute_records": 12,
     "monster_base_records": 947,
     "monster_level_records": 100,
+    "monster_detail_records": 992,
+    "monster_detail_variants": 2347,
+    "monster_detail_bosses": 211,
+    "monster_detail_pinnacle_bosses": 8,
+    "monster_detail_skills": 18863,
+    "monster_mod_pool_records": 801,
+    "rare_monster_mod_records": 186,
+    "waystone_mod_records": 125,
+    "world_area_records": 315,
+    "world_areas_with_monsters": 315,
+    "monster_rule_records": 27,
     "pob_spectre_records": 611,
     "monster_modifier_groups": 7,
     "monster_modifiers_classified": 57,
@@ -1917,7 +1931,9 @@
     "src/tools/mechanics/monster-modifiers.json",
     "src/tools/mechanics/monster-modifier-values.json",
     "src/tools/mechanics/poe2db-monsters.json",
-    "src/tools/mechanics/pob-spectres.json"
+    "src/tools/mechanics/pob-spectres.json",
+    "src/data/input/poe2db/poe2db-monsters-structured.json.gz",
+    "src/data/pob-mods/world-areas.json"
   ],
   "files": [
     "index.html",
@@ -1938,6 +1954,11 @@
     "pob-spectres.jsonl",
     "granted-skills.jsonl",
     "condition-usage.jsonl",
-    "data-pool-issues.jsonl"
+    "data-pool-issues.jsonl",
+    "monster-details.jsonl",
+    "monster-mod-pool.jsonl",
+    "waystone-mods.jsonl",
+    "world-areas.jsonl",
+    "monster-rules.jsonl"
   ]
 }

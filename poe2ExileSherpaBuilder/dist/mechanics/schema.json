@@ -17,6 +17,7 @@
     "waystone-mods.jsonl": "PoE2DB waystone and desecrated waystone modifiers by level and affix.",
     "world-areas.jsonl": "PoB world areas (src/data/pob-mods/world-areas.json) by act or map with area level, PoB monster and boss names, and matched monster-details IDs (PoB names plus PoE2DB spawn areas).",
     "monster-rules.jsonl": "Monster rarity stat tables, default monster stats, waystone tier area levels and player resistance penalty by area level.",
+    "pinnacle-bosses.jsonl": "Pinnacle boss fights (src/tools/mechanics/pinnacle-bosses.json): community-measured life where known, otherwise level-table life × boss life multiplier × a calibration factor from the measured bosses; phases with life thresholds and abilities summarized from community guides (no damage numbers).",
     "passive-nodes.jsonl": "Local passive tree nodes; identical name, effect and behaviour are listed once with every source node ID, node type and provisional text-rule impact categories. Effects and game version are not independently validated.",
     "monster-bases.jsonl": "PoE2DB monster table rows; percentage columns are source values, not calculated final monster stats.",
     "monster-levels.jsonl": "PoE2DB monster level base-stat table; relationship to individual monsters is not yet validated.",
@@ -64,6 +65,9 @@
     },
     "monster-rules.jsonl": {
       "$ref": "#/$defs/monsterRule"
+    },
+    "pinnacle-bosses.jsonl": {
+      "$ref": "#/$defs/pinnacleBoss"
     },
     "passive-nodes.jsonl": {
       "$ref": "#/$defs/passiveNode"
@@ -701,6 +705,85 @@
           }
         },
         "unmatched_names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "pinnacleBoss": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "monster_id",
+        "levels",
+        "life_multiplier",
+        "life_known",
+        "life_estimate",
+        "life_basis",
+        "life_note",
+        "phases",
+        "sources"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "monster_id": {
+          "type": "string"
+        },
+        "levels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "life_multiplier": {
+          "type": "number"
+        },
+        "life_known": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "life"
+            ]
+          }
+        },
+        "life_estimate": {
+          "type": "integer"
+        },
+        "life_basis": {
+          "enum": [
+            "known",
+            "estimated"
+          ]
+        },
+        "life_note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "phases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "phase",
+              "trigger",
+              "abilities"
+            ]
+          }
+        },
+        "sources": {
           "type": "array",
           "items": {
             "type": "string"

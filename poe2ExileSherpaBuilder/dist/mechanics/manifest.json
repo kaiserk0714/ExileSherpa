@@ -1855,6 +1855,9 @@
     "world_area_records": 315,
     "world_areas_with_monsters": 315,
     "monster_rule_records": 27,
+    "pinnacle_boss_records": 8,
+    "pinnacle_boss_life_known": 3,
+    "pinnacle_life_calibration": 15.45,
     "pob_spectre_records": 611,
     "monster_modifier_groups": 7,
     "monster_modifiers_classified": 57,
@@ -1933,7 +1936,8 @@
     "src/tools/mechanics/poe2db-monsters.json",
     "src/tools/mechanics/pob-spectres.json",
     "src/data/input/poe2db/poe2db-monsters-structured.json.gz",
-    "src/data/pob-mods/world-areas.json"
+    "src/data/pob-mods/world-areas.json",
+    "src/tools/mechanics/pinnacle-bosses.json"
   ],
   "files": [
     "index.html",
@@ -1959,6 +1963,7 @@
     "monster-mod-pool.jsonl",
     "waystone-mods.jsonl",
     "world-areas.jsonl",
-    "monster-rules.jsonl"
+    "monster-rules.jsonl",
+    "pinnacle-bosses.jsonl"
   ]
 }

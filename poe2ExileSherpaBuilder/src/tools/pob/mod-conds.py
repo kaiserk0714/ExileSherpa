@@ -78,6 +78,17 @@ def mods(m):
     if isinstance(m.get('value'), dict) and isinstance(m['value'].get('mod'), dict):
         yield from mods(m['value']['mod'])
 
+# PoB가 못 읽은 줄에서 상태 조건을 문구로 보완한다 (쓰는 쪽만, PoB 조건 이름으로)
+STATE_RULES = [
+    (r'\bwhile (?:you are )?moving\b', 'Moving'), (r'\bwhile (?:you are )?stationary\b|\bif you have(?:n\'t| not) moved', 'Stationary'),
+    (r'\bsprint', 'Sprinting'), (r'\b(?:on|at|count as on) low life\b', 'LowLife'), (r'\b(?:on|at) full life\b', 'FullLife'),
+    (r'\b(?:on|at|while on) low mana\b', 'LowMana'), (r'\b(?:if you\'ve|if you have) been hit recently|\bbeen hit recently', 'BeenHitRecently'),
+    (r'\bdodge roll(?:ed)? recently|\bafter dodge rolling', 'DodgeRolledRecently'), (r'\bkilled (?:an enemy )?recently|\bif you\'ve killed', 'KilledRecently'),
+    (r'\bcritical(?:ly)? hit (?:an enemy )?recently|\bcrit recently', 'CritRecently'), (r'\bsurrounded\b', 'Surrounded'),
+    (r'\bblocked recently\b', 'BlockedRecently'), (r'\brare or unique enem', 'enemy:RareOrUnique'), (r'\bwhile shapeshifted|\bin animal form', 'Shapeshifted'),
+    (r'\bwhile using a (?:life )?flask|\bduring (?:any )?flask effect', 'UsingFlask'), (r'\bwhile (?:you have )?(?:a )?charm', 'UsingCharm')
+]
+
 def line_conds(line):
     p = parsed.get(norm(line)) or {}
     use, make = set(), set()
@@ -95,6 +106,10 @@ def line_conds(line):
             mm = re.match(r'(Condition|Multiplier):(\w+)$', str(m.get('name') or ''))
             if mm:
                 make.add(('enemy:' if enemy and i > 0 else '') + mm[2])
+    unparsed = not p.get('m') or p.get('x')
+    if unparsed:
+        low = line.lower()
+        use.update(k for r, k in STATE_RULES if re.search(r, low))
     st = {'m': set(), 'u': set()}
     scan(line, lambda side, k, s: st[side].add(k))
     out = {}
@@ -102,7 +117,7 @@ def line_conds(line):
     if make: out['pm'] = sorted(make)
     if st['m']: out['m'] = sorted(st['m'])
     if st['u']: out['u'] = sorted(st['u'])
-    if not p.get('m') or p.get('x'): out['unparsed'] = True
+    if unparsed: out['unparsed'] = True
     return out
 
 result, lines_out = {}, {}
@@ -122,7 +137,8 @@ for sid, ls in sorted(sources.items()):
 
 out = os.path.join(SRC, 'data', 'pob-mods', 'mod-conds.json')
 json.dump({'_note': 'pu: PoB 조건(쓰는 쪽), pm: PoB 조건(만드는 쪽), m/u: condtext 코드(적 상태·자원 만듦/씀). enemy: 접두어는 적의 상태',
-           'sources': result, 'lines': dict(sorted(lines_out.items()))}, open(out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+           'sources': result, 'lines': dict(sorted(lines_out.items())),
+           'unparsed': {sid: [l for l in ls if line_conds(l).get('unparsed')] for sid, ls in sorted(sources.items()) if any(line_conds(l).get('unparsed') for l in ls)}}, open(out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 from collections import Counter
 kinds = Counter(s.split(':')[0] for s in result)
 withc = Counter(s.split(':')[0] for s, r in result.items() if any(r.get(k) for k in ('pu', 'pm', 'm', 'u')))

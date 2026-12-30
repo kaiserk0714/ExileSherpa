@@ -3,7 +3,7 @@
 import re
 
 # 상태 이름: 설명에서 찾는 꼴
-O={'bleed':r'bleed(?:ing|s)?|lacerat\w+','bloodloss':r'blood loss','ignite':r'ignit(?:e|es|ed|ing)(?! ground)','shock':r'shock(?:s|ed|ing)?(?!\w| ground)','freeze':r'fr(?:ee|o)z(?:e|es|en|ing)','chill':r'chill(?:s|ed|ing)?(?! ground)','electrocute':r'electrocut\w+','hstun':r'heav(?:y|ily) stun(?:s|ned|ning)?','pin':r'pin(?:s|ned|ning)\b','daze':r'daz(?:e|ed|ing)\b','poison':r'poison\w*','blind':r'blind(?:s|ed|ing)?\b','maim':r'maim\w*','hinder':r'hinder\w*','parried':r'parried','armbreak':r'(?:fully )?brok(?:en|ing) (?:an enemy\'s )?armour|break(?:ing)?(?: enem\w+| their)? armour|fully breaking an enemy\'s armour','endurance':r'endurance charges?','frenzy':r'frenzy charges?','power':r'power charges?','rage':r'rage\b','glory':r'glory','combo':r'combo\b','inf_fire':r'fire[- ]infus\w+','inf_cold':r'cold[- ]infus\w+','inf_light':r'lightning[- ]infus\w+','corpse':r'corpses?\b','jagged':r'jagged ground','curse':r'curses?\b|cursed','mark':r'marks?\b|marked','exposure':r'exposure','wither':r'withers?\b'}
+O={'bleed':r'bleed(?:ing|s)?|lacerat\w+','bloodloss':r'blood loss','ignite':r'ignit(?:e|es|ed|ing)(?!\w| ground)','shock':r'shock(?:s|ed|ing)?(?!\w| ground)','freeze':r'fr(?:ee|o)z(?:e|es|en|ing)','chill':r'chill(?:s|ed|ing)?(?!\w| ground)','electrocute':r'electrocut\w+','hstun':r'heav(?:y|ily) stun(?:s|ned|ning)?','pin':r'pin(?:s|ned|ning)\b','daze':r'daz(?:e|ed|ing)\b','poison':r'poison\w*','blind':r'blind(?:s|ed|ing)?\b','maim':r'maim\w*','hinder':r'hinder\w*','parried':r'parried','armbreak':r'(?:fully )?brok(?:en|ing) (?:an enemy\'s )?armour|break(?:ing)?(?: enem\w+| their)? armour|fully breaking an enemy\'s armour','endurance':r'endurance charges?','frenzy':r'frenzy charges?','power':r'power charges?','rage':r'rage\b','glory':r'glory','combo':r'combo\b','inf_fire':r'fire[- ]infus\w+','inf_cold':r'cold[- ]infus\w+','inf_light':r'lightning[- ]infus\w+','corpse':r'corpses?\b','jagged':r'jagged ground','curse':r'curses?\b|cursed','mark':r'marks?\b|marked','exposure':r'exposure','wither':r'withers?\b'}
 PR=re.compile(r'primed(?: for (?:heavy )?(stun|freeze))?',re.I)
 VU=r'(?:consum(?:e|es|ing)|expend(?:ing|ed)?|spend(?:s|ing)?|detonate|using glory)'
 
@@ -17,9 +17,21 @@ def cat(t):
     return next((k for k,p in CAT if re.search(p,t)),'etc')
 
 
+# 지대와 약점: 적이 지대 위에 있음(gr_), 내가 지대 효과를 받음(sgr_), 열린 약점(weakness)
+GROUND=[(r'(?:creat\w*|drop\w*|leav\w*|spread\w*|leaves) (?:an? )?(chilled|shocked|ignited) ground','m','gr_'),
+        (r'enem\w* (?:standing |that are )?(?:on|in) (chilled|shocked|ignited) ground','u','gr_'),
+        (r'(?:count as )?(?:being )?boosted by (chilled|shocked|ignited) ground','m','sgr_'),
+        (r'while (?:you are )?(?:on|in) (chilled|shocked|ignited) ground','u','sgr_')]
+GKEY={'chilled':'chill','shocked':'shock','ignited':'ignite'}
+WEAK=[(r'reveal(?:s|ing)? weakness|inflict(?:s|ing)? (?:an? |additional )?weakness','m'),(r'open weakness','u')]
+
 def scan(text, add, extra=False):
     for s in re.split(r'(?<=[.])\s+',text):
         low=s.lower()
+        for p,side,pre in GROUND:
+            for m in re.finditer(p,low): add(side,pre+GKEY[m[1]],s)
+        for p,side in WEAK:
+            if re.search(p,low): add(side,'weakness',s)
         for m in PR.finditer(low): add('u','primed_'+(m[1] or 'stun'),s)
         for k,p in O.items():
             for m in re.finditer(r'\b(?:'+p+')',low):

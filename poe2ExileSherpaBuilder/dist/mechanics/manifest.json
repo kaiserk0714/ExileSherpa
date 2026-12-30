@@ -1539,7 +1539,7 @@
         {
           "id": "enemy",
           "label": "적",
-          "count": 55
+          "count": 56
         },
         {
           "id": "ally_minion",
@@ -1564,7 +1564,7 @@
         {
           "id": "environment",
           "label": "전투 공간·거리",
-          "count": 20
+          "count": 21
         },
         {
           "id": "build",
@@ -1581,7 +1581,7 @@
         {
           "id": "state",
           "label": "현재 상태",
-          "count": 66
+          "count": 67
         },
         {
           "id": "event_history",
@@ -1596,7 +1596,7 @@
         {
           "id": "status_effect",
           "label": "상태 이상·버프·디버프",
-          "count": 47
+          "count": 48
         },
         {
           "id": "equipment_configuration",
@@ -1653,7 +1653,7 @@
         {
           "id": "enemy.ailment",
           "label": "적 상태 이상",
-          "count": 14
+          "count": 15
         },
         {
           "id": "enemy.control",
@@ -1668,7 +1668,7 @@
         {
           "id": "enemy.state",
           "label": "적 생명력·희귀도·기타 상태",
-          "count": 52
+          "count": 53
         },
         {
           "id": "ally.presence",
@@ -1738,7 +1738,7 @@
         {
           "id": "environment.ground",
           "label": "지면 효과",
-          "count": 6
+          "count": 7
         },
         {
           "id": "build.level_passive",
@@ -1872,13 +1872,13 @@
       "rune": 456,
       "soul_core": 104
     },
-    "player_sources_with_conditions": 258,
-    "unique_items_with_conditions": 249,
-    "unique_effects_with_conditions": 398,
+    "player_sources_with_conditions": 262,
+    "unique_items_with_conditions": 258,
+    "unique_effects_with_conditions": 414,
     "affix_records_with_conditions": 121,
-    "conditions_with_item_consumers": 101,
-    "passive_records_with_conditions": 898,
-    "passive_records_making_conditions": 425,
+    "conditions_with_item_consumers": 119,
+    "passive_records_with_conditions": 901,
+    "passive_records_making_conditions": 423,
     "pinnacle_boss_life_known": 3,
     "pinnacle_life_calibration": 15.45,
     "pob_spectre_records": 611,
@@ -1897,10 +1897,10 @@
     "skill_effects_unmatched": 18,
     "support_effects_linked": 659,
     "support_effects_unmatched": 0,
-    "condition_providers_linked": 108,
+    "condition_providers_linked": 116,
     "tag_links": 3522,
-    "condition_keys": 251,
-    "condition_classified": 206,
+    "condition_keys": 252,
+    "condition_classified": 207,
     "condition_unresolved": 45,
     "condition_consumer_nodes": 739,
     "data_pool_issues": 0,

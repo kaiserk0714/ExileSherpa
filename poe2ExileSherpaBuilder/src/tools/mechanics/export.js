@@ -991,7 +991,12 @@ const conditionUsage = Object.entries(pc.kind || {}).map(([key, kind]) => ({
   ]
 }));
 // 패시브는 안 쓰고 장비·주얼·룬·호신부 문구에만 나오는 조건도 목록에 넣는다 (pob-mods/mod-conds.json)
-const itemConditionKeys = new Set(Object.values(modConds.lines).flatMap(x => [...(x.pu || []), ...(x.pm || [])]));
+const itemConditionKeys = new Set([
+  ...Object.values(modConds.lines).flatMap(x => [...(x.pu || []), ...(x.pm || [])]),
+  // 문구 규칙(condtext)의 지대·약점 코드가 가리키는 조건
+  'enemy:OnChilledGround', 'enemy:OnShockedGround', 'enemy:OnIgnitedGround', 'OnChilledGround', 'OnShockedGround', 'OnIgnitedGround',
+  'EnemyHasOpenWeakness', 'OpenWeaknessEnemyPresence'
+]);
 const itemConditionKind = key => {
   const v = key.replace(/^enemy:/, '');
   if (/^(Using|DualWielding)/.test(v)) return 'gear';
@@ -1066,7 +1071,10 @@ const COND_KEYS = {
   armbreak: ['enemy:ArmourFullyBroken', 'ArmourFullyBroken'], exposure: ['enemy:HasExposure'], curse: ['enemy:Cursed'], mark: ['enemy:Marked', 'CastMarkRecently'],
   parried: ['ParriedRecently'], endurance: ['RemovableEnduranceCharge'], frenzy: ['RemovableFrenzyCharge'], power: ['RemovablePowerCharge', 'GainedPowerChargeRecently'],
   rage: ['Rage', 'RageEffect'], combo: ['ComboStacks'], shapeshift: ['Shapeshifted', 'ShapeshiftToAnimal'], totem: ['HaveTotem', 'SummonedTotemRecently'],
-  warcry: ['WarcryUsedRecently'], channel: ['Channelling'], companion: ['CompanionInPresence'], banner: ['BannerPlanted'], empower: ['Empowered']
+  warcry: ['WarcryUsedRecently'], channel: ['Channelling'], companion: ['CompanionInPresence'], banner: ['BannerPlanted'], empower: ['Empowered'],
+  gr_chill: ['enemy:OnChilledGround'], gr_shock: ['enemy:OnShockedGround'], gr_ignite: ['enemy:OnIgnitedGround'],
+  sgr_chill: ['OnChilledGround'], sgr_shock: ['OnShockedGround'], sgr_ignite: ['OnIgnitedGround'],
+  weakness: ['EnemyHasOpenWeakness', 'OpenWeaknessEnemyPresence']
 };
 // 소모해서 생기는 조건
 const COND_KEYS_FROM_USE = { corpse: ['ConsumedCorpseRecently'], inf_fire: ['InfusionConsumedRecently'], inf_cold: ['InfusionConsumedRecently'], inf_light: ['InfusionConsumedRecently'], glory: ['UsedGlorySkillInPast20Sec'] };
@@ -1181,7 +1189,7 @@ for (const row of catalog) {
 const addItemLinks = (fx, id) => {
   if (!fx) return;
   addProvider(fx.makes, 'makes', id);
-  for (const key of fx.uses) {
+  for (const key of [...fx.uses, ...fx.enemy_states_used.flatMap(c => COND_KEYS[c] || [])]) {
     const row = conditionByKey.get(key);
     if (!row) continue;
     row.item_consumer_ids = row.item_consumer_ids || [];
@@ -1191,7 +1199,17 @@ const addItemLinks = (fx, id) => {
 for (const row of equipmentSources) addItemLinks(row.condition_effects, row.id);
 for (const row of affixSources) addItemLinks(row.condition_effects, row.id);
 for (const row of playerSources) addItemLinks(row.condition_effects, row.id);
-for (const row of passiveNodes) if (row.condition_effects) addProvider(row.condition_effects.makes, 'makes', row.id);
+for (const row of passiveNodes) {
+  if (!row.condition_effects) continue;
+  addProvider(row.condition_effects.makes, 'makes', row.id);
+  // PoB가 못 읽은 줄에서 문구 규칙으로 찾은 '쓰는 조건'도 패시브 사용 목록에 더한다
+  const fx = row.condition_effects;
+  for (const key of [...fx.uses, ...fx.enemy_states_used.flatMap(c => COND_KEYS[c] || [])]) {
+    const cond = conditionByKey.get(key);
+    if (!cond) continue;
+    for (const nid of row.node_ids) if (!cond.consumer_node_ids.includes(nid)) cond.consumer_node_ids.push(nid);
+  }
+}
 for (const row of conditionUsage) {
   if (row.item_consumer_ids) row.item_consumer_ids.sort();
   if (!row.provider_ids) continue;

@@ -30,6 +30,7 @@ const flaskCharm = read(path.join('pob-mods', 'flask-charm.json'));
 const jewelData = read('jewel.json');
 const runeData = read('runes.json');
 const shrineData = readLocal('shrines.json');
+const atlasData = read(path.join('input', 'poe2db', 'poe2db-atlas-passives.json'));
 const treeVersion = fs.readFileSync(path.join(DATA, 'ggg-tree', 'VERSION.txt'), 'utf8').trim();
 const passiveSourceNodes = Object.entries(passiveTree.nodes).map(([key, raw]) => ({
   id: `passive-node:${key}`,
@@ -143,6 +144,27 @@ const monsterModPool = [
   ...monsterDetailSnapshot.rare_monster_mods.map(row => ({ ...row, record_type: 'rare_monster_mod', source_type: 'Archnemesis', level: null }))
 ];
 const waystoneMods = monsterDetailSnapshot.waystone_mods;
+// 아틀라스 패시브 노드: 맵 시뮬레이션에 쓰는 효과(몬스터 수·희귀·마법·성소·수정자·보스)에 표시를 붙인다
+const ATLAS_TAGS = [
+  ['shrine', /shrine/i], ['rare_monsters', /rare monster/i], ['magic_monsters', /magic monster/i],
+  ['pack_size', /pack size|additional (?:monster )?packs?|packs of (?:random )?monsters/i], ['monster_modifiers', /monster modifier/i],
+  ['map_boss', /map boss/i], ['waystone', /waystone/i], ['monster_power', /effectiveness|monster (?:life|damage)|more difficult/i]
+];
+const ATLAS_BIOMES = ['forest', 'swamp', 'mountain', 'grass', 'water', 'desert', 'city'];
+const atlasPassives = atlasData.nodes.map((n, i) => {
+  const text = n.l.join(' ');
+  const biome = ATLAS_BIOMES.find(b => new RegExp(`\\bin ${b} areas\\b`, 'i').test(text) || new RegExp(`^${b} adept$`, 'i').test(n.n)) || null;
+  return {
+    id: `atlas-passive:${hash([n.n, String(i)])}`,
+    name: n.n,
+    node_type: n.k || 'unknown',
+    icon: n.i || null,
+    text: n.l,
+    effect_tags: ATLAS_TAGS.filter(([, re]) => re.test(text)).map(([tag]) => tag),
+    biome,
+    source_url: `https://poe2db.tw/us/${String(n.h || '').replace(/^\/us\//, '')}`
+  };
+});
 // 피나클 보스: 측정 생명력이 있으면 그 값, 없으면 레벨 표 생명력 × 보스 배수 × 보정 배수(측정값이 있는 보스의 중앙값)
 const monsterLifeByLevel = new Map(monsterLevels.map(row => [row.level, row.life]));
 const monsterById = new Map(monsterDetails.map(m => [m.id, m]));
@@ -1376,6 +1398,7 @@ writeJson('schema.json', {
     'waystone-mods.jsonl': 'PoE2DB waystone and desecrated waystone modifiers by level and affix.',
     'world-areas.jsonl': 'PoB world areas (src/data/pob-mods/world-areas.json) by act or map with area level, PoB monster and boss names, and matched monster-details IDs (PoB names plus PoE2DB spawn areas).',
     'monster-rules.jsonl': 'Monster rarity stat tables, default monster stats, waystone tier area levels and player resistance penalty by area level.',
+    'atlas-passives.jsonl': 'PoE2DB atlas passive notables, keystones and basic nodes (src/data/input/poe2db/poe2db-atlas-passives.json) with effect tags for map simulation (pack size, rare and magic monsters, shrines, monster modifiers, map boss, waystones, monster power) and the biome they are limited to.',
     'player-sources.jsonl': 'Player-side sources not covered by the item files: map shrine buffs (src/tools/mechanics/shrines.json), rare jewel affixes (src/data/jewel.json), runes, soul cores, idols and abyssal eyes per slot (src/data/runes.json), charm and flask bases, mods and charm empowerments (src/data/pob-mods/flask-charm.json). Each has provisional impact categories, PoB-parsed condition_effects (pob-mods/mod-conds.json) and, for charms, the trigger event.',
     'pinnacle-bosses.jsonl': 'Pinnacle boss fights (src/tools/mechanics/pinnacle-bosses.json): community-measured life where known, otherwise level-table life × boss life multiplier × a calibration factor from the measured bosses; phases with life thresholds and abilities summarized from community guides (no damage numbers).',
     'passive-nodes.jsonl': 'Local passive tree nodes; identical name, effect and behaviour are listed once with every source node ID, node type and provisional text-rule impact categories. Effects and game version are not independently validated.',
@@ -1402,6 +1425,7 @@ writeJson('schema.json', {
     'monster-rules.jsonl': { $ref: '#/$defs/monsterRule' },
     'pinnacle-bosses.jsonl': { $ref: '#/$defs/pinnacleBoss' },
     'player-sources.jsonl': { $ref: '#/$defs/playerSource' },
+    'atlas-passives.jsonl': { $ref: '#/$defs/atlasPassive' },
     'passive-nodes.jsonl': { $ref: '#/$defs/passiveNode' },
     'monster-bases.jsonl': { $ref: '#/$defs/monsterBase' },
     'monster-levels.jsonl': { $ref: '#/$defs/monsterLevel' },
@@ -1511,6 +1535,17 @@ writeJson('schema.json', {
         tags: { type: 'array', items: { type: 'string' } }, pob_monsters: { type: 'array', items: { type: 'string' } },
         pob_bosses: { type: 'array', items: { type: 'string' } }, monster_ids: { type: 'array', items: { type: 'string' } },
         unmatched_names: { type: 'array', items: { type: 'string' } }
+      },
+      additionalProperties: false
+    },
+    atlasPassive: {
+      type: 'object',
+      required: ['id', 'name', 'node_type', 'icon', 'text', 'effect_tags', 'biome', 'source_url'],
+      properties: {
+        id: { type: 'string' }, name: { type: 'string' }, node_type: { enum: ['atlas_notable', 'atlas_keystone', 'atlas_basic', 'unknown'] },
+        icon: { type: ['string', 'null'] }, text: { type: 'array', items: { type: 'string' } },
+        effect_tags: { type: 'array', items: { enum: ['shrine', 'rare_monsters', 'magic_monsters', 'pack_size', 'monster_modifiers', 'map_boss', 'waystone', 'monster_power'] }, uniqueItems: true },
+        biome: { enum: ['forest', 'swamp', 'mountain', 'grass', 'water', 'desert', 'city', null] }, source_url: { type: 'string' }
       },
       additionalProperties: false
     },
@@ -1894,6 +1929,7 @@ writeJsonl('world-areas.jsonl', worldAreas);
 writeJsonl('monster-rules.jsonl', monsterRules);
 writeJsonl('pinnacle-bosses.jsonl', pinnacleBosses);
 writeJsonl('player-sources.jsonl', playerSources);
+writeJsonl('atlas-passives.jsonl', atlasPassives);
 writeJsonl('pob-spectres.jsonl', spectreRecords);
 writeJsonl('granted-skills.jsonl', grantedSkillLinks);
 writeJsonl('condition-usage.jsonl', conditionUsage);
@@ -2017,6 +2053,8 @@ const manifest = {
     monster_rule_records: monsterRules.length,
     pinnacle_boss_records: pinnacleBosses.length,
     player_source_records: playerSources.length,
+    atlas_passive_records: atlasPassives.length,
+    atlas_passives_for_map_simulation: atlasPassives.filter(x => x.effect_tags.some(t => t !== 'waystone' && t !== 'map_boss')).length,
     player_sources_by_kind: Object.fromEntries([...new Set(playerSources.map(x => x.source_kind))].sort().map(k => [k, playerSources.filter(x => x.source_kind === k).length])),
     player_sources_with_conditions: playerSources.filter(x => x.condition_effects).length,
     unique_items_with_conditions: equipmentSources.filter(x => x.condition_effects).length,
@@ -2057,8 +2095,8 @@ const manifest = {
     { id: 'player', label: '플레이어', views: ['passive-nodes', 'skill-gems', 'support-gems', 'spirit-gems', 'ascendancy-skills', 'equipment-skills', 'equipment', 'gear-effects', 'affixes', 'implicit-options', 'terms', 'conditions', 'issues', 'weights', 'unclassified'] },
     { id: 'monster', label: '몬스터', views: ['monster-bases', 'monster-levels', 'pob-spectres', 'monster-modifiers'], coverage_status: 'partial_reference_summary' }
   ],
-  generated_from: ['src/data/data.json', 'src/data/skills.json', 'src/data/skills.en.json', 'src/data/ggg-tree/data.json', 'src/data/ggg-tree/VERSION.txt', 'src/data/input/p2db.json', 'src/data/pob-mods/conds.json', 'src/data/pob-mods/skill-fx.json', 'src/data/pob-mods/support-fx.json', 'src/data/pob-mods/keywords.json', 'src/data/affix.json', 'src/engine/engine.js', 'src/tools/mechanics/monster-modifiers.json', 'src/tools/mechanics/monster-modifier-values.json', 'src/tools/mechanics/poe2db-monsters.json', 'src/tools/mechanics/pob-spectres.json', 'src/data/input/poe2db/poe2db-monsters-structured.json.gz', 'src/data/pob-mods/world-areas.json', 'src/tools/mechanics/pinnacle-bosses.json', 'src/data/jewel.json', 'src/data/runes.json', 'src/data/pob-mods/flask-charm.json', 'src/data/pob-mods/mod-conds.json', 'src/tools/mechanics/shrines.json'],
-  files: ['index.html', 'mechanics-data.js', 'schema.json', 'manifest.json', 'catalog.jsonl', 'tooltip-lines.jsonl', 'term-candidates.jsonl', 'tag-links.jsonl', 'equipment-sources.jsonl', 'gear-effects.jsonl', 'affix-sources.jsonl', 'monster-modifiers.jsonl', 'passive-nodes.jsonl', 'monster-bases.jsonl', 'monster-levels.jsonl', 'pob-spectres.jsonl', 'granted-skills.jsonl', 'condition-usage.jsonl', 'data-pool-issues.jsonl', 'monster-details.jsonl', 'monster-mod-pool.jsonl', 'waystone-mods.jsonl', 'world-areas.jsonl', 'monster-rules.jsonl', 'pinnacle-bosses.jsonl', 'player-sources.jsonl']
+  generated_from: ['src/data/data.json', 'src/data/skills.json', 'src/data/skills.en.json', 'src/data/ggg-tree/data.json', 'src/data/ggg-tree/VERSION.txt', 'src/data/input/p2db.json', 'src/data/pob-mods/conds.json', 'src/data/pob-mods/skill-fx.json', 'src/data/pob-mods/support-fx.json', 'src/data/pob-mods/keywords.json', 'src/data/affix.json', 'src/engine/engine.js', 'src/tools/mechanics/monster-modifiers.json', 'src/tools/mechanics/monster-modifier-values.json', 'src/tools/mechanics/poe2db-monsters.json', 'src/tools/mechanics/pob-spectres.json', 'src/data/input/poe2db/poe2db-monsters-structured.json.gz', 'src/data/pob-mods/world-areas.json', 'src/tools/mechanics/pinnacle-bosses.json', 'src/data/jewel.json', 'src/data/runes.json', 'src/data/pob-mods/flask-charm.json', 'src/data/pob-mods/mod-conds.json', 'src/tools/mechanics/shrines.json', 'src/data/input/poe2db/poe2db-atlas-passives.json'],
+  files: ['index.html', 'mechanics-data.js', 'schema.json', 'manifest.json', 'catalog.jsonl', 'tooltip-lines.jsonl', 'term-candidates.jsonl', 'tag-links.jsonl', 'equipment-sources.jsonl', 'gear-effects.jsonl', 'affix-sources.jsonl', 'monster-modifiers.jsonl', 'passive-nodes.jsonl', 'monster-bases.jsonl', 'monster-levels.jsonl', 'pob-spectres.jsonl', 'granted-skills.jsonl', 'condition-usage.jsonl', 'data-pool-issues.jsonl', 'monster-details.jsonl', 'monster-mod-pool.jsonl', 'waystone-mods.jsonl', 'world-areas.jsonl', 'monster-rules.jsonl', 'pinnacle-bosses.jsonl', 'player-sources.jsonl', 'atlas-passives.jsonl']
 };
 writeJson('manifest.json', manifest);
 const bundledData = {

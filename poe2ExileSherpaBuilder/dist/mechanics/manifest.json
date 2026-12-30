@@ -1857,6 +1857,8 @@
     "monster_rule_records": 27,
     "pinnacle_boss_records": 8,
     "player_source_records": 1328,
+    "atlas_passive_records": 184,
+    "atlas_passives_for_map_simulation": 36,
     "player_sources_by_kind": {
       "abyssal_eye": 12,
       "charm_base": 13,
@@ -1966,7 +1968,8 @@
     "src/data/runes.json",
     "src/data/pob-mods/flask-charm.json",
     "src/data/pob-mods/mod-conds.json",
-    "src/tools/mechanics/shrines.json"
+    "src/tools/mechanics/shrines.json",
+    "src/data/input/poe2db/poe2db-atlas-passives.json"
   ],
   "files": [
     "index.html",
@@ -1994,6 +1997,7 @@
     "world-areas.jsonl",
     "monster-rules.jsonl",
     "pinnacle-bosses.jsonl",
-    "player-sources.jsonl"
+    "player-sources.jsonl",
+    "atlas-passives.jsonl"
   ]
 }

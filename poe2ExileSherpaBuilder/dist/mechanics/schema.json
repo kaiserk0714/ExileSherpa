@@ -17,6 +17,7 @@
     "waystone-mods.jsonl": "PoE2DB waystone and desecrated waystone modifiers by level and affix.",
     "world-areas.jsonl": "PoB world areas (src/data/pob-mods/world-areas.json) by act or map with area level, PoB monster and boss names, and matched monster-details IDs (PoB names plus PoE2DB spawn areas).",
     "monster-rules.jsonl": "Monster rarity stat tables, default monster stats, waystone tier area levels and player resistance penalty by area level.",
+    "atlas-passives.jsonl": "PoE2DB atlas passive notables, keystones and basic nodes (src/data/input/poe2db/poe2db-atlas-passives.json) with effect tags for map simulation (pack size, rare and magic monsters, shrines, monster modifiers, map boss, waystones, monster power) and the biome they are limited to.",
     "player-sources.jsonl": "Player-side sources not covered by the item files: map shrine buffs (src/tools/mechanics/shrines.json), rare jewel affixes (src/data/jewel.json), runes, soul cores, idols and abyssal eyes per slot (src/data/runes.json), charm and flask bases, mods and charm empowerments (src/data/pob-mods/flask-charm.json). Each has provisional impact categories, PoB-parsed condition_effects (pob-mods/mod-conds.json) and, for charms, the trigger event.",
     "pinnacle-bosses.jsonl": "Pinnacle boss fights (src/tools/mechanics/pinnacle-bosses.json): community-measured life where known, otherwise level-table life × boss life multiplier × a calibration factor from the measured bosses; phases with life thresholds and abilities summarized from community guides (no damage numbers).",
     "passive-nodes.jsonl": "Local passive tree nodes; identical name, effect and behaviour are listed once with every source node ID, node type and provisional text-rule impact categories. Effects and game version are not independently validated.",
@@ -72,6 +73,9 @@
     },
     "player-sources.jsonl": {
       "$ref": "#/$defs/playerSource"
+    },
+    "atlas-passives.jsonl": {
+      "$ref": "#/$defs/atlasPassive"
     },
     "passive-nodes.jsonl": {
       "$ref": "#/$defs/passiveNode"
@@ -757,6 +761,79 @@
           "items": {
             "type": "string"
           }
+        }
+      },
+      "additionalProperties": false
+    },
+    "atlasPassive": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "node_type",
+        "icon",
+        "text",
+        "effect_tags",
+        "biome",
+        "source_url"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "node_type": {
+          "enum": [
+            "atlas_notable",
+            "atlas_keystone",
+            "atlas_basic",
+            "unknown"
+          ]
+        },
+        "icon": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "effect_tags": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "shrine",
+              "rare_monsters",
+              "magic_monsters",
+              "pack_size",
+              "monster_modifiers",
+              "map_boss",
+              "waystone",
+              "monster_power"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "biome": {
+          "enum": [
+            "forest",
+            "swamp",
+            "mountain",
+            "grass",
+            "water",
+            "desert",
+            "city",
+            null
+          ]
+        },
+        "source_url": {
+          "type": "string"
         }
       },
       "additionalProperties": false

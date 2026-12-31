@@ -2,7 +2,7 @@
 <html lang="ko"><head><link rel="canonical" href="https://exilesherpa.com/poe2"><meta charset="utf-8"><title>Exile Sherpa - POE2 빌드</title><link rel="icon" type="image/png" href="/poe2ExileSherpaBuilder/dist/favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="/poe2ExileSherpaBuilder/dist/boot.js?v=63209222"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/data.json?v=ce18784a"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/jewel.json?v=b6a4aea2">
+<script src="/poe2ExileSherpaBuilder/dist/boot.js?v=dc65d326"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/data.json?v=ce18784a"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/jewel.json?v=b6a4aea2">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -17440,6 +17440,19 @@ button.fav.on {
   #t-gear .gv-dl.mgx .sm-g .tr { min-width: 0 !important; }
   #t-gear .gv-dl.mgx .mgft { display: flex; flex: none; gap: 6px; padding: 8px 10px; border-top: 1px solid #2c3442; background: #1a1f27; }
   #t-gear .gv-dl.mgx .mgft > .btn { flex: 1; width: auto !important; min-width: 0 !important; min-height: 42px; justify-content: center; text-align: center; font-size: 15px; }
+  #t-gear .gv-dl.mgx .ls .tr.lr { display: grid !important; grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 6px; align-items: center; padding: 8px 6px !important; min-height: 0 !important; cursor: pointer; }
+  #t-gear .gv-dl.mgx .ls .tr.lr:not(.im) { grid-template-columns: minmax(0, 1fr) auto; }
+  #t-gear .gv-dl.mgx .ls .tr.lr > .gv-th { width: 40px !important; height: 40px !important; }
+  #t-gear .gv-dl.mgx .ls .tr.lr > b { min-width: 0; font-weight: 400; }
+  #t-gear .gv-dl.mgx .ls .tr.lr > b > div { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 14.5px; font-weight: 700; white-space: nowrap; }
+  #t-gear .gv-dl.mgx .ls .tr.lr > b > div .nl { overflow: hidden; text-overflow: ellipsis; }
+  #t-gear .gv-dl.mgx .ls .tr.lr > b > small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; font-size: 12px; line-height: 1.45; }
+  #t-gear .gv-dl.mgx .ls .tr.lr.mgop > b > small { -webkit-line-clamp: unset; display: block; }
+  #t-gear .gv-dl.mgx .ls .tr.lr > :nth-child(3) { font-size: 13.5px; font-weight: 700; white-space: nowrap; text-align: right; }
+  #t-gear .gv-dl.mgx .ls .tr.lr > .lb { display: none !important; grid-column: 1 / -1; gap: 6px; }
+  #t-gear .gv-dl.mgx .ls .tr.lr.mgop { background: #2a2512 !important; outline: 1px solid #e8c547; outline-offset: -1px; }
+  #t-gear .gv-dl.mgx .ls .tr.lr.mgop > .lb { display: flex !important; }
+  #t-gear .gv-dl.mgx .ls .tr.lr.mgop > .lb > .btn { flex: 1; min-height: 38px; justify-content: center; text-align: center; }
 }
 /* ExileSherpa 골드 디자인 (Agent.CF 시안). html[data-theme=gold] 일 때만 적용 */
 :root[data-theme=gold]{--bg:#14120e;--deep:#12100d;--pan:#25211a;--line:#493f2d;--ink:#faf8f5;--dim:#d1c4ad;--ac:#e8d5c0;--on:#14120e;--df:#6fdcab}

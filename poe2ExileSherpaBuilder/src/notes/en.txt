@@ -1,3 +1,8 @@
+# 1.75.25 | 2026-12-31 | Change
+## Phone unique item list
+- On phones, the unique item list now shows a one-line summary: picture, name, base and DPS change
+- Tapping a line expands all its modifiers with Equip and Trade buttons in place
+
 # 1.75.24 | 2026-12-31 | Change
 ## Phone gear menu windows
 - On phones, the new item, edit item, change to unique and socket rune windows now open full screen

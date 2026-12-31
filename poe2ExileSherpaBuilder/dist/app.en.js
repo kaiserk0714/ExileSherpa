@@ -30401,7 +30401,8 @@ MOBQ.addEventListener?.('change', () => {
 // ---- 휴대폰 장비 메뉴 창(새로 만들기·수정·고유로 변경·룬 넣기 등): 전체 화면, PC의 세 칸(아이템 | 목록 | 미리보기)을 위쪽 탭으로 바꿔 본다.
 // 착용·거래소 버튼은 아래에 고정. PC 화면은 그대로
 let mgDt = '',
-  mgDk = '';
+  mgDk = '',
+  mgOp = ''; // 목록에서 펼친 줄(data-gp)
 function mgDlg() {
   const R = $('t-gear'),
     dl = R.querySelector('.gv-dl'),
@@ -30418,7 +30419,9 @@ function mgDlg() {
   if (dl.dataset.t !== mgDk) {
     mgDk = dl.dataset.t;
     mgDt = C.L && C.L.querySelector('.pp,.ss,.rr,.fxs') ? 'L' : C.M ? 'M' : 'L';
+    mgOp = '';
   }
+  if (mgOp) C.M?.querySelector(`.tr.lr[data-gp="${CSS.escape(mgOp)}"]`)?.classList.add('mgop');
   if (!C[mgDt]) mgDt = C.L ? 'L' : 'M';
   const mt = C.M?.querySelector('.mh b')?.textContent.trim() || '',
     nm = { L: 'Item', M: /^(접두|접미)$/.test(mt) ? `${'Choose mods'} <em>${esc(mt)}</em>` : esc(mt || 'List'), R: 'Preview' },
@@ -30462,6 +30465,14 @@ $('t-gear').addEventListener(
       for (const b of $('t-gear').querySelectorAll('[data-mgdt]')) b.setAttribute('aria-selected', String(b === tb));
       g?.scrollTo?.(0, 0);
       return;
+    }
+    // 고유 목록 줄: 한 줄 요약만 보이다가 누르면 그 자리에 전체 옵션과 착용·거래소 버튼이 펼쳐진다
+    const lr = e.target.closest('.gv-dl.mgx .ls .tr.lr[data-gp]');
+    if (lr && !e.target.closest('button, a, input, select')) {
+      const on = !lr.classList.contains('mgop');
+      for (const r of lr.parentNode.querySelectorAll('.mgop')) r.classList.remove('mgop');
+      lr.classList.toggle('mgop', on);
+      mgOp = on ? lr.dataset.gp : '';
     }
     if (e.target.closest('.gv-dl.mgx .c.L section > button.h, .gv-dl.mgx .c.L .sl.em0, .gv-dl.mgx .c.L button.rn')) mgDt = 'M';
   },

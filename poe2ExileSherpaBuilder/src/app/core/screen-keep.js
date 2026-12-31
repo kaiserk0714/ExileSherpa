@@ -56,11 +56,12 @@ const scView = v => {
   return true;
 };
 // 저장된 화면이나 미뤄 둔 화면에서 무언가를 누르거나 바꾸면, 먼저 빌드를 계산하고 실제 화면으로 바꾼다
+// 휴대폰 메뉴 버튼(#mbar), 선택 칸 모음 버튼(#mfb), 패치 노트는 화면만 여닫으므로 첫 터치를 가로채지 않는다
 for (const ev of ['click', 'input', 'change'])
   document.addEventListener(
     ev,
     e => {
-      if (!bootLater || !e.target.closest || e.target.closest('#tabs, #bd, #usr, #lang, dialog')) return;
+      if (!bootLater || !e.target.closest || e.target.closest('#tabs, #bd, #usr, #lang, dialog, #mbar, #mfb, #t-news')) return;
       if (!e.target.closest('#main, #top, #head')) return;
       e.preventDefault();
       e.stopImmediatePropagation();

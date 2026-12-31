@@ -7,6 +7,7 @@ function form() {
   form0();
   nwUp();
   nmUp();
+  mfUp();
 }
 // 가이드에서 주력 스킬을 아직 안 고른 구간(S.nm). 계산용 스킬은 숨어 있고 화면에는 안 보인다
 function nmUp() {

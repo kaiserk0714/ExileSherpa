@@ -53,8 +53,28 @@ function news() {
     art = (z, i) => `<article id="nw-${i}"><header><h2>Ver ${esc(z.v)}</h2><time>${esc(z.d)}</time>${z.g.map(g => `<span class="nw-g">${esc(g)}</span>`).join('')}${i ? '' : '<span class="nw-g on">최신</span>'}</header>${z.p.map(p => `<p class="nw-p">${esc(p)}</p>`).join('')}${z.s.map(s => `<h3>${esc(s.t)}</h3><ul>${s.i.map(q => `<li>${esc(q)}</li>`).join('')}</ul>`).join('')}</article>`;
   // 최근 10개만 보여 준다. 전체 기록은 notes 파일에 남는다
   const list = f => NW.slice(0, 10).map(f).join('');
+  // 휴대폰: 버전을 누르면 그 바로 아래에서 열고 닫는다
+  if (MOB()) {
+    el.innerHTML = `<div class="nw-ac">${NW.slice(0, 10)
+      .map(
+        (z, i) =>
+          `<div class="nw-i"><button type="button" class="nw-h" data-nwt="${i}" aria-expanded="false" aria-controls="nw-${i}"><b>Ver ${esc(z.v)}</b><small>${esc(z.d)}</small>${i ? '' : '<span class="nw-g on">최신</span>'}<i class="ch" aria-hidden="true"></i></button>${art(z, i).replace('<article ', '<article hidden ')}</div>`
+      )
+      .join('')}</div>`;
+    return;
+  }
   el.innerHTML = `<div class="nw-w"><nav class="nw-n" aria-label="버전 목록">${list(btn)}</nav><div class="nw-b" tabindex="0">${list(art)}</div></div>`;
 }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-nwt]');
+  if (!b) return;
+  const a = $('nw-' + b.dataset.nwt),
+    on = b.getAttribute('aria-expanded') !== 'true';
+  b.setAttribute('aria-expanded', on);
+  if (a) a.hidden = !on;
+});
+// 휴대폰과 PC 폭을 오가면 패치 노트 모양도 바꾼다
+MOBQ.addEventListener('change', () => news());
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-nw]');
   if (b) {

@@ -1,3 +1,12 @@
+# 1.75.11 | 2026-12-31 | Change
+## Phone layout (responsive step 3)
+- On phones, the class, ascendancy, main skill, weapon, style and target level pickers are gathered into one button. It shows the current class, ascendancy and skill, and opens the pickers in two columns right below
+- The top row now fits the logo, account info and language flag on one line
+- The build info box shows class, ascendancy and level on one line and DPS with the weapon on another. The tip text is hidden and notices show only when there is one
+- Patch notes open and close right below each version when tapped
+- Help topics open and close right below each topic when tapped
+- Fixed the Menu button needing two taps when the page opened from a saved screen
+
 # 1.75.10 | 2026-12-31 | Fix
 ## Phone community boards
 - On phones, the Notice, Free Board, Build Showcase, Build Q&A and Bug Report lists now show one card per post. The table header row and regular post numbers are hidden

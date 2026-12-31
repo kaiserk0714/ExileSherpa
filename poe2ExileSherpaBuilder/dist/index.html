@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><title>Exile Sherpa - POE2 빌드</title><link rel="icon" type="image/png" href="favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="boot.js?v=71e14e19"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=ce18784a"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=b6a4aea2">
+<script src="boot.js?v=782056e6"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=ce18784a"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=b6a4aea2">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -16801,6 +16801,9 @@ button.fav.on {
 #mbar {
   display: none;
 }
+#mfb {
+  display: none;
+}
 @media (max-width: 767px) {
   #top {
     padding: 8px 10px 10px;
@@ -16937,16 +16940,22 @@ button.fav.on {
   body.mnav #main > :not(#head):not(#mbar):not(#tabs):not(dialog) {
     display: none !important;
   }
-  /* 휴대폰은 읽기 전용: 빌드를 새로 만드는 위쪽 선택 칸은 숨기고 언어만 남긴다 */
-  #top #form > :not(#lgw) {
-    display: none !important;
-  }
-  #top #form {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  #top #lgw {
-    max-width: 180px;
-  }
+  /* 휴대폰: 위쪽 선택 칸은 버튼 하나(#mfb)에 모으고, 누르면 바로 아래에 2열로 펼친다. 언어와 로그인은 그대로 */
+  #top { display: flex !important; flex-wrap: wrap; align-items: center; gap: 8px; }
+  #top #form:not([hidden]) { display: contents !important; }
+  #top #lgw { order: 1; flex: 0 1 170px; min-width: 0; }
+  #top #usr { order: 2; flex: 1 1 auto !important; width: auto !important; min-width: 0; align-items: flex-end; }
+  #top #usr[hidden] { display: none !important; }
+  #top #more { display: none !important; }
+  #top #mfb { order: 3; display: flex; align-items: center; gap: 10px; flex: 1 1 100%; min-height: 46px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: #1e252e; color: var(--ink); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+  #top #mfb #mft { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #top #mfb .ch { flex: none; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .15s; opacity: .7; margin-top: -4px; }
+  #top.mfo #mfb .ch { transform: rotate(-135deg); margin-top: 4px; }
+  #top.mfo #mfb { border-color: var(--hl, #d5b16c); }
+  #top #form > :not(#lgw):not(#more) { order: 4; flex: 0 0 calc(50% - 5px); min-width: 0; display: none !important; }
+  #top.mfo #form > :not(#lgw):not(#more) { display: block !important; }
+  #top.mfo #form > #skw { flex-basis: 100%; }
+  #top #lgw:not(:has(#lgb)) { flex-basis: auto; }
   /* 페이지 전체가 위아래로 스크롤되게: 고정 높이와 안쪽 스크롤을 푼다 */
   html,
   body {
@@ -16985,6 +16994,42 @@ button.fav.on {
   #main #head #big.hds .hdw { flex: 1 1 100%; }
   #main #head #hmn { grid-column: 1; grid-row: 4; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
   #main #head #hmn > *, #main #head #hmn .hmw, #main #head #hmn .hmw > .btn { width: 100% !important; min-width: 0 !important; }
+  /* 휴대폰 머리 영역 압축: 직업·전직·레벨 한 줄, 알림은 글이 있을 때만, DPS와 무기 한 줄 */
+  #main #head { padding: 10px 12px !important; gap: 8px !important; }
+  #main #head > div:first-child { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; }
+  #main #head #ttl { flex: 1 1 0; width: auto !important; min-width: 0; margin: 0; font-size: 18px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #main #head #ttl br { display: none; }
+  #main #head > * { margin: 0 !important; }
+  #main #head > div:first-child { height: auto !important; min-height: 0 !important; padding: 0 !important; }
+  #main #head #ttl { height: auto !important; min-height: 0 !important; padding: 0 !important; display: block !important; }
+  #main #head #big { min-height: 0 !important; height: auto !important; padding: 0 !important; }
+  #main #head #ttl span ~ span::before { content: ' · '; color: var(--dim); font-weight: 400; }
+  #main #head #sum:empty { display: none; }
+  #main #head #src { flex: none; margin: 0 !important; padding: 0 !important; }
+  #main #head #src .lk { padding: 4px 10px; font-size: 13px; white-space: nowrap; }
+  #main #head #ntc { padding: 0 !important; border: 0 !important; min-height: 0 !important; gap: 8px; align-items: flex-start; }
+  #main #head #ntc #hdn { display: none !important; }
+  #main #head #ntc:not(:has(#msg:not(:empty))) { display: none !important; }
+  #main #head #ntc .bell { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+  #main #head #ntc .ntx p { font-size: 13px !important; line-height: 1.4; margin: 0; }
+  #main #head #big { flex-wrap: nowrap !important; gap: 12px !important; }
+  #main #head #big.hds .hdw { flex: 1 1 auto !important; min-width: 0; }
+  #main #head #big .hdl { flex-direction: row !important; align-items: baseline !important; gap: 6px !important; }
+  #main #head #big .hdv { font-size: 24px !important; min-width: 0 !important; }
+  #main #head #big .hdw .g-ra { width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  #main #head #hmn .btn { min-height: 38px; font-size: 14px; }
+  /* 휴대폰 맨 위: 로고, 언어(국기만), 로그인을 한 줄로 */
+  #top { gap: 8px 10px !important; padding: 8px 12px !important; }
+  #top h1 { flex: 0 0 auto !important; order: 0; width: auto !important; min-width: 0 !important; }
+  #top h1 img { height: 30px !important; }
+  #top #lgw { order: 2 !important; flex: 0 0 auto !important; }
+  #top #lgw > label { display: none; }
+  #top #lgw #lgb { min-height: 34px !important; width: auto !important; gap: 4px; padding: 0 6px !important; }
+  #top #lgw #lgb img, #top #lgw #lgb svg { height: 18px; width: auto; }
+  #top #usr { order: 1 !important; flex: 1 1 0 !important; justify-content: flex-end !important; width: auto !important; flex-direction: row !important; align-items: center !important; min-width: 0; }
+  #top #usr .usr-card { display: flex !important; max-width: 100%; align-items: center; gap: 6px; width: auto !important; min-width: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
+  #top #usr .usr-card b { display: block !important; flex: 0 1 auto; min-width: 3em; width: auto !important; max-width: 84px; font-size: 13px !important; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; padding: 0; border: 0; }
+  #top #usr .btn { flex: none; width: auto !important; min-height: 32px; padding: 2px 8px; font-size: 12.5px; }
   /* 휴대폰: 화면 본문 다단 배치를 한 줄로 쌓기 */
   #main #t-asc:not([hidden]), #main #t-tree:not([hidden]), #main #t-gem:not([hidden]), #main .tp .gv-eq, #main .tp .gv-d2, #main .tp .ba-g, #main .tp .an-x, #main .tp .hp, #main .tp .dp-k {
     display: grid !important;
@@ -17004,6 +17049,57 @@ button.fav.on {
   #main .tp .dp-w, #main .tp .an-b { overflow-x: auto; max-width: 100%; }
   #main #t-asc .board svg { width: 100% !important; max-width: 100%; height: auto !important; }
   #main #t-help .hp .btn { max-width: 100%; white-space: normal; }
+  /* 휴대폰 도움말: 목차를 누르면 그 목차 바로 아래에서 펼치고 접기 (목차와 본문을 번갈아 세움) */
+  #main #t-help:not([hidden]) .hp { display: flex !important; flex-direction: column; gap: 0 !important; height: auto; }
+  #t-help .hp-n, #t-help .hp-b { display: contents; }
+  #t-help .hp-n button { position: relative; padding: 14px 40px 14px 16px; border: 1px solid var(--line); border-bottom-width: 0; background: #1c2229; font-size: 15px; }
+  #t-help .hp-n button:first-child { border-radius: 8px 8px 0 0; }
+  #t-help .hp-n button::after { content: ''; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); opacity: .6; }
+  #t-help .hp-n [aria-selected='true']::after { transform: rotate(-135deg); margin-top: -1px; }
+  #t-help .hp-n [aria-selected='true'] { box-shadow: inset 4px 0 #ffd36a; }
+  #t-help .hp-a:not([hidden]) { display: block; padding: 14px 16px 16px; border: 1px solid var(--line); border-bottom-width: 0; background: #171c22; }
+  #t-help .hp-a h2 { display: none; }
+  #t-help .hp-n button:last-child, #t-help .hp-b .hp-a:last-child:not([hidden]) { border-bottom-width: 1px; }
+  #t-help .hp-n > :nth-child(1) { order: 2; }
+  #t-help .hp-b > :nth-child(1) { order: 3; }
+  #t-help .hp-n > :nth-child(2) { order: 4; }
+  #t-help .hp-b > :nth-child(2) { order: 5; }
+  #t-help .hp-n > :nth-child(3) { order: 6; }
+  #t-help .hp-b > :nth-child(3) { order: 7; }
+  #t-help .hp-n > :nth-child(4) { order: 8; }
+  #t-help .hp-b > :nth-child(4) { order: 9; }
+  #t-help .hp-n > :nth-child(5) { order: 10; }
+  #t-help .hp-b > :nth-child(5) { order: 11; }
+  #t-help .hp-n > :nth-child(6) { order: 12; }
+  #t-help .hp-b > :nth-child(6) { order: 13; }
+  #t-help .hp-n > :nth-child(7) { order: 14; }
+  #t-help .hp-b > :nth-child(7) { order: 15; }
+  #t-help .hp-n > :nth-child(8) { order: 16; }
+  #t-help .hp-b > :nth-child(8) { order: 17; }
+  #t-help .hp-n > :nth-child(9) { order: 18; }
+  #t-help .hp-b > :nth-child(9) { order: 19; }
+  #t-help .hp-n > :nth-child(10) { order: 20; }
+  #t-help .hp-b > :nth-child(10) { order: 21; }
+  #t-help .hp-n > :nth-child(11) { order: 22; }
+  #t-help .hp-b > :nth-child(11) { order: 23; }
+  #t-help .hp-n > :nth-child(12) { order: 24; }
+  #t-help .hp-b > :nth-child(12) { order: 25; }
+  #t-help .hp-n > :nth-child(13) { order: 26; }
+  #t-help .hp-b > :nth-child(13) { order: 27; }
+  #t-help .hp-n > :nth-child(14) { order: 28; }
+  #t-help .hp-b > :nth-child(14) { order: 29; }
+  #t-help .hp-n > :nth-child(15) { order: 30; }
+  #t-help .hp-b > :nth-child(15) { order: 31; }
+  #t-help .hp-n > :nth-child(16) { order: 32; }
+  #t-help .hp-b > :nth-child(16) { order: 33; }
+  #t-help .hp-n > :nth-child(17) { order: 34; }
+  #t-help .hp-b > :nth-child(17) { order: 35; }
+  #t-help .hp-n > :nth-child(18) { order: 36; }
+  #t-help .hp-b > :nth-child(18) { order: 37; }
+  #t-help .hp-n > :nth-child(19) { order: 38; }
+  #t-help .hp-b > :nth-child(19) { order: 39; }
+  #t-help .hp-n > :nth-child(20) { order: 40; }
+  #t-help .hp-b > :nth-child(20) { order: 41; }
   #main #t-gem .gqb .gq1, #main #t-gem .gqb .gqr { flex: 1 1 100%; }
   #main .tp .an-g { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   #main .tp .an-g > div { border-left: 0; }
@@ -17032,6 +17128,17 @@ button.fav.on {
   html[lang^=en] #bd .bd-t:not(.ad-u) td.v:nth-last-child(2)::before { content: 'Views '; }
   #bd .ad-u, #bd .gq-t { display: block; overflow-x: auto; }
   #bd .bd-h h2 { font-size: 20px; }
+  /* 휴대폰 패치 노트: 버전을 누르면 바로 아래에서 열고 닫기 */
+  #t-news .nw-ac { display: flex; flex-direction: column; gap: 8px; }
+  #t-news .nw-i { border: 1px solid var(--line); border-radius: 8px; background: var(--card, #1b2129); overflow: hidden; }
+  #t-news .nw-h { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 10px 14px; background: none; border: 0; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+  #t-news .nw-h b { font-size: 16px; }
+  #t-news .nw-h small { color: var(--dim); font-size: 13px; }
+  #t-news .nw-h .ch { margin-left: auto; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .15s; opacity: .7; }
+  #t-news .nw-h[aria-expanded='true'] .ch { transform: rotate(-135deg); }
+  #t-news .nw-h[aria-expanded='true'] { border-bottom: 1px solid var(--soft); }
+  #t-news .nw-i article { margin: 0; padding: 12px 16px 14px; border: 0; background: none; }
+  #t-news .nw-i article header h2, #t-news .nw-i article header time, #t-news .nw-i article header .nw-g.on { display: none; }
   /* 휴대폰 필수 퀘스트: 장 버튼 줄바꿈, 퀘스트 한 줄씩 카드 */
   #bd .bd-qt { flex-wrap: wrap; }
   #bd .bd-qt > button { flex: 1 1 calc(33.3% - 8px); min-width: 0; }
@@ -19005,7 +19112,7 @@ dialog .row > .btn, .bd-row > .btn, .bd-nav > .btn, .bd-act .r > .btn, .bd-h .bt
 <div id="form" hidden><div><label for="cls">직업</label><select id="cls"></select></div><div><label for="asc">전직</label><select id="asc"></select></div>
 <div id="skw"><span class="lab" id="skn">주력 스킬</span><button id="skb" aria-labelledby="skn skb" aria-expanded="false" aria-controls="skp"></button><div id="skp" hidden><input id="skq" aria-label="스킬 검색" placeholder="스킬·속성 검색" autocomplete="off"><div id="skl"></div></div></div>
 <div class="xt"><label for="wep">무기</label><select id="wep"></select></div><div class="xt"><label for="sty">성향</label><select id="sty"><option value="off">화력</option><option value="bal">균형</option><option value="def">생존</option></select></div>
-<div class="xt"><label for="lv">목표 레벨</label><select id="lv"></select></div><div class="xt" id="lgw"><label for="lang" id="lgn">언어</label><select id="lang"><option value="ko">한국어</option><option value="en">English</option></select><button id="lgb" aria-haspopup="listbox" aria-expanded="false" aria-controls="lgl"></button><div id="lgl" role="listbox" aria-labelledby="lgn" hidden></div></div><button id="more" aria-expanded="false">무기, 성향, 레벨, 언어 설정</button></div><div id="usr" hidden></div></header>
+<div class="xt"><label for="lv">목표 레벨</label><select id="lv"></select></div><div class="xt" id="lgw"><label for="lang" id="lgn">언어</label><select id="lang"><option value="ko">한국어</option><option value="en">English</option></select><button id="lgb" aria-haspopup="listbox" aria-expanded="false" aria-controls="lgl"></button><div id="lgl" role="listbox" aria-labelledby="lgn" hidden></div></div><button id="more" aria-expanded="false">무기, 성향, 레벨, 언어 설정</button></div><div id="usr" hidden></div><button type="button" id="mfb" aria-expanded="false" aria-controls="form"><span id="mft"></span><i class="ch" aria-hidden="true"></i></button></header>
 <div id="skel" aria-hidden="true"><div class="sk1"><i style="width:220px"></i><i style="width:340px"></i></div><div class="sk2"><div><i style="width:90%"></i><i style="width:70%"></i><i style="width:80%"></i><i style="width:65%"></i><i style="width:85%"></i><i style="width:60%"></i><i style="width:75%"></i></div><div><i style="width:30%"></i><i style="width:100%"></i><i style="width:100%"></i><i style="width:62%"></i><i style="width:100%"></i><i style="width:88%"></i><i style="width:40%"></i><i style="width:100%"></i></div></div></div>
 <main id="main" hidden>
 <div id="head"><div><h2 id="ttl"></h2><p class="dim" id="sum"></p><p id="src"></p></div><div id="ntc" role="group" aria-label="알림"><svg class="bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2a1.6 1.6 0 0 0-1.6 1.7A6.6 6.6 0 0 0 5.4 10.3v4.2L3.6 17.2c-.4.7.1 1.5.9 1.5h15c.8 0 1.3-.8.9-1.5l-1.8-2.7v-4.2a6.6 6.6 0 0 0-5-6.4A1.6 1.6 0 0 0 12 2.2ZM9.5 20a2.6 2.6 0 0 0 5 0Z"/></svg><div class="ntx"><p id="msg" role="status"></p><p id="hdn"></p></div></div><div id="big"></div><div class="row" id="hmn"><div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">불러오기·저장 ▾</button><div class="hmu" role="menu" hidden><button role="menuitem" class="btn" id="imp">PoB 불러오기</button><button role="menuitem" class="btn" id="pob">PoB 내보내기</button><button role="menuitem" class="btn" id="svb">PoB 저장</button><button role="menuitem" class="btn" id="game">빌드 파일</button></div></div><div class="hmw" id="hms"><button class="btn on" aria-haspopup="menu" aria-expanded="false">설정 ▾</button><div class="hmu" role="menu" hidden><button role="menuitem" class="btn" id="trb">거래소 설정</button><button role="menuitem" class="btn" id="thm">디자인: 기본</button><button role="menuitem" class="btn" id="org" data-un="0" hidden>빌드 되돌리기</button><button role="menuitem" class="btn x" id="rst">초기화</button><button role="menuitem" class="btn x" id="cch">장비 캐시 초기화</button></div></div></div></div>

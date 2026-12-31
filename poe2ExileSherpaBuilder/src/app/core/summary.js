@@ -18,7 +18,7 @@ function head() {
   }
   // 직업, 전직, 레벨을 세 줄로 쌓는다
   // 새로 만들기 단계에서는 빈칸으로 둔다
-  $('ttl').innerHTML = S.nw ? '' : `${esc(cn(D.C[S.cls].n))}<br>${esc(cn(S.asc))}<br>LEVEL-${S.lv}`;
+  $('ttl').innerHTML = S.nw ? '' : `<span>${esc(cn(D.C[S.cls].n))}</span><br><span>${esc(cn(S.asc))}</span><br><span>LEVEL-${S.lv}</span>`;
   $('sum').textContent = '';
   hdDps();
 }

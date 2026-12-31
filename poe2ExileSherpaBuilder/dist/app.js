@@ -737,6 +737,17 @@ MOBQ.addEventListener?.('change', () => {
   mnZoom();
   tabs();
 });
+
+// 휴대폰: 직업·전직·주력 스킬·무기·성향·목표 레벨은 버튼 하나에 모아 두고, 누르면 바로 아래에 펼친다
+function mfUp() {
+  const v = id => $(id)?.selectedOptions?.[0]?.text || '',
+    k = $('skb').querySelector('small') ? $('skb').querySelector('.gr')?.textContent.trim() || '' : '';
+  $('mft').textContent = (S.nw ? '' : [v('cls'), v('asc'), k].filter(Boolean).join(' · ')) || '직업·전직·주력 스킬 고르기';
+}
+$('mfb').addEventListener('click', () => {
+  const o = $('top').classList.toggle('mfo');
+  $('mfb').setAttribute('aria-expanded', o);
+});
 // ---- 언어 메뉴: PC에서는 국기만 나오는 목록을 쓴다. 실제 값은 숨긴 select#lang이 갖는다. 이름은 화면 읽기용 alt
 const LGF = { ko: 'kr', en: 'gb' },
   lgImg = o => `<img src="${AT}flag-${LGF[o.value]}.svg" width="24" height="16" alt="${esc(o.text)}">`,
@@ -795,6 +806,7 @@ function form() {
   form0();
   nwUp();
   nmUp();
+  mfUp();
 }
 // 가이드에서 주력 스킬을 아직 안 고른 구간(S.nm). 계산용 스킬은 숨어 있고 화면에는 안 보인다
 function nmUp() {
@@ -1265,7 +1277,7 @@ function head() {
   }
   // 직업, 전직, 레벨을 세 줄로 쌓는다
   // 새로 만들기 단계에서는 빈칸으로 둔다
-  $('ttl').innerHTML = S.nw ? '' : `${esc(cn(D.C[S.cls].n))}<br>${esc(cn(S.asc))}<br>LEVEL-${S.lv}`;
+  $('ttl').innerHTML = S.nw ? '' : `<span>${esc(cn(D.C[S.cls].n))}</span><br><span>${esc(cn(S.asc))}</span><br><span>LEVEL-${S.lv}</span>`;
   $('sum').textContent = '';
   hdDps();
 }
@@ -19860,9 +19872,16 @@ $('t-help').addEventListener('click', e => {
   const b = e.target.closest('[data-hp]'),
     g = e.target.closest('[data-hg]');
   if (b) {
+    // 휴대폰: 목차를 누르면 바로 아래에서 열고, 열린 목차를 다시 누르면 닫는다
+    if (MOB() && b.getAttribute('aria-selected') === 'true' && !$('hp-' + b.dataset.hp).hidden) {
+      b.setAttribute('aria-selected', 'false');
+      $('hp-' + b.dataset.hp).hidden = true;
+      return;
+    }
     for (const z of $('t-help').querySelectorAll('[data-hp]')) z.setAttribute('aria-selected', z === b);
     for (const z of $('t-help').querySelectorAll('.hp-a')) z.hidden = z.id !== 'hp-' + b.dataset.hp;
     $('t-help').querySelector('.hp-b').scrollTop = 0;
+    if (MOB()) b.scrollIntoView({ block: 'nearest' });
   }
   if (g) {
     const v = g.dataset.hg;
@@ -19873,6 +19892,12 @@ $('t-help').addEventListener('click', e => {
     tabGo(v).then(() => $('b-' + curT())?.focus());
   }
 });
+
+// 휴대폰에서 처음 열면 목차만 보이게 모두 닫아 둔다
+if (MOB()) {
+  for (const z of $('t-help').querySelectorAll('[data-hp]')) z.setAttribute('aria-selected', 'false');
+  for (const z of $('t-help').querySelectorAll('.hp-a')) z.hidden = true;
+}
 // ---- 패치 노트. 글은 notes.ko.txt, notes.en.txt에 있다. "# 버전 | 날짜 | 분류", 다음 줄은 요약, "## 소제목", "- 항목"
 let NW = null,
   nwP = null;
@@ -19928,8 +19953,28 @@ function news() {
     art = (z, i) => `<article id="nw-${i}"><header><h2>Ver ${esc(z.v)}</h2><time>${esc(z.d)}</time>${z.g.map(g => `<span class="nw-g">${esc(g)}</span>`).join('')}${i ? '' : '<span class="nw-g on">최신</span>'}</header>${z.p.map(p => `<p class="nw-p">${esc(p)}</p>`).join('')}${z.s.map(s => `<h3>${esc(s.t)}</h3><ul>${s.i.map(q => `<li>${esc(q)}</li>`).join('')}</ul>`).join('')}</article>`;
   // 최근 10개만 보여 준다. 전체 기록은 notes 파일에 남는다
   const list = f => NW.slice(0, 10).map(f).join('');
+  // 휴대폰: 버전을 누르면 그 바로 아래에서 열고 닫는다
+  if (MOB()) {
+    el.innerHTML = `<div class="nw-ac">${NW.slice(0, 10)
+      .map(
+        (z, i) =>
+          `<div class="nw-i"><button type="button" class="nw-h" data-nwt="${i}" aria-expanded="false" aria-controls="nw-${i}"><b>Ver ${esc(z.v)}</b><small>${esc(z.d)}</small>${i ? '' : '<span class="nw-g on">최신</span>'}<i class="ch" aria-hidden="true"></i></button>${art(z, i).replace('<article ', '<article hidden ')}</div>`
+      )
+      .join('')}</div>`;
+    return;
+  }
   el.innerHTML = `<div class="nw-w"><nav class="nw-n" aria-label="버전 목록">${list(btn)}</nav><div class="nw-b" tabindex="0">${list(art)}</div></div>`;
 }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-nwt]');
+  if (!b) return;
+  const a = $('nw-' + b.dataset.nwt),
+    on = b.getAttribute('aria-expanded') !== 'true';
+  b.setAttribute('aria-expanded', on);
+  if (a) a.hidden = !on;
+});
+// 휴대폰과 PC 폭을 오가면 패치 노트 모양도 바꾼다
+MOBQ.addEventListener('change', () => news());
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-nw]');
   if (b) {
@@ -29937,11 +29982,12 @@ const scView = v => {
   return true;
 };
 // 저장된 화면이나 미뤄 둔 화면에서 무언가를 누르거나 바꾸면, 먼저 빌드를 계산하고 실제 화면으로 바꾼다
+// 휴대폰 메뉴 버튼(#mbar), 선택 칸 모음 버튼(#mfb), 패치 노트는 화면만 여닫으므로 첫 터치를 가로채지 않는다
 for (const ev of ['click', 'input', 'change'])
   document.addEventListener(
     ev,
     e => {
-      if (!bootLater || !e.target.closest || e.target.closest('#tabs, #bd, #usr, #lang, dialog')) return;
+      if (!bootLater || !e.target.closest || e.target.closest('#tabs, #bd, #usr, #lang, dialog, #mbar, #mfb, #t-news')) return;
       if (!e.target.closest('#main, #top, #head')) return;
       e.preventDefault();
       e.stopImmediatePropagation();

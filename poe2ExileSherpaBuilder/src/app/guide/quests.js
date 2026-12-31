@@ -97,9 +97,16 @@ $('t-help').addEventListener('click', e => {
   const b = e.target.closest('[data-hp]'),
     g = e.target.closest('[data-hg]');
   if (b) {
+    // 휴대폰: 목차를 누르면 바로 아래에서 열고, 열린 목차를 다시 누르면 닫는다
+    if (MOB() && b.getAttribute('aria-selected') === 'true' && !$('hp-' + b.dataset.hp).hidden) {
+      b.setAttribute('aria-selected', 'false');
+      $('hp-' + b.dataset.hp).hidden = true;
+      return;
+    }
     for (const z of $('t-help').querySelectorAll('[data-hp]')) z.setAttribute('aria-selected', z === b);
     for (const z of $('t-help').querySelectorAll('.hp-a')) z.hidden = z.id !== 'hp-' + b.dataset.hp;
     $('t-help').querySelector('.hp-b').scrollTop = 0;
+    if (MOB()) b.scrollIntoView({ block: 'nearest' });
   }
   if (g) {
     const v = g.dataset.hg;
@@ -110,3 +117,9 @@ $('t-help').addEventListener('click', e => {
     tabGo(v).then(() => $('b-' + curT())?.focus());
   }
 });
+
+// 휴대폰에서 처음 열면 목차만 보이게 모두 닫아 둔다
+if (MOB()) {
+  for (const z of $('t-help').querySelectorAll('[data-hp]')) z.setAttribute('aria-selected', 'false');
+  for (const z of $('t-help').querySelectorAll('.hp-a')) z.hidden = true;
+}

@@ -162,3 +162,14 @@ MOBQ.addEventListener?.('change', () => {
   mnZoom();
   tabs();
 });
+
+// 휴대폰: 직업·전직·주력 스킬·무기·성향·목표 레벨은 버튼 하나에 모아 두고, 누르면 바로 아래에 펼친다
+function mfUp() {
+  const v = id => $(id)?.selectedOptions?.[0]?.text || '',
+    k = $('skb').querySelector('small') ? $('skb').querySelector('.gr')?.textContent.trim() || '' : '';
+  $('mft').textContent = (S.nw ? '' : [v('cls'), v('asc'), k].filter(Boolean).join(' · ')) || '직업·전직·주력 스킬 고르기';
+}
+$('mfb').addEventListener('click', () => {
+  const o = $('top').classList.toggle('mfo');
+  $('mfb').setAttribute('aria-expanded', o);
+});

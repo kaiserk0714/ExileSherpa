@@ -1,4 +1,4 @@
-# 1.75.38 | 2027-01-01 | Fix
+# 1.76.0 | 2027-01-01 | Fix
 ## Builds
 - Fixed gear Spirit being assumed at 50-100 regardless of level (now capped to what items of that level can roll; quest Spirit first, gear only covers a worthwhile shortfall)
 - Added the 9 skill slot limit of the Skills panel (main, helper and Spirit skills combined)

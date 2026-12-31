@@ -28620,6 +28620,7 @@ function bdMenu() {
   box.insertAdjacentHTML('afterbegin', `<button type="button" role="tab" class="solo bd-ng" data-bd="build_notice" aria-selected="${!!bdOn && bdV.board === 'build_notice'}">${BD_NAME.build_notice}</button>`);
   if (bdOn) box.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-selected', 'false'));
   if (bdOn) box.querySelectorAll('.tgp[data-mg]').forEach(h => h.classList.remove('cur')); // 게시판을 볼 때는 탭 묶음에 현재 표시를 두지 않는다
+  mnCur(); // 휴대폰 메뉴 옆 지금 위치
 }
 // 쓰던 내용이 있으면 화면을 옮기기 전에 묻는다
 function bdLeave() {
@@ -29303,7 +29304,7 @@ const bdQuest = v => {
     [t, Q] = GQ[n],
     pt = Q.filter(q => q[3] === 'pt').length * 2,
     etc = Q.filter(q => q[3] !== 'pt').map(q => q[2]);
-  return `${bdBand('필수 퀘스트', '<span class="dim bd-qn">캐릭터에 영구로 남는 보상만 모음. 레벨링 가이드는 구간 끝 레벨까지 받은 것으로 계산함</span>', '')}<div class="ba-t bd-qt" role="tablist" aria-label="장">${GQ.map(([c], i) => `<button type="button" role="tab" data-qc="${i}" aria-selected="${i === n}">${c}</button>`).join('')}</div><section class="bd-card bd-qd"><h3>${t} 진행</h3><p>${Q.map(q => q[0]).filter((z, i, A) => A.indexOf(z) === i).join(' → ')} 순서로 진행함.</p><p>${[pt ? `패시브 +${pt}` : '', ...etc].filter(Boolean).join(', ')} 획득.${Q.filter(q => q[5]).map(q => ` ${q[0]}: ${q[5]}.`).join('')}</p></section><section class="bd-card bd-ql"><table class="spu"><tr><th>지역</th><th>할 일</th><th>보상</th><th>지역 레벨</th><th>고를 것</th></tr>${Q.map(q => `<tr><td><b>${q[0]}</b></td><td>${q[1]}</td><td><b class="w ${q[3]}">${q[2]}</b></td><td>${q[4]}</td><td class="dim">${q[5] || '-'}</td></tr>`).join('')}</table></section>`;
+  return `${bdBand('필수 퀘스트', '<span class="dim bd-qn">캐릭터에 영구로 남는 보상만 모음. 레벨링 가이드는 구간 끝 레벨까지 받은 것으로 계산함</span>', '')}<div class="ba-t bd-qt" role="tablist" aria-label="장">${GQ.map(([c], i) => `<button type="button" role="tab" data-qc="${i}" aria-selected="${i === n}">${c}</button>`).join('')}</div><section class="bd-card bd-qd"><h3>${t} 진행</h3><p>${Q.map(q => q[0]).filter((z, i, A) => A.indexOf(z) === i).join(' → ')} 순서로 진행함.</p><p>${[pt ? `패시브 +${pt}` : '', ...etc].filter(Boolean).join(', ')} 획득.${Q.filter(q => q[5]).map(q => ` ${q[0]}: ${q[5]}.`).join('')}</p></section><section class="bd-card bd-ql"><table class="spu"><tr><th>지역</th><th>할 일</th><th>보상</th><th>지역 레벨</th><th>고를 것</th></tr>${Q.map(q => `<tr><td><b>${q[0]}</b></td><td>${q[1]}</td><td><b class="w ${q[3]}">${q[2]}</b></td><td>${q[4]}</td><td class="dim${q[5] ? '' : ' no'}">${q[5] || '-'}</td></tr>`).join('')}</table></section>`;
 };
 bdEl.addEventListener('click', e => {
   const b = e.target.closest('[data-qc]');

@@ -15140,7 +15140,7 @@ div.sm {
 .bd-foot { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid #353c46; padding-top: 12px; margin-top: 8px; }
 .bd-foot .q { opacity: 0.7; }
 #bd select#bd-tg { flex: 1; min-width: 0; margin: 4px 0 12px; }
-#main.bdm > :not(#head):not(#tabs):not(#bd) { display: none !important; }
+#main.bdm > :not(#head):not(#tabs):not(#bd):not(#mbar) { display: none !important; }
 #bd { grid-column: 2; grid-row: 2 / -1; overflow: auto; padding: 24px 32px; min-width: 0; }
 .bd-w { max-width: 1350px; }
 .bd-h { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; }
@@ -17001,6 +17001,46 @@ button.fav.on {
   #main .tp .an-g { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   #main .tp .an-g > div { border-left: 0; }
   #main .tp .an-g > div:nth-child(even) { border-left: 1px solid var(--soft); }
+  /* 휴대폰 게시판: 표를 글 한 줄씩 카드로 */
+  #main #bd { padding: 14px 12px; overflow: visible; }
+  #bd .bd-t:not(.ad-u), #bd .bd-t:not(.ad-u) > tbody { display: block; table-layout: auto; border: 0; }
+  #bd .bd-t:not(.ad-u) thead, #bd .bd-t:not(.ad-u) tr:has(> th) { display: none; }
+  #bd .bd-t:not(.ad-u) tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 8px; }
+  #bd .bd-t:not(.ad-u) td { display: block; width: auto !important; height: auto !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; font-size: 12.5px; color: var(--dim); white-space: nowrap; }
+  #bd .bd-t:not(.ad-u) td.d { font-size: 12.5px; line-height: inherit; }
+  #bd .bd-t:not(.ad-u) td.d .dt, #bd .bd-t:not(.ad-u) td.d .tm { display: inline; }
+  #bd .bd-t:not(.ad-u) td.d .tm { margin-left: 4px; }
+  #bd .bd-t:not(.ad-u) tr.pin { background: rgba(224, 176, 60, 0.08); }
+  #bd .bd-t:not(.ad-u) td:has(> .t) { order: -1; flex: 1 1 100%; display: flex !important; align-items: baseline; gap: 4px; min-width: 0; font-size: 15px; color: var(--ink); white-space: nowrap; }
+  #bd .bd-t:not(.ad-u) td > .t { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #bd .bd-t:not(.ad-u) td:has(> .t) > :not(.t) { flex: none; margin-left: 0; }
+  #bd .bd-t:not(.ad-u) td.n:not(:has(.bd-badge)) { display: none; }
+  #bd .bd-t:not(.ad-u) td.n, #bd .bd-t:not(.ad-u) td.c-st, #bd .bd-t:not(.ad-u) td.c-tg { order: -2; }
+  #bd .bd-t:not(.ad-u) td.c-tg:not(:has(button)) { display: none; }
+  #bd .bd-t:not(.ad-u) td.c-tg button { max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+  #bd .bd-t:not(.ad-u) td.s { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  #bd .bd-t:not(.ad-u) td.v:last-child::before { content: '추천 '; }
+  #bd .bd-t:not(.ad-u) td.v:nth-last-child(2)::before { content: '조회 '; }
+  html[lang^=en] #bd .bd-t:not(.ad-u) td.v:last-child::before { content: 'Likes '; }
+  html[lang^=en] #bd .bd-t:not(.ad-u) td.v:nth-last-child(2)::before { content: 'Views '; }
+  #bd .ad-u, #bd .gq-t { display: block; overflow-x: auto; }
+  #bd .bd-h h2 { font-size: 20px; }
+  /* 휴대폰 필수 퀘스트: 장 버튼 줄바꿈, 퀘스트 한 줄씩 카드 */
+  #bd .bd-qt { flex-wrap: wrap; }
+  #bd .bd-qt > button { flex: 1 1 calc(33.3% - 8px); min-width: 0; }
+  #bd .bd-ql { padding: 8px; }
+  #bd .bd-ql .spu, #bd .bd-ql .spu > tbody { display: block; width: 100%; }
+  #bd .bd-ql .spu tr:has(> th) { display: none; }
+  #bd .bd-ql .spu tr { display: flex; height: auto !important; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 10px 8px; border-bottom: 1px solid var(--soft); }
+  #bd .bd-ql .spu td { display: block; width: auto !important; padding: 0 !important; border: 0 !important; text-align: left !important; white-space: nowrap; }
+  #bd .bd-ql .spu td:nth-child(2) { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  #bd .bd-ql .spu td:nth-child(3) { flex: 1 1 100%; white-space: normal; }
+  #bd .bd-ql .spu td:nth-child(4), #bd .bd-ql .spu td:nth-child(5) { font-size: 12.5px; color: var(--dim); }
+  #bd .bd-ql .spu td:nth-child(4)::before { content: '지역 레벨 '; }
+  html[lang^=en] #bd .bd-ql .spu td:nth-child(4)::before { content: 'Area level '; }
+  #bd .bd-ql .spu td.no { display: none; }
+  #bd .bd-ql .spu tr:last-child { border-bottom: 0; }
+  #bd .bd-sr { display: flex; gap: 8px; width: 100%; }
   #main #t-gear[data-m='1'] .gn-i { flex: none; height: auto; min-height: 0; container-type: inline-size; padding: 12px 0; }
   #main #t-gear[data-m='1'] .gn-i .gv-grid, :root[data-theme=gold] #main #t-gear[data-m='1'] .gn-i .gv-grid { --u: min(56px, calc((100cqw - 69px) / 8)); }
   /* 패치 노트: 목록과 본문을 위아래로 */

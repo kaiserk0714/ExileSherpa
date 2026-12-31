@@ -1,3 +1,11 @@
+# 1.75.10 | 2026-12-31 | Fix
+## Phone community boards
+- On phones, the Notice, Free Board, Build Showcase, Build Q&A and Bug Report lists now show one card per post. The table header row and regular post numbers are hidden
+- Titles fit on one line and long ones end with an ellipsis. The comment count follows the title
+- Author, date and time, views and likes show on one line under the title. Pinned, status, answer status and tagged build sit above the title
+- Required Quests act buttons wrap three per row, and the quest table shows as cards: area and task, reward, then area level
+- Fixed the Menu bar disappearing when a board was open. The current board name now shows next to Menu
+
 # 1.75.9 | 2026-12-31 | Fix
 ## Phone layout (responsive step 2)
 - Fixed scrolling on phones so the whole page scrolls. The menu bar stays at the top

@@ -4321,5 +4321,10 @@
 "주력 스킬 빼기": "Remove main skill",
 "주력 스킬 없이 쓰는 구간이면 빼 두세요": "Remove it if this stage uses no main skill",
 "§레벨까지 낄 수 있는 추천 장비를 채웠어요: §.§ 부위를 누르면 고칠 수 있어요.": "Filled in recommended gear usable up to level §: §.§ Click a slot to change it.",
-"주력 스킬이 없어서 생명력, 방어, 저항 위주로 골랐어요.": "With no main skill, picked for life, defences and resistances."
+"주력 스킬이 없어서 생명력, 방어, 저항 위주로 골랐어요.": "With no main skill, picked for life, defences and resistances.",
+"미가공 보조 젬 지역 §레벨부터 드롭 (§)": "Uncut support gem drops from area level § (§)",
+"이 구간에서 쓸 주력 스킬을 고르세요. 주력 스킬 없이 쓰는 구간이면 비워 둬도 돼요.": "Pick the main skill for this stage. Leave it empty if this stage uses no main skill.",
+"지역 §레벨부터 드롭": "Drops from area level §",
+"지역 §레벨부터 드롭, §구간 주력 스킬": "Drops from area level §, main skill in stage §",
+"지역 §레벨부터 드롭, §구간에서 추가": "Drops from area level §, added in stage §"
 }

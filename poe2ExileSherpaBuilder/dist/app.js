@@ -805,13 +805,13 @@ function list() {
       return;
     const w = E.weaponsFor(g, cls, S.asc),
       u = users(g.n);
-    (g.gr ? R : GM && gemLv(g) > S.lv ? Z : u >= E.MINN ? C : home.includes(w[0]) ? A : B).push([g, i, w, u]);
+    (g.gr ? R : u >= E.MINN ? C : home.includes(w[0]) ? A : B).push([g, i, w, u]);
   });
   const f = L =>
     L.sort((a, b) => b[3] - a[3] || gn(a[0]).localeCompare(gn(b[0]), 'ko'))
       .map(
         ([g, i, w, u]) =>
-          `<button data-v="${i}" class="${i === S.main && !S.nw && !S.nm ? 'on' : ''}"><span class="gr">${esc(gn(g))}</span><small class="el" style="--e:${EC[elOf(g)]}">${ek(elOf(g))}</small><small class="dim wp">${GM && gemLv(g) > S.lv ? `${gemLv(g)}레벨부터` : u >= E.MINN ? `${u.toLocaleString()}명 사용` : w.length > 3 ? '무기 자유' : w.map(wn).join(', ')}</small></button>`
+          `<button data-v="${i}" class="${i === S.main && !S.nw && !S.nm ? 'on' : ''}"><span class="gr">${esc(gn(g))}</span><small class="el" style="--e:${EC[elOf(g)]}">${ek(elOf(g))}</small><small class="dim wp">${u >= E.MINN ? `${u.toLocaleString()}명 사용` : w.length > 3 ? '무기 자유' : w.map(wn).join(', ')}</small></button>`
       )
       .join('');
   $('skl').innerHTML =
@@ -5669,7 +5669,7 @@ function gems() {
   $('gL').innerHTML = gLeft(c);
   $('gC').innerHTML =
     GM && S.nm && !c.z
-      ? `<section class="gbx ghd"><h2>${gyV ? '이 구간에는 주력 스킬이 없어요' : '주력 스킬을 아직 안 정했어요'}</h2>${gyV ? '' : `<p class="dim">${S.lv}레벨에 쓸 수 있는 스킬을 고르세요. 원하는 주력 스킬을 아직 못 쓰면 비워 두고, 쓸 수 있는 구간에서 고르면 돼요.</p><button class="btn on" data-gmp="1">주력 스킬 고르기</button>`}</section>`
+      ? `<section class="gbx ghd"><h2>${gyV ? '이 구간에는 주력 스킬이 없어요' : '주력 스킬을 아직 안 정했어요'}</h2>${gyV ? '' : `<p class="dim">이 구간에서 쓸 주력 스킬을 고르세요. 주력 스킬 없이 쓰는 구간이면 비워 둬도 돼요.</p><button class="btn on" data-gmp="1">주력 스킬 고르기</button>`}</section>`
       : gMid(c);
   gwDraw(c);
   for (const [i, y] of P) $(i).scrollTop = y;
@@ -5991,7 +5991,7 @@ const roj = w => {
       up = L => L,
       X9 = [];
     const li = g =>
-        `<li class="grc">${gIc(g)}<div class="gr"><b>${gl(g)}</b><p>${esc((S.lang === 'en' ? g.d : TIPS && TIPS.G[g.n]) || roleOf(g))}</p><div class="gts">${tagH(g)}${GM && gemLv(g) > S.lv ? `<span class="gtg">${gemLv(g)}레벨 젬</span>` : ''}<span class="gtg">${E.weaponsFor(g, D.C[S.cls].n, S.asc).slice(0, 3).map(wn).join(', ')}</span></div></div><div class="grb"><button class="btn" data-gmn="${esc(g.n)}">주력으로</button></div></li>`,
+        `<li class="grc">${gIc(g)}<div class="gr"><b>${gl(g)}</b><p>${esc((S.lang === 'en' ? g.d : TIPS && TIPS.G[g.n]) || roleOf(g))}</p><div class="gts">${tagH(g)}<span class="gtg">${E.weaponsFor(g, D.C[S.cls].n, S.asc).slice(0, 3).map(wn).join(', ')}</span></div></div><div class="grb"><button class="btn" data-gmn="${esc(g.n)}">주력으로</button></div></li>`,
       sec = (t, L) =>
         L.length
           ? `<h4>${t} <small class="dim">${L.length}개</small></h4><ul>${L.slice(0, GU.n).map(li).join('')}</ul>${L.length > GU.n ? `<button class="btn gmr" data-gmr="1">${L.length - GU.n}개 더 보기</button>` : ''}`
@@ -16580,7 +16580,8 @@ const GSG = [
   ],
   gySg0 = () => GSG.map(([f, t, n]) => ({ f, t, n, cm: {}, alt: {} }));
 // 구간 첫 레벨에는 아직 못 쓰는 젬에 붙이는 표시
-const lvFr = n => (GM && gyL && n > gySg().f && lvOk(n) ? ` <i class="lvf">${n}레벨부터</i>` : '');
+// 젬 레벨은 드롭 조건이라 'N레벨부터' 표시는 붙이지 않는다
+const lvFr = () => '';
 const gyNew = () => ({ n: '', c: D.C[S.cls].n, a: S.asc, m: '', nw: 1, P: [], sg: gySg0() });
 const gyDel = s => {
     for (const k of ['st', 'sm']) delete s[k];
@@ -22964,17 +22965,17 @@ function lsEv() {
       if (seen.has(g.n)) return;
       seen.add(g.n);
       const l = gemLv(g);
-      if (l > s.f) put(l, 'g', sg(g, '사용 가능'));
+      if (l > s.f) put(l, 'g', sg(g, `지역 ${l}레벨부터 드롭`));
     };
   if (!S.nm) add(r.P.g);
   Z.forEach(z => add(z.g));
-  if (nx) put(nx.v, 'm', sg(nx.g, `사용 가능, ${gyQ + 2}구간 주력 스킬`));
+  if (nx) put(nx.v, 'm', sg(nx.g, `지역 ${nx.v}레벨부터 드롭, ${gyQ + 2}구간 주력 스킬`));
   {
     const p = gyG().sg[gyQ + 1];
     if (p?.sm && p.st)
       for (const q of p.sm.sk) {
         const g = gyGem(q[0]);
-        if (g && !seen.has(g.n) && g !== nx?.g && gemLv(g) > s.f) put(gemLv(g), 'g', sg(g, `사용 가능, ${gyQ + 2}구간에서 추가`));
+        if (g && !seen.has(g.n) && g !== nx?.g && gemLv(g) > s.f) put(gemLv(g), 'g', sg(g, `지역 ${gemLv(g)}레벨부터 드롭, ${gyQ + 2}구간에서 추가`));
       }
   }
   const P = new Map(),
@@ -22994,7 +22995,7 @@ function lsEv() {
     put(
       q.l,
       's',
-      `<span class="ls-g">${sIc(q.s)}<b data-gt="${esc(q.s.n)}">${esc(gn(q.s))}</b><small>보조 젬 사용 가능 (${esc(q.w.join(', '))})</small></span>`
+      `<span class="ls-g">${sIc(q.s)}<b data-gt="${esc(q.s.n)}">${esc(gn(q.s))}</b><small>미가공 보조 젬 지역 ${q.l}레벨부터 드롭 (${esc(q.w.join(', '))})</small></span>`
     );
   K.GL.forEach((l, i) => {
     if (l > s.f) put(l, 'l', `<span class="ls-g"><small>스킬 젬 레벨</small><b>${i} → ${i + 1}</b></span>`);
@@ -23030,9 +23031,16 @@ function lsDraw() {
         .join('\n');
   b.innerHTML = `<div class="ls-t"><b class="ls-h">레벨별 변경점</b><button class="btn" data-ls="${v - 1}" aria-label="1레벨 아래"${v > s.f ? '' : ' disabled'}>◀</button><div class="ls-s"><input type="range" id="lsr" min="${s.f}" max="${s.t}" step="1" value="${v}" aria-label="확인할 레벨" aria-valuetext="${v}레벨${big(v) ? `, ${tx(v)}` : ''}"><div class="ls-l">${W.map(l => `<button data-ls="${l}" style="left:${((l - s.f) / n) * 100}%" class="${l === v ? 'on' : ''}${big(l) ? ' ev' : M.has(l) ? ' lv' : ''}"${big(l) ? ` title="${tx(l)}"` : ''}>${l}</button>`).join('')}</div></div><button class="btn" data-ls="${v + 1}" aria-label="1레벨 위"${v < s.t ? '' : ' disabled'}>▶</button>${nx && v >= nx.v && !gyV ? `<button class="btn on" data-gd="cut" data-v="${nx.v}">${esc(gn(nx.g))}: ${nx.v}레벨부터 쓰도록 구간 나누기</button>` : bf && !gyV ? `<button class="btn on" data-gd="back">${gyNm({ f: s.f, t: bf.v - 1 })}레벨은 ${esc(gn(bf.o))}${roj(gn(bf.o))} 되돌리기</button>` : ''}</div>`;
 }
-// 아직 못 쓰는 젬은 흐리게
+// 젬의 레벨은 그 젬이 드롭되기 시작하는 지역 레벨이지 착용 조건이 아니다. 그래서 흐리게 하거나 'N레벨부터'를 붙이지 않는다
 function lsMark() {
   if (!lsOn() || !$('gL')) return;
+  {
+    const d = $('gC')?.querySelector('.gdp small'),
+      s9 = gySg(),
+      v9 = lsAt();
+    if (d && v9 < s9.t && d.textContent) d.insertAdjacentHTML('beforeend', `<br>${s9.t}레벨 기준`);
+    return;
+  }
   const v = lsAt(),
     all = [...r.F, ...r.S.use],
     off = (el, l) => {

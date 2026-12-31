@@ -61,13 +61,13 @@ function list() {
       return;
     const w = E.weaponsFor(g, cls, S.asc),
       u = users(g.n);
-    (g.gr ? R : GM && gemLv(g) > S.lv ? Z : u >= E.MINN ? C : home.includes(w[0]) ? A : B).push([g, i, w, u]);
+    (g.gr ? R : u >= E.MINN ? C : home.includes(w[0]) ? A : B).push([g, i, w, u]);
   });
   const f = L =>
     L.sort((a, b) => b[3] - a[3] || gn(a[0]).localeCompare(gn(b[0]), 'ko'))
       .map(
         ([g, i, w, u]) =>
-          `<button data-v="${i}" class="${i === S.main && !S.nw && !S.nm ? 'on' : ''}"><span class="gr">${esc(gn(g))}</span><small class="el" style="--e:${EC[elOf(g)]}">${ek(elOf(g))}</small><small class="dim wp">${GM && gemLv(g) > S.lv ? `${gemLv(g)}레벨부터` : u >= E.MINN ? `${u.toLocaleString()}명 사용` : w.length > 3 ? '무기 자유' : w.map(wn).join(', ')}</small></button>`
+          `<button data-v="${i}" class="${i === S.main && !S.nw && !S.nm ? 'on' : ''}"><span class="gr">${esc(gn(g))}</span><small class="el" style="--e:${EC[elOf(g)]}">${ek(elOf(g))}</small><small class="dim wp">${u >= E.MINN ? `${u.toLocaleString()}명 사용` : w.length > 3 ? '무기 자유' : w.map(wn).join(', ')}</small></button>`
       )
       .join('');
   $('skl').innerHTML =

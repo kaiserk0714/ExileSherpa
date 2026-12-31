@@ -163,7 +163,7 @@ const roj = w => {
       up = L => L,
       X9 = [];
     const li = g =>
-        `<li class="grc">${gIc(g)}<div class="gr"><b>${gl(g)}</b><p>${esc((S.lang === 'en' ? g.d : TIPS && TIPS.G[g.n]) || roleOf(g))}</p><div class="gts">${tagH(g)}${GM && gemLv(g) > S.lv ? `<span class="gtg">${gemLv(g)}레벨 젬</span>` : ''}<span class="gtg">${E.weaponsFor(g, D.C[S.cls].n, S.asc).slice(0, 3).map(wn).join(', ')}</span></div></div><div class="grb"><button class="btn" data-gmn="${esc(g.n)}">주력으로</button></div></li>`,
+        `<li class="grc">${gIc(g)}<div class="gr"><b>${gl(g)}</b><p>${esc((S.lang === 'en' ? g.d : TIPS && TIPS.G[g.n]) || roleOf(g))}</p><div class="gts">${tagH(g)}<span class="gtg">${E.weaponsFor(g, D.C[S.cls].n, S.asc).slice(0, 3).map(wn).join(', ')}</span></div></div><div class="grb"><button class="btn" data-gmn="${esc(g.n)}">주력으로</button></div></li>`,
       sec = (t, L) =>
         L.length
           ? `<h4>${t} <small class="dim">${L.length}개</small></h4><ul>${L.slice(0, GU.n).map(li).join('')}</ul>${L.length > GU.n ? `<button class="btn gmr" data-gmr="1">${L.length - GU.n}개 더 보기</button>` : ''}`

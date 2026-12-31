@@ -824,7 +824,7 @@ function gems() {
   $('gL').innerHTML = gLeft(c);
   $('gC').innerHTML =
     GM && S.nm && !c.z
-      ? `<section class="gbx ghd"><h2>${gyV ? '이 구간에는 주력 스킬이 없어요' : '주력 스킬을 아직 안 정했어요'}</h2>${gyV ? '' : `<p class="dim">${S.lv}레벨에 쓸 수 있는 스킬을 고르세요. 원하는 주력 스킬을 아직 못 쓰면 비워 두고, 쓸 수 있는 구간에서 고르면 돼요.</p><button class="btn on" data-gmp="1">주력 스킬 고르기</button>`}</section>`
+      ? `<section class="gbx ghd"><h2>${gyV ? '이 구간에는 주력 스킬이 없어요' : '주력 스킬을 아직 안 정했어요'}</h2>${gyV ? '' : `<p class="dim">이 구간에서 쓸 주력 스킬을 고르세요. 주력 스킬 없이 쓰는 구간이면 비워 둬도 돼요.</p><button class="btn on" data-gmp="1">주력 스킬 고르기</button>`}</section>`
       : gMid(c);
   gwDraw(c);
   for (const [i, y] of P) $(i).scrollTop = y;

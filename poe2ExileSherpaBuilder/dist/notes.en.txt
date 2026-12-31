@@ -1,3 +1,9 @@
+# 1.75.6 | 2026-12-31 | Fix
+## Gem level labels in guides
+- Removed the dimming and "from level N" label on skill and support gems placed in stages below the gem's level. A gem's level is the area level it starts dropping at, not a requirement to use it
+- Removed the "from level N" and "level N gem" labels and the "not usable at this stage's level" group from the main skill list
+- The level steps bar now says "Drops from area level N" instead of "usable"
+
 # 1.75.5 | 2026-12-31 | Change
 ## Guide menu, per-stage undo, remove main skill
 - Renamed the Guides & share button to Guide menu. Fixed the open menu being hidden behind the skill search box

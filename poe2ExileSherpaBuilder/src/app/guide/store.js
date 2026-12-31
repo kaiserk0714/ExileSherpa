@@ -71,7 +71,8 @@ const GSG = [
   ],
   gySg0 = () => GSG.map(([f, t, n]) => ({ f, t, n, cm: {}, alt: {} }));
 // 구간 첫 레벨에는 아직 못 쓰는 젬에 붙이는 표시
-const lvFr = n => (GM && gyL && n > gySg().f && lvOk(n) ? ` <i class="lvf">${n}레벨부터</i>` : '');
+// 젬 레벨은 드롭 조건이라 'N레벨부터' 표시는 붙이지 않는다
+const lvFr = () => '';
 const gyNew = () => ({ n: '', c: D.C[S.cls].n, a: S.asc, m: '', nw: 1, P: [], sg: gySg0() });
 const gyDel = s => {
     for (const k of ['st', 'sm']) delete s[k];

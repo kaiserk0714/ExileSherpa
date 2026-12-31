@@ -40,17 +40,17 @@ function lsEv() {
       if (seen.has(g.n)) return;
       seen.add(g.n);
       const l = gemLv(g);
-      if (l > s.f) put(l, 'g', sg(g, '사용 가능'));
+      if (l > s.f) put(l, 'g', sg(g, `지역 ${l}레벨부터 드롭`));
     };
   if (!S.nm) add(r.P.g);
   Z.forEach(z => add(z.g));
-  if (nx) put(nx.v, 'm', sg(nx.g, `사용 가능, ${gyQ + 2}구간 주력 스킬`));
+  if (nx) put(nx.v, 'm', sg(nx.g, `지역 ${nx.v}레벨부터 드롭, ${gyQ + 2}구간 주력 스킬`));
   {
     const p = gyG().sg[gyQ + 1];
     if (p?.sm && p.st)
       for (const q of p.sm.sk) {
         const g = gyGem(q[0]);
-        if (g && !seen.has(g.n) && g !== nx?.g && gemLv(g) > s.f) put(gemLv(g), 'g', sg(g, `사용 가능, ${gyQ + 2}구간에서 추가`));
+        if (g && !seen.has(g.n) && g !== nx?.g && gemLv(g) > s.f) put(gemLv(g), 'g', sg(g, `지역 ${gemLv(g)}레벨부터 드롭, ${gyQ + 2}구간에서 추가`));
       }
   }
   const P = new Map(),
@@ -70,7 +70,7 @@ function lsEv() {
     put(
       q.l,
       's',
-      `<span class="ls-g">${sIc(q.s)}<b data-gt="${esc(q.s.n)}">${esc(gn(q.s))}</b><small>보조 젬 사용 가능 (${esc(q.w.join(', '))})</small></span>`
+      `<span class="ls-g">${sIc(q.s)}<b data-gt="${esc(q.s.n)}">${esc(gn(q.s))}</b><small>미가공 보조 젬 지역 ${q.l}레벨부터 드롭 (${esc(q.w.join(', '))})</small></span>`
     );
   K.GL.forEach((l, i) => {
     if (l > s.f) put(l, 'l', `<span class="ls-g"><small>스킬 젬 레벨</small><b>${i} → ${i + 1}</b></span>`);
@@ -106,9 +106,16 @@ function lsDraw() {
         .join('\n');
   b.innerHTML = `<div class="ls-t"><b class="ls-h">레벨별 변경점</b><button class="btn" data-ls="${v - 1}" aria-label="1레벨 아래"${v > s.f ? '' : ' disabled'}>◀</button><div class="ls-s"><input type="range" id="lsr" min="${s.f}" max="${s.t}" step="1" value="${v}" aria-label="확인할 레벨" aria-valuetext="${v}레벨${big(v) ? `, ${tx(v)}` : ''}"><div class="ls-l">${W.map(l => `<button data-ls="${l}" style="left:${((l - s.f) / n) * 100}%" class="${l === v ? 'on' : ''}${big(l) ? ' ev' : M.has(l) ? ' lv' : ''}"${big(l) ? ` title="${tx(l)}"` : ''}>${l}</button>`).join('')}</div></div><button class="btn" data-ls="${v + 1}" aria-label="1레벨 위"${v < s.t ? '' : ' disabled'}>▶</button>${nx && v >= nx.v && !gyV ? `<button class="btn on" data-gd="cut" data-v="${nx.v}">${esc(gn(nx.g))}: ${nx.v}레벨부터 쓰도록 구간 나누기</button>` : bf && !gyV ? `<button class="btn on" data-gd="back">${gyNm({ f: s.f, t: bf.v - 1 })}레벨은 ${esc(gn(bf.o))}${roj(gn(bf.o))} 되돌리기</button>` : ''}</div>`;
 }
-// 아직 못 쓰는 젬은 흐리게
+// 젬의 레벨은 그 젬이 드롭되기 시작하는 지역 레벨이지 착용 조건이 아니다. 그래서 흐리게 하거나 'N레벨부터'를 붙이지 않는다
 function lsMark() {
   if (!lsOn() || !$('gL')) return;
+  {
+    const d = $('gC')?.querySelector('.gdp small'),
+      s9 = gySg(),
+      v9 = lsAt();
+    if (d && v9 < s9.t && d.textContent) d.insertAdjacentHTML('beforeend', `<br>${s9.t}레벨 기준`);
+    return;
+  }
   const v = lsAt(),
     all = [...r.F, ...r.S.use],
     off = (el, l) => {

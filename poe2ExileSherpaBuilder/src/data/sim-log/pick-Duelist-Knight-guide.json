@@ -1,8 +1,8 @@
 {
- "run": "Duelist-Knight-guide-1f4sq3d",
- "engine": "1f4sq3d",
+ "run": "Duelist-Knight-guide-3rkoi8",
+ "engine": "3rkoi8",
  "data": "1.75.37",
- "at": "2026-12-31T15:16:30.746Z",
+ "at": "2026-12-31T15:31:02.151Z",
  "segments": [
   {
    "n": "1장 시작",
@@ -11,11 +11,11 @@
    "act": 1,
    "total": 39,
    "best": {
-    "ts": "2026-12-31T14:46:22.055Z",
-    "run": "Duelist-Knight-guide-1f4sq3d",
+    "ts": "2026-12-31T15:21:57.125Z",
+    "run": "Duelist-Knight-guide-3rkoi8",
     "kind": "level-run",
     "preset": "guide",
-    "engine": "1f4sq3d",
+    "engine": "3rkoi8",
     "data": "1.75.37",
     "assume": {
      "travelAt100": 110,
@@ -157,7 +157,7 @@
     ],
     "passives": 6,
     "gains": [],
-    "ms": 427
+    "ms": 467
    },
    "top": [
     [
@@ -306,11 +306,11 @@
    "act": 1,
    "total": 69,
    "best": {
-    "ts": "2026-12-31T14:46:50.841Z",
-    "run": "Duelist-Knight-guide-1f4sq3d",
+    "ts": "2026-12-31T15:22:25.079Z",
+    "run": "Duelist-Knight-guide-3rkoi8",
     "kind": "level-run",
     "preset": "guide",
-    "engine": "1f4sq3d",
+    "engine": "3rkoi8",
     "data": "1.75.37",
     "assume": {
      "travelAt100": 110,
@@ -493,7 +493,7 @@
       0.3
      ]
     ],
-    "ms": 401
+    "ms": 385
    },
    "top": [
     [
@@ -639,11 +639,11 @@
    "act": 2,
    "total": 100,
    "best": {
-    "ts": "2026-12-31T14:47:23.264Z",
-    "run": "Duelist-Knight-guide-1f4sq3d",
+    "ts": "2026-12-31T15:22:55.613Z",
+    "run": "Duelist-Knight-guide-3rkoi8",
     "kind": "level-run",
     "preset": "guide",
-    "engine": "1f4sq3d",
+    "engine": "3rkoi8",
     "data": "1.75.37",
     "assume": {
      "travelAt100": 110,
@@ -832,7 +832,7 @@
       0.306
      ]
     ],
-    "ms": 501
+    "ms": 456
    },
    "top": [
     [
@@ -1001,11 +1001,11 @@
    "act": 2,
    "total": 123,
    "best": {
-    "ts": "2026-12-31T14:47:36.711Z",
-    "run": "Duelist-Knight-guide-1f4sq3d",
+    "ts": "2026-12-31T15:23:08.573Z",
+    "run": "Duelist-Knight-guide-3rkoi8",
     "kind": "level-run",
     "preset": "guide",
-    "engine": "1f4sq3d",
+    "engine": "3rkoi8",
     "data": "1.75.37",
     "assume": {
      "travelAt100": 110,
@@ -1204,7 +1204,7 @@
       0.301
      ]
     ],
-    "ms": 457
+    "ms": 483
    },
    "top": [
     [
@@ -1372,11 +1372,11 @@
    "act": 3,
    "total": 144,
    "best": {
-    "ts": "2026-12-31T14:49:30.404Z",
-    "run": "Duelist-Knight-guide-1f4sq3d",
+    "ts": "2026-12-31T15:25:01.979Z",
+    "run": "Duelist-Knight-guide-3rkoi8",
     "kind": "level-run",
     "preset": "guide",
-    "engine": "1f4sq3d",
+    "engine": "3rkoi8",
     "data": "1.75.37",
     "assume": {
      "travelAt100": 110,
@@ -1628,7 +1628,7 @@
       0.305
      ]
     ],
-    "ms": 649
+    "ms": 659
    },
    "top": [
     [
@@ -1788,11 +1788,11 @@
    "act": 4,
    "total": 166,
    "best": {
-    "ts": "2026-12-31T14:51:29.365Z",
-    "run": "Duelist-Knight-guide-1f4sq3d",
+    "ts": "2026-12-31T15:27:01.934Z",
+    "run": "Duelist-Knight-guide-3rkoi8",
     "kind": "level-run",
     "preset": "guide",
-    "engine": "1f4sq3d",
+    "engine": "3rkoi8",
     "data": "1.75.37",
     "assume": {
      "travelAt100": 110,
@@ -2098,7 +2098,7 @@
       0.3
      ]
     ],
-    "ms": 1097
+    "ms": 1095
    },
    "top": [
     [
@@ -2256,11 +2256,11 @@
    "act": 6,
    "total": 185,
    "best": {
-    "ts": "2026-12-31T14:53:42.261Z",
-    "run": "Duelist-Knight-guide-1f4sq3d",
+    "ts": "2026-12-31T15:29:13.312Z",
+    "run": "Duelist-Knight-guide-3rkoi8",
     "kind": "level-run",
     "preset": "guide",
-    "engine": "1f4sq3d",
+    "engine": "3rkoi8",
     "data": "1.75.37",
     "assume": {
      "travelAt100": 110,
@@ -2559,7 +2559,7 @@
       0.301
      ]
     ],
-    "ms": 910
+    "ms": 871
    },
    "top": [
     [
@@ -2717,13 +2717,13 @@
    "f": 65,
    "t": 89,
    "tier": 15,
-   "total": 185,
+   "total": 12,
    "best": {
-    "ts": "2026-12-31T14:55:23.225Z",
-    "run": "Duelist-Knight-guide-1f4sq3d",
+    "ts": "2026-12-31T15:30:49.007Z",
+    "run": "Duelist-Knight-guide-3rkoi8",
     "kind": "level-run",
     "preset": "guide",
-    "engine": "1f4sq3d",
+    "engine": "3rkoi8",
     "data": "1.75.37",
     "assume": {
      "travelAt100": 110,
@@ -3055,7 +3055,7 @@
       0.049
      ]
     ],
-    "ms": 1958
+    "ms": 1106
    },
    "top": [
     [
@@ -3069,44 +3069,44 @@
      128
     ],
     [
-     "살아있는 폭탄",
-     131,
-     131
+     "도약 강타",
+     185,
+     185
     ],
     [
-     "신들의 망치",
-     132,
-     125
+     "화염 폭풍",
+     220,
+     220
     ],
     [
-     "독사의 이빨",
-     141,
-     116
+     "화살비",
+     287,
+     198
     ],
     [
-     "피 묻은 칼날",
-     142,
-     134
+     "점멸 타격",
+     521,
+     521
     ],
     [
-     "지면 분쇄",
-     149,
-     149
+     "얼음 폭발",
+     557,
+     390
     ],
     [
-     "뼈 박살",
-     159,
-     159
+     "방어구 파괴자",
+     583,
+     553
     ],
     [
-     "산산조각",
-     166,
-     158
+     "떨어지는 천둥",
+     1289,
+     749
     ],
     [
-     "맹독 타격",
-     168,
-     118
+     "전기불꽃",
+     1430,
+     876
     ]
    ],
    "gear": [
@@ -3195,517 +3195,9 @@
    "f": 90,
    "t": 95,
    "tier": 15,
-   "total": 185,
-   "best": {
-    "ts": "2026-12-31T15:04:39.724Z",
-    "run": "Duelist-Knight-guide-1f4sq3d",
-    "kind": "level-run",
-    "preset": "guide",
-    "engine": "1f4sq3d",
-    "data": "1.75.37",
-    "assume": {
-     "travelAt100": 110,
-     "aoeTargets": {
-      "area": 4,
-      "projectile": 2.5,
-      "single": 1.2
-     },
-     "attackersShare": 0.5,
-     "bossUptime": 0.7,
-     "shrineAtlas": 1.5,
-     "recentSec": 4,
-     "groundChance": 0.25,
-     "chargePerKill": {
-      "normal": 0.5,
-      "magic": 1,
-      "rare": 4,
-      "unique": 8
-     },
-     "actCount": {
-      "normal": [
-       250,
-       400
-      ],
-      "magic": [
-       8,
-       14
-      ],
-      "rare": [
-       2,
-       4
-      ],
-      "shrine": [
-       0,
-       1.2
-      ]
-     }
-    },
-    "cls": "Duelist",
-    "asc": 8,
-    "seg": 8,
-    "segName": "엔드게임",
-    "from": 90,
-    "lv": 95,
-    "area": "15티어 맵",
-    "main": "Viper's Bite",
-    "mainKo": "독사의 이빨",
-    "seeds": [
-     11,
-     22,
-     33
-    ],
-    "weapon": "dagger",
-    "defense": "life",
-    "treeLabel": "엔진 기본 패시브",
-    "dps": 903561,
-    "life": 1948,
-    "es": 0,
-    "res": [
-     75,
-     75,
-     75,
-     75
-    ],
-    "resGap": 0,
-    "clear": 107,
-    "taken": 14544,
-    "big": 0.067,
-    "score": 107,
-    "sup": [
-     "Deadly Poison II",
-     "Brutality II",
-     "Close Combat II",
-     "Heft",
-     "Concentrated Area"
-    ],
-    "helpers": [
-     [
-      "Despair",
-      [
-       "Ritualistic Curse",
-       "Abiding Hex",
-       "Heightened Curse",
-       "Decaying Hex",
-       "Cursed Ground"
-      ]
-     ],
-     [
-      "Infernal Cry",
-      [
-       "Enraged Warcry II",
-       "Corrupting Cry II",
-       "Echoing Cry",
-       "Armour Implosion",
-       "Overpowering Fury"
-      ]
-     ],
-     [
-      "Whispers of the Damned",
-      [
-       "Enraged Warcry II",
-       "Corrupting Cry II",
-       "Echoing Cry",
-       "Overpowering Fury",
-       "Second Wind III"
-      ]
-     ],
-     [
-      "Ancestral Cry",
-      [
-       "Corrupting Cry II",
-       "Raging Cry",
-       "Armour Implosion",
-       "Overpowering Fury",
-       "Battershout"
-      ]
-     ],
-     [
-      "Shroud",
-      [
-       "Heavy Swing",
-       "Rage III",
-       "Rapid Attacks II",
-       "Pure Brutality",
-       "Heft"
-      ]
-     ]
-    ],
-    "spirit": [
-     "Herald of Plague",
-     "Withering Presence",
-     "Plague Bearer",
-     "Wind Dancer",
-     "Jagged Edge"
-    ],
-    "uniques": [
-     [
-      "Belt",
-      "Mageblood"
-     ]
-    ],
-    "squire": true,
-    "squireCalc": false,
-    "tree": [
-     59915,
-     97,
-     14254,
-     13081,
-     44605,
-     8092,
-     59028,
-     41210,
-     43578,
-     49657,
-     58109,
-     14340,
-     26786,
-     18882,
-     30047,
-     21280,
-     56325,
-     48585,
-     20831,
-     29843,
-     35987,
-     28050,
-     63888,
-     35901,
-     6951,
-     23608,
-     61741,
-     11882,
-     42460,
-     46182,
-     33838,
-     64747,
-     51213,
-     1773,
-     40918,
-     60505,
-     65009,
-     29517,
-     32701,
-     26598,
-     14658,
-     22517,
-     59644,
-     42959,
-     35644,
-     33815,
-     4083,
-     43677,
-     40024,
-     2091,
-     12253,
-     32183,
-     49996,
-     33463,
-     45304,
-     64325,
-     61119,
-     63431,
-     41017,
-     45012,
-     64462,
-     53150,
-     17589,
-     36085,
-     31286,
-     1599,
-     35173,
-     39881,
-     62464,
-     17854,
-     41811,
-     43877,
-     51522,
-     56493,
-     7294,
-     39307,
-     37026,
-     27513,
-     24401,
-     36298,
-     26565,
-     41877,
-     24958,
-     16387,
-     51741,
-     5655,
-     12237,
-     64667,
-     44360,
-     41601,
-     57230,
-     52695,
-     60138,
-     9050,
-     50635,
-     25971,
-     16705,
-     42379,
-     4552,
-     17215,
-     17668,
-     29306,
-     3463,
-     4328,
-     39105,
-     32984,
-     33387,
-     33755,
-     44628,
-     20820,
-     40166,
-     37691,
-     56453,
-     61976,
-     2200,
-     35689,
-     34543,
-     60735
-    ],
-    "ascNodes": [
-     55891,
-     39210,
-     60122,
-     14460,
-     3731,
-     36189,
-     15395,
-     52006
-    ],
-    "gearSlots": [
-     [
-      "Weapon 1",
-      "무기",
-      "Dagger|"
-     ],
-     [
-      "Weapon 2",
-      "무기",
-      "Dagger|"
-     ],
-     [
-      "Helmet",
-      "투구",
-      "Helmet|Armour/Evasion"
-     ],
-     [
-      "Body Armour",
-      "갑옷",
-      "Body Armour|Armour/Evasion"
-     ],
-     [
-      "Gloves",
-      "장갑",
-      "Gloves|Armour/Evasion"
-     ],
-     [
-      "Boots",
-      "장화",
-      "Boots|Armour/Evasion"
-     ],
-     [
-      "Amulet",
-      "목걸이",
-      "Amulet|"
-     ],
-     [
-      "Ring 1",
-      "반지",
-      "Ring|"
-     ],
-     [
-      "Ring 2",
-      "반지",
-      "Ring|"
-     ],
-     [
-      "Belt",
-      "허리띠",
-      "Belt|"
-     ]
-    ],
-    "passives": 118,
-    "gains": [
-     [
-      "ail",
-      0.072
-     ],
-     [
-      "boss",
-      0.12
-     ],
-     [
-      "rage",
-      0.308
-     ]
-    ],
-    "ms": 2429
-   },
-   "top": [
-    [
-     "독사의 이빨",
-     107,
-     107
-    ],
-    [
-     "번개 차원 이동",
-     115,
-     115
-    ],
-    [
-     "시체 폭발",
-     124,
-     124
-    ],
-    [
-     "살아있는 폭탄",
-     124,
-     124
-    ],
-    [
-     "신들의 망치",
-     131,
-     124
-    ],
-    [
-     "피 묻은 칼날",
-     138,
-     131
-    ],
-    [
-     "지면 분쇄",
-     145,
-     145
-    ],
-    [
-     "맹독 타격",
-     146,
-     118
-    ],
-    [
-     "뼈 박살",
-     156,
-     156
-    ],
-    [
-     "포식",
-     157,
-     157
-    ]
-   ],
-   "gear": [
-    {
-     "id": "Weapon 1",
-     "b": "Storm Dagger",
-     "l": [
-      "113% increased Physical Damage",
-      "Adds 9 to 14 Physical Damage",
-      "14% increased Attack Speed",
-      "+3 to Level of all Melee Skills"
-     ]
-    },
-    {
-     "id": "Weapon 2",
-     "b": "Storm Dagger",
-     "l": [
-      "113% increased Physical Damage",
-      "Adds 9 to 14 Physical Damage",
-      "14% increased Attack Speed",
-      "+3 to Level of all Melee Skills"
-     ]
-    },
-    {
-     "id": "Helmet",
-     "b": "Gladiatorial Helm",
-     "l": [
-      "+110 to maximum Life",
-      "85% increased Armour and Evasion",
-      "+263 to Accuracy Rating",
-      "+24% to Fire Resistance",
-      "+24% to Cold Resistance",
-      "+17% to Chaos Resistance"
-     ]
-    },
-    {
-     "id": "Body Armour",
-     "b": "Thane Mail",
-     "l": [
-      "+150 to maximum Life",
-      "100% increased Armour and Evasion",
-      "+59 to Spirit",
-      "+24% to Fire Resistance",
-      "+24% to Lightning Resistance",
-      "+16% to Chaos Resistance"
-     ]
-    },
-    {
-     "id": "Gloves",
-     "b": "Blacksteel Gauntlets",
-     "l": [
-      "Adds 9 to 14 Physical damage to Attacks",
-      "+100 to maximum Life",
-      "+2 to Level of all Melee Skills",
-      "+115 to maximum Mana",
-      "+24% to Lightning Resistance",
-      "+16% to Chaos Resistance"
-     ]
-    },
-    {
-     "id": "Boots",
-     "b": "Blacksteel Sabatons",
-     "l": [
-      "35% increased Movement Speed",
-      "+100 to maximum Life",
-      "+115 to maximum Mana",
-      "+23% to Fire Resistance",
-      "+23% to Lightning Resistance",
-      "+16% to Chaos Resistance"
-     ]
-    },
-    {
-     "id": "Amulet",
-     "b": "Solar Amulet",
-     "l": [
-      "+2 to Level of all Melee Skills",
-      "+50 to Spirit",
-      "+80 to maximum Life",
-      "+30 to Dexterity",
-      "+185 to maximum Mana"
-     ]
-    },
-    {
-     "id": "Ring 1",
-     "b": "Prismatic Ring",
-     "l": [
-      "Adds 9 to 14 Physical damage to Attacks",
-      "+80 to maximum Life",
-      "+30 to Dexterity",
-      "+172 to maximum Mana",
-      "+24% to Cold Resistance"
-     ]
-    },
-    {
-     "id": "Ring 2",
-     "b": "Amethyst Ring",
-     "l": [
-      "Adds 9 to 14 Physical damage to Attacks",
-      "+80 to maximum Life",
-      "+30 to Dexterity",
-      "+172 to maximum Mana",
-      "+23% to Cold Resistance"
-     ]
-    }
-   ],
-   "uni": {
-    "Belt": "Mageblood"
-   },
-   "check": {
-    "dps": 903561,
-    "clear": 107
-   }
+   "total": 0,
+   "best": null,
+   "top": []
   }
  ]
 }

@@ -2385,15 +2385,25 @@ function makeEngine(D, ASC, SPI) {
     return { main: out.slice(0, n), alt: out.slice(n, n + 3), lin };
   }
 
-  function gearSpirit(P, S) {
-    if (P.minion && P.g.sp > 0) return 100;
+  // 장비 정신력(+정신력 옵션)은 갑옷·목걸이에 하나씩, 아이템 레벨 16부터 붙는다. 그 레벨에 붙을 수 있는 값까지만 가정한다(최대 50)
+  // 퀘스트 정신력을 먼저 쓰고, 이득이 클 때만 모자란 만큼 장비로 채운다. 주력 스킬 자체가 정신력을 쓰면(소환수 등) 모자란 만큼 채운다
+  const SPT = [[16, 31], [25, 35], [33, 40], [46, 44], [54, 48], [60, 50]],
+    spOne = lv => (SPT.filter(t => t[0] <= (lv || 1)).pop() || [0, 0])[1];
+  function gearSpirit(P, S, o) {
+    const v = spOne(o.lv);
+    P.spOne = v;
+    if (!v) return 0;
+    if (P.minion && P.g.sp > 0) return 2 * v;
+    // 장비로 정신력을 더 채우는 기준: 레벨이 낮을수록 구하기 어려우니 이득이 더 커야 한다. 캠페인에서는 한 부위까지만
+    const th = o.lv < 33 ? 45 : o.lv < 65 ? 30 : 15,
+      cap = o.lv < 65 ? v : 2 * v;
     let extra = 0;
     for (const z of [...S.add].filter(z => !z.main && z.c > 0).sort((a, b) => b.v / b.c - a.v / a.c)) {
-      if ((z.v * 30) / z.c < 15 || extra + z.c > 100 + S.left) continue;
+      if ((z.v * 30) / z.c < th || extra + z.c > cap + S.left) continue;
       extra += z.c;
     }
     const need = extra - S.left;
-    return need <= 0 ? 0 : need <= 50 ? 50 : 100;
+    return need <= 0 ? 0 : need <= v ? v : 2 * v;
   }
   function spirit(P, o, extra) {
     const mainSp = P.g.sp || 0,
@@ -2743,8 +2753,8 @@ function makeEngine(D, ASC, SPI) {
       '갑옷',
       '갑옷',
       'Body Armour|' + sub,
-      [life(150), dfl(100), P.spGear >= 100 ? ['+50 to Spirit', '정신력 +50'] : res('Cold', '냉기', 40), res('Fire', '화염', 40), res('Lightning', '번개', 40)],
-      P.spGear >= 100 ? '정신력을 챙겨 지속 스킬을 더 켜요' : '생명력·저항'
+      [life(150), dfl(100), P.spGear && P.spGear >= 2 * P.spOne ? [`+${P.spOne} to Spirit`, `정신력 +${P.spOne}`] : res('Cold', '냉기', 40), res('Fire', '화염', 40), res('Lightning', '번개', 40)],
+      P.spGear && P.spGear >= 2 * P.spOne ? '정신력을 챙겨 지속 스킬을 더 켜요' : '생명력·저항'
     );
     slot(
       'Gloves',
@@ -2795,11 +2805,11 @@ function makeEngine(D, ASC, SPI) {
                   ? ['Projectile', '투사체']
                   : ['Melee', '근접']
         ),
-        P.spGear >= 50 ? ['+50 to Spirit', '정신력 +50'] : res('Chaos', '카오스', 25),
+        P.spGear > 0 ? [`+${P.spOne} to Spirit`, `정신력 +${P.spOne}`] : res('Chaos', '카오스', 25),
         life(80),
         P.crit ? ['30% increased Critical Damage Bonus', '치명타 피해 보너스 30% 증가'] : [`+30 to ${at[0]}`, `${at[1]} +30`]
       ],
-      P.spGear >= 50 ? '스킬 레벨 + 정신력이 핵심' : '스킬 레벨이 핵심'
+      P.spGear > 0 ? '스킬 레벨 + 정신력이 핵심' : '스킬 레벨이 핵심'
     );
     slot(
       'Ring 1',
@@ -3440,7 +3450,7 @@ function makeEngine(D, ASC, SPI) {
     const ex = { cut: notable.includes('A Solid Plan') ? 0.5 : 1 };
     // 정신력: 액트 보상만으로 먼저 고르고, 더 넣을 만한 정신력 젬(정신력 30당 점수 15 이상)이 있을 때만 장비에서 정신력을 챙긴다
     let S = spirit(P, o, ex);
-    P.spGear = gearSpirit(P, S);
+    P.spGear = gearSpirit(P, S, o);
     if (P.spGear) S = spirit(P, o, { ...ex, gear: P.spGear });
     const U0 = supports(P, P.g),
       E = gear(P, o),
@@ -3566,7 +3576,29 @@ function makeEngine(D, ASC, SPI) {
     }
     // 역할 칸 보조 스킬을 덧붙인다
     if (!(P.U && P.U.e)) R.F = [...R.F, ...friendsRole(P, R.F).map(wsub)];
+    slotCap(R, o);
     return R;
+  }
+  // 스킬 창(G)의 스킬 칸: 기본 9칸, 전직 노드의 '스킬 슬롯 N개 추가'만큼 늘어난다. 주력 + 보조 스킬 + 정신력 스킬이 넘으면
+  // 점수가 낮은 것부터 빼서 R.slotCut에 남긴다(칸을 여는 장비를 낄지는 장비 판단이 비용과 비교해 정한다)
+  function slotCap(R, o) {
+    const an = AN[o.asc];
+    let n = 9;
+    for (const i of R.A.order) for (const s of (an && an.get(i)?.s) || []) {
+      const m = (D.S[s]?.[0] || '').match(/^Grants (\d+) additional Skill Slots?$/);
+      if (m) n += +m[1];
+    }
+    R.slots = n;
+    const L = [...R.F.map(z => ({ z, k: 'F', v: z.v || 0 })), ...R.S.use.filter(z => !z.main).map(z => ({ z, k: 'S', v: z.v || 0 }))];
+    const room = n - 1;
+    R.slotCut = [];
+    if (L.length <= room) return;
+    const cut = new Set(L.sort((a, b) => b.v - a.v).slice(room).map(q => q.z));
+    for (const q of L) if (cut.has(q.z)) R.slotCut.push({ g: q.z.g, k: q.k, v: q.v, c: q.z.c || 0 });
+    R.F = R.F.filter(z => !cut.has(z));
+    const sp = R.S.use.filter(z => cut.has(z)).reduce((a, z) => a + (z.c || 0), 0);
+    R.S.use = R.S.use.filter(z => !cut.has(z));
+    if (sp) { R.S.spent -= sp; R.S.left += sp; }
   }
   // 최근 조건 몇 개의 결과를 남겨 두고(두 빌드를 오갈 때), 같은 조건으로 다시 부르면 앞서 만든 결과를 복사해 준다. D의 객체는 그대로 가리킨다
   const DO = new WeakSet([D.G, D.P, D.U].flat());

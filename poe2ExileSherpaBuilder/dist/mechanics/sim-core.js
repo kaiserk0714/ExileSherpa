@@ -172,9 +172,15 @@
 
     // 플레이어
     const x = B.x, d = B.d;
-    const byTot = Object.values(x.a.by || {}).reduce((a, v) => a + v, 0) || 1;
-    const share = Object.fromEntries(Object.entries(x.a.by || {}).map(([k, v]) => [k, v / byTot]));
     const tags = B.tags || [];
+    // 속성별 피해 비율. 지속 피해만 주는 스킬(회오리, 정수 흡수 등)은 엔진의 타격 비율이 비어 있으므로 스킬 속성 태그로 나눈다
+    const byTot = Object.values(x.a.by || {}).reduce((a, v) => a + v, 0);
+    let share;
+    if (byTot > 0) share = Object.fromEntries(Object.entries(x.a.by).map(([k, v]) => [k, v / byTot]));
+    else {
+      const els = ['physical', 'fire', 'cold', 'lightning', 'chaos'].filter(e => tags.some(t => t.toLowerCase() === e));
+      share = Object.fromEntries((els.length ? els : ['physical']).map(e => [e, 1 / (els.length || 1)]));
+    }
     const has = re => tags.some(t => re.test(t));
     const targets = has(/^(Area|AreaSpell|Nova|Trap|ThrowsTrap|Hazard|Mine|Totem|Orb|Storm|CreatesGroundEffect)$/) ? ASSUME.aoeTargets.area : has(/^(Projectile|Chains|Chaining|Rain)$/) ? ASSUME.aoeTargets.projectile : ASSUME.aoeTargets.single;
     const moveCast = tags.includes('UsableWhileMoving');

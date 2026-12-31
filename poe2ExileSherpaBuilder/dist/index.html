@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><title>Exile Sherpa - POE2 빌드</title><link rel="icon" type="image/png" href="favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="boot.js?v=aceca07c"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=ce18784a"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=b6a4aea2">
+<script src="boot.js?v=3810bb2b"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=ce18784a"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=b6a4aea2">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -17577,6 +17577,49 @@ button.fav.on {
 .gy-pw .gy-pwb { display: flex; align-items: center; gap: 8px; }
 .gy-pw .gy-pwb .gr { flex: 1; }
 .gy-lkt { margin-left: 6px; border-color: #6b5a22 !important; color: #e8c547 !important; }
+
+/* ---- 휴대폰 가이드 패시브: 빌드 보기 패시브와 같은 순서·배치, 노드 순서 막대 정리 */
+@media (max-width: 767px) {
+  #main .gym #t-tree #tL, .gym #main #t-tree #tL, body.gym #t-tree #tL { order: 0 !important; }
+  #main #t-tree:not([hidden]) { grid-template-rows: none !important; grid-auto-rows: auto !important; }
+  #main #t-tree #nf:has(> :nth-child(6)) { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 4px; }
+  #main #t-tree #nf:has(> :nth-child(6)) > button { width: 100%; min-width: 0; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #main #t-tree #plB { padding: 6px 10px 8px; }
+  #main #t-tree #plB .ls-t { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+  #main #t-tree #plB .ls-h { flex: none; font-size: 12px; }
+  #main #t-tree #plB .ls-t > .btn { flex: none; min-width: 34px; min-height: 32px; padding: 0; }
+  #main #t-tree #plB .ls-s { flex: 1; min-width: 0; padding-bottom: 16px; position: relative; }
+  /* 레벨 눈금 숫자는 겹치니 작은 점으로, 지금 레벨만 숫자로 */
+  #main #t-tree #plB .ls-l button { font-size: 0 !important; width: 6px !important; height: 6px !important; min-width: 0 !important; min-height: 0 !important; padding: 0 !important; border-radius: 50%; background: #4a5462; transform: translateX(-50%); }
+  #main #t-tree #plB .ls-l button.ks { background: #b8954a; }
+  #main #t-tree #plB .ls-l button.ev { background: #7fd0ff; }
+  #main #t-tree #plB .ls-l button.on { font-size: 11px !important; width: auto !important; height: auto !important; padding: 0 5px !important; border-radius: 4px; background: #e8c547; color: #111; z-index: 1; }
+}
+
+/* ---- 휴대폰 가이드 패시브: 트리 위 버튼 줄과 노드 순서 막대를 빌드 보기처럼 트리 밖(위·아래)으로 */
+@media (max-width: 767px) {
+  body.gypl #main #t-tree .tbar { position: static !important; left: auto; right: auto; top: auto; z-index: auto; pointer-events: auto; flex-wrap: wrap; padding: 6px 8px !important; background: var(--pan) !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; }
+  body.gypl #main #t-tree .cv { height: auto !important; min-height: 0 !important; }
+  body.gypl #main #t-tree .cvb { flex: none !important; height: 30vh; height: 30svh; min-height: 200px; }
+  body.gypl #main #t-tree #plB { order: 3; }
+}
+
+/* ---- 휴대폰 가이드 위쪽: 메뉴 → 제목 → 가이드 구간 드롭박스 */
+@media (max-width: 767px) {
+  #gyb .gy-mh { display: flex; flex-direction: column; gap: 8px; padding: 8px 12px 10px; }
+  #gyb .gy-mh .gy-mm { width: 100%; }
+  #gyb .gy-mh .gy-mm > .btn { width: 100%; min-height: 36px; }
+  #gyb .gy-mh .gy-mm .hmu { left: 0; right: 0; }
+  #gyb .gy-mt { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  #gyb .gy-mt h2 { flex: 1; min-width: 0; margin: 0; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #gyb .gy-mt .gtg { flex: none; font-size: 11px; }
+  #gyb .gy-ms { display: flex; align-items: stretch; gap: 6px; }
+  #gyb .gy-msl { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 0 0 10px; border: 1px solid #6b5a22; border-radius: 8px; background: #2a2512; }
+  #gyb .gy-msl > span { flex: none; font-size: 11px; color: #9aa5b3; }
+  #gyb .gy-msel { flex: 1; min-width: 0; height: 100%; padding: 0 6px; border: 0; background: transparent; color: #e8c547; font: inherit; font-size: 13.5px; font-weight: 700; }
+  #gyb .gy-msel option { background: #1a1f27; color: #e6e8ee; font-weight: 400; }
+  #gyb .gy-ms .gy-qb { flex: none; min-height: 40px; padding: 0 10px; font-size: 12.5px; }
+}
 /* ExileSherpa 골드 디자인 (Agent.CF 시안). html[data-theme=gold] 일 때만 적용 */
 :root[data-theme=gold]{--bg:#14120e;--deep:#12100d;--pan:#25211a;--line:#493f2d;--ink:#faf8f5;--dim:#d1c4ad;--ac:#e8d5c0;--on:#14120e;--df:#6fdcab}
 :root[data-theme=gold] body{background:var(--bg);color:var(--ink)}

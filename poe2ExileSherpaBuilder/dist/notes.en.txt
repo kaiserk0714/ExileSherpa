@@ -1,3 +1,14 @@
+# 1.75.31 | 2026-12-31 | Fix
+## Phone guide passives
+- The phone guide passive screen now uses the same phone layout as the build view (node list, effects opened under the chosen line, separate tree lean box)
+- Fixed overlapping level numbers on the node order bar (ticks are dots, only the current level shows a number)
+- Fixed clipped node filter buttons and the empty gap under the tree
+- Moved the weapon set bar and node order bar outside the tree, like the build view
+## Phone guide header
+- The phone guide header now goes menu, guide title, then a Guide section dropdown
+- The level line and section buttons are merged into that dropdown (written sections show ✓)
+- Moved the quest rewards button next to the dropdown
+
 # 1.75.30 | 2026-12-31 | Change
 ## Guide edit password
 - Export guide code now asks for an edit password first (empty means none; an existing one can be kept, changed or removed)

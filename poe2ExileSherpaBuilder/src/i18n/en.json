@@ -4376,5 +4376,8 @@
 "비밀번호 풀고 내보내기": "Remove password and export",
 "내보내기": "Export",
 "🔒 수정 잠금": "🔒 Edit locked",
-"🔓 잠금 풀림": "🔓 Unlocked"
+"🔓 잠금 풀림": "🔓 Unlocked",
+"가이드 구간": "Guide section",
+"§구간 · 레벨 §": "Section § · Lv §",
+"§구간 · 레벨 §§§": "Section § · Lv §§§"
 }

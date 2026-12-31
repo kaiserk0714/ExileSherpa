@@ -18381,6 +18381,24 @@ function gyDraw() {
     gyH();
     return;
   }
+  // 휴대폰: 메뉴 → 제목 → 가이드 구간 드롭박스(레벨·구간 이름을 함께 고름) + 퀘스트 보상
+  if (MOB()) {
+    $('gyb').innerHTML = `<div class="gy-mh"><div class="hmw gy-mm"><button class="btn on" aria-haspopup="menu" aria-expanded="false">Menu ▾</button><div class="hmu" role="menu" hidden>${[
+      ['list', `My guides - [${glCt()}]`],
+      ['imp', 'Import guide code']
+    ]
+      .map(([k, t]) => `<button role="menuitem" class="btn" data-gd="${k}">${t}</button>`)
+      .join('')}</div></div><div class="gy-mt"><h2>${esc(gyTtl(g))}</h2><span class="gtg gy-tyv">${gyTy(g)}</span>${g.pw ? '<span class="gtg gy-lkt">🔒 Edit locked</span>' : ''}</div>${
+      S.tab === 'gin'
+        ? ''
+        : `<div class="gy-ms"><label class="gy-msl"><span>Guide section</span><select class="gy-msel" aria-label="Guide section">${g.sg
+            .map((z, i) => `<option value="${i}"${i === gyQ ? ' selected' : ''}>Section ${i + 1} · Lv ${gyNm(z)}${z.n ? ` · ${esc(z.n)}` : ''}${gyHas(z) ? ' ✓' : ''}</option>`)
+            .join('')}</select></label><button class="btn gy-qb" data-gd="qrw">Quest rewards</button></div>`
+    }</div>`;
+    if (gyE && S.tab !== 'gin') $('gyx').innerHTML = '<div class="gy-em"><h2>Nothing written for this range yet</h2></div>';
+    gyH();
+    return;
+  }
   $('gyb').innerHTML =
     `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="Guide name">`}${gyV ? `<span class="gtg gy-tyv">${gyTy(g)}</span>${g.pw && !MOB() ? `<button class="btn gy-lkt" data-gd="edit" title="Opening the editor needs the edit password">${gyLk(g) ? '🔒 Edit locked' : '🔓 Unlocked'}</button>` : g.pw ? '<span class="gtg gy-lkt">🔒 Edit locked</span>' : ''}` : `<span class="gy-ty" role="group" aria-label="Leveling type">${Object.entries(GYTY).map(([k, n]) => `<button class="btn${(g.ty || 'fresh') === k ? ' on' : ''}" data-gd="ty" data-v="${k}" aria-pressed="${(g.ty || 'fresh') === k}">${n}</button>`).join('')}</span>`}<span class="gr"></span><span class="gy-hb">${gyV ? (MOB() ? '' : `<button class="btn" data-gd="edit">Edit</button>`) : `${gyU.length ? '<button class="btn" data-gd="undo">Undo</button>' : ''}<button class="btn" data-gd="view">${MOB() ? 'Show' : 'View guide'}</button>`}<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">${MOB() ? 'Menu ▾' : 'Guide menu ▾'}</button><div class="hmu" role="menu" hidden>${[
       ['new', 'Write new guide'],
@@ -18409,6 +18427,9 @@ function gyDraw() {
   }
   gyH();
 }
+document.addEventListener('change', e => {
+  if (e.target.classList?.contains('gy-msel')) gyAct.seg({ v: e.target.value });
+});
 const gyH = () => document.documentElement.style.setProperty('--gyh', $('gyb').offsetHeight + 'px');
 new ResizeObserver(gyH).observe($('gyb'));
 document.addEventListener('change', async e => {
@@ -26261,7 +26282,7 @@ cv.addEventListener('pointerleave', () => {
 });
 // ---- 휴대폰 패시브: 고른 노드의 효과는 목록에서 그 노드 바로 아래에 펼친다. 목록에 없는 노드(트리에서 누른 작은 노드)는 지도 바로 아래에 보여 준다.
 // 트리 성향은 추천 패시브에서 떼어 따로 상자로 보여 준다
-const mtOn = () => MOB() && !GM && !!r && !S.nw;
+const mtOn = () => MOB() && !!r && !S.nw; // 가이드 보기 패시브도 빌드 보기와 같은 휴대폰 배치
 function mtPlace(n) {
   const T0 = $('t-tree'),
     t = $('tip');

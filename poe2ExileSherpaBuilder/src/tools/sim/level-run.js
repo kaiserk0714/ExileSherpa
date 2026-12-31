@@ -144,5 +144,20 @@ const pick = SEG.map((sg, i) => {
   const R = rows.filter(o => o.seg === i).sort((a, b) => a.score - b.score);
   return { ...sg, n: sg.n, total: R.length, best: R[0] || null, top: R.slice(0, 10).map(o => [o.mainKo, o.score, o.clear]) };
 });
+// 구간 1등 빌드는 같은 조건으로 다시 만들어 장비를 그대로 남긴다(가이드에 시뮬레이터 장비를 넣기 위해). 고유를 낀 칸은 고유 이름만
+for (const [i, z] of pick.entries()) {
+  if (!z.best) continue;
+  const sg = SEG[i], g = D.G.find(q => q.n === z.best.main);
+  ctx.runOpt = sg.act ? { act: sg.act, level: sg.t } : {};
+  try {
+    const opt = { cls, asc: ASC, main: D.G.indexOf(g), lv: sg.t, style: 'bal', weapon: E.weaponsFor(g, CLS, ASC)[0], boost: [], uni: 1, qp: 0 };
+    const CT = GP.chooseTree(ctx, opt), r = trimLevel(CT.r, sg.t), plan = GP.plan(ctx, r, P, SC, { tier: sg.tier || 15, seeds: SEEDS });
+    z.gear = plan.gear.filter(e => !plan.uni[e.id] && e.base).map(e => ({ id: e.id, b: Array.isArray(e.base) ? e.base[0] : e.base, l: (e.mods || []).map(m => m[0]) }));
+    z.uni = Object.fromEntries(Object.entries(plan.uni).map(([k, u]) => [k, u.n]));
+    z.check = { dps: Math.round(plan.after.dps), clear: Math.round(plan.after.clear) };
+  } catch (e) {
+    z.gearError = String(e && e.message || e);
+  }
+}
 fs.writeFileSync(path.join(LOG, `pick-${CLS}-${ASC}-${PRESET}.json`), JSON.stringify({ run: RUN, engine: ENGINE_V, data: DATA_V, at: new Date().toISOString(), segments: pick }, null, 1));
 process.stderr.write(stop ? `시간 한도로 멈춤. 다시 실행하면 이어서 돌아요\n` : `끝\n`);

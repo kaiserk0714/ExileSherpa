@@ -2,7 +2,7 @@
  "run": "Duelist-Knight-guide-1f4sq3d",
  "engine": "1f4sq3d",
  "data": "1.75.37",
- "at": "2026-12-31T15:04:51.388Z",
+ "at": "2026-12-31T15:16:30.746Z",
  "segments": [
   {
    "n": "1장 시작",
@@ -210,7 +210,94 @@
      316,
      107
     ]
-   ]
+   ],
+   "gear": [
+    {
+     "id": "Helmet",
+     "b": "Brimmed Helm",
+     "l": [
+      "+15 to maximum Life",
+      "+12 to maximum Mana",
+      "+8% to Lightning Resistance"
+     ]
+    },
+    {
+     "id": "Body Armour",
+     "b": "Chain Mail",
+     "l": [
+      "+15 to maximum Life",
+      "+8% to Lightning Resistance"
+     ]
+    },
+    {
+     "id": "Gloves",
+     "b": "Steelmail Gauntlets",
+     "l": [
+      "Adds 2 to 2 Physical damage to Attacks",
+      "+15 to maximum Life",
+      "Adds 1 to 5 Lightning damage to Attacks",
+      "+12 to maximum Mana",
+      "+8% to Lightning Resistance"
+     ]
+    },
+    {
+     "id": "Boots",
+     "b": "Veteran Sabatons",
+     "l": [
+      "10% increased Movement Speed",
+      "+15 to maximum Life",
+      "+12 to maximum Mana",
+      "+8% to Fire Resistance"
+     ]
+    },
+    {
+     "id": "Amulet",
+     "b": "Crimson Amulet",
+     "l": [
+      "+1 to Level of all Melee Skills",
+      "+15 to maximum Life",
+      "+12 to maximum Mana"
+     ]
+    },
+    {
+     "id": "Ring 1",
+     "b": "Iron Ring",
+     "l": [
+      "Adds 2 to 2 Physical damage to Attacks",
+      "+15 to maximum Life",
+      "Adds 1 to 5 Lightning damage to Attacks",
+      "+12 to maximum Mana",
+      "+8% to Fire Resistance"
+     ]
+    },
+    {
+     "id": "Ring 2",
+     "b": "Iron Ring",
+     "l": [
+      "Adds 2 to 2 Physical damage to Attacks",
+      "+15 to maximum Life",
+      "Adds 1 to 5 Lightning damage to Attacks",
+      "+12 to maximum Mana",
+      "+8% to Cold Resistance"
+     ]
+    },
+    {
+     "id": "Belt",
+     "b": "Rawhide Belt",
+     "l": [
+      "+15 to maximum Life",
+      "+12 to maximum Mana",
+      "+8% to Cold Resistance"
+     ]
+    }
+   ],
+   "uni": {
+    "Weapon 1": "Hrimnor's Hymn"
+   },
+   "check": {
+    "dps": 619,
+    "clear": 75
+   }
   },
   {
    "n": "1장",
@@ -459,7 +546,91 @@
      229,
      84
     ]
-   ]
+   ],
+   "gear": [
+    {
+     "id": "Weapon 1",
+     "b": "Simple Dagger",
+     "l": [
+      "43% increased Physical Damage",
+      "Adds 4 to 7 Physical Damage"
+     ]
+    },
+    {
+     "id": "Weapon 2",
+     "b": "Simple Dagger",
+     "l": [
+      "43% increased Physical Damage",
+      "Adds 4 to 7 Physical Damage"
+     ]
+    },
+    {
+     "id": "Helmet",
+     "b": "Guarded Helm",
+     "l": [
+      "+25 to maximum Life",
+      "21% increased Armour and Evasion",
+      "+20 to maximum Mana",
+      "+13% to Lightning Resistance"
+     ]
+    },
+    {
+     "id": "Boots",
+     "b": "Mail Sabatons",
+     "l": [
+      "10% increased Movement Speed",
+      "+25 to maximum Life",
+      "+20 to maximum Mana",
+      "+13% to Lightning Resistance"
+     ]
+    },
+    {
+     "id": "Amulet",
+     "b": "Jade Amulet",
+     "l": [
+      "+1 to Level of all Projectile Skills",
+      "+25 to maximum Life",
+      "+20 to maximum Mana"
+     ]
+    },
+    {
+     "id": "Ring 1",
+     "b": "Iron Ring",
+     "l": [
+      "Adds 2 to 4 Physical damage to Attacks",
+      "+25 to maximum Life",
+      "+20 to maximum Mana",
+      "+13% to Fire Resistance"
+     ]
+    },
+    {
+     "id": "Ring 2",
+     "b": "Iron Ring",
+     "l": [
+      "Adds 2 to 4 Physical damage to Attacks",
+      "+25 to maximum Life",
+      "+20 to maximum Mana",
+      "+13% to Cold Resistance"
+     ]
+    },
+    {
+     "id": "Belt",
+     "b": "Rawhide Belt",
+     "l": [
+      "+25 to maximum Life",
+      "+11 to Strength",
+      "+20 to maximum Mana"
+     ]
+    }
+   ],
+   "uni": {
+    "Body Armour": "Skin of the Loyal",
+    "Gloves": "Treefingers"
+   },
+   "check": {
+    "dps": 934,
+    "clear": 74
+   }
   },
   {
    "n": "1~2장",
@@ -714,7 +885,114 @@
      219,
      109
     ]
-   ]
+   ],
+   "gear": [
+    {
+     "id": "Weapon 1",
+     "b": "Rippled Longsword",
+     "l": [
+      "56% increased Physical Damage",
+      "Adds 7 to 14 Physical Damage",
+      "7% increased Attack Speed"
+     ]
+    },
+    {
+     "id": "Helmet",
+     "b": "Visored Helm",
+     "l": [
+      "+35 to maximum Life",
+      "35% increased Armour and Evasion",
+      "+55 to Accuracy Rating",
+      "+13% to Cold Resistance",
+      "+13% to Lightning Resistance"
+     ]
+    },
+    {
+     "id": "Body Armour",
+     "b": "Vagabond Armour",
+     "l": [
+      "+35 to maximum Life",
+      "35% increased Armour and Evasion",
+      "+32 to Spirit",
+      "+13% to Cold Resistance",
+      "+13% to Lightning Resistance"
+     ]
+    },
+    {
+     "id": "Gloves",
+     "b": "Layered Gauntlets",
+     "l": [
+      "Adds 2 to 5 Physical damage to Attacks",
+      "+35 to maximum Life",
+      "+1 to Level of all Melee Skills",
+      "Adds 1 to 19 Lightning damage to Attacks",
+      "+30 to maximum Mana",
+      "+13% to Lightning Resistance"
+     ]
+    },
+    {
+     "id": "Boots",
+     "b": "Braced Sabatons",
+     "l": [
+      "15% increased Movement Speed",
+      "+35 to maximum Life",
+      "+30 to maximum Mana",
+      "+13% to Cold Resistance",
+      "+13% to Lightning Resistance"
+     ]
+    },
+    {
+     "id": "Amulet",
+     "b": "Amber Amulet",
+     "l": [
+      "+1 to Level of all Melee Skills",
+      "+32 to Spirit",
+      "+35 to maximum Life",
+      "+30 to maximum Mana",
+      "+13% to Fire Resistance"
+     ]
+    },
+    {
+     "id": "Ring 1",
+     "b": "Iron Ring",
+     "l": [
+      "Adds 2 to 5 Physical damage to Attacks",
+      "+35 to maximum Life",
+      "17% increased Lightning Damage",
+      "Adds 1 to 19 Lightning damage to Attacks",
+      "+13% to Fire Resistance",
+      "+13% to Cold Resistance"
+     ]
+    },
+    {
+     "id": "Ring 2",
+     "b": "Amethyst Ring",
+     "l": [
+      "Adds 2 to 5 Physical damage to Attacks",
+      "+35 to maximum Life",
+      "+13% to Cold Resistance",
+      "17% increased Lightning Damage",
+      "Adds 1 to 19 Lightning damage to Attacks",
+      "+13% to Fire Resistance",
+      "+6% to Chaos Resistance"
+     ]
+    },
+    {
+     "id": "Belt",
+     "b": "Long Belt",
+     "l": [
+      "+35 to maximum Life",
+      "+11 to Strength",
+      "+30 to maximum Mana",
+      "+13% to Fire Resistance"
+     ]
+    }
+   ],
+   "uni": {},
+   "check": {
+    "dps": 3356,
+    "clear": 87
+   }
   },
   {
    "n": "2장",
@@ -979,7 +1257,113 @@
      145,
      109
     ]
-   ]
+   ],
+   "gear": [
+    {
+     "id": "Weapon 1",
+     "b": "Temple Maul",
+     "l": [
+      "56% increased Physical Damage",
+      "Adds 7 to 14 Physical Damage",
+      "11% increased Attack Speed"
+     ]
+    },
+    {
+     "id": "Helmet",
+     "b": "Cowled Helm",
+     "l": [
+      "+50 to maximum Life",
+      "35% increased Armour and Evasion",
+      "+78 to Accuracy Rating",
+      "+17% to Fire Resistance",
+      "+18% to Cold Resistance"
+     ]
+    },
+    {
+     "id": "Body Armour",
+     "b": "Cloaked Mail",
+     "l": [
+      "+50 to maximum Life",
+      "35% increased Armour and Evasion",
+      "+36 to Spirit",
+      "+17% to Fire Resistance",
+      "+18% to Cold Resistance"
+     ]
+    },
+    {
+     "id": "Gloves",
+     "b": "Layered Gauntlets",
+     "l": [
+      "Adds 2 to 5 Physical damage to Attacks",
+      "+50 to maximum Life",
+      "+1 to Level of all Melee Skills",
+      "Adds 1 to 19 Lightning damage to Attacks",
+      "+45 to maximum Mana",
+      "+17% to Cold Resistance"
+     ]
+    },
+    {
+     "id": "Boots",
+     "b": "Braced Sabatons",
+     "l": [
+      "15% increased Movement Speed",
+      "+50 to maximum Life",
+      "+45 to maximum Mana",
+      "+17% to Fire Resistance",
+      "+17% to Cold Resistance"
+     ]
+    },
+    {
+     "id": "Amulet",
+     "b": "Solar Amulet",
+     "l": [
+      "+1 to Level of all Melee Skills",
+      "+50 to maximum Life",
+      "+45 to maximum Mana",
+      "+36 to Spirit",
+      "+18% to Lightning Resistance"
+     ]
+    },
+    {
+     "id": "Ring 1",
+     "b": "Iron Ring",
+     "l": [
+      "Adds 2 to 5 Physical damage to Attacks",
+      "+50 to maximum Life",
+      "17% increased Lightning Damage",
+      "Adds 1 to 19 Lightning damage to Attacks",
+      "+17% to Fire Resistance",
+      "+18% to Lightning Resistance"
+     ]
+    },
+    {
+     "id": "Ring 2",
+     "b": "Amethyst Ring",
+     "l": [
+      "Adds 2 to 5 Physical damage to Attacks",
+      "+50 to maximum Life",
+      "17% increased Lightning Damage",
+      "Adds 1 to 19 Lightning damage to Attacks",
+      "+17% to Fire Resistance",
+      "+17% to Lightning Resistance"
+     ]
+    },
+    {
+     "id": "Belt",
+     "b": "Plate Belt",
+     "l": [
+      "+50 to maximum Life",
+      "+15 to Strength",
+      "+45 to maximum Mana",
+      "+17% to Lightning Resistance"
+     ]
+    }
+   ],
+   "uni": {},
+   "check": {
+    "dps": 6274,
+    "clear": 91
+   }
   },
   {
    "n": "2~3장",
@@ -1297,7 +1681,105 @@
      112,
      84
     ]
-   ]
+   ],
+   "gear": [
+    {
+     "id": "Weapon 1",
+     "b": "Vicious Talisman",
+     "l": [
+      "73% increased Physical Damage",
+      "Adds 9 to 14 Physical Damage",
+      "14% increased Attack Speed",
+      "24% increased Critical Hit Chance"
+     ]
+    },
+    {
+     "id": "Helmet",
+     "b": "Shielded Helm",
+     "l": [
+      "+90 to maximum Life",
+      "49% increased Armour and Evasion",
+      "+110 to Accuracy Rating",
+      "+18% to Fire Resistance",
+      "+16% to Cold Resistance"
+     ]
+    },
+    {
+     "id": "Gloves",
+     "b": "Doubled Gauntlets",
+     "l": [
+      "Adds 4 to 8 Physical damage to Attacks",
+      "+90 to maximum Life",
+      "9% increased Attack Speed",
+      "Adds 1 to 25 Lightning damage to Attacks",
+      "+72 to maximum Mana",
+      "+16% to Cold Resistance"
+     ]
+    },
+    {
+     "id": "Boots",
+     "b": "Stacked Sabatons",
+     "l": [
+      "20% increased Movement Speed",
+      "+90 to maximum Life",
+      "+72 to maximum Mana",
+      "+18% to Fire Resistance",
+      "+16% to Lightning Resistance"
+     ]
+    },
+    {
+     "id": "Amulet",
+     "b": "Solar Amulet",
+     "l": [
+      "+1 to Level of all Projectile Skills",
+      "+40 to Spirit",
+      "+80 to maximum Life",
+      "+19 to Strength",
+      "+72 to maximum Mana"
+     ]
+    },
+    {
+     "id": "Ring 1",
+     "b": "Prismatic Ring",
+     "l": [
+      "Adds 4 to 8 Physical damage to Attacks",
+      "+80 to maximum Life",
+      "21% increased Lightning Damage",
+      "Adds 1 to 25 Lightning damage to Attacks",
+      "+17% to Fire Resistance",
+      "+16% to Lightning Resistance"
+     ]
+    },
+    {
+     "id": "Ring 2",
+     "b": "Amethyst Ring",
+     "l": [
+      "Adds 4 to 8 Physical damage to Attacks",
+      "+80 to maximum Life",
+      "21% increased Lightning Damage",
+      "Adds 1 to 25 Lightning damage to Attacks",
+      "+16% to Cold Resistance",
+      "+16% to Lightning Resistance"
+     ]
+    },
+    {
+     "id": "Belt",
+     "b": "Mail Belt",
+     "l": [
+      "+90 to maximum Life",
+      "+19 to Strength",
+      "+72 to maximum Mana",
+      "+12% to Chaos Resistance"
+     ]
+    }
+   ],
+   "uni": {
+    "Body Armour": "Skin of the Loyal"
+   },
+   "check": {
+    "dps": 12532,
+    "clear": 73
+   }
   },
   {
    "n": "3~4장",
@@ -1669,7 +2151,103 @@
      100,
      84
     ]
-   ]
+   ],
+   "gear": [
+    {
+     "id": "Weapon 2",
+     "b": "Coiled Buckler",
+     "l": [
+      "+90 to maximum Life",
+      "62% increased Evasion Rating",
+      "+21% to Fire Resistance",
+      "+21% to Cold Resistance"
+     ]
+    },
+    {
+     "id": "Helmet",
+     "b": "Soldier Helm",
+     "l": [
+      "+110 to maximum Life",
+      "62% increased Armour and Evasion",
+      "+152 to Accuracy Rating",
+      "+21% to Fire Resistance",
+      "+21% to Lightning Resistance"
+     ]
+    },
+    {
+     "id": "Gloves",
+     "b": "Captain Gauntlets",
+     "l": [
+      "Adds 1 to 23 Lightning damage to Attacks",
+      "+100 to maximum Life",
+      "+2 to Level of all Melee Skills",
+      "20% increased Critical Hit Chance",
+      "+85 to maximum Mana"
+     ]
+    },
+    {
+     "id": "Boots",
+     "b": "Goldwork Sabatons",
+     "l": [
+      "25% increased Movement Speed",
+      "+100 to maximum Life",
+      "+85 to maximum Mana",
+      "+21% to Fire Resistance",
+      "+21% to Lightning Resistance"
+     ]
+    },
+    {
+     "id": "Amulet",
+     "b": "Solar Amulet",
+     "l": [
+      "+2 to Level of all Melee Skills",
+      "+45 to Spirit",
+      "+80 to maximum Life",
+      "20% increased Critical Damage Bonus",
+      "+85 to maximum Mana"
+     ]
+    },
+    {
+     "id": "Ring 1",
+     "b": "Prismatic Ring",
+     "l": [
+      "Adds 1 to 23 Lightning damage to Attacks",
+      "+80 to maximum Life",
+      "26% increased Lightning Damage",
+      "+21% to Cold Resistance",
+      "+21% to Lightning Resistance"
+     ]
+    },
+    {
+     "id": "Ring 2",
+     "b": "Amethyst Ring",
+     "l": [
+      "Adds 1 to 23 Lightning damage to Attacks",
+      "+80 to maximum Life",
+      "26% increased Lightning Damage",
+      "+21% to Cold Resistance",
+      "+14% to Chaos Resistance"
+     ]
+    },
+    {
+     "id": "Belt",
+     "b": "Heavy Belt",
+     "l": [
+      "+110 to maximum Life",
+      "+23 to Strength",
+      "+85 to maximum Mana",
+      "+14% to Chaos Resistance"
+     ]
+    }
+   ],
+   "uni": {
+    "Weapon 1": "Riptide",
+    "Body Armour": "Skin of the Loyal"
+   },
+   "check": {
+    "dps": 66694,
+    "clear": 62
+   }
   },
   {
    "n": "4~6장",
@@ -2034,7 +2612,105 @@
      83,
      54
     ]
-   ]
+   ],
+   "gear": [
+    {
+     "id": "Weapon 1",
+     "b": "Giant Maul",
+     "l": [
+      "109% increased Physical Damage",
+      "Adds 9 to 14 Physical Damage",
+      "14% increased Attack Speed",
+      "+3 to Level of all Melee Skills"
+     ]
+    },
+    {
+     "id": "Helmet",
+     "b": "Gallant Helm",
+     "l": [
+      "+110 to maximum Life",
+      "85% increased Armour and Evasion",
+      "+219 to Accuracy Rating",
+      "+31% to Fire Resistance",
+      "+17% to Chaos Resistance"
+     ]
+    },
+    {
+     "id": "Body Armour",
+     "b": "Golden Mail",
+     "l": [
+      "+150 to maximum Life",
+      "86% increased Armour and Evasion",
+      "+52 to Spirit",
+      "+28% to Cold Resistance",
+      "+16% to Chaos Resistance"
+     ]
+    },
+    {
+     "id": "Gloves",
+     "b": "Ornate Gauntlets",
+     "l": [
+      "Adds 7 to 13 Physical damage to Attacks",
+      "+100 to maximum Life",
+      "+2 to Level of all Melee Skills",
+      "Adds 2 to 44 Lightning damage to Attacks",
+      "+115 to maximum Mana",
+      "+28% to Cold Resistance"
+     ]
+    },
+    {
+     "id": "Boots",
+     "b": "Bold Sabatons",
+     "l": [
+      "25% increased Movement Speed",
+      "+100 to maximum Life",
+      "+115 to maximum Mana",
+      "+28% to Lightning Resistance",
+      "+16% to Chaos Resistance"
+     ]
+    },
+    {
+     "id": "Amulet",
+     "b": "Solar Amulet",
+     "l": [
+      "+2 to Level of all Melee Skills",
+      "+80 to maximum Life",
+      "+26 to Strength",
+      "+115 to maximum Mana",
+      "+49 to Spirit"
+     ]
+    },
+    {
+     "id": "Ring 1",
+     "b": "Prismatic Ring",
+     "l": [
+      "Adds 7 to 13 Physical damage to Attacks",
+      "+80 to maximum Life",
+      "26% increased Lightning Damage",
+      "Adds 2 to 44 Lightning damage to Attacks",
+      "+28% to Lightning Resistance",
+      "+16% to Chaos Resistance"
+     ]
+    },
+    {
+     "id": "Ring 2",
+     "b": "Amethyst Ring",
+     "l": [
+      "Adds 7 to 13 Physical damage to Attacks",
+      "+80 to maximum Life",
+      "26% increased Lightning Damage",
+      "Adds 2 to 44 Lightning damage to Attacks",
+      "+30% to Fire Resistance"
+     ]
+    }
+   ],
+   "uni": {
+    "Belt": "Mageblood"
+   },
+   "check": {
+    "dps": 123613,
+    "clear": 61
+   }
   },
   {
    "n": "맵핑 시작",
@@ -2432,7 +3108,87 @@
      168,
      118
     ]
-   ]
+   ],
+   "gear": [
+    {
+     "id": "Weapon 1",
+     "b": "Chiming Staff",
+     "l": [
+      "+4 to Level of all Lightning Spell Skills",
+      "71% more Spell Damage",
+      "Gain 43% of Damage as Extra Cold Damage",
+      "34% increased Cast Speed",
+      "75% increased Critical Hit Chance for Spells"
+     ]
+    },
+    {
+     "id": "Helmet",
+     "b": "Gladiatorial Helm",
+     "l": [
+      "+110 to maximum Life",
+      "85% increased Armour and Evasion",
+      "+120 to maximum Mana",
+      "+33% to Fire Resistance",
+      "+33% to Cold Resistance",
+      "+16% to Chaos Resistance"
+     ]
+    },
+    {
+     "id": "Body Armour",
+     "b": "Thane Mail",
+     "l": [
+      "+150 to maximum Life",
+      "100% increased Armour and Evasion",
+      "+59 to Spirit",
+      "+33% to Fire Resistance",
+      "+33% to Lightning Resistance",
+      "+16% to Chaos Resistance"
+     ]
+    },
+    {
+     "id": "Boots",
+     "b": "Blacksteel Sabatons",
+     "l": [
+      "35% increased Movement Speed",
+      "+100 to maximum Life",
+      "+115 to maximum Mana",
+      "+33% to Cold Resistance",
+      "+33% to Lightning Resistance",
+      "+15% to Chaos Resistance"
+     ]
+    },
+    {
+     "id": "Amulet",
+     "b": "Solar Amulet",
+     "l": [
+      "+2 to Level of all Spell Skills",
+      "+80 to maximum Life",
+      "23% increased Critical Damage Bonus",
+      "45% increased Spell Damage",
+      "+185 to maximum Mana"
+     ]
+    },
+    {
+     "id": "Ring 1",
+     "b": "Prismatic Ring",
+     "l": [
+      "29% increased Lightning Damage",
+      "+80 to maximum Life",
+      "+30 to Intelligence",
+      "37% increased Spell Damage",
+      "+15% to Chaos Resistance"
+     ]
+    }
+   ],
+   "uni": {
+    "Belt": "Mageblood",
+    "Gloves": "Deathblow",
+    "Ring 2": "Snakepit"
+   },
+   "check": {
+    "dps": 906868,
+    "clear": 124
+   }
   },
   {
    "n": "엔드게임",
@@ -2839,7 +3595,117 @@
      157,
      157
     ]
-   ]
+   ],
+   "gear": [
+    {
+     "id": "Weapon 1",
+     "b": "Storm Dagger",
+     "l": [
+      "113% increased Physical Damage",
+      "Adds 9 to 14 Physical Damage",
+      "14% increased Attack Speed",
+      "+3 to Level of all Melee Skills"
+     ]
+    },
+    {
+     "id": "Weapon 2",
+     "b": "Storm Dagger",
+     "l": [
+      "113% increased Physical Damage",
+      "Adds 9 to 14 Physical Damage",
+      "14% increased Attack Speed",
+      "+3 to Level of all Melee Skills"
+     ]
+    },
+    {
+     "id": "Helmet",
+     "b": "Gladiatorial Helm",
+     "l": [
+      "+110 to maximum Life",
+      "85% increased Armour and Evasion",
+      "+263 to Accuracy Rating",
+      "+24% to Fire Resistance",
+      "+24% to Cold Resistance",
+      "+17% to Chaos Resistance"
+     ]
+    },
+    {
+     "id": "Body Armour",
+     "b": "Thane Mail",
+     "l": [
+      "+150 to maximum Life",
+      "100% increased Armour and Evasion",
+      "+59 to Spirit",
+      "+24% to Fire Resistance",
+      "+24% to Lightning Resistance",
+      "+16% to Chaos Resistance"
+     ]
+    },
+    {
+     "id": "Gloves",
+     "b": "Blacksteel Gauntlets",
+     "l": [
+      "Adds 9 to 14 Physical damage to Attacks",
+      "+100 to maximum Life",
+      "+2 to Level of all Melee Skills",
+      "+115 to maximum Mana",
+      "+24% to Lightning Resistance",
+      "+16% to Chaos Resistance"
+     ]
+    },
+    {
+     "id": "Boots",
+     "b": "Blacksteel Sabatons",
+     "l": [
+      "35% increased Movement Speed",
+      "+100 to maximum Life",
+      "+115 to maximum Mana",
+      "+23% to Fire Resistance",
+      "+23% to Lightning Resistance",
+      "+16% to Chaos Resistance"
+     ]
+    },
+    {
+     "id": "Amulet",
+     "b": "Solar Amulet",
+     "l": [
+      "+2 to Level of all Melee Skills",
+      "+50 to Spirit",
+      "+80 to maximum Life",
+      "+30 to Dexterity",
+      "+185 to maximum Mana"
+     ]
+    },
+    {
+     "id": "Ring 1",
+     "b": "Prismatic Ring",
+     "l": [
+      "Adds 9 to 14 Physical damage to Attacks",
+      "+80 to maximum Life",
+      "+30 to Dexterity",
+      "+172 to maximum Mana",
+      "+24% to Cold Resistance"
+     ]
+    },
+    {
+     "id": "Ring 2",
+     "b": "Amethyst Ring",
+     "l": [
+      "Adds 9 to 14 Physical damage to Attacks",
+      "+80 to maximum Life",
+      "+30 to Dexterity",
+      "+172 to maximum Mana",
+      "+23% to Cold Resistance"
+     ]
+    }
+   ],
+   "uni": {
+    "Belt": "Mageblood"
+   },
+   "check": {
+    "dps": 903561,
+    "clear": 107
+   }
   }
  ]
 }

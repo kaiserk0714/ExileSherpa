@@ -9232,7 +9232,7 @@ const avB = () => $('t-asc').querySelector('.board'),
   };
 function avInit(w, h) {
   const k = S.asc + w;
-  if (av.k !== k) av = { z: 1, x: 0, y: 0, k };
+  if (av.k !== k || MOB()) av = { z: 1, x: 0, y: 0, k };
   av.d = [w, h];
   avV();
 }
@@ -9242,6 +9242,8 @@ const avP = e => {
     return [p.x, p.y];
   },
   avZ = (f, p) => {
+    // 휴대폰은 전직 판을 고정 크기로 둔다(확대·축소·이동 없음)
+    if (MOB()) return;
     const z = Math.max(0.6, Math.min(5, av.z * f));
     p = p || [av.x + av.d[0] / av.z / 2, av.y + av.d[1] / av.z / 2];
     const q = av.z / z;

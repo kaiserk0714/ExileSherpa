@@ -17049,6 +17049,8 @@ button.fav.on {
   #main #t-asc .ash > .btn, #main #t-asc .ash > .lk { flex: 1 1 0 !important; min-width: 0; min-height: 38px; font-size: 14px; padding: 4px 8px; }
   #main #t-asc .asl > p.dim { font-size: 13px; margin: 6px 0 10px; }
   #main #t-asc .asl { padding: 12px !important; }
+  #main #t-asc .board .zoom { display: none !important; }
+  #main #t-asc .board { touch-action: pan-y !important; }
   #main #t-asc .board svg { width: 100% !important; max-width: 100%; height: auto !important; }
   #main #t-help .hp .btn { max-width: 100%; white-space: normal; }
   /* 휴대폰 가이드: 위쪽 머리 줄을 줄바꿈하고, PC용 겹침 여백을 없앤다 */

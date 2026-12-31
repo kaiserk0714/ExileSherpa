@@ -1,3 +1,8 @@
+# 1.75.14 | 2026-12-31 | Change
+## Fixed ascendancy board on phones
+- On phones, the ascendancy board stays at a fixed size that fits the screen width. Zooming and panning are off and the zoom buttons are hidden
+- Swiping on the ascendancy board now scrolls the page up and down
+
 # 1.75.13 | 2026-12-31 | Fix
 ## Phone passive and ascendancy screens
 - Reduced lag when dragging the passive tree on phones. It now draws at 1.5x instead of 2x and no longer redraws when the address bar hides or shows

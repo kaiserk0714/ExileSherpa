@@ -30109,7 +30109,7 @@ function gmUp() {
     lv = (a?.querySelectorAll('small')[1]?.textContent.match(/레벨 (\d+)/) || [])[1],
     dps = [...($('gC').querySelector('.ghd .gdp')?.children || [])].map(x => x.textContent.trim()).filter(Boolean)[0] || '',
     sec = $('gC').querySelector(':scope > .gbx:not(.ghd)'),
-    cnt = (sec?.querySelector('.gbh h3, .gbh h2, .gbh b')?.textContent.match(/\d+\/\d+/) || [])[0] || '';
+    cnt = ($('gC').querySelector('.gbh h3')?.textContent.match(/\d+\/\d+/) || [])[0] || '';
   let b = $('gmk');
   if (!b) {
     b = document.createElement('button');
@@ -30152,7 +30152,34 @@ function gmUp() {
   const h = sec?.querySelector('.gbh');
   if (h && $('gC').querySelector('.ghd')) $('gC').querySelector('.ghd').append(h);
   if (sec && !sec.querySelector('.gmn')) sec.insertAdjacentHTML('beforeend', '<p class="gmn dim">Tap a row to show swap and remove</p>');
-  if (gmOpen >= 0) sec?.querySelector(`.gsl[data-gsl="${gmOpen}"]`)?.classList.add('open');
+  if (gmOpen >= 0) {
+    const l = sec?.querySelector(`.gsl[data-gsl="${gmOpen}"]`);
+    if (l) {
+      l.classList.add('open');
+      gmInfo(l);
+    }
+  }
+}
+// 펼친 줄 안에 PC 설명창과 같은 젬 정보(레벨, 소모, 요구사항, 효과)를 넣는다
+function gmInfo(l) {
+  if (l.querySelector('.gmi')) return;
+  const n = l.querySelector('[data-gt]')?.dataset.gt;
+  if (!n) return;
+  const d = document.createElement('div');
+  d.className = 'gmi';
+  l.append(d);
+  const put = () => {
+    const o = skOk() && skOf(n),
+      h = o ? skPop(o) : gemTip(n);
+    d.classList.toggle('sp', !!o);
+    d.innerHTML = h || '';
+    d.hidden = !h;
+  };
+  if (skOk()) put();
+  else {
+    d.innerHTML = '<p class="dim">Loading…</p>';
+    skLoad().then(() => d.isConnected && put());
+  }
 }
 {
   const g0 = gems;
@@ -30196,14 +30223,18 @@ document.addEventListener(
     }
     // 보조 젬 줄: 버튼이 아닌 곳을 누르면 그 줄만 펼치고 접는다(바로 바꾸기로 넘어가지 않게)
     const l = x.closest?.('#gC .gsl');
-    if (l && !x.closest('button,select,input')) {
+    if (l && !x.closest('button,select,input,.gmi')) {
       e.stopPropagation();
       e.preventDefault(); // 젬 이름 링크(poe2db)로 넘어가지 않고 줄을 펼친다
       const k = +l.dataset.gsl,
         o = !l.classList.contains('open');
-      $('gC').querySelectorAll('.gsl.open').forEach(z => z.classList.remove('open'));
+      $('gC').querySelectorAll('.gsl.open').forEach(z => {
+        z.classList.remove('open');
+        z.querySelector('.gmi')?.remove();
+      });
       l.classList.toggle('open', o);
       gmOpen = o ? k : -1;
+      if (o) gmInfo(l);
     }
   },
   true

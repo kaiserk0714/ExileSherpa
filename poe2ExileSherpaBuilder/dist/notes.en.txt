@@ -1,3 +1,10 @@
+# 1.75.20 | 2026-12-31 | Fix
+## Phone skill screen cleanup
+- Opening a support gem row now shows the gem details (tier, type, requirements, effects) inside that row
+- Fixed the Recommended tab list overflowing its box and overlapping the footer. Rows show number, icon, name, tags and a one-line description with DPS and Swap
+- Shrank the buttons and search box at the top of the Recommended tab
+- Fixed the skill name overlapping its tags on the Info tab, and the Supports tab shows the slot count (for example 5/5) again
+
 # 1.75.19 | 2026-12-31 | Fix
 ## Phone support gem rows
 - Fixed tapping a support gem name or icon on the phone skill screen opening a separate tooltip above. Tapping anywhere on the row now opens it below

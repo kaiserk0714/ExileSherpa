@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><title>Exile Sherpa - POE2 빌드</title><link rel="icon" type="image/png" href="favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="boot.js?v=37d319d5"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=ce18784a"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=b6a4aea2">
+<script src="boot.js?v=1228f5ad"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=ce18784a"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=b6a4aea2">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -17136,7 +17136,37 @@ button.fav.on {
   #gms .gmc button .gic { flex: none; width: 28px; height: 28px; border-radius: 50%; }
   #gms .gmc button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #t-gem.gm #gP { max-height: none !important; height: auto !important; overflow: visible !important; }
-  #t-gem.gm #gR, #t-gem.gm #gls, #t-gem.gm #gW { max-height: none !important; height: auto !important; overflow: visible !important; }
+  #t-gem.gm #gR, #t-gem.gm #gls, #t-gem.gm #gW { flex: none !important; min-height: 0 !important; max-height: none !important; height: auto !important; overflow: visible !important; }
+  #t-gem.gm #gW { flex-direction: column !important; }
+  #t-gem.gm #gR, #t-gem.gm #gls, #t-gem.gm #gR > * { width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
+  #main #t-gem.gm:not([hidden]) { grid-template-rows: none !important; grid-auto-rows: auto; overflow: visible !important; padding: 10px 12px !important; }
+  /* 추천 탭: 위쪽 버튼들을 촘촘하게 한 줄씩 */
+  #t-gem.gm #gP { padding: 10px !important; gap: 8px; }
+  #t-gem.gm #gtb button { min-height: 36px !important; padding: 2px 6px !important; font-size: 13.5px !important; }
+  #t-gem.gm #gsub { flex-wrap: nowrap; gap: 6px; }
+  #t-gem.gm #gsub > * { flex: 1 1 0; min-width: 0; min-height: 32px; padding: 2px 6px; font-size: 13px; white-space: nowrap; }
+  #t-gem.gm #gq { min-height: 38px; font-size: 14px; }
+  /* 추천 젬 줄: 번호·그림·이름·한 줄 설명 / 바꾸기 */
+  #t-gem.gm .grc { display: grid !important; grid-template-columns: auto 34px minmax(0, 1fr) auto; column-gap: 8px; row-gap: 2px; align-items: center; padding: 8px 10px !important; min-height: 0 !important; }
+  #t-gem.gm .grc > .gic { width: 34px !important; height: 34px !important; }
+  #t-gem.gm .grc { width: 100% !important; max-width: 100%; box-sizing: border-box; }
+  #t-gem.gm .grc > .gr { min-width: 0; overflow: hidden; }
+  #t-gem.gm .grc .gr > b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #t-gem.gm .grc .gts { display: flex; flex-wrap: wrap; gap: 3px 5px; margin-top: 2px; }
+  #t-gem.gm .grc .gts > * { font-size: 11px !important; padding: 0 5px; }
+  #t-gem.gm .grc > .grb { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  #t-gem.gm .grc > .grb .gd { font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+  #t-gem.gm .ghd .ghr { flex-wrap: wrap !important; gap: 8px 12px !important; }
+  #t-gem.gm .ghd .ghr .gh1 { flex: 1 1 0 !important; min-width: 0 !important; }
+  #t-gem.gm .ghd .ghr .gh1 h2 { white-space: normal !important; }
+  #t-gem.gm .grc .gr b { font-size: 14.5px; }
+  #t-gem.gm .grc .gr .uc, #t-gem.gm .grc .gr small, #t-gem.gm .grc .gr p { font-size: 12px; }
+  #t-gem.gm .grc .gr p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #t-gem.gm .grc .grb button, #t-gem.gm .grc > .btn { min-height: 32px; padding: 2px 10px; font-size: 13px; }
+  /* 정보 탭: 이름 큰 글씨를 한 줄로 */
+  #t-gem.gm .ghd .ghr h2 { font-size: 18px !important; white-space: nowrap; }
+  #t-gem.gm .ghd .ghr .gic.xl { width: 44px !important; height: 44px !important; }
+  #t-gem.gm[data-mt='i'] > .glt .btn { min-height: 34px; padding: 2px 12px; font-size: 13.5px; }
   #t-gem.gm[data-mt='s'] #gP, #t-gem.gm[data-mt='s'] #gC > .ghd { display: none !important; }
   #t-gem.gm[data-mt='r'] #gC { display: none !important; }
   #t-gem.gm[data-mt='i'] #gP, #t-gem.gm[data-mt='i'] #gC > :not(.ghd) { display: none !important; }
@@ -17163,6 +17193,10 @@ button.fav.on {
   #t-gem.gm .gsl.open > .gsa .gib[data-gx]::after { content: '빼기'; }
   html[lang^=en] #t-gem.gm .gsl.open > .gsa .gib[data-gsw]::after { content: 'Swap'; }
   html[lang^=en] #t-gem.gm .gsl.open > .gsa .gib[data-gx]::after { content: 'Remove'; }
+  #t-gem.gm .gsl .gmi { display: none; }
+  #t-gem.gm .gsl.open .gmi { display: block; grid-column: 1 / 4; grid-row: 5; margin-top: 8px; overflow: hidden; background: #1a1f26; border: 1px solid #3d4a55; border-radius: 6px; font-size: 14px; line-height: 1.55; cursor: auto; }
+  #t-gem.gm .gsl.open .gmi.sp { background: #05070a; word-break: keep-all; }
+  #t-gem.gm .gsl.open .gmi[hidden] { display: none; }
   #t-gem.gm .gmn { margin: 0; padding: 8px 12px 10px; font-size: 12.5px; border-top: 1px solid #262e38; }
   /* 휴대폰 가이드: 위쪽 머리 줄을 줄바꿈하고, PC용 겹침 여백을 없앤다 */
   #main #gyx, #main.gy9 .tp, .gy9 #main .tp, .gy9 .tp { margin-top: 0 !important; }

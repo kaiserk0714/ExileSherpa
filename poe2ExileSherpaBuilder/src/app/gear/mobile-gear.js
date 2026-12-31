@@ -29,7 +29,7 @@ const MGSV = {
 const mgK = k =>
   ({ 'Weapon 1': 'w', 'Weapon 2': 'o', Helmet: 'h', 'Body Armour': 'b', Gloves: 'g', Boots: 't', Amulet: 'a', Belt: 'l', Phyl: 'j' })[k] ||
   (/^Ring/.test(k) ? 'r' : /^Flask/.test(k) ? 'f' : /^Charm/.test(k) ? 'c' : /^Coin/.test(k) ? 'p' : 'n');
-const mgOn = () => MOB() && gtab === 'all' && !!$('t-gear')?.querySelector('.gv-inv .gv-grid');
+const mgOn = () => MOB() && !!$('t-gear')?.querySelector(gtab === 'all' ? '.gv-inv .gv-grid' : '.gv-inv .gv-jg');
 function mgLay() {
   const R = $('t-gear');
   if (!mgOn()) return;
@@ -40,6 +40,7 @@ function mgLay() {
   bd.className = 'mgb';
   bd.innerHTML = '<svg class="mgdf" width="0" height="0" aria-hidden="true"><defs><linearGradient id="mgGg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d6776"/><stop offset="1" stop-color="#323942"/></linearGradient></defs></svg>';
   R.classList.add('mg');
+  if (gtab !== 'all') return mgJw(R, inv, eq, bd);
   for (const [t, K] of MGROW) {
     const L = K.map(k => inv.querySelector(`.gn-i [data-gk="${CSS.escape(k)}"]`)).filter(Boolean);
     if (!L.length) continue;
@@ -63,16 +64,39 @@ function mgLay() {
   }
   inv.querySelector('.gn-i').replaceWith(bd);
   // 상세(+안내)는 고른 칸이 있는 줄 바로 밑으로
+  mgPut(R, eq, bd, bd.querySelector(`[data-gk="${CSS.escape(gk)}"]`)?.closest('.mgr'), b => b.dataset.gk === gk, '[data-gk]');
+}
+// 주얼 탭: 칸을 6개씩 한 줄로 놓고, 고른 칸이 있는 줄 밑에 상세를 연다
+function mgJw(R, inv, eq, bd) {
+  const L = [...inv.querySelectorAll('.gv-jg [data-gj]')];
+  for (let i = 0; i < L.length; i += 6) {
+    const row = document.createElement('div'),
+      ts = document.createElement('div');
+    row.className = 'mgr';
+    row.innerHTML = `<em>${i ? '' : esc('주얼')}</em>`;
+    ts.className = 'mgt';
+    for (const b of L.slice(i, i + 6)) {
+      const w = b.parentNode;
+      if (b.classList.contains('g-em')) b.insertAdjacentHTML('afterbegin', `<svg class="mgi" viewBox="0 0 32 32" aria-hidden="true">${MGSV.j}</svg>`);
+      w.classList.add('mgw');
+      ts.append(w);
+    }
+    row.append(ts);
+    bd.append(row);
+  }
+  inv.querySelector('.gv-jg').replaceWith(bd);
+  mgPut(R, eq, bd, bd.querySelector(`[data-gj="${gJn}"]`)?.closest('.mgr'), b => +b.dataset.gj === gJn, '[data-gj]');
+}
+function mgPut(R, eq, bd, cur, isC, sel) {
   const det = eq.querySelector('.gv-det'),
-    gn = [...eq.querySelectorAll(':scope > aside.gn-c')],
-    cur = bd.querySelector(`[data-gk="${CSS.escape(gk)}"]`)?.closest('.mgr');
+    gn = [...eq.querySelectorAll(':scope > aside.gn-c')];
   if (det && !det.querySelector('.mg-x')) det.querySelector('.gv-dh h2')?.insertAdjacentHTML('afterend', '<button class="btn mg-x" data-mgx="1">접기 ▲</button>');
   const box = document.createElement('div');
   box.className = 'mgd';
   box.hidden = !mgO || !cur;
   if (det) box.append(det, ...gn);
   (cur || bd.lastChild).after(box);
-  for (const b of bd.querySelectorAll('[data-gk]')) b.setAttribute('aria-expanded', String(mgO && b.dataset.gk === gk));
+  for (const b of bd.querySelectorAll(sel)) b.setAttribute('aria-expanded', String(!!mgO && isC(b)));
 }
 {
   const g0 = gear;
@@ -88,15 +112,15 @@ $('t-gear').addEventListener(
   e => {
     if (!MOB() || !$('t-gear').classList.contains('mg')) return;
     const x = e.target.closest('[data-mgx]'),
-      b = e.target.closest('.mgb [data-gk]');
+      b = e.target.closest('.mgb [data-gk], .mgb [data-gj]');
     if (!x && !b) return;
-    if (x || (b.dataset.gk === gk && mgO)) {
+    if (x || (mgO && (b.dataset.gj !== undefined ? +b.dataset.gj === gJn && !b.classList.contains('plus') : b.dataset.gk === gk))) {
       e.stopPropagation();
       mgO = 0;
       const d = $('t-gear').querySelector('.mgd');
       if (d) d.hidden = true;
       for (const c of $('t-gear').querySelectorAll('.mgb [aria-expanded]')) c.setAttribute('aria-expanded', 'false');
-      if (x) $('t-gear').querySelector(`.mgb [data-gk="${CSS.escape(gk)}"]`)?.focus({ preventScroll: true });
+      if (x) $('t-gear').querySelector(gtab === 'all' ? `.mgb [data-gk="${CSS.escape(gk)}"]` : `.mgb [data-gj="${gJn}"]`)?.focus({ preventScroll: true });
       return;
     }
     mgO = 1;

@@ -1,3 +1,9 @@
+# 1.75.23 | 2026-12-31 | Change
+## Phone jewel screen
+- The phone jewel screen now uses small slots like the gear screen, six per row
+- Empty jewel slots show a gem silhouette; tapping a slot opens its details under that row and tapping again closes them
+- Fixed the active jewel socket line overlapping the passive node button
+
 # 1.75.22 | 2026-12-31 | Change
 ## Phone gear screen
 - The phone gear screen now shows small slot pictures, one row per group (weapons, armour, jewellery, flasks and charms)

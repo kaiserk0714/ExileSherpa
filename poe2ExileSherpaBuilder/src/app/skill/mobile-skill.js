@@ -2,7 +2,9 @@
 // 그 아래는 [보조 젬 n/m | 추천 | 정보] 탭. 보조 젬은 이름·한 줄 설명·DPS만 보이고, 줄을 누르면 바꾸기·빼기 버튼이 나온다. PC 화면은 그대로
 let GMT = 's',
   gmSlot = -1,
-  gmOpen = -1;
+  gmOpen = -1,
+  gmList = 1, // 1이면 전체 스킬 목록 화면(스킬 화면에 처음 들어오면 목록부터)
+  gmTab = '';
 const gmOn = () => MOB() && $('t-gem') && !$('t-gem').hidden && !!$('gL');
 // 장착 스킬 목록(#gL)을 분류별로 읽는다. 창의 칸을 누르면 원래 목록의 같은 칸을 눌러 기존 동작을 그대로 쓴다
 const gmCats = () =>
@@ -25,6 +27,7 @@ function gmUp() {
   }
   t.classList.add('gm');
   t.dataset.mt = GMT;
+  t.classList.toggle('gml', !!gmList);
   const C = gmCats(),
     all = C.flatMap(c => c.L),
     a = $('gL').querySelector('.gcd.on'),
@@ -62,7 +65,7 @@ function gmUp() {
     .map(([k, x]) => `<button type="button" role="tab" data-gmt="${k}" class="${GMT === k ? 'on' : ''}" aria-selected="${GMT === k}">${esc(x)}</button>`)
     .join('');
   $('gms').innerHTML =
-    `<div class="gmh"><b>스킬 고르기</b><button type="button" class="lk" data-gmc="1">닫기 ✕</button></div>` +
+    `<div class="gmh"><b>${gmList ? '전체 스킬' : '스킬 고르기'}</b>${gmList ? '' : '<button type="button" class="lk" data-gmc="1">닫기 ✕</button>'}</div>` +
     C.filter(c => c.L.length)
       .map(
         c =>
@@ -74,7 +77,7 @@ function gmUp() {
   // 보조 젬 칸 수(슬롯) 고르기는 정보 탭으로 옮긴다
   const h = sec?.querySelector('.gbh');
   if (h && $('gC').querySelector('.ghd')) $('gC').querySelector('.ghd').append(h);
-  if (sec && !sec.querySelector('.gmn')) sec.insertAdjacentHTML('beforeend', '<p class="gmn dim">줄을 누르면 바꾸기·빼기 버튼이 나와요</p>');
+  if (sec && !sec.querySelector('.gmn') && sec.querySelector('.gsl:not(.em)')) sec.insertAdjacentHTML('beforeend', '<p class="gmn dim">줄을 누르면 바꾸기·빼기 버튼이 나와요</p>');
   if (gmOpen >= 0) {
     const l = sec?.querySelector(`.gsl[data-gsl="${gmOpen}"]`);
     if (l) {
@@ -120,7 +123,9 @@ document.addEventListener(
     const t = $('t-gem'),
       x = e.target;
     if (x.closest?.('#gmk')) {
-      t.classList.add('gms');
+      gmList = 1;
+      gmUp();
+      window.scrollBy(0, Math.min(0, $('gms').getBoundingClientRect().top - $('mbar').offsetHeight - 6));
       return;
     }
     if (x.closest?.('#gmb,[data-gmc]')) {
@@ -133,7 +138,9 @@ document.addEventListener(
       t.classList.remove('gms');
       GMT = 's';
       gmOpen = -1;
+      gmList = 0;
       $('gL').querySelectorAll('.gcd')[+i.dataset.gmi]?.click();
+      gmUp();
       return;
     }
     const m = x.closest?.('[data-gmt]');
@@ -145,7 +152,7 @@ document.addEventListener(
       return;
     }
     // 보조 젬 줄: 버튼이 아닌 곳을 누르면 그 줄만 펼치고 접는다(바로 바꾸기로 넘어가지 않게)
-    const l = x.closest?.('#gC .gsl');
+    const l = x.closest?.('#gC .gsl:not(.em)');
     if (l && !x.closest('button,select,input,.gmi')) {
       e.stopPropagation();
       e.preventDefault(); // 젬 이름 링크(poe2db)로 넘어가지 않고 줄을 펼친다
@@ -166,10 +173,19 @@ document.addEventListener(
 document.addEventListener(
   'pointerdown',
   e => {
-    if (gmOn() && e.target.closest?.('#gC .gsl') && !e.target.closest('button,select,input')) e.stopPropagation();
+    if (gmOn() && e.target.closest?.('#gC .gsl:not(.em)') && !e.target.closest('button,select,input')) e.stopPropagation();
   },
   true
 );
+// 다른 화면에서 스킬 화면으로 들어오면 전체 스킬 목록부터 보여 준다
+{
+  const t0 = tabs;
+  tabs = function () {
+    if (S.tab === 'gem' && gmTab !== 'gem') gmList = 1;
+    gmTab = S.tab;
+    return t0.apply(this, arguments);
+  };
+}
 MOBQ.addEventListener('change', () => {
   if (S.tab === 'gem') gems();
 });

@@ -1,3 +1,9 @@
+# 1.75.21 | 2026-12-31 | Change
+## Phone skill screen start
+- On phones, the skill screen now opens on the full skill list (main, support, spirit and other groups in two columns) instead of the main skill
+- Picking a skill opens its Supports, Recommended and Info view, and the skill button at the top returns to the full list
+- Fixed the "Pick support gems" button overlapping its text on skills with no support gems
+
 # 1.75.20 | 2026-12-31 | Fix
 ## Phone skill screen cleanup
 - Opening a support gem row now shows the gem details (tier, type, requirements, effects) inside that row

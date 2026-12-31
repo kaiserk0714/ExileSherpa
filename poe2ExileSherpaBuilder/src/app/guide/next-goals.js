@@ -164,7 +164,7 @@ function lvl() {
   const row = z =>
     `<li><span class="tg lt-${z.t}">${TG[z.t]}</span><div class="gr">${z.h}${z.s ? `<small class="ef">${z.s}</small>` : ''}</div>${IM ? '' : `<small class="dim">레벨 ${z.lv}</small>`}</li>`;
   $('t-lvl').innerHTML =
-    `<h2 style="font-size:24px">${IM ? `레벨 ${S.lv} 다음에 할 일` : `${esc(cn(S.asc))} ${esc(gn(g))} 육성 순서`}</h2><p class="dim">${IM && S.lv >= 100 ? '' : IM ? '지금 찍은 패시브를 그대로 두고, 앞으로 얻을 포인트로 무엇을 찍으면 좋은지 계산했어요. 위에서부터 차례로 하세요.' : '이 빌드를 1레벨부터 키울 때 위에서부터 따라 하세요. 패시브 레벨은 캠페인 보상 포인트를 제때 받았을 때 기준이고, 전직 노드 레벨은 전직 시험을 보기 좋은 대략의 시점이에요.'}</p>${
+    `<h2 style="font-size:24px">${IM ? `레벨 ${S.lv} 다음에 할 일` : GM && gyL && gyG() ? esc(gyTtl(gyG())) : `${esc(cn(S.asc))} ${esc(gn(g))} 육성 순서`}</h2><p class="dim">${IM && S.lv >= 100 ? '' : IM ? '지금 찍은 패시브를 그대로 두고, 앞으로 얻을 포인트로 무엇을 찍으면 좋은지 계산했어요. 위에서부터 차례로 하세요.' : '이 빌드를 1레벨부터 키울 때 위에서부터 따라 하세요. 패시브 레벨은 캠페인 보상 포인트를 제때 받았을 때 기준이고, 전직 노드 레벨은 전직 시험을 보기 좋은 대략의 시점이에요.'}</p>${
       BR.map(([a, b]) => {
         const L = ev.filter(z => z.lv >= a && z.lv <= b);
         return L.length

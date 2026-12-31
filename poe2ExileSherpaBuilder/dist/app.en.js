@@ -11127,7 +11127,7 @@ function lvl() {
   const row = z =>
     `<li><span class="tg lt-${z.t}">${TG[z.t]}</span><div class="gr">${z.h}${z.s ? `<small class="ef">${z.s}</small>` : ''}</div>${IM ? '' : `<small class="dim">Level ${z.lv}</small>`}</li>`;
   $('t-lvl').innerHTML =
-    `<h2 style="font-size:24px">${IM ? `What to do after level ${S.lv}` : `${esc(cn(S.asc))} ${esc(gn(g))} leveling order`}</h2><p class="dim">${IM && S.lv >= 100 ? '' : IM ? 'This keeps the passives you have and works out the best use of your next points. Go from the top down.' : 'Follow this from the top to level the build from 1. Passive levels assume you take campaign points on time, and ascendancy levels are roughly when the trials are comfortable.'}</p>${
+    `<h2 style="font-size:24px">${IM ? `What to do after level ${S.lv}` : GM && gyL && gyG() ? esc(gyTtl(gyG())) : `${esc(cn(S.asc))} ${esc(gn(g))} leveling order`}</h2><p class="dim">${IM && S.lv >= 100 ? '' : IM ? 'This keeps the passives you have and works out the best use of your next points. Go from the top down.' : 'Follow this from the top to level the build from 1. Passive levels assume you take campaign points on time, and ascendancy levels are roughly when the trials are comfortable.'}</p>${
       BR.map(([a, b]) => {
         const L = ev.filter(z => z.lv >= a && z.lv <= b);
         return L.length

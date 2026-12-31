@@ -1,7 +1,7 @@
 {
   "dataset": "ExileSherpa mechanics data pool",
   "schema_version": 10,
-  "exilesherpa_version": "1.75.17",
+  "exilesherpa_version": "1.75.18",
   "source_versions": {
     "pob_commit": null,
     "game_patch": null,

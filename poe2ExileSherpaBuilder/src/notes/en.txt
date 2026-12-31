@@ -1,3 +1,11 @@
+# 1.75.18 | 2026-12-31 | Change
+## Phone skill screen rebuilt
+- On phones, the skill screen shows one button for the current skill at the top. Tapping it opens a sheet with main, support and spirit skills from the bottom, which closes once you pick one
+- The skill sheet lists main, support, spirit and other groups as two-column buttons
+- Content below the skill is split into Supports, Recommended and Info tabs. Swap moves to Recommended, and picking a gem returns to Supports
+- Support rows show number, name, a one-line description and DPS. Tapping a row opens tier, full description and Swap and Remove buttons
+- The weapon set button and support slot count moved to the Info tab
+
 # 1.75.17 | 2026-12-31 | Change
 ## Pinned passive tree on phones
 - On phones, the passive tree stays pinned below the menu bar while you browse the allocated node list, and scrolls away once the list ends

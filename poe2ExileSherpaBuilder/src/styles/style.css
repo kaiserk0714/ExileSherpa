@@ -17098,6 +17098,63 @@ button.fav.on {
   #main #t-asc .board { touch-action: pan-y !important; }
   #main #t-asc .board svg { width: 100% !important; max-width: 100%; height: auto !important; }
   #main #t-help .hp .btn { max-width: 100%; white-space: normal; }
+  /* 휴대폰 스킬 화면(E안): 지금 스킬 버튼 + 아래에서 올라오는 [스킬 고르기] 창(분류별 2열) + [보조 젬|추천|정보] 탭 */
+  #gmk, #gmt, #gmb, #gms { display: none; }
+  #t-gem.gm { gap: 10px !important; }
+  #t-gem.gm > .glt, #t-gem.gm #gL { display: none !important; }
+  #t-gem.gm[data-mt='i'] > .glt { display: flex !important; order: 0; }
+  #t-gem.gm #gmk { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border: 1px solid #ffd36a; border-radius: 10px; background: #2a2617; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+  #t-gem.gm #gmk .gic { flex: none; width: 40px; height: 40px; }
+  #t-gem.gm #gmk .gr { min-width: 0; }
+  #t-gem.gm #gmk b { display: block; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #t-gem.gm #gmk small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #t-gem.gm #gmk .k { flex: none; margin-left: auto; font-size: 13.5px; color: #cfd6df; }
+  #t-gem.gm #gmt { display: flex; border: 1px solid #3a4452; border-radius: 8px; overflow: hidden; }
+  #t-gem.gm #gmt button { flex: 1; min-height: 40px; border: 0; border-radius: 0; background: none; color: #aeb6c1; font: inherit; font-size: 14px; }
+  #t-gem.gm #gmt button.on { background: #f5f7fa; color: #14171c; font-weight: 700; }
+  #t-gem.gm.gms #gmb { display: block; position: fixed; inset: 0; z-index: 60; background: #0009; }
+  #t-gem.gm.gms #gms { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 61; max-height: 80vh; max-height: 80svh; overflow-y: auto; padding: 8px 14px 18px; background: #1c2229; border-top: 1px solid #4a5462; border-radius: 14px 14px 0 0; box-shadow: 0 -10px 30px #000a; }
+  #gms::before { content: ''; display: block; width: 40px; height: 4px; margin: 2px auto 10px; border-radius: 2px; background: #4a5462; }
+  #gms .gmh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  #gms .gmh b { font-size: 17px; }
+  #gms .gmh .lk { font-size: 13px; color: var(--dim); }
+  #gms .gmg { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 2px 6px; }
+  #gms .gmg b { font-size: 13px; color: #ffd36a; }
+  #gms .gmg small { font-size: 12.5px; color: var(--dim); }
+  #gms .gmc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #gms .gmc button { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 5px 10px 5px 6px; border: 1px solid #3a4452; border-radius: 8px; background: #20272f; color: var(--ink); font: inherit; font-size: 14px; text-align: left; }
+  #gms .gmc button.on { border-color: #ffd36a; background: #2a2617; }
+  #gms .gmc button .gic { flex: none; width: 28px; height: 28px; border-radius: 50%; }
+  #gms .gmc button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #t-gem.gm #gP { max-height: none !important; height: auto !important; overflow: visible !important; }
+  #t-gem.gm #gR, #t-gem.gm #gls, #t-gem.gm #gW { max-height: none !important; height: auto !important; overflow: visible !important; }
+  #t-gem.gm[data-mt='s'] #gP, #t-gem.gm[data-mt='s'] #gC > .ghd { display: none !important; }
+  #t-gem.gm[data-mt='r'] #gC { display: none !important; }
+  #t-gem.gm[data-mt='i'] #gP, #t-gem.gm[data-mt='i'] #gC > :not(.ghd) { display: none !important; }
+  /* 보조 젬 탭: 줄마다 번호, 이름, 한 줄 설명, DPS. 누르면 펼쳐서 등급·전체 설명·바꾸기·빼기 */
+  #t-gem.gm #gC > .gbx:not(.ghd) { padding: 0 !important; background: #1c2229; border: 1px solid #2e3742; border-radius: 8px; }
+  #t-gem.gm #gC > .gbx:not(.ghd) > ul, #t-gem.gm #gC > .gbx:not(.ghd) > ol { margin: 0; padding: 0; }
+  #t-gem.gm .gsl { display: grid !important; grid-template-columns: 30px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 2px; align-items: center; margin: 0 !important; padding: 10px 12px !important; border: 0 !important; border-bottom: 1px solid #262e38 !important; border-radius: 0 !important; background: none !important; cursor: pointer; }
+  #t-gem.gm .gsl:last-of-type { border-bottom: 0 !important; }
+  #t-gem.gm .gsl > .gic { grid-column: 1; grid-row: 1 / span 2; width: 26px !important; height: 26px !important; }
+  #t-gem.gm .gsl > .gr { display: contents; }
+  #t-gem.gm .gsl > .gr > b { grid-column: 2; grid-row: 1; min-width: 0; font-size: 15px; }
+  #t-gem.gm .gsl > .gr > .uc { display: none; }
+  #t-gem.gm .gsl > .gr > .gsd { grid-column: 2 / 4; grid-row: 2; margin: 0; font-size: 12.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #t-gem.gm .gsl > .gdv { grid-column: 3; grid-row: 1; font-size: 13.5px; }
+  #t-gem.gm .gsl > .gdv .gd { font-weight: 700; }
+  #t-gem.gm .gsl > .gsa { display: none !important; }
+  #t-gem.gm .gsl.open { background: #18202a !important; }
+  #t-gem.gm .gsl.open > .gr > .uc { display: block; grid-column: 2 / 4; grid-row: 2; font-size: 12px; }
+  #t-gem.gm .gsl.open > .gr > .gsd { grid-row: 3; white-space: normal; }
+  #t-gem.gm .gsl.open > .gsa { display: flex !important; grid-column: 2 / 4; grid-row: 4; gap: 6px; margin-top: 6px; }
+  #t-gem.gm .gsl.open > .gsa .gib { flex: 1; width: auto; height: 34px; }
+  #t-gem.gm .gsl.open > .gsa .gib { display: inline-flex !important; flex-direction: row !important; align-items: center; justify-content: center; gap: 6px; font-size: 13px; color: var(--ink); }
+  #t-gem.gm .gsl.open > .gsa .gib[data-gsw]::after { content: '바꾸기'; }
+  #t-gem.gm .gsl.open > .gsa .gib[data-gx]::after { content: '빼기'; }
+  html[lang^=en] #t-gem.gm .gsl.open > .gsa .gib[data-gsw]::after { content: 'Swap'; }
+  html[lang^=en] #t-gem.gm .gsl.open > .gsa .gib[data-gx]::after { content: 'Remove'; }
+  #t-gem.gm .gmn { margin: 0; padding: 8px 12px 10px; font-size: 12.5px; border-top: 1px solid #262e38; }
   /* 휴대폰 가이드: 위쪽 머리 줄을 줄바꿈하고, PC용 겹침 여백을 없앤다 */
   #main #gyx, #main.gy9 .tp, .gy9 #main .tp, .gy9 .tp { margin-top: 0 !important; }
   #main #gyx { padding: 14px 12px !important; overflow: visible !important; }

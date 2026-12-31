@@ -108,4 +108,5 @@ community/board.js
 community/admin.js
 community/stats.js
 skill/gem-pop.js
+skill/mobile-skill.js
 core/screen-keep.js

@@ -4339,5 +4339,6 @@
 "AI 작성": "AI write",
 "리스트 [§]": "List [§]",
 "코드 불러오기": "Import code",
-"메뉴 ▾": "Menu ▾"
+"메뉴 ▾": "Menu ▾",
+"위 그림에서 노드를 누르면 찍히고, 한 번 더 누르면 빠져요.": "Tap a node in the picture above to pick it, and tap again to remove it."
 }

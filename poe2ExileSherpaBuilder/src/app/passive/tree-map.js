@@ -7,7 +7,8 @@ let vw = { x: 0, y: 0, z: 0.03, ok: 0 },
   H = 0;
 function size() {
   const b = cv.getBoundingClientRect(),
-    d = Math.min(2, devicePixelRatio || 1);
+    // 휴대폰은 화면이 작아 1.5배면 충분하다. 2배 이상으로 그리면 끌 때 버벅인다
+    d = Math.min(MOB() ? 1.5 : 2, devicePixelRatio || 1);
   if (!b.width) return;
   W = b.width;
   H = b.height;

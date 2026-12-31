@@ -150,7 +150,9 @@ $('tabs').addEventListener('click', e => {
 }
 // 휴대폰은 화면 폭에 맞춰 글자와 버튼 크기를 같이 키우고 줄인다. 412px(갤럭시 노트20)을 1배로 보고 0.85~1.3배 사이
 const mnZoom = () => {
-  const z = MOB() ? Math.min(1.3, Math.max(0.85, innerWidth / 412)) : 1;
+  let z = MOB() ? Math.min(1.3, Math.max(0.85, innerWidth / 412)) : 1;
+  // 1배 가까운 폭(갤럭시 노트20 등)은 확대·축소를 걸지 않는다. 0.998배 같은 값도 화면 전체를 다시 그리게 해서 패시브 트리가 버벅인다
+  if (Math.abs(z - 1) < 0.05) z = 1;
   document.documentElement.style.zoom = z === 1 ? '' : z.toFixed(3);
   // 확대·축소한 만큼 화면 높이도 맞춘다(그대로 두면 아래가 비거나 넘친다)
   document.documentElement.style.setProperty('--mz', z.toFixed(3));

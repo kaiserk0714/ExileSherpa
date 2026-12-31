@@ -725,7 +725,9 @@ $('tabs').addEventListener('click', e => {
 }
 // 휴대폰은 화면 폭에 맞춰 글자와 버튼 크기를 같이 키우고 줄인다. 412px(갤럭시 노트20)을 1배로 보고 0.85~1.3배 사이
 const mnZoom = () => {
-  const z = MOB() ? Math.min(1.3, Math.max(0.85, innerWidth / 412)) : 1;
+  let z = MOB() ? Math.min(1.3, Math.max(0.85, innerWidth / 412)) : 1;
+  // 1배 가까운 폭(갤럭시 노트20 등)은 확대·축소를 걸지 않는다. 0.998배 같은 값도 화면 전체를 다시 그리게 해서 패시브 트리가 버벅인다
+  if (Math.abs(z - 1) < 0.05) z = 1;
   document.documentElement.style.zoom = z === 1 ? '' : z.toFixed(3);
   // 확대·축소한 만큼 화면 높이도 맞춘다(그대로 두면 아래가 비거나 넘친다)
   document.documentElement.style.setProperty('--mz', z.toFixed(3));
@@ -2274,7 +2276,7 @@ function asc() {
     cur = c0 && c0.t !== 5 && !pickd.has(asel) && aCost(aAdd(r.A.order, asel) || []) > aMax() ? c0 : null; // 포인트가 모자라서 못 찍은 노드
   $('t-asc').innerHTML =
     `<div class="board"><svg viewBox="0 0 ${W0} ${H0}" role="group" aria-label="${esc(cn(S.asc))} 전직 판">${taOK() ? ascTA(m, vis, pickd, st0, big, W0, H0) : `<circle cx="${RC[0]}" cy="${RC[1]}" r="${1490 * k}" class="plate"/><circle cx="${RC[0]}" cy="${RC[1]}" r="${1455 * k}" class="plate2"/>${ln}${nd}`}</svg><div class="zoom"><button class="btn" data-az="1.4" aria-label="확대">+</button><button class="btn" data-az=".7" aria-label="축소">−</button><button class="btn" data-az="0" aria-label="전체 보기">⤢</button></div></div>
-  <div class="asl"><div class="row ash"><h2 class="gr">${esc(cn(S.asc))} <small><b>${aCost(r.A.order)}/${aMax()}</b>포인트</small></h2>${r.A.man && IM ? '<button class="lk" data-xr="1">불러온 대로 되돌리기</button>' : ''}${GM && gyV ? '' : `<button class="btn" data-nf="a"${aCost(r.A.order) >= aMax() ? ' disabled' : ''}>추천 전직 채우기</button><button class="btn" data-nb="a"${nbHas('a') ? '' : ' disabled'}>뒤로가기</button>`}</div>${advBox('asc')}<p class="dim">${aMax() ? '왼쪽에서 노드를 누르면 찍히고, 한 번 더 누르면 빠져요. 마우스를 올리면 효과가 보여요.' : '전직 포인트는 레벨 24부터 반영돼요.'}</p>${cur ? `<div class="ui wear"><b>${esc(nm(cur))}</b>${aAct(cur)}</div>` : ''}<ol class="ord ac2l">${big
+  <div class="asl"><div class="row ash"><h2 class="gr">${esc(cn(S.asc))} <small><b>${aCost(r.A.order)}/${aMax()}</b>포인트</small></h2>${r.A.man && IM ? '<button class="lk" data-xr="1">불러온 대로 되돌리기</button>' : ''}${GM && gyV ? '' : `<button class="btn" data-nf="a"${aCost(r.A.order) >= aMax() ? ' disabled' : ''}>추천 전직 채우기</button><button class="btn" data-nb="a"${nbHas('a') ? '' : ' disabled'}>뒤로가기</button>`}</div>${advBox('asc')}<p class="dim">${aMax() ? (MOB() ? '위 그림에서 노드를 누르면 찍히고, 한 번 더 누르면 빠져요.' : '왼쪽에서 노드를 누르면 찍히고, 한 번 더 누르면 빠져요. 마우스를 올리면 효과가 보여요.') : '전직 포인트는 레벨 24부터 반영돼요.'}</p>${cur ? `<div class="ui wear"><b>${esc(nm(cur))}</b>${aAct(cur)}</div>` : ''}<ol class="ord ac2l">${big
     .map((n, i) => {
       const p = r.A.pick(n.id);
       return `<li><button data-a="${n.id}" class="${asel === n.id ? 'on' : ''}"><span class="ac2h"><span class="pno">[${i + 1}]</span>${nicH(n.id)}<b>${esc(nm(n))}</b>${p !== null ? ` → ${esc(T(n.e.o[p][3], n.e.o[p][0]))}` : ''} <small class="dim">${n.e.f ? '무료 선택' : `누적 ${ptAt[n.id]}점`}${pc(n) ? `, <span class="up">${pc(n)}%</span>` : ''}</small></span><span class="ds">${(p !== null && !n.s.length ? n.e.o[p][1] : n.s).map(line).join('<br>')}</span></button>${n.e.o ? `<div class="aop" role="group" aria-label="선택지">${n.e.o.map((q, k) => `<button data-xo="${n.id}" data-xi="${k}" class="${k === p ? 'on' : ''}" aria-pressed="${k === p}" title="${esc(q[1].map(z => T(D.S[z][1], D.S[z][0])).join('\n'))}">${esc(T(q[3], q[0]))}</button>`).join('')}</div>` : ''}</li>`;
@@ -21894,7 +21896,8 @@ let vw = { x: 0, y: 0, z: 0.03, ok: 0 },
   H = 0;
 function size() {
   const b = cv.getBoundingClientRect(),
-    d = Math.min(2, devicePixelRatio || 1);
+    // 휴대폰은 화면이 작아 1.5배면 충분하다. 2배 이상으로 그리면 끌 때 버벅인다
+    d = Math.min(MOB() ? 1.5 : 2, devicePixelRatio || 1);
   if (!b.width) return;
   W = b.width;
   H = b.height;

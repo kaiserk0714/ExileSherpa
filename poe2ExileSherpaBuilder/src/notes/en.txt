@@ -1,3 +1,10 @@
+# 1.75.13 | 2026-12-31 | Fix
+## Phone passive and ascendancy screens
+- Reduced lag when dragging the passive tree on phones. It now draws at 1.5x instead of 2x and no longer redraws when the address bar hides or shows
+- Phones around 412px wide no longer apply text scaling
+- The ascendancy name and points sit on one line, and the Fill recommended and Back buttons share one row
+- The phone ascendancy tip now says to tap a node in the picture above to pick it and tap again to remove it
+
 # 1.75.12 | 2026-12-31 | Fix
 ## Phone guide screen
 - Fixed the guide header title squeezing into a vertical column and its buttons running off the screen on phones

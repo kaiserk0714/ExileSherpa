@@ -11031,6 +11031,7 @@ function lvl() {
     LVD = null;
     return;
   }
+  if (GM && gyL && gyG()) return gyLvl();
   if (LVD === r && $('t-lvl').dataset.k === nodes.length + S.lang) return;
   LVD = r;
   $('t-lvl').dataset.k = nodes.length + S.lang;
@@ -11135,6 +11136,57 @@ function lvl() {
           : '';
       }).join('') || `<p>${S.lv >= 100 ? 'At level 100 there are no new points to spend.' : 'Nothing more to do at this level.'} Check gear and resistances in Final Analysis.</p>`
     }`;
+}
+// 가이드 안 다음 목표: 자동 육성 순서 대신, 가이드 구간마다 저장된 빌드(구간 요약)를 그대로 보여 준다
+// 첫 구간은 전부, 다음 구간부터는 앞 구간보다 새로 생기거나 바뀐 것만
+function gyLvl() {
+  LVD = null;
+  if (typeof gySum === 'function') gySum();
+  const g = gyG(),
+    A = E.AN[g.a],
+    TG = { gem: 'Skills', sup: 'Support gems', node: 'Passives', asc: 'Ascendancy', gear: 'Gear' },
+    gm = n => (gyGem(n) ? gl(gyGem(n)) : esc(n)),
+    sp = n => (gySup(n) ? gl(gySup(n)) : esc(n)),
+    slot = id => (/^Charm (\d)/.test(id) ? `Charm ${id.slice(-1)}` : esc(sn(r.E.find(e => e.id === id) || { name: id }))),
+    uni = n => D.U.find(u => u.n === n && !u.alt),
+    row = z => `<li><span class="tg lt-${z.t}">${TG[z.t]}</span><div class="gr">${z.h}${z.s ? `<small class="ef">${z.s}</small>` : ''}</div></li>`;
+  let p = null;
+  const out = g.sg.map((z, i) => {
+    const m = z.sm,
+      L = [];
+    if (m) {
+      const pk = p ? new Map(p.sk.map(x => [x[0], x[1].join()])) : new Map();
+      m.sk.forEach((x, k) => {
+        if (!x[0] || pk.get(x[0]) === x[1].join()) return;
+        const nw = !pk.has(x[0]);
+        L.push({ t: 'gem', h: `${k ? '' : 'Main skill '}${gm(x[0])}${nw ? ' use' : ' change support gems'}`, s: x[1].length ? `Supports: ${x[1].map(sp).join(', ')}` : '' });
+      });
+      for (const id in m.gr) {
+        const [n, h] = m.gr[id],
+          o = p?.gr?.[id];
+        if (!n || (o && o[0] === n && o[1] === h)) continue;
+        const u = uni(n);
+        if (u) L.push({ t: 'gear', h: `Unique for ${slot(id)} <span class="u">${esc(gn(u))}</span>` });
+        else if (o) L.push({ t: 'gear', h: `Change ${slot(id)} gear` });
+      }
+      const pp = new Set(p?.ps || []);
+      for (const id of m.ps) {
+        const n = E.N.get(id);
+        if (!pp.has(id) && n && (n.t === 1 || n.t === 2)) L.push({ t: 'node', h: `<b>${esc(nm(n))}</b>`, s: (n._s || n.s).slice(0, 3).map(line).join(', ') });
+      }
+      const pa = new Set(p?.as || []);
+      for (const id of m.as) {
+        const n = A?.get(id);
+        if (!pa.has(id) && n && n.t === 1) L.push({ t: 'asc', h: `Ascendancy passive <b>${esc(nm(n))}</b>`, s: n.s.slice(0, 2).map(line).join(', ') });
+      }
+      p = m;
+    }
+    if (!m) return '';
+    return `<section class="lvb"><h3>Section ${i + 1} · Level ${gyNm(z)}${z.n ? ` · ${esc(z.n)}` : ''}</h3>${
+      L.length ? `<ol class="lvl">${L.map(row).join('')}</ol>` : '<p class="dim">Same as the previous section.</p>'
+    }</section>`;
+  });
+  $('t-lvl').innerHTML = `<h2 style="font-size:24px">${esc(gyTtl(g))}</h2><p class="dim">Shows the build saved in each guide section in order. The first section shows everything; later sections show only what is new or changed.</p>${out.join('') || '<p class="dim">No section has a build yet.</p>'}`;
 }
 // ---- 젬 툴팁: 이름 위에 1초 머물면 한글 설명과 수치를 보여 준다 (클릭하면 그대로 poe2db)
 let TIPS = null;

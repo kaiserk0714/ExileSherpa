@@ -68,6 +68,7 @@ function lvl() {
     LVD = null;
     return;
   }
+  if (GM && gyL && gyG()) return gyLvl();
   if (LVD === r && $('t-lvl').dataset.k === nodes.length + S.lang) return;
   LVD = r;
   $('t-lvl').dataset.k = nodes.length + S.lang;
@@ -172,4 +173,55 @@ function lvl() {
           : '';
       }).join('') || `<p>${S.lv >= 100 ? '100레벨이라 새로 찍을 포인트가 없어요.' : '지금 레벨에서 더 할 일을 찾지 못했어요.'} 장비와 저항은 최종 분석에서 확인하세요.</p>`
     }`;
+}
+// 가이드 안 다음 목표: 자동 육성 순서 대신, 가이드 구간마다 저장된 빌드(구간 요약)를 그대로 보여 준다
+// 첫 구간은 전부, 다음 구간부터는 앞 구간보다 새로 생기거나 바뀐 것만
+function gyLvl() {
+  LVD = null;
+  if (typeof gySum === 'function') gySum();
+  const g = gyG(),
+    A = E.AN[g.a],
+    TG = { gem: '스킬', sup: '보조 젬', node: '패시브', asc: '전직', gear: '장비' },
+    gm = n => (gyGem(n) ? gl(gyGem(n)) : esc(n)),
+    sp = n => (gySup(n) ? gl(gySup(n)) : esc(n)),
+    slot = id => (/^Charm (\d)/.test(id) ? `호신부 ${id.slice(-1)}` : esc(sn(r.E.find(e => e.id === id) || { name: id }))),
+    uni = n => D.U.find(u => u.n === n && !u.alt),
+    row = z => `<li><span class="tg lt-${z.t}">${TG[z.t]}</span><div class="gr">${z.h}${z.s ? `<small class="ef">${z.s}</small>` : ''}</div></li>`;
+  let p = null;
+  const out = g.sg.map((z, i) => {
+    const m = z.sm,
+      L = [];
+    if (m) {
+      const pk = p ? new Map(p.sk.map(x => [x[0], x[1].join()])) : new Map();
+      m.sk.forEach((x, k) => {
+        if (!x[0] || pk.get(x[0]) === x[1].join()) return;
+        const nw = !pk.has(x[0]);
+        L.push({ t: 'gem', h: `${k ? '' : '주력 스킬 '}${gm(x[0])}${nw ? ' 쓰기' : ' 보조 젬 바꾸기'}`, s: x[1].length ? `보조 젬: ${x[1].map(sp).join(', ')}` : '' });
+      });
+      for (const id in m.gr) {
+        const [n, h] = m.gr[id],
+          o = p?.gr?.[id];
+        if (!n || (o && o[0] === n && o[1] === h)) continue;
+        const u = uni(n);
+        if (u) L.push({ t: 'gear', h: `${slot(id)}에 고유 <span class="u">${esc(gn(u))}</span>` });
+        else if (o) L.push({ t: 'gear', h: `${slot(id)} 장비 바꾸기` });
+      }
+      const pp = new Set(p?.ps || []);
+      for (const id of m.ps) {
+        const n = E.N.get(id);
+        if (!pp.has(id) && n && (n.t === 1 || n.t === 2)) L.push({ t: 'node', h: `<b>${esc(nm(n))}</b>`, s: (n._s || n.s).slice(0, 3).map(line).join(', ') });
+      }
+      const pa = new Set(p?.as || []);
+      for (const id of m.as) {
+        const n = A?.get(id);
+        if (!pa.has(id) && n && n.t === 1) L.push({ t: 'asc', h: `전직 노드 <b>${esc(nm(n))}</b>`, s: n.s.slice(0, 2).map(line).join(', ') });
+      }
+      p = m;
+    }
+    if (!m) return '';
+    return `<section class="lvb"><h3>${i + 1}구간 · 레벨 ${gyNm(z)}${z.n ? ` · ${esc(z.n)}` : ''}</h3>${
+      L.length ? `<ol class="lvl">${L.map(row).join('')}</ol>` : '<p class="dim">앞 구간과 같아요.</p>'
+    }</section>`;
+  });
+  $('t-lvl').innerHTML = `<h2 style="font-size:24px">${esc(gyTtl(g))}</h2><p class="dim">가이드 구간마다 넣어 둔 빌드를 차례로 보여 줘요. 첫 구간은 전부, 다음 구간부터는 새로 생기거나 바뀐 것만 나와요.</p>${out.join('') || '<p class="dim">아직 빌드를 넣은 구간이 없어요.</p>'}`;
 }

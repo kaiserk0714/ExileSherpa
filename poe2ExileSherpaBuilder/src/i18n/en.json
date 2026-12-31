@@ -4368,5 +4368,13 @@
 "수정 비밀번호를 걸었어요. 가이드 코드를 다시 내보내야 코드에도 들어가요.": "Edit password set. Export the guide code again to include it.",
 "수정 비밀번호를 풀었어요. 이제 누구나 수정할 수 있어요.": "Edit password removed. Anyone can edit now.",
 "수정 잠금": "Edit locked",
-"작성 화면에 들어가려면 수정 비밀번호가 필요해요": "Opening the editor needs the edit password"
+"작성 화면에 들어가려면 수정 비밀번호가 필요해요": "Opening the editor needs the edit password",
+"이 가이드에는 수정 비밀번호가 걸려 있어요. 새 비밀번호를 넣으면 바뀌고, 비워 두면 지금 비밀번호 그대로 내보내요.": "This guide has an edit password. Enter a new one to change it, or leave it empty to keep the current one.",
+"수정 비밀번호를 넣으면 코드를 받은 사람은 비밀번호를 알아야 수정할 수 있어요. 비워 두면 누구나 수정할 수 있어요. 잊은 비밀번호는 되찾을 수 없어요.": "With an edit password, people who get the code need it to edit. Leave it empty to let anyone edit. A forgotten password can't be recovered.",
+"비우면 지금 비밀번호 그대로": "Empty keeps the current password",
+"비우면 비밀번호 없이": "Empty means no password",
+"비밀번호 풀고 내보내기": "Remove password and export",
+"내보내기": "Export",
+"🔒 수정 잠금": "🔒 Edit locked",
+"🔓 잠금 풀림": "🔓 Unlocked"
 }

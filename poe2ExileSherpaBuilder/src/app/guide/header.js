@@ -147,13 +147,12 @@ function gyDraw() {
     return;
   }
   $('gyb').innerHTML =
-    `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="가이드 이름">`}${gyV ? `<span class="gtg gy-tyv">${gyTy(g)}</span>${g.pw ? '<span class="gtg gy-lkt" title="작성 화면에 들어가려면 수정 비밀번호가 필요해요">수정 잠금</span>' : ''}` : `<span class="gy-ty" role="group" aria-label="육성 분류">${Object.entries(GYTY).map(([k, n]) => `<button class="btn${(g.ty || 'fresh') === k ? ' on' : ''}" data-gd="ty" data-v="${k}" aria-pressed="${(g.ty || 'fresh') === k}">${n}</button>`).join('')}</span>`}<span class="gr"></span><span class="gy-hb">${gyV ? (MOB() ? '' : `<button class="btn" data-gd="edit">작성 화면</button>`) : `${gyU.length ? '<button class="btn" data-gd="undo">되돌리기</button>' : ''}<button class="btn" data-gd="view">${MOB() ? '보기' : '가이드 보기'}</button>`}<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">${MOB() ? '메뉴 ▾' : '가이드 메뉴 ▾'}</button><div class="hmu" role="menu" hidden>${[
+    `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="가이드 이름">`}${gyV ? `<span class="gtg gy-tyv">${gyTy(g)}</span>${g.pw && !MOB() ? `<button class="btn gy-lkt" data-gd="edit" title="작성 화면에 들어가려면 수정 비밀번호가 필요해요">${gyLk(g) ? '🔒 수정 잠금' : '🔓 잠금 풀림'}</button>` : g.pw ? '<span class="gtg gy-lkt">🔒 수정 잠금</span>' : ''}` : `<span class="gy-ty" role="group" aria-label="육성 분류">${Object.entries(GYTY).map(([k, n]) => `<button class="btn${(g.ty || 'fresh') === k ? ' on' : ''}" data-gd="ty" data-v="${k}" aria-pressed="${(g.ty || 'fresh') === k}">${n}</button>`).join('')}</span>`}<span class="gr"></span><span class="gy-hb">${gyV ? (MOB() ? '' : `<button class="btn" data-gd="edit">작성 화면</button>`) : `${gyU.length ? '<button class="btn" data-gd="undo">되돌리기</button>' : ''}<button class="btn" data-gd="view">${MOB() ? '보기' : '가이드 보기'}</button>`}<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">${MOB() ? '메뉴 ▾' : '가이드 메뉴 ▾'}</button><div class="hmu" role="menu" hidden>${[
       ['new', '새 가이드 작성'],
       ['aimk', '새 가이드 작성-AI'],
       ['reset', '가이드 초기화'],
       ['list', `가이드 리스트 - [${glCt()}]`],
       ['imp', '가이드 코드 불러오기'],
-      ['pw', '수정 비밀번호'],
       ['copy', '가이드 코드 내보내기'],
       ['gc2pob', 'GC TO POB']
     ]

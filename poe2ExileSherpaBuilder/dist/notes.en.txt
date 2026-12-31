@@ -1,3 +1,11 @@
+# 1.75.30 | 2026-12-31 | Change
+## Guide edit password
+- Export guide code now asks for an edit password first (empty means none; an existing one can be kept, changed or removed)
+- The edit password is entered once
+- Removed the edit password item from the guide menu
+- Exporting with a password now locks the author's own guide too, switching it to guide view
+- Tapping the Edit locked tag next to a protected guide's title asks for the password and opens the editor
+
 # 1.75.29 | 2026-12-31 | Change
 ## Guides
 - Guides are view-only on phones; the edit button is hidden

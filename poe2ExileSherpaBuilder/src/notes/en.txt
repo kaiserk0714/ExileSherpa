@@ -1,3 +1,8 @@
+# 1.75.28 | 2026-12-31 | Fix
+## Phone DPS exclusions
+- Fixed names and descriptions in Conditional DPS's DPS exclusions stacking one or two letters per line on phones
+- The first line now shows the name and the not-in-DPS tag, with the socket and description below
+
 # 1.75.27 | 2026-12-31 | Fix
 ## Phone build analysis buttons
 - Fixed the six build analysis buttons on phones having different widths and heights per row

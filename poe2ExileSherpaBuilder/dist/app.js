@@ -9400,7 +9400,7 @@ const noRow = z => {
       d = cnGain(k, on);
     return `<div class="noxs"><button class="btn zrsw${on ? ' on' : ''}" data-cn="${esc(k)}" aria-pressed="${on}">${on ? '적용' : '미적용'}</button><small>${esc(CNL[k]?.[0] || '조건부 효과')}</small><b class="${d >= 0.0005 ? 'up' : 'dim'}">${d >= 0.0005 ? `DPS ${spc(d)}` : 'DPS 변화 없음'}</b></div>`;
   }).join('');
-  return `<div class="zrr nox"><span class="gr"><b>${esc(gn(z.s))}</b><small>${esc(gn(r.P.g))}에 장착</small>${o?.t?.length ? `<span class="noxt">${o.t.map(esc).join(' · ')}</span>` : ''}${o ? `${o.d.map(t => `<p>${esc(t)}</p>`).join('')}${(o.m || []).map(t => `<small>· ${esc(t)}</small>`).join('')}` : `<small>${esc(z.s.d || '')}</small>`}</span><span class="noxv">${R || '<b class="sg u">DPS 미반영</b><small>DPS 계산에 넣지 않는 효과예요</small>'}</span></div>`;
+  return `<div class="zrr nox"><span class="gr"><b>${esc(gn(z.s))}</b><small>${esc(gn(r.P.g))}에 장착</small>${o?.t?.length ? `<span class="noxt">${o.t.map(esc).join(' · ')}</span>` : ''}${o ? `${o.d.map(t => `<p>${esc(t)}</p>`).join('')}${(o.m || []).map(t => `<small>· ${esc(t)}</small>`).join('')}` : `<small>${esc(z.s.d || '')}</small>`}</span><span class="noxv" data-n="${esc(gn(z.s))}">${R || '<b class="sg u">DPS 미반영</b><small>DPS 계산에 넣지 않는 효과예요</small>'}</span></div>`;
 };
 // ---- 켜 둘 조건
 const CNL = {

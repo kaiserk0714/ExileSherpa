@@ -110,4 +110,5 @@ community/stats.js
 skill/gem-pop.js
 skill/mobile-skill.js
 gear/mobile-gear.js
+stats/mobile-analysis.js
 core/screen-keep.js

@@ -1,3 +1,15 @@
+# 1.75.26 | 2026-12-31 | Change
+## Phone build analysis
+- Recommended spirit gems now show as cards: name, DPS, preview, spirit needed and description
+- Conditional DPS shows each condition as a card, with always-on conditions folded away
+- DPS share's three columns became Skills, Gear and Passives tabs
+- Resource tables drop the clipped columns, and sustained use shows the duration first
+- Survival formulas show only when you tap a line, and the resistance and defence source table is folded
+- Overview opens the details right under the chosen fix
+- The target, rare gear completion and unique item pickers fold into a one-line summary
+## Phone top dropdown menus
+- Fixed the top of the Load·Save and Settings dropdowns hiding behind the menu bar on phones
+
 # 1.75.25 | 2026-12-31 | Change
 ## Phone unique item list
 - On phones, the unique item list now shows a one-line summary: picture, name, base and DPS change

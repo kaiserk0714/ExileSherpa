@@ -2,7 +2,7 @@
 <html lang="ko"><head><link rel="canonical" href="https://exilesherpa.com/poe2"><meta charset="utf-8"><title>Exile Sherpa - POE2 빌드</title><link rel="icon" type="image/png" href="/poe2ExileSherpaBuilder/dist/favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="/poe2ExileSherpaBuilder/dist/boot.js?v=dc65d326"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/data.json?v=ce18784a"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/jewel.json?v=b6a4aea2">
+<script src="/poe2ExileSherpaBuilder/dist/boot.js?v=642ee645"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/data.json?v=ce18784a"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/jewel.json?v=b6a4aea2">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -17453,6 +17453,94 @@ button.fav.on {
   #t-gear .gv-dl.mgx .ls .tr.lr.mgop { background: #2a2512 !important; outline: 1px solid #e8c547; outline-offset: -1px; }
   #t-gear .gv-dl.mgx .ls .tr.lr.mgop > .lb { display: flex !important; }
   #t-gear .gv-dl.mgx .ls .tr.lr.mgop > .lb > .btn { flex: 1; min-height: 38px; justify-content: center; text-align: center; }
+}
+
+/* ---- 휴대폰: 위쪽 불러오기·저장 / 설정 펼침 메뉴가 붙어 있는 메뉴 줄(#mbar) 뒤로 가려지지 않게 */
+@media (max-width: 767px) {
+  #main #head:has(.hmu:not([hidden])) { position: relative; z-index: 72; }
+  #main #head .hmu:not([hidden]) { z-index: 72; }
+}
+
+/* ---- 휴대폰 빌드 분석(종합 점검·DPS·조건부 DPS·생존·자원·정신력 젬) */
+@media (max-width: 767px) {
+  .ma .ma-h { display: none !important; }
+  /* 전투 대상 고르기: 한 줄 요약 */
+  .ma .ma-ds, .ma .ma-fx { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; margin: 6px 0; padding: 6px 12px; border: 1px solid #39424f; border-radius: 8px; background: #1c212b; color: #cfd6df; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+  .ma .ma-ds span, .ma .ma-fx span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ma .ba-t .ma-ds { flex: 1 1 100%; order: 9; }
+  .ma .dset { flex: 1 1 100%; order: 10; display: grid !important; gap: 6px; }
+  .ma .dset.ma-h { display: none !important; }
+  /* DPS 비중 탭 */
+  .ma .ma-tb { display: flex; margin: 0 0 8px; border: 1px solid #39424f; border-radius: 8px; overflow: hidden; }
+  .ma .ma-tb button { flex: 1; min-height: 38px; padding: 4px 6px; border: 0; background: none; color: #aab4c0; font: inherit; font-size: 13px; }
+  .ma .ma-tb button[aria-selected='true'] { background: #eef0f4; color: #111; font-weight: 700; }
+  .ma .dp-g { display: block !important; }
+  .ma .dp-g > div { width: 100% !important; }
+  .ma .dp-g > div > h4 { display: none; }
+  .ma .dp-g .zrr { display: grid !important; grid-template-columns: minmax(0, 1fr) 40% 58px; align-items: center; column-gap: 8px; padding: 5px 0 !important; writing-mode: horizontal-tb !important; }
+  .ma .dp-g .zrr > .gr { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; writing-mode: horizontal-tb !important; }
+  .ma .dp-g .zrr > .zrbar, .ma .dp-g .zrr > span:not(.gr) { width: 100% !important; }
+  .ma .dp-g .zrr > .zrv { text-align: right; white-space: nowrap; }
+  .ma .dp-g .pfr { display: flex !important; justify-content: space-between; align-items: baseline; gap: 10px; padding: 5px 0 !important; }
+  .ma .dp-g .pfr > span { min-width: 0; }
+  .ma .dp-g .pfr > b { flex: none; }
+  .ma .dp-u { display: flex !important; flex-direction: column; align-items: stretch; gap: 6px; }
+  /* 표 → 카드 공통 */
+  .ma table.cnt, .ma table.ba-sp, .ma table.cst.c2 { display: block; width: 100% !important; }
+  .ma table.cnt tbody, .ma table.ba-sp tbody, .ma table.cst.c2 tbody { display: block; }
+  .ma table.cnt tr:has(> th), .ma table.ba-sp tr:has(> th), .ma table.cst.c2 tr:has(> th) { display: none !important; }
+  .ma table.cnt td, .ma table.ba-sp td, .ma table.cst.c2 td { display: block; padding: 0 !important; border: 0 !important; width: auto !important; min-width: 0 !important; text-align: left !important; writing-mode: horizontal-tb !important; }
+  /* 조건부 DPS 카드: [조건 | 켜기] / [출처 · DPS] */
+  .ma table.cnt tr { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'c b' 's d'; column-gap: 10px; row-gap: 4px; padding: 10px 2px !important; border-bottom: 1px solid #262e38; }
+  .ma table.cnt td:nth-child(1) { grid-area: c; font-size: 13.5px; line-height: 1.45; }
+  .ma table.cnt td:nth-child(1) small { display: block; margin-top: 3px; font-size: 12px; color: #9aa5b3; }
+  .ma table.cnt td:nth-child(2) { grid-area: s; font-size: 12px; color: #8a94a2; }
+  .ma table.cnt td:nth-child(3) { grid-area: d; text-align: right !important; font-size: 13px; }
+  .ma table.cnt td:nth-child(4) { grid-area: b; align-self: start; }
+  .ma table.cnt td:nth-child(4) .btn { min-height: 34px; padding: 2px 12px; width: auto !important; min-width: 0 !important; }
+  .ma table.cnt tr.ma-h { display: none !important; }
+  /* 정신력 젬 추천 카드: [이름 추가 DPS | 미리 보기] / [필요 정신력] / [설명] */
+  .ma table.ba-sp tr { display: grid !important; grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: 'n k g b' 'r r r r' 'e e e e'; align-items: center; column-gap: 8px; row-gap: 4px; padding: 10px 2px !important; border-bottom: 1px solid #262e38; }
+  .ma table.ba-sp td:nth-child(1) { grid-area: n; font-weight: 700; font-size: 14px; }
+  .ma table.ba-sp td:nth-child(2) { grid-area: k; }
+  .ma table.ba-sp td:nth-child(3) { grid-area: r; font-size: 12px; color: #8a94a2; }
+  .ma table.ba-sp td:nth-child(3)::before { content: attr(data-th) ' '; }
+  .ma table.ba-sp td:nth-child(3) small { display: inline !important; margin-left: 6px; font-size: inherit; }
+  .ma table.ba-sp td:nth-child(3) small::before { content: '· '; }
+  .ma table.ba-sp td:nth-child(4) { grid-area: e; font-size: 12.5px; line-height: 1.5; color: #b8c0cc; }
+  .ma table.ba-sp td:nth-child(5) { grid-area: g; }
+  .ma table.ba-sp td:nth-child(6) { grid-area: b; justify-self: end; }
+  .ma table.ba-sp td:nth-child(6) .btn { min-height: 32px; padding: 2px 10px; width: auto !important; min-width: 0 !important; font-size: 12.5px; }
+  .ma table.spu:not(.ba-sp) td:nth-child(3) { font-size: 12.5px; }
+  /* 자원: 스킬별 소모량은 스킬·마나·생명력(+기타), 연속 사용은 2줄 카드 */
+  .ma table.cst:not(.c2) th:nth-child(n+6), .ma table.cst:not(.c2) td:nth-child(n+6) { display: none; }
+  .ma table.cst.ma-noes th:nth-child(4), .ma table.cst.ma-noes td:nth-child(4) { display: none; }
+  .ma table.cst:not(.c2) { width: 100% !important; table-layout: auto; font-size: 13px; }
+  .ma table.cst.c2 tr { display: flex !important; flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 2px; padding: 8px 2px !important; border-bottom: 1px solid #262e38; }
+  .ma table.cst.c2 td:nth-child(1) { flex: 1 1 55%; order: 1; font-weight: 700; font-size: 14px; }
+  .ma table.cst.c2 td:nth-child(5) { flex: 1 1 35%; order: 2; text-align: right !important; }
+  .ma table.cst.c2 td:nth-child(5)::after { content: ' ' attr(data-th); font-size: 11px; color: #8a94a2; }
+  .ma table.cst.c2 td:nth-child(n+2):nth-child(-n+4) { order: 3; flex: 0 0 auto; font-size: 11.5px; color: #8a94a2; }
+  .ma table.cst.c2 td:nth-child(n+2):nth-child(-n+4)::before { content: attr(data-th) ' '; }
+  /* 생존: 계산식은 줄을 눌렀을 때만, 출처 표는 접기 */
+  .ma .ba-hit .ba-r { cursor: pointer; }
+  .ma .ba-hit .ba-r > p { display: none; }
+  .ma .ba-hit .ba-r.ma-o > p { display: block; }
+  .ma .ba-hit .ba-r > div { display: grid !important; grid-template-columns: 62px minmax(0, 1fr) 68px; grid-template-areas: 'n b v' 's s s'; align-items: center; column-gap: 8px; row-gap: 1px; }
+  .ma .ba-hit .ba-r > div > span { grid-area: n; }
+  .ma .ba-hit .ba-r > div > small { grid-area: s; font-size: 11px; color: #8a94a2; writing-mode: horizontal-tb !important; white-space: nowrap; }
+  .ma .ba-hit .ba-r > div > .zrbar { grid-area: b; width: 100% !important; }
+  .ma .ba-hit .ba-r > div > b { grid-area: v; text-align: right; }
+  .ma .ba-hit .ba-r > p { font-size: 11.5px; color: #8a94a2; margin: 2px 0 0 !important; }
+  .ma section.ma-cl > .dp-s { display: none !important; }
+  .ma .ma-sr { margin-left: auto; min-width: 36px; min-height: 30px; border: 1px solid #39424f; border-radius: 6px; background: #252c36; color: #cfd6df; font: inherit; }
+  /* 종합 점검: 상세는 고른 줄 밑, 지금/바꾼 뒤는 위아래로 */
+  .ma .ma-ad { margin: 0 0 8px; padding: 8px 10px; border-left: 3px solid #e8c547; background: #1d222a; }
+  .ma .ma-ad .an-b { display: grid !important; grid-template-columns: 1fr !important; gap: 6px; }
+  .ma .ma-ad .an-b > span { display: none; }
+  .ma .ma-ad { margin-left: -6px; margin-right: -6px; padding: 8px 8px; }
+  .ma .ma-ad table.an-v { width: 100%; font-size: 12.5px; }
+  .ma .ma-ad table.an-v th, .ma .ma-ad table.an-v td { padding: 5px 4px !important; }
 }
 /* ExileSherpa 골드 디자인 (Agent.CF 시안). html[data-theme=gold] 일 때만 적용 */
 :root[data-theme=gold]{--bg:#14120e;--deep:#12100d;--pan:#25211a;--line:#493f2d;--ink:#faf8f5;--dim:#d1c4ad;--ac:#e8d5c0;--on:#14120e;--df:#6fdcab}

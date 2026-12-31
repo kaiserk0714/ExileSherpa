@@ -1,3 +1,12 @@
+# 1.75.9 | 2026-12-31 | Fix
+## Phone layout (responsive step 2)
+- Fixed scrolling on phones so the whole page scrolls. The menu bar stays at the top
+- Hid the class, ascendancy, main skill, weapon, style and target level pickers on phones. Only language remains (phones are view-only)
+- The class name, notice, DPS and weapon, and Load/Save and Settings buttons now stack to fit the screen width
+- Ascendancy, passives, skills, gear, build analysis, help and patch notes now stack their columns so nothing overflows sideways
+- The ascendancy art and gear slots shrink to fit the phone width
+- Build analysis check results use two columns, and the analysis tab buttons wrap two per row
+
 # 1.75.8 | 2026-12-31 | Add
 ## Phone menu (responsive step 1)
 - At 767px wide or less, the left menu is hidden and opens from a Menu button at the top. Categories stack vertically and only one opens at a time

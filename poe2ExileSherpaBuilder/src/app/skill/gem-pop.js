@@ -98,6 +98,8 @@ document.addEventListener(
   e => {
     // 줄 안의 버튼(추가, 주력으로)은 설명창을 띄우지 않고 그 버튼이 처리한다
     if (e.target.closest('#gtip') || !e.target.closest('#t-gem') || e.target.closest('.grb button')) return;
+    // 휴대폰 보조 젬 줄은 설명창 대신 줄 아래에 펼친다(mobile-skill.js)
+    if (MOB() && e.target.closest('#gC .gsl')) return;
     const a = e.target.closest('a[data-gt], [data-sp], .grc > .gic, .gsl > .gic, .ghr > .gic');
     if (!a) return;
     const h = a.matches('[data-gt], [data-sp]') ? a : a.parentElement.querySelector('[data-gt], [data-sp]'),

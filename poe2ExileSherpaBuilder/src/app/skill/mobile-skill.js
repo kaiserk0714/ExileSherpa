@@ -119,14 +119,23 @@ document.addEventListener(
     }
     // 보조 젬 줄: 버튼이 아닌 곳을 누르면 그 줄만 펼치고 접는다(바로 바꾸기로 넘어가지 않게)
     const l = x.closest?.('#gC .gsl');
-    if (l && !x.closest('button,a,select,input')) {
+    if (l && !x.closest('button,select,input')) {
       e.stopPropagation();
+      e.preventDefault(); // 젬 이름 링크(poe2db)로 넘어가지 않고 줄을 펼친다
       const k = +l.dataset.gsl,
         o = !l.classList.contains('open');
       $('gC').querySelectorAll('.gsl.open').forEach(z => z.classList.remove('open'));
       l.classList.toggle('open', o);
       gmOpen = o ? k : -1;
     }
+  },
+  true
+);
+// 휴대폰 보조 젬 줄: 꾹 누르면 뜨는 게임 설명창(위쪽 별도 창)을 띄우지 않는다. 효과는 줄 아래에 펼친다
+document.addEventListener(
+  'pointerdown',
+  e => {
+    if (gmOn() && e.target.closest?.('#gC .gsl') && !e.target.closest('button,select,input')) e.stopPropagation();
   },
   true
 );

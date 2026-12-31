@@ -2,7 +2,7 @@
 <html lang="ko"><head><link rel="canonical" href="https://exilesherpa.com/poe2"><meta charset="utf-8"><title>Exile Sherpa - POE2 빌드</title><link rel="icon" type="image/png" href="/poe2ExileSherpaBuilder/dist/favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="/poe2ExileSherpaBuilder/dist/boot.js?v=b0742433"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/data.json?v=ce18784a"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/jewel.json?v=b6a4aea2">
+<script src="/poe2ExileSherpaBuilder/dist/boot.js?v=37d319d5"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/data.json?v=ce18784a"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="/poe2ExileSherpaBuilder/dist/jewel.json?v=b6a4aea2">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -17107,6 +17107,8 @@ button.fav.on {
   #main #t-help .hp .btn { max-width: 100%; white-space: normal; }
   /* 휴대폰 스킬 화면(E안): 지금 스킬 버튼 + 아래에서 올라오는 [스킬 고르기] 창(분류별 2열) + [보조 젬|추천|정보] 탭 */
   #gmk, #gmt, #gmb, #gms { display: none; }
+  /* 휴대폰: 위에 붙는 메뉴 줄(z 70)보다 설명창과 스킬 고르기 창이 앞에 오게 */
+  #gtip { z-index: 80 !important; }
   #t-gem.gm { gap: 10px !important; }
   #t-gem.gm > .glt, #t-gem.gm #gL { display: none !important; }
   #t-gem.gm[data-mt='i'] > .glt { display: flex !important; order: 0; }
@@ -17119,8 +17121,8 @@ button.fav.on {
   #t-gem.gm #gmt { display: flex; border: 1px solid #3a4452; border-radius: 8px; overflow: hidden; }
   #t-gem.gm #gmt button { flex: 1; min-height: 40px; border: 0; border-radius: 0; background: none; color: #aeb6c1; font: inherit; font-size: 14px; }
   #t-gem.gm #gmt button.on { background: #f5f7fa; color: #14171c; font-weight: 700; }
-  #t-gem.gm.gms #gmb { display: block; position: fixed; inset: 0; z-index: 60; background: #0009; }
-  #t-gem.gm.gms #gms { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 61; max-height: 80vh; max-height: 80svh; overflow-y: auto; padding: 8px 14px 18px; background: #1c2229; border-top: 1px solid #4a5462; border-radius: 14px 14px 0 0; box-shadow: 0 -10px 30px #000a; }
+  #t-gem.gm.gms #gmb { display: block; position: fixed; inset: 0; z-index: 75; background: #0009; }
+  #t-gem.gm.gms #gms { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 76; max-height: 80vh; max-height: 80svh; overflow-y: auto; padding: 8px 14px 18px; background: #1c2229; border-top: 1px solid #4a5462; border-radius: 14px 14px 0 0; box-shadow: 0 -10px 30px #000a; }
   #gms::before { content: ''; display: block; width: 40px; height: 4px; margin: 2px auto 10px; border-radius: 2px; background: #4a5462; }
   #gms .gmh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
   #gms .gmh b { font-size: 17px; }

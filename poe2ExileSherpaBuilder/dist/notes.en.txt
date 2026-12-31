@@ -1,3 +1,9 @@
+# 1.75.19 | 2026-12-31 | Fix
+## Phone support gem rows
+- Fixed tapping a support gem name or icon on the phone skill screen opening a separate tooltip above. Tapping anywhere on the row now opens it below
+- Tapping a support gem name no longer opens poe2db
+- Fixed the pinned menu bar covering gem tooltips and the skill sheet on phones
+
 # 1.75.18 | 2026-12-31 | Change
 ## Phone skill screen rebuilt
 - On phones, the skill screen shows one button for the current skill at the top. Tapping it opens a sheet with main, support and spirit skills from the bottom, which closes once you pick one

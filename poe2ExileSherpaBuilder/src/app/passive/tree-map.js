@@ -123,7 +123,7 @@ function render() {
     // 공식 연결선: 안 찍음 → 찍을 수 있는 길 → 찍음 순서로 겹쳐 그린다
     const st = (a, b) => (on.has(a.id) && on.has(b.id) ? 'Active' : all.has(a.id) && all.has(b.id) ? 'Intermediate' : 'Normal');
     for (const s of ['Normal', 'Intermediate', 'Active']) {
-      const far = z < 0.06;
+      const far = z < (MOB() ? 0.1 : 0.06); // 휴대폰은 조금 더 가까이까지 연결선을 단순한 선으로 그린다(그림 선은 무겁다)
       if (far) {
         cx.strokeStyle = TAC[s];
         cx.lineWidth = Math.max(s === 'Normal' ? 0.6 : 1.2, 12 * z);
@@ -587,19 +587,57 @@ const at = e => {
   const b = cv.getBoundingClientRect();
   return [e.clientX - b.left, e.clientY - b.top];
 };
-const zoom = (f, x = W / 2, y = H / 2) => {
+const zoom = (f, x = W / 2, y = H / 2, q) => {
   const nz = Math.max(Math.min(0.03, Math.min(W, H) / 27500), Math.min(0.5, vw.z * f)),
     k = 1 / vw.z - 1 / nz;
   vw.x += (x - W / 2) * k;
   vw.y += (y - H / 2) * k;
   vw.z = nz;
-  paint();
+  q ? tqQ() : paint();
 };
+// 손가락으로 끌거나 벌리는 동안에는 트리를 새로 그리지 않고, 누른 순간의 그림(tqS)을 옮기고 늘려서 보여 준다.
+// 손을 떼거나 잠깐 멈추면 그때 한 번 제대로 그린다. 트리 전체를 매번 그리면 휴대폰에서 끊긴다
+let tqS = null,
+  tqV = null,
+  tqR = 0,
+  tqT = 0;
+const tqShot = () => {
+    if (tqS || !cv.width) return;
+    tqS = document.createElement('canvas');
+    tqS.width = cv.width;
+    tqS.height = cv.height;
+    tqS.getContext('2d').drawImage(cv, 0, 0);
+    tqV = { ...vw };
+  },
+  tqFull = () => {
+    clearTimeout(tqT);
+    if (!tqS) return;
+    tqS = null;
+    paint();
+  },
+  tqQ = () => {
+    clearTimeout(tqT);
+    tqT = setTimeout(tqFull, 160);
+    if (!tqS) return paint();
+    if (!tqR)
+      tqR = requestAnimationFrame(() => {
+        tqR = 0;
+        if (!tqS) return;
+        const k = vw.z / tqV.z,
+          dx = (-W / 2) * k + (tqV.x - vw.x) * vw.z + W / 2,
+          dy = (-H / 2) * k + (tqV.y - vw.y) * vw.z + H / 2;
+        cx.fillStyle = '#0b0d16'; // 그림 밖으로 드러난 곳은 트리 배경색으로
+        cx.fillRect(0, 0, W, H);
+        cx.imageSmoothingQuality = 'low';
+        cx.drawImage(tqS, dx, dy, W * k, H * k);
+      });
+  };
 cv.onpointerdown = e => {
   cv.setPointerCapture(e.pointerId);
   pts.set(e.pointerId, at(e));
   if (pts.size === 1) mv = 0;
   pd = 0;
+  if (e.pointerType === 'touch') tqShot();
 };
 cv.onpointermove = e => {
   const p = at(e),
@@ -617,11 +655,11 @@ cv.onpointermove = e => {
     mv += Math.abs(p[0] - o[0]) + Math.abs(p[1] - o[1]);
     vw.x -= (p[0] - o[0]) / vw.z;
     vw.y -= (p[1] - o[1]) / vw.z;
-    paint();
+    tqS ? tqQ() : paint();
   } else {
     const [a, b] = [...pts.values()],
       d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-    if (pd) zoom(d / pd, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+    if (pd) zoom(d / pd, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, !!tqS);
     pd = d;
     mv = 99;
   }
@@ -629,6 +667,7 @@ cv.onpointermove = e => {
 cv.onpointerup = cv.onpointercancel = e => {
   pts.delete(e.pointerId);
   pd = 0;
+  if (!pts.size) tqFull();
   if (mv < 6 && e.type === 'pointerup') {
     const n = hit(...at(e));
     sel = n && n.id !== sel ? n.id : null;

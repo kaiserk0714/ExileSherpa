@@ -1,3 +1,8 @@
+# 1.75.15 | 2026-12-31 | Fix
+## Phone passive tree lag
+- While dragging or pinching the passive tree on phones, the tree is no longer redrawn. The picture from the moment of touch is moved and scaled instead, and the tree redraws when you lift your finger or pause
+- On phones, connections at middle zoom levels draw as plain lines to cut the time each redraw takes
+
 # 1.75.14 | 2026-12-31 | Change
 ## Fixed ascendancy board on phones
 - On phones, the ascendancy board stays at a fixed size that fits the screen width. Zooming and panning are off and the zoom buttons are hidden

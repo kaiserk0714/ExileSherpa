@@ -1,3 +1,6 @@
+# 1.75.34 | 2026-12-31 | Fix
+## Guides
+- Fixed the whole screen going blank after a refresh while a guide screen (Build analysis and others) was open
 # 1.75.33 | 2026-12-31 | Fix
 ## Guides
 - Fixed Next goals inside a guide switching to the build view build and staying on an old build (it now uses the guide section build)

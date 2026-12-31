@@ -1,8 +1,8 @@
 {
- "run": "Duelist-Knight-guide-3rkoi8",
- "engine": "3rkoi8",
- "data": "1.75.37",
- "at": "2026-12-31T15:31:02.151Z",
+ "run": "Duelist-Knight-guide-pin-uabxgv",
+ "engine": "uabxgv",
+ "data": "1.76.0",
+ "at": "2026-12-31T17:35:15.044Z",
  "segments": [
   {
    "n": "1장 시작",
@@ -11,12 +11,15 @@
    "act": 1,
    "total": 39,
    "best": {
-    "ts": "2026-12-31T15:21:57.125Z",
-    "run": "Duelist-Knight-guide-3rkoi8",
+    "ts": "2026-12-31T16:35:25.367Z",
+    "run": "Duelist-Knight-guide-pin-uabxgv",
     "kind": "level-run",
     "preset": "guide",
-    "engine": "3rkoi8",
-    "data": "1.75.37",
+    "pin": [
+     "Esteemed Mentor"
+    ],
+    "engine": "uabxgv",
+    "data": "1.76.0",
     "assume": {
      "travelAt100": 110,
      "aoeTargets": {
@@ -155,9 +158,10 @@
       "Belt|"
      ]
     ],
+    "sq": null,
     "passives": 6,
     "gains": [],
-    "ms": 467
+    "ms": 424
    },
    "top": [
     [
@@ -202,7 +206,7 @@
     ],
     [
      "분개한 강타",
-     312,
+     311,
      102
     ],
     [
@@ -306,12 +310,15 @@
    "act": 1,
    "total": 69,
    "best": {
-    "ts": "2026-12-31T15:22:25.079Z",
-    "run": "Duelist-Knight-guide-3rkoi8",
+    "ts": "2026-12-31T16:35:53.927Z",
+    "run": "Duelist-Knight-guide-pin-uabxgv",
     "kind": "level-run",
     "preset": "guide",
-    "engine": "3rkoi8",
-    "data": "1.75.37",
+    "pin": [
+     "Esteemed Mentor"
+    ],
+    "engine": "uabxgv",
+    "data": "1.76.0",
     "assume": {
      "travelAt100": 110,
      "aoeTargets": {
@@ -386,6 +393,10 @@
     ],
     "helpers": [
      [
+      "Shadowstep",
+      []
+     ],
+     [
       "Intimidate",
       []
      ],
@@ -397,11 +408,7 @@
       ]
      ]
     ],
-    "spirit": [
-     "Withering Presence",
-     "Plague Bearer",
-     "Wind Dancer"
-    ],
+    "spirit": [],
     "uniques": [
      [
       "Body Armour",
@@ -486,6 +493,7 @@
       "Belt|"
      ]
     ],
+    "sq": null,
     "passives": 17,
     "gains": [
      [
@@ -493,7 +501,7 @@
       0.3
      ]
     ],
-    "ms": 385
+    "ms": 384
    },
    "top": [
     [
@@ -513,13 +521,8 @@
     ],
     [
      "날개 돌풍",
-     214,
-     78
-    ],
-    [
-     "서리의 송곳니",
-     215,
-     81
+     217,
+     79
     ],
     [
      "지진",
@@ -532,19 +535,24 @@
      82
     ],
     [
-     "저격",
-     227,
-     83
-    ],
-    [
      "폭풍의 종",
      228,
      83
     ],
     [
+     "저격",
+     228,
+     86
+    ],
+    [
+     "서리의 송곳니",
+     231,
+     83
+    ],
+    [
      "얼어붙은 궤적",
-     229,
-     84
+     243,
+     88
     ]
    ],
    "gear": [
@@ -639,12 +647,15 @@
    "act": 2,
    "total": 100,
    "best": {
-    "ts": "2026-12-31T15:22:55.613Z",
-    "run": "Duelist-Knight-guide-3rkoi8",
+    "ts": "2026-12-31T16:36:25.765Z",
+    "run": "Duelist-Knight-guide-pin-uabxgv",
     "kind": "level-run",
     "preset": "guide",
-    "engine": "3rkoi8",
-    "data": "1.75.37",
+    "pin": [
+     "Esteemed Mentor"
+    ],
+    "engine": "uabxgv",
+    "data": "1.76.0",
     "assume": {
      "travelAt100": 110,
      "aoeTargets": {
@@ -700,7 +711,7 @@
     "defense": "life",
     "treeLabel": "엔진 기본 패시브",
     "dps": 3356,
-    "life": 652,
+    "life": 662,
     "es": 0,
     "res": [
      42,
@@ -709,10 +720,10 @@
      10
     ],
     "resGap": 108.5,
-    "clear": 87,
-    "taken": 639,
-    "big": 0.058,
-    "score": 181,
+    "clear": 89,
+    "taken": 702,
+    "big": 0.057,
+    "score": 186,
     "sup": [
      "Concentrated Area",
      "Brutality II"
@@ -735,10 +746,7 @@
      ]
     ],
     "spirit": [
-     "Herald of Blood",
-     "Seething Metal",
-     "Wind Dancer",
-     "War Banner"
+     "Herald of Blood"
     ],
     "uniques": [],
     "squire": false,
@@ -821,24 +829,21 @@
       "Belt|"
      ]
     ],
+    "sq": null,
     "passives": 28,
     "gains": [
-     [
-      "ban",
-      0.255
-     ],
      [
       "rage",
       0.306
      ]
     ],
-    "ms": 456
+    "ms": 446
    },
    "top": [
     [
      "천공",
-     181,
-     87
+     186,
+     89
     ],
     [
      "뼈 박살",
@@ -846,24 +851,14 @@
      91
     ],
     [
-     "날개 돌풍",
-     199,
-     98
-    ],
-    [
-     "폭풍의 창",
-     207,
-     103
-    ],
-    [
      "폭풍의 종",
      213,
      102
     ],
     [
-     "포식",
-     216,
-     106
+     "날개 돌풍",
+     215,
+     103
     ],
     [
      "전염성 사격 공세",
@@ -876,14 +871,24 @@
      108
     ],
     [
-     "저격",
-     217,
-     104
-    ],
-    [
      "폭발 창",
      219,
      109
+    ],
+    [
+     "지진",
+     229,
+     110
+    ],
+    [
+     "불씨 일제 사격",
+     236,
+     121
+    ],
+    [
+     "포식",
+     237,
+     113
     ]
    ],
    "gear": [
@@ -913,7 +918,6 @@
      "l": [
       "+35 to maximum Life",
       "35% increased Armour and Evasion",
-      "+32 to Spirit",
       "+13% to Cold Resistance",
       "+13% to Lightning Resistance"
      ]
@@ -946,7 +950,6 @@
      "b": "Amber Amulet",
      "l": [
       "+1 to Level of all Melee Skills",
-      "+32 to Spirit",
       "+35 to maximum Life",
       "+30 to maximum Mana",
       "+13% to Fire Resistance"
@@ -991,7 +994,7 @@
    "uni": {},
    "check": {
     "dps": 3356,
-    "clear": 87
+    "clear": 89
    }
   },
   {
@@ -1001,12 +1004,15 @@
    "act": 2,
    "total": 123,
    "best": {
-    "ts": "2026-12-31T15:23:08.573Z",
-    "run": "Duelist-Knight-guide-3rkoi8",
+    "ts": "2026-12-31T16:39:27.898Z",
+    "run": "Duelist-Knight-guide-pin-uabxgv",
     "kind": "level-run",
     "preset": "guide",
-    "engine": "3rkoi8",
-    "data": "1.75.37",
+    "pin": [
+     "Esteemed Mentor"
+    ],
+    "engine": "uabxgv",
+    "data": "1.76.0",
     "assume": {
      "travelAt100": 110,
      "aoeTargets": {
@@ -1051,42 +1057,52 @@
     "from": 22,
     "lv": 30,
     "area": "2장",
-    "main": "Boneshatter",
-    "mainKo": "뼈 박살",
+    "main": "Pestilent Volley",
+    "mainKo": "전염성 사격 공세",
     "seeds": [
      11,
      22,
      33
     ],
-    "weapon": "mace2",
+    "weapon": "dagger",
     "defense": "life",
-    "treeLabel": "엔진 기본 패시브",
-    "dps": 6274,
-    "life": 928,
+    "treeLabel": "동료 반영 패시브",
+    "dps": 7813,
+    "life": 818,
     "es": 0,
     "res": [
      75,
      75,
      75,
-     10
+     19
     ],
-    "resGap": 32.5,
-    "clear": 91,
-    "taken": 756,
-    "big": 0.036,
-    "score": 121,
+    "resGap": 28,
+    "clear": 83,
+    "taken": 2194,
+    "big": 0.074,
+    "score": 107,
     "sup": [
      "Concentrated Area",
-     "Brutality II",
-     "Rapid Attacks I"
+     "Rapid Attacks I",
+     "Heavy Projectiles I"
     ],
     "helpers": [
      [
-      "Infernal Cry",
+      "Shadowstep",
       []
      ],
      [
-      "Leap Slam",
+      "Whispers of the Damned",
+      [
+       "Second Wind I"
+      ]
+     ],
+     [
+      "Intimidate",
+      []
+     ],
+     [
+      "Shroud",
       [
        "Rage I",
        "Rapid Attacks I",
@@ -1094,67 +1110,77 @@
       ]
      ],
      [
-      "Intimidate",
+      "Summon Squire",
       []
      ]
     ],
     "spirit": [
-     "Wind Dancer"
+     "Herald of Plague"
     ],
-    "uniques": [],
-    "squire": false,
-    "squireCalc": false,
+    "uniques": [
+     [
+      "Body Armour",
+      "Skin of the Loyal"
+     ]
+    ],
+    "squire": true,
+    "squireCalc": true,
     "tree": [
      59915,
-     97,
-     14254,
+     2455,
+     48588,
      13081,
      44605,
-     8092,
-     59028,
-     41210,
-     43578,
-     49657,
-     58109,
-     17686,
-     43575,
-     41512,
-     63526,
-     28370,
-     14997,
-     47856,
-     32561,
-     51825,
-     9164,
-     25513,
-     7628,
-     36170,
-     53853,
-     41646,
-     14091,
-     23993,
-     42981,
-     11753,
-     59281,
-     1221,
-     35743,
-     62237,
-     52442,
-     34061,
-     56910,
-     53996,
-     2455,
-     48588
+     59881,
+     28556,
+     16489,
+     48568,
+     26786,
+     42250,
+     16484,
+     18923,
+     8789,
+     16938,
+     29930,
+     37266,
+     63182,
+     32943,
+     22368,
+     24922,
+     34201,
+     20952,
+     17702,
+     51048,
+     30910,
+     59647,
+     8791,
+     23961,
+     32799,
+     28142,
+     44684,
+     5191,
+     18519,
+     17600,
+     58814,
+     244,
+     63731,
+     37767,
+     9020
     ],
     "ascNodes": [
-     55891,
-     39210
+     15395,
+     52006
     ],
     "gearSlots": [
      [
       "Weapon 1",
       "무기",
-      "Two Hand Mace|"
+      "Dagger|"
+     ],
+     [
+      "Weapon 2",
+      "무기",
+      "Dagger|"
      ],
      [
       "Helmet",
@@ -1197,74 +1223,101 @@
       "Belt|"
      ]
     ],
+    "sq": {
+     "skill": "Perforate",
+     "weapon": "sword2",
+     "sup": [
+      "Heavy Swing",
+      "Brutality II",
+      "Close Combat II",
+      "Heft",
+      "Concentrated Area"
+     ],
+     "base": 2243,
+     "mult": 2.02,
+     "dps": 6341
+    },
     "passives": 40,
     "gains": [
      [
+      "boss",
+      0.448
+     ],
+     [
       "rage",
-      0.301
+      0.3
      ]
     ],
-    "ms": 483
+    "ms": 1550
    },
    "top": [
     [
+     "전염성 사격 공세",
+     107,
+     83
+    ],
+    [
      "뼈 박살",
-     121,
-     91
-    ],
-    [
-     "빙하 창",
-     125,
-     86
-    ],
-    [
-     "저격",
-     129,
-     87
+     109,
+     82
     ],
     [
      "천공",
-     134,
-     90
+     113,
+     86
     ],
     [
-     "착취 타격",
-     136,
-     92
+     "독 덫",
+     114,
+     86
     ],
     [
-     "날개 돌풍",
-     137,
-     103
+     "폭발 창",
+     115,
+     87
     ],
     [
-     "얼음 타격",
-     138,
-     104
+     "서리의 송곳니",
+     116,
+     88
     ],
     [
-     "폭풍의 종",
-     138,
-     104
+     "피의 사냥",
+     117,
+     88
     ],
     [
-     "완벽한 타격",
-     141,
-     107
+     "빙하 창",
+     117,
+     81
     ],
     [
-     "폭풍 파도",
-     145,
-     109
+     "발굴",
+     117,
+     89
+    ],
+    [
+     "신속한 공격",
+     118,
+     89
     ]
    ],
    "gear": [
     {
      "id": "Weapon 1",
-     "b": "Temple Maul",
+     "b": "Engraved Knife",
      "l": [
       "56% increased Physical Damage",
-      "Adds 7 to 14 Physical Damage",
+      "Adds 6 to 11 Physical Damage",
+      "11% increased Attack Speed"
+     ]
+    },
+    {
+     "id": "Weapon 2",
+     "b": "Engraved Knife",
+     "l": [
+      "56% increased Physical Damage",
+      "Adds 6 to 11 Physical Damage",
       "11% increased Attack Speed"
      ]
     },
@@ -1275,18 +1328,7 @@
       "+50 to maximum Life",
       "35% increased Armour and Evasion",
       "+78 to Accuracy Rating",
-      "+17% to Fire Resistance",
-      "+18% to Cold Resistance"
-     ]
-    },
-    {
-     "id": "Body Armour",
-     "b": "Cloaked Mail",
-     "l": [
-      "+50 to maximum Life",
-      "35% increased Armour and Evasion",
-      "+36 to Spirit",
-      "+17% to Fire Resistance",
+      "+16% to Fire Resistance",
       "+18% to Cold Resistance"
      ]
     },
@@ -1296,8 +1338,7 @@
      "l": [
       "Adds 2 to 5 Physical damage to Attacks",
       "+50 to maximum Life",
-      "+1 to Level of all Melee Skills",
-      "Adds 1 to 19 Lightning damage to Attacks",
+      "7% increased Attack Speed",
       "+45 to maximum Mana",
       "+17% to Cold Resistance"
      ]
@@ -1309,7 +1350,7 @@
       "15% increased Movement Speed",
       "+50 to maximum Life",
       "+45 to maximum Mana",
-      "+17% to Fire Resistance",
+      "+16% to Fire Resistance",
       "+17% to Cold Resistance"
      ]
     },
@@ -1317,10 +1358,9 @@
      "id": "Amulet",
      "b": "Solar Amulet",
      "l": [
-      "+1 to Level of all Melee Skills",
+      "+1 to Level of all Projectile Skills",
       "+50 to maximum Life",
       "+45 to maximum Mana",
-      "+36 to Spirit",
       "+18% to Lightning Resistance"
      ]
     },
@@ -1330,10 +1370,9 @@
      "l": [
       "Adds 2 to 5 Physical damage to Attacks",
       "+50 to maximum Life",
-      "17% increased Lightning Damage",
-      "Adds 1 to 19 Lightning damage to Attacks",
-      "+17% to Fire Resistance",
-      "+18% to Lightning Resistance"
+      "+45 to maximum Mana",
+      "+15% to Fire Resistance",
+      "+17% to Lightning Resistance"
      ]
     },
     {
@@ -1342,9 +1381,8 @@
      "l": [
       "Adds 2 to 5 Physical damage to Attacks",
       "+50 to maximum Life",
-      "17% increased Lightning Damage",
-      "Adds 1 to 19 Lightning damage to Attacks",
-      "+17% to Fire Resistance",
+      "+45 to maximum Mana",
+      "+15% to Fire Resistance",
       "+17% to Lightning Resistance"
      ]
     },
@@ -1355,14 +1393,16 @@
       "+50 to maximum Life",
       "+15 to Strength",
       "+45 to maximum Mana",
-      "+17% to Lightning Resistance"
+      "+9% to Chaos Resistance"
      ]
     }
    ],
-   "uni": {},
+   "uni": {
+    "Body Armour": "Skin of the Loyal"
+   },
    "check": {
-    "dps": 6274,
-    "clear": 91
+    "dps": 7813,
+    "clear": 83
    }
   },
   {
@@ -1372,12 +1412,15 @@
    "act": 3,
    "total": 144,
    "best": {
-    "ts": "2026-12-31T15:25:01.979Z",
-    "run": "Duelist-Knight-guide-3rkoi8",
+    "ts": "2026-12-31T16:42:17.019Z",
+    "run": "Duelist-Knight-guide-pin-uabxgv",
     "kind": "level-run",
     "preset": "guide",
-    "engine": "3rkoi8",
-    "data": "1.75.37",
+    "pin": [
+     "Esteemed Mentor"
+    ],
+    "engine": "uabxgv",
+    "data": "1.76.0",
     "assume": {
      "travelAt100": 110,
      "aoeTargets": {
@@ -1422,62 +1465,54 @@
     "from": 31,
     "lv": 40,
     "area": "3장",
-    "main": "Oil Barrage",
-    "mainKo": "기름 포화",
+    "main": "Snap",
+    "mainKo": "돌발",
     "seeds": [
      11,
      22,
      33
     ],
-    "weapon": "talisman",
+    "weapon": "staff",
     "defense": "life",
-    "treeLabel": "엔진 기본 패시브",
-    "dps": 12532,
-    "life": 1264,
+    "treeLabel": "동료 반영 패시브",
+    "dps": 21274,
+    "life": 1206,
     "es": 0,
     "res": [
      75,
      75,
      75,
-     22
+     34
     ],
-    "resGap": 26.5,
-    "clear": 73,
-    "taken": 836,
-    "big": 0.098,
-    "score": 92,
+    "resGap": 20.5,
+    "clear": 72,
+    "taken": 1018,
+    "big": 0.111,
+    "score": 86,
     "sup": [
-     "Brutality II",
      "Concentrated Area",
-     "Heavy Projectiles II"
+     "Elemental Focus",
+     "Considered Casting"
     ],
     "helpers": [
      [
-      "Ferocious Roar",
+      "Elemental Weakness",
       [
-       "Corrupting Cry I",
-       "Overpowering Fury",
-       "Battershout"
+       "Ritualistic Curse",
+       "Abiding Hex",
+       "Decaying Hex"
       ]
      ],
      [
-      "Arctic Howl",
+      "Frost Bomb",
       [
-       "Corrupting Cry I",
-       "Ice Bite II",
-       "Armour Implosion"
+       "Rapid Casting I",
+       "Cooldown Recovery I",
+       "Considered Casting"
       ]
      ],
      [
-      "Intimidate",
-      [
-       "Corrupting Cry I",
-       "Armour Implosion",
-       "Overpowering Fury"
-      ]
-     ],
-     [
-      "Lightning Warp",
+      "Orb of Storms",
       [
        "Rapid Casting I",
        "Considered Casting",
@@ -1485,18 +1520,29 @@
       ]
      ],
      [
-      "Pounce",
+      "Temporal Chains",
       [
-       "Cooldown Recovery I",
-       "Rage I",
-       "Magnified Area II"
+       "Ritualistic Curse",
+       "Abiding Hex",
+       "Decaying Hex"
       ]
+     ],
+     [
+      "Mana Tempest",
+      [
+       "Second Wind I",
+       "Cooldown Recovery I",
+       "Mobility"
+      ]
+     ],
+     [
+      "Summon Squire",
+      []
      ]
     ],
     "spirit": [
-     "Savage Fury",
-     "Wind Dancer",
-     "War Banner"
+     "Siphon Elements",
+     "Spirits of Solerai"
     ],
     "uniques": [
      [
@@ -1504,73 +1550,73 @@
       "Skin of the Loyal"
      ]
     ],
-    "squire": false,
-    "squireCalc": false,
+    "squire": true,
+    "squireCalc": true,
     "tree": [
-     59915,
-     2455,
-     48588,
-     13081,
-     44605,
-     59881,
-     28556,
-     16489,
-     10909,
-     48401,
-     35987,
-     29843,
-     20831,
-     33053,
-     4844,
-     58013,
-     50795,
-     17726,
-     11826,
-     19470,
-     10053,
-     50328,
-     28992,
-     22795,
-     42781,
-     13783,
-     30695,
-     54417,
-     49657,
-     63526,
-     28370,
-     7628,
-     36170,
-     53853,
-     14997,
-     47856,
-     32561,
-     51825,
-     9164,
-     25513,
-     41646,
-     14091,
-     23993,
-     42981,
-     11753,
-     26520,
-     37190,
-     35855,
-     58109,
-     59281,
-     1221,
-     35743,
-     62237,
-     50437
+     59779,
+     42350,
+     61438,
+     28510,
+     45969,
+     25374,
+     16168,
+     54232,
+     7721,
+     27726,
+     32416,
+     6529,
+     5710,
+     38323,
+     6015,
+     35426,
+     48631,
+     22616,
+     14654,
+     58295,
+     23930,
+     50629,
+     3218,
+     48171,
+     43653,
+     26518,
+     24430,
+     38707,
+     3723,
+     16413,
+     49734,
+     20115,
+     51821,
+     39710,
+     30494,
+     11741,
+     39131,
+     47931,
+     33722,
+     55635,
+     51807,
+     57089,
+     52440,
+     53893,
+     4140,
+     4725,
+     49593,
+     34493,
+     65328,
+     48565,
+     55450,
+     50118,
+     54964,
+     23078
     ],
     "ascNodes": [
-     55891,
-     39210
+     15395,
+     52006
     ],
     "gearSlots": [
      [
       "Weapon 1",
       "무기",
-      "Talisman|"
+      "Staff|"
      ],
      [
       "Helmet",
@@ -1613,84 +1659,85 @@
       "Belt|"
      ]
     ],
+    "sq": {
+     "skill": "Perforate",
+     "weapon": "sword2",
+     "sup": [
+      "Heavy Swing",
+      "Brutality II",
+      "Close Combat II",
+      "Heft",
+      "Concentrated Area"
+     ],
+     "base": 4091,
+     "mult": 2.37,
+     "dps": 13574
+    },
     "passives": 54,
-    "gains": [
-     [
-      "ail",
-      0.089
-     ],
-     [
-      "ban",
-      0.539
-     ],
-     [
-      "rage",
-      0.305
-     ]
-    ],
-    "ms": 659
+    "gains": [],
+    "ms": 1981
    },
    "top": [
     [
-     "기름 포화",
-     92,
-     73
+     "돌발",
+     86,
+     72
     ],
     [
-     "독사의 이빨",
-     93,
+     "독 덫",
+     87,
+     76
+    ],
+    [
+     "기름 포화",
+     88,
      70
     ],
     [
-     "천공",
-     103,
-     77
+     "불씨 일제 사격",
+     89,
+     74
     ],
     [
-     "빙하 창",
-     104,
-     78
-    ],
-    [
-     "뼈 박살",
-     106,
-     80
-    ],
-    [
-     "살아있는 폭탄",
-     107,
-     85
-    ],
-    [
-     "착취 타격",
-     111,
-     80
-    ],
-    [
-     "번개 차원 이동",
-     112,
-     77
-    ],
-    [
-     "지진",
-     112,
-     84
+     "화염 벽",
+     90,
+     75
     ],
     [
      "가스 화살",
-     112,
-     84
+     90,
+     71
+    ],
+    [
+     "독사의 이빨",
+     90,
+     68
+    ],
+    [
+     "피의 사냥",
+     91,
+     76
+    ],
+    [
+     "창의 지대",
+     91,
+     72
+    ],
+    [
+     "폭발 창",
+     91,
+     72
     ]
    ],
    "gear": [
     {
      "id": "Weapon 1",
-     "b": "Vicious Talisman",
+     "b": "Chiming Staff",
      "l": [
-      "73% increased Physical Damage",
-      "Adds 9 to 14 Physical Damage",
-      "14% increased Attack Speed",
-      "24% increased Critical Hit Chance"
+      "+2 to Level of all Lightning Spell Skills",
+      "41% more Spell Damage",
+      "Gain 30% of Damage as Extra Cold Damage",
+      "20% increased Cast Speed"
      ]
     },
     {
@@ -1699,21 +1746,20 @@
      "l": [
       "+90 to maximum Life",
       "49% increased Armour and Evasion",
-      "+110 to Accuracy Rating",
+      "+72 to maximum Mana",
       "+18% to Fire Resistance",
-      "+16% to Cold Resistance"
+      "+18% to Cold Resistance"
      ]
     },
     {
      "id": "Gloves",
      "b": "Doubled Gauntlets",
      "l": [
-      "Adds 4 to 8 Physical damage to Attacks",
       "+90 to maximum Life",
-      "9% increased Attack Speed",
-      "Adds 1 to 25 Lightning damage to Attacks",
+      "49% increased Armour and Evasion",
       "+72 to maximum Mana",
-      "+16% to Cold Resistance"
+      "+18% to Fire Resistance",
+      "+18% to Lightning Resistance"
      ]
     },
     {
@@ -1723,18 +1769,18 @@
       "20% increased Movement Speed",
       "+90 to maximum Life",
       "+72 to maximum Mana",
-      "+18% to Fire Resistance",
-      "+16% to Lightning Resistance"
+      "+17% to Fire Resistance",
+      "+18% to Lightning Resistance"
      ]
     },
     {
      "id": "Amulet",
      "b": "Solar Amulet",
      "l": [
-      "+1 to Level of all Projectile Skills",
-      "+40 to Spirit",
+      "+1 to Level of all Spell Skills",
       "+80 to maximum Life",
-      "+19 to Strength",
+      "17% increased Critical Damage Bonus",
+      "26% increased Spell Damage",
       "+72 to maximum Mana"
      ]
     },
@@ -1742,24 +1788,22 @@
      "id": "Ring 1",
      "b": "Prismatic Ring",
      "l": [
-      "Adds 4 to 8 Physical damage to Attacks",
+      "16% increased Lightning Damage",
       "+80 to maximum Life",
-      "21% increased Lightning Damage",
-      "Adds 1 to 25 Lightning damage to Attacks",
-      "+17% to Fire Resistance",
-      "+16% to Lightning Resistance"
+      "16% increased Spell Damage",
+      "+18% to Cold Resistance",
+      "+17% to Lightning Resistance"
      ]
     },
     {
      "id": "Ring 2",
      "b": "Amethyst Ring",
      "l": [
-      "Adds 4 to 8 Physical damage to Attacks",
+      "+72 to maximum Mana",
       "+80 to maximum Life",
       "21% increased Lightning Damage",
-      "Adds 1 to 25 Lightning damage to Attacks",
-      "+16% to Cold Resistance",
-      "+16% to Lightning Resistance"
+      "+17% to Cold Resistance",
+      "+12% to Chaos Resistance"
      ]
     },
     {
@@ -1777,8 +1821,8 @@
     "Body Armour": "Skin of the Loyal"
    },
    "check": {
-    "dps": 12532,
-    "clear": 73
+    "dps": 21274,
+    "clear": 72
    }
   },
   {
@@ -1788,12 +1832,15 @@
    "act": 4,
    "total": 166,
    "best": {
-    "ts": "2026-12-31T15:27:01.934Z",
-    "run": "Duelist-Knight-guide-3rkoi8",
+    "ts": "2026-12-31T16:50:13.997Z",
+    "run": "Duelist-Knight-guide-pin-uabxgv",
     "kind": "level-run",
     "preset": "guide",
-    "engine": "3rkoi8",
-    "data": "1.75.37",
+    "pin": [
+     "Esteemed Mentor"
+    ],
+    "engine": "uabxgv",
+    "data": "1.76.0",
     "assume": {
      "travelAt100": 110,
      "aoeTargets": {
@@ -1847,8 +1894,8 @@
     ],
     "weapon": "spear",
     "defense": "life",
-    "treeLabel": "엔진 기본 패시브",
-    "dps": 66694,
+    "treeLabel": "동료 반영 패시브",
+    "dps": 83335,
     "life": 1486,
     "es": 0,
     "res": [
@@ -1858,15 +1905,15 @@
      38
     ],
     "resGap": 18.5,
-    "clear": 62,
-    "taken": 664,
-    "big": 0.036,
-    "score": 74,
+    "clear": 64,
+    "taken": 796,
+    "big": 0.037,
+    "score": 76,
     "sup": [
+     "Elemental Penetration",
      "Concentrated Area",
      "Elemental Armament II",
-     "Elemental Focus",
-     "Close Combat I"
+     "Elemental Focus"
     ],
     "helpers": [
      [
@@ -1885,15 +1932,6 @@
        "Corrupting Cry I",
        "Echoing Cry",
        "Armour Implosion"
-      ]
-     ],
-     [
-      "Disengage",
-      [
-       "Heavy Swing",
-       "Rage II",
-       "Rapid Attacks II",
-       "Brutality II"
       ]
      ],
      [
@@ -1924,32 +1962,30 @@
       ]
      ],
      [
-      "Mana Tempest",
-      [
-       "Second Wind II",
-       "Cooldown Recovery II",
-       "Mobility",
-       "Considered Casting"
-      ]
+      "Summon Squire",
+      []
+     ],
+     [
+      "Honourbound Blade",
+      []
      ]
     ],
     "spirit": [
      "Herald of Thunder",
-     "Wind Dancer",
-     "Overwhelming Presence"
+     "Wind Dancer"
     ],
     "uniques": [
      [
-      "Weapon 1",
-      "Riptide"
-     ],
-     [
       "Body Armour",
       "Skin of the Loyal"
+     ],
+     [
+      "Weapon 1",
+      "Riptide"
      ]
     ],
-    "squire": false,
-    "squireCalc": false,
+    "squire": true,
+    "squireCalc": true,
     "tree": [
      59915,
      2455,
@@ -1959,73 +1995,73 @@
      59881,
      28556,
      16489,
-     10909,
-     48401,
-     35987,
-     29843,
-     20831,
      48568,
      26786,
      42250,
      16484,
      18923,
+     8789,
+     16938,
+     29930,
+     37266,
+     63182,
+     32943,
+     22368,
      24922,
      34201,
-     30905,
-     64140,
-     3985,
-     51336,
-     53965,
-     12337,
      20952,
+     17702,
+     51048,
+     30910,
+     59647,
+     8791,
+     23961,
+     32799,
+     28142,
+     44684,
+     5191,
+     18519,
+     17600,
      38463,
      30657,
      24786,
-     21225,
-     9240,
-     36677,
-     9227,
-     35223,
-     55680,
-     61112,
-     46882,
-     13895,
-     8697,
-     38895,
-     30820,
-     25170,
-     19442,
-     17702,
-     51048,
-     58814,
-     244,
-     63731,
-     37767,
-     9020,
-     33946,
-     34074,
-     23259,
-     22864,
-     52354,
-     49231,
-     5049,
-     11153,
-     42177,
-     54675,
-     5961,
-     11315,
-     48846,
-     44566,
-     19470,
-     10053,
-     50328,
-     28992
+     24287,
+     34015,
+     48116,
+     63192,
+     62096,
+     28414,
+     47853,
+     43064,
+     34478,
+     54984,
+     34702,
+     16568,
+     63246,
+     33585,
+     2582,
+     27705,
+     39495,
+     27048,
+     47375,
+     63618,
+     12893,
+     65167,
+     712,
+     46386,
+     39986,
+     57933,
+     16150,
+     55664,
+     31826,
+     60992,
+     31129
     ],
     "ascNodes": [
+     15395,
+     52006,
      55891,
-     39210,
-     60122,
-     14460
+     39210
     ],
     "gearSlots": [
      [
@@ -2079,77 +2115,83 @@
       "Belt|"
      ]
     ],
+    "sq": {
+     "skill": "Elemental Sundering",
+     "weapon": "spear",
+     "sup": [
+      "Elemental Armament II",
+      "Close Combat II",
+      "Concentrated Area",
+      "Elemental Focus",
+      "Rapid Attacks II"
+     ],
+     "base": 11394,
+     "mult": 3.415,
+     "dps": 54468
+    },
     "passives": 69,
     "gains": [
      [
-      "flk",
-      0.146
-     ],
-     [
-      "boss",
-      0.266
-     ],
-     [
       "ail",
-      0.164
+      0.116
      ],
      [
       "rage",
       0.3
      ]
     ],
-    "ms": 1095
+    "ms": 2569
    },
    "top": [
     [
      "원소 작렬",
-     74,
-     62
+     76,
+     64
+    ],
+    [
+     "독 덫",
+     78,
+     70
     ],
     [
      "가스 화살",
-     76,
-     61
+     80,
+     64
     ],
     [
-     "독사의 이빨",
-     88,
-     67
-    ],
-    [
-     "번개 차원 이동",
-     94,
-     76
-    ],
-    [
-     "빙하 창",
-     94,
-     71
-    ],
-    [
-     "초과 충전 강타",
-     94,
-     79
-    ],
-    [
-     "천공",
-     94,
-     79
+     "돌발",
+     80,
+     68
     ],
     [
      "화염 폭풍",
-     95,
-     91
+     81,
+     68
     ],
     [
-     "시체 폭발",
-     98,
-     93
+     "불씨 일제 사격",
+     81,
+     68
     ],
     [
-     "지진",
-     100,
-     84
+     "화염 벽",
+     82,
+     70
+    ],
+    [
+     "혜성",
+     82,
+     69
+    ],
+    [
+     "서리 방벽",
+     83,
+     70
+    ],
+    [
+     "구형 번개",
+     83,
+     70
     ]
    ],
    "gear": [
@@ -2201,7 +2243,6 @@
      "b": "Solar Amulet",
      "l": [
       "+2 to Level of all Melee Skills",
-      "+45 to Spirit",
       "+80 to maximum Life",
       "20% increased Critical Damage Bonus",
       "+85 to maximum Mana"
@@ -2241,12 +2282,12 @@
     }
    ],
    "uni": {
-    "Weapon 1": "Riptide",
-    "Body Armour": "Skin of the Loyal"
+    "Body Armour": "Skin of the Loyal",
+    "Weapon 1": "Riptide"
    },
    "check": {
-    "dps": 66694,
-    "clear": 62
+    "dps": 83335,
+    "clear": 64
    }
   },
   {
@@ -2256,12 +2297,15 @@
    "act": 6,
    "total": 185,
    "best": {
-    "ts": "2026-12-31T15:29:13.312Z",
-    "run": "Duelist-Knight-guide-3rkoi8",
+    "ts": "2026-12-31T16:58:35.985Z",
+    "run": "Duelist-Knight-guide-pin-uabxgv",
     "kind": "level-run",
     "preset": "guide",
-    "engine": "3rkoi8",
-    "data": "1.75.37",
+    "pin": [
+     "Esteemed Mentor"
+    ],
+    "engine": "uabxgv",
+    "data": "1.76.0",
     "assume": {
      "travelAt100": 110,
      "aoeTargets": {
@@ -2316,8 +2360,8 @@
     "weapon": "mace2",
     "defense": "life",
     "treeLabel": "엔진 기본 패시브",
-    "dps": 123613,
-    "life": 1903,
+    "dps": 159255,
+    "life": 1821,
     "es": 0,
     "res": [
      75,
@@ -2326,15 +2370,15 @@
      75
     ],
     "resGap": 0,
-    "clear": 61,
-    "taken": 1114,
-    "big": 0.439,
-    "score": 65,
+    "clear": 55,
+    "taken": 811,
+    "big": 0.46,
+    "score": 62,
     "sup": [
      "Concentrated Area",
      "Close Combat II",
-     "Heavy Swing",
-     "Brutality II"
+     "Brutality II",
+     "Heavy Swing"
     ],
     "helpers": [
      [
@@ -2383,18 +2427,18 @@
       ]
      ],
      [
-      "Stampede",
-      [
-       "Heavy Swing",
-       "Rage III",
-       "Rapid Attacks II",
-       "Pure Brutality"
-      ]
+      "Summon Squire",
+      []
+     ],
+     [
+      "Honourbound Blade",
+      []
      ]
     ],
     "spirit": [
      "Wind Dancer",
-     "Scavenged Plating"
+     "Scavenged Plating",
+     "War Banner"
     ],
     "uniques": [
      [
@@ -2402,8 +2446,8 @@
       "Mageblood"
      ]
     ],
-    "squire": false,
-    "squireCalc": false,
+    "squire": true,
+    "squireCalc": true,
     "tree": [
      59915,
      97,
@@ -2426,21 +2470,18 @@
      5710,
      58528,
      45363,
-     14254,
-     13081,
-     44605,
+     55478,
+     48006,
      44659,
      36629,
+     26532,
+     46023,
+     26324,
+     27950,
      16725,
      54811,
      57703,
      16845,
-     52298,
-     4527,
-     59945,
-     64807,
-     57405,
-     5642,
      63114,
      21387,
      53719,
@@ -2457,10 +2498,20 @@
      15738,
      52403,
      26278,
-     44017,
      10362,
      9163,
      44952,
+     18073,
+     36027,
+     45090,
+     18505,
+     52298,
+     4527,
+     59945,
+     64807,
+     57405,
+     5642,
+     44017,
      23307,
      53785,
      10474,
@@ -2470,36 +2521,29 @@
      38345,
      21744,
      56959,
-     18073,
-     36027,
-     45090,
-     18505,
+     50444,
+     40539,
      53308,
      17138,
      51903,
      55058,
      3980,
      1466,
-     59881,
-     28556,
-     9941,
-     53996,
-     17686,
-     43575,
-     41512,
-     58109,
-     59281,
-     1221,
-     35743,
-     62237
+     19674,
+     41493,
+     50253,
+     60064,
+     3027,
+     54228,
+     64240
     ],
     "ascNodes": [
+     15395,
+     52006,
      55891,
      39210,
      60122,
-     14460,
-     3731,
-     36189
+     14460
     ],
     "gearSlots": [
      [
@@ -2548,69 +2592,87 @@
       "Belt|"
      ]
     ],
+    "sq": {
+     "skill": "Elemental Sundering",
+     "weapon": "spear",
+     "sup": [
+      "Elemental Penetration",
+      "Elemental Armament II",
+      "Close Combat II",
+      "Concentrated Area",
+      "Elemental Focus"
+     ],
+     "base": 14417,
+     "mult": 1.15,
+     "dps": 23211
+    },
     "passives": 87,
     "gains": [
      [
       "hs",
-      0.303
+      0.299
+     ],
+     [
+      "ban",
+      0.476
      ],
      [
       "rage",
       0.301
      ]
     ],
-    "ms": 871
+    "ms": 3227
    },
    "top": [
     [
      "신들의 망치",
-     65,
-     61
-    ],
-    [
-     "뼈 박살",
-     71,
-     66
-    ],
-    [
-     "지면 분쇄",
-     73,
-     66
+     62,
+     55
     ],
     [
      "지진",
-     74,
-     66
-    ],
-    [
-     "번개 차원 이동",
-     78,
-     58
+     73,
+     73
     ],
     [
      "초과 충전 강타",
-     79,
-     77
+     73,
+     71
     ],
     [
-     "쇄도",
-     79,
+     "독사의 이빨",
+     82,
+     53
+    ],
+    [
+     "번개 차원 이동",
+     83,
+     70
+    ],
+    [
+     "뼈 박살",
+     84,
+     67
+    ],
+    [
+     "지면 분쇄",
+     87,
      71
     ],
     [
      "살아있는 폭탄",
-     82,
-     64
+     90,
+     74
     ],
     [
-     "가스 화살",
-     83,
-     72
+     "쇄도",
+     90,
+     74
     ],
     [
-     "독사의 이빨",
-     83,
-     54
+     "화염파",
+     91,
+     74
     ]
    ],
    "gear": [
@@ -2641,8 +2703,7 @@
      "l": [
       "+150 to maximum Life",
       "86% increased Armour and Evasion",
-      "+52 to Spirit",
-      "+28% to Cold Resistance",
+      "+31% to Cold Resistance",
       "+16% to Chaos Resistance"
      ]
     },
@@ -2655,7 +2716,7 @@
       "+2 to Level of all Melee Skills",
       "Adds 2 to 44 Lightning damage to Attacks",
       "+115 to maximum Mana",
-      "+28% to Cold Resistance"
+      "+30% to Cold Resistance"
      ]
     },
     {
@@ -2665,7 +2726,7 @@
       "25% increased Movement Speed",
       "+100 to maximum Life",
       "+115 to maximum Mana",
-      "+28% to Lightning Resistance",
+      "+31% to Lightning Resistance",
       "+16% to Chaos Resistance"
      ]
     },
@@ -2676,8 +2737,7 @@
       "+2 to Level of all Melee Skills",
       "+80 to maximum Life",
       "+26 to Strength",
-      "+115 to maximum Mana",
-      "+49 to Spirit"
+      "+115 to maximum Mana"
      ]
     },
     {
@@ -2688,7 +2748,7 @@
       "+80 to maximum Life",
       "26% increased Lightning Damage",
       "Adds 2 to 44 Lightning damage to Attacks",
-      "+28% to Lightning Resistance",
+      "+30% to Lightning Resistance",
       "+16% to Chaos Resistance"
      ]
     },
@@ -2708,8 +2768,8 @@
     "Belt": "Mageblood"
    },
    "check": {
-    "dps": 123613,
-    "clear": 61
+    "dps": 159255,
+    "clear": 55
    }
   },
   {
@@ -2717,14 +2777,17 @@
    "f": 65,
    "t": 89,
    "tier": 15,
-   "total": 12,
+   "total": 185,
    "best": {
-    "ts": "2026-12-31T15:30:49.007Z",
-    "run": "Duelist-Knight-guide-3rkoi8",
+    "ts": "2026-12-31T17:17:37.702Z",
+    "run": "Duelist-Knight-guide-pin-uabxgv",
     "kind": "level-run",
     "preset": "guide",
-    "engine": "3rkoi8",
-    "data": "1.75.37",
+    "pin": [
+     "Esteemed Mentor"
+    ],
+    "engine": "uabxgv",
+    "data": "1.76.0",
     "assume": {
      "travelAt100": 110,
      "aoeTargets": {
@@ -2769,17 +2832,17 @@
     "from": 65,
     "lv": 89,
     "area": "15티어 맵",
-    "main": "Lightning Warp",
-    "mainKo": "번개 차원 이동",
+    "main": "Viper's Bite",
+    "mainKo": "독사의 이빨",
     "seeds": [
      11,
      22,
      33
     ],
-    "weapon": "staff",
+    "weapon": "dagger",
     "defense": "life",
     "treeLabel": "엔진 기본 패시브",
-    "dps": 906868,
+    "dps": 578515,
     "life": 1766,
     "es": 0,
     "res": [
@@ -2789,20 +2852,20 @@
      75
     ],
     "resGap": 0,
-    "clear": 124,
-    "taken": 16362,
-    "big": 0.356,
-    "score": 124,
+    "clear": 116,
+    "taken": 22474,
+    "big": 0.484,
+    "score": 136,
     "sup": [
-     "Concentrated Area",
-     "Elemental Focus",
-     "Considered Casting",
-     "Lightning Mastery",
-     "Rapid Casting II"
+     "Deadly Poison II",
+     "Brutality II",
+     "Close Combat II",
+     "Heft",
+     "Concentrated Area"
     ],
     "helpers": [
      [
-      "Elemental Weakness",
+      "Despair",
       [
        "Ritualistic Curse",
        "Abiding Hex",
@@ -2812,50 +2875,40 @@
       ]
      ],
      [
-      "Frost Bomb",
+      "Whispers of the Damned",
       [
-       "Rapid Casting II",
-       "Cooldown Recovery II",
-       "Considered Casting",
-       "Magnified Area II",
-       "Elemental Penetration"
+       "Enraged Warcry II",
+       "Corrupting Cry II",
+       "Echoing Cry",
+       "Overpowering Fury",
+       "Second Wind III"
       ]
      ],
      [
-      "Orb of Storms",
+      "Ancestral Cry",
       [
-       "Rapid Casting II",
-       "Considered Casting",
-       "Magnified Area II",
-       "Elemental Penetration",
-       "Lightning Attunement"
+       "Corrupting Cry II",
+       "Raging Cry",
+       "Armour Implosion",
+       "Overpowering Fury",
+       "Battershout"
       ]
      ],
      [
-      "Temporal Chains",
-      [
-       "Ritualistic Curse",
-       "Abiding Hex",
-       "Heightened Curse",
-       "Decaying Hex",
-       "Cursed Ground"
-      ]
+      "Summon Squire",
+      []
      ],
      [
-      "Mana Tempest",
-      [
-       "Second Wind III",
-       "Cooldown Recovery II",
-       "Shifting Rapid Casting",
-       "Mobility",
-       "Considered Casting"
-      ]
+      "Honourbound Blade",
+      []
      ]
     ],
     "spirit": [
-     "Siphon Elements",
-     "Attrition",
-     "Mana Remnants"
+     "Herald of Plague",
+     "Withering Presence",
+     "Plague Bearer",
+     "Wind Dancer",
+     "Jagged Edge"
     ],
     "uniques": [
      [
@@ -2863,145 +2916,146 @@
       "Mageblood"
      ],
      [
-      "Gloves",
-      "Deathblow"
-     ],
-     [
-      "Ring 2",
-      "Snakepit"
+      "Body Armour",
+      "Bristleboar"
      ]
     ],
     "squire": true,
-    "squireCalc": false,
+    "squireCalc": true,
     "tree": [
-     59779,
-     42350,
-     61438,
-     28510,
-     45969,
-     28693,
-     49280,
+     59915,
+     97,
+     14254,
+     13081,
+     44605,
+     8092,
+     59028,
+     41210,
+     43578,
+     49657,
+     63526,
+     28370,
+     7628,
      36170,
      53853,
-     25374,
-     16168,
-     54232,
-     7721,
-     27726,
-     32416,
-     44659,
-     36629,
-     26532,
-     46023,
-     26324,
-     27950,
-     41657,
-     45992,
-     17029,
-     16725,
-     27373,
-     53405,
-     17468,
-     22616,
-     14654,
-     21017,
-     26969,
-     16861,
-     27303,
-     55789,
-     41665,
-     50562,
-     58295,
-     23930,
-     45383,
-     30662,
-     26291,
-     50629,
-     3218,
-     40803,
-     24430,
-     63037,
-     51052,
-     22558,
-     55933,
-     39540,
-     18465,
-     32194,
-     29652,
-     6008,
-     58096,
-     34096,
-     61444,
-     49357,
-     38856,
-     50423,
-     46358,
-     30979,
-     44733,
-     1433,
-     48530,
-     39130,
-     14294,
-     43893,
-     55101,
-     58016,
-     26739,
-     7777,
-     4623,
-     48524,
-     49537,
-     5088,
-     59093,
-     23382,
-     17505,
-     28774,
-     10295,
-     8631,
-     32660,
-     24483,
-     4140,
-     4725,
-     49593,
-     34493,
-     65328,
-     48565,
-     21081,
-     25745,
-     31890,
-     38827,
-     1546,
-     19240,
-     4847,
-     6294,
-     52429,
-     58930,
-     14934,
-     2071,
-     38420,
-     37543,
-     15801,
-     28580,
-     49694,
-     16820,
-     38615,
-     28267,
-     46024
+     58109,
+     14340,
+     26786,
+     18882,
+     30047,
+     21280,
+     28050,
+     63888,
+     35901,
+     6951,
+     23608,
+     61741,
+     11882,
+     42460,
+     46182,
+     33838,
+     64747,
+     51213,
+     60505,
+     65009,
+     29517,
+     32701,
+     26598,
+     14658,
+     22517,
+     59644,
+     42959,
+     35644,
+     33815,
+     4083,
+     43677,
+     56325,
+     48585,
+     20831,
+     29843,
+     35987,
+     62464,
+     17854,
+     43877,
+     51522,
+     56493,
+     12253,
+     41017,
+     45012,
+     64462,
+     53150,
+     17589,
+     36085,
+     1773,
+     40918,
+     36298,
+     32183,
+     49996,
+     33463,
+     45304,
+     64325,
+     61119,
+     63431,
+     31286,
+     1599,
+     35173,
+     39881,
+     41811,
+     18818,
+     49461,
+     50912,
+     7294,
+     39307,
+     37026,
+     27513,
+     17686,
+     43575,
+     41512,
+     30820,
+     25170,
+     19442,
+     28371,
+     60560,
+     29527,
+     9275,
+     5704,
+     62166,
+     19337,
+     57945,
+     49291,
+     26363,
+     45709,
+     38296,
+     59281,
+     1221,
+     35743,
+     62237,
+     40024,
+     61976,
+     2200,
+     35689,
+     34543
     ],
     "ascNodes": [
-     3731,
-     36189,
      15395,
      52006,
      55891,
      39210,
      60122,
-     14460
+     14460,
+     3731,
+     36189
     ],
     "gearSlots": [
      [
       "Weapon 1",
       "무기",
-      "Staff|"
+      "Dagger|"
+     ],
+     [
+      "Weapon 2",
+      "무기",
+      "Dagger|"
      ],
      [
       "Helmet",
@@ -3044,81 +3098,112 @@
       "Belt|"
      ]
     ],
+    "sq": {
+     "skill": "Elemental Sundering",
+     "weapon": "spear",
+     "sup": [
+      "Elemental Penetration",
+      "Elemental Armament II",
+      "Close Combat II",
+      "Concentrated Area",
+      "Elemental Focus"
+     ],
+     "base": 30235,
+     "mult": 1.15,
+     "dps": 48678
+    },
     "passives": 112,
     "gains": [
      [
       "ail",
-      0.152
+      0.069
      ],
      [
       "boss",
-      0.049
+      0.115
+     ],
+     [
+      "flk",
+      0.096
+     ],
+     [
+      "rage",
+      0.478
      ]
     ],
-    "ms": 1106
+    "ms": 4025
    },
    "top": [
     [
+     "독사의 이빨",
+     136,
+     116
+    ],
+    [
      "번개 차원 이동",
-     124,
-     124
+     152,
+     152
     ],
     [
      "시체 폭발",
-     128,
-     128
+     153,
+     153
     ],
     [
-     "도약 강타",
-     185,
-     185
+     "맹독 타격",
+     153,
+     118
     ],
     [
-     "화염 폭풍",
-     220,
-     220
+     "살아있는 폭탄",
+     158,
+     158
     ],
     [
-     "화살비",
-     287,
-     198
+     "신들의 망치",
+     173,
+     173
     ],
     [
-     "점멸 타격",
-     521,
-     521
+     "화염파",
+     175,
+     175
     ],
     [
-     "얼음 폭발",
-     557,
-     390
+     "돌발",
+     182,
+     177
     ],
     [
-     "방어구 파괴자",
-     583,
-     553
+     "뼈 박살",
+     188,
+     188
     ],
     [
-     "떨어지는 천둥",
-     1289,
-     749
-    ],
-    [
-     "전기불꽃",
-     1430,
-     876
+     "초과 충전 강타",
+     190,
+     190
     ]
    ],
    "gear": [
     {
      "id": "Weapon 1",
-     "b": "Chiming Staff",
+     "b": "Storm Dagger",
      "l": [
-      "+4 to Level of all Lightning Spell Skills",
-      "71% more Spell Damage",
-      "Gain 43% of Damage as Extra Cold Damage",
-      "34% increased Cast Speed",
-      "75% increased Critical Hit Chance for Spells"
+      "113% increased Physical Damage",
+      "Adds 9 to 14 Physical Damage",
+      "14% increased Attack Speed",
+      "+3 to Level of all Melee Skills"
+     ]
+    },
+    {
+     "id": "Weapon 2",
+     "b": "Storm Dagger",
+     "l": [
+      "113% increased Physical Damage",
+      "Adds 9 to 14 Physical Damage",
+      "14% increased Attack Speed",
+      "+3 to Level of all Melee Skills"
      ]
     },
     {
@@ -3127,21 +3212,21 @@
      "l": [
       "+110 to maximum Life",
       "85% increased Armour and Evasion",
-      "+120 to maximum Mana",
-      "+33% to Fire Resistance",
+      "+263 to Accuracy Rating",
+      "+24% to Fire Resistance",
       "+33% to Cold Resistance",
-      "+16% to Chaos Resistance"
+      "+17% to Chaos Resistance"
      ]
     },
     {
-     "id": "Body Armour",
-     "b": "Thane Mail",
+     "id": "Gloves",
+     "b": "Blacksteel Gauntlets",
      "l": [
-      "+150 to maximum Life",
-      "100% increased Armour and Evasion",
-      "+59 to Spirit",
-      "+33% to Fire Resistance",
-      "+33% to Lightning Resistance",
+      "Adds 9 to 14 Physical damage to Attacks",
+      "+100 to maximum Life",
+      "+2 to Level of all Melee Skills",
+      "+115 to maximum Mana",
+      "+33% to Cold Resistance",
       "+16% to Chaos Resistance"
      ]
     },
@@ -3152,42 +3237,53 @@
       "35% increased Movement Speed",
       "+100 to maximum Life",
       "+115 to maximum Mana",
-      "+33% to Cold Resistance",
+      "+24% to Fire Resistance",
       "+33% to Lightning Resistance",
-      "+15% to Chaos Resistance"
+      "+16% to Chaos Resistance"
      ]
     },
     {
      "id": "Amulet",
      "b": "Solar Amulet",
      "l": [
-      "+2 to Level of all Spell Skills",
+      "+2 to Level of all Melee Skills",
+      "+50 to Spirit",
       "+80 to maximum Life",
-      "23% increased Critical Damage Bonus",
-      "45% increased Spell Damage",
-      "+185 to maximum Mana"
+      "+30 to Dexterity",
+      "+185 to maximum Mana",
+      "+33% to Lightning Resistance"
      ]
     },
     {
      "id": "Ring 1",
      "b": "Prismatic Ring",
      "l": [
-      "29% increased Lightning Damage",
+      "Adds 9 to 14 Physical damage to Attacks",
       "+80 to maximum Life",
-      "+30 to Intelligence",
-      "37% increased Spell Damage",
-      "+15% to Chaos Resistance"
+      "+30 to Dexterity",
+      "+172 to maximum Mana",
+      "+16% to Chaos Resistance"
+     ]
+    },
+    {
+     "id": "Ring 2",
+     "b": "Amethyst Ring",
+     "l": [
+      "Adds 9 to 14 Physical damage to Attacks",
+      "+80 to maximum Life",
+      "+30 to Dexterity",
+      "+172 to maximum Mana",
+      "+23% to Fire Resistance"
      ]
     }
    ],
    "uni": {
     "Belt": "Mageblood",
-    "Gloves": "Deathblow",
-    "Ring 2": "Snakepit"
+    "Body Armour": "Bristleboar"
    },
    "check": {
-    "dps": 906868,
-    "clear": 124
+    "dps": 578515,
+    "clear": 116
    }
   },
   {
@@ -3195,9 +3291,521 @@
    "f": 90,
    "t": 95,
    "tier": 15,
-   "total": 0,
-   "best": null,
-   "top": []
+   "total": 185,
+   "best": {
+    "ts": "2026-12-31T17:31:45.097Z",
+    "run": "Duelist-Knight-guide-pin-uabxgv",
+    "kind": "level-run",
+    "preset": "guide",
+    "pin": [
+     "Esteemed Mentor"
+    ],
+    "engine": "uabxgv",
+    "data": "1.76.0",
+    "assume": {
+     "travelAt100": 110,
+     "aoeTargets": {
+      "area": 4,
+      "projectile": 2.5,
+      "single": 1.2
+     },
+     "attackersShare": 0.5,
+     "bossUptime": 0.7,
+     "shrineAtlas": 1.5,
+     "recentSec": 4,
+     "groundChance": 0.25,
+     "chargePerKill": {
+      "normal": 0.5,
+      "magic": 1,
+      "rare": 4,
+      "unique": 8
+     },
+     "actCount": {
+      "normal": [
+       250,
+       400
+      ],
+      "magic": [
+       8,
+       14
+      ],
+      "rare": [
+       2,
+       4
+      ],
+      "shrine": [
+       0,
+       1.2
+      ]
+     }
+    },
+    "cls": "Duelist",
+    "asc": 8,
+    "seg": 8,
+    "segName": "엔드게임",
+    "from": 90,
+    "lv": 95,
+    "area": "15티어 맵",
+    "main": "Viper's Bite",
+    "mainKo": "독사의 이빨",
+    "seeds": [
+     11,
+     22,
+     33
+    ],
+    "weapon": "dagger",
+    "defense": "life",
+    "treeLabel": "엔진 기본 패시브",
+    "dps": 955998,
+    "life": 1948,
+    "es": 0,
+    "res": [
+     75,
+     75,
+     75,
+     75
+    ],
+    "resGap": 0,
+    "clear": 106,
+    "taken": 14012,
+    "big": 0.067,
+    "score": 106,
+    "sup": [
+     "Deadly Poison II",
+     "Brutality II",
+     "Close Combat II",
+     "Heft",
+     "Concentrated Area"
+    ],
+    "helpers": [
+     [
+      "Despair",
+      [
+       "Ritualistic Curse",
+       "Abiding Hex",
+       "Heightened Curse",
+       "Decaying Hex",
+       "Cursed Ground"
+      ]
+     ],
+     [
+      "Whispers of the Damned",
+      [
+       "Enraged Warcry II",
+       "Corrupting Cry II",
+       "Echoing Cry",
+       "Overpowering Fury",
+       "Second Wind III"
+      ]
+     ],
+     [
+      "Ancestral Cry",
+      [
+       "Corrupting Cry II",
+       "Raging Cry",
+       "Armour Implosion",
+       "Overpowering Fury",
+       "Battershout"
+      ]
+     ],
+     [
+      "Summon Squire",
+      []
+     ],
+     [
+      "Honourbound Blade",
+      []
+     ]
+    ],
+    "spirit": [
+     "Herald of Plague",
+     "Withering Presence",
+     "Plague Bearer",
+     "Wind Dancer",
+     "Jagged Edge"
+    ],
+    "uniques": [
+     [
+      "Belt",
+      "Mageblood"
+     ]
+    ],
+    "squire": true,
+    "squireCalc": true,
+    "tree": [
+     59915,
+     97,
+     14254,
+     13081,
+     44605,
+     8092,
+     59028,
+     41210,
+     43578,
+     49657,
+     58109,
+     14340,
+     26786,
+     18882,
+     30047,
+     21280,
+     56325,
+     48585,
+     20831,
+     29843,
+     35987,
+     28050,
+     63888,
+     35901,
+     6951,
+     23608,
+     61741,
+     11882,
+     42460,
+     46182,
+     33838,
+     64747,
+     51213,
+     1773,
+     40918,
+     60505,
+     65009,
+     29517,
+     32701,
+     26598,
+     14658,
+     22517,
+     59644,
+     42959,
+     35644,
+     33815,
+     4083,
+     43677,
+     40024,
+     2091,
+     12253,
+     32183,
+     49996,
+     33463,
+     45304,
+     64325,
+     61119,
+     63431,
+     41017,
+     45012,
+     64462,
+     53150,
+     17589,
+     36085,
+     31286,
+     1599,
+     35173,
+     39881,
+     62464,
+     17854,
+     41811,
+     43877,
+     51522,
+     56493,
+     7294,
+     39307,
+     37026,
+     27513,
+     24401,
+     36298,
+     26565,
+     41877,
+     24958,
+     16387,
+     51741,
+     5655,
+     12237,
+     64667,
+     44360,
+     41601,
+     57230,
+     52695,
+     60138,
+     9050,
+     50635,
+     25971,
+     16705,
+     42379,
+     4552,
+     17215,
+     17668,
+     29306,
+     3463,
+     4328,
+     39105,
+     32984,
+     33387,
+     33755,
+     44628,
+     20820,
+     40166,
+     37691,
+     56453,
+     61976,
+     2200,
+     35689,
+     34543,
+     60735
+    ],
+    "ascNodes": [
+     15395,
+     52006,
+     55891,
+     39210,
+     60122,
+     14460,
+     3731,
+     36189
+    ],
+    "gearSlots": [
+     [
+      "Weapon 1",
+      "무기",
+      "Dagger|"
+     ],
+     [
+      "Weapon 2",
+      "무기",
+      "Dagger|"
+     ],
+     [
+      "Helmet",
+      "투구",
+      "Helmet|Armour/Evasion"
+     ],
+     [
+      "Body Armour",
+      "갑옷",
+      "Body Armour|Armour/Evasion"
+     ],
+     [
+      "Gloves",
+      "장갑",
+      "Gloves|Armour/Evasion"
+     ],
+     [
+      "Boots",
+      "장화",
+      "Boots|Armour/Evasion"
+     ],
+     [
+      "Amulet",
+      "목걸이",
+      "Amulet|"
+     ],
+     [
+      "Ring 1",
+      "반지",
+      "Ring|"
+     ],
+     [
+      "Ring 2",
+      "반지",
+      "Ring|"
+     ],
+     [
+      "Belt",
+      "허리띠",
+      "Belt|"
+     ]
+    ],
+    "sq": {
+     "skill": "Elemental Sundering",
+     "weapon": "spear",
+     "sup": [
+      "Elemental Penetration",
+      "Elemental Armament II",
+      "Close Combat II",
+      "Concentrated Area",
+      "Elemental Focus"
+     ],
+     "base": 32570,
+     "mult": 1.15,
+     "dps": 52437
+    },
+    "passives": 118,
+    "gains": [
+     [
+      "ail",
+      0.072
+     ],
+     [
+      "boss",
+      0.12
+     ],
+     [
+      "rage",
+      0.308
+     ]
+    ],
+    "ms": 4458
+   },
+   "top": [
+    [
+     "독사의 이빨",
+     106,
+     106
+    ],
+    [
+     "번개 차원 이동",
+     111,
+     111
+    ],
+    [
+     "시체 폭발",
+     148,
+     148
+    ],
+    [
+     "살아있는 폭탄",
+     152,
+     152
+    ],
+    [
+     "화염파",
+     159,
+     159
+    ],
+    [
+     "맹독 타격",
+     164,
+     144
+    ],
+    [
+     "돌발",
+     171,
+     171
+    ],
+    [
+     "원소 작렬",
+     171,
+     171
+    ],
+    [
+     "뼈 박살",
+     176,
+     176
+    ],
+    [
+     "초과 충전 강타",
+     177,
+     177
+    ]
+   ],
+   "gear": [
+    {
+     "id": "Weapon 1",
+     "b": "Storm Dagger",
+     "l": [
+      "113% increased Physical Damage",
+      "Adds 9 to 14 Physical Damage",
+      "14% increased Attack Speed",
+      "+3 to Level of all Melee Skills"
+     ]
+    },
+    {
+     "id": "Weapon 2",
+     "b": "Storm Dagger",
+     "l": [
+      "113% increased Physical Damage",
+      "Adds 9 to 14 Physical Damage",
+      "14% increased Attack Speed",
+      "+3 to Level of all Melee Skills"
+     ]
+    },
+    {
+     "id": "Helmet",
+     "b": "Gladiatorial Helm",
+     "l": [
+      "+110 to maximum Life",
+      "85% increased Armour and Evasion",
+      "+263 to Accuracy Rating",
+      "+24% to Fire Resistance",
+      "+24% to Cold Resistance",
+      "+17% to Chaos Resistance"
+     ]
+    },
+    {
+     "id": "Body Armour",
+     "b": "Thane Mail",
+     "l": [
+      "+150 to maximum Life",
+      "100% increased Armour and Evasion",
+      "+24% to Fire Resistance",
+      "+24% to Lightning Resistance",
+      "+16% to Chaos Resistance"
+     ]
+    },
+    {
+     "id": "Gloves",
+     "b": "Blacksteel Gauntlets",
+     "l": [
+      "Adds 9 to 14 Physical damage to Attacks",
+      "+100 to maximum Life",
+      "+2 to Level of all Melee Skills",
+      "+115 to maximum Mana",
+      "+24% to Lightning Resistance",
+      "+16% to Chaos Resistance"
+     ]
+    },
+    {
+     "id": "Boots",
+     "b": "Blacksteel Sabatons",
+     "l": [
+      "35% increased Movement Speed",
+      "+100 to maximum Life",
+      "+115 to maximum Mana",
+      "+23% to Fire Resistance",
+      "+23% to Lightning Resistance",
+      "+16% to Chaos Resistance"
+     ]
+    },
+    {
+     "id": "Amulet",
+     "b": "Solar Amulet",
+     "l": [
+      "+2 to Level of all Melee Skills",
+      "+50 to Spirit",
+      "+80 to maximum Life",
+      "+30 to Dexterity",
+      "+185 to maximum Mana"
+     ]
+    },
+    {
+     "id": "Ring 1",
+     "b": "Prismatic Ring",
+     "l": [
+      "Adds 9 to 14 Physical damage to Attacks",
+      "+80 to maximum Life",
+      "+30 to Dexterity",
+      "+172 to maximum Mana",
+      "+24% to Cold Resistance"
+     ]
+    },
+    {
+     "id": "Ring 2",
+     "b": "Amethyst Ring",
+     "l": [
+      "Adds 9 to 14 Physical damage to Attacks",
+      "+80 to maximum Life",
+      "+30 to Dexterity",
+      "+172 to maximum Mana",
+      "+23% to Cold Resistance"
+     ]
+    }
+   ],
+   "uni": {
+    "Belt": "Mageblood"
+   },
+   "check": {
+    "dps": 955998,
+    "clear": 106
+   }
   }
  ]
 }

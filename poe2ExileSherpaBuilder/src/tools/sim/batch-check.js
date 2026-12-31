@@ -11,6 +11,7 @@ const D = JSON.parse(fs.readFileSync(path.join(SRC, 'data/data.json'), 'utf8'))[
 D.G0 = D.G;
 D.G = [...D.G, ...(D.GR || [])];
 vm.runInThisContext(['engine', 'calc', 'sets', 'resist', 'import', 'roles', 'advise', 'spirit', 'export', 'def'].map(f => fs.readFileSync(path.join(SRC, 'engine', f + '.js'), 'utf8')).join('\n;'));
+addGranted(D);
 const E = makeEngine(D, D.ASC, D.SPI), K = makeCalc(D, E);
 K.dfn = makeDef(D, E);
 E.opt.pickSup = K.pickSup;

@@ -70,7 +70,10 @@ const PICK = process.argv[2], OUT = process.argv[3];
         S.gm = [...B9.sup];
         S.only = [...B9.helpers.map(h => h[0]), ...B9.spirit];
         S.gs = Object.fromEntries(B9.helpers.map(h => [h[0], [...h[1]]]));
-        S.ak = []; S.dk = []; S.tb = null; delete S.mg;
+        // 전직이 주는 스킬(종자 소환 등)은 직접 추가 목록으로 장착한다
+        const GR9 = B9.helpers.map(h => h[0]).filter(n => D.GU && D.GU.some(g => g.n === n));
+        S.only = S.only.filter(n => !GR9.includes(n));
+        S.ak = [...GR9]; S.dk = []; S.tb = null; delete S.mg;
         S.ri = Object.fromEntries(z.gear.map(e => [e.id, { b: e.b, q: 0, l: e.l, on: 1, e: 0, m: 0 }]));
         S.uw = { ...z.uni };
         S.uni = 2;
@@ -81,7 +84,7 @@ const PICK = process.argv[2], OUT = process.argv[3];
         gen(1);
         gyPut(1);
         gySum();
-        cmp.push([i + 1, z.best.mainKo, 'sim', z.check.dps, 'site before', site0, 'site after', Math.round(X?.a.dps || 0), 'nodes sim/site', B9.tree.length, nodes.length, 'asc', B9.ascNodes.length, r.A.order.length, 'main', r.P.g.n, (r.U.main||[]).map(q=>q.s.n).join('/')]);
+        cmp.push([i + 1, z.best.mainKo, 'sim', z.check.dps, 'site before', site0, 'site after', Math.round(X?.a.dps || 0), 'nodes sim/site', B9.tree.length, nodes.length, 'asc', B9.ascNodes.length, r.A.order.length, 'main', r.P.g.n, (r.U.main||[]).map(q=>q.s.n).join('/'), 'granted', [...r.F, ...r.S.use].filter(z=>z.g.ut).map(z=>z.g.n).join('/')]);
       }
       gyQ = 0; await gyOpenSeg(); gyFlush();
       const code = await gyEnc(gyG());

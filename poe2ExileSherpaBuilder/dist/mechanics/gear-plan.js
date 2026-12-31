@@ -218,10 +218,13 @@
     z.at3 = K.dfn(z, nodes, uni, null);
     const rs = RES.solve(z, [{ nodes, slots: E2, uni }])[0];
     const o = { boss: 0, q: 0, uni, part: null };
-    const x = K.calc(z, o, nodes);
+    let x = K.calc(z, o, nodes);
     if (!x) return null;
     const d = K.dfn(z, nodes, uni, rs);
     const gains = SimCore.conditionGains(K, z, o, nodes, x);
+    // 종자: 따로 계산해 피해에 더한다
+    const sq = ctx.Squire ? ctx.Squire.squireOf(ctx, z, E2) : null;
+    if (sq) x = ctx.Squire.merge(x, sq);
     const B = { x, d, gains, tags: r.P.g.st || [], rate: x.a.rate || 1, charms: ctx.charms || [] };
     let t = 0, dmg = 0, big = 0;
     for (const seed of seeds) {
@@ -231,7 +234,7 @@
       big = Math.max(big, R.biggest.v / R.pool);
     }
     const gap = rs.cap.reduce((a, c, i) => a + Math.max(0, c - rs.t[i]) * (i === 3 ? 0.5 : 1), 0);
-    return { dps: x.a.dps, life: d.life, es: d.es, ehp: d.life + d.es, res: rs.v, gap, clear: t / seeds.length, taken: dmg / seeds.length, big, x, d, gains };
+    return { dps: x.a.dps, life: d.life, es: d.es, ehp: d.life + d.es, res: rs.v, gap, clear: t / seeds.length, taken: dmg / seeds.length, big, x, d, gains, squire: sq };
   }
 
   function candidates(ctx, r, E2) {
@@ -309,12 +312,13 @@
   }
 
   // 패시브: 보호막 옵션 판정, 보호막 노드에 가중치를 더해 다시 찍기, 찍은 노드 묶어 보기
+  const compLine = t => /^(Companions|Minions|Allies in your Presence) /.test(t) || /Companion/.test(t);
   const esLine = t => /Energy Shield/.test(t) && !/Threshold|bypass|reduced|less|lose|cannot|Recharge|Delay|faster start|Recoup|Leech/i.test(t);
-  function genTree(ctx, genOpt, w) {
+  function genTree(ctx, genOpt, w, lineFn = esLine) {
     const { E, D } = ctx, nv = E.opt.nodeVal, ob = E.opt.objective;
-    const esN = order => { let n = 0; for (const id of order) for (const i of (E.N.get(id) || {}).s || []) if (esLine(D.S[i][0])) n++; return n; };
+    const esN = order => { let n = 0; for (const id of order) for (const i of (E.N.get(id) || {}).s || []) if (lineFn(D.S[i][0])) n++; return n; };
     if (w) {
-      E.opt.nodeVal = (R, ls) => { const v = nv(R, ls); return v && (st => v(st) + st.reduce((a, i) => a + (esLine(D.S[i][0]) ? w : 0), 0)); };
+      E.opt.nodeVal = (R, ls) => { const v = nv(R, ls); return v && (st => v(st) + st.reduce((a, i) => a + (lineFn(D.S[i][0]) ? w : 0), 0)); };
       E.opt.objective = (R, ls) => { const s0 = ob(R, ls); return s0 === null ? s0 : s0 + esN(R.T.order) * w * 0.2; };
     }
     try { return E.generate(genOpt); } finally { E.opt.nodeVal = nv; E.opt.objective = ob; }
@@ -323,7 +327,9 @@
     const { K, RES } = ctx, nodes = r.T.order, z = { ...r, E: E2 };
     z.at3 = K.dfn(z, nodes, uni, null);
     const rs = RES.solve(z, [{ nodes, slots: E2, uni }])[0];
-    const x = K.calc(z, { boss: 0, q: 0, uni, part: null }, nodes);
+    let x = K.calc(z, { boss: 0, q: 0, uni, part: null }, nodes);
+    const sq = x && ctx.Squire ? ctx.Squire.squireOf(ctx, z, E2) : null;
+    if (sq) x = ctx.Squire.merge(x, sq);
     const d = K.dfn(z, nodes, uni, rs);
     return { dps: x ? x.a.dps : 0, life: d.life, es: d.es, ehp: d.life + d.es };
   }
@@ -334,6 +340,8 @@
     const dt = defenseType(ctx.D, ctx.E, r0);
     const tries = [{ w: 0, r: r0, label: '엔진 기본 패시브' }];
     if (dt.type === 'es') for (const w of weights) tries.push({ w, r: genTree(ctx, genOpt, w), label: '보호막 반영 패시브' });
+    // 종자 빌드: 동료·소환수·아군 줄에 가중치를 준 패시브도 후보로 만들어 시트 결과로 비교한다
+    if (ctx.Squire && ctx.Squire.hasSquire(ctx, r0)) for (const w of weights) tries.push({ w, r: genTree(ctx, genOpt, w, compLine), label: '동료 반영 패시브' });
     for (const t of tries) {
       t.m = sheet(ctx, t.r, fitGear(ctx.A, t.r, dt).E);
       t.esLines = 0;

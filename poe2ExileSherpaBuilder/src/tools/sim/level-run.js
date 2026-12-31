@@ -13,11 +13,14 @@ const LOG = path.join(SRC, 'data/sim-log');
 const jl = f => fs.readFileSync(path.join(MECH, f), 'utf8').trim().split('\n').map(l => JSON.parse(l));
 const [CLS = 'Duelist', ASC = 'Knight', PRESET = 'act', SEGS = '', LIMIT = '0'] = process.argv.slice(2);
 const T0 = Date.now(), LIM = +LIMIT * 1000;
+// 전직마다 꼭 찍을 노드(사람이 정한 빌드 방향). 나이트: 존경받는 스승(종자 소환)
+const PIN = { Knight: ['Esteemed Mentor'] }[ASC] || null;
 
 const D = JSON.parse(fs.readFileSync(path.join(SRC, 'data/data.json'), 'utf8'))[0];
 D.G0 = D.G;
 D.G = [...D.G, ...(D.GR || [])];
 vm.runInThisContext(['engine', 'calc', 'sets', 'resist', 'import', 'roles', 'advise', 'spirit', 'export', 'def'].map(f => fs.readFileSync(path.join(SRC, 'engine', f + '.js'), 'utf8')).join('\n;'));
+addGranted(D);
 const E = makeEngine(D, D.ASC, D.SPI), K = makeCalc(D, E);
 K.dfn = makeDef(D, E);
 E.opt.pickSup = K.pickSup;
@@ -30,6 +33,7 @@ const ctx = {
   skillFx: new Map(jl('catalog.jsonl').filter(c => c.skill_effects).map(c => [c.name.en, c.skill_effects])),
   uniqFx: new Map(jl('equipment-sources.jsonl').map(c => [c.name.en, c]))
 };
+ctx.Squire = require('./squire.js');
 ctx.charms = P.charmBases.filter(b => ['Thawing Charm', 'Staunching Charm', 'Silver Charm'].includes(b.name)).map(b => ({ name: b.name, event: b.trigger_event, used: b.values.charges_used, max: b.values.charges_max, duration: b.values.duration, buff: b.text.join(', ') }));
 
 // 구간: 1~6장은 그 장 지역, 엔드게임은 8티어 맵(지역 레벨 72), 마지막은 15티어 맵
@@ -59,9 +63,9 @@ const SEG = PRESET === 'guide' ? SEG_GUIDE : SEG_ACT;
 const SEEDS = [11, 22, 33];
 // 실행 묶음: 엔진·시뮬레이터·기제 데이터가 바뀌면 새 묶음으로 쌓인다
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
-const ENGINE_V = hash(['engine', 'calc', 'sets', 'spirit', 'def'].map(f => fs.readFileSync(path.join(SRC, 'engine', f + '.js'), 'utf8')).join('') + fs.readFileSync(path.join(__dirname, 'sim-core.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'gear-plan.js'), 'utf8'));
+const ENGINE_V = hash(['engine', 'calc', 'sets', 'spirit', 'def'].map(f => fs.readFileSync(path.join(SRC, 'engine', f + '.js'), 'utf8')).join('') + fs.readFileSync(path.join(__dirname, 'sim-core.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'gear-plan.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'squire.js'), 'utf8'));
 const DATA_V = JSON.parse(fs.readFileSync(path.join(MECH, 'manifest.json'))).exilesherpa_version;
-const RUN = `${CLS}-${ASC}-${PRESET}-${ENGINE_V}`;
+const RUN = `${CLS}-${ASC}-${PRESET}${PIN ? '-pin' : ''}-${ENGINE_V}`;
 
 // 사이트 레벨업 규칙: 그 레벨에 못 구하는 스킬은 빼고, 보조 젬은 구할 수 있는 단계와 칸 수로 줄인다 (app/core/compute.js와 같음)
 const gemLv = g => K.GL[Math.max(1, g.T || 1) - 1] || 1;
@@ -84,6 +88,17 @@ function trimLevel(r, lv) {
   return r;
 }
 
+// 찍은 전직 노드가 주는 스킬(종자 소환 등)을 장착한다. 스킬 창 9칸은 쓰지 않는다. 계산 자료가 없으면 피해·생존에는 아직 안 들어간다
+function equipGranted(r) {
+  const an = E.AN[ASC];
+  for (const i of r.A.order)
+    for (const s of (an && an.get(i)?.s) || []) {
+      const m = (D.S[s]?.[0] || '').match(/^Grants Skill: (?:Level \(?[\d-]+\)? )?(.+)$/);
+      const g = m && D.G.find(q => q.n === m[1]);
+      if (g && g !== r.P.g && !r.F.some(z => z.g === g)) r.F.push({ g, sup: [], lin: [], v: 0, k: '전직 부여 스킬', role: 'granted' });
+    }
+  return r;
+}
 // 결과 점수: 클리어 시간을 기본으로, 한 방에 풀의 40%를 넘게 맞거나 저항이 비면 손해를 준다 (작을수록 좋음)
 const score = m => m.clear * (1 + Math.max(0, m.big - 0.4) * 2) * (1 + m.gap / 100);
 
@@ -108,11 +123,11 @@ for (const si of want) {
     if (done.has(si + '|' + g.n)) continue;
     if (LIM && Date.now() - T0 > LIM) { stop = true; break; }
     const t0 = Date.now();
-    const row = { ts: new Date().toISOString(), run: RUN, kind: 'level-run', preset: PRESET, engine: ENGINE_V, data: DATA_V, assume: SC.ASSUME, cls: CLS, asc: ASC, seg: si, segName: sg.n, from: sg.f, lv: L, area: sg.act ? `${sg.act}장` : `${tier}티어 맵`, main: g.n, mainKo: g.k, seeds: SEEDS };
+    const row = { ts: new Date().toISOString(), run: RUN, kind: 'level-run', preset: PRESET, pin: PIN, engine: ENGINE_V, data: DATA_V, assume: SC.ASSUME, cls: CLS, asc: ASC, seg: si, segName: sg.n, from: sg.f, lv: L, area: sg.act ? `${sg.act}장` : `${tier}티어 맵`, main: g.n, mainKo: g.k, seeds: SEEDS };
     try {
-      const opt = { cls, asc: ASC, main: D.G.indexOf(g), lv: L, style: 'bal', weapon: E.weaponsFor(g, CLS, ASC)[0], boost: [], uni: 1, qp: 0 };
+      const opt = { cls, asc: ASC, main: D.G.indexOf(g), lv: L, style: 'bal', weapon: E.weaponsFor(g, CLS, ASC)[0], boost: [], uni: 1, qp: 1, pin: PIN };
       const CT = GP.chooseTree(ctx, opt);
-      const r = trimLevel(CT.r, L);
+      const r = equipGranted(trimLevel(CT.r, L));
       const plan = GP.plan(ctx, r, P, SC, { tier, seeds: SEEDS });
       const M = plan.after;
       Object.assign(row, {
@@ -121,8 +136,9 @@ for (const si of want) {
         clear: Math.round(M.clear), taken: Math.round(M.taken), big: +M.big.toFixed(3), score: Math.round(score(M)),
         sup: (r.U.main || []).map(q => q.s.n), helpers: (r.F || []).map(z => [z.g.n, (z.sup || []).map(q => q.s.n)]),
         spirit: (r.S.use || []).map(z => z.g.n), uniques: Object.entries(plan.uni).map(([k, u]) => [k, u.n]),
-        asc: r.A.order.length, squire: r.A.order.some(squire), squireCalc: false,
+        asc: r.A.order.length, squire: r.F.some(z => z.g.n === 'Summon Squire'), squireCalc: !!M.squire,
         tree: [...r.T.order], ascNodes: [...r.A.order], gearSlots: plan.gear.map(e => [e.id, e.sl, e.key || '']),
+        sq: M.squire ? { skill: M.squire.skill, weapon: M.squire.weapon, sup: M.squire.sup, base: Math.round(M.squire.base), mult: +M.squire.mult.toFixed(3), dps: Math.round(M.squire.dps) } : null,
         passives: r.T.order.length, gains: (M.gains || []).map(e => [e.k, +e.gain.toFixed(3)])
       });
     } catch (e) {
@@ -150,8 +166,8 @@ for (const [i, z] of pick.entries()) {
   const sg = SEG[i], g = D.G.find(q => q.n === z.best.main);
   ctx.runOpt = sg.act ? { act: sg.act, level: sg.t } : {};
   try {
-    const opt = { cls, asc: ASC, main: D.G.indexOf(g), lv: sg.t, style: 'bal', weapon: E.weaponsFor(g, CLS, ASC)[0], boost: [], uni: 1, qp: 0 };
-    const CT = GP.chooseTree(ctx, opt), r = trimLevel(CT.r, sg.t), plan = GP.plan(ctx, r, P, SC, { tier: sg.tier || 15, seeds: SEEDS });
+    const opt = { cls, asc: ASC, main: D.G.indexOf(g), lv: sg.t, style: 'bal', weapon: E.weaponsFor(g, CLS, ASC)[0], boost: [], uni: 1, qp: 1, pin: PIN };
+    const CT = GP.chooseTree(ctx, opt), r = equipGranted(trimLevel(CT.r, sg.t)), plan = GP.plan(ctx, r, P, SC, { tier: sg.tier || 15, seeds: SEEDS });
     z.gear = plan.gear.filter(e => !plan.uni[e.id] && e.base).map(e => ({ id: e.id, b: Array.isArray(e.base) ? e.base[0] : e.base, l: (e.mods || []).map(m => m[0]) }));
     z.uni = Object.fromEntries(Object.entries(plan.uni).map(([k, u]) => [k, u.n]));
     z.check = { dps: Math.round(plan.after.dps), clear: Math.round(plan.after.clear) };

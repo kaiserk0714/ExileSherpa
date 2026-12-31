@@ -17707,3 +17707,4 @@ button.fav.on {
 #gyb .gy-pb > .btn, #gyb .gy-pb > .hmw { flex: 1 1 0 !important; width: 100% !important; min-width: 0 !important; max-width: none !important; height: auto !important; min-height: 0 !important; margin: 0 !important; }
 #gyb .gy-pb > .hmw > .btn { width: 100% !important; min-width: 0 !important; max-width: none !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; font-size: 12.5px !important; font-weight: 600 !important; }
 #gyb .gy-pb > .gy-ud { font-size: 12.5px !important; font-weight: 600 !important; }
+#gyb .gy-pb > .btn, #gyb .gy-pb > .hmw { min-height: 26px !important; }

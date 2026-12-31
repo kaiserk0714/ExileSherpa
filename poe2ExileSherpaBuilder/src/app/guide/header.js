@@ -154,7 +154,7 @@ function gyDraw() {
     ]
       .map(([k, t]) => `<button role="menuitem" class="btn" data-gd="${k}">${t}</button>`)
       .join('')}</div></div><div class="gy-mt"><h2>${esc(gyTtl(g))}</h2><span class="gtg gy-tyv">${gyTy(g)}</span>${g.pw ? '<span class="gtg gy-lkt">🔒 수정 잠금</span>' : ''}</div>${
-      S.tab === 'gin'
+      false
         ? ''
         : `<div class="gy-ms"><label class="gy-msl"><span>가이드 구간</span><select class="gy-msel" aria-label="가이드 구간">${g.sg
             .map((z, i) => `<option value="${i}"${i === gyQ ? ' selected' : ''}>${i + 1}구간 · 레벨 ${gyNm(z)}${z.n ? ` · ${esc(z.n)}` : ''}${gyHas(z) ? ' ✓' : ''}</option>`)
@@ -186,7 +186,7 @@ function gyDraw() {
   }<button class="btn gy-qb" data-gd="qrw" title="이 구간까지 필수 퀘스트로 받은 효과와 패시브 포인트">퀘스트 보상${qn ? `<em>${esc(`이 구간 +${qn}`)}</em>` : ''}</button>${
     g.pw ? `<button class="btn gy-lkt" data-gd="edit" title="작성 화면에 들어가려면 수정 비밀번호가 필요해요">${gyLk(g) ? '🔒 수정 잠금' : '🔓 잠금 풀림'}</button>` : ''
   }</div>${
-    S.tab === 'gin'
+    false
       ? ''
       : `<div class="gy-pr2"><span class="gy-lb">구간</span><div class="gy-sg" role="group" aria-label="레벨 구간">${g.sg
           .map(

@@ -7,7 +7,8 @@ async function tabGo(v) {
   }
   scShow = '';
   const g = GTB[v] || (v === 'gin' && v);
-  if (GM ? ['gin', 'gq', 'help', 'news'].includes(v) : !g) {
+  // 다음 목표(lvl)는 가이드 제작 메뉴 안에 있어서, 가이드 중이면 가이드 구간 빌드 그대로 연다
+  if (GM ? ['gin', 'gq', 'help', 'news', 'lvl'].includes(v) : !g) {
     S.tab = v;
     if (GM) {
       gyStore();

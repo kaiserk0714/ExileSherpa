@@ -1,3 +1,11 @@
+# 1.75.33 | 2026-12-31 | Fix
+## Guides
+- Fixed Next goals inside a guide switching to the build view build and staying on an old build (it now uses the guide section build)
+- The guide description screen now also shows the section and level rows in the guide header
+- Fixed the guide header's right-side buttons squashing with fewer rows
+## Skill screen
+- Fixed the skill screen staying in the phone layout after shrinking the PC window to phone width and widening it again (build view and guides)
+
 # 1.75.32 | 2026-12-31 | Change
 ## PC guide header
 - The PC guide header now has three labeled rows (guide, section, level) with smaller text and buttons

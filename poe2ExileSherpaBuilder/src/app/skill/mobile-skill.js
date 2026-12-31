@@ -16,7 +16,14 @@ const gmCats = () =>
 function gmUp() {
   const t = $('t-gem');
   if (!gmOn()) {
-    t?.classList.remove('gm', 'gms');
+    // 휴대폰에서 PC 폭으로 돌아오면: 휴대폰용으로 옮기고 넣은 칸을 버리고 스킬 화면 틀을 처음부터 다시 그린다
+    if (t?.classList.contains('gm')) {
+      t.classList.remove('gm', 'gms', 'gml');
+      delete t.dataset.mt;
+      delete t.dataset.m;
+      for (const i of ['gmk', 'gmt', 'gms', 'gmb']) $(i)?.remove();
+      if (S.tab === 'gem') gems();
+    }
     return;
   }
   // 보조 젬 칸을 고르면(바꾸기) 추천 탭으로, 다 고르면 보조 젬 탭으로 돌아온다
@@ -188,4 +195,5 @@ document.addEventListener(
 }
 MOBQ.addEventListener('change', () => {
   if (S.tab === 'gem') gems();
+  else gmUp();
 });

@@ -649,7 +649,7 @@ function tabs() {
     if (r) gear();
   }
   TBP = S.tab + GM;
-  if (GM && !GTI[S.tab] && !['gin', 'gq', 'help', 'news'].includes(S.tab)) S.tab = 'asc';
+  if (GM && !GTI[S.tab] && !['gin', 'gq', 'help', 'news', 'lvl'].includes(S.tab)) S.tab = 'asc';
   // 새 가이드를 시작하기 전(직업·전직 고르기)에는 다른 가이드 화면을 열지 않는다. 앞 가이드의 빌드 분석이 남아 보이지 않게
   if (GM && typeof gyG === 'function' && gyG()?.nw && !['gin', 'help', 'news'].includes(S.tab)) S.tab = 'gin';
   if (!TABS.some(t => t[0] === S.tab)) S.tab = 'asc';
@@ -17309,7 +17309,8 @@ async function tabGo(v) {
   }
   scShow = '';
   const g = GTB[v] || (v === 'gin' && v);
-  if (GM ? ['gin', 'gq', 'help', 'news'].includes(v) : !g) {
+  // 다음 목표(lvl)는 가이드 제작 메뉴 안에 있어서, 가이드 중이면 가이드 구간 빌드 그대로 연다
+  if (GM ? ['gin', 'gq', 'help', 'news', 'lvl'].includes(v) : !g) {
     S.tab = v;
     if (GM) {
       gyStore();
@@ -18389,7 +18390,7 @@ function gyDraw() {
     ]
       .map(([k, t]) => `<button role="menuitem" class="btn" data-gd="${k}">${t}</button>`)
       .join('')}</div></div><div class="gy-mt"><h2>${esc(gyTtl(g))}</h2><span class="gtg gy-tyv">${gyTy(g)}</span>${g.pw ? '<span class="gtg gy-lkt">🔒 Edit locked</span>' : ''}</div>${
-      S.tab === 'gin'
+      false
         ? ''
         : `<div class="gy-ms"><label class="gy-msl"><span>Guide section</span><select class="gy-msel" aria-label="Guide section">${g.sg
             .map((z, i) => `<option value="${i}"${i === gyQ ? ' selected' : ''}>Section ${i + 1} · Lv ${gyNm(z)}${z.n ? ` · ${esc(z.n)}` : ''}${gyHas(z) ? ' ✓' : ''}</option>`)
@@ -18421,7 +18422,7 @@ function gyDraw() {
   }<button class="btn gy-qb" data-gd="qrw" title="Effects and passive points from required quests up to this stage">Quest rewards${qn ? `<em>${esc(`This section +${qn}`)}</em>` : ''}</button>${
     g.pw ? `<button class="btn gy-lkt" data-gd="edit" title="Opening the editor needs the edit password">${gyLk(g) ? '🔒 Edit locked' : '🔓 Unlocked'}</button>` : ''
   }</div>${
-    S.tab === 'gin'
+    false
       ? ''
       : `<div class="gy-pr2"><span class="gy-lb">Section</span><div class="gy-sg" role="group" aria-label="Level range">${g.sg
           .map(
@@ -30259,7 +30260,14 @@ const gmCats = () =>
 function gmUp() {
   const t = $('t-gem');
   if (!gmOn()) {
-    t?.classList.remove('gm', 'gms');
+    // 휴대폰에서 PC 폭으로 돌아오면: 휴대폰용으로 옮기고 넣은 칸을 버리고 스킬 화면 틀을 처음부터 다시 그린다
+    if (t?.classList.contains('gm')) {
+      t.classList.remove('gm', 'gms', 'gml');
+      delete t.dataset.mt;
+      delete t.dataset.m;
+      for (const i of ['gmk', 'gmt', 'gms', 'gmb']) $(i)?.remove();
+      if (S.tab === 'gem') gems();
+    }
     return;
   }
   // 보조 젬 칸을 고르면(바꾸기) 추천 탭으로, 다 고르면 보조 젬 탭으로 돌아온다
@@ -30431,6 +30439,7 @@ document.addEventListener(
 }
 MOBQ.addEventListener('change', () => {
   if (S.tab === 'gem') gems();
+  else gmUp();
 });
 // ---- 휴대폰 장비 화면(D안): 칸을 묶음별 한 줄(무기·방어구·장신구·플라스크·호신부·전직 추가·장비 룬)에 작은 그림으로 놓는다.
 // 빈 칸은 부위 모양 선 그림, 칸을 누르면 그 줄 바로 밑에 상세가 열리고 같은 칸을 다시 누르면 닫힌다. PC 화면은 그대로

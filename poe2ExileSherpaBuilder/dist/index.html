@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><title>Exile Sherpa - POE2 빌드</title><link rel="icon" type="image/png" href="favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="boot.js?v=782056e6"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=ce18784a"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=b6a4aea2">
+<script src="boot.js?v=c2e0293d"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=ce18784a"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=b6a4aea2">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -17049,6 +17049,31 @@ button.fav.on {
   #main .tp .dp-w, #main .tp .an-b { overflow-x: auto; max-width: 100%; }
   #main #t-asc .board svg { width: 100% !important; max-width: 100%; height: auto !important; }
   #main #t-help .hp .btn { max-width: 100%; white-space: normal; }
+  /* 휴대폰 가이드: 위쪽 머리 줄을 줄바꿈하고, PC용 겹침 여백을 없앤다 */
+  #main #gyx, #main.gy9 .tp, .gy9 #main .tp, .gy9 .tp { margin-top: 0 !important; }
+  #main #gyx { padding: 14px 12px !important; overflow: visible !important; }
+  #main #gyb { padding: 10px 12px !important; position: static !important; }
+  #gyb .gy-h, #gyb .gy-r { flex-wrap: wrap !important; row-gap: 8px; }
+  #gyb .gy-h > h2, #gyb .gy-h > .gy-nm { flex: 1 1 100% !important; max-width: 100% !important; width: 100% !important; }
+  #gyb .gy-h > .gr { display: none; }
+  #gyb .gy-h > .btn { flex: 1 1 calc(50% - 4px) !important; min-width: 0; white-space: normal; }
+  #gyb .gy-h > .btn:last-child:nth-child(odd) { flex-basis: 100% !important; }
+  #gyb .gy-hb { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); width: 100%; gap: 8px; }
+  #gyb .gy-hb > *, #gyb .gy-hb .hmw > .btn { width: 100% !important; min-width: 0 !important; }
+  #gyb .gy-ty { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+  #gyb .gy-ty .btn { flex: 1 1 0; min-width: 0; }
+  #gyx .gy-9 ol { flex-wrap: wrap; }
+  #gyb .gy-hm { flex-wrap: nowrap !important; margin: 0 !important; }
+  #gyb .gy-h.gy-hm > .btn, #gyb .gy-h.gy-hm > .btn:last-child:nth-child(odd) { flex: 1 1 0 !important; min-width: 0; min-height: 34px; padding: 2px 6px; font-size: 13.5px; white-space: nowrap; }
+  #gyb .btn { font-size: 13.5px; padding: 2px 8px; }
+  #gyx .gy-9 ol { gap: 6px; margin: 0 0 10px; }
+  #gyx .gy-9 ol li { padding: 6px 12px; font-size: 14px; }
+  #gyx .gy-9 h2 { font-size: 18px; margin: 0 0 10px; }
+  #gyx .gy-9b { gap: 8px !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  #gyx .gy-9b button { padding: 10px 8px; font-size: 15px; }
+  #gyx .gy-9b:not(.gy-ty) button small { display: none; }
+  #gyx .gy-9b button { min-height: 48px; }
+  #gyx .gy-9b.gy-ty button small { font-size: 12.5px; }
   /* 휴대폰 도움말: 목차를 누르면 그 목차 바로 아래에서 펼치고 접기 (목차와 본문을 번갈아 세움) */
   #main #t-help:not([hidden]) .hp { display: flex !important; flex-direction: column; gap: 0 !important; height: auto; }
   #t-help .hp-n, #t-help .hp-b { display: contents; }

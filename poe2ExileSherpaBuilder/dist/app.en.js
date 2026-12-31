@@ -18359,12 +18359,12 @@ function gyDraw() {
     q = GQ.flatMap(([, Q], x) => Q.map((z, i) => [z[4], `${x}-${i}`])).filter(z => z[0] >= s.f && z[0] <= s.t);
   if (g.nw) {
     $('gyb').innerHTML =
-      `<div class="gy-h"><h2>New guide</h2><span class="gr"></span><button class="btn" data-gd="aimk">New guide with AI</button><button class="btn" data-gd="list">My guides - [${glCt()}]</button><button class="btn" data-gd="imp">Import guide code</button></div>`;
+      (MOB() ? `<div class="gy-h gy-hm"><button class="btn" data-gd="aimk">AI write</button><button class="btn" data-gd="list">List [${glCt()}]</button><button class="btn" data-gd="imp">Import code</button></div>` : `<div class="gy-h"><h2>New guide</h2><span class="gr"></span><button class="btn" data-gd="aimk">New guide with AI</button><button class="btn" data-gd="list">My guides - [${glCt()}]</button><button class="btn" data-gd="imp">Import guide code</button></div>`);
     gyH();
     return;
   }
   $('gyb').innerHTML =
-    `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="Guide name">`}${gyV ? `<span class="gtg gy-tyv">${gyTy(g)}</span>` : `<span class="gy-ty" role="group" aria-label="Leveling type">${Object.entries(GYTY).map(([k, n]) => `<button class="btn${(g.ty || 'fresh') === k ? ' on' : ''}" data-gd="ty" data-v="${k}" aria-pressed="${(g.ty || 'fresh') === k}">${n}</button>`).join('')}</span>`}<span class="gr"></span><span class="gy-hb">${gyV ? '<button class="btn" data-gd="edit">Edit</button>' : `${gyU.length ? '<button class="btn" data-gd="undo">Undo</button>' : ''}<button class="btn" data-gd="view">View guide</button>`}<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">Guide menu ▾</button><div class="hmu" role="menu" hidden>${[
+    `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="Guide name">`}${gyV ? `<span class="gtg gy-tyv">${gyTy(g)}</span>` : `<span class="gy-ty" role="group" aria-label="Leveling type">${Object.entries(GYTY).map(([k, n]) => `<button class="btn${(g.ty || 'fresh') === k ? ' on' : ''}" data-gd="ty" data-v="${k}" aria-pressed="${(g.ty || 'fresh') === k}">${n}</button>`).join('')}</span>`}<span class="gr"></span><span class="gy-hb">${gyV ? `<button class="btn" data-gd="edit">${MOB() ? 'Written' : 'Edit'}</button>` : `${gyU.length ? '<button class="btn" data-gd="undo">Undo</button>' : ''}<button class="btn" data-gd="view">${MOB() ? 'Show' : 'View guide'}</button>`}<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">${MOB() ? 'Menu ▾' : 'Guide menu ▾'}</button><div class="hmu" role="menu" hidden>${[
       ['new', 'Write new guide'],
       ['aimk', 'New guide with AI'],
       ['reset', 'Reset guide'],
@@ -19972,7 +19972,10 @@ document.addEventListener('click', e => {
   if (a) a.hidden = !on;
 });
 // 휴대폰과 PC 폭을 오가면 패치 노트 모양도 바꾼다
-MOBQ.addEventListener('change', () => news());
+MOBQ.addEventListener('change', () => {
+  news();
+  if (typeof guide === 'function') guide();
+});
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-nw]');
   if (b) {

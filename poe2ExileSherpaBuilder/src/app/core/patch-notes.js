@@ -74,7 +74,10 @@ document.addEventListener('click', e => {
   if (a) a.hidden = !on;
 });
 // 휴대폰과 PC 폭을 오가면 패치 노트 모양도 바꾼다
-MOBQ.addEventListener('change', () => news());
+MOBQ.addEventListener('change', () => {
+  news();
+  if (typeof guide === 'function') guide();
+});
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-nw]');
   if (b) {

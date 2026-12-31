@@ -1,3 +1,10 @@
+# 1.75.12 | 2026-12-31 | Fix
+## Phone guide screen
+- Fixed the guide header title squeezing into a vertical column and its buttons running off the screen on phones
+- New guide buttons are shortened to AI write, List and Import code on one row. The location next to Menu replaces the title
+- Guide editing buttons are shortened to Edit, View and Menu
+- Removed the empty space between the guide header and its content, and the class list uses two compact columns without the starting skill on phones
+
 # 1.75.11 | 2026-12-31 | Change
 ## Phone layout (responsive step 3)
 - On phones, the class, ascendancy, main skill, weapon, style and target level pickers are gathered into one button. It shows the current class, ascendancy and skill, and opens the pickers in two columns right below

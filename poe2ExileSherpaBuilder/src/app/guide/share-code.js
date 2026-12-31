@@ -208,6 +208,7 @@ function gyClean2(o) {
         ...(o.ts > 0 && o.ts < 9e12 ? { ts: Math.round(o.ts) } : {}),
         ...(o.nw === 0 || o.nw === 1 ? { nw: o.nw } : {}),
         ...(o.op ? { op: 1 } : {}),
+        ...(/^[0-9a-f]{64}$/.test(o.pw) && /^[0-9a-f]{16,64}$/.test(o.ps) ? { pw: o.pw, ps: o.ps } : {}),
         ...(o.ty === 'sub' || o.ty === 'fresh' ? { ty: o.ty } : {}),
         ...(Array.isArray(o.lk)
           ? {

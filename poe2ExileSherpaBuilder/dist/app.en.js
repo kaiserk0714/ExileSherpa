@@ -17157,6 +17157,7 @@ const gyBase = () => {
 async function gyOpenSeg() {
   const s = gySg();
   if (gyG().nw) gyV = 0;
+  gyMobV();
   gyE = gyG().nw || (!s.st && gyV) ? 1 : 0;
   gyP0 = '';
   if (s.st) {
@@ -17797,8 +17798,10 @@ const gyFm = t => {
       o += '</ul>';
       u = 0;
     }
-    o += m ? `<li>${gyTx(m[1])}</li>` : l.trim() ? `<p>${gyTx(l)}</p>` : '';
+    // 빈 줄은 작성 화면처럼 한 줄 띄움으로 남긴다(맨 앞·연달은 빈 줄은 하나로)
+    o += m ? `<li>${gyTx(m[1])}</li>` : l.trim() ? `<p>${gyTx(l)}</p>` : o && !o.endsWith('<i class="gy-bl"></i>') ? '<i class="gy-bl"></i>' : '';
   }
+  o = o.replace(/(<i class="gy-bl"><\/i>)+$/, '');
   return `<div class="gy-fm">${o}${u ? '</ul>' : ''}</div>`;
 };
 const cmS = k => (plE() && (k === 'tree' || k.startsWith('n:')) ? gyG().sg[plK()] : gySg()),
@@ -18231,11 +18234,21 @@ function gyIntro() {
   t.innerHTML = `${gyV ? '' : aiBar() + '<p class="gi-h"><b>Type @ and a name</b> every skill, support, unique item, passive and ascendancy node is listed. Pick with ↑↓ and Enter to insert it. Example: @arc</p>'}${gyV && !gyIt(g) ? '<section class="gbx"><p class="dim">The author has not written an introduction.</p></section>' : `<div class="gin">${gyBx(g, 'd')}${gyBx(g, 'r')}${gyBx(g, 'p')}<div class="gi-3">${gyBx(g, 'g')}${gyBx(g, 'b')}</div></div>`}${gyLinks(g)}`;
 }
 // ---- 위쪽 구간 줄
+// 휴대폰에서는 가이드를 보기만 한다(작성 화면은 PC에서만)
+// 수정 비밀번호가 걸린 가이드도 비밀번호를 넣기 전까지는 보기만 한다(guide-lock.js)
+const gyMobV = () => {
+  if (gyL && !gyG().nw && !gyV && (MOB() || gyLk(gyG()))) {
+    gyV = 1;
+    mine = true;
+    $('mine')?.classList.add('on');
+  }
+};
 function guide() {
   if (!D || !E) return;
   const ing = !!(GM && S.tab === 'gin'),
     on = !!(GM && GTI[S.tab]) || ing;
   if (GM || S.tab === 'gq') gyLoad();
+  gyMobV();
   const B = document.body.classList;
   B.toggle('gy9', on);
   const nw = on && !!gyG().nw,
@@ -18255,7 +18268,8 @@ function guide() {
   if (!on) return;
   gyDraw();
   if (nw) {
-    gyStart();
+    if (MOB()) $('gyx').innerHTML = '<div class="gy-em"><h2>Guides can only be written on PC</h2><p>On phones, open a guide from the guide list or with Load guide code.</p></div>';
+    else gyStart();
     return;
   }
   if (ing) gyIntro();
@@ -18363,20 +18377,22 @@ function gyDraw() {
     q = GQ.flatMap(([, Q], x) => Q.map((z, i) => [z[4], `${x}-${i}`])).filter(z => z[0] >= s.f && z[0] <= s.t);
   if (g.nw) {
     $('gyb').innerHTML =
-      (MOB() ? `<div class="gy-h gy-hm"><button class="btn" data-gd="aimk">AI write</button><button class="btn" data-gd="list">List [${glCt()}]</button><button class="btn" data-gd="imp">Import code</button></div>` : `<div class="gy-h"><h2>New guide</h2><span class="gr"></span><button class="btn" data-gd="aimk">New guide with AI</button><button class="btn" data-gd="list">My guides - [${glCt()}]</button><button class="btn" data-gd="imp">Import guide code</button></div>`);
+      (MOB() ? `<div class="gy-h gy-hm"><button class="btn" data-gd="list">List [${glCt()}]</button><button class="btn" data-gd="imp">Import code</button></div>` : `<div class="gy-h"><h2>New guide</h2><span class="gr"></span><button class="btn" data-gd="aimk">New guide with AI</button><button class="btn" data-gd="list">My guides - [${glCt()}]</button><button class="btn" data-gd="imp">Import guide code</button></div>`);
     gyH();
     return;
   }
   $('gyb').innerHTML =
-    `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="Guide name">`}${gyV ? `<span class="gtg gy-tyv">${gyTy(g)}</span>` : `<span class="gy-ty" role="group" aria-label="Leveling type">${Object.entries(GYTY).map(([k, n]) => `<button class="btn${(g.ty || 'fresh') === k ? ' on' : ''}" data-gd="ty" data-v="${k}" aria-pressed="${(g.ty || 'fresh') === k}">${n}</button>`).join('')}</span>`}<span class="gr"></span><span class="gy-hb">${gyV ? `<button class="btn" data-gd="edit">${MOB() ? 'Written' : 'Edit'}</button>` : `${gyU.length ? '<button class="btn" data-gd="undo">Undo</button>' : ''}<button class="btn" data-gd="view">${MOB() ? 'Show' : 'View guide'}</button>`}<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">${MOB() ? 'Menu ▾' : 'Guide menu ▾'}</button><div class="hmu" role="menu" hidden>${[
+    `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="Guide name">`}${gyV ? `<span class="gtg gy-tyv">${gyTy(g)}</span>${g.pw ? '<span class="gtg gy-lkt" title="Opening the editor needs the edit password">Edit locked</span>' : ''}` : `<span class="gy-ty" role="group" aria-label="Leveling type">${Object.entries(GYTY).map(([k, n]) => `<button class="btn${(g.ty || 'fresh') === k ? ' on' : ''}" data-gd="ty" data-v="${k}" aria-pressed="${(g.ty || 'fresh') === k}">${n}</button>`).join('')}</span>`}<span class="gr"></span><span class="gy-hb">${gyV ? (MOB() ? '' : `<button class="btn" data-gd="edit">Edit</button>`) : `${gyU.length ? '<button class="btn" data-gd="undo">Undo</button>' : ''}<button class="btn" data-gd="view">${MOB() ? 'Show' : 'View guide'}</button>`}<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">${MOB() ? 'Menu ▾' : 'Guide menu ▾'}</button><div class="hmu" role="menu" hidden>${[
       ['new', 'Write new guide'],
       ['aimk', 'New guide with AI'],
       ['reset', 'Reset guide'],
       ['list', `My guides - [${glCt()}]`],
       ['imp', 'Import guide code'],
+      ['pw', 'Edit password'],
       ['copy', 'Export guide code'],
       ['gc2pob', 'GC TO POB']
     ]
+      .filter(([k]) => !MOB() || k === 'list' || k === 'imp')
       .map(([k, t]) => `<button role="menuitem" class="btn" data-gd="${k}">${t}</button>`)
       .join('')}</div></div></span></div>
   <div class="gy-r">${gyV ? `<b class="gy-lv">Level ${gyNm(s)}${s.n ? ` :: ${esc(s.n)}` : ''}</b>` : `<label>Level <input type="number" class="gy-n" data-gl="f" min="1" max="100" value="${s.f}" aria-label="Start level"> ~ <input type="number" class="gy-n" data-gl="t" min="1" max="100" value="${s.t}" aria-label="End level"></label><b class="gy-cc" aria-hidden="true">::</b><input class="gy-sn" aria-label="Range name" data-gf="sn" value="${esc(s.n)}" maxlength="40">`}<b class="gy-cc" aria-hidden="true">::</b><div class="gy-sg" role="group" aria-label="Level range">${g.sg.map((z, i) => `<button data-gd="seg" data-v="${i}" class="${i === gyQ ? 'on' : ''}" aria-pressed="${i === gyQ}" title="Level ${gyNm(z)}${z.n ? `, ${esc(z.n)}` : ''}"><b>Range ${i + 1}</b>${gyHas(z) ? '<i class="gy-dot" title="Written"></i>' : ''}${S.tab === 'chk' && z.st && z.sm?.pb ? `<i class="an-n r" title="${z.sm.pb} must-fix problems">${z.sm.pb}</i>` : ''}</button>`).join('')}</div>${gyV ? '' : `<button class="gy-pm" data-gd="split" aria-label="Add range" title="Add range">+</button><button class="gy-pm" data-gd="join" aria-label="Remove range" title="Remove range"${g.sg.length > 1 ? '' : ' disabled'}>−</button>`}<button class="btn gy-qb" data-gd="qrw" title="Effects and passive points from required quests up to this stage">Quest rewards</button></div>`;
@@ -18668,6 +18684,12 @@ const gyAct = {
       0,
       gyL[i].sg.findIndex(s => s.st)
     );
+    // 불러온 가이드는 가이드 보기로 연다(작성 화면은 [작성 화면]을 눌러서)
+    if (!gyL[i].nw) {
+      gyV = 1;
+      mine = true;
+      $('mine').classList.add('on');
+    }
     await gyOpenSeg();
   },
   lask: d => {
@@ -18926,6 +18948,88 @@ document.addEventListener('click', e => {
   if (b.dataset.gd !== 'copy') say('');
   gyAct[b.dataset.gd]?.(b.dataset);
 });
+// ---- 가이드 수정 비밀번호: 가이드 코드 안에 소금(ps)과 해시(pw)로 들어간다.
+// 비밀번호가 걸린 가이드는 [작성 화면]·[가이드 초기화]를 누르면 비밀번호를 물어보고, 맞아야 들어간다. 안 걸면 누구나 수정할 수 있다
+const GYOK = new Set(); // 이번에 비밀번호를 맞힌(또는 건) 해시
+const gyLk = g => !!g?.pw && !GYOK.has(g.pw);
+const gyPwX = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+const gyPwH = async (ps, p) => gyPwX(await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${ps}:${p}`)));
+// 비밀번호 창. m: 'ask' 묻기, 'set' 걸기·바꾸기·풀기. 결과: 'ok' | 'off' | ''
+function gyPwDlg(m) {
+  let d = $('gypw');
+  if (!d) {
+    document.body.insertAdjacentHTML('beforeend', '<dialog id="gypw" class="gy-pw" aria-labelledby="gypwh"></dialog>');
+    d = $('gypw');
+  }
+  const g = gyG(),
+    has = !!g.pw;
+  d.innerHTML = `<form method="dialog"><h2 id="gypwh">${m === 'ask' ? 'Edit password' : has ? 'Change edit password' : 'Set edit password'}</h2><p class="dim">${
+    m === 'ask' ? 'The author protected this guide with an edit password. Enter it to open the editor.' : 'The password goes into the guide code. Anyone who gets the code needs it to edit. A forgotten password can\'t be recovered.'
+  }</p><label>Password <input type="password" name="p" maxlength="64" autocomplete="${m === 'ask' ? 'current-password' : 'new-password'}" required></label>${
+    m === 'ask' ? '' : '<label>Again <input type="password" name="q" maxlength="64" autocomplete="new-password" required></label>'
+  }<p class="gy-pwe" role="alert"></p><div class="gy-pwb">${m !== 'ask' && has ? '<button type="button" class="btn rd" value="off">Remove password</button>' : ''}<span class="gr"></span><button type="button" class="btn" value="">Cancel</button><button type="submit" class="btn on" value="ok">${m === 'ask' ? 'OK' : 'Save'}</button></div></form>`;
+  const f = d.querySelector('form'),
+    er = d.querySelector('.gy-pwe');
+  return new Promise(res => {
+    const end = v => {
+      d.close();
+      res(v);
+    };
+    d.onclose = () => res('');
+    for (const b of d.querySelectorAll('button[type=button]'))
+      b.onclick = async () => {
+        if (b.value !== 'off') return end('');
+        if (gyLk(g)) return (er.textContent = 'Open the editor first, then remove it.');
+        delete g.pw;
+        delete g.ps;
+        gyStore();
+        end('off');
+      };
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const p = f.p.value;
+      if (!p) return;
+      if (m === 'ask') {
+        if ((await gyPwH(g.ps, p)) !== g.pw) {
+          er.textContent = 'Wrong password.';
+          f.p.select();
+          return;
+        }
+        GYOK.add(g.pw);
+        return end('ok');
+      }
+      if (p !== f.q.value) {
+        er.textContent = 'The two passwords don\'t match.';
+        f.q.select();
+        return;
+      }
+      g.ps = gyPwX(window.crypto.getRandomValues(new Uint8Array(16)));
+      g.pw = await gyPwH(g.ps, p);
+      GYOK.add(g.pw);
+      gyStore();
+      end('ok');
+    };
+    d.showModal();
+    f.p.focus();
+  });
+}
+{
+  // [작성 화면]·[가이드 초기화]는 잠긴 가이드면 비밀번호부터
+  for (const k of ['edit', 'reset']) {
+    const f0 = gyAct[k];
+    gyAct[k] = async (...a) => {
+      if (gyLk(gyG()) && (await gyPwDlg('ask')) !== 'ok') return;
+      return f0(...a);
+    };
+  }
+  gyAct.pw = async () => {
+    if (gyLk(gyG()) && (await gyPwDlg('ask')) !== 'ok') return;
+    const r = await gyPwDlg('set');
+    if (r === 'ok') say('Edit password set. Export the guide code again to include it.');
+    else if (r === 'off') say('Edit password removed. Anyone can edit now.');
+    guide();
+  };
+}
 // ---- 가이드 코드: ESG2- + deflate + base64url. 찍은 노드는 앞 구간과 달라진 것만 적어 짧게 만든다
 const gyDl = (A, p) => {
   const a = new Set(A),
@@ -19136,6 +19240,7 @@ function gyClean2(o) {
         ...(o.ts > 0 && o.ts < 9e12 ? { ts: Math.round(o.ts) } : {}),
         ...(o.nw === 0 || o.nw === 1 ? { nw: o.nw } : {}),
         ...(o.op ? { op: 1 } : {}),
+        ...(/^[0-9a-f]{64}$/.test(o.pw) && /^[0-9a-f]{16,64}$/.test(o.ps) ? { pw: o.pw, ps: o.ps } : {}),
         ...(o.ty === 'sub' || o.ty === 'fresh' ? { ty: o.ty } : {}),
         ...(Array.isArray(o.lk)
           ? {

@@ -1,9 +1,19 @@
 // ---- 위쪽 구간 줄
+// 휴대폰에서는 가이드를 보기만 한다(작성 화면은 PC에서만)
+// 수정 비밀번호가 걸린 가이드도 비밀번호를 넣기 전까지는 보기만 한다(guide-lock.js)
+const gyMobV = () => {
+  if (gyL && !gyG().nw && !gyV && (MOB() || gyLk(gyG()))) {
+    gyV = 1;
+    mine = true;
+    $('mine')?.classList.add('on');
+  }
+};
 function guide() {
   if (!D || !E) return;
   const ing = !!(GM && S.tab === 'gin'),
     on = !!(GM && GTI[S.tab]) || ing;
   if (GM || S.tab === 'gq') gyLoad();
+  gyMobV();
   const B = document.body.classList;
   B.toggle('gy9', on);
   const nw = on && !!gyG().nw,
@@ -23,7 +33,8 @@ function guide() {
   if (!on) return;
   gyDraw();
   if (nw) {
-    gyStart();
+    if (MOB()) $('gyx').innerHTML = '<div class="gy-em"><h2>가이드 작성은 PC에서만 할 수 있어요</h2><p>휴대폰에서는 가이드 리스트나 가이드 코드 불러오기로 가이드를 열어 볼 수 있어요.</p></div>';
+    else gyStart();
     return;
   }
   if (ing) gyIntro();
@@ -131,20 +142,22 @@ function gyDraw() {
     q = GQ.flatMap(([, Q], x) => Q.map((z, i) => [z[4], `${x}-${i}`])).filter(z => z[0] >= s.f && z[0] <= s.t);
   if (g.nw) {
     $('gyb').innerHTML =
-      (MOB() ? `<div class="gy-h gy-hm"><button class="btn" data-gd="aimk">AI 작성</button><button class="btn" data-gd="list">리스트 [${glCt()}]</button><button class="btn" data-gd="imp">코드 불러오기</button></div>` : `<div class="gy-h"><h2>새 가이드</h2><span class="gr"></span><button class="btn" data-gd="aimk">새 가이드 작성-AI</button><button class="btn" data-gd="list">가이드 리스트 - [${glCt()}]</button><button class="btn" data-gd="imp">가이드 코드 불러오기</button></div>`);
+      (MOB() ? `<div class="gy-h gy-hm"><button class="btn" data-gd="list">리스트 [${glCt()}]</button><button class="btn" data-gd="imp">코드 불러오기</button></div>` : `<div class="gy-h"><h2>새 가이드</h2><span class="gr"></span><button class="btn" data-gd="aimk">새 가이드 작성-AI</button><button class="btn" data-gd="list">가이드 리스트 - [${glCt()}]</button><button class="btn" data-gd="imp">가이드 코드 불러오기</button></div>`);
     gyH();
     return;
   }
   $('gyb').innerHTML =
-    `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="가이드 이름">`}${gyV ? `<span class="gtg gy-tyv">${gyTy(g)}</span>` : `<span class="gy-ty" role="group" aria-label="육성 분류">${Object.entries(GYTY).map(([k, n]) => `<button class="btn${(g.ty || 'fresh') === k ? ' on' : ''}" data-gd="ty" data-v="${k}" aria-pressed="${(g.ty || 'fresh') === k}">${n}</button>`).join('')}</span>`}<span class="gr"></span><span class="gy-hb">${gyV ? `<button class="btn" data-gd="edit">${MOB() ? '작성' : '작성 화면'}</button>` : `${gyU.length ? '<button class="btn" data-gd="undo">되돌리기</button>' : ''}<button class="btn" data-gd="view">${MOB() ? '보기' : '가이드 보기'}</button>`}<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">${MOB() ? '메뉴 ▾' : '가이드 메뉴 ▾'}</button><div class="hmu" role="menu" hidden>${[
+    `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="가이드 이름">`}${gyV ? `<span class="gtg gy-tyv">${gyTy(g)}</span>${g.pw ? '<span class="gtg gy-lkt" title="작성 화면에 들어가려면 수정 비밀번호가 필요해요">수정 잠금</span>' : ''}` : `<span class="gy-ty" role="group" aria-label="육성 분류">${Object.entries(GYTY).map(([k, n]) => `<button class="btn${(g.ty || 'fresh') === k ? ' on' : ''}" data-gd="ty" data-v="${k}" aria-pressed="${(g.ty || 'fresh') === k}">${n}</button>`).join('')}</span>`}<span class="gr"></span><span class="gy-hb">${gyV ? (MOB() ? '' : `<button class="btn" data-gd="edit">작성 화면</button>`) : `${gyU.length ? '<button class="btn" data-gd="undo">되돌리기</button>' : ''}<button class="btn" data-gd="view">${MOB() ? '보기' : '가이드 보기'}</button>`}<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">${MOB() ? '메뉴 ▾' : '가이드 메뉴 ▾'}</button><div class="hmu" role="menu" hidden>${[
       ['new', '새 가이드 작성'],
       ['aimk', '새 가이드 작성-AI'],
       ['reset', '가이드 초기화'],
       ['list', `가이드 리스트 - [${glCt()}]`],
       ['imp', '가이드 코드 불러오기'],
+      ['pw', '수정 비밀번호'],
       ['copy', '가이드 코드 내보내기'],
       ['gc2pob', 'GC TO POB']
     ]
+      .filter(([k]) => !MOB() || k === 'list' || k === 'imp')
       .map(([k, t]) => `<button role="menuitem" class="btn" data-gd="${k}">${t}</button>`)
       .join('')}</div></div></span></div>
   <div class="gy-r">${gyV ? `<b class="gy-lv">레벨 ${gyNm(s)}${s.n ? ` :: ${esc(s.n)}` : ''}</b>` : `<label>레벨 <input type="number" class="gy-n" data-gl="f" min="1" max="100" value="${s.f}" aria-label="시작 레벨"> ~ <input type="number" class="gy-n" data-gl="t" min="1" max="100" value="${s.t}" aria-label="끝 레벨"></label><b class="gy-cc" aria-hidden="true">::</b><input class="gy-sn" aria-label="구간 이름" data-gf="sn" value="${esc(s.n)}" maxlength="40">`}<b class="gy-cc" aria-hidden="true">::</b><div class="gy-sg" role="group" aria-label="레벨 구간">${g.sg.map((z, i) => `<button data-gd="seg" data-v="${i}" class="${i === gyQ ? 'on' : ''}" aria-pressed="${i === gyQ}" title="${gyNm(z)}레벨${z.n ? `, ${esc(z.n)}` : ''}"><b>${i + 1}구간</b>${gyHas(z) ? '<i class="gy-dot" title="작성함"></i>' : ''}${S.tab === 'chk' && z.st && z.sm?.pb ? `<i class="an-n r" title="꼭 고칠 부위 ${z.sm.pb}개">${z.sm.pb}</i>` : ''}</button>`).join('')}</div>${gyV ? '' : `<button class="gy-pm" data-gd="split" aria-label="구간 추가" title="구간 추가">+</button><button class="gy-pm" data-gd="join" aria-label="구간 빼기" title="구간 빼기"${g.sg.length > 1 ? '' : ' disabled'}>−</button>`}<button class="btn gy-qb" data-gd="qrw" title="이 구간까지 필수 퀘스트로 받은 효과와 패시브 포인트">퀘스트 보상</button></div>`;
@@ -436,6 +449,12 @@ const gyAct = {
       0,
       gyL[i].sg.findIndex(s => s.st)
     );
+    // 불러온 가이드는 가이드 보기로 연다(작성 화면은 [작성 화면]을 눌러서)
+    if (!gyL[i].nw) {
+      gyV = 1;
+      mine = true;
+      $('mine').classList.add('on');
+    }
     await gyOpenSeg();
   },
   lask: d => {

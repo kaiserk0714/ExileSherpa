@@ -1,3 +1,14 @@
+# 1.75.29 | 2026-12-31 | Change
+## Guides
+- Guides are view-only on phones; the edit button is hidden
+- On phones, the guide menu hides New guide, New guide with AI, Reset guide, Export guide code and GC TO POB
+- On phones, the empty new guide screen now says guides can only be written on PC
+- On PC, opening a guide from the guide list now opens it in guide view instead of the editor
+- Fixed blank lines from the editor disappearing in guide view
+- Added an edit password to the guide menu (set, change, remove)
+- The edit password travels inside the guide code; protected guides ask for it before opening the editor or resetting
+- Protected guides show an Edit locked tag next to the title
+
 # 1.75.28 | 2026-12-31 | Fix
 ## Phone DPS exclusions
 - Fixed names and descriptions in Conditional DPS's DPS exclusions stacking one or two letters per line on phones

@@ -71,6 +71,7 @@ guide/comments.js
 guide/overlay.js
 guide/intro.js
 guide/header.js
+guide/guide-lock.js
 guide/share-code.js
 guide/auto-intro.js
 guide/tree-view.js

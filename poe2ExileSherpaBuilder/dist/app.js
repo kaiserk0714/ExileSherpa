@@ -17159,6 +17159,7 @@ const gyBase = () => {
 async function gyOpenSeg() {
   const s = gySg();
   if (gyG().nw) gyV = 0;
+  gyMobV();
   gyE = gyG().nw || (!s.st && gyV) ? 1 : 0;
   gyP0 = '';
   if (s.st) {
@@ -17799,8 +17800,10 @@ const gyFm = t => {
       o += '</ul>';
       u = 0;
     }
-    o += m ? `<li>${gyTx(m[1])}</li>` : l.trim() ? `<p>${gyTx(l)}</p>` : '';
+    // 빈 줄은 작성 화면처럼 한 줄 띄움으로 남긴다(맨 앞·연달은 빈 줄은 하나로)
+    o += m ? `<li>${gyTx(m[1])}</li>` : l.trim() ? `<p>${gyTx(l)}</p>` : o && !o.endsWith('<i class="gy-bl"></i>') ? '<i class="gy-bl"></i>' : '';
   }
+  o = o.replace(/(<i class="gy-bl"><\/i>)+$/, '');
   return `<div class="gy-fm">${o}${u ? '</ul>' : ''}</div>`;
 };
 const cmS = k => (plE() && (k === 'tree' || k.startsWith('n:')) ? gyG().sg[plK()] : gySg()),
@@ -18233,11 +18236,21 @@ function gyIntro() {
   t.innerHTML = `${gyV ? '' : aiBar() + '<p class="gi-h"><b>@와 이름을 치면</b> 등록된 스킬, 보조 젬, 고유 아이템, 패시브, 전직 노드가 전부 떠요. ↑↓와 Enter로 고르면 글에 들어가요. 예: @연쇄 번개</p>'}${gyV && !gyIt(g) ? '<section class="gbx"><p class="dim">작성자가 적은 가이드 설명이 없어요.</p></section>' : `<div class="gin">${gyBx(g, 'd')}${gyBx(g, 'r')}${gyBx(g, 'p')}<div class="gi-3">${gyBx(g, 'g')}${gyBx(g, 'b')}</div></div>`}${gyLinks(g)}`;
 }
 // ---- 위쪽 구간 줄
+// 휴대폰에서는 가이드를 보기만 한다(작성 화면은 PC에서만)
+// 수정 비밀번호가 걸린 가이드도 비밀번호를 넣기 전까지는 보기만 한다(guide-lock.js)
+const gyMobV = () => {
+  if (gyL && !gyG().nw && !gyV && (MOB() || gyLk(gyG()))) {
+    gyV = 1;
+    mine = true;
+    $('mine')?.classList.add('on');
+  }
+};
 function guide() {
   if (!D || !E) return;
   const ing = !!(GM && S.tab === 'gin'),
     on = !!(GM && GTI[S.tab]) || ing;
   if (GM || S.tab === 'gq') gyLoad();
+  gyMobV();
   const B = document.body.classList;
   B.toggle('gy9', on);
   const nw = on && !!gyG().nw,
@@ -18257,7 +18270,8 @@ function guide() {
   if (!on) return;
   gyDraw();
   if (nw) {
-    gyStart();
+    if (MOB()) $('gyx').innerHTML = '<div class="gy-em"><h2>가이드 작성은 PC에서만 할 수 있어요</h2><p>휴대폰에서는 가이드 리스트나 가이드 코드 불러오기로 가이드를 열어 볼 수 있어요.</p></div>';
+    else gyStart();
     return;
   }
   if (ing) gyIntro();
@@ -18365,20 +18379,22 @@ function gyDraw() {
     q = GQ.flatMap(([, Q], x) => Q.map((z, i) => [z[4], `${x}-${i}`])).filter(z => z[0] >= s.f && z[0] <= s.t);
   if (g.nw) {
     $('gyb').innerHTML =
-      (MOB() ? `<div class="gy-h gy-hm"><button class="btn" data-gd="aimk">AI 작성</button><button class="btn" data-gd="list">리스트 [${glCt()}]</button><button class="btn" data-gd="imp">코드 불러오기</button></div>` : `<div class="gy-h"><h2>새 가이드</h2><span class="gr"></span><button class="btn" data-gd="aimk">새 가이드 작성-AI</button><button class="btn" data-gd="list">가이드 리스트 - [${glCt()}]</button><button class="btn" data-gd="imp">가이드 코드 불러오기</button></div>`);
+      (MOB() ? `<div class="gy-h gy-hm"><button class="btn" data-gd="list">리스트 [${glCt()}]</button><button class="btn" data-gd="imp">코드 불러오기</button></div>` : `<div class="gy-h"><h2>새 가이드</h2><span class="gr"></span><button class="btn" data-gd="aimk">새 가이드 작성-AI</button><button class="btn" data-gd="list">가이드 리스트 - [${glCt()}]</button><button class="btn" data-gd="imp">가이드 코드 불러오기</button></div>`);
     gyH();
     return;
   }
   $('gyb').innerHTML =
-    `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="가이드 이름">`}${gyV ? `<span class="gtg gy-tyv">${gyTy(g)}</span>` : `<span class="gy-ty" role="group" aria-label="육성 분류">${Object.entries(GYTY).map(([k, n]) => `<button class="btn${(g.ty || 'fresh') === k ? ' on' : ''}" data-gd="ty" data-v="${k}" aria-pressed="${(g.ty || 'fresh') === k}">${n}</button>`).join('')}</span>`}<span class="gr"></span><span class="gy-hb">${gyV ? `<button class="btn" data-gd="edit">${MOB() ? '작성' : '작성 화면'}</button>` : `${gyU.length ? '<button class="btn" data-gd="undo">되돌리기</button>' : ''}<button class="btn" data-gd="view">${MOB() ? '보기' : '가이드 보기'}</button>`}<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">${MOB() ? '메뉴 ▾' : '가이드 메뉴 ▾'}</button><div class="hmu" role="menu" hidden>${[
+    `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="가이드 이름">`}${gyV ? `<span class="gtg gy-tyv">${gyTy(g)}</span>${g.pw ? '<span class="gtg gy-lkt" title="작성 화면에 들어가려면 수정 비밀번호가 필요해요">수정 잠금</span>' : ''}` : `<span class="gy-ty" role="group" aria-label="육성 분류">${Object.entries(GYTY).map(([k, n]) => `<button class="btn${(g.ty || 'fresh') === k ? ' on' : ''}" data-gd="ty" data-v="${k}" aria-pressed="${(g.ty || 'fresh') === k}">${n}</button>`).join('')}</span>`}<span class="gr"></span><span class="gy-hb">${gyV ? (MOB() ? '' : `<button class="btn" data-gd="edit">작성 화면</button>`) : `${gyU.length ? '<button class="btn" data-gd="undo">되돌리기</button>' : ''}<button class="btn" data-gd="view">${MOB() ? '보기' : '가이드 보기'}</button>`}<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">${MOB() ? '메뉴 ▾' : '가이드 메뉴 ▾'}</button><div class="hmu" role="menu" hidden>${[
       ['new', '새 가이드 작성'],
       ['aimk', '새 가이드 작성-AI'],
       ['reset', '가이드 초기화'],
       ['list', `가이드 리스트 - [${glCt()}]`],
       ['imp', '가이드 코드 불러오기'],
+      ['pw', '수정 비밀번호'],
       ['copy', '가이드 코드 내보내기'],
       ['gc2pob', 'GC TO POB']
     ]
+      .filter(([k]) => !MOB() || k === 'list' || k === 'imp')
       .map(([k, t]) => `<button role="menuitem" class="btn" data-gd="${k}">${t}</button>`)
       .join('')}</div></div></span></div>
   <div class="gy-r">${gyV ? `<b class="gy-lv">레벨 ${gyNm(s)}${s.n ? ` :: ${esc(s.n)}` : ''}</b>` : `<label>레벨 <input type="number" class="gy-n" data-gl="f" min="1" max="100" value="${s.f}" aria-label="시작 레벨"> ~ <input type="number" class="gy-n" data-gl="t" min="1" max="100" value="${s.t}" aria-label="끝 레벨"></label><b class="gy-cc" aria-hidden="true">::</b><input class="gy-sn" aria-label="구간 이름" data-gf="sn" value="${esc(s.n)}" maxlength="40">`}<b class="gy-cc" aria-hidden="true">::</b><div class="gy-sg" role="group" aria-label="레벨 구간">${g.sg.map((z, i) => `<button data-gd="seg" data-v="${i}" class="${i === gyQ ? 'on' : ''}" aria-pressed="${i === gyQ}" title="${gyNm(z)}레벨${z.n ? `, ${esc(z.n)}` : ''}"><b>${i + 1}구간</b>${gyHas(z) ? '<i class="gy-dot" title="작성함"></i>' : ''}${S.tab === 'chk' && z.st && z.sm?.pb ? `<i class="an-n r" title="꼭 고칠 부위 ${z.sm.pb}개">${z.sm.pb}</i>` : ''}</button>`).join('')}</div>${gyV ? '' : `<button class="gy-pm" data-gd="split" aria-label="구간 추가" title="구간 추가">+</button><button class="gy-pm" data-gd="join" aria-label="구간 빼기" title="구간 빼기"${g.sg.length > 1 ? '' : ' disabled'}>−</button>`}<button class="btn gy-qb" data-gd="qrw" title="이 구간까지 필수 퀘스트로 받은 효과와 패시브 포인트">퀘스트 보상</button></div>`;
@@ -18670,6 +18686,12 @@ const gyAct = {
       0,
       gyL[i].sg.findIndex(s => s.st)
     );
+    // 불러온 가이드는 가이드 보기로 연다(작성 화면은 [작성 화면]을 눌러서)
+    if (!gyL[i].nw) {
+      gyV = 1;
+      mine = true;
+      $('mine').classList.add('on');
+    }
     await gyOpenSeg();
   },
   lask: d => {
@@ -18928,6 +18950,88 @@ document.addEventListener('click', e => {
   if (b.dataset.gd !== 'copy') say('');
   gyAct[b.dataset.gd]?.(b.dataset);
 });
+// ---- 가이드 수정 비밀번호: 가이드 코드 안에 소금(ps)과 해시(pw)로 들어간다.
+// 비밀번호가 걸린 가이드는 [작성 화면]·[가이드 초기화]를 누르면 비밀번호를 물어보고, 맞아야 들어간다. 안 걸면 누구나 수정할 수 있다
+const GYOK = new Set(); // 이번에 비밀번호를 맞힌(또는 건) 해시
+const gyLk = g => !!g?.pw && !GYOK.has(g.pw);
+const gyPwX = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+const gyPwH = async (ps, p) => gyPwX(await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${ps}:${p}`)));
+// 비밀번호 창. m: 'ask' 묻기, 'set' 걸기·바꾸기·풀기. 결과: 'ok' | 'off' | ''
+function gyPwDlg(m) {
+  let d = $('gypw');
+  if (!d) {
+    document.body.insertAdjacentHTML('beforeend', '<dialog id="gypw" class="gy-pw" aria-labelledby="gypwh"></dialog>');
+    d = $('gypw');
+  }
+  const g = gyG(),
+    has = !!g.pw;
+  d.innerHTML = `<form method="dialog"><h2 id="gypwh">${m === 'ask' ? '수정 비밀번호' : has ? '수정 비밀번호 바꾸기' : '수정 비밀번호 걸기'}</h2><p class="dim">${
+    m === 'ask' ? '이 가이드는 작성자가 수정 비밀번호를 걸어 두었어요. 비밀번호를 넣어야 작성 화면에 들어갈 수 있어요.' : '비밀번호는 가이드 코드 안에 함께 들어가요. 코드를 받은 사람은 비밀번호를 알아야 수정할 수 있어요. 잊으면 되찾을 수 없어요.'
+  }</p><label>비밀번호 <input type="password" name="p" maxlength="64" autocomplete="${m === 'ask' ? 'current-password' : 'new-password'}" required></label>${
+    m === 'ask' ? '' : '<label>한 번 더 <input type="password" name="q" maxlength="64" autocomplete="new-password" required></label>'
+  }<p class="gy-pwe" role="alert"></p><div class="gy-pwb">${m !== 'ask' && has ? '<button type="button" class="btn rd" value="off">비밀번호 풀기</button>' : ''}<span class="gr"></span><button type="button" class="btn" value="">취소</button><button type="submit" class="btn on" value="ok">${m === 'ask' ? '확인' : '저장'}</button></div></form>`;
+  const f = d.querySelector('form'),
+    er = d.querySelector('.gy-pwe');
+  return new Promise(res => {
+    const end = v => {
+      d.close();
+      res(v);
+    };
+    d.onclose = () => res('');
+    for (const b of d.querySelectorAll('button[type=button]'))
+      b.onclick = async () => {
+        if (b.value !== 'off') return end('');
+        if (gyLk(g)) return (er.textContent = '먼저 작성 화면에 들어간 뒤 풀 수 있어요.');
+        delete g.pw;
+        delete g.ps;
+        gyStore();
+        end('off');
+      };
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const p = f.p.value;
+      if (!p) return;
+      if (m === 'ask') {
+        if ((await gyPwH(g.ps, p)) !== g.pw) {
+          er.textContent = '비밀번호가 맞지 않아요.';
+          f.p.select();
+          return;
+        }
+        GYOK.add(g.pw);
+        return end('ok');
+      }
+      if (p !== f.q.value) {
+        er.textContent = '두 비밀번호가 달라요.';
+        f.q.select();
+        return;
+      }
+      g.ps = gyPwX(window.crypto.getRandomValues(new Uint8Array(16)));
+      g.pw = await gyPwH(g.ps, p);
+      GYOK.add(g.pw);
+      gyStore();
+      end('ok');
+    };
+    d.showModal();
+    f.p.focus();
+  });
+}
+{
+  // [작성 화면]·[가이드 초기화]는 잠긴 가이드면 비밀번호부터
+  for (const k of ['edit', 'reset']) {
+    const f0 = gyAct[k];
+    gyAct[k] = async (...a) => {
+      if (gyLk(gyG()) && (await gyPwDlg('ask')) !== 'ok') return;
+      return f0(...a);
+    };
+  }
+  gyAct.pw = async () => {
+    if (gyLk(gyG()) && (await gyPwDlg('ask')) !== 'ok') return;
+    const r = await gyPwDlg('set');
+    if (r === 'ok') say('수정 비밀번호를 걸었어요. 가이드 코드를 다시 내보내야 코드에도 들어가요.');
+    else if (r === 'off') say('수정 비밀번호를 풀었어요. 이제 누구나 수정할 수 있어요.');
+    guide();
+  };
+}
 // ---- 가이드 코드: ESG2- + deflate + base64url. 찍은 노드는 앞 구간과 달라진 것만 적어 짧게 만든다
 const gyDl = (A, p) => {
   const a = new Set(A),
@@ -19138,6 +19242,7 @@ function gyClean2(o) {
         ...(o.ts > 0 && o.ts < 9e12 ? { ts: Math.round(o.ts) } : {}),
         ...(o.nw === 0 || o.nw === 1 ? { nw: o.nw } : {}),
         ...(o.op ? { op: 1 } : {}),
+        ...(/^[0-9a-f]{64}$/.test(o.pw) && /^[0-9a-f]{16,64}$/.test(o.ps) ? { pw: o.pw, ps: o.ps } : {}),
         ...(o.ty === 'sub' || o.ty === 'fresh' ? { ty: o.ty } : {}),
         ...(Array.isArray(o.lk)
           ? {

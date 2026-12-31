@@ -22,8 +22,10 @@ const gyFm = t => {
       o += '</ul>';
       u = 0;
     }
-    o += m ? `<li>${gyTx(m[1])}</li>` : l.trim() ? `<p>${gyTx(l)}</p>` : '';
+    // 빈 줄은 작성 화면처럼 한 줄 띄움으로 남긴다(맨 앞·연달은 빈 줄은 하나로)
+    o += m ? `<li>${gyTx(m[1])}</li>` : l.trim() ? `<p>${gyTx(l)}</p>` : o && !o.endsWith('<i class="gy-bl"></i>') ? '<i class="gy-bl"></i>' : '';
   }
+  o = o.replace(/(<i class="gy-bl"><\/i>)+$/, '');
   return `<div class="gy-fm">${o}${u ? '</ul>' : ''}</div>`;
 };
 const cmS = k => (plE() && (k === 'tree' || k.startsWith('n:')) ? gyG().sg[plK()] : gySg()),

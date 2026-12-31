@@ -333,6 +333,7 @@ const gyBase = () => {
 async function gyOpenSeg() {
   const s = gySg();
   if (gyG().nw) gyV = 0;
+  gyMobV();
   gyE = gyG().nw || (!s.st && gyV) ? 1 : 0;
   gyP0 = '';
   if (s.st) {

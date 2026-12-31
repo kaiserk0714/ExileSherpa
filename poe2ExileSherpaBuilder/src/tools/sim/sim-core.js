@@ -14,7 +14,8 @@
     shrineAtlas: 1.5, // 아틀라스 성소 노드: 지속시간·효과 +50%
     recentSec: 4, // '최근' 조건 시간
     groundChance: 0.25, // 경로석 지대가 있을 때 이동 구간마다 지대를 밟을 확률
-    chargePerKill: { normal: 0.5, magic: 1, rare: 4, unique: 8 } // 호신부 충전(처치마다)
+    chargePerKill: { normal: 0.5, magic: 1, rare: 4, unique: 8 }, // 호신부 충전(처치마다)
+    actCount: { normal: [250, 400], magic: [8, 14], rare: [2, 4], shrine: [0, 1.2] } // 장(액트) 지역 하나의 몬스터 수·성소 수(평균 가정)
   };
   const ELS = ['fire', 'cold', 'lightning', 'chaos'];
   const KO = { normal: '일반', magic: '마법', rare: '희귀', unique: '맵 보스' };
@@ -23,9 +24,11 @@
     const LV = new Map(src.levels.map(r => [r.level, r]));
     const monsters = new Map(src.monsters.map(m => [m.id, m]));
     const maps = src.areas.filter(a => a.stage === 'map' && a.monster_ids.length);
+    // 장(액트) 지역: 1~6장. 레벨업 구간 시뮬레이션에 쓴다
+    const acts = src.areas.filter(a => /^act[1-6]$/.test(a.stage) && a.monster_ids.length);
     const rarity = Object.fromEntries(src.rules.filter(r => r.rule_type === 'rarity_stats').map(r => [r.key, r.values]));
     return {
-      LV, monsters, maps, rarity,
+      LV, monsters, maps, acts, rarity,
       waystone: src.waystone.filter(w => w.pool === 'waystone'),
       rareMods: src.modPool.filter(m => m.record_type === 'rare_monster_mod').map(m => ({ ...m, name: m.name || (m.text[0] || '').replace(/\s*\[.*$/, '') })).filter(m => m.name),
       shrines: src.players.filter(p => p.source_kind === 'shrine' && p.group === 'normal'),
@@ -63,6 +66,7 @@
     };
   }
 
+  const noWaystone = () => ({ pack: 0, magicRare: 0, rareInc: 0, life: 0, eff: 0, dmgInc: 0, extra: {}, monRes: 0, pen: 0, speed: 0, maxRes: 0, recovery: 0, rareMods: 0, ground: [], text: [] });
   function rollWaystone(P, lv, R) {
     const pick = a => a[Math.floor(R() * a.length)];
     const pre = P.waystone.filter(w => w.affix === 'prefix' && (w.level || 1) <= lv);
@@ -135,22 +139,33 @@
     const R = rng(opt.seed || Date.now());
     const pick = a => a[Math.floor(R() * a.length)];
     const rnd = (a, b) => a + R() * (b - a);
-    const tier = opt.tier || 15;
-    const lv = 64 + tier;
+    // 장 지역(opt.area 또는 opt.act)이면 경로석·아틀라스 없이 그 지역 레벨로 돈다
+    const actPick = () => {
+      const all = P.acts.filter(a => a.act === opt.act);
+      const near = all.filter(a => !opt.level || Math.abs(a.level - opt.level) <= 3);
+      return (near.length ? near : all).length ? pick(near.length ? near : all) : null;
+    };
+    const actArea = opt.area || (opt.act ? actPick() : null);
+    const tier = actArea ? 0 : opt.tier || 15;
+    const lv = actArea ? actArea.level : 64 + tier;
     const L = P.LV.get(lv);
     const mode = opt.mode || 'avg';
-    const map = opt.mapId ? P.maps.find(m => m.id === opt.mapId) || pick(P.maps) : pick(P.maps);
+    const map = actArea || (opt.mapId ? P.maps.find(m => m.id === opt.mapId) || pick(P.maps) : pick(P.maps));
     const pool = map.monster_ids.map(id => P.monsters.get(id)).filter(m => m && m.kind === 'monster');
     const bossPool = map.monster_ids.map(id => P.monsters.get(id)).filter(m => m && m.kind !== 'monster');
     const foes = (pool.length ? pool : [...P.monsters.values()].filter(m => m.kind === 'monster').slice(0, 20)).map(m => foeStats(m, L));
-    const W = rollWaystone(P, lv, R);
+    const W = actArea ? noWaystone() : rollWaystone(P, lv, R);
+    const sAtl = actArea ? 1 : ASSUME.shrineAtlas;
     const q = mode === 'max' ? 0.8 : rnd(0.4, 0.6);
     const f = Math.min(1, q / 0.8 + (W.pack + W.magicRare) / 200) * (mode === 'max' ? 1 : 0.5);
-    const cnt = {
-      normal: Math.round(rnd(1500, 2000) + (rnd(3000, 4000) - 1750) * f),
-      magic: Math.round(rnd(20, 30) + 20 * f * (1 + W.magicRare / 100)),
-      rare: Math.round(10 + 10 * f * (1 + (W.magicRare + W.rareInc) / 100))
-    };
+    const AC = ASSUME.actCount;
+    const cnt = actArea
+      ? { normal: Math.round(rnd(...AC.normal)), magic: Math.round(rnd(...AC.magic)), rare: Math.round(rnd(...AC.rare)) }
+      : {
+          normal: Math.round(rnd(1500, 2000) + (rnd(3000, 4000) - 1750) * f),
+          magic: Math.round(rnd(20, 30) + 20 * f * (1 + W.magicRare / 100)),
+          rare: Math.round(10 + 10 * f * (1 + (W.magicRare + W.rareInc) / 100))
+        };
     const lifeMul = (1 + W.life / 100) * (1 + W.eff / 100);
     const extraTot = Object.values(W.extra).reduce((a, v) => a + v, 0);
     const dmgMul = (1 + W.dmgInc / 100) * (1 + W.eff / 100) * (1 + extraTot / 100) * (1 + W.speed / 100);
@@ -248,12 +263,12 @@
     for (let i = 0; i < cnt.rare; i++) { const escort = Math.round(rnd(3, 5)); packs.push({ kind: 'rare', n: 1, escort }); left -= escort; }
     while (left > 0) { const n = Math.min(left, Math.round(rnd(6, 8))); packs.push({ kind: 'normal', n }); left -= n; }
     for (let i = packs.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [packs[i], packs[j]] = [packs[j], packs[i]]; }
-    const shrineN = mode === 'max' ? Math.round(rnd(5, 6.5)) : Math.round(rnd(3, 4.4));
+    const shrineN = actArea ? Math.round(rnd(...AC.shrine)) : mode === 'max' ? Math.round(rnd(5, 6.5)) : Math.round(rnd(3, 4.4));
     const shrineAt = new Set(Array.from({ length: shrineN }, () => Math.floor(R() * packs.length)));
     const travelTotal = (ASSUME.travelAt100 * (0.6 + (0.4 * cnt.normal) / 1750));
     const seg = travelTotal / (packs.length + 1);
 
-    say('', `맵 입장 · ${map.base_name} (${tier}티어, 지역 레벨 ${lv}) · 일반 ${cnt.normal} / 마법 ${cnt.magic} / 희귀 ${cnt.rare} / 맵 보스 ${bossPool.length ? 1 : 0}`);
+    say('', `${actArea ? `${actArea.act}장 지역 입장 · ${map.name || map.base_name}` : `맵 입장 · ${map.base_name} (${tier}티어`}, 지역 레벨 ${lv}) · 일반 ${cnt.normal} / 마법 ${cnt.magic} / 희귀 ${cnt.rare} / 맵 보스 ${bossPool.length ? 1 : 0}`);
     if (st.t === 0 && B.charms && B.charms.length) say('ev-mine', `호신부: ${B.charms.map(c => c.name).join(', ')}`);
     const groundSeen = {};
     let normalLogged = 0, normalBatch = { packs: 0, n: 0, t: 0 };
@@ -325,12 +340,12 @@
       if (shrineAt.has(i)) {
         const s = pick(P.shrines);
         const txt = s.text.join(' ');
-        const dps = (+(txt.match(/Gain (\d+)% of Damage as Extra/) || [0, 0])[1] / 100) * ASSUME.shrineAtlas + (/always deal Critical/.test(txt) ? 0.5 : 0);
-        const msB = (+(txt.match(/(\d+)% increased Movement Speed/) || [0, 0])[1] / 100) * ASSUME.shrineAtlas;
-        const dur = (s.values.duration || 45) * ASSUME.shrineAtlas;
+        const dps = (+(txt.match(/Gain (\d+)% of Damage as Extra/) || [0, 0])[1] / 100) * sAtl + (/always deal Critical/.test(txt) ? 0.5 : 0);
+        const msB = (+(txt.match(/(\d+)% increased Movement Speed/) || [0, 0])[1] / 100) * sAtl;
+        const dur = (s.values.duration || 45) * sAtl;
         st.shrines.push({ name: s.name, until: st.t + dur, dps, ms: msB });
         fire('map', s.name, '성소', dur);
-        say('ev-map', `${s.name} · ${s.text.join(', ')} (${Math.round(dur)}초, 아틀라스 효과 +50%)`);
+        say('ev-map', `${s.name} · ${s.text.join(', ')} (${Math.round(dur)}초${actArea ? '' : ', 아틀라스 효과 +50%'})`);
       }
       const p = packs[i];
       const normalLife = () => pick(foes);
@@ -377,10 +392,11 @@
     if (bossPool.length) {
       const bm = pick(bossPool);
       const bf = foeStats(bm, L);
-      const life = bf.life * P.calibration * lifeMul;
+      // 장 지역 보스는 고유 등급 생명력 배수, 맵 보스는 피나클과 같은 보정 배수
+      const life = actArea ? bf.life * (1 + (P.rarity.unique['monster_life_+%_final_from_rarity'] || 0) / 100) : bf.life * P.calibration * lifeMul;
       st.t += seg / msNow();
       addUp('moving', seg / msNow());
-      say('', `맵 보스 ${bm.name} 조우 · 생명력 ${(life / 1e6).toFixed(2)}M · 패턴 회피로 공격 시간 ${Math.round(ASSUME.bossUptime * 100)}%`);
+      say('', `${actArea ? '지역 보스' : '맵 보스'} ${bm.name} 조우 · 생명력 ${(life / 1e6).toFixed(2)}M · 패턴 회피로 공격 시간 ${Math.round(ASSUME.bossUptime * 100)}%`);
       const r = fight('unique', [{ fx: bf, life, mul: dmgMul * (1 + (P.rarity.unique['monster_rarity_damage_+%_final'] || -35) / 100), label: bm.name }]);
       stats.unique.n = 1; gainCharges('unique');
       charmEvent('KilledRareOrUnique', '맵 보스 처치');
@@ -393,7 +409,7 @@
     for (const s of new Set([...B.gains.map(stateOf), 'moving', 'killedRecently'])) uptime[s] = Math.min(1, (up[s] || 0) / total);
     for (const e of B.gains) fire('mine', STATE_KO[stateOf(e)] || stateOf(e), `조건부 효과 (DPS +${Math.round(e.gain * 100)}%)`, (uptime[stateOf(e)] || 0) * total);
     return {
-      map: map.base_name, tier, level: lv, mode, waystone: W.text, cnt, total,
+      map: map.name || map.base_name, act: actArea ? actArea.act : null, tier, level: lv, mode, waystone: W.text, cnt, total,
       travel: up.travel || 0, fight: up.fight || 0,
       stats, biggest, pool: pool0, uptime, stateKo: STATE_KO,
       triggers: [...trig.values()].sort((a, b) => (a.kind > b.kind ? 1 : a.kind < b.kind ? -1 : b.count - a.count)),

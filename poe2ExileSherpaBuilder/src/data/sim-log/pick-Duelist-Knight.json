@@ -1,0 +1,1759 @@
+{
+ "run": "Duelist-Knight-1f4sq3d",
+ "engine": "1f4sq3d",
+ "data": "1.75.37",
+ "at": "2026-12-31T14:45:07.178Z",
+ "segments": [
+  {
+   "n": "1장",
+   "f": 1,
+   "t": 15,
+   "act": 1,
+   "total": 100,
+   "best": {
+    "ts": "2026-12-31T14:23:40.753Z",
+    "run": "Duelist-Knight-1f4sq3d",
+    "kind": "level-run",
+    "engine": "1f4sq3d",
+    "data": "1.75.37",
+    "assume": {
+     "travelAt100": 110,
+     "aoeTargets": {
+      "area": 4,
+      "projectile": 2.5,
+      "single": 1.2
+     },
+     "attackersShare": 0.5,
+     "bossUptime": 0.7,
+     "shrineAtlas": 1.5,
+     "recentSec": 4,
+     "groundChance": 0.25,
+     "chargePerKill": {
+      "normal": 0.5,
+      "magic": 1,
+      "rare": 4,
+      "unique": 8
+     },
+     "actCount": {
+      "normal": [
+       250,
+       400
+      ],
+      "magic": [
+       8,
+       14
+      ],
+      "rare": [
+       2,
+       4
+      ],
+      "shrine": [
+       0,
+       1.2
+      ]
+     }
+    },
+    "cls": "Duelist",
+    "asc": 0,
+    "seg": 0,
+    "segName": "1장",
+    "from": 1,
+    "lv": 15,
+    "area": "1장",
+    "main": "Pestilent Volley",
+    "mainKo": "전염성 사격 공세",
+    "seeds": [
+     11,
+     22,
+     33
+    ],
+    "weapon": "dagger",
+    "defense": "life",
+    "tree": "엔진 기본 패시브",
+    "dps": 882,
+    "life": 425,
+    "es": 0,
+    "res": [
+     36,
+     59,
+     49,
+     0
+    ],
+    "resGap": 118.5,
+    "clear": 74,
+    "taken": 342,
+    "big": 0.038,
+    "score": 162,
+    "sup": [
+     "Concentrated Area",
+     "Rapid Attacks I"
+    ],
+    "helpers": [
+     [
+      "Whispers of the Damned",
+      []
+     ],
+     [
+      "Intimidate",
+      []
+     ],
+     [
+      "Shroud",
+      [
+       "Rage I",
+       "Rapid Attacks I"
+      ]
+     ]
+    ],
+    "spirit": [
+     "Withering Presence",
+     "Plague Bearer",
+     "Wind Dancer"
+    ],
+    "uniques": [
+     [
+      "Body Armour",
+      "Skin of the Loyal"
+     ]
+    ],
+    "squire": false,
+    "squireCalc": false,
+    "passives": 20,
+    "gains": [
+     [
+      "rage",
+      0.3
+     ]
+    ],
+    "ms": 448
+   },
+   "top": [
+    [
+     "전염성 사격 공세",
+     162,
+     74
+    ],
+    [
+     "불씨 일제 사격",
+     165,
+     75
+    ],
+    [
+     "천공",
+     196,
+     71
+    ],
+    [
+     "뼈 박살",
+     202,
+     73
+    ],
+    [
+     "폭풍의 창",
+     207,
+     78
+    ],
+    [
+     "폭발 창",
+     209,
+     76
+    ],
+    [
+     "서리의 송곳니",
+     209,
+     78
+    ],
+    [
+     "날개 돌풍",
+     209,
+     76
+    ],
+    [
+     "살아있는 폭탄",
+     214,
+     78
+    ],
+    [
+     "지진",
+     217,
+     79
+    ]
+   ]
+  },
+  {
+   "n": "2장",
+   "f": 16,
+   "t": 32,
+   "act": 2,
+   "total": 144,
+   "best": {
+    "ts": "2026-12-31T14:24:58.279Z",
+    "run": "Duelist-Knight-1f4sq3d",
+    "kind": "level-run",
+    "engine": "1f4sq3d",
+    "data": "1.75.37",
+    "assume": {
+     "travelAt100": 110,
+     "aoeTargets": {
+      "area": 4,
+      "projectile": 2.5,
+      "single": 1.2
+     },
+     "attackersShare": 0.5,
+     "bossUptime": 0.7,
+     "shrineAtlas": 1.5,
+     "recentSec": 4,
+     "groundChance": 0.25,
+     "chargePerKill": {
+      "normal": 0.5,
+      "magic": 1,
+      "rare": 4,
+      "unique": 8
+     },
+     "actCount": {
+      "normal": [
+       250,
+       400
+      ],
+      "magic": [
+       8,
+       14
+      ],
+      "rare": [
+       2,
+       4
+      ],
+      "shrine": [
+       0,
+       1.2
+      ]
+     }
+    },
+    "cls": "Duelist",
+    "asc": 2,
+    "seg": 1,
+    "segName": "2장",
+    "from": 16,
+    "lv": 32,
+    "area": "2장",
+    "main": "Oil Barrage",
+    "mainKo": "기름 포화",
+    "seeds": [
+     11,
+     22,
+     33
+    ],
+    "weapon": "talisman",
+    "defense": "life",
+    "tree": "엔진 기본 패시브",
+    "dps": 7508,
+    "life": 872,
+    "es": 0,
+    "res": [
+     75,
+     75,
+     75,
+     19
+    ],
+    "resGap": 28,
+    "clear": 80,
+    "taken": 1880,
+    "big": 0.07,
+    "score": 103,
+    "sup": [
+     "Brutality II",
+     "Concentrated Area",
+     "Rapid Attacks I"
+    ],
+    "helpers": [
+     [
+      "Ferocious Roar",
+      [
+       "Battershout"
+      ]
+     ],
+     [
+      "Arctic Howl",
+      [
+       "Ice Bite I"
+      ]
+     ],
+     [
+      "Intimidate",
+      []
+     ],
+     [
+      "Lightning Warp",
+      [
+       "Rapid Casting I",
+       "Considered Casting",
+       "Magnified Area I"
+      ]
+     ],
+     [
+      "Pounce",
+      [
+       "Rage I",
+       "Magnified Area I",
+       "Tectonic Slams"
+      ]
+     ]
+    ],
+    "spirit": [
+     "Savage Fury",
+     "Wind Dancer",
+     "War Banner"
+    ],
+    "uniques": [
+     [
+      "Body Armour",
+      "Skin of the Loyal"
+     ]
+    ],
+    "squire": false,
+    "squireCalc": false,
+    "passives": 43,
+    "gains": [
+     [
+      "ban",
+      0.509
+     ],
+     [
+      "rage",
+      0.305
+     ]
+    ],
+    "ms": 560
+   },
+   "top": [
+    [
+     "기름 포화",
+     103,
+     80
+    ],
+    [
+     "뼈 박살",
+     121,
+     91
+    ],
+    [
+     "빙하 창",
+     126,
+     86
+    ],
+    [
+     "저격",
+     128,
+     86
+    ],
+    [
+     "착취 타격",
+     131,
+     88
+    ],
+    [
+     "독사의 이빨",
+     132,
+     89
+    ],
+    [
+     "천공",
+     133,
+     89
+    ],
+    [
+     "날개 돌풍",
+     137,
+     103
+    ],
+    [
+     "살아있는 폭탄",
+     139,
+     96
+    ],
+    [
+     "완벽한 타격",
+     140,
+     106
+    ]
+   ]
+  },
+  {
+   "n": "3장",
+   "f": 33,
+   "t": 45,
+   "act": 3,
+   "total": 166,
+   "best": {
+    "ts": "2026-12-31T14:26:50.845Z",
+    "run": "Duelist-Knight-1f4sq3d",
+    "kind": "level-run",
+    "engine": "1f4sq3d",
+    "data": "1.75.37",
+    "assume": {
+     "travelAt100": 110,
+     "aoeTargets": {
+      "area": 4,
+      "projectile": 2.5,
+      "single": 1.2
+     },
+     "attackersShare": 0.5,
+     "bossUptime": 0.7,
+     "shrineAtlas": 1.5,
+     "recentSec": 4,
+     "groundChance": 0.25,
+     "chargePerKill": {
+      "normal": 0.5,
+      "magic": 1,
+      "rare": 4,
+      "unique": 8
+     },
+     "actCount": {
+      "normal": [
+       250,
+       400
+      ],
+      "magic": [
+       8,
+       14
+      ],
+      "rare": [
+       2,
+       4
+      ],
+      "shrine": [
+       0,
+       1.2
+      ]
+     }
+    },
+    "cls": "Duelist",
+    "asc": 4,
+    "seg": 2,
+    "segName": "3장",
+    "from": 33,
+    "lv": 45,
+    "area": "3장",
+    "main": "Elemental Sundering",
+    "mainKo": "원소 작렬",
+    "seeds": [
+     11,
+     22,
+     33
+    ],
+    "weapon": "spear",
+    "defense": "life",
+    "tree": "엔진 기본 패시브",
+    "dps": 30693,
+    "life": 1364,
+    "es": 0,
+    "res": [
+     75,
+     75,
+     75,
+     34
+    ],
+    "resGap": 20.5,
+    "clear": 71,
+    "taken": 512,
+    "big": 0.022,
+    "score": 85,
+    "sup": [
+     "Elemental Penetration",
+     "Concentrated Area",
+     "Elemental Armament II",
+     "Elemental Focus"
+    ],
+    "helpers": [
+     [
+      "Voltaic Mark",
+      [
+       "Mark of Siphoning II",
+       "Eternal Mark",
+       "Second Wind II"
+      ]
+     ],
+     [
+      "Infernal Cry",
+      [
+       "Enraged Warcry I",
+       "Corrupting Cry I",
+       "Echoing Cry"
+      ]
+     ],
+     [
+      "Disengage",
+      [
+       "Heavy Swing",
+       "Rage II",
+       "Rapid Attacks II"
+      ]
+     ],
+     [
+      "Intimidate",
+      [
+       "Enraged Warcry I",
+       "Corrupting Cry I",
+       "Echoing Cry"
+      ]
+     ],
+     [
+      "Freezing Mark",
+      [
+       "Mark of Siphoning II",
+       "Eternal Mark",
+       "Second Wind II"
+      ]
+     ],
+     [
+      "Thunderous Leap",
+      [
+       "Rage II",
+       "Rapid Attacks II",
+       "Close Combat I"
+      ]
+     ],
+     [
+      "Mana Tempest",
+      [
+       "Second Wind II",
+       "Cooldown Recovery II",
+       "Mobility"
+      ]
+     ]
+    ],
+    "spirit": [
+     "Herald of Thunder",
+     "Wind Dancer",
+     "Overwhelming Presence"
+    ],
+    "uniques": [
+     [
+      "Body Armour",
+      "Skin of the Loyal"
+     ]
+    ],
+    "squire": false,
+    "squireCalc": false,
+    "passives": 61,
+    "gains": [
+     [
+      "boss",
+      0.354
+     ],
+     [
+      "ail",
+      0.021
+     ],
+     [
+      "rage",
+      0.3
+     ]
+    ],
+    "ms": 1028
+   },
+   "top": [
+    [
+     "원소 작렬",
+     85,
+     71
+    ],
+    [
+     "독사의 이빨",
+     90,
+     68
+    ],
+    [
+     "가스 화살",
+     91,
+     72
+    ],
+    [
+     "초과 충전 강타",
+     100,
+     75
+    ],
+    [
+     "살아있는 폭탄",
+     101,
+     80
+    ],
+    [
+     "천공",
+     102,
+     77
+    ],
+    [
+     "뼈 박살",
+     104,
+     79
+    ],
+    [
+     "산산조각",
+     106,
+     80
+    ],
+    [
+     "착취 타격",
+     106,
+     76
+    ],
+    [
+     "기름 포화",
+     107,
+     77
+    ]
+   ]
+  },
+  {
+   "n": "4장",
+   "f": 46,
+   "t": 53,
+   "act": 4,
+   "total": 185,
+   "best": {
+    "ts": "2026-12-31T14:29:16.063Z",
+    "run": "Duelist-Knight-1f4sq3d",
+    "kind": "level-run",
+    "engine": "1f4sq3d",
+    "data": "1.75.37",
+    "assume": {
+     "travelAt100": 110,
+     "aoeTargets": {
+      "area": 4,
+      "projectile": 2.5,
+      "single": 1.2
+     },
+     "attackersShare": 0.5,
+     "bossUptime": 0.7,
+     "shrineAtlas": 1.5,
+     "recentSec": 4,
+     "groundChance": 0.25,
+     "chargePerKill": {
+      "normal": 0.5,
+      "magic": 1,
+      "rare": 4,
+      "unique": 8
+     },
+     "actCount": {
+      "normal": [
+       250,
+       400
+      ],
+      "magic": [
+       8,
+       14
+      ],
+      "rare": [
+       2,
+       4
+      ],
+      "shrine": [
+       0,
+       1.2
+      ]
+     }
+    },
+    "cls": "Duelist",
+    "asc": 4,
+    "seg": 3,
+    "segName": "4장",
+    "from": 46,
+    "lv": 53,
+    "area": "4장",
+    "main": "Elemental Sundering",
+    "mainKo": "원소 작렬",
+    "seeds": [
+     11,
+     22,
+     33
+    ],
+    "weapon": "spear",
+    "defense": "life",
+    "tree": "엔진 기본 패시브",
+    "dps": 78219,
+    "life": 1510,
+    "es": 0,
+    "res": [
+     75,
+     75,
+     75,
+     38
+    ],
+    "resGap": 18.5,
+    "clear": 61,
+    "taken": 568,
+    "big": 0.035,
+    "score": 72,
+    "sup": [
+     "Concentrated Area",
+     "Elemental Armament II",
+     "Elemental Focus",
+     "Close Combat I"
+    ],
+    "helpers": [
+     [
+      "Voltaic Mark",
+      [
+       "Mark of Siphoning II",
+       "Eternal Mark",
+       "Second Wind II",
+       "Cooldown Recovery II"
+      ]
+     ],
+     [
+      "Infernal Cry",
+      [
+       "Enraged Warcry I",
+       "Corrupting Cry I",
+       "Echoing Cry",
+       "Armour Implosion"
+      ]
+     ],
+     [
+      "Disengage",
+      [
+       "Heavy Swing",
+       "Rage II",
+       "Rapid Attacks II",
+       "Brutality II"
+      ]
+     ],
+     [
+      "Ancestral Cry",
+      [
+       "Corrupting Cry I",
+       "Raging Cry",
+       "Armour Implosion",
+       "Overpowering Fury"
+      ]
+     ],
+     [
+      "Intimidate",
+      [
+       "Enraged Warcry I",
+       "Corrupting Cry I",
+       "Echoing Cry",
+       "Armour Implosion"
+      ]
+     ],
+     [
+      "Freezing Mark",
+      [
+       "Mark of Siphoning II",
+       "Eternal Mark",
+       "Second Wind II",
+       "Cooldown Recovery II"
+      ]
+     ],
+     [
+      "Thunderous Leap",
+      [
+       "Rage II",
+       "Rapid Attacks II",
+       "Close Combat I",
+       "Magnified Area II"
+      ]
+     ],
+     [
+      "Mana Tempest",
+      [
+       "Second Wind II",
+       "Cooldown Recovery II",
+       "Mobility",
+       "Considered Casting"
+      ]
+     ],
+     [
+      "Toxic Domain",
+      [
+       "Second Wind II",
+       "Cooldown Recovery II",
+       "Open Wound",
+       "Blazing Critical"
+      ]
+     ]
+    ],
+    "spirit": [
+     "Herald of Thunder",
+     "Wind Dancer",
+     "Overwhelming Presence"
+    ],
+    "uniques": [
+     [
+      "Weapon 1",
+      "Riptide"
+     ],
+     [
+      "Body Armour",
+      "Skin of the Loyal"
+     ]
+    ],
+    "squire": false,
+    "squireCalc": false,
+    "passives": 72,
+    "gains": [
+     [
+      "flk",
+      0.146
+     ],
+     [
+      "boss",
+      0.266
+     ],
+     [
+      "ail",
+      0.16
+     ],
+     [
+      "rage",
+      0.3
+     ]
+    ],
+    "ms": 1107
+   },
+   "top": [
+    [
+     "원소 작렬",
+     72,
+     61
+    ],
+    [
+     "가스 화살",
+     75,
+     60
+    ],
+    [
+     "돌발",
+     84,
+     81
+    ],
+    [
+     "독사의 이빨",
+     87,
+     65
+    ],
+    [
+     "화염 폭풍",
+     89,
+     86
+    ],
+    [
+     "번개 차원 이동",
+     91,
+     74
+    ],
+    [
+     "빙하 창",
+     91,
+     69
+    ],
+    [
+     "천공",
+     91,
+     77
+    ],
+    [
+     "초과 충전 강타",
+     92,
+     78
+    ],
+    [
+     "화염파",
+     93,
+     74
+    ]
+   ]
+  },
+  {
+   "n": "5장",
+   "f": 54,
+   "t": 60,
+   "act": 5,
+   "total": 185,
+   "best": {
+    "ts": "2026-12-31T14:32:45.547Z",
+    "run": "Duelist-Knight-1f4sq3d",
+    "kind": "level-run",
+    "engine": "1f4sq3d",
+    "data": "1.75.37",
+    "assume": {
+     "travelAt100": 110,
+     "aoeTargets": {
+      "area": 4,
+      "projectile": 2.5,
+      "single": 1.2
+     },
+     "attackersShare": 0.5,
+     "bossUptime": 0.7,
+     "shrineAtlas": 1.5,
+     "recentSec": 4,
+     "groundChance": 0.25,
+     "chargePerKill": {
+      "normal": 0.5,
+      "magic": 1,
+      "rare": 4,
+      "unique": 8
+     },
+     "actCount": {
+      "normal": [
+       250,
+       400
+      ],
+      "magic": [
+       8,
+       14
+      ],
+      "rare": [
+       2,
+       4
+      ],
+      "shrine": [
+       0,
+       1.2
+      ]
+     }
+    },
+    "cls": "Duelist",
+    "asc": 6,
+    "seg": 4,
+    "segName": "5장",
+    "from": 54,
+    "lv": 60,
+    "area": "5장",
+    "main": "Viper's Bite",
+    "mainKo": "독사의 이빨",
+    "seeds": [
+     11,
+     22,
+     33
+    ],
+    "weapon": "dagger",
+    "defense": "life",
+    "tree": "엔진 기본 패시브",
+    "dps": 204105,
+    "life": 1518,
+    "es": 0,
+    "res": [
+     75,
+     75,
+     75,
+     75
+    ],
+    "resGap": 0,
+    "clear": 48,
+    "taken": 340,
+    "big": 0,
+    "score": 48,
+    "sup": [
+     "Deadly Poison II",
+     "Brutality II",
+     "Concentrated Area",
+     "Heft"
+    ],
+    "helpers": [
+     [
+      "Despair",
+      [
+       "Ritualistic Curse",
+       "Abiding Hex",
+       "Heightened Curse",
+       "Decaying Hex"
+      ]
+     ],
+     [
+      "Infernal Cry",
+      [
+       "Enraged Warcry II",
+       "Corrupting Cry II",
+       "Echoing Cry",
+       "Armour Implosion"
+      ]
+     ],
+     [
+      "Whispers of the Damned",
+      [
+       "Enraged Warcry II",
+       "Corrupting Cry II",
+       "Echoing Cry",
+       "Overpowering Fury"
+      ]
+     ],
+     [
+      "Ancestral Cry",
+      [
+       "Corrupting Cry II",
+       "Raging Cry",
+       "Armour Implosion",
+       "Overpowering Fury"
+      ]
+     ],
+     [
+      "Shroud",
+      [
+       "Heavy Swing",
+       "Rage III",
+       "Rapid Attacks II",
+       "Pure Brutality"
+      ]
+     ]
+    ],
+    "spirit": [
+     "Herald of Plague",
+     "Withering Presence",
+     "Plague Bearer",
+     "Wind Dancer",
+     "Jagged Edge"
+    ],
+    "uniques": [
+     [
+      "Belt",
+      "Mageblood"
+     ]
+    ],
+    "squire": false,
+    "squireCalc": false,
+    "passives": 81,
+    "gains": [
+     [
+      "ail",
+      0.08
+     ],
+     [
+      "boss",
+      0.133
+     ],
+     [
+      "rage",
+      0.308
+     ]
+    ],
+    "ms": 1184
+   },
+   "top": [
+    [
+     "독사의 이빨",
+     48,
+     48
+    ],
+    [
+     "번개 차원 이동",
+     51,
+     51
+    ],
+    [
+     "맹독 타격",
+     51,
+     51
+    ],
+    [
+     "신들의 망치",
+     51,
+     51
+    ],
+    [
+     "살아있는 폭탄",
+     52,
+     52
+    ],
+    [
+     "뼈 박살",
+     53,
+     53
+    ],
+    [
+     "지진",
+     54,
+     54
+    ],
+    [
+     "지면 분쇄",
+     54,
+     54
+    ],
+    [
+     "불씨 일제 사격",
+     54,
+     54
+    ],
+    [
+     "쇄도",
+     56,
+     56
+    ]
+   ]
+  },
+  {
+   "n": "6장",
+   "f": 61,
+   "t": 64,
+   "act": 6,
+   "total": 185,
+   "best": {
+    "ts": "2026-12-31T14:34:51.738Z",
+    "run": "Duelist-Knight-1f4sq3d",
+    "kind": "level-run",
+    "engine": "1f4sq3d",
+    "data": "1.75.37",
+    "assume": {
+     "travelAt100": 110,
+     "aoeTargets": {
+      "area": 4,
+      "projectile": 2.5,
+      "single": 1.2
+     },
+     "attackersShare": 0.5,
+     "bossUptime": 0.7,
+     "shrineAtlas": 1.5,
+     "recentSec": 4,
+     "groundChance": 0.25,
+     "chargePerKill": {
+      "normal": 0.5,
+      "magic": 1,
+      "rare": 4,
+      "unique": 8
+     },
+     "actCount": {
+      "normal": [
+       250,
+       400
+      ],
+      "magic": [
+       8,
+       14
+      ],
+      "rare": [
+       2,
+       4
+      ],
+      "shrine": [
+       0,
+       1.2
+      ]
+     }
+    },
+    "cls": "Duelist",
+    "asc": 6,
+    "seg": 5,
+    "segName": "6장",
+    "from": 61,
+    "lv": 64,
+    "area": "6장",
+    "main": "Hammer of the Gods",
+    "mainKo": "신들의 망치",
+    "seeds": [
+     11,
+     22,
+     33
+    ],
+    "weapon": "mace2",
+    "defense": "life",
+    "tree": "엔진 기본 패시브",
+    "dps": 123613,
+    "life": 1903,
+    "es": 0,
+    "res": [
+     75,
+     75,
+     75,
+     75
+    ],
+    "resGap": 0,
+    "clear": 61,
+    "taken": 1114,
+    "big": 0.439,
+    "score": 65,
+    "sup": [
+     "Concentrated Area",
+     "Close Combat II",
+     "Heavy Swing",
+     "Brutality II"
+    ],
+    "helpers": [
+     [
+      "Seismic Cry",
+      [
+       "Enraged Warcry II",
+       "Corrupting Cry II",
+       "Echoing Cry",
+       "Armour Implosion"
+      ]
+     ],
+     [
+      "Infernal Cry",
+      [
+       "Enraged Warcry II",
+       "Corrupting Cry II",
+       "Echoing Cry",
+       "Armour Implosion"
+      ]
+     ],
+     [
+      "Leap Slam",
+      [
+       "Heavy Swing",
+       "Rage III",
+       "Rapid Attacks II",
+       "Pure Brutality"
+      ]
+     ],
+     [
+      "Ancestral Cry",
+      [
+       "Corrupting Cry II",
+       "Raging Cry",
+       "Armour Implosion",
+       "Overpowering Fury"
+      ]
+     ],
+     [
+      "Intimidate",
+      [
+       "Enraged Warcry II",
+       "Corrupting Cry II",
+       "Echoing Cry",
+       "Armour Implosion"
+      ]
+     ],
+     [
+      "Stampede",
+      [
+       "Heavy Swing",
+       "Rage III",
+       "Rapid Attacks II",
+       "Pure Brutality"
+      ]
+     ]
+    ],
+    "spirit": [
+     "Wind Dancer",
+     "Scavenged Plating"
+    ],
+    "uniques": [
+     [
+      "Belt",
+      "Mageblood"
+     ]
+    ],
+    "squire": false,
+    "squireCalc": false,
+    "passives": 87,
+    "gains": [
+     [
+      "hs",
+      0.303
+     ],
+     [
+      "rage",
+      0.301
+     ]
+    ],
+    "ms": 892
+   },
+   "top": [
+    [
+     "신들의 망치",
+     65,
+     61
+    ],
+    [
+     "뼈 박살",
+     71,
+     66
+    ],
+    [
+     "지면 분쇄",
+     73,
+     66
+    ],
+    [
+     "지진",
+     74,
+     66
+    ],
+    [
+     "번개 차원 이동",
+     78,
+     58
+    ],
+    [
+     "초과 충전 강타",
+     79,
+     77
+    ],
+    [
+     "쇄도",
+     79,
+     71
+    ],
+    [
+     "살아있는 폭탄",
+     82,
+     64
+    ],
+    [
+     "가스 화살",
+     83,
+     72
+    ],
+    [
+     "독사의 이빨",
+     83,
+     54
+    ]
+   ]
+  },
+  {
+   "n": "엔드게임 시작",
+   "f": 65,
+   "t": 80,
+   "tier": 8,
+   "total": 185,
+   "best": {
+    "ts": "2026-12-31T14:40:15.784Z",
+    "run": "Duelist-Knight-1f4sq3d",
+    "kind": "level-run",
+    "engine": "1f4sq3d",
+    "data": "1.75.37",
+    "assume": {
+     "travelAt100": 110,
+     "aoeTargets": {
+      "area": 4,
+      "projectile": 2.5,
+      "single": 1.2
+     },
+     "attackersShare": 0.5,
+     "bossUptime": 0.7,
+     "shrineAtlas": 1.5,
+     "recentSec": 4,
+     "groundChance": 0.25,
+     "chargePerKill": {
+      "normal": 0.5,
+      "magic": 1,
+      "rare": 4,
+      "unique": 8
+     },
+     "actCount": {
+      "normal": [
+       250,
+       400
+      ],
+      "magic": [
+       8,
+       14
+      ],
+      "rare": [
+       2,
+       4
+      ],
+      "shrine": [
+       0,
+       1.2
+      ]
+     }
+    },
+    "cls": "Duelist",
+    "asc": 8,
+    "seg": 6,
+    "segName": "엔드게임 시작",
+    "from": 65,
+    "lv": 80,
+    "area": "8티어 맵",
+    "main": "Viper's Bite",
+    "mainKo": "독사의 이빨",
+    "seeds": [
+     11,
+     22,
+     33
+    ],
+    "weapon": "dagger",
+    "defense": "life",
+    "tree": "엔진 기본 패시브",
+    "dps": 540235,
+    "life": 1758,
+    "es": 0,
+    "res": [
+     75,
+     75,
+     75,
+     75
+    ],
+    "resGap": 0,
+    "clear": 103,
+    "taken": 8674,
+    "big": 0.055,
+    "score": 103,
+    "sup": [
+     "Deadly Poison II",
+     "Brutality II",
+     "Close Combat II",
+     "Heft",
+     "Concentrated Area"
+    ],
+    "helpers": [
+     [
+      "Despair",
+      [
+       "Ritualistic Curse",
+       "Abiding Hex",
+       "Heightened Curse",
+       "Decaying Hex",
+       "Cursed Ground"
+      ]
+     ],
+     [
+      "Infernal Cry",
+      [
+       "Enraged Warcry II",
+       "Corrupting Cry II",
+       "Echoing Cry",
+       "Armour Implosion",
+       "Overpowering Fury"
+      ]
+     ],
+     [
+      "Whispers of the Damned",
+      [
+       "Enraged Warcry II",
+       "Corrupting Cry II",
+       "Echoing Cry",
+       "Overpowering Fury",
+       "Second Wind III"
+      ]
+     ],
+     [
+      "Ancestral Cry",
+      [
+       "Corrupting Cry II",
+       "Raging Cry",
+       "Armour Implosion",
+       "Overpowering Fury",
+       "Battershout"
+      ]
+     ],
+     [
+      "Shroud",
+      [
+       "Heavy Swing",
+       "Rage III",
+       "Rapid Attacks II",
+       "Pure Brutality",
+       "Heft"
+      ]
+     ]
+    ],
+    "spirit": [
+     "Herald of Plague",
+     "Withering Presence",
+     "Plague Bearer",
+     "Wind Dancer",
+     "Jagged Edge"
+    ],
+    "uniques": [
+     [
+      "Belt",
+      "Mageblood"
+     ]
+    ],
+    "squire": true,
+    "squireCalc": false,
+    "passives": 103,
+    "gains": [
+     [
+      "ail",
+      0.145
+     ],
+     [
+      "boss",
+      0.113
+     ],
+     [
+      "flk",
+      0.099
+     ],
+     [
+      "rage",
+      0.309
+     ]
+    ],
+    "ms": 1842
+   },
+   "top": [
+    [
+     "독사의 이빨",
+     103,
+     103
+    ],
+    [
+     "번개 차원 이동",
+     106,
+     106
+    ],
+    [
+     "맹독 타격",
+     112,
+     112
+    ],
+    [
+     "살아있는 폭탄",
+     115,
+     115
+    ],
+    [
+     "신들의 망치",
+     118,
+     118
+    ],
+    [
+     "시체 폭발",
+     121,
+     121
+    ],
+    [
+     "뼈 박살",
+     122,
+     122
+    ],
+    [
+     "산산조각",
+     130,
+     130
+    ],
+    [
+     "쇄도",
+     132,
+     132
+    ],
+    [
+     "지면 분쇄",
+     133,
+     133
+    ]
+   ]
+  },
+  {
+   "n": "15티어 맵",
+   "f": 81,
+   "t": 95,
+   "tier": 15,
+   "total": 185,
+   "best": {
+    "ts": "2026-12-31T14:44:57.147Z",
+    "run": "Duelist-Knight-1f4sq3d",
+    "kind": "level-run",
+    "engine": "1f4sq3d",
+    "data": "1.75.37",
+    "assume": {
+     "travelAt100": 110,
+     "aoeTargets": {
+      "area": 4,
+      "projectile": 2.5,
+      "single": 1.2
+     },
+     "attackersShare": 0.5,
+     "bossUptime": 0.7,
+     "shrineAtlas": 1.5,
+     "recentSec": 4,
+     "groundChance": 0.25,
+     "chargePerKill": {
+      "normal": 0.5,
+      "magic": 1,
+      "rare": 4,
+      "unique": 8
+     },
+     "actCount": {
+      "normal": [
+       250,
+       400
+      ],
+      "magic": [
+       8,
+       14
+      ],
+      "rare": [
+       2,
+       4
+      ],
+      "shrine": [
+       0,
+       1.2
+      ]
+     }
+    },
+    "cls": "Duelist",
+    "asc": 8,
+    "seg": 7,
+    "segName": "15티어 맵",
+    "from": 81,
+    "lv": 95,
+    "area": "15티어 맵",
+    "main": "Viper's Bite",
+    "mainKo": "독사의 이빨",
+    "seeds": [
+     11,
+     22,
+     33
+    ],
+    "weapon": "dagger",
+    "defense": "life",
+    "tree": "엔진 기본 패시브",
+    "dps": 903561,
+    "life": 1948,
+    "es": 0,
+    "res": [
+     75,
+     75,
+     75,
+     75
+    ],
+    "resGap": 0,
+    "clear": 107,
+    "taken": 14544,
+    "big": 0.067,
+    "score": 107,
+    "sup": [
+     "Deadly Poison II",
+     "Brutality II",
+     "Close Combat II",
+     "Heft",
+     "Concentrated Area"
+    ],
+    "helpers": [
+     [
+      "Despair",
+      [
+       "Ritualistic Curse",
+       "Abiding Hex",
+       "Heightened Curse",
+       "Decaying Hex",
+       "Cursed Ground"
+      ]
+     ],
+     [
+      "Infernal Cry",
+      [
+       "Enraged Warcry II",
+       "Corrupting Cry II",
+       "Echoing Cry",
+       "Armour Implosion",
+       "Overpowering Fury"
+      ]
+     ],
+     [
+      "Whispers of the Damned",
+      [
+       "Enraged Warcry II",
+       "Corrupting Cry II",
+       "Echoing Cry",
+       "Overpowering Fury",
+       "Second Wind III"
+      ]
+     ],
+     [
+      "Ancestral Cry",
+      [
+       "Corrupting Cry II",
+       "Raging Cry",
+       "Armour Implosion",
+       "Overpowering Fury",
+       "Battershout"
+      ]
+     ],
+     [
+      "Shroud",
+      [
+       "Heavy Swing",
+       "Rage III",
+       "Rapid Attacks II",
+       "Pure Brutality",
+       "Heft"
+      ]
+     ]
+    ],
+    "spirit": [
+     "Herald of Plague",
+     "Withering Presence",
+     "Plague Bearer",
+     "Wind Dancer",
+     "Jagged Edge"
+    ],
+    "uniques": [
+     [
+      "Belt",
+      "Mageblood"
+     ]
+    ],
+    "squire": true,
+    "squireCalc": false,
+    "passives": 118,
+    "gains": [
+     [
+      "ail",
+      0.072
+     ],
+     [
+      "boss",
+      0.12
+     ],
+     [
+      "rage",
+      0.308
+     ]
+    ],
+    "ms": 1802
+   },
+   "top": [
+    [
+     "독사의 이빨",
+     107,
+     107
+    ],
+    [
+     "번개 차원 이동",
+     115,
+     115
+    ],
+    [
+     "시체 폭발",
+     124,
+     124
+    ],
+    [
+     "살아있는 폭탄",
+     124,
+     124
+    ],
+    [
+     "신들의 망치",
+     131,
+     124
+    ],
+    [
+     "피 묻은 칼날",
+     138,
+     131
+    ],
+    [
+     "지면 분쇄",
+     145,
+     145
+    ],
+    [
+     "맹독 타격",
+     146,
+     118
+    ],
+    [
+     "뼈 박살",
+     156,
+     156
+    ],
+    [
+     "포식",
+     157,
+     157
+    ]
+   ]
+  }
+ ]
+}

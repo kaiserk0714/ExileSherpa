@@ -1,0 +1,2845 @@
+{
+ "run": "Duelist-Knight-guide-1f4sq3d",
+ "engine": "1f4sq3d",
+ "data": "1.75.37",
+ "at": "2026-12-31T15:04:51.388Z",
+ "segments": [
+  {
+   "n": "1장 시작",
+   "f": 1,
+   "t": 5,
+   "act": 1,
+   "total": 39,
+   "best": {
+    "ts": "2026-12-31T14:46:22.055Z",
+    "run": "Duelist-Knight-guide-1f4sq3d",
+    "kind": "level-run",
+    "preset": "guide",
+    "engine": "1f4sq3d",
+    "data": "1.75.37",
+    "assume": {
+     "travelAt100": 110,
+     "aoeTargets": {
+      "area": 4,
+      "projectile": 2.5,
+      "single": 1.2
+     },
+     "attackersShare": 0.5,
+     "bossUptime": 0.7,
+     "shrineAtlas": 1.5,
+     "recentSec": 4,
+     "groundChance": 0.25,
+     "chargePerKill": {
+      "normal": 0.5,
+      "magic": 1,
+      "rare": 4,
+      "unique": 8
+     },
+     "actCount": {
+      "normal": [
+       250,
+       400
+      ],
+      "magic": [
+       8,
+       14
+      ],
+      "rare": [
+       2,
+       4
+      ],
+      "shrine": [
+       0,
+       1.2
+      ]
+     }
+    },
+    "cls": "Duelist",
+    "asc": 0,
+    "seg": 0,
+    "segName": "1장 시작",
+    "from": 1,
+    "lv": 5,
+    "area": "1장",
+    "main": "Earthquake",
+    "mainKo": "지진",
+    "seeds": [
+     11,
+     22,
+     33
+    ],
+    "weapon": "mace2",
+    "defense": "life",
+    "treeLabel": "엔진 기본 패시브",
+    "dps": 619,
+    "life": 254,
+    "es": 0,
+    "res": [
+     16,
+     26,
+     24,
+     0
+    ],
+    "resGap": 196.5,
+    "clear": 75,
+    "taken": 35,
+    "big": 0,
+    "score": 222,
+    "sup": [
+     "Concentrated Area",
+     "Brutality I"
+    ],
+    "helpers": [],
+    "spirit": [],
+    "uniques": [
+     [
+      "Weapon 1",
+      "Hrimnor's Hymn"
+     ]
+    ],
+    "squire": false,
+    "squireCalc": false,
+    "tree": [
+     59915,
+     2455,
+     48588,
+     13081,
+     44605,
+     8092
+    ],
+    "ascNodes": [],
+    "gearSlots": [
+     [
+      "Weapon 1",
+      "무기",
+      "Two Hand Mace|"
+     ],
+     [
+      "Helmet",
+      "투구",
+      "Helmet|Armour/Evasion"
+     ],
+     [
+      "Body Armour",
+      "갑옷",
+      "Body Armour|Armour/Evasion"
+     ],
+     [
+      "Gloves",
+      "장갑",
+      "Gloves|Armour/Evasion"
+     ],
+     [
+      "Boots",
+      "장화",
+      "Boots|Armour/Evasion"
+     ],
+     [
+      "Amulet",
+      "목걸이",
+      "Amulet|"
+     ],
+     [
+      "Ring 1",
+      "반지",
+      "Ring|"
+     ],
+     [
+      "Ring 2",
+      "반지",
+      "Ring|"
+     ],
+     [
+      "Belt",
+      "허리띠",
+      "Belt|"
+     ]
+    ],
+    "passives": 6,
+    "gains": [],
+    "ms": 427
+   },
+   "top": [
+    [
+     "지진",
+     222,
+     75
+    ],
+    [
+     "몰려오는 강타",
+     247,
+     83
+    ],
+    [
+     "뼈 박살",
+     253,
+     85
+    ],
+    [
+     "폭발 창",
+     258,
+     85
+    ],
+    [
+     "충전 베기",
+     292,
+     93
+    ],
+    [
+     "맹독 타격",
+     293,
+     96
+    ],
+    [
+     "얼어붙은 궤적",
+     300,
+     96
+    ],
+    [
+     "모래 휩쓸기",
+     303,
+     102
+    ],
+    [
+     "분개한 강타",
+     312,
+     102
+    ],
+    [
+     "교전",
+     316,
+     107
+    ]
+   ]
+  },
+  {
+   "n": "1장",
+   "f": 6,
+   "t": 13,
+   "act": 1,
+   "total": 69,
+   "best": {
+    "ts": "2026-12-31T14:46:50.841Z",
+    "run": "Duelist-Knight-guide-1f4sq3d",
+    "kind": "level-run",
+    "preset": "guide",
+    "engine": "1f4sq3d",
+    "data": "1.75.37",
+    "assume": {
+     "travelAt100": 110,
+     "aoeTargets": {
+      "area": 4,
+      "projectile": 2.5,
+      "single": 1.2
+     },
+     "attackersShare": 0.5,
+     "bossUptime": 0.7,
+     "shrineAtlas": 1.5,
+     "recentSec": 4,
+     "groundChance": 0.25,
+     "chargePerKill": {
+      "normal": 0.5,
+      "magic": 1,
+      "rare": 4,
+      "unique": 8
+     },
+     "actCount": {
+      "normal": [
+       250,
+       400
+      ],
+      "magic": [
+       8,
+       14
+      ],
+      "rare": [
+       2,
+       4
+      ],
+      "shrine": [
+       0,
+       1.2
+      ]
+     }
+    },
+    "cls": "Duelist",
+    "asc": 0,
+    "seg": 1,
+    "segName": "1장",
+    "from": 6,
+    "lv": 13,
+    "area": "1장",
+    "main": "Pestilent Volley",
+    "mainKo": "전염성 사격 공세",
+    "seeds": [
+     11,
+     22,
+     33
+    ],
+    "weapon": "dagger",
+    "defense": "life",
+    "treeLabel": "엔진 기본 패시브",
+    "dps": 934,
+    "life": 367,
+    "es": 0,
+    "res": [
+     36,
+     46,
+     49,
+     0
+    ],
+    "resGap": 131.5,
+    "clear": 74,
+    "taken": 408,
+    "big": 0.055,
+    "score": 171,
+    "sup": [
+     "Concentrated Area",
+     "Rapid Attacks I"
+    ],
+    "helpers": [
+     [
+      "Intimidate",
+      []
+     ],
+     [
+      "Shroud",
+      [
+       "Rage I",
+       "Rapid Attacks I"
+      ]
+     ]
+    ],
+    "spirit": [
+     "Withering Presence",
+     "Plague Bearer",
+     "Wind Dancer"
+    ],
+    "uniques": [
+     [
+      "Body Armour",
+      "Skin of the Loyal"
+     ],
+     [
+      "Gloves",
+      "Treefingers"
+     ]
+    ],
+    "squire": false,
+    "squireCalc": false,
+    "tree": [
+     59915,
+     2455,
+     48588,
+     13081,
+     44605,
+     59881,
+     28556,
+     16489,
+     10909,
+     33053,
+     4844,
+     58013,
+     50795,
+     17726,
+     11826,
+     48401,
+     35987
+    ],
+    "ascNodes": [],
+    "gearSlots": [
+     [
+      "Weapon 1",
+      "무기",
+      "Dagger|"
+     ],
+     [
+      "Weapon 2",
+      "무기",
+      "Dagger|"
+     ],
+     [
+      "Helmet",
+      "투구",
+      "Helmet|Armour/Evasion"
+     ],
+     [
+      "Body Armour",
+      "갑옷",
+      "Body Armour|Armour/Evasion"
+     ],
+     [
+      "Gloves",
+      "장갑",
+      "Gloves|Armour/Evasion"
+     ],
+     [
+      "Boots",
+      "장화",
+      "Boots|Armour/Evasion"
+     ],
+     [
+      "Amulet",
+      "목걸이",
+      "Amulet|"
+     ],
+     [
+      "Ring 1",
+      "반지",
+      "Ring|"
+     ],
+     [
+      "Ring 2",
+      "반지",
+      "Ring|"
+     ],
+     [
+      "Belt",
+      "허리띠",
+      "Belt|"
+     ]
+    ],
+    "passives": 17,
+    "gains": [
+     [
+      "rage",
+      0.3
+     ]
+    ],
+    "ms": 401
+   },
+   "top": [
+    [
+     "전염성 사격 공세",
+     171,
+     74
+    ],
+    [
+     "뼈 박살",
+     206,
+     75
+    ],
+    [
+     "폭발 창",
+     209,
+     76
+    ],
+    [
+     "날개 돌풍",
+     214,
+     78
+    ],
+    [
+     "서리의 송곳니",
+     215,
+     81
+    ],
+    [
+     "지진",
+     223,
+     81
+    ],
+    [
+     "살아있는 폭탄",
+     225,
+     82
+    ],
+    [
+     "저격",
+     227,
+     83
+    ],
+    [
+     "폭풍의 종",
+     228,
+     83
+    ],
+    [
+     "얼어붙은 궤적",
+     229,
+     84
+    ]
+   ]
+  },
+  {
+   "n": "1~2장",
+   "f": 14,
+   "t": 21,
+   "act": 2,
+   "total": 100,
+   "best": {
+    "ts": "2026-12-31T14:47:23.264Z",
+    "run": "Duelist-Knight-guide-1f4sq3d",
+    "kind": "level-run",
+    "preset": "guide",
+    "engine": "1f4sq3d",
+    "data": "1.75.37",
+    "assume": {
+     "travelAt100": 110,
+     "aoeTargets": {
+      "area": 4,
+      "projectile": 2.5,
+      "single": 1.2
+     },
+     "attackersShare": 0.5,
+     "bossUptime": 0.7,
+     "shrineAtlas": 1.5,
+     "recentSec": 4,
+     "groundChance": 0.25,
+     "chargePerKill": {
+      "normal": 0.5,
+      "magic": 1,
+      "rare": 4,
+      "unique": 8
+     },
+     "actCount": {
+      "normal": [
+       250,
+       400
+      ],
+      "magic": [
+       8,
+       14
+      ],
+      "rare": [
+       2,
+       4
+      ],
+      "shrine": [
+       0,
+       1.2
+      ]
+     }
+    },
+    "cls": "Duelist",
+    "asc": 0,
+    "seg": 2,
+    "segName": "1~2장",
+    "from": 14,
+    "lv": 21,
+    "area": "2장",
+    "main": "Perforate",
+    "mainKo": "천공",
+    "seeds": [
+     11,
+     22,
+     33
+    ],
+    "weapon": "sword2",
+    "defense": "life",
+    "treeLabel": "엔진 기본 패시브",
+    "dps": 3356,
+    "life": 652,
+    "es": 0,
+    "res": [
+     42,
+     52,
+     55,
+     10
+    ],
+    "resGap": 108.5,
+    "clear": 87,
+    "taken": 639,
+    "big": 0.058,
+    "score": 181,
+    "sup": [
+     "Concentrated Area",
+     "Brutality II"
+    ],
+    "helpers": [
+     [
+      "Infernal Cry",
+      []
+     ],
+     [
+      "Intimidate",
+      []
+     ],
+     [
+      "Rending Dash",
+      [
+       "Rage I",
+       "Rapid Attacks I"
+      ]
+     ]
+    ],
+    "spirit": [
+     "Herald of Blood",
+     "Seething Metal",
+     "Wind Dancer",
+     "War Banner"
+    ],
+    "uniques": [],
+    "squire": false,
+    "squireCalc": false,
+    "tree": [
+     59915,
+     2455,
+     48588,
+     13081,
+     44605,
+     8092,
+     59028,
+     41210,
+     43578,
+     49657,
+     63526,
+     28370,
+     14997,
+     47856,
+     32561,
+     51825,
+     9164,
+     25513,
+     7628,
+     36170,
+     53853,
+     58109,
+     17686,
+     43575,
+     41512,
+     53996,
+     49280,
+     28693
+    ],
+    "ascNodes": [],
+    "gearSlots": [
+     [
+      "Weapon 1",
+      "무기",
+      "Two Hand Sword|"
+     ],
+     [
+      "Helmet",
+      "투구",
+      "Helmet|Armour/Evasion"
+     ],
+     [
+      "Body Armour",
+      "갑옷",
+      "Body Armour|Armour/Evasion"
+     ],
+     [
+      "Gloves",
+      "장갑",
+      "Gloves|Armour/Evasion"
+     ],
+     [
+      "Boots",
+      "장화",
+      "Boots|Armour/Evasion"
+     ],
+     [
+      "Amulet",
+      "목걸이",
+      "Amulet|"
+     ],
+     [
+      "Ring 1",
+      "반지",
+      "Ring|"
+     ],
+     [
+      "Ring 2",
+      "반지",
+      "Ring|"
+     ],
+     [
+      "Belt",
+      "허리띠",
+      "Belt|"
+     ]
+    ],
+    "passives": 28,
+    "gains": [
+     [
+      "ban",
+      0.255
+     ],
+     [
+      "rage",
+      0.306
+     ]
+    ],
+    "ms": 501
+   },
+   "top": [
+    [
+     "천공",
+     181,
+     87
+    ],
+    [
+     "뼈 박살",
+     191,
+     91
+    ],
+    [
+     "날개 돌풍",
+     199,
+     98
+    ],
+    [
+     "폭풍의 창",
+     207,
+     103
+    ],
+    [
+     "폭풍의 종",
+     213,
+     102
+    ],
+    [
+     "포식",
+     216,
+     106
+    ],
+    [
+     "전염성 사격 공세",
+     216,
+     103
+    ],
+    [
+     "신속한 공격",
+     217,
+     108
+    ],
+    [
+     "저격",
+     217,
+     104
+    ],
+    [
+     "폭발 창",
+     219,
+     109
+    ]
+   ]
+  },
+  {
+   "n": "2장",
+   "f": 22,
+   "t": 30,
+   "act": 2,
+   "total": 123,
+   "best": {
+    "ts": "2026-12-31T14:47:36.711Z",
+    "run": "Duelist-Knight-guide-1f4sq3d",
+    "kind": "level-run",
+    "preset": "guide",
+    "engine": "1f4sq3d",
+    "data": "1.75.37",
+    "assume": {
+     "travelAt100": 110,
+     "aoeTargets": {
+      "area": 4,
+      "projectile": 2.5,
+      "single": 1.2
+     },
+     "attackersShare": 0.5,
+     "bossUptime": 0.7,
+     "shrineAtlas": 1.5,
+     "recentSec": 4,
+     "groundChance": 0.25,
+     "chargePerKill": {
+      "normal": 0.5,
+      "magic": 1,
+      "rare": 4,
+      "unique": 8
+     },
+     "actCount": {
+      "normal": [
+       250,
+       400
+      ],
+      "magic": [
+       8,
+       14
+      ],
+      "rare": [
+       2,
+       4
+      ],
+      "shrine": [
+       0,
+       1.2
+      ]
+     }
+    },
+    "cls": "Duelist",
+    "asc": 2,
+    "seg": 3,
+    "segName": "2장",
+    "from": 22,
+    "lv": 30,
+    "area": "2장",
+    "main": "Boneshatter",
+    "mainKo": "뼈 박살",
+    "seeds": [
+     11,
+     22,
+     33
+    ],
+    "weapon": "mace2",
+    "defense": "life",
+    "treeLabel": "엔진 기본 패시브",
+    "dps": 6274,
+    "life": 928,
+    "es": 0,
+    "res": [
+     75,
+     75,
+     75,
+     10
+    ],
+    "resGap": 32.5,
+    "clear": 91,
+    "taken": 756,
+    "big": 0.036,
+    "score": 121,
+    "sup": [
+     "Concentrated Area",
+     "Brutality II",
+     "Rapid Attacks I"
+    ],
+    "helpers": [
+     [
+      "Infernal Cry",
+      []
+     ],
+     [
+      "Leap Slam",
+      [
+       "Rage I",
+       "Rapid Attacks I",
+       "Brutality II"
+      ]
+     ],
+     [
+      "Intimidate",
+      []
+     ]
+    ],
+    "spirit": [
+     "Wind Dancer"
+    ],
+    "uniques": [],
+    "squire": false,
+    "squireCalc": false,
+    "tree": [
+     59915,
+     97,
+     14254,
+     13081,
+     44605,
+     8092,
+     59028,
+     41210,
+     43578,
+     49657,
+     58109,
+     17686,
+     43575,
+     41512,
+     63526,
+     28370,
+     14997,
+     47856,
+     32561,
+     51825,
+     9164,
+     25513,
+     7628,
+     36170,
+     53853,
+     41646,
+     14091,
+     23993,
+     42981,
+     11753,
+     59281,
+     1221,
+     35743,
+     62237,
+     52442,
+     34061,
+     56910,
+     53996,
+     2455,
+     48588
+    ],
+    "ascNodes": [
+     55891,
+     39210
+    ],
+    "gearSlots": [
+     [
+      "Weapon 1",
+      "무기",
+      "Two Hand Mace|"
+     ],
+     [
+      "Helmet",
+      "투구",
+      "Helmet|Armour/Evasion"
+     ],
+     [
+      "Body Armour",
+      "갑옷",
+      "Body Armour|Armour/Evasion"
+     ],
+     [
+      "Gloves",
+      "장갑",
+      "Gloves|Armour/Evasion"
+     ],
+     [
+      "Boots",
+      "장화",
+      "Boots|Armour/Evasion"
+     ],
+     [
+      "Amulet",
+      "목걸이",
+      "Amulet|"
+     ],
+     [
+      "Ring 1",
+      "반지",
+      "Ring|"
+     ],
+     [
+      "Ring 2",
+      "반지",
+      "Ring|"
+     ],
+     [
+      "Belt",
+      "허리띠",
+      "Belt|"
+     ]
+    ],
+    "passives": 40,
+    "gains": [
+     [
+      "rage",
+      0.301
+     ]
+    ],
+    "ms": 457
+   },
+   "top": [
+    [
+     "뼈 박살",
+     121,
+     91
+    ],
+    [
+     "빙하 창",
+     125,
+     86
+    ],
+    [
+     "저격",
+     129,
+     87
+    ],
+    [
+     "천공",
+     134,
+     90
+    ],
+    [
+     "착취 타격",
+     136,
+     92
+    ],
+    [
+     "날개 돌풍",
+     137,
+     103
+    ],
+    [
+     "얼음 타격",
+     138,
+     104
+    ],
+    [
+     "폭풍의 종",
+     138,
+     104
+    ],
+    [
+     "완벽한 타격",
+     141,
+     107
+    ],
+    [
+     "폭풍 파도",
+     145,
+     109
+    ]
+   ]
+  },
+  {
+   "n": "2~3장",
+   "f": 31,
+   "t": 40,
+   "act": 3,
+   "total": 144,
+   "best": {
+    "ts": "2026-12-31T14:49:30.404Z",
+    "run": "Duelist-Knight-guide-1f4sq3d",
+    "kind": "level-run",
+    "preset": "guide",
+    "engine": "1f4sq3d",
+    "data": "1.75.37",
+    "assume": {
+     "travelAt100": 110,
+     "aoeTargets": {
+      "area": 4,
+      "projectile": 2.5,
+      "single": 1.2
+     },
+     "attackersShare": 0.5,
+     "bossUptime": 0.7,
+     "shrineAtlas": 1.5,
+     "recentSec": 4,
+     "groundChance": 0.25,
+     "chargePerKill": {
+      "normal": 0.5,
+      "magic": 1,
+      "rare": 4,
+      "unique": 8
+     },
+     "actCount": {
+      "normal": [
+       250,
+       400
+      ],
+      "magic": [
+       8,
+       14
+      ],
+      "rare": [
+       2,
+       4
+      ],
+      "shrine": [
+       0,
+       1.2
+      ]
+     }
+    },
+    "cls": "Duelist",
+    "asc": 2,
+    "seg": 4,
+    "segName": "2~3장",
+    "from": 31,
+    "lv": 40,
+    "area": "3장",
+    "main": "Oil Barrage",
+    "mainKo": "기름 포화",
+    "seeds": [
+     11,
+     22,
+     33
+    ],
+    "weapon": "talisman",
+    "defense": "life",
+    "treeLabel": "엔진 기본 패시브",
+    "dps": 12532,
+    "life": 1264,
+    "es": 0,
+    "res": [
+     75,
+     75,
+     75,
+     22
+    ],
+    "resGap": 26.5,
+    "clear": 73,
+    "taken": 836,
+    "big": 0.098,
+    "score": 92,
+    "sup": [
+     "Brutality II",
+     "Concentrated Area",
+     "Heavy Projectiles II"
+    ],
+    "helpers": [
+     [
+      "Ferocious Roar",
+      [
+       "Corrupting Cry I",
+       "Overpowering Fury",
+       "Battershout"
+      ]
+     ],
+     [
+      "Arctic Howl",
+      [
+       "Corrupting Cry I",
+       "Ice Bite II",
+       "Armour Implosion"
+      ]
+     ],
+     [
+      "Intimidate",
+      [
+       "Corrupting Cry I",
+       "Armour Implosion",
+       "Overpowering Fury"
+      ]
+     ],
+     [
+      "Lightning Warp",
+      [
+       "Rapid Casting I",
+       "Considered Casting",
+       "Magnified Area II"
+      ]
+     ],
+     [
+      "Pounce",
+      [
+       "Cooldown Recovery I",
+       "Rage I",
+       "Magnified Area II"
+      ]
+     ]
+    ],
+    "spirit": [
+     "Savage Fury",
+     "Wind Dancer",
+     "War Banner"
+    ],
+    "uniques": [
+     [
+      "Body Armour",
+      "Skin of the Loyal"
+     ]
+    ],
+    "squire": false,
+    "squireCalc": false,
+    "tree": [
+     59915,
+     2455,
+     48588,
+     13081,
+     44605,
+     59881,
+     28556,
+     16489,
+     10909,
+     48401,
+     35987,
+     29843,
+     20831,
+     33053,
+     4844,
+     58013,
+     50795,
+     17726,
+     11826,
+     19470,
+     10053,
+     50328,
+     28992,
+     22795,
+     42781,
+     13783,
+     30695,
+     54417,
+     49657,
+     63526,
+     28370,
+     7628,
+     36170,
+     53853,
+     14997,
+     47856,
+     32561,
+     51825,
+     9164,
+     25513,
+     41646,
+     14091,
+     23993,
+     42981,
+     11753,
+     26520,
+     37190,
+     35855,
+     58109,
+     59281,
+     1221,
+     35743,
+     62237,
+     50437
+    ],
+    "ascNodes": [
+     55891,
+     39210
+    ],
+    "gearSlots": [
+     [
+      "Weapon 1",
+      "무기",
+      "Talisman|"
+     ],
+     [
+      "Helmet",
+      "투구",
+      "Helmet|Armour/Evasion"
+     ],
+     [
+      "Body Armour",
+      "갑옷",
+      "Body Armour|Armour/Evasion"
+     ],
+     [
+      "Gloves",
+      "장갑",
+      "Gloves|Armour/Evasion"
+     ],
+     [
+      "Boots",
+      "장화",
+      "Boots|Armour/Evasion"
+     ],
+     [
+      "Amulet",
+      "목걸이",
+      "Amulet|"
+     ],
+     [
+      "Ring 1",
+      "반지",
+      "Ring|"
+     ],
+     [
+      "Ring 2",
+      "반지",
+      "Ring|"
+     ],
+     [
+      "Belt",
+      "허리띠",
+      "Belt|"
+     ]
+    ],
+    "passives": 54,
+    "gains": [
+     [
+      "ail",
+      0.089
+     ],
+     [
+      "ban",
+      0.539
+     ],
+     [
+      "rage",
+      0.305
+     ]
+    ],
+    "ms": 649
+   },
+   "top": [
+    [
+     "기름 포화",
+     92,
+     73
+    ],
+    [
+     "독사의 이빨",
+     93,
+     70
+    ],
+    [
+     "천공",
+     103,
+     77
+    ],
+    [
+     "빙하 창",
+     104,
+     78
+    ],
+    [
+     "뼈 박살",
+     106,
+     80
+    ],
+    [
+     "살아있는 폭탄",
+     107,
+     85
+    ],
+    [
+     "착취 타격",
+     111,
+     80
+    ],
+    [
+     "번개 차원 이동",
+     112,
+     77
+    ],
+    [
+     "지진",
+     112,
+     84
+    ],
+    [
+     "가스 화살",
+     112,
+     84
+    ]
+   ]
+  },
+  {
+   "n": "3~4장",
+   "f": 41,
+   "t": 51,
+   "act": 4,
+   "total": 166,
+   "best": {
+    "ts": "2026-12-31T14:51:29.365Z",
+    "run": "Duelist-Knight-guide-1f4sq3d",
+    "kind": "level-run",
+    "preset": "guide",
+    "engine": "1f4sq3d",
+    "data": "1.75.37",
+    "assume": {
+     "travelAt100": 110,
+     "aoeTargets": {
+      "area": 4,
+      "projectile": 2.5,
+      "single": 1.2
+     },
+     "attackersShare": 0.5,
+     "bossUptime": 0.7,
+     "shrineAtlas": 1.5,
+     "recentSec": 4,
+     "groundChance": 0.25,
+     "chargePerKill": {
+      "normal": 0.5,
+      "magic": 1,
+      "rare": 4,
+      "unique": 8
+     },
+     "actCount": {
+      "normal": [
+       250,
+       400
+      ],
+      "magic": [
+       8,
+       14
+      ],
+      "rare": [
+       2,
+       4
+      ],
+      "shrine": [
+       0,
+       1.2
+      ]
+     }
+    },
+    "cls": "Duelist",
+    "asc": 4,
+    "seg": 5,
+    "segName": "3~4장",
+    "from": 41,
+    "lv": 51,
+    "area": "4장",
+    "main": "Elemental Sundering",
+    "mainKo": "원소 작렬",
+    "seeds": [
+     11,
+     22,
+     33
+    ],
+    "weapon": "spear",
+    "defense": "life",
+    "treeLabel": "엔진 기본 패시브",
+    "dps": 66694,
+    "life": 1486,
+    "es": 0,
+    "res": [
+     75,
+     75,
+     75,
+     38
+    ],
+    "resGap": 18.5,
+    "clear": 62,
+    "taken": 664,
+    "big": 0.036,
+    "score": 74,
+    "sup": [
+     "Concentrated Area",
+     "Elemental Armament II",
+     "Elemental Focus",
+     "Close Combat I"
+    ],
+    "helpers": [
+     [
+      "Voltaic Mark",
+      [
+       "Mark of Siphoning II",
+       "Eternal Mark",
+       "Second Wind II",
+       "Cooldown Recovery II"
+      ]
+     ],
+     [
+      "Infernal Cry",
+      [
+       "Enraged Warcry I",
+       "Corrupting Cry I",
+       "Echoing Cry",
+       "Armour Implosion"
+      ]
+     ],
+     [
+      "Disengage",
+      [
+       "Heavy Swing",
+       "Rage II",
+       "Rapid Attacks II",
+       "Brutality II"
+      ]
+     ],
+     [
+      "Intimidate",
+      [
+       "Enraged Warcry I",
+       "Corrupting Cry I",
+       "Echoing Cry",
+       "Armour Implosion"
+      ]
+     ],
+     [
+      "Freezing Mark",
+      [
+       "Mark of Siphoning II",
+       "Eternal Mark",
+       "Second Wind II",
+       "Cooldown Recovery II"
+      ]
+     ],
+     [
+      "Thunderous Leap",
+      [
+       "Rage II",
+       "Rapid Attacks II",
+       "Close Combat I",
+       "Magnified Area II"
+      ]
+     ],
+     [
+      "Mana Tempest",
+      [
+       "Second Wind II",
+       "Cooldown Recovery II",
+       "Mobility",
+       "Considered Casting"
+      ]
+     ]
+    ],
+    "spirit": [
+     "Herald of Thunder",
+     "Wind Dancer",
+     "Overwhelming Presence"
+    ],
+    "uniques": [
+     [
+      "Weapon 1",
+      "Riptide"
+     ],
+     [
+      "Body Armour",
+      "Skin of the Loyal"
+     ]
+    ],
+    "squire": false,
+    "squireCalc": false,
+    "tree": [
+     59915,
+     2455,
+     48588,
+     13081,
+     44605,
+     59881,
+     28556,
+     16489,
+     10909,
+     48401,
+     35987,
+     29843,
+     20831,
+     48568,
+     26786,
+     42250,
+     16484,
+     18923,
+     24922,
+     34201,
+     30905,
+     64140,
+     3985,
+     51336,
+     53965,
+     12337,
+     20952,
+     38463,
+     30657,
+     24786,
+     21225,
+     9240,
+     36677,
+     9227,
+     35223,
+     55680,
+     61112,
+     46882,
+     13895,
+     8697,
+     38895,
+     30820,
+     25170,
+     19442,
+     17702,
+     51048,
+     58814,
+     244,
+     63731,
+     37767,
+     9020,
+     33946,
+     34074,
+     23259,
+     22864,
+     52354,
+     49231,
+     5049,
+     11153,
+     42177,
+     54675,
+     5961,
+     11315,
+     48846,
+     44566,
+     19470,
+     10053,
+     50328,
+     28992
+    ],
+    "ascNodes": [
+     55891,
+     39210,
+     60122,
+     14460
+    ],
+    "gearSlots": [
+     [
+      "Weapon 1",
+      "무기",
+      "Spear|"
+     ],
+     [
+      "Weapon 2",
+      "보조",
+      "Shield|Evasion"
+     ],
+     [
+      "Helmet",
+      "투구",
+      "Helmet|Armour/Evasion"
+     ],
+     [
+      "Body Armour",
+      "갑옷",
+      "Body Armour|Armour/Evasion"
+     ],
+     [
+      "Gloves",
+      "장갑",
+      "Gloves|Armour/Evasion"
+     ],
+     [
+      "Boots",
+      "장화",
+      "Boots|Armour/Evasion"
+     ],
+     [
+      "Amulet",
+      "목걸이",
+      "Amulet|"
+     ],
+     [
+      "Ring 1",
+      "반지",
+      "Ring|"
+     ],
+     [
+      "Ring 2",
+      "반지",
+      "Ring|"
+     ],
+     [
+      "Belt",
+      "허리띠",
+      "Belt|"
+     ]
+    ],
+    "passives": 69,
+    "gains": [
+     [
+      "flk",
+      0.146
+     ],
+     [
+      "boss",
+      0.266
+     ],
+     [
+      "ail",
+      0.164
+     ],
+     [
+      "rage",
+      0.3
+     ]
+    ],
+    "ms": 1097
+   },
+   "top": [
+    [
+     "원소 작렬",
+     74,
+     62
+    ],
+    [
+     "가스 화살",
+     76,
+     61
+    ],
+    [
+     "독사의 이빨",
+     88,
+     67
+    ],
+    [
+     "번개 차원 이동",
+     94,
+     76
+    ],
+    [
+     "빙하 창",
+     94,
+     71
+    ],
+    [
+     "초과 충전 강타",
+     94,
+     79
+    ],
+    [
+     "천공",
+     94,
+     79
+    ],
+    [
+     "화염 폭풍",
+     95,
+     91
+    ],
+    [
+     "시체 폭발",
+     98,
+     93
+    ],
+    [
+     "지진",
+     100,
+     84
+    ]
+   ]
+  },
+  {
+   "n": "4~6장",
+   "f": 52,
+   "t": 64,
+   "act": 6,
+   "total": 185,
+   "best": {
+    "ts": "2026-12-31T14:53:42.261Z",
+    "run": "Duelist-Knight-guide-1f4sq3d",
+    "kind": "level-run",
+    "preset": "guide",
+    "engine": "1f4sq3d",
+    "data": "1.75.37",
+    "assume": {
+     "travelAt100": 110,
+     "aoeTargets": {
+      "area": 4,
+      "projectile": 2.5,
+      "single": 1.2
+     },
+     "attackersShare": 0.5,
+     "bossUptime": 0.7,
+     "shrineAtlas": 1.5,
+     "recentSec": 4,
+     "groundChance": 0.25,
+     "chargePerKill": {
+      "normal": 0.5,
+      "magic": 1,
+      "rare": 4,
+      "unique": 8
+     },
+     "actCount": {
+      "normal": [
+       250,
+       400
+      ],
+      "magic": [
+       8,
+       14
+      ],
+      "rare": [
+       2,
+       4
+      ],
+      "shrine": [
+       0,
+       1.2
+      ]
+     }
+    },
+    "cls": "Duelist",
+    "asc": 6,
+    "seg": 6,
+    "segName": "4~6장",
+    "from": 52,
+    "lv": 64,
+    "area": "6장",
+    "main": "Hammer of the Gods",
+    "mainKo": "신들의 망치",
+    "seeds": [
+     11,
+     22,
+     33
+    ],
+    "weapon": "mace2",
+    "defense": "life",
+    "treeLabel": "엔진 기본 패시브",
+    "dps": 123613,
+    "life": 1903,
+    "es": 0,
+    "res": [
+     75,
+     75,
+     75,
+     75
+    ],
+    "resGap": 0,
+    "clear": 61,
+    "taken": 1114,
+    "big": 0.439,
+    "score": 65,
+    "sup": [
+     "Concentrated Area",
+     "Close Combat II",
+     "Heavy Swing",
+     "Brutality II"
+    ],
+    "helpers": [
+     [
+      "Seismic Cry",
+      [
+       "Enraged Warcry II",
+       "Corrupting Cry II",
+       "Echoing Cry",
+       "Armour Implosion"
+      ]
+     ],
+     [
+      "Infernal Cry",
+      [
+       "Enraged Warcry II",
+       "Corrupting Cry II",
+       "Echoing Cry",
+       "Armour Implosion"
+      ]
+     ],
+     [
+      "Leap Slam",
+      [
+       "Heavy Swing",
+       "Rage III",
+       "Rapid Attacks II",
+       "Pure Brutality"
+      ]
+     ],
+     [
+      "Ancestral Cry",
+      [
+       "Corrupting Cry II",
+       "Raging Cry",
+       "Armour Implosion",
+       "Overpowering Fury"
+      ]
+     ],
+     [
+      "Intimidate",
+      [
+       "Enraged Warcry II",
+       "Corrupting Cry II",
+       "Echoing Cry",
+       "Armour Implosion"
+      ]
+     ],
+     [
+      "Stampede",
+      [
+       "Heavy Swing",
+       "Rage III",
+       "Rapid Attacks II",
+       "Pure Brutality"
+      ]
+     ]
+    ],
+    "spirit": [
+     "Wind Dancer",
+     "Scavenged Plating"
+    ],
+    "uniques": [
+     [
+      "Belt",
+      "Mageblood"
+     ]
+    ],
+    "squire": false,
+    "squireCalc": false,
+    "tree": [
+     59915,
+     97,
+     52442,
+     34061,
+     56910,
+     28510,
+     45969,
+     28693,
+     49280,
+     36170,
+     53853,
+     25374,
+     16168,
+     54232,
+     7721,
+     27726,
+     32416,
+     6529,
+     5710,
+     58528,
+     45363,
+     14254,
+     13081,
+     44605,
+     44659,
+     36629,
+     16725,
+     54811,
+     57703,
+     16845,
+     52298,
+     4527,
+     59945,
+     64807,
+     57405,
+     5642,
+     63114,
+     21387,
+     53719,
+     59777,
+     13937,
+     14693,
+     13980,
+     12276,
+     26725,
+     52829,
+     2645,
+     3988,
+     12418,
+     15738,
+     52403,
+     26278,
+     44017,
+     10362,
+     9163,
+     44952,
+     23307,
+     53785,
+     10474,
+     64443,
+     10100,
+     47263,
+     38345,
+     21744,
+     56959,
+     18073,
+     36027,
+     45090,
+     18505,
+     53308,
+     17138,
+     51903,
+     55058,
+     3980,
+     1466,
+     59881,
+     28556,
+     9941,
+     53996,
+     17686,
+     43575,
+     41512,
+     58109,
+     59281,
+     1221,
+     35743,
+     62237
+    ],
+    "ascNodes": [
+     55891,
+     39210,
+     60122,
+     14460,
+     3731,
+     36189
+    ],
+    "gearSlots": [
+     [
+      "Weapon 1",
+      "무기",
+      "Two Hand Mace|"
+     ],
+     [
+      "Helmet",
+      "투구",
+      "Helmet|Armour/Evasion"
+     ],
+     [
+      "Body Armour",
+      "갑옷",
+      "Body Armour|Armour/Evasion"
+     ],
+     [
+      "Gloves",
+      "장갑",
+      "Gloves|Armour/Evasion"
+     ],
+     [
+      "Boots",
+      "장화",
+      "Boots|Armour/Evasion"
+     ],
+     [
+      "Amulet",
+      "목걸이",
+      "Amulet|"
+     ],
+     [
+      "Ring 1",
+      "반지",
+      "Ring|"
+     ],
+     [
+      "Ring 2",
+      "반지",
+      "Ring|"
+     ],
+     [
+      "Belt",
+      "허리띠",
+      "Belt|"
+     ]
+    ],
+    "passives": 87,
+    "gains": [
+     [
+      "hs",
+      0.303
+     ],
+     [
+      "rage",
+      0.301
+     ]
+    ],
+    "ms": 910
+   },
+   "top": [
+    [
+     "신들의 망치",
+     65,
+     61
+    ],
+    [
+     "뼈 박살",
+     71,
+     66
+    ],
+    [
+     "지면 분쇄",
+     73,
+     66
+    ],
+    [
+     "지진",
+     74,
+     66
+    ],
+    [
+     "번개 차원 이동",
+     78,
+     58
+    ],
+    [
+     "초과 충전 강타",
+     79,
+     77
+    ],
+    [
+     "쇄도",
+     79,
+     71
+    ],
+    [
+     "살아있는 폭탄",
+     82,
+     64
+    ],
+    [
+     "가스 화살",
+     83,
+     72
+    ],
+    [
+     "독사의 이빨",
+     83,
+     54
+    ]
+   ]
+  },
+  {
+   "n": "맵핑 시작",
+   "f": 65,
+   "t": 89,
+   "tier": 15,
+   "total": 185,
+   "best": {
+    "ts": "2026-12-31T14:55:23.225Z",
+    "run": "Duelist-Knight-guide-1f4sq3d",
+    "kind": "level-run",
+    "preset": "guide",
+    "engine": "1f4sq3d",
+    "data": "1.75.37",
+    "assume": {
+     "travelAt100": 110,
+     "aoeTargets": {
+      "area": 4,
+      "projectile": 2.5,
+      "single": 1.2
+     },
+     "attackersShare": 0.5,
+     "bossUptime": 0.7,
+     "shrineAtlas": 1.5,
+     "recentSec": 4,
+     "groundChance": 0.25,
+     "chargePerKill": {
+      "normal": 0.5,
+      "magic": 1,
+      "rare": 4,
+      "unique": 8
+     },
+     "actCount": {
+      "normal": [
+       250,
+       400
+      ],
+      "magic": [
+       8,
+       14
+      ],
+      "rare": [
+       2,
+       4
+      ],
+      "shrine": [
+       0,
+       1.2
+      ]
+     }
+    },
+    "cls": "Duelist",
+    "asc": 8,
+    "seg": 7,
+    "segName": "맵핑 시작",
+    "from": 65,
+    "lv": 89,
+    "area": "15티어 맵",
+    "main": "Lightning Warp",
+    "mainKo": "번개 차원 이동",
+    "seeds": [
+     11,
+     22,
+     33
+    ],
+    "weapon": "staff",
+    "defense": "life",
+    "treeLabel": "엔진 기본 패시브",
+    "dps": 906868,
+    "life": 1766,
+    "es": 0,
+    "res": [
+     75,
+     75,
+     75,
+     75
+    ],
+    "resGap": 0,
+    "clear": 124,
+    "taken": 16362,
+    "big": 0.356,
+    "score": 124,
+    "sup": [
+     "Concentrated Area",
+     "Elemental Focus",
+     "Considered Casting",
+     "Lightning Mastery",
+     "Rapid Casting II"
+    ],
+    "helpers": [
+     [
+      "Elemental Weakness",
+      [
+       "Ritualistic Curse",
+       "Abiding Hex",
+       "Heightened Curse",
+       "Decaying Hex",
+       "Cursed Ground"
+      ]
+     ],
+     [
+      "Frost Bomb",
+      [
+       "Rapid Casting II",
+       "Cooldown Recovery II",
+       "Considered Casting",
+       "Magnified Area II",
+       "Elemental Penetration"
+      ]
+     ],
+     [
+      "Orb of Storms",
+      [
+       "Rapid Casting II",
+       "Considered Casting",
+       "Magnified Area II",
+       "Elemental Penetration",
+       "Lightning Attunement"
+      ]
+     ],
+     [
+      "Temporal Chains",
+      [
+       "Ritualistic Curse",
+       "Abiding Hex",
+       "Heightened Curse",
+       "Decaying Hex",
+       "Cursed Ground"
+      ]
+     ],
+     [
+      "Mana Tempest",
+      [
+       "Second Wind III",
+       "Cooldown Recovery II",
+       "Shifting Rapid Casting",
+       "Mobility",
+       "Considered Casting"
+      ]
+     ]
+    ],
+    "spirit": [
+     "Siphon Elements",
+     "Attrition",
+     "Mana Remnants"
+    ],
+    "uniques": [
+     [
+      "Belt",
+      "Mageblood"
+     ],
+     [
+      "Gloves",
+      "Deathblow"
+     ],
+     [
+      "Ring 2",
+      "Snakepit"
+     ]
+    ],
+    "squire": true,
+    "squireCalc": false,
+    "tree": [
+     59779,
+     42350,
+     61438,
+     28510,
+     45969,
+     28693,
+     49280,
+     36170,
+     53853,
+     25374,
+     16168,
+     54232,
+     7721,
+     27726,
+     32416,
+     44659,
+     36629,
+     26532,
+     46023,
+     26324,
+     27950,
+     41657,
+     45992,
+     17029,
+     16725,
+     27373,
+     53405,
+     17468,
+     22616,
+     14654,
+     21017,
+     26969,
+     16861,
+     27303,
+     55789,
+     41665,
+     50562,
+     58295,
+     23930,
+     45383,
+     30662,
+     26291,
+     50629,
+     3218,
+     40803,
+     24430,
+     63037,
+     51052,
+     22558,
+     55933,
+     39540,
+     18465,
+     32194,
+     29652,
+     6008,
+     58096,
+     34096,
+     61444,
+     49357,
+     38856,
+     50423,
+     46358,
+     30979,
+     44733,
+     1433,
+     48530,
+     39130,
+     14294,
+     43893,
+     55101,
+     58016,
+     26739,
+     7777,
+     4623,
+     48524,
+     49537,
+     5088,
+     59093,
+     23382,
+     17505,
+     28774,
+     10295,
+     8631,
+     32660,
+     24483,
+     4140,
+     4725,
+     49593,
+     34493,
+     65328,
+     48565,
+     21081,
+     25745,
+     31890,
+     38827,
+     1546,
+     19240,
+     4847,
+     6294,
+     52429,
+     58930,
+     14934,
+     2071,
+     38420,
+     37543,
+     15801,
+     28580,
+     49694,
+     16820,
+     38615,
+     28267,
+     46024
+    ],
+    "ascNodes": [
+     3731,
+     36189,
+     15395,
+     52006,
+     55891,
+     39210,
+     60122,
+     14460
+    ],
+    "gearSlots": [
+     [
+      "Weapon 1",
+      "무기",
+      "Staff|"
+     ],
+     [
+      "Helmet",
+      "투구",
+      "Helmet|Armour/Evasion"
+     ],
+     [
+      "Body Armour",
+      "갑옷",
+      "Body Armour|Armour/Evasion"
+     ],
+     [
+      "Gloves",
+      "장갑",
+      "Gloves|Armour/Evasion"
+     ],
+     [
+      "Boots",
+      "장화",
+      "Boots|Armour/Evasion"
+     ],
+     [
+      "Amulet",
+      "목걸이",
+      "Amulet|"
+     ],
+     [
+      "Ring 1",
+      "반지",
+      "Ring|"
+     ],
+     [
+      "Ring 2",
+      "반지",
+      "Ring|"
+     ],
+     [
+      "Belt",
+      "허리띠",
+      "Belt|"
+     ]
+    ],
+    "passives": 112,
+    "gains": [
+     [
+      "ail",
+      0.152
+     ],
+     [
+      "boss",
+      0.049
+     ]
+    ],
+    "ms": 1958
+   },
+   "top": [
+    [
+     "번개 차원 이동",
+     124,
+     124
+    ],
+    [
+     "시체 폭발",
+     128,
+     128
+    ],
+    [
+     "살아있는 폭탄",
+     131,
+     131
+    ],
+    [
+     "신들의 망치",
+     132,
+     125
+    ],
+    [
+     "독사의 이빨",
+     141,
+     116
+    ],
+    [
+     "피 묻은 칼날",
+     142,
+     134
+    ],
+    [
+     "지면 분쇄",
+     149,
+     149
+    ],
+    [
+     "뼈 박살",
+     159,
+     159
+    ],
+    [
+     "산산조각",
+     166,
+     158
+    ],
+    [
+     "맹독 타격",
+     168,
+     118
+    ]
+   ]
+  },
+  {
+   "n": "엔드게임",
+   "f": 90,
+   "t": 95,
+   "tier": 15,
+   "total": 185,
+   "best": {
+    "ts": "2026-12-31T15:04:39.724Z",
+    "run": "Duelist-Knight-guide-1f4sq3d",
+    "kind": "level-run",
+    "preset": "guide",
+    "engine": "1f4sq3d",
+    "data": "1.75.37",
+    "assume": {
+     "travelAt100": 110,
+     "aoeTargets": {
+      "area": 4,
+      "projectile": 2.5,
+      "single": 1.2
+     },
+     "attackersShare": 0.5,
+     "bossUptime": 0.7,
+     "shrineAtlas": 1.5,
+     "recentSec": 4,
+     "groundChance": 0.25,
+     "chargePerKill": {
+      "normal": 0.5,
+      "magic": 1,
+      "rare": 4,
+      "unique": 8
+     },
+     "actCount": {
+      "normal": [
+       250,
+       400
+      ],
+      "magic": [
+       8,
+       14
+      ],
+      "rare": [
+       2,
+       4
+      ],
+      "shrine": [
+       0,
+       1.2
+      ]
+     }
+    },
+    "cls": "Duelist",
+    "asc": 8,
+    "seg": 8,
+    "segName": "엔드게임",
+    "from": 90,
+    "lv": 95,
+    "area": "15티어 맵",
+    "main": "Viper's Bite",
+    "mainKo": "독사의 이빨",
+    "seeds": [
+     11,
+     22,
+     33
+    ],
+    "weapon": "dagger",
+    "defense": "life",
+    "treeLabel": "엔진 기본 패시브",
+    "dps": 903561,
+    "life": 1948,
+    "es": 0,
+    "res": [
+     75,
+     75,
+     75,
+     75
+    ],
+    "resGap": 0,
+    "clear": 107,
+    "taken": 14544,
+    "big": 0.067,
+    "score": 107,
+    "sup": [
+     "Deadly Poison II",
+     "Brutality II",
+     "Close Combat II",
+     "Heft",
+     "Concentrated Area"
+    ],
+    "helpers": [
+     [
+      "Despair",
+      [
+       "Ritualistic Curse",
+       "Abiding Hex",
+       "Heightened Curse",
+       "Decaying Hex",
+       "Cursed Ground"
+      ]
+     ],
+     [
+      "Infernal Cry",
+      [
+       "Enraged Warcry II",
+       "Corrupting Cry II",
+       "Echoing Cry",
+       "Armour Implosion",
+       "Overpowering Fury"
+      ]
+     ],
+     [
+      "Whispers of the Damned",
+      [
+       "Enraged Warcry II",
+       "Corrupting Cry II",
+       "Echoing Cry",
+       "Overpowering Fury",
+       "Second Wind III"
+      ]
+     ],
+     [
+      "Ancestral Cry",
+      [
+       "Corrupting Cry II",
+       "Raging Cry",
+       "Armour Implosion",
+       "Overpowering Fury",
+       "Battershout"
+      ]
+     ],
+     [
+      "Shroud",
+      [
+       "Heavy Swing",
+       "Rage III",
+       "Rapid Attacks II",
+       "Pure Brutality",
+       "Heft"
+      ]
+     ]
+    ],
+    "spirit": [
+     "Herald of Plague",
+     "Withering Presence",
+     "Plague Bearer",
+     "Wind Dancer",
+     "Jagged Edge"
+    ],
+    "uniques": [
+     [
+      "Belt",
+      "Mageblood"
+     ]
+    ],
+    "squire": true,
+    "squireCalc": false,
+    "tree": [
+     59915,
+     97,
+     14254,
+     13081,
+     44605,
+     8092,
+     59028,
+     41210,
+     43578,
+     49657,
+     58109,
+     14340,
+     26786,
+     18882,
+     30047,
+     21280,
+     56325,
+     48585,
+     20831,
+     29843,
+     35987,
+     28050,
+     63888,
+     35901,
+     6951,
+     23608,
+     61741,
+     11882,
+     42460,
+     46182,
+     33838,
+     64747,
+     51213,
+     1773,
+     40918,
+     60505,
+     65009,
+     29517,
+     32701,
+     26598,
+     14658,
+     22517,
+     59644,
+     42959,
+     35644,
+     33815,
+     4083,
+     43677,
+     40024,
+     2091,
+     12253,
+     32183,
+     49996,
+     33463,
+     45304,
+     64325,
+     61119,
+     63431,
+     41017,
+     45012,
+     64462,
+     53150,
+     17589,
+     36085,
+     31286,
+     1599,
+     35173,
+     39881,
+     62464,
+     17854,
+     41811,
+     43877,
+     51522,
+     56493,
+     7294,
+     39307,
+     37026,
+     27513,
+     24401,
+     36298,
+     26565,
+     41877,
+     24958,
+     16387,
+     51741,
+     5655,
+     12237,
+     64667,
+     44360,
+     41601,
+     57230,
+     52695,
+     60138,
+     9050,
+     50635,
+     25971,
+     16705,
+     42379,
+     4552,
+     17215,
+     17668,
+     29306,
+     3463,
+     4328,
+     39105,
+     32984,
+     33387,
+     33755,
+     44628,
+     20820,
+     40166,
+     37691,
+     56453,
+     61976,
+     2200,
+     35689,
+     34543,
+     60735
+    ],
+    "ascNodes": [
+     55891,
+     39210,
+     60122,
+     14460,
+     3731,
+     36189,
+     15395,
+     52006
+    ],
+    "gearSlots": [
+     [
+      "Weapon 1",
+      "무기",
+      "Dagger|"
+     ],
+     [
+      "Weapon 2",
+      "무기",
+      "Dagger|"
+     ],
+     [
+      "Helmet",
+      "투구",
+      "Helmet|Armour/Evasion"
+     ],
+     [
+      "Body Armour",
+      "갑옷",
+      "Body Armour|Armour/Evasion"
+     ],
+     [
+      "Gloves",
+      "장갑",
+      "Gloves|Armour/Evasion"
+     ],
+     [
+      "Boots",
+      "장화",
+      "Boots|Armour/Evasion"
+     ],
+     [
+      "Amulet",
+      "목걸이",
+      "Amulet|"
+     ],
+     [
+      "Ring 1",
+      "반지",
+      "Ring|"
+     ],
+     [
+      "Ring 2",
+      "반지",
+      "Ring|"
+     ],
+     [
+      "Belt",
+      "허리띠",
+      "Belt|"
+     ]
+    ],
+    "passives": 118,
+    "gains": [
+     [
+      "ail",
+      0.072
+     ],
+     [
+      "boss",
+      0.12
+     ],
+     [
+      "rage",
+      0.308
+     ]
+    ],
+    "ms": 2429
+   },
+   "top": [
+    [
+     "독사의 이빨",
+     107,
+     107
+    ],
+    [
+     "번개 차원 이동",
+     115,
+     115
+    ],
+    [
+     "시체 폭발",
+     124,
+     124
+    ],
+    [
+     "살아있는 폭탄",
+     124,
+     124
+    ],
+    [
+     "신들의 망치",
+     131,
+     124
+    ],
+    [
+     "피 묻은 칼날",
+     138,
+     131
+    ],
+    [
+     "지면 분쇄",
+     145,
+     145
+    ],
+    [
+     "맹독 타격",
+     146,
+     118
+    ],
+    [
+     "뼈 박살",
+     156,
+     156
+    ],
+    [
+     "포식",
+     157,
+     157
+    ]
+   ]
+  }
+ ]
+}

@@ -6,7 +6,9 @@
 // 3. 고유 판단: 칸별 고유 후보마다 시너지(조건 주고받기, 스킬 이름, 스킬 태그, 방어 방식)를 보고,
 //    같은 맵·같은 무작위 값으로 시뮬레이션해서 클리어 시간과 받은 피해가 실제로 나아질 때만 착용한다
 (function (root) {
-  const ILVL = 82;
+  // 아이템 레벨: 엔드게임은 82, 레벨업 구간은 그 레벨(지역 레벨)까지만 옵션 단계를 쓴다
+  let ILVL = 82;
+  const setIlvl = lv => (ILVL = Math.max(1, Math.min(82, lv || 82)));
 
   // 조건 이름을 한 가지 표기로 맞춘다: enemy:Shocked, ShockedRecently, shock → shock
   const CANON = { shocked: 'shock', ignited: 'ignite', chilled: 'chill', frozen: 'freeze', poisoned: 'poison', bleeding: 'bleed', electrocuted: 'electrocute', cursed: 'curse', critrecently: 'crit', crit: 'crit', killedrecently: 'kill', killed: 'kill', stunned: 'stun', dazed: 'daze', blinded: 'blind', intimidated: 'intimidate', hindered: 'hinder', maimed: 'maim', exposed: 'exposure' };
@@ -222,7 +224,7 @@
     const B = { x, d, gains, tags: r.P.g.st || [], rate: x.a.rate || 1, charms: ctx.charms || [] };
     let t = 0, dmg = 0, big = 0;
     for (const seed of seeds) {
-      const R = SimCore.run(B, P, { tier, mode: 'avg', seed, mapId: ctx.mapId || null });
+      const R = SimCore.run(B, P, { tier, mode: 'avg', seed, mapId: ctx.mapId || null, ...(ctx.runOpt || {}) });
       t += R.total;
       dmg += Object.values(R.stats).reduce((a, s) => a + s.dmg, 0);
       big = Math.max(big, R.biggest.v / R.pool);
@@ -246,6 +248,7 @@
   function plan(ctx, r, P, SimCore, opt = {}) {
     const seeds = opt.seeds || [11, 22, 33];
     const tier = opt.tier || 15;
+    setIlvl((r.o && r.o.lv) || 90);
     const dt = defenseType(ctx.D, ctx.E, r);
     const fit = fitGear(ctx.A, r, dt);
     const before = measure(ctx, r, r.E, {}, P, SimCore, seeds, tier);
@@ -325,6 +328,7 @@
   }
   // 엔진 기본 패시브와 보호막 반영 패시브를 만들어, 방어 방식에 맞춘 장비로 시트 DPS × 생명력+보호막이 큰 쪽을 고른다
   function chooseTree(ctx, genOpt, weights = [50, 80, 120]) {
+    setIlvl(genOpt.lv || 90);
     const r0 = genTree(ctx, genOpt, 0);
     const dt = defenseType(ctx.D, ctx.E, r0);
     const tries = [{ w: 0, r: r0, label: '엔진 기본 패시브' }];

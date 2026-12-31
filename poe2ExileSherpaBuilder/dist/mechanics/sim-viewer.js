@@ -28,7 +28,7 @@
           <label class="sim-lab">직업 <select id="sim-cls"></select></label>
           <label class="sim-lab">전직 <select id="sim-asc"></select></label>
           <label class="sim-lab">주력 스킬 <select id="sim-main"></select></label>
-          <label class="sim-lab">레벨 <select id="sim-lv">${[100, 95, 90, 85, 80].map(v => `<option${v === 95 ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
+          <label class="sim-lab">레벨 <select id="sim-lv">${[100, 95, 90, 85, 80, 70, 64, 60, 53, 45, 32, 21, 15, 5].map(v => `<option${v === 95 ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
           <button type="button" class="stats-toggle" id="sim-gen">빌드 만들기</button>
         </div>
         <div class="controls" style="margin-top:6px">
@@ -36,7 +36,7 @@
         </div>
         <strong style="display:block;margin-top:10px">시뮬레이션 설정</strong>
         <div class="controls" style="margin-top:0">
-          <label class="sim-lab">맵 티어 <select id="sim-tier">${Array.from({ length: 16 }, (_, i) => `<option value="${i + 1}"${i + 1 === 15 ? ' selected' : ''}>${i + 1}티어 (지역 레벨 ${65 + i})</option>`).join('')}</select></label>
+          <label class="sim-lab">지역 <select id="sim-tier">${[['1장', '1~15'], ['2장', '16~32'], ['3장', '33~45'], ['4장', '46~53'], ['5장', '54~60'], ['6장', '61~64']].map(([n, l], i) => `<option value="a${i + 1}">${n} 지역 (지역 레벨 ${l})</option>`).join('')}${Array.from({ length: 16 }, (_, i) => `<option value="${i + 1}"${i + 1 === 15 ? ' selected' : ''}>${i + 1}티어 (지역 레벨 ${65 + i})</option>`).join('')}</select></label>
           <label class="sim-lab">몬스터 수 <select id="sim-mode"><option value="avg">평균 (일반 1,500~2,000)</option><option value="max">최대 (일반 3,000~4,000)</option></select></label>
           <label class="sim-lab">맵 <select id="sim-map"><option value="">무작위</option></select></label>
           <button type="button" class="folder-button" id="sim-run">시뮬레이션 실행</button>
@@ -145,6 +145,11 @@
       .map(b => ({ name: b.name, event: b.trigger_event, used: b.values.charges_used, max: b.values.charges_max, duration: b.values.duration, buff: b.text.join(', '), trigger: b.trigger_text }));
   }
 
+  // 지역 고르기: a1~a6은 1~6장 지역(그 장 지역 레벨, 몬스터 수는 지역 하나 기준), 숫자는 맵 티어
+  function simArea() {
+    const v = $('#sim-tier').value;
+    return v[0] === 'a' ? { act: +v.slice(1), level: +$('#sim-lv').value } : { tier: +v };
+  }
   function clearBuild(msg) {
     B = null; PLAN = null; last = null; treeCat = '';
     say(msg || "선택이 바뀌었습니다. '빌드 만들기'를 누르면 새 빌드로 계산합니다.");
@@ -169,7 +174,7 @@
     say(`장비를 판단하는 중입니다 · 방어 방식, 희귀 옵션, 고유 후보 시뮬레이션 (몇 초 걸립니다)`);
     await new Promise(q => setTimeout(q, 30));
     CTX.charms = charmsPicked();
-    try { PLAN = GearPlan.plan(CTX, r, P, SimCore, { tier: +$('#sim-tier').value }); PLAN.trees = CT.tries; } catch (e) { say('장비 판단에 실패했습니다: ' + e.message, 'error'); return; }
+    try { CTX.runOpt = simArea().act ? simArea() : {}; PLAN = GearPlan.plan(CTX, r, P, SimCore, { tier: simArea().tier || 15 }); PLAN.trees = CT.tries; } catch (e) { say('장비 판단에 실패했습니다: ' + e.message, 'error'); return; }
     const M = PLAN.after, x = M.x, d = M.d, gains = M.gains;
     const supOf = z => (z.sup || []).map(s => ko(s.s || s)).filter(Boolean);
     const gear = PLAN.gear.map(e => {
@@ -206,7 +211,7 @@
     if (!P) return;
     if (!B) { say("'빌드 만들기'를 먼저 누르세요.", 'error'); return; }
     B.charms = charmsPicked();
-    last = SimCore.run(B, P, { tier: +$('#sim-tier').value, mode: $('#sim-mode').value, mapId: $('#sim-map').value || null, seed: (Math.random() * 1e9) | 0 });
+    last = SimCore.run(B, P, { ...simArea(), mode: $('#sim-mode').value, mapId: $('#sim-map').value || null, seed: (Math.random() * 1e9) | 0 });
     say(`한 판 완료 · ${B.name} · ${last.map} · 클리어 ${mm(last.total)}`);
     if (sub === 'build') sub = 'log';
     paint();
@@ -227,7 +232,7 @@
 
   function logView() {
     const R = last;
-    return `<h2>진행 기록</h2><p class="muted">${esc(B.name)} · ${esc(R.map)} · ${R.tier}티어 · ${R.mode === 'max' ? '최대' : '평균'} · 기록 ${R.log.length}줄</p>
+    return `<h2>진행 기록</h2><p class="muted">${esc(B.name)} · ${esc(R.map)} · ${R.act ? R.act + '장 지역 (지역 레벨 ' + R.level + ')' : R.tier + '티어'} · ${R.mode === 'max' ? '최대' : '평균'} · 기록 ${R.log.length}줄</p>
       <div class="sim-log">${R.log.map(l => `<div class="line"><span class="kind">${l.t}</span><span class="${l.cls}">${l.text.replace(/<(?!\/?span\b)[^>]*>/g, '')}</span></div>`).join('')}</div>
       <p class="muted">초록: 내 기제 발동 · 주황: 몬스터 수정자 · 빨강: 큰 피해 (풀의 25% 이상) · 파랑: 지도 속성·성소 · 일반 팩은 25개씩 묶어 기록</p>`;
   }
@@ -247,7 +252,7 @@
   }
   function mapView() {
     const R = last;
-    return `<h2>지도 속성</h2><p class="muted">${esc(R.map)} · ${R.tier}티어 (지역 레벨 ${R.level}) · 실행할 때마다 무작위</p>
+    return `<h2>지도 속성</h2><p class="muted">${esc(R.map)} · ${R.act ? R.act + '장 지역' : R.tier + '티어'} (지역 레벨 ${R.level}) · 실행할 때마다 무작위</p>
       <h3>경로석 옵션</h3>${R.waystone.map(t => `<div class="line">${esc(t)}</div>`).join('') || '<p class="muted">없음</p>'}
       <h3>몬스터 수</h3><p>일반 ${R.cnt.normal.toLocaleString()} · 마법 ${R.cnt.magic} · 희귀 ${R.cnt.rare}</p>
       <h3>성소</h3><p>${R.shrines.map(esc).join(', ') || '없음'}</p>
@@ -306,7 +311,7 @@
       <table class="sim"><tr><th>패시브</th><th class="n">보호막 문구</th><th class="n">시트 DPS</th><th class="n">생명력</th><th class="n">보호막</th><th>사용</th></tr>
       ${(L.trees || []).map(t => `<tr><td>${esc(t.label)}${t.w ? ` (보호막 노드 가중 ${t.w})` : ''}</td><td class="n">${t.esLines}</td><td class="n">${fmt(t.m.dps)}</td><td class="n">${fmt(t.m.life)}</td><td class="n">${fmt(t.m.es)}</td><td class="${t.chosen ? 'ev-mine' : 'muted'}">${t.chosen ? '사용' : '-'}</td></tr>`).join('')}</table>
       <p class="muted">보호막 빌드는 보호막 목표치(레벨 × 50)를 넘는 패시브 중 시트 DPS가 가장 높은 것을 씁니다. 보호막 성향이 아닌 직업은 엔진 기본 패시브만 씁니다. 엔진이 보호막 노드를 묶음으로만 찍어서 중간 단계가 없습니다.</p>
-      <h3>비교 (${L.tier}티어 맵, 같은 지도 속성 ${L.seeds.length}판 평균)</h3>
+      <h3>비교 (${CTX.runOpt && CTX.runOpt.act ? CTX.runOpt.act + '장 지역' : L.tier + '티어 맵'}, 같은 지도 속성 ${L.seeds.length}판 평균)</h3>
       <table class="sim"><tr><th>구성</th><th class="n">시트 DPS</th><th class="n">생명력</th><th class="n">보호막</th><th class="n">저항</th><th class="n">클리어</th><th class="n">받은 피해</th></tr>
         <tr><td>지금 방식 (희귀, 생명력 옵션)</td>${col('', L.before)}</tr>
         <tr><td>방어 방식 맞춘 희귀</td>${col('', L.base)}</tr>

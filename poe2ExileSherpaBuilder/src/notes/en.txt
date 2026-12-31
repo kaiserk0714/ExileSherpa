@@ -1,3 +1,11 @@
+# 1.75.17 | 2026-12-31 | Change
+## Pinned passive tree on phones
+- On phones, the passive tree stays pinned below the menu bar while you browse the allocated node list, and scrolls away once the list ends
+- Tapping a node in the list no longer jumps up to the tree. The pinned tree moves to that node and its details open below the row, scrolling so the row sits right under the tree when the details would be cut off
+- The bar above the tree has one row of weapon sets (up to four including General) and one row with My nodes and allocated points. While pinned, only the set buttons and My nodes show
+- The +/− buttons are hidden on phones, leaving a small fit button. Pinch to zoom
+- The allocated node list no longer scrolls on its own and moves with the page
+
 # 1.75.16 | 2026-12-31 | Change
 ## Phone passive screen
 - On phones, the allocated node list uses smaller rows, icons and numbers, and scrolls within half the screen height

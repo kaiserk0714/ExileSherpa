@@ -14,6 +14,14 @@ function mtPlace(n) {
   if (w) {
     w.after(t);
     t.className = 'pb mtip';
+    // 펼친 효과가 화면 아래로 잘리면, 누른 줄이 붙어 있는 트리 바로 아래에 오도록 내린다
+    requestAnimationFrame(() => {
+      const c = T0.querySelector('.cv'),
+        top = (T0.classList.contains('mtsk') ? $('mbar').offsetHeight + c.offsetHeight : $('mbar').offsetHeight) + 6,
+        a = w.getBoundingClientRect(),
+        b = t.getBoundingClientRect();
+      if (b.bottom > innerHeight || a.top < top) window.scrollBy({ top: a.top - top, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+    });
   } else {
     gpPark();
     T0.classList.add('mts-out');
@@ -73,3 +81,24 @@ $('nl').addEventListener(
   },
   true
 );
+
+// 휴대폰: 할당 노드 목록을 보는 동안 트리를 메뉴 줄 아래에 붙여 둔다. 목록이 다 지나가면(추천 패시브부터) 붙이지 않는다
+const mtStick = () => {
+  const T0 = $('t-tree');
+  if (!MOB() || T0.hidden) return;
+  const m = $('mbar').offsetHeight,
+    c = T0.querySelector('.cv'),
+    L = $('tL').getBoundingClientRect();
+  T0.style.setProperty('--mbh', m + 'px');
+  T0.classList.toggle('mtsk', L.bottom > m + c.offsetHeight + 40);
+};
+addEventListener('scroll', mtStick, { passive: true });
+addEventListener('resize', mtStick);
+{
+  const i1 = info;
+  info = function () {
+    const v = i1.apply(this, arguments);
+    mtStick();
+    return v;
+  };
+}

@@ -562,7 +562,7 @@ $('nl').onclick = e => {
   const b = e.target.closest('.n');
   if (b) {
     pGo(+b.dataset.n, 1);
-    if (innerWidth <= 860) $('t-tree').scrollIntoView();
+    if (innerWidth <= 860 && !MOB()) $('t-tree').scrollIntoView(); // 휴대폰은 트리가 위에 붙어 있어 화면을 옮기지 않는다
   }
 };
 // 조건부 노드: 전직이나 앞 노드를 찍어 열렸을 때만 보인다

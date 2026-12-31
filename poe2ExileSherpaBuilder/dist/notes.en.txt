@@ -1,3 +1,12 @@
+# 1.75.22 | 2026-12-31 | Change
+## Phone gear screen
+- The phone gear screen now shows small slot pictures, one row per group (weapons, armour, jewellery, flasks and charms)
+- Empty slots show an RPG-style slot silhouette (sword, shield, helmet, armour and so on), filled slots show only the item picture
+- Tapping a slot opens its details right under that row; tapping it again or Close hides them
+- Moved the weapon set buttons into the weapon row and grouped unopened charm slots into one (+n) slot
+- Ring 3 appears in the jewellery row, Assassin coins and the phylactery in the Ascendancy row, and gear runes in their own row
+- Shortened the resistance line to one row and left-aligned item modifier lines
+
 # 1.75.21 | 2026-12-31 | Change
 ## Phone skill screen start
 - On phones, the skill screen now opens on the full skill list (main, support, spirit and other groups in two columns) instead of the main skill

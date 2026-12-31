@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><title>Exile Sherpa - POE2 빌드</title><link rel="icon" type="image/png" href="favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="boot.js?v=7acdecc3"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=ce18784a"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=b6a4aea2">
+<script src="boot.js?v=37cd9643"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=ce18784a"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=b6a4aea2">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -17348,6 +17348,64 @@ button.fav.on {
     max-height: 220px;
     overflow-y: auto;
   }
+}
+
+/* ---- 휴대폰 장비 화면(D안): 묶음별 한 줄 작은 칸, 고른 칸 줄 밑에 상세 */
+@media (max-width: 767px) {
+  #main #t-gear.mg .gv-inv { padding: 0 !important; border: 0 !important; background: none !important; }
+  #main #t-gear.mg .gv-inv > .gv-dh { display: none !important; }
+  #main #t-gear.mg .mgb { display: block; }
+  #main #t-gear.mg .mgr { display: flex; align-items: center; gap: 6px; padding: 5px 0; border-bottom: 1px solid #262e38; }
+  #main #t-gear.mg .mgr > em { flex: none; width: 40px; font-style: normal; font-size: 11px; line-height: 1.2; font-weight: 700; color: #e8c547; word-break: keep-all; }
+  #main #t-gear.mg .mgt { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; flex: 1; min-width: 0; }
+  #main #t-gear.mg .mgb .gv-c { flex: none; width: 48px !important; height: 48px !important; min-height: 0 !important; grid-area: auto !important; padding: 0; border-radius: 6px; border-top-width: 1px !important; }
+  #main #t-gear.mg .mgb .gv-c.k3 { border-color: #e8c547 !important; }
+  #main #t-gear.mg .mgb .gv-c .gv-nm { display: none !important; }
+  #main #t-gear.mg .mgb .gv-c.g-em, #main #t-gear.mg .mgb .gv-c.lk { background: radial-gradient(ellipse at 50% 45%, #1d232c, #0f1217 80%) !important; border: 1px solid #2f3742 !important; box-shadow: inset 0 0 0 1px #0008, inset 0 2px 6px #0009; }
+  #main #t-gear.mg .mgdf { position: absolute; width: 0; height: 0; }
+  #main #t-gear.mg .mgb .gv-c.lk { border-style: dashed !important; }
+  #main #t-gear.mg .mgb .gv-c[aria-pressed='true'][aria-expanded='true'] { outline: 2px solid #fff; outline-offset: 1px; }
+  #main #t-gear.mg .mgb .gv-c[aria-pressed='true'][aria-expanded='false'] { outline: 1px solid #fff8; outline-offset: 1px; }
+  #main #t-gear.mg .mgi { width: 66%; height: 66%; fill: url(#mgGg); stroke: url(#mgGg); stroke-width: 0; stroke-linejoin: round; opacity: .85; filter: drop-shadow(0 1px 0 #0009); pointer-events: none; }
+  #main #t-gear.mg .mgi [fill=none] { stroke-width: 1.8; }
+  #main #t-gear.mg .mgb .gv-c.lk .mgi { opacity: .4; }
+  #main #t-gear.mg .mgl { cursor: default; }
+  #main #t-gear.mg .mgl b { position: absolute; right: 3px; bottom: 1px; font-size: 11px; color: #8a94a2; }
+  #main #t-gear.mg .mgt .gv-seg { margin-left: auto; display: flex; flex: none; }
+  #main #t-gear.mg .mgt .gv-seg button { min-height: 30px; padding: 2px 9px; font-size: 12.5px; }
+  #main #t-gear.mg .mgd { margin: 6px 0 4px; }
+  #main #t-gear.mg .mgd[hidden] { display: none !important; }
+  #main #t-gear.mg .mgd > * { margin: 0 0 8px !important; }
+  #main #t-gear.mg .gv-det > .gv-dh { display: flex !important; flex-wrap: wrap; align-items: center; gap: 6px; }
+  #main #t-gear.mg .gv-det > .gv-dh h2 { flex: 1 1 55%; min-width: 0; margin: 0; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #main #t-gear.mg .gv-det > .gv-dh .gr { display: none; }
+  #main #t-gear.mg .gv-det > .gv-dh .mg-x { flex: none; width: auto !important; min-width: 0 !important; min-height: 32px; padding: 2px 10px; font-size: 13px; }
+  #main #t-gear.mg .gv-det > .gv-dh > :not(h2):not(.mg-x):not(.gr) { flex: 1 1 40%; }
+  #main #t-gear.mg .gv-det > .gv-dh .gv-mw > .btn { width: 100%; }
+  #main #t-gear.mg .gn-t { display: flex !important; flex-direction: column; align-items: stretch; gap: 6px; }
+  #main #t-gear.mg .gn-t .gn-r { order: -1; display: flex !important; flex-wrap: wrap; align-items: center; gap: 4px 8px; width: 100%; font-size: 13px; white-space: nowrap; }
+  #main #t-gear.mg .gn-t .gn-r > span { display: inline-flex !important; flex-direction: row !important; align-items: baseline; gap: 3px; position: static !important; width: auto !important; margin: 0 !important; padding: 0 !important; font-size: 13px; }
+  #main #t-gear.mg .gn-t .gn-r > span > b { position: static !important; font-size: 14px; }
+  #main #t-gear.mg .gn-t .gn-r .lk { margin-left: auto; width: auto !important; min-width: 0 !important; min-height: 0 !important; padding: 2px 0 !important; border: 0 !important; background: none !important; font-size: 12px; text-decoration: underline; color: #9aa5b3; }
+  #main #t-gear.mg .gn-t .gn-r > span { font-size: 12px !important; }
+  #main #t-gear.mg .gn-t .gn-r > span > b { font-size: 13.5px !important; }
+  #main #t-gear.mg .gn-t .gn-r > span:has(> [data-sqo][disabled]) { display: none !important; }
+  #main #t-gear.mg .gn-t .gn-r > span:has(> [data-sqo]) .btn { min-height: 30px; padding: 2px 10px; font-size: 12.5px; }
+  #main #t-gear.mg .gv-card .gv-ct { display: flex !important; flex-direction: row !important; align-items: center; gap: 10px; text-align: left !important; padding: 8px 10px !important; min-height: 0 !important; }
+  #main #t-gear.mg .gv-card .gv-ct .gv-im { position: static !important; flex: none; width: 44px !important; height: 44px !important; }
+  #main #t-gear.mg .gv-card .gv-ct .gv-im img { position: static !important; width: 100% !important; height: 100% !important; object-fit: contain; }
+  #main #t-gear.mg .gv-card .gv-ct > div { flex: 1; min-width: 0; text-align: left !important; font-size: 16px; }
+  #main #t-gear.mg .gv-card dl, #main #t-gear.mg .gv-card .rq { padding: 6px 10px !important; margin: 0 !important; font-size: 13px; }
+  #main #t-gear.mg .gv-card dl > div { padding: 1px 0 !important; }
+  #main #t-gear.mg .gv-card .gn-s { padding: 2px 10px !important; margin: 0 !important; }
+  #main #t-gear.mg .gv-card .gv-ln { display: grid !important; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; column-gap: 8px; min-height: 34px; padding: 3px 0 !important; text-align: left !important; }
+  #main #t-gear.mg .gv-card .gv-ln > .gv-tt { font-size: 12px; }
+  #main #t-gear.mg .gv-card .gv-ln > .gv-mt { grid-column: 2; text-align: left !important; font-size: 13.5px; line-height: 1.35; }
+  #main #t-gear.mg .gv-card .gv-ln > .gv-mt.no { color: #7d8794; }
+  #main #t-gear.mg .gv-card .gv-ln > :last-child:not(.gv-mt) { grid-column: 3; }
+  #main #t-gear.mg .gv-card .gv-ln .stb { min-height: 28px; padding: 2px 10px; font-size: 12.5px; }
+  #main #t-gear.mg .gn-t .itab { display: flex; width: 100%; }
+  #main #t-gear.mg .gn-t .itab button { flex: 1; }
 }
 /* ExileSherpa 골드 디자인 (Agent.CF 시안). html[data-theme=gold] 일 때만 적용 */
 :root[data-theme=gold]{--bg:#14120e;--deep:#12100d;--pan:#25211a;--line:#493f2d;--ink:#faf8f5;--dim:#d1c4ad;--ac:#e8d5c0;--on:#14120e;--df:#6fdcab}

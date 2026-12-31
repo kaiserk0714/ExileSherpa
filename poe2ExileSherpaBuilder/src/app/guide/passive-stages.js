@@ -386,21 +386,33 @@ function plAtt(L, v) {
   p.e = 1;
   plDone(plK());
 }
-const plUok = () => {
-  const z = plU[plU.length - 1];
-  return !!z && z.i === gyI && z.s === plSg();
+// 패시브 되돌리기도 지금 구간(단계)의 패시브만 되돌린다
+const plUi = () => {
+  if (!plE()) return -1;
+  const k = plK(),
+    cur = JSON.stringify(gyG().sg[k].pl || 0);
+  for (let j = plU.length - 1; j >= 0; j--) {
+    const z = plU[j];
+    if (z.i !== gyI || z.s !== plSg()) continue;
+    if (JSON.stringify(JSON.parse(z.p)[k] || 0) !== cur) return j;
+  }
+  return -1;
 };
+const plUok = () => plUi() >= 0;
 function plBack() {
-  if (!plUok()) return;
-  const z = plU.pop(),
+  const j = plUi();
+  if (j < 0) return;
+  const k = plK(),
+    z = plU.splice(j, 1)[0],
     P = JSON.parse(z.p);
-  if (!!z.v3 !== !!gyG().v3) for (const p of P) if (p) w3Pl(p);
+  if (!!z.v3 !== !!gyG().v3 && P[k]) w3Pl(P[k]);
   gyAll();
   gyUT = Date.now();
-  gyG().sg.forEach((s, i) => {
-    if (P[i]) s.pl = P[i];
+  {
+    const s = gyG().sg[k];
+    if (P[k]) s.pl = P[k];
     else delete s.pl;
-  });
+  }
   plPut9(1);
   plLive(1);
   gyStore();

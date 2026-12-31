@@ -3,7 +3,7 @@
 const grSay = l => (String(l).match(/^Grants Skill: (?:Level \(?[\d-]+\)? )?(.+)$/) || [])[1],
   grOn = g => {
     if (!g.gr) return true;
-    if (GM || !r) return false;
+    if (!r) return false;
     if (IM && IM.act.has(g.n) && g.gr.d) return true;
     const own = r.E.some(s => {
       const u = WU[s.id],
@@ -12,7 +12,7 @@ const grSay = l => (String(l).match(/^Grants Skill: (?:Level \(?[\d-]+\)? )?(.+)
     });
     return (
       own ||
-      ((IM || S.aa) &&
+      ((IM || S.aa || GM) &&
         r.A.order.some(i => {
           const n = E.AN[r.o.asc].get(i),
             p = r.A.pick(i);
@@ -20,8 +20,21 @@ const grSay = l => (String(l).match(/^Grants Skill: (?:Level \(?[\d-]+\)? )?(.+)
         }))
     );
   };
-const mnOk = g => !!g && E.isMain(g) && grOn(g) && !(g.sp > 0) && K.parts(g).length > 0 && E.weaponsFor(g, D.C[S.cls].n, S.asc).length > 0,
+const mnOk = g =>
+    !!g && (E.isMain(g) || (g.ut && g.c.p.length > 0)) && grOn(g) && !(g.sp > 0) && K.parts(g).length > 0 && E.weaponsFor(g, D.C[S.cls].n, S.asc).length > 0,
   mnW = g => E.weaponsFor(g, D.C[S.cls].n, S.asc).includes(r.P.weapon);
+// 가이드: 주력 스킬 없이 쓰는 구간 (S.nm). 주력 스킬 고르기로 다시 정할 수 있다
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-gmx]') || !GM || IM || !r || S.nm) return;
+  const o = r.P.g;
+  addGo(() => {
+    S.nm = 1;
+    S.gm = [];
+    S.gs = { ...S.gs };
+    delete S.gs[o.n];
+  });
+  say(`${gn(o)}${wa(gn(o))} 주력 스킬에서 뺐어요. 이 구간은 주력 스킬 없이 계산해요. 되돌리기로 되돌릴 수 있어요.`);
+});
 function mainSet(n, drop) {
   const g = D.G.find(q => q.n === n),
     o = r.P.g;

@@ -1121,7 +1121,7 @@ function makeCalc(D, E) {
       const R0 = rnOf(s, im, u);
       if (R0) L = [...L, ...(q === 1 ? R0 : R0.map(x => x.replace(/\d+(?:\.\d+)?/g, v => String(v / q))))];
       if (L.some(x => /^Unarmed Attacks that would use an Equipped One Hand Mace's damage use this Item's damage$/i.test(x))) {
-        const fb = { min: 0, max: 0, t: 'physical', pmin: 0, pmax: 0, str: 0 };
+        const fb = { min: 0, max: 0, t: 'physical', pmin: 0, pmax: 0, str: 0, sl: s.id };
         L = L.filter(x => {
           let m;
           if ((m = x.match(/^Has \(?([\d.]+)(?:-[\d.]+\))? to \(?([\d.]+)(?:-[\d.]+\))? (\w+) damage(?:, \+([\d.]+) to \+([\d.]+) per Boss's Face Broken)?$/i))) {
@@ -1174,7 +1174,7 @@ function makeCalc(D, E) {
     if (FB && FB.str && W && /^(맨손|페이스브레이커)$/.test(W.n)) {
       const str = (r.at3 && r.at3.str) || 0,
         v = Math.floor(str / (1 / FB.str));
-      if (v > 0) push('장비', '페이스브레이커', [{ k: 'more', v, t: null, c: 0 }]);
+      if (v > 0) push('장비', FB.sl || 'Gloves', [{ k: 'more', v, t: null, c: 0 }]);
     }
     r.U.main.forEach(z => push('보조 젬', z.s.n, supMods(z.s, P, r.U.main.length - 1).map(m => ({ ...m, sg: 1 }))));
     const mana = (34 + 4 * r.o.lv + 2 * (D.C[r.o.cls].at[2] + 5 * r.cnt[2] + 40) + 220 * o.q) * 1.3;

@@ -16738,3 +16738,20 @@ button.fav.on {
 .gc-no .gc-tri {
   margin-left: 0;
 }
+
+/* 가이드 메뉴를 열면 아래 화면(스킬 검색 칸 등)보다 위에 놓는다 */
+#gyb:has(.hmu:not([hidden])) {
+  z-index: 60;
+}
+
+/* 가이드 패시브: 추천 채우기, 이전 구간 가져오기, 되돌리기를 한 줄로 */
+.gypl #gpH .nbar {
+  flex-wrap: nowrap;
+}
+.gypl #gpH .nbar .btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 4px 8px;
+  font-size: 13px;
+  white-space: nowrap;
+}

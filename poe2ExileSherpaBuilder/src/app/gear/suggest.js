@@ -131,7 +131,13 @@ function grBase(s) {
 function grRun(FU) {
   // FU: 먼저 정한 고유. 고유를 끼운 채로 나머지를 다시 고른다
   const C = GRC.find(z => S.lv <= z[0]) || GRC[GRC.length - 1],
-    [, nW, nA, TE, TC, wR, wD, wL, nU, nC] = C,
+    // 주력 스킬 없는 구간(가이드): 피해는 안 보고 생명력·방어도·회피·에너지 보호막·저항 위주로 고른다
+    NM = !!(GM && S.nm),
+    [, nW, nA, TE, TC, wR0, wD0, wL0, nU, nC] = C,
+    wR = NM ? wR0 * 1.3 + 0.3 : wR0,
+    wD = NM ? 0 : wD0,
+    wL = NM ? wL0 * 1.5 : wL0,
+    wDf = NM ? 4 : 1,
     T1 = S.lv <= 15,
     ri = {},
     uw = {},
@@ -141,6 +147,7 @@ function grRun(FU) {
   E2.swap = r.E.swap;
   const uni = { ...WU, ...FU };
   const dps = (E3, u = uni) => {
+      if (NM) return 0;
       const q = { ...r, E: E3 };
       q.at3 = r.at3;
       const x = K.calc(q, { boss: S.boss, q: S.q, uni: u, part }, nodes);
@@ -177,8 +184,8 @@ function grRun(FU) {
       else if (/to maximum Life$/.test(l)) v += r.P.ci ? 0 : ((wL * n) / life) * 100;
       else if (/increased maximum Life$/.test(l)) v += r.P.ci ? 0 : wL * n;
       else if (/to maximum Energy Shield$/.test(l)) v += (((r.P.ci ? wL : wL * 0.6) * n) / life) * 100;
-      else if (/increased .*(Armour|Evasion|Energy Shield)/.test(l)) v += 0.06 * n;
-      else if (/^\+\d+ to (Armour|Evasion)/.test(l)) v += 0.02 * n;
+      else if (/increased .*(Armour|Evasion|Energy Shield)/.test(l)) v += 0.06 * wDf * n;
+      else if (/^\+\d+ to (Armour|Evasion)/.test(l)) v += 0.02 * wDf * n;
       else if (/increased Movement Speed$/.test(l) && s.id === 'Boots') v += 2.2 * n;
       else if (/to maximum Mana$/.test(l)) v += (((sp ? 0.22 : 0.08) * n) / Math.max(1, 34 + 4 * S.lv)) * 100;
       else if (/Mana Regeneration/.test(l)) v += sp ? 0.09 * n : 0;
@@ -471,7 +478,7 @@ async function grGo(b) {
     say('PoB로 불러온 구간에는 추천 장비를 채울 수 없어요.');
     return;
   }
-  if (S.nm || !X) {
+  if (!(GM && S.nm) && (S.nm || !X)) {
     say('추천 장비는 주력 스킬에 맞춰 골라요. 스킬 화면에서 주력 스킬을 먼저 고르세요.');
     return;
   }
@@ -563,7 +570,7 @@ async function grGo(b) {
   $('t-gear').scrollTop = 0;
   say(
     n || j || c || w2
-      ? `${S.lv}레벨까지 낄 수 있는 추천 장비를 채웠어요: ${[n ? `장비 ${n}개` : '', w2 ? `${RM(2)} 무기 ${w2}개` : '', j ? `주얼 ${j}개` : '', c ? `호신부 ${c}개 (칸 ${cn1}개)` : ''].filter(Boolean).join(', ')}. 부위를 누르면 고칠 수 있어요.`
+      ? `${S.lv}레벨까지 낄 수 있는 추천 장비를 채웠어요: ${[n ? `장비 ${n}개` : '', w2 ? `${RM(2)} 무기 ${w2}개` : '', j ? `주얼 ${j}개` : '', c ? `호신부 ${c}개 (칸 ${cn1}개)` : ''].filter(Boolean).join(', ')}.${GM && S.nm ? ' 주력 스킬이 없어서 생명력, 방어, 저항 위주로 골랐어요.' : ''} 부위를 누르면 고칠 수 있어요.`
       : (gyU.pop(), '빈 부위가 없어서 채울 것이 없어요.')
   );
 }

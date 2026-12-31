@@ -584,7 +584,7 @@ function gMid(c) {
       ? g.xs
         ? ''
         : `${mnOk(g) ? `<button class="btn" data-gms="${esc(g.n)}">주력으로 바꾸기</button>` : ''}<button class="btn" data-kd="${esc(g.n)}">스킬 빼기</button>`
-      : '<button class="btn" data-gmp="1">주력 스킬 바꾸기</button>',
+      : `<button class="btn" data-gmp="1">주력 스킬 바꾸기</button>${GM && !gyV && !IM ? '<button class="btn" data-gmx="1" title="주력 스킬 없이 쓰는 구간이면 빼 두세요">주력 스킬 빼기</button>' : ''}`,
     head = `<section class="gbx ghd"><div class="ghr">${gIc(g).replace('gic', 'gic xl')}<div class="gr gh1"><h2>${gl(g)}</h2><div class="gh2"><span class="dim">레벨 ${gLv(g)}, ${z ? (own ? `정신력 스킬, ${spc3(z)}` : '보조 스킬') : `주력 스킬, ${r.S.main ? `${r.S.main.n}마리 소환, ` : ''}${ek(r.P.mainEl)}, ${wn(r.P.weapon)}`}</span><div class="gts">${tagH(g)}${gSyn(s1)}${g.xs ? (g.set ? `<span class="gtg">${RM(g.set)}</span>` : '') : WS ? `<span class="gtg">${['', RM(1), RM(2), '세트 1·2 공용'][ZZ.setOf(g, r, WS, S.ws)]}</span>` : ''}${(S.ak || []).includes(g.n) ? '<span class="gtg">직접 추가</span>' : ''}</div></div></div><div class="gdp">${big}</div></div>${qBox(g).replace('<!--gq-->', () => `<div class="gqr">${bt}</div>`)}<p class="dim gsc">${why0 ? `${why0}. ` : ''}${g.xs ? gXnote(g) : skc(g)}</p></section>`;
   const L = c.L,
     pm = new Map(r.U.main.map(q => [q.s.n, q])),

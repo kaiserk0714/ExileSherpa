@@ -136,7 +136,7 @@ function gyDraw() {
     return;
   }
   $('gyb').innerHTML =
-    `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="가이드 이름">`}${gyV ? `<span class="gtg gy-tyv">${gyTy(g)}</span>` : `<span class="gy-ty" role="group" aria-label="육성 분류">${Object.entries(GYTY).map(([k, n]) => `<button class="btn${(g.ty || 'fresh') === k ? ' on' : ''}" data-gd="ty" data-v="${k}" aria-pressed="${(g.ty || 'fresh') === k}">${n}</button>`).join('')}</span>`}<span class="gr"></span>${gyV ? '<button class="btn" data-gd="edit">작성 화면</button>' : `${gyU.length ? '<button class="btn" data-gd="undo">되돌리기</button>' : ''}<button class="btn" data-gd="view">가이드 보기</button>`}<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">가이드 리스트·공유 ▾</button><div class="hmu" role="menu" hidden>${[
+    `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="가이드 이름">`}${gyV ? `<span class="gtg gy-tyv">${gyTy(g)}</span>` : `<span class="gy-ty" role="group" aria-label="육성 분류">${Object.entries(GYTY).map(([k, n]) => `<button class="btn${(g.ty || 'fresh') === k ? ' on' : ''}" data-gd="ty" data-v="${k}" aria-pressed="${(g.ty || 'fresh') === k}">${n}</button>`).join('')}</span>`}<span class="gr"></span>${gyV ? '<button class="btn" data-gd="edit">작성 화면</button>' : `${gyU.length ? '<button class="btn" data-gd="undo">되돌리기</button>' : ''}<button class="btn" data-gd="view">가이드 보기</button>`}<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">가이드 메뉴 ▾</button><div class="hmu" role="menu" hidden>${[
       ['new', '새 가이드 작성'],
       ['aimk', '새 가이드 작성-AI'],
       ['reset', '가이드 초기화'],
@@ -252,6 +252,25 @@ const gyClr = () => {
     if (el) el.innerHTML = '';
   }
 };
+async function gyUndoAll() {
+  const z = gyU.pop();
+  if (!z) return;
+  NB.clear();
+  gyI = z.i;
+  gyQ = z.q;
+  if (z.k === 'a') {
+    const L0 = gyL;
+    gyL = JSON.parse(z.L);
+    if (L0.length === gyL.length)
+      L0.forEach((g, i) => {
+        if (g.it) gyL[i].it = g.it;
+      });
+  } else if (z.st) gyL[z.i].sg[z.q].st = z.st;
+  else delete gyL[z.i].sg[z.q].st;
+  gyUT = Date.now();
+  await gyOpenSeg();
+  gyUT = 0;
+}
 const gyAct = {
   seg: async d => {
     if (gyB || +d.v === gyQ) return;
@@ -272,15 +291,57 @@ const gyAct = {
     $('mine').classList.remove('on');
     await gyOpenSeg();
   },
-  undo: async () => {
-    const z = gyU.pop();
-    if (!z) return;
+  // 되돌리기는 지금 보는 가이드의 지금 구간만 되돌린다. 다른 구간에서 한 일은 건드리지 않는다
+  // 구간 수나 레벨이 바뀐 기록(구간 추가·빼기, 초기화)은 그 가이드의 가장 마지막 기록일 때만 통째로 되돌린다
+  undo: async d => {
+    // 가이드 리스트에서 지운 것을 되살릴 때(lundo)는 예전처럼 마지막 기록을 통째로 되돌린다
+    if (d?.all) return gyUndoAll();
+    const g = gyL[gyI],
+      q = gyQ,
+      J = s => JSON.stringify(s ?? null),
+      same = (a, b) => a.length === b.length && a.every((s, i) => s.f === b[i].f && s.t === b[i].t);
+    let j = -1,
+      whole = 0,
+      part = null;
+    for (let k = gyU.length - 1; k >= 0 && j < 0; k--) {
+      const z = gyU[k];
+      if (z.i !== gyI) continue;
+      if (z.k === 's') {
+        if (z.q === q) j = k;
+        continue;
+      }
+      const o = JSON.parse(z.L)[gyI];
+      if (!o || !g || o.nw !== g.nw || !same(o.sg, g.sg)) {
+        if (gyU.slice(k + 1).some(y => y.i === gyI)) break;
+        j = k;
+        whole = 1;
+        continue;
+      }
+      const top = {};
+      for (const f in o) if (f !== 'sg' && J(o[f]) !== J(g[f])) top[f] = o[f];
+      if (J(o.sg[q]) !== J(g.sg[q]) || (z.q === q && Object.keys(top).length)) {
+        j = k;
+        part = { s: o.sg[q], top: z.q === q ? top : {} };
+      }
+    }
+    if (j < 0) {
+      say('이 구간에서 되돌릴 것이 없어요.');
+      guide();
+      return;
+    }
+    const z = gyU.splice(j, 1)[0];
     NB.clear();
-    gyI = z.i;
-    gyQ = z.q;
-    if (z.k === 'a') {
+    if (part) {
+      g.sg[q] = part.s;
+      for (const f in part.top) {
+        if (f === 'it') continue;
+        if (part.top[f] === undefined) delete g[f];
+        else g[f] = part.top[f];
+      }
+    } else if (whole) {
       const L0 = gyL;
       gyL = JSON.parse(z.L);
+      gyQ = Math.min(z.q, gyL[z.i].sg.length - 1);
       if (L0.length === gyL.length)
         L0.forEach((g, i) => {
           if (g.it) gyL[i].it = g.it;
@@ -414,7 +475,7 @@ const gyAct = {
   },
   lundo: async () => {
     glU = 0;
-    await gyAct.undo();
+    await gyAct.undo({ all: 1 });
     gyFlush();
     guide();
     glDraw();

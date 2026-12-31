@@ -1,3 +1,13 @@
+# 1.75.5 | 2026-12-31 | Change
+## Guide menu, per-stage undo, remove main skill
+- Renamed the Guides & share button to Guide menu. Fixed the open menu being hidden behind the skill search box
+- Undo now applies only to the stage you are viewing; changes made in other stages are left alone. Adding/removing stages and resetting the guide are undone as a whole when they were the last action
+- Passive undo also reverts only the current stage's passives. Recommended fill, Copy previous stage passives and Undo now sit on one line
+- Added Remove main skill to the main skill on the Skills screen, for stages played without a main skill. Pick a main skill again to restore one
+- Skills granted by worn gear or taken ascendancy nodes can now be set as the main skill in guides, including granted skills with damage data such as Radiance
+- Auto-fill gear now works in stages without a main skill, picking for life, armour/evasion/energy shield and resistances instead of damage
+- Fixed the Build Analysis DPS screen showing blank while Facebreaker is worn. The Strength-based more damage now shows on the gloves row of the DPS breakdown
+
 # 1.75.4 | 2026-12-31 | Add
 ## Granted skill effects calculated
 - Skills granted by gear or ascendancy now add their effects with PoB values once added. Survival/resistance: Purity of Fire, Ice and Lightning, Impurity (resistances), Discipline (total energy shield), Warmth (life regeneration). Speed: Transience (cooldown recovery, skill speed)

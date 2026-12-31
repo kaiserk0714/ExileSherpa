@@ -380,27 +380,32 @@ async function boot() {
         };
       for (const u of D.U) for (const i of u.m) put(i, 'u', u.n);
       for (const L of Object.values(D.A || {})) for (const n of L) for (const i of n[6] || []) put(i, 'a', n[0]);
-      D.GU = [...M.values()].map(z => ({
-        n: z.n,
-        k: z.k,
-        id: 'Granted/' + z.n,
-        ty: 'Buff',
-        g: '',
-        w: '',
-        r: [0, 0, 0],
-        T: 1,
-        st: ['Buff', 'Persistent'],
-        mt: [],
-        d: '',
-        sp: 0,
-        cs: 0,
-        cc: 0,
-        v: '',
-        e: '',
-        c: { ct: 0, as: 0, aa: 0, cd: 0, us: 1, p: [] },
-        gr: z.gr,
-        ut: 1
-      }));
+      const dm = c => !!c?.p?.some(p => p.bm || Object.keys(p.d || {}).length || Object.keys(p.dot || {}).length);
+      D.GU = [...M.values()].map(z => {
+        const G = D.GS?.[z.n],
+          ok = dm(G?.c);
+        return {
+          n: z.n,
+          k: z.k,
+          id: 'Granted/' + z.n,
+          ty: ok ? (G.st.includes('Attack') ? 'Attack' : G.st.includes('Spell') ? 'Spell' : 'Buff') : 'Buff',
+          g: (ok && G.g) || '',
+          w: '',
+          r: [0, 0, 0],
+          T: 1,
+          st: ok ? [...G.st] : ['Buff', 'Persistent'],
+          mt: [],
+          d: G?.d || '',
+          sp: 0,
+          cs: 0,
+          cc: 0,
+          v: '',
+          e: '',
+          c: ok ? JSON.parse(JSON.stringify(G.c)) : { ct: 0, as: 0, aa: 0, cd: 0, us: 1, p: [] },
+          gr: z.gr,
+          ut: 1
+        };
+      });
       D.GR = [...(D.GR || []), ...D.GU];
       D.G = [...D.G, ...D.GU];
     }

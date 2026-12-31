@@ -381,27 +381,32 @@ async function boot() {
         };
       for (const u of D.U) for (const i of u.m) put(i, 'u', u.n);
       for (const L of Object.values(D.A || {})) for (const n of L) for (const i of n[6] || []) put(i, 'a', n[0]);
-      D.GU = [...M.values()].map(z => ({
-        n: z.n,
-        k: z.k,
-        id: 'Granted/' + z.n,
-        ty: 'Buff',
-        g: '',
-        w: '',
-        r: [0, 0, 0],
-        T: 1,
-        st: ['Buff', 'Persistent'],
-        mt: [],
-        d: '',
-        sp: 0,
-        cs: 0,
-        cc: 0,
-        v: '',
-        e: '',
-        c: { ct: 0, as: 0, aa: 0, cd: 0, us: 1, p: [] },
-        gr: z.gr,
-        ut: 1
-      }));
+      const dm = c => !!c?.p?.some(p => p.bm || Object.keys(p.d || {}).length || Object.keys(p.dot || {}).length);
+      D.GU = [...M.values()].map(z => {
+        const G = D.GS?.[z.n],
+          ok = dm(G?.c);
+        return {
+          n: z.n,
+          k: z.k,
+          id: 'Granted/' + z.n,
+          ty: ok ? (G.st.includes('Attack') ? 'Attack' : G.st.includes('Spell') ? 'Spell' : 'Buff') : 'Buff',
+          g: (ok && G.g) || '',
+          w: '',
+          r: [0, 0, 0],
+          T: 1,
+          st: ok ? [...G.st] : ['Buff', 'Persistent'],
+          mt: [],
+          d: G?.d || '',
+          sp: 0,
+          cs: 0,
+          cc: 0,
+          v: '',
+          e: '',
+          c: ok ? JSON.parse(JSON.stringify(G.c)) : { ct: 0, as: 0, aa: 0, cd: 0, us: 1, p: [] },
+          gr: z.gr,
+          ut: 1
+        };
+      });
       D.GR = [...(D.GR || []), ...D.GU];
       D.G = [...D.G, ...D.GU];
     }
@@ -5424,7 +5429,7 @@ function gMid(c) {
       ? g.xs
         ? ''
         : `${mnOk(g) ? `<button class="btn" data-gms="${esc(g.n)}">주력으로 바꾸기</button>` : ''}<button class="btn" data-kd="${esc(g.n)}">스킬 빼기</button>`
-      : '<button class="btn" data-gmp="1">주력 스킬 바꾸기</button>',
+      : `<button class="btn" data-gmp="1">주력 스킬 바꾸기</button>${GM && !gyV && !IM ? '<button class="btn" data-gmx="1" title="주력 스킬 없이 쓰는 구간이면 빼 두세요">주력 스킬 빼기</button>' : ''}`,
     head = `<section class="gbx ghd"><div class="ghr">${gIc(g).replace('gic', 'gic xl')}<div class="gr gh1"><h2>${gl(g)}</h2><div class="gh2"><span class="dim">레벨 ${gLv(g)}, ${z ? (own ? `정신력 스킬, ${spc3(z)}` : '보조 스킬') : `주력 스킬, ${r.S.main ? `${r.S.main.n}마리 소환, ` : ''}${ek(r.P.mainEl)}, ${wn(r.P.weapon)}`}</span><div class="gts">${tagH(g)}${gSyn(s1)}${g.xs ? (g.set ? `<span class="gtg">${RM(g.set)}</span>` : '') : WS ? `<span class="gtg">${['', RM(1), RM(2), '세트 1·2 공용'][ZZ.setOf(g, r, WS, S.ws)]}</span>` : ''}${(S.ak || []).includes(g.n) ? '<span class="gtg">직접 추가</span>' : ''}</div></div></div><div class="gdp">${big}</div></div>${qBox(g).replace('<!--gq-->', () => `<div class="gqr">${bt}</div>`)}<p class="dim gsc">${why0 ? `${why0}. ` : ''}${g.xs ? gXnote(g) : skc(g)}</p></section>`;
   const L = c.L,
     pm = new Map(r.U.main.map(q => [q.s.n, q])),
@@ -5826,7 +5831,7 @@ $('t-gem').addEventListener(
 const grSay = l => (String(l).match(/^Grants Skill: (?:Level \(?[\d-]+\)? )?(.+)$/) || [])[1],
   grOn = g => {
     if (!g.gr) return true;
-    if (GM || !r) return false;
+    if (!r) return false;
     if (IM && IM.act.has(g.n) && g.gr.d) return true;
     const own = r.E.some(s => {
       const u = WU[s.id],
@@ -5835,7 +5840,7 @@ const grSay = l => (String(l).match(/^Grants Skill: (?:Level \(?[\d-]+\)? )?(.+)
     });
     return (
       own ||
-      ((IM || S.aa) &&
+      ((IM || S.aa || GM) &&
         r.A.order.some(i => {
           const n = E.AN[r.o.asc].get(i),
             p = r.A.pick(i);
@@ -5843,8 +5848,21 @@ const grSay = l => (String(l).match(/^Grants Skill: (?:Level \(?[\d-]+\)? )?(.+)
         }))
     );
   };
-const mnOk = g => !!g && E.isMain(g) && grOn(g) && !(g.sp > 0) && K.parts(g).length > 0 && E.weaponsFor(g, D.C[S.cls].n, S.asc).length > 0,
+const mnOk = g =>
+    !!g && (E.isMain(g) || (g.ut && g.c.p.length > 0)) && grOn(g) && !(g.sp > 0) && K.parts(g).length > 0 && E.weaponsFor(g, D.C[S.cls].n, S.asc).length > 0,
   mnW = g => E.weaponsFor(g, D.C[S.cls].n, S.asc).includes(r.P.weapon);
+// 가이드: 주력 스킬 없이 쓰는 구간 (S.nm). 주력 스킬 고르기로 다시 정할 수 있다
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-gmx]') || !GM || IM || !r || S.nm) return;
+  const o = r.P.g;
+  addGo(() => {
+    S.nm = 1;
+    S.gm = [];
+    S.gs = { ...S.gs };
+    delete S.gs[o.n];
+  });
+  say(`${gn(o)}${wa(gn(o))} 주력 스킬에서 뺐어요. 이 구간은 주력 스킬 없이 계산해요. 되돌리기로 되돌릴 수 있어요.`);
+});
 function mainSet(n, drop) {
   const g = D.G.find(q => q.n === n),
     o = r.P.g;
@@ -18291,7 +18309,7 @@ function gyDraw() {
     return;
   }
   $('gyb').innerHTML =
-    `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="가이드 이름">`}${gyV ? `<span class="gtg gy-tyv">${gyTy(g)}</span>` : `<span class="gy-ty" role="group" aria-label="육성 분류">${Object.entries(GYTY).map(([k, n]) => `<button class="btn${(g.ty || 'fresh') === k ? ' on' : ''}" data-gd="ty" data-v="${k}" aria-pressed="${(g.ty || 'fresh') === k}">${n}</button>`).join('')}</span>`}<span class="gr"></span>${gyV ? '<button class="btn" data-gd="edit">작성 화면</button>' : `${gyU.length ? '<button class="btn" data-gd="undo">되돌리기</button>' : ''}<button class="btn" data-gd="view">가이드 보기</button>`}<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">가이드 리스트·공유 ▾</button><div class="hmu" role="menu" hidden>${[
+    `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="가이드 이름">`}${gyV ? `<span class="gtg gy-tyv">${gyTy(g)}</span>` : `<span class="gy-ty" role="group" aria-label="육성 분류">${Object.entries(GYTY).map(([k, n]) => `<button class="btn${(g.ty || 'fresh') === k ? ' on' : ''}" data-gd="ty" data-v="${k}" aria-pressed="${(g.ty || 'fresh') === k}">${n}</button>`).join('')}</span>`}<span class="gr"></span>${gyV ? '<button class="btn" data-gd="edit">작성 화면</button>' : `${gyU.length ? '<button class="btn" data-gd="undo">되돌리기</button>' : ''}<button class="btn" data-gd="view">가이드 보기</button>`}<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">가이드 메뉴 ▾</button><div class="hmu" role="menu" hidden>${[
       ['new', '새 가이드 작성'],
       ['aimk', '새 가이드 작성-AI'],
       ['reset', '가이드 초기화'],
@@ -18407,6 +18425,25 @@ const gyClr = () => {
     if (el) el.innerHTML = '';
   }
 };
+async function gyUndoAll() {
+  const z = gyU.pop();
+  if (!z) return;
+  NB.clear();
+  gyI = z.i;
+  gyQ = z.q;
+  if (z.k === 'a') {
+    const L0 = gyL;
+    gyL = JSON.parse(z.L);
+    if (L0.length === gyL.length)
+      L0.forEach((g, i) => {
+        if (g.it) gyL[i].it = g.it;
+      });
+  } else if (z.st) gyL[z.i].sg[z.q].st = z.st;
+  else delete gyL[z.i].sg[z.q].st;
+  gyUT = Date.now();
+  await gyOpenSeg();
+  gyUT = 0;
+}
 const gyAct = {
   seg: async d => {
     if (gyB || +d.v === gyQ) return;
@@ -18427,15 +18464,57 @@ const gyAct = {
     $('mine').classList.remove('on');
     await gyOpenSeg();
   },
-  undo: async () => {
-    const z = gyU.pop();
-    if (!z) return;
+  // 되돌리기는 지금 보는 가이드의 지금 구간만 되돌린다. 다른 구간에서 한 일은 건드리지 않는다
+  // 구간 수나 레벨이 바뀐 기록(구간 추가·빼기, 초기화)은 그 가이드의 가장 마지막 기록일 때만 통째로 되돌린다
+  undo: async d => {
+    // 가이드 리스트에서 지운 것을 되살릴 때(lundo)는 예전처럼 마지막 기록을 통째로 되돌린다
+    if (d?.all) return gyUndoAll();
+    const g = gyL[gyI],
+      q = gyQ,
+      J = s => JSON.stringify(s ?? null),
+      same = (a, b) => a.length === b.length && a.every((s, i) => s.f === b[i].f && s.t === b[i].t);
+    let j = -1,
+      whole = 0,
+      part = null;
+    for (let k = gyU.length - 1; k >= 0 && j < 0; k--) {
+      const z = gyU[k];
+      if (z.i !== gyI) continue;
+      if (z.k === 's') {
+        if (z.q === q) j = k;
+        continue;
+      }
+      const o = JSON.parse(z.L)[gyI];
+      if (!o || !g || o.nw !== g.nw || !same(o.sg, g.sg)) {
+        if (gyU.slice(k + 1).some(y => y.i === gyI)) break;
+        j = k;
+        whole = 1;
+        continue;
+      }
+      const top = {};
+      for (const f in o) if (f !== 'sg' && J(o[f]) !== J(g[f])) top[f] = o[f];
+      if (J(o.sg[q]) !== J(g.sg[q]) || (z.q === q && Object.keys(top).length)) {
+        j = k;
+        part = { s: o.sg[q], top: z.q === q ? top : {} };
+      }
+    }
+    if (j < 0) {
+      say('이 구간에서 되돌릴 것이 없어요.');
+      guide();
+      return;
+    }
+    const z = gyU.splice(j, 1)[0];
     NB.clear();
-    gyI = z.i;
-    gyQ = z.q;
-    if (z.k === 'a') {
+    if (part) {
+      g.sg[q] = part.s;
+      for (const f in part.top) {
+        if (f === 'it') continue;
+        if (part.top[f] === undefined) delete g[f];
+        else g[f] = part.top[f];
+      }
+    } else if (whole) {
       const L0 = gyL;
       gyL = JSON.parse(z.L);
+      gyQ = Math.min(z.q, gyL[z.i].sg.length - 1);
       if (L0.length === gyL.length)
         L0.forEach((g, i) => {
           if (g.it) gyL[i].it = g.it;
@@ -18569,7 +18648,7 @@ const gyAct = {
   },
   lundo: async () => {
     glU = 0;
-    await gyAct.undo();
+    await gyAct.undo({ all: 1 });
     gyFlush();
     guide();
     glDraw();
@@ -20188,7 +20267,13 @@ function grBase(s) {
 function grRun(FU) {
   // FU: 먼저 정한 고유. 고유를 끼운 채로 나머지를 다시 고른다
   const C = GRC.find(z => S.lv <= z[0]) || GRC[GRC.length - 1],
-    [, nW, nA, TE, TC, wR, wD, wL, nU, nC] = C,
+    // 주력 스킬 없는 구간(가이드): 피해는 안 보고 생명력·방어도·회피·에너지 보호막·저항 위주로 고른다
+    NM = !!(GM && S.nm),
+    [, nW, nA, TE, TC, wR0, wD0, wL0, nU, nC] = C,
+    wR = NM ? wR0 * 1.3 + 0.3 : wR0,
+    wD = NM ? 0 : wD0,
+    wL = NM ? wL0 * 1.5 : wL0,
+    wDf = NM ? 4 : 1,
     T1 = S.lv <= 15,
     ri = {},
     uw = {},
@@ -20198,6 +20283,7 @@ function grRun(FU) {
   E2.swap = r.E.swap;
   const uni = { ...WU, ...FU };
   const dps = (E3, u = uni) => {
+      if (NM) return 0;
       const q = { ...r, E: E3 };
       q.at3 = r.at3;
       const x = K.calc(q, { boss: S.boss, q: S.q, uni: u, part }, nodes);
@@ -20234,8 +20320,8 @@ function grRun(FU) {
       else if (/to maximum Life$/.test(l)) v += r.P.ci ? 0 : ((wL * n) / life) * 100;
       else if (/increased maximum Life$/.test(l)) v += r.P.ci ? 0 : wL * n;
       else if (/to maximum Energy Shield$/.test(l)) v += (((r.P.ci ? wL : wL * 0.6) * n) / life) * 100;
-      else if (/increased .*(Armour|Evasion|Energy Shield)/.test(l)) v += 0.06 * n;
-      else if (/^\+\d+ to (Armour|Evasion)/.test(l)) v += 0.02 * n;
+      else if (/increased .*(Armour|Evasion|Energy Shield)/.test(l)) v += 0.06 * wDf * n;
+      else if (/^\+\d+ to (Armour|Evasion)/.test(l)) v += 0.02 * wDf * n;
       else if (/increased Movement Speed$/.test(l) && s.id === 'Boots') v += 2.2 * n;
       else if (/to maximum Mana$/.test(l)) v += (((sp ? 0.22 : 0.08) * n) / Math.max(1, 34 + 4 * S.lv)) * 100;
       else if (/Mana Regeneration/.test(l)) v += sp ? 0.09 * n : 0;
@@ -20528,7 +20614,7 @@ async function grGo(b) {
     say('PoB로 불러온 구간에는 추천 장비를 채울 수 없어요.');
     return;
   }
-  if (S.nm || !X) {
+  if (!(GM && S.nm) && (S.nm || !X)) {
     say('추천 장비는 주력 스킬에 맞춰 골라요. 스킬 화면에서 주력 스킬을 먼저 고르세요.');
     return;
   }
@@ -20620,7 +20706,7 @@ async function grGo(b) {
   $('t-gear').scrollTop = 0;
   say(
     n || j || c || w2
-      ? `${S.lv}레벨까지 낄 수 있는 추천 장비를 채웠어요: ${[n ? `장비 ${n}개` : '', w2 ? `${RM(2)} 무기 ${w2}개` : '', j ? `주얼 ${j}개` : '', c ? `호신부 ${c}개 (칸 ${cn1}개)` : ''].filter(Boolean).join(', ')}. 부위를 누르면 고칠 수 있어요.`
+      ? `${S.lv}레벨까지 낄 수 있는 추천 장비를 채웠어요: ${[n ? `장비 ${n}개` : '', w2 ? `${RM(2)} 무기 ${w2}개` : '', j ? `주얼 ${j}개` : '', c ? `호신부 ${c}개 (칸 ${cn1}개)` : ''].filter(Boolean).join(', ')}.${GM && S.nm ? ' 주력 스킬이 없어서 생명력, 방어, 저항 위주로 골랐어요.' : ''} 부위를 누르면 고칠 수 있어요.`
       : (gyU.pop(), '빈 부위가 없어서 채울 것이 없어요.')
   );
 }
@@ -23679,21 +23765,33 @@ function plAtt(L, v) {
   p.e = 1;
   plDone(plK());
 }
-const plUok = () => {
-  const z = plU[plU.length - 1];
-  return !!z && z.i === gyI && z.s === plSg();
+// 패시브 되돌리기도 지금 구간(단계)의 패시브만 되돌린다
+const plUi = () => {
+  if (!plE()) return -1;
+  const k = plK(),
+    cur = JSON.stringify(gyG().sg[k].pl || 0);
+  for (let j = plU.length - 1; j >= 0; j--) {
+    const z = plU[j];
+    if (z.i !== gyI || z.s !== plSg()) continue;
+    if (JSON.stringify(JSON.parse(z.p)[k] || 0) !== cur) return j;
+  }
+  return -1;
 };
+const plUok = () => plUi() >= 0;
 function plBack() {
-  if (!plUok()) return;
-  const z = plU.pop(),
+  const j = plUi();
+  if (j < 0) return;
+  const k = plK(),
+    z = plU.splice(j, 1)[0],
     P = JSON.parse(z.p);
-  if (!!z.v3 !== !!gyG().v3) for (const p of P) if (p) w3Pl(p);
+  if (!!z.v3 !== !!gyG().v3 && P[k]) w3Pl(P[k]);
   gyAll();
   gyUT = Date.now();
-  gyG().sg.forEach((s, i) => {
-    if (P[i]) s.pl = P[i];
+  {
+    const s = gyG().sg[k];
+    if (P[k]) s.pl = P[k];
     else delete s.pl;
-  });
+  }
   plPut9(1);
   plLive(1);
   gyStore();

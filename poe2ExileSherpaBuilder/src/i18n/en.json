@@ -4314,5 +4314,12 @@
 "흘려보내기 디버프": "Parry debuff",
 "적에게 흘려보내기 디버프가 걸린 상태": "Enemy has the Parry debuff",
 "효과를 계산하지 않는 스킬이에요. DPS·생존에 안 들어가요": "This skill's effects aren't calculated. Not counted in DPS or survival",
-"점화 초당 §": "Ignite § per second"
+"점화 초당 §": "Ignite § per second",
+"가이드 메뉴 ▾": "Guide menu ▾",
+"이 구간에서 되돌릴 것이 없어요.": "Nothing to undo in this stage.",
+"§§ 주력 스킬에서 뺐어요. 이 구간은 주력 스킬 없이 계산해요. 되돌리기로 되돌릴 수 있어요.": "Removed §1 as the main skill. This stage is calculated without a main skill. Use Undo to revert.",
+"주력 스킬 빼기": "Remove main skill",
+"주력 스킬 없이 쓰는 구간이면 빼 두세요": "Remove it if this stage uses no main skill",
+"§레벨까지 낄 수 있는 추천 장비를 채웠어요: §.§ 부위를 누르면 고칠 수 있어요.": "Filled in recommended gear usable up to level §: §.§ Click a slot to change it.",
+"주력 스킬이 없어서 생명력, 방어, 저항 위주로 골랐어요.": "With no main skill, picked for life, defences and resistances."
 }

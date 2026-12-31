@@ -4326,5 +4326,11 @@
 "이 구간에서 쓸 주력 스킬을 고르세요. 주력 스킬 없이 쓰는 구간이면 비워 둬도 돼요.": "Pick the main skill for this stage. Leave it empty if this stage uses no main skill.",
 "지역 §레벨부터 드롭": "Drops from area level §",
 "지역 §레벨부터 드롭, §구간 주력 스킬": "Drops from area level §, main skill in stage §",
-"지역 §레벨부터 드롭, §구간에서 추가": "Drops from area level §, added in stage §"
+"지역 §레벨부터 드롭, §구간에서 추가": "Drops from area level §, added in stage §",
+"추천 패시브 적용": "Apply recommended",
+"전 구간 패시브 적용": "Apply previous stage",
+"§구간 빌드를 PoB 코드로 복사했어요. PoB의 Import/Export Build 칸에 붙여 넣으세요.": "Copied the stage § build as a PoB code. Paste it into PoB's Import/Export Build box.",
+"가이드 코드 내보내기": "Export guide code",
+"가이드 코드 불러오기": "Import guide code",
+"가이드 코드가 복사되었습니다 (§자). 받은 사람은 가이드 코드 불러오기에 붙여 넣으면 됩니다.": "Guide code copied (§ characters). The recipient pastes it into Import guide code."
 }

@@ -16755,3 +16755,37 @@ button.fav.on {
   font-size: 13px;
   white-space: nowrap;
 }
+/* 가이드 패시브 버튼 세 개: 칸 전체 가로폭을 3등분 */
+.gypl #gpH .nbar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  width: 100%;
+}
+.gypl #gpH .nbar .btn {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 가이드 머리 오른쪽 버튼(되돌리기, 가이드 보기, 가이드 메뉴): 고정 너비 대신 지금 언어의 가장 긴 글자에 맞춘 같은 너비 */
+#gyb .gy-hb {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+  flex: none;
+}
+#gyb .gy-hb > .btn,
+#gyb .gy-hb > .hmw,
+#gyb .gy-hb > .hmw > .btn {
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+}
+#gyb .gy-hb .hmu {
+  right: 0;
+  left: auto;
+}

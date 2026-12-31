@@ -123,3 +123,5 @@ dialog .row > .btn, .bd-row > .btn, .bd-nav > .btn, .bd-act .r > .btn, .bd-h .bt
 
 /* BD: 폭 1300~1399에서 DPS 설정 4칸을 한 줄에 */
 
+#gyb .gy-hb .hmw,
+#gyb .gy-hb .hmw > .btn { width: 100%; min-width: 0; }

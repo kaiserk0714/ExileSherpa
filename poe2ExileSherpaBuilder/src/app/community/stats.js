@@ -35,7 +35,7 @@ const ST_BTN = [
   ['trade.open', 'a[href*="pathofexile.com/trade"], a[href*="poe.game.daum.net/trade"]', '거래소'],
   ['trade.settings', '#trb', '거래소 설정'],
   ['build.summary', '#txt', '빌드 요약 복사'],
-  ['guide.load', '#gyo', '가이드 불러오기'],
+  ['guide.load', '#gyo', '가이드 코드 불러오기'],
   ['build.restore', '#org', '빌드 되돌리기'],
   ['build.reset', '#rst', '초기화'],
   ['build.cache', '#cch', '장비 캐시 초기화']

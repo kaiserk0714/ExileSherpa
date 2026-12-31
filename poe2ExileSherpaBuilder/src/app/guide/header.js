@@ -131,21 +131,22 @@ function gyDraw() {
     q = GQ.flatMap(([, Q], x) => Q.map((z, i) => [z[4], `${x}-${i}`])).filter(z => z[0] >= s.f && z[0] <= s.t);
   if (g.nw) {
     $('gyb').innerHTML =
-      `<div class="gy-h"><h2>새 가이드</h2><span class="gr"></span><button class="btn" data-gd="aimk">새 가이드 작성-AI</button><button class="btn" data-gd="list">가이드 리스트 - [${glCt()}]</button><button class="btn" data-gd="imp">가이드 불러오기</button></div>`;
+      `<div class="gy-h"><h2>새 가이드</h2><span class="gr"></span><button class="btn" data-gd="aimk">새 가이드 작성-AI</button><button class="btn" data-gd="list">가이드 리스트 - [${glCt()}]</button><button class="btn" data-gd="imp">가이드 코드 불러오기</button></div>`;
     gyH();
     return;
   }
   $('gyb').innerHTML =
-    `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="가이드 이름">`}${gyV ? `<span class="gtg gy-tyv">${gyTy(g)}</span>` : `<span class="gy-ty" role="group" aria-label="육성 분류">${Object.entries(GYTY).map(([k, n]) => `<button class="btn${(g.ty || 'fresh') === k ? ' on' : ''}" data-gd="ty" data-v="${k}" aria-pressed="${(g.ty || 'fresh') === k}">${n}</button>`).join('')}</span>`}<span class="gr"></span>${gyV ? '<button class="btn" data-gd="edit">작성 화면</button>' : `${gyU.length ? '<button class="btn" data-gd="undo">되돌리기</button>' : ''}<button class="btn" data-gd="view">가이드 보기</button>`}<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">가이드 메뉴 ▾</button><div class="hmu" role="menu" hidden>${[
+    `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="가이드 이름">`}${gyV ? `<span class="gtg gy-tyv">${gyTy(g)}</span>` : `<span class="gy-ty" role="group" aria-label="육성 분류">${Object.entries(GYTY).map(([k, n]) => `<button class="btn${(g.ty || 'fresh') === k ? ' on' : ''}" data-gd="ty" data-v="${k}" aria-pressed="${(g.ty || 'fresh') === k}">${n}</button>`).join('')}</span>`}<span class="gr"></span><span class="gy-hb">${gyV ? '<button class="btn" data-gd="edit">작성 화면</button>' : `${gyU.length ? '<button class="btn" data-gd="undo">되돌리기</button>' : ''}<button class="btn" data-gd="view">가이드 보기</button>`}<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">가이드 메뉴 ▾</button><div class="hmu" role="menu" hidden>${[
       ['new', '새 가이드 작성'],
       ['aimk', '새 가이드 작성-AI'],
       ['reset', '가이드 초기화'],
       ['list', `가이드 리스트 - [${glCt()}]`],
-      ['imp', '가이드 불러오기'],
-      ['copy', '가이드 내보내기']
+      ['imp', '가이드 코드 불러오기'],
+      ['copy', '가이드 코드 내보내기'],
+      ['gc2pob', 'GC TO POB']
     ]
       .map(([k, t]) => `<button role="menuitem" class="btn" data-gd="${k}">${t}</button>`)
-      .join('')}</div></div></div>
+      .join('')}</div></div></span></div>
   <div class="gy-r">${gyV ? `<b class="gy-lv">레벨 ${gyNm(s)}${s.n ? ` :: ${esc(s.n)}` : ''}</b>` : `<label>레벨 <input type="number" class="gy-n" data-gl="f" min="1" max="100" value="${s.f}" aria-label="시작 레벨"> ~ <input type="number" class="gy-n" data-gl="t" min="1" max="100" value="${s.t}" aria-label="끝 레벨"></label><b class="gy-cc" aria-hidden="true">::</b><input class="gy-sn" aria-label="구간 이름" data-gf="sn" value="${esc(s.n)}" maxlength="40">`}<b class="gy-cc" aria-hidden="true">::</b><div class="gy-sg" role="group" aria-label="레벨 구간">${g.sg.map((z, i) => `<button data-gd="seg" data-v="${i}" class="${i === gyQ ? 'on' : ''}" aria-pressed="${i === gyQ}" title="${gyNm(z)}레벨${z.n ? `, ${esc(z.n)}` : ''}"><b>${i + 1}구간</b>${gyHas(z) ? '<i class="gy-dot" title="작성함"></i>' : ''}${S.tab === 'chk' && z.st && z.sm?.pb ? `<i class="an-n r" title="꼭 고칠 부위 ${z.sm.pb}개">${z.sm.pb}</i>` : ''}</button>`).join('')}</div>${gyV ? '' : `<button class="gy-pm" data-gd="split" aria-label="구간 추가" title="구간 추가">+</button><button class="gy-pm" data-gd="join" aria-label="구간 빼기" title="구간 빼기"${g.sg.length > 1 ? '' : ' disabled'}>−</button>`}<button class="btn gy-qb" data-gd="qrw" title="이 구간까지 필수 퀘스트로 받은 효과와 패시브 포인트">퀘스트 보상</button></div>`;
   if (S.tab === 'gin') $('gyb').querySelector('.gy-r')?.remove();
   if (fk) {
@@ -473,6 +474,8 @@ const gyAct = {
     glDraw();
     $('glx').focus();
   },
+  // GC TO POB: 지금 구간의 빌드를 PoB 코드로 복사한다
+  gc2pob: async () => copy(await pobNow(), `${gyQ + 1}구간 빌드를 PoB 코드로 복사했어요. PoB의 Import/Export Build 칸에 붙여 넣으세요.`),
   lundo: async () => {
     glU = 0;
     await gyAct.undo({ all: 1 });
@@ -671,7 +674,7 @@ const gyAct = {
   copy: async () => {
     gyFlush();
     const c = await gyEnc(gyG());
-    copy(c, `가이드 코드가 복사되었습니다 (${c.length.toLocaleString()}자). 받은 사람은 가이드 불러오기에 붙여 넣으면 됩니다.`);
+    copy(c, `가이드 코드가 복사되었습니다 (${c.length.toLocaleString()}자). 받은 사람은 가이드 코드 불러오기에 붙여 넣으면 됩니다.`);
   },
   imp: () => gyDlg()
 };

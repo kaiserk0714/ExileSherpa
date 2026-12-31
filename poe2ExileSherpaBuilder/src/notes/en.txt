@@ -1,3 +1,11 @@
+# 1.75.7 | 2026-12-31 | Change
+## Guide menu and passive buttons
+- Renamed Import guide and Export guide in the guide menu to Import guide code and Export guide code
+- Added GC TO POB to the guide menu. It copies the current stage's build as a PoB code
+- Undo, View guide and Guide menu now share one width sized to the longest label in the current language instead of a fixed width
+- Renamed the guide passive buttons to Apply recommended, Apply previous stage and Undo
+- The three buttons now split the passive panel's full width into equal thirds on one line
+
 # 1.75.6 | 2026-12-31 | Fix
 ## Gem level labels in guides
 - Removed the dimming and "from level N" label on skill and support gems placed in stages below the gem's level. A gem's level is the area level it starts dropping at, not a requirement to use it

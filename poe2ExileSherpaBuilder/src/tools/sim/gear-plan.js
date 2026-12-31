@@ -116,9 +116,10 @@
     });
     const el = Object.keys(ELEM).find(k => tags.has(k)) || 'Lightning';
     const spell = tags.has('Spell'), attack = tags.has('Attack');
+    // 정신력 옵션은 빈 칸 채우기에 넣지 않는다. 장비 정신력이 필요하면 엔진이 이미 그만큼 장비에 넣어 둔다
     const pre = dt.type === 'es'
-      ? ['MovementVelocity', 'LocalEnergyShieldPercent', 'LocalEnergyShield', 'LocalIncreasedEnergyShieldAndBase', 'LocalIncreasedEnergyShieldAndMana', 'EnergyShield', 'GlobalEnergyShieldPercent', `${el}DamagePercentage`, spell ? 'SpellDamage' : null, 'IncreasedMana', 'BaseSpirit']
-      : ['MovementVelocity', 'IncreasedLife', 'LocalIncreasedArmourAndLife', 'LocalIncreasedEvasionAndLife', 'LocalIncreasedEnergyShieldAndLife', 'LocalPhysicalDamageReductionRatingPercent', 'LocalEvasionRatingIncreasePercent', `${el}DamagePercentage`, spell ? 'SpellDamage' : null, attack ? `${el}Damage` : null, 'IncreasedMana', 'BaseSpirit'];
+      ? ['MovementVelocity', 'LocalEnergyShieldPercent', 'LocalEnergyShield', 'LocalIncreasedEnergyShieldAndBase', 'LocalIncreasedEnergyShieldAndMana', 'EnergyShield', 'GlobalEnergyShieldPercent', `${el}DamagePercentage`, spell ? 'SpellDamage' : null, 'IncreasedMana']
+      : ['MovementVelocity', 'IncreasedLife', 'LocalIncreasedArmourAndLife', 'LocalIncreasedEvasionAndLife', 'LocalIncreasedEnergyShieldAndLife', 'LocalPhysicalDamageReductionRatingPercent', 'LocalEvasionRatingIncreasePercent', `${el}DamagePercentage`, spell ? 'SpellDamage' : null, attack ? `${el}Damage` : null, 'IncreasedMana'];
     const suf = [spell ? 'IncreasedCastSpeed' : 'IncreasedAttackSpeed', spell ? 'SpellCriticalStrikeChance' : 'CriticalStrikeChance', spell ? 'SpellCriticalStrikeMultiplier' : 'CriticalStrikeMultiplier', dt.type === 'es' ? 'Intelligence' : 'Strength', dt.type === 'es' ? 'EnergyShieldRegeneration' : 'LifeRegeneration', 'ManaRegeneration'];
     for (const { e, have, groups } of info) {
       if (e.sl === '무기' || e.sl === '보조') continue;

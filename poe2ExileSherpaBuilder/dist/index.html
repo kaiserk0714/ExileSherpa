@@ -17542,6 +17542,14 @@ button.fav.on {
   .ma .ma-ad table.an-v { width: 100%; font-size: 12.5px; }
   .ma .ma-ad table.an-v th, .ma .ma-ad table.an-v td { padding: 5px 4px !important; }
 }
+
+/* ---- 휴대폰 빌드 분석 위쪽 6개 버튼: 같은 크기 2칸 격자 */
+@media (max-width: 767px) {
+  #main .ba-t { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; width: 100% !important; }
+  #main .ba-t > [role='tab'] { width: 100% !important; min-width: 0 !important; max-width: none !important; height: 48px !important; min-height: 48px !important; margin: 0 !important; padding: 0 8px !important; flex: none !important; }
+  #main .ba-t > :not([role='tab']) { grid-column: 1 / -1; }
+  #main .ba-t > .gr { display: none !important; }
+}
 /* ExileSherpa 골드 디자인 (Agent.CF 시안). html[data-theme=gold] 일 때만 적용 */
 :root[data-theme=gold]{--bg:#14120e;--deep:#12100d;--pan:#25211a;--line:#493f2d;--ink:#faf8f5;--dim:#d1c4ad;--ac:#e8d5c0;--on:#14120e;--df:#6fdcab}
 :root[data-theme=gold] body{background:var(--bg);color:var(--ink)}

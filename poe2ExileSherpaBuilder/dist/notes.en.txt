@@ -1,3 +1,7 @@
+# 1.75.27 | 2026-12-31 | Fix
+## Phone build analysis buttons
+- Fixed the six build analysis buttons on phones having different widths and heights per row
+
 # 1.75.26 | 2026-12-31 | Change
 ## Phone build analysis
 - Recommended spirit gems now show as cards: name, DPS, preview, spirit needed and description

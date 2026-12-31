@@ -127,7 +127,7 @@ const opts = (o, v) =>
 const mnSet = on => {
     document.body.classList.toggle('mnav', !!on);
     $('mnavb').setAttribute('aria-expanded', !!on);
-    $('mnavt').textContent = on ? '닫기' : '메뉴';
+    $('mnavt').textContent = on ? '메뉴 닫기' : '메뉴 열기';
   },
   mnCur = () => {
     const sel = $('tabs').querySelector('[role=tab][aria-selected="true"]'),

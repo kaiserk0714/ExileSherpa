@@ -57,7 +57,12 @@ const GQ = [
     ]
   ]
 ];
-// ---- 퀘스트 보상 확인 창: 지금 구간 끝 레벨까지 필수 퀘스트로 받은 효과, 패시브 포인트, 고를 보상을 한눈에 본다
+// ---- 퀘스트 보상 확인 창: 이미 받은 것 / 이 구간에서 받는 것 / 앞으로 받을 것을 색과 칸으로 나눠 한눈에 본다
+const GQA = () => GQ.flatMap(([t, Q]) => Q.map(q => [t, q])),
+  gqCur = s => (s ? GQA().filter(([, q]) => q[4] >= s.f && q[4] <= s.t).length : 0),
+  // 보상 글자 색: 패시브 금색, 정신력 보라, 고를 것 점선, 저항은 원소 색, 생명력 초록, 마나 파랑
+  gqK = q => (q[3] === 'pt' ? 'p' : q[3] === 'sp' ? 's' : q[3] === 'ch' ? 'k' : /화염/.test(q[2]) ? 'rf' : /냉기/.test(q[2]) ? 'rc' : /번개/.test(q[2]) ? 'rl' : /생명력/.test(q[2]) ? 'o' : /마나/.test(q[2]) ? 'm' : ''),
+  gqChip = ([, q]) => `<span class="gq-c ${gqK(q)}">${esc(q[2])}</span>`;
 function gqDlg() {
   let d = $('gqd');
   if (!d) {
@@ -72,18 +77,27 @@ function gqDlg() {
   }
   const s = gySg(),
     L = s.t,
-    all = GQ.flatMap(([t, Q]) => Q.map(q => [t, q])),
+    all = GQA(),
     got = all.filter(([, q]) => q[4] <= L),
-    sp = 100 + got.filter(([, q]) => q[3] === 'sp').reduce((a, [, q]) => a + parseInt(q[2].replace(/[^\d]/g, '')), 0) - 100,
-    row = ([t, q]) => {
-      const on = q[4] <= L;
-      return `<tr class="${on ? 'on' : 'no'}"><td>${on ? '<b class="up">받음</b>' : '<span class="dim">아직</span>'}</td><td>${esc(t)} ${esc(q[0])}<br><small class="dim">${esc(q[1])} (지역 ${q[4]}레벨)</small></td><td><b class="w ${q[3]}">${esc(q[2])}</b>${q[5] ? `<br><small class="o">고를 것: ${esc(q[5])}</small>` : ''}</td></tr>`;
-    };
-  d.innerHTML = `<h2 id="gqdh">퀘스트 보상 확인 · ${gySg() ? `${gyQ + 1}구간 (${s.f}~${L}레벨)` : ''}</h2><p class="dim">구간 끝 레벨(${L})까지 나오는 필수 퀘스트를 모두 깼다고 보고 계산해요. 필수 퀘스트 화면과는 별개로, 지금까지 받은 것과 앞으로 받을 것을 나눠 보여 줘요.</p>
-  <div class="gq-sum"><div><small>레벨 패시브</small><b class="pt">${Math.max(0, L - 1)}</b></div><div><small>퀘스트 패시브</small><b class="pt">+${gqW(L)}</b></div><div><small>쓸 수 있는 패시브</small><b class="pt">${lvP(L)}</b></div><div><small>무기 세트 패시브</small><b class="pt">${gqW(L)} / 24</b></div><div><small>퀘스트 정신력</small><b class="sp">+${sp}</b></div></div>
-  <table class="gq-t"><thead><tr><th>상태</th><th>퀘스트</th><th>보상</th></tr></thead><tbody>${got.map(row).join('') || '<tr><td colspan="3" class="dim">아직 받은 보상이 없어요</td></tr>'}</tbody></table>
-  ${all.length > got.length ? `<h3>다음 구간에서 받을 보상</h3><table class="gq-t"><tbody>${all.filter(z => z[1][4] > L).map(row).join('')}</tbody></table>` : ''}
-  <div class="row"><button class="btn" data-gqx="1">닫기</button></div>`;
+    pre = all.filter(([, q]) => q[4] < s.f),
+    cur = all.filter(([, q]) => q[4] >= s.f && q[4] <= L),
+    nx = all.filter(([, q]) => q[4] > L),
+    ns = gyG().sg[gyQ + 1],
+    nxs = ns ? nx.filter(([, q]) => q[4] <= ns.t) : nx.slice(0, 3),
+    sp = got.filter(([, q]) => q[3] === 'sp').reduce((a, [, q]) => a + parseInt(q[2].replace(/[^\d]/g, '')), 0),
+    row = ([t, q]) =>
+      `<div class="gq-r"><b class="gq-w ${gqK(q)}">${esc(q[2])}${q[5] ? `<small>고를 것: ${esc(q[5])}</small>` : ''}</b><span class="gq-q">${esc(t)} ${esc(q[0])}<small>${esc(q[1])}</small></span><span class="gq-l">지역 ${q[4]}레벨</span></div>`,
+    byAct = L0 =>
+      GQ.map(([t]) => [t, L0.filter(z => z[0] === t)])
+        .filter(([, Q]) => Q.length)
+        .map(([t, Q]) => `<details class="gq-a"><summary><b>${esc(t)}</b><span class="ch">${Q.map(gqChip).join('')}</span><i>${Q.length}개</i></summary>${Q.map(row).join('')}</details>`)
+        .join('');
+  d.innerHTML = `<div class="gq-hd"><h2 id="gqdh">퀘스트 보상</h2><small>${gyQ + 1}구간 · ${s.f}~${L}레벨 · 구간 끝(${L})까지 필수 퀘스트를 깼다고 보고 계산</small><button class="btn" data-gqx="1">닫기</button></div>
+  <div class="gq-cards"><div class="gq-cd a"><h4><i>받음</i>${gyQ ? `${gyQ}구간까지 받은 것` : '이전에 받은 것'}</h4><div class="ch">${pre.map(gqChip).join('') || '<span class="dim">없음</span>'}</div></div><div class="gq-cd b"><h4><i>이번</i>이 구간에서 받는 것 ${cur.length}개</h4><div class="ch">${cur.map(gqChip).join('') || '<span class="dim">없음</span>'}</div></div><div class="gq-cd c"><h4><i>다음</i>${ns ? `${gyQ + 2}구간(${ns.f}~${ns.t})에서 받을 것` : '다음에 받을 것'}</h4><div class="ch">${nxs.map(gqChip).join('') || '<span class="dim">없음</span>'}</div></div></div>
+  <div class="gq-tot">이 구간 끝 기준 · 퀘스트 패시브 <b class="pt">+${gqW(L)}</b> · 레벨 패시브 <b>${Math.max(0, L - 1)}</b> · 쓸 수 있는 패시브 <b>${lvP(L)}</b> · 퀘스트 정신력 <b class="sp">+${sp}</b> · 무기 세트 패시브 <b>${gqW(L)} / 24</b></div>
+  <section class="gq-s b"><h3>이 구간에서 꼭 깰 퀘스트<small>${s.f}~${L}레벨</small><i>${cur.length}개</i></h3>${cur.map(row).join('') || '<p class="dim gq-e">이 구간에는 필수 퀘스트 보상이 없어요.</p>'}</section>
+  ${pre.length ? `<details class="gq-s"><summary><h3>✓ 이미 받은 보상<small>${s.f - 1}레벨까지</small><i>${pre.length}개 ▾</i></h3></summary>${pre.map(row).join('')}</details>` : ''}
+  ${nx.length ? `<section class="gq-s"><h3>앞으로 받을 보상<small>${L + 1}레벨부터 · 장을 누르면 펼쳐져요</small><i>${nx.length}개</i></h3>${byAct(nx)}</section>` : ''}`;
   d.showModal();
 }
 // 가이드는 구간 끝 레벨까지의 필수 퀘스트를 모두 완료한 것으로 계산한다. 따로 체크하지 않는다

@@ -1,3 +1,15 @@
+# 1.75.32 | 2026-12-31 | Change
+## PC guide header
+- The PC guide header now has three labeled rows (guide, section, level) with smaller text and buttons
+- Moved Quest rewards after the leveling type and added the reward count for this section
+- Guide view (editor), Guide menu and Undo now stack on the right at the same size
+## Quest rewards window
+- Added a three-card summary at the top: received, this section, next section
+- Quests to clear in this section come first; received and upcoming rewards (by act) are folded
+- Rewards are colored by type (passives, spirit, resistances, life, mana, choices)
+## Phone menu button
+- The phone menu button now reads Open menu / Close menu
+
 # 1.75.31 | 2026-12-31 | Fix
 ## Phone guide passives
 - The phone guide passive screen now uses the same phone layout as the build view (node list, effects opened under the chosen line, separate tree lean box)

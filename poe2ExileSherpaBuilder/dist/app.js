@@ -702,7 +702,7 @@ const opts = (o, v) =>
 const mnSet = on => {
     document.body.classList.toggle('mnav', !!on);
     $('mnavb').setAttribute('aria-expanded', !!on);
-    $('mnavt').textContent = on ? '닫기' : '메뉴';
+    $('mnavt').textContent = on ? '메뉴 닫기' : '메뉴 열기';
   },
   mnCur = () => {
     const sel = $('tabs').querySelector('[role=tab][aria-selected="true"]'),
@@ -18401,8 +18401,9 @@ function gyDraw() {
     gyH();
     return;
   }
-  $('gyb').innerHTML =
-    `<div class="gy-h">${gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="가이드 이름">`}${gyV ? `<span class="gtg gy-tyv">${gyTy(g)}</span>${g.pw && !MOB() ? `<button class="btn gy-lkt" data-gd="edit" title="작성 화면에 들어가려면 수정 비밀번호가 필요해요">${gyLk(g) ? '🔒 수정 잠금' : '🔓 잠금 풀림'}</button>` : g.pw ? '<span class="gtg gy-lkt">🔒 수정 잠금</span>' : ''}` : `<span class="gy-ty" role="group" aria-label="육성 분류">${Object.entries(GYTY).map(([k, n]) => `<button class="btn${(g.ty || 'fresh') === k ? ' on' : ''}" data-gd="ty" data-v="${k}" aria-pressed="${(g.ty || 'fresh') === k}">${n}</button>`).join('')}</span>`}<span class="gr"></span><span class="gy-hb">${gyV ? (MOB() ? '' : `<button class="btn" data-gd="edit">작성 화면</button>`) : `${gyU.length ? '<button class="btn" data-gd="undo">되돌리기</button>' : ''}<button class="btn" data-gd="view">${MOB() ? '보기' : '가이드 보기'}</button>`}<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">${MOB() ? '메뉴 ▾' : '가이드 메뉴 ▾'}</button><div class="hmu" role="menu" hidden>${[
+  // PC: 왼쪽 3줄(가이드 / 구간 / 레벨, 줄마다 라벨) + 오른쪽 2단 버튼(가이드 보기·작성 화면 / 가이드 메뉴)
+  const qn = gqCur(s),
+    menu = `<div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">가이드 메뉴 ▾</button><div class="hmu" role="menu" hidden>${[
       ['new', '새 가이드 작성'],
       ['aimk', '새 가이드 작성-AI'],
       ['reset', '가이드 초기화'],
@@ -18411,11 +18412,32 @@ function gyDraw() {
       ['copy', '가이드 코드 내보내기'],
       ['gc2pob', 'GC TO POB']
     ]
-      .filter(([k]) => !MOB() || k === 'list' || k === 'imp')
       .map(([k, t]) => `<button role="menuitem" class="btn" data-gd="${k}">${t}</button>`)
-      .join('')}</div></div></span></div>
-  <div class="gy-r">${gyV ? `<b class="gy-lv">레벨 ${gyNm(s)}${s.n ? ` :: ${esc(s.n)}` : ''}</b>` : `<label>레벨 <input type="number" class="gy-n" data-gl="f" min="1" max="100" value="${s.f}" aria-label="시작 레벨"> ~ <input type="number" class="gy-n" data-gl="t" min="1" max="100" value="${s.t}" aria-label="끝 레벨"></label><b class="gy-cc" aria-hidden="true">::</b><input class="gy-sn" aria-label="구간 이름" data-gf="sn" value="${esc(s.n)}" maxlength="40">`}<b class="gy-cc" aria-hidden="true">::</b><div class="gy-sg" role="group" aria-label="레벨 구간">${g.sg.map((z, i) => `<button data-gd="seg" data-v="${i}" class="${i === gyQ ? 'on' : ''}" aria-pressed="${i === gyQ}" title="${gyNm(z)}레벨${z.n ? `, ${esc(z.n)}` : ''}"><b>${i + 1}구간</b>${gyHas(z) ? '<i class="gy-dot" title="작성함"></i>' : ''}${S.tab === 'chk' && z.st && z.sm?.pb ? `<i class="an-n r" title="꼭 고칠 부위 ${z.sm.pb}개">${z.sm.pb}</i>` : ''}</button>`).join('')}</div>${gyV ? '' : `<button class="gy-pm" data-gd="split" aria-label="구간 추가" title="구간 추가">+</button><button class="gy-pm" data-gd="join" aria-label="구간 빼기" title="구간 빼기"${g.sg.length > 1 ? '' : ' disabled'}>−</button>`}<button class="btn gy-qb" data-gd="qrw" title="이 구간까지 필수 퀘스트로 받은 효과와 패시브 포인트">퀘스트 보상</button></div>`;
-  if (S.tab === 'gin') $('gyb').querySelector('.gy-r')?.remove();
+      .join('')}</div></div>`;
+  $('gyb').innerHTML = `<div class="gy-h gy-pd"><div class="gy-pl"><div class="gy-pr1"><span class="gy-lb">가이드</span>${
+    gyV ? `<h2>${esc(gyTtl(g))}</h2>` : `<input class="gy-nm" data-gf="n" value="${esc(g.n)}" maxlength="80" placeholder="${esc(gyTtl(g))}" aria-label="가이드 이름">`
+  }${
+    gyV
+      ? `<span class="gtg gy-tyv">${gyTy(g)}</span>`
+      : `<span class="gy-ty" role="group" aria-label="육성 분류">${Object.entries(GYTY).map(([k, n]) => `<button class="btn${(g.ty || 'fresh') === k ? ' on' : ''}" data-gd="ty" data-v="${k}" aria-pressed="${(g.ty || 'fresh') === k}">${n}</button>`).join('')}</span>`
+  }<button class="btn gy-qb" data-gd="qrw" title="이 구간까지 필수 퀘스트로 받은 효과와 패시브 포인트">퀘스트 보상${qn ? `<em>${esc(`이 구간 +${qn}`)}</em>` : ''}</button>${
+    g.pw ? `<button class="btn gy-lkt" data-gd="edit" title="작성 화면에 들어가려면 수정 비밀번호가 필요해요">${gyLk(g) ? '🔒 수정 잠금' : '🔓 잠금 풀림'}</button>` : ''
+  }</div>${
+    S.tab === 'gin'
+      ? ''
+      : `<div class="gy-pr2"><span class="gy-lb">구간</span><div class="gy-sg" role="group" aria-label="레벨 구간">${g.sg
+          .map(
+            (z, i) =>
+              `<button data-gd="seg" data-v="${i}" class="${i === gyQ ? 'on' : ''}" aria-pressed="${i === gyQ}" title="${gyNm(z)}레벨${z.n ? `, ${esc(z.n)}` : ''}"><b>${i + 1}구간</b>${gyHas(z) ? '<i class="gy-dot" title="작성함"></i>' : ''}${S.tab === 'chk' && z.st && z.sm?.pb ? `<i class="an-n r" title="꼭 고칠 부위 ${z.sm.pb}개">${z.sm.pb}</i>` : ''}</button>`
+          )
+          .join('')}</div>${
+          gyV ? '' : `<button class="gy-pm" data-gd="split" aria-label="구간 추가" title="구간 추가">+</button><button class="gy-pm" data-gd="join" aria-label="구간 빼기" title="구간 빼기"${g.sg.length > 1 ? '' : ' disabled'}>−</button>`
+        }</div><div class="gy-pr3"><span class="gy-lb">레벨</span>${
+          gyV
+            ? `<b class="gy-lv">${gyNm(s)}${s.n ? ` :: ${esc(s.n)}` : ''}</b>`
+            : `<input type="number" class="gy-n" data-gl="f" min="1" max="100" value="${s.f}" aria-label="시작 레벨"><span class="gy-tl">~</span><input type="number" class="gy-n" data-gl="t" min="1" max="100" value="${s.t}" aria-label="끝 레벨"><b class="gy-cc" aria-hidden="true">::</b><input class="gy-sn" aria-label="구간 이름" data-gf="sn" value="${esc(s.n)}" maxlength="40">`
+        }</div>`
+  }</div><div class="gy-pb">${gyV ? '<button class="btn" data-gd="edit">작성 화면</button>' : `<button class="btn" data-gd="view">가이드 보기</button>`}${menu}${!gyV && gyU.length ? '<button class="btn gy-ud" data-gd="undo">되돌리기</button>' : ''}</div></div>`;
   if (fk) {
     const f = $('gyb').querySelector(`[data-gf="${fk}"],[data-gl="${fk}"],[data-cm="${fk}"]`);
     f?.focus();
@@ -19966,7 +19988,12 @@ const GQ = [
     ]
   ]
 ];
-// ---- 퀘스트 보상 확인 창: 지금 구간 끝 레벨까지 필수 퀘스트로 받은 효과, 패시브 포인트, 고를 보상을 한눈에 본다
+// ---- 퀘스트 보상 확인 창: 이미 받은 것 / 이 구간에서 받는 것 / 앞으로 받을 것을 색과 칸으로 나눠 한눈에 본다
+const GQA = () => GQ.flatMap(([t, Q]) => Q.map(q => [t, q])),
+  gqCur = s => (s ? GQA().filter(([, q]) => q[4] >= s.f && q[4] <= s.t).length : 0),
+  // 보상 글자 색: 패시브 금색, 정신력 보라, 고를 것 점선, 저항은 원소 색, 생명력 초록, 마나 파랑
+  gqK = q => (q[3] === 'pt' ? 'p' : q[3] === 'sp' ? 's' : q[3] === 'ch' ? 'k' : /화염/.test(q[2]) ? 'rf' : /냉기/.test(q[2]) ? 'rc' : /번개/.test(q[2]) ? 'rl' : /생명력/.test(q[2]) ? 'o' : /마나/.test(q[2]) ? 'm' : ''),
+  gqChip = ([, q]) => `<span class="gq-c ${gqK(q)}">${esc(q[2])}</span>`;
 function gqDlg() {
   let d = $('gqd');
   if (!d) {
@@ -19981,18 +20008,27 @@ function gqDlg() {
   }
   const s = gySg(),
     L = s.t,
-    all = GQ.flatMap(([t, Q]) => Q.map(q => [t, q])),
+    all = GQA(),
     got = all.filter(([, q]) => q[4] <= L),
-    sp = 100 + got.filter(([, q]) => q[3] === 'sp').reduce((a, [, q]) => a + parseInt(q[2].replace(/[^\d]/g, '')), 0) - 100,
-    row = ([t, q]) => {
-      const on = q[4] <= L;
-      return `<tr class="${on ? 'on' : 'no'}"><td>${on ? '<b class="up">받음</b>' : '<span class="dim">아직</span>'}</td><td>${esc(t)} ${esc(q[0])}<br><small class="dim">${esc(q[1])} (지역 ${q[4]}레벨)</small></td><td><b class="w ${q[3]}">${esc(q[2])}</b>${q[5] ? `<br><small class="o">고를 것: ${esc(q[5])}</small>` : ''}</td></tr>`;
-    };
-  d.innerHTML = `<h2 id="gqdh">퀘스트 보상 확인 · ${gySg() ? `${gyQ + 1}구간 (${s.f}~${L}레벨)` : ''}</h2><p class="dim">구간 끝 레벨(${L})까지 나오는 필수 퀘스트를 모두 깼다고 보고 계산해요. 필수 퀘스트 화면과는 별개로, 지금까지 받은 것과 앞으로 받을 것을 나눠 보여 줘요.</p>
-  <div class="gq-sum"><div><small>레벨 패시브</small><b class="pt">${Math.max(0, L - 1)}</b></div><div><small>퀘스트 패시브</small><b class="pt">+${gqW(L)}</b></div><div><small>쓸 수 있는 패시브</small><b class="pt">${lvP(L)}</b></div><div><small>무기 세트 패시브</small><b class="pt">${gqW(L)} / 24</b></div><div><small>퀘스트 정신력</small><b class="sp">+${sp}</b></div></div>
-  <table class="gq-t"><thead><tr><th>상태</th><th>퀘스트</th><th>보상</th></tr></thead><tbody>${got.map(row).join('') || '<tr><td colspan="3" class="dim">아직 받은 보상이 없어요</td></tr>'}</tbody></table>
-  ${all.length > got.length ? `<h3>다음 구간에서 받을 보상</h3><table class="gq-t"><tbody>${all.filter(z => z[1][4] > L).map(row).join('')}</tbody></table>` : ''}
-  <div class="row"><button class="btn" data-gqx="1">닫기</button></div>`;
+    pre = all.filter(([, q]) => q[4] < s.f),
+    cur = all.filter(([, q]) => q[4] >= s.f && q[4] <= L),
+    nx = all.filter(([, q]) => q[4] > L),
+    ns = gyG().sg[gyQ + 1],
+    nxs = ns ? nx.filter(([, q]) => q[4] <= ns.t) : nx.slice(0, 3),
+    sp = got.filter(([, q]) => q[3] === 'sp').reduce((a, [, q]) => a + parseInt(q[2].replace(/[^\d]/g, '')), 0),
+    row = ([t, q]) =>
+      `<div class="gq-r"><b class="gq-w ${gqK(q)}">${esc(q[2])}${q[5] ? `<small>고를 것: ${esc(q[5])}</small>` : ''}</b><span class="gq-q">${esc(t)} ${esc(q[0])}<small>${esc(q[1])}</small></span><span class="gq-l">지역 ${q[4]}레벨</span></div>`,
+    byAct = L0 =>
+      GQ.map(([t]) => [t, L0.filter(z => z[0] === t)])
+        .filter(([, Q]) => Q.length)
+        .map(([t, Q]) => `<details class="gq-a"><summary><b>${esc(t)}</b><span class="ch">${Q.map(gqChip).join('')}</span><i>${Q.length}개</i></summary>${Q.map(row).join('')}</details>`)
+        .join('');
+  d.innerHTML = `<div class="gq-hd"><h2 id="gqdh">퀘스트 보상</h2><small>${gyQ + 1}구간 · ${s.f}~${L}레벨 · 구간 끝(${L})까지 필수 퀘스트를 깼다고 보고 계산</small><button class="btn" data-gqx="1">닫기</button></div>
+  <div class="gq-cards"><div class="gq-cd a"><h4><i>받음</i>${gyQ ? `${gyQ}구간까지 받은 것` : '이전에 받은 것'}</h4><div class="ch">${pre.map(gqChip).join('') || '<span class="dim">없음</span>'}</div></div><div class="gq-cd b"><h4><i>이번</i>이 구간에서 받는 것 ${cur.length}개</h4><div class="ch">${cur.map(gqChip).join('') || '<span class="dim">없음</span>'}</div></div><div class="gq-cd c"><h4><i>다음</i>${ns ? `${gyQ + 2}구간(${ns.f}~${ns.t})에서 받을 것` : '다음에 받을 것'}</h4><div class="ch">${nxs.map(gqChip).join('') || '<span class="dim">없음</span>'}</div></div></div>
+  <div class="gq-tot">이 구간 끝 기준 · 퀘스트 패시브 <b class="pt">+${gqW(L)}</b> · 레벨 패시브 <b>${Math.max(0, L - 1)}</b> · 쓸 수 있는 패시브 <b>${lvP(L)}</b> · 퀘스트 정신력 <b class="sp">+${sp}</b> · 무기 세트 패시브 <b>${gqW(L)} / 24</b></div>
+  <section class="gq-s b"><h3>이 구간에서 꼭 깰 퀘스트<small>${s.f}~${L}레벨</small><i>${cur.length}개</i></h3>${cur.map(row).join('') || '<p class="dim gq-e">이 구간에는 필수 퀘스트 보상이 없어요.</p>'}</section>
+  ${pre.length ? `<details class="gq-s"><summary><h3>✓ 이미 받은 보상<small>${s.f - 1}레벨까지</small><i>${pre.length}개 ▾</i></h3></summary>${pre.map(row).join('')}</details>` : ''}
+  ${nx.length ? `<section class="gq-s"><h3>앞으로 받을 보상<small>${L + 1}레벨부터 · 장을 누르면 펼쳐져요</small><i>${nx.length}개</i></h3>${byAct(nx)}</section>` : ''}`;
   d.showModal();
 }
 // 가이드는 구간 끝 레벨까지의 필수 퀘스트를 모두 완료한 것으로 계산한다. 따로 체크하지 않는다

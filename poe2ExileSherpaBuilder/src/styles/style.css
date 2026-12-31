@@ -17613,3 +17613,97 @@ button.fav.on {
   #gyb .gy-msel option { background: #1a1f27; color: #e6e8ee; font-weight: 400; }
   #gyb .gy-ms .gy-qb { flex: none; min-height: 40px; padding: 0 10px; font-size: 12.5px; }
 }
+
+/* ---- PC 가이드 머리 줄(D안): 왼쪽 3줄(가이드 / 구간 / 레벨) + 오른쪽 2단 버튼, 글자 12~13px */
+#gyb .gy-h.gy-pd { display: flex !important; align-items: stretch; gap: 10px; padding: 6px 10px !important; margin: 0 !important; flex-wrap: nowrap; }
+#gyb .gy-pl { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+#gyb .gy-pl > div { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 26px; }
+#gyb .gy-lb { flex: none; width: 40px; font-size: 12px; color: var(--mut, #9aa5b3); }
+#gyb .gy-pd h2 { margin: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 520px; }
+#gyb .gy-pd .gy-nm { width: 420px; max-width: 40%; height: 26px; padding: 0 8px; font-size: 12.5px; font-weight: 600; }
+#gyb .gy-pd .gy-ty { display: inline-flex; gap: 3px; }
+#gyb .gy-pd .btn, #gyb .gy-pd .gy-sg button { min-height: 26px !important; height: 26px; padding: 0 10px; font-size: 12px; }
+#gyb .gy-pd .gy-sg { display: flex; gap: 4px; flex-wrap: nowrap; overflow-x: auto; min-width: 0; scrollbar-width: thin; }
+#gyb .gy-pd .gy-sg button { min-width: 56px; font-size: 12.5px; }
+#gyb .gy-pd .gy-pm { width: 26px; height: 26px; min-height: 26px; font-size: 13px; }
+#gyb .gy-pd .gy-n { width: 46px; height: 26px; font-size: 12.5px; text-align: center; }
+#gyb .gy-pd .gy-tl { font-size: 12px; color: #9aa5b3; }
+#gyb .gy-pd .gy-cc { font-size: 12px; }
+#gyb .gy-pd .gy-sn { width: 420px; max-width: 40%; height: 26px; padding: 0 8px; font-size: 12.5px; }
+#gyb .gy-pd .gy-lv { font-size: 13px; color: var(--gold, #e8c547); }
+#gyb .gy-pd .gy-tyv { font-size: 11px; }
+#gyb .gy-pd .gy-qb { border-color: #6b5a22 !important; background: #2a2512 !important; color: #e8c547 !important; font-weight: 600; gap: 6px; }
+#gyb .gy-pd .gy-qb em { font-style: normal; font-size: 10.5px; background: #e8c547; color: #111; border-radius: 8px; padding: 0 6px; margin-left: 6px; }
+#gyb .gy-pb { flex: none; width: 122px; display: flex; flex-direction: column; gap: 4px; }
+#gyb .gy-pb > .btn, #gyb .gy-pb > .hmw > .btn { width: 100%; flex: 1; min-height: 0 !important; height: auto; font-size: 12.5px; font-weight: 600; }
+#gyb .gy-pb > .hmw { flex: 1; display: flex; }
+#gyb .gy-pb > .hmw .hmu { right: 0; left: auto; }
+#gyb .gy-pb > .gy-ud { flex: none; height: 24px; font-size: 11.5px; font-weight: 400; }
+
+/* ---- 퀘스트 보상 창: 받음 / 이번 / 다음 3칸 요약, 이 구간 퀘스트는 펼침, 나머지는 접힘 */
+.gqd { width: min(980px, calc(100vw - 24px)); padding: 0 !important; }
+.gqd .gq-hd { display: flex; align-items: baseline; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line, #2c3442); }
+.gqd .gq-hd h2 { margin: 0; font-size: 18px; color: var(--gold, #e8c547); }
+.gqd .gq-hd small { color: #9aa5b3; font-size: 12.5px; }
+.gqd .gq-hd .btn { margin-left: auto; }
+.gqd .gq-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 14px 18px 10px; }
+.gqd .gq-cd { border: 1px solid var(--line, #2c3442); border-radius: 10px; padding: 10px 12px; background: #151920; }
+.gqd .gq-cd h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 13px; }
+.gqd .gq-cd h4 i { font-style: normal; font-size: 11px; border-radius: 9px; padding: 1px 7px; }
+.gqd .gq-cd.a h4 i { background: #163323; color: #7fe08a; }
+.gqd .gq-cd.b { border-color: #6b5a22; background: #211d10; }
+.gqd .gq-cd.b h4 i { background: #e8c547; color: #111; }
+.gqd .gq-cd.c h4 i { background: #2a313c; color: #aab4c0; }
+.gqd .ch { display: flex; flex-wrap: wrap; gap: 5px; }
+.gqd .gq-c { font-size: 12px; border-radius: 5px; padding: 2px 7px; border: 1px solid #39424f; background: #20262f; color: #d8dde4; }
+.gqd .gq-c.p, .gqd .gq-w.p { border-color: #8a6a1c; color: #f2cf6a; }
+.gqd .gq-c.s, .gqd .gq-w.s { border-color: #5b3c8a; color: #c9a0ff; }
+.gqd .gq-c.rc, .gqd .gq-w.rc { border-color: #2e5a7a; color: #7fd0ff; }
+.gqd .gq-c.rf, .gqd .gq-w.rf { border-color: #7a3a2a; color: #ff9b7a; }
+.gqd .gq-c.rl, .gqd .gq-w.rl { border-color: #7a6a1a; color: #ffe45e; }
+.gqd .gq-c.o, .gqd .gq-w.o { border-color: #2c6a45; color: #7fe08a; }
+.gqd .gq-c.m, .gqd .gq-w.m { border-color: #2c4a7a; color: #8ab4ff; }
+.gqd .gq-c.k { border-style: dashed; border-color: #8a6a1c; color: #e8c547; }
+.gqd .gq-w.k { color: #e8c547; }
+.gqd .gq-tot { padding: 0 18px 12px; font-size: 12.5px; color: #aab4c0; }
+.gqd .gq-tot b { margin: 0 2px; color: #fff; font-size: 14px; }
+.gqd .gq-tot b.pt { color: #f2cf6a; }
+.gqd .gq-tot b.sp { color: #c9a0ff; }
+.gqd .gq-s { margin: 0 18px 12px; border: 1px solid var(--line, #2c3442); border-radius: 10px; overflow: hidden; }
+.gqd .gq-s.b { border-color: #6b5a22; }
+.gqd .gq-s h3 { display: flex; align-items: center; gap: 8px; margin: 0; padding: 9px 12px; font-size: 14px; background: #1f252e; }
+.gqd .gq-s.b h3 { background: #2a2512; color: #e8c547; }
+.gqd .gq-s h3 small { color: #9aa5b3; font-weight: 400; font-size: 12px; }
+.gqd .gq-s h3 i { margin-left: auto; font-style: normal; font-size: 12px; color: #9aa5b3; font-weight: 400; }
+.gqd details.gq-s > summary { list-style: none; cursor: pointer; }
+.gqd details.gq-s > summary::-webkit-details-marker { display: none; }
+.gqd .gq-r { display: grid; grid-template-columns: 220px minmax(0, 1fr) 110px; align-items: center; gap: 10px; padding: 8px 12px; border-top: 1px solid #262e38; font-size: 13px; }
+.gqd .gq-w { font-weight: 700; }
+.gqd .gq-w small { display: block; font-weight: 400; font-size: 11.5px; color: #e8c547; }
+.gqd .gq-q { color: #cfd6df; }
+.gqd .gq-q small { display: block; color: #8a94a2; font-size: 11.5px; }
+.gqd .gq-l { text-align: right; color: #9aa5b3; font-size: 12px; }
+.gqd .gq-e { padding: 10px 12px; margin: 0; }
+.gqd details.gq-a { border-top: 1px solid #262e38; }
+.gqd details.gq-a > summary { display: flex; align-items: center; gap: 10px; padding: 8px 12px; cursor: pointer; list-style: none; font-size: 13px; }
+.gqd details.gq-a > summary::-webkit-details-marker { display: none; }
+.gqd details.gq-a > summary .ch { flex: 1; min-width: 0; }
+.gqd details.gq-a > summary i { font-style: normal; font-size: 12px; color: #9aa5b3; }
+.gqd details.gq-a[open] > summary { background: #1d222a; }
+@media (max-width: 767px) {
+  .gqd .gq-cards { grid-template-columns: 1fr; }
+  .gqd .gq-r { grid-template-columns: minmax(0, 1fr) auto; }
+  .gqd .gq-r .gq-q { grid-column: 1 / -1; grid-row: 2; }
+  .gqd .gq-hd { flex-wrap: wrap; }
+}
+#gyb .gy-pd .gy-sg button, #gyb .gy-pd .gy-sg button b { font-size: 12.5px !important; line-height: 1; }
+#gyb .gy-pd .gy-sg button { padding: 0 12px !important; }
+#gyb .gy-pd .gy-sg .gy-dot { width: 5px; height: 5px; top: 3px; right: 3px; }
+.gqd .gq-tot b, .gqd .gq-tot b.pt, .gqd .gq-tot b.sp { display: inline !important; }
+#gyb:has(> .gy-pd) { padding: 4px 12px !important; }
+#gyb .gy-h.gy-pd { padding: 2px 0 !important; }
+#gyb .gy-pl { gap: 4px; }
+/* 오른쪽 버튼(가이드 보기·작성 화면 / 가이드 메뉴 / 되돌리기): 가로·세로 크기 똑같이 */
+#gyb .gy-pb > .btn, #gyb .gy-pb > .hmw { flex: 1 1 0 !important; width: 100% !important; min-width: 0 !important; max-width: none !important; height: auto !important; min-height: 0 !important; margin: 0 !important; }
+#gyb .gy-pb > .hmw > .btn { width: 100% !important; min-width: 0 !important; max-width: none !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; font-size: 12.5px !important; font-weight: 600 !important; }
+#gyb .gy-pb > .gy-ud { font-size: 12.5px !important; font-weight: 600 !important; }

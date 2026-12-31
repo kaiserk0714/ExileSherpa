@@ -1,3 +1,10 @@
+# 1.75.16 | 2026-12-31 | Change
+## Phone passive screen
+- On phones, the allocated node list uses smaller rows, icons and numbers, and scrolls within half the screen height
+- The All, DPS, Defence, Utility and Jewel buttons share one row at equal width
+- Tapping a node in the list opens its details right below that row, and tapping again closes them. Nodes not in the list show their details right below the tree
+- Recommended passives and tree focus are split into separate boxes
+
 # 1.75.15 | 2026-12-31 | Fix
 ## Phone passive tree lag
 - While dragging or pinching the passive tree on phones, the tree is no longer redrawn. The picture from the moment of touch is moved and scaled instead, and the tree redraws when you lift your finger or pause

@@ -94,6 +94,7 @@ stats/build-analysis.js
 guide/class-pick.js
 passive/build-edit.js
 passive/quest-rewards.js
+passive/mobile-tree.js
 guide/node-comments.js
 guide/ai-make.js
 skill/window.js

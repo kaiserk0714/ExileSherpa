@@ -30400,6 +30400,75 @@ $('t-gear').addEventListener(
 MOBQ.addEventListener?.('change', () => {
   if (S.tab === 'gear') gear();
 });
+// ---- 휴대폰 장비 메뉴 창(새로 만들기·수정·고유로 변경·룬 넣기 등): 전체 화면, PC의 세 칸(아이템 | 목록 | 미리보기)을 위쪽 탭으로 바꿔 본다.
+// 착용·거래소 버튼은 아래에 고정. PC 화면은 그대로
+let mgDt = '',
+  mgDk = '';
+function mgDlg() {
+  const R = $('t-gear'),
+    dl = R.querySelector('.gv-dl'),
+    sm = dl?.querySelector('div.sm');
+  if (!MOB() || !sm) {
+    mgDk = '';
+    return;
+  }
+  const g = sm.querySelector('.sm-g'),
+    C = { L: g?.querySelector(':scope > .c.L'), M: g?.querySelector(':scope > .p.M'), R: g?.querySelector(':scope > .c.R') };
+  if (!g) return;
+  dl.classList.add('mgx');
+  // 새로 연 창이면 처음 탭을 고른다: 옵션 칸(접두·접미·룬)이 있으면 아이템, 없으면 목록
+  if (dl.dataset.t !== mgDk) {
+    mgDk = dl.dataset.t;
+    mgDt = C.L && C.L.querySelector('.pp,.ss,.rr,.fxs') ? 'L' : C.M ? 'M' : 'L';
+  }
+  if (!C[mgDt]) mgDt = C.L ? 'L' : 'M';
+  const mt = C.M?.querySelector('.mh b')?.textContent.trim() || '',
+    nm = { L: '아이템', M: /^(접두|접미)$/.test(mt) ? `${'옵션 고르기'} <em>${esc(mt)}</em>` : esc(mt || '목록'), R: '미리보기' },
+    tb = document.createElement('div');
+  tb.className = 'mgtb';
+  tb.setAttribute('role', 'tablist');
+  tb.innerHTML = ['L', 'M', 'R']
+    .filter(k => C[k])
+    .map(k => `<button role="tab" data-mgdt="${k}" aria-selected="${mgDt === k}">${k === 'L' || k === 'R' ? esc(nm[k]) : nm[k]}</button>`)
+    .join('');
+  g.before(tb);
+  for (const k in C) C[k]?.classList.toggle('mgh', k !== mgDt);
+  // 착용·거래소는 아래 고정 줄로
+  const t = sm.querySelector('.sm-t'),
+    B = [...t.querySelectorAll(':scope > .btn.on, :scope > a.btn')];
+  if (B.length) {
+    const f = document.createElement('div');
+    f.className = 'mgft';
+    f.append(...B.reverse());
+    sm.append(f);
+  }
+}
+{
+  const g1 = gear;
+  gear = function () {
+    g1();
+    mgDlg();
+  };
+}
+// 탭 전환, 그리고 아이템 탭의 접두·접미·룬 머리줄이나 빈 칸을 누르면 목록 탭으로 넘어간다
+$('t-gear').addEventListener(
+  'click',
+  e => {
+    if (!MOB()) return;
+    const tb = e.target.closest('[data-mgdt]');
+    if (tb) {
+      e.stopPropagation();
+      mgDt = tb.dataset.mgdt;
+      const g = $('t-gear').querySelector('.gv-dl .sm-g');
+      for (const [k, s] of [['L', ':scope > .c.L'], ['M', ':scope > .p.M'], ['R', ':scope > .c.R']]) g?.querySelector(s)?.classList.toggle('mgh', k !== mgDt);
+      for (const b of $('t-gear').querySelectorAll('[data-mgdt]')) b.setAttribute('aria-selected', String(b === tb));
+      g?.scrollTo?.(0, 0);
+      return;
+    }
+    if (e.target.closest('.gv-dl.mgx .c.L section > button.h, .gv-dl.mgx .c.L .sl.em0, .gv-dl.mgx .c.L button.rn')) mgDt = 'M';
+  },
+  true
+);
 // 빌드 보기 화면을 빌드 내용·사이트 버전 해시와 함께 이 PC(IndexedDB poe2keep, 키 build)에 저장한다. 해시가 같으면 계산 없이 저장된 화면을 보여 준다
 let scRec = null,
   scShow = '',

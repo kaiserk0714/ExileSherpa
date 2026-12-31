@@ -17406,3 +17406,31 @@ button.fav.on {
   #main #t-gear.mg .gn-t .itab { display: flex; width: 100%; }
   #main #t-gear.mg .gn-t .itab button { flex: 1; }
 }
+
+/* ---- 휴대폰 장비 메뉴 창: 전체 화면, 세 칸을 탭으로, 착용·거래소는 아래 고정 */
+@media (max-width: 767px) {
+  #t-gear .gv-ov:has(> .gv-dl.mgx) { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; padding: 0 !important; z-index: 90; }
+  #t-gear .gv-dl.mgx { width: 100% !important; height: 100% !important; max-height: none !important; border: 0 !important; border-radius: 0 !important; }
+  #t-gear .gv-dl.mgx div.sm { display: flex !important; flex-direction: column; height: 100%; font-size: 14px; }
+  #t-gear .gv-dl.mgx .sm-t { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 10px; white-space: normal; }
+  #t-gear .gv-dl.mgx .sm-t > h2 { grid-column: 1; margin: 0; align-self: center; min-width: 0; }
+  #t-gear .gv-dl.mgx .sm-t > .sp { display: none; }
+  #t-gear .gv-dl.mgx .sm-t > .btn { grid-column: 2; grid-row: 1; justify-self: end; width: auto !important; min-width: 0 !important; min-height: 34px; padding: 2px 12px; }
+  #t-gear .gv-dl.mgx .sm-t > label { display: flex !important; flex-direction: column; align-items: stretch !important; gap: 2px !important; min-width: 0; padding: 3px 6px 4px; border: 1px solid #39424f; border-radius: 7px; background: #1c212b; font-size: 11px; line-height: 1.2; white-space: nowrap; }
+  #t-gear .gv-dl.mgx .sm-t > label:has(> input) { flex-direction: row; flex-wrap: wrap; align-items: center !important; column-gap: 6px !important; }
+  #t-gear .gv-dl.mgx .sm-t > label > input { flex: 0 0 64px !important; width: 64px !important; }
+  #t-gear .gv-dl.mgx .sm-t > label select, #t-gear .gv-dl.mgx .sm-t > label input { flex: 1 1 auto; min-width: 0; max-width: 100%; width: auto !important; font-size: 13px; }
+  #t-gear .gv-dl.mgx .sm-t > label > span { white-space: nowrap; font-size: 11px; }
+  #t-gear .gv-dl.mgx .mgtb { display: flex; flex: none; margin: 8px 10px 0; border: 1px solid #39424f; border-radius: 8px; overflow: hidden; }
+  #t-gear .gv-dl.mgx .mgtb button { flex: 1; min-height: 38px; padding: 4px 6px; border: 0; background: none; color: #aab4c0; font: inherit; font-size: 13.5px; }
+  #t-gear .gv-dl.mgx .mgtb button[aria-selected='true'] { background: #eef0f4; color: #111; font-weight: 700; }
+  #t-gear .gv-dl.mgx .mgtb button em { font-style: normal; font-size: 11px; color: #e8c547; margin-left: 3px; }
+  #t-gear .gv-dl.mgx .mgtb button[aria-selected='true'] em { color: #8a6a00; }
+  #t-gear .gv-dl.mgx .sm-g { display: block !important; flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px 10px !important; }
+  #t-gear .gv-dl.mgx .sm-g > * { width: 100% !important; max-width: none !important; min-width: 0 !important; height: auto !important; max-height: none !important; overflow: visible !important; }
+  #t-gear .gv-dl.mgx .sm-g > .mgh { display: none !important; }
+  #t-gear .gv-dl.mgx .sm-g .ls { max-height: none !important; overflow: visible !important; }
+  #t-gear .gv-dl.mgx .sm-g .tr { min-width: 0 !important; }
+  #t-gear .gv-dl.mgx .mgft { display: flex; flex: none; gap: 6px; padding: 8px 10px; border-top: 1px solid #2c3442; background: #1a1f27; }
+  #t-gear .gv-dl.mgx .mgft > .btn { flex: 1; width: auto !important; min-width: 0 !important; min-height: 42px; justify-content: center; text-align: center; font-size: 15px; }
+}

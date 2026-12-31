@@ -1,3 +1,10 @@
+# 1.75.24 | 2026-12-31 | Change
+## Phone gear menu windows
+- On phones, the new item, edit item, change to unique and socket rune windows now open full screen
+- The three PC columns (item, list, preview) became tabs at the top
+- Tapping a prefix, suffix or rune header or an empty line switches to the list tab
+- Item class, base and quality pickers sit two per row, and Equip and Trade stay fixed at the bottom
+
 # 1.75.23 | 2026-12-31 | Change
 ## Phone jewel screen
 - The phone jewel screen now uses small slots like the gear screen, six per row

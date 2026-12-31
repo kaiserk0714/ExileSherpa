@@ -6,7 +6,8 @@ async function tabGo(v) {
     await bootRun();
   }
   scShow = '';
-  const g = GTB[v] || (v === 'gin' && v);
+  // 다음 목표도 가이드 제작 메뉴라서, 빌드 보기에서 눌러도 가이드 구간 빌드로 연다
+  const g = GTB[v] || ((v === 'gin' || v === 'lvl') && v);
   // 다음 목표(lvl)는 가이드 제작 메뉴 안에 있어서, 가이드 중이면 가이드 구간 빌드 그대로 연다
   if (GM ? ['gin', 'gq', 'help', 'news', 'lvl'].includes(v) : !g) {
     S.tab = v;

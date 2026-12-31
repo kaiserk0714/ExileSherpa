@@ -1,3 +1,6 @@
+# 1.75.35 | 2026-12-31 | Fix
+## Guides
+- Fixed Next goals under Guide maker opening the build view build, with a title different from the guide, when clicked from Build view (it now opens the guide section build)
 # 1.75.34 | 2026-12-31 | Fix
 ## Guides
 - Fixed the whole screen going blank after a refresh while a guide screen (Build analysis and others) was open

@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><title>Exile Sherpa - POE2 빌드</title><link rel="icon" type="image/png" href="favicon.png?v=42251aae">
 <meta name="claude:search" content="패스 오브 엑자일 2(POE2) 1.0용 빌드 생성기. 직업, 전직, 주력 스킬을 고르면 DPS 계산과 시너지를 바탕으로 전직 판, 패시브 트리, 보조 젬, 정신력 스킬, 장비를 자동으로 구성하고 예상 DPS를 계산한다. 15티어 맵과 피나클 보스를 상대로 계산하고, 고정 효과 중심의 고유 추천과 한글·영문 용어 전환을 지원한다. 결과는 탭으로 나뉘며 Path of Building 코드와 게임용 빌드 파일로 내보낸다. 빌드 플래너, 빌드 메이커, DPS 계산기.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="boot.js?v=731e4147"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=ce18784a"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=b6a4aea2">
+<script src="boot.js?v=a00c55ea"></script><link rel="preload" as="fetch" crossorigin="anonymous" href="data.json?v=ce18784a"><link rel="preload" as="fetch" crossorigin="anonymous" href="rf.json?v=8df36f2e"><link rel="preload" as="fetch" crossorigin="anonymous" href="jewel.json?v=b6a4aea2">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -16796,6 +16796,148 @@ button.fav.on {
   right: 0;
   left: auto;
 }
+
+/* ---- 반응형: 휴대폰 (767px 이하, 갤럭시 노트20 412px 기준) ---- */
+#mbar {
+  display: none;
+}
+@media (max-width: 767px) {
+  #top {
+    padding: 8px 10px 10px;
+  }
+  #top #form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 8px;
+    min-width: 0;
+  }
+  #top #form > * {
+    min-width: 0;
+  }
+  #top h1 {
+    flex: 1 1 100%;
+    max-width: none;
+    margin: 0;
+  }
+  #top h1 img {
+    height: 44px;
+    width: auto;
+  }
+  #top #form {
+    flex: 1 1 100%;
+  }
+  #sfoot {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    border-right: 0 !important;
+  }
+  body:not(.mnav) #sfoot {
+    display: none !important;
+  }
+  #tabs {
+    margin-bottom: 0 !important;
+  }
+  #app {
+    height: calc(100dvh / var(--mz, 1));
+  }
+  #main {
+    align-content: start;
+    overflow-y: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+  }
+  #main > * {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+  }
+  #head {
+    padding: 10px 12px;
+    border-left-width: 4px;
+  }
+  #mbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--deep);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 70;
+  }
+  #mnavb {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 4px 12px;
+    border: 1px solid #3a4452;
+    border-radius: 8px;
+    background: #1d232c;
+    color: var(--ink);
+    font-size: 15px;
+    flex: none;
+  }
+  .mnav-i {
+    width: 16px;
+    height: 12px;
+    background: linear-gradient(currentColor 0 0) top / 100% 2px no-repeat, linear-gradient(currentColor 0 0) center / 100% 2px no-repeat,
+      linear-gradient(currentColor 0 0) bottom / 100% 2px no-repeat;
+  }
+  body.mnav .mnav-i {
+    background: none;
+    position: relative;
+  }
+  body.mnav .mnav-i::before,
+  body.mnav .mnav-i::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: 16px;
+    height: 2px;
+    background: currentColor;
+    transform: rotate(45deg);
+  }
+  body.mnav .mnav-i::after {
+    transform: rotate(-45deg);
+  }
+  #mcur {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    color: var(--dim);
+  }
+  #tabs {
+    display: none !important;
+  }
+  body.mnav #tabs {
+    display: flex !important;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    overflow: visible;
+    max-height: none;
+    width: auto;
+    padding: 10px;
+    gap: 8px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  body.mnav #tabs .ng,
+  body.mnav #tabs > button {
+    width: 100%;
+  }
+  body.mnav #tabs button {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  body.mnav #main > :not(#head):not(#mbar):not(#tabs):not(dialog) {
+    display: none !important;
+  }
+}
 /* ExileSherpa 골드 디자인 (Agent.CF 시안). html[data-theme=gold] 일 때만 적용 */
 :root[data-theme=gold]{--bg:#14120e;--deep:#12100d;--pan:#25211a;--line:#493f2d;--ink:#faf8f5;--dim:#d1c4ad;--ac:#e8d5c0;--on:#14120e;--df:#6fdcab}
 :root[data-theme=gold] body{background:var(--bg);color:var(--ink)}
@@ -18746,7 +18888,7 @@ dialog .row > .btn, .bd-row > .btn, .bd-nav > .btn, .bd-act .r > .btn, .bd-h .bt
 <div id="skel" aria-hidden="true"><div class="sk1"><i style="width:220px"></i><i style="width:340px"></i></div><div class="sk2"><div><i style="width:90%"></i><i style="width:70%"></i><i style="width:80%"></i><i style="width:65%"></i><i style="width:85%"></i><i style="width:60%"></i><i style="width:75%"></i></div><div><i style="width:30%"></i><i style="width:100%"></i><i style="width:100%"></i><i style="width:62%"></i><i style="width:100%"></i><i style="width:88%"></i><i style="width:40%"></i><i style="width:100%"></i></div></div></div>
 <main id="main" hidden>
 <div id="head"><div><h2 id="ttl"></h2><p class="dim" id="sum"></p><p id="src"></p></div><div id="ntc" role="group" aria-label="알림"><svg class="bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2a1.6 1.6 0 0 0-1.6 1.7A6.6 6.6 0 0 0 5.4 10.3v4.2L3.6 17.2c-.4.7.1 1.5.9 1.5h15c.8 0 1.3-.8.9-1.5l-1.8-2.7v-4.2a6.6 6.6 0 0 0-5-6.4A1.6 1.6 0 0 0 12 2.2ZM9.5 20a2.6 2.6 0 0 0 5 0Z"/></svg><div class="ntx"><p id="msg" role="status"></p><p id="hdn"></p></div></div><div id="big"></div><div class="row" id="hmn"><div class="hmw"><button class="btn on" aria-haspopup="menu" aria-expanded="false">불러오기·저장 ▾</button><div class="hmu" role="menu" hidden><button role="menuitem" class="btn" id="imp">PoB 불러오기</button><button role="menuitem" class="btn" id="pob">PoB 내보내기</button><button role="menuitem" class="btn" id="svb">PoB 저장</button><button role="menuitem" class="btn" id="game">빌드 파일</button></div></div><div class="hmw" id="hms"><button class="btn on" aria-haspopup="menu" aria-expanded="false">설정 ▾</button><div class="hmu" role="menu" hidden><button role="menuitem" class="btn" id="trb">거래소 설정</button><button role="menuitem" class="btn" id="thm">디자인: 기본</button><button role="menuitem" class="btn" id="org" data-un="0" hidden>빌드 되돌리기</button><button role="menuitem" class="btn x" id="rst">초기화</button><button role="menuitem" class="btn x" id="cch">장비 캐시 초기화</button></div></div></div></div>
-<section id="nwb" hidden aria-label="새 빌드 만들기"><h2>새 빌드 만들기</h2><p class="dim">위에서 직업, 전직, 주력 스킬을 차례로 고르면 빌드가 만들어져요.</p><ol id="nwl"></ol></section><div id="tabs" role="tablist" aria-orientation="vertical"></div>
+<section id="nwb" hidden aria-label="새 빌드 만들기"><h2>새 빌드 만들기</h2><p class="dim">위에서 직업, 전직, 주력 스킬을 차례로 고르면 빌드가 만들어져요.</p><ol id="nwl"></ol></section><div id="mbar"><button type="button" id="mnavb" aria-expanded="false" aria-controls="tabs"><span class="mnav-i" aria-hidden="true"></span><span id="mnavt">메뉴</span></button><span id="mcur"></span></div><div id="tabs" role="tablist" aria-orientation="vertical"></div>
 <section id="gyb" hidden aria-label="레벨링 가이드"></section><section id="gyx" hidden></section>
 <div class="tp" id="t-dps" role="tabpanel"></div>
 <dialog id="jcd" class="dl" aria-labelledby="jch"><h2 id="jch">이 스킬에 더 맞는 직업이 있어요</h2><p id="jcp"></p><div id="jcl"></div><p class="dim" id="jcn"></p><div class="row"><button class="btn" id="jcx">취소</button></div></dialog><dialog id="rstd" class="dl" aria-labelledby="rsth"><h2 id="rsth">처음부터 새로 만들까요?</h2><p>지금 보는 빌드를 비우고 직업, 전직, 주력 스킬부터 다시 골라요. 언어와 거래소 설정은 그대로 남아요.</p><div class="row" style="margin-top:16px"><button class="btn on" id="rstg">초기화</button><button class="btn" id="rstx">취소</button></div></dialog><dialog id="ccd" class="dl" aria-labelledby="cchh"><h2 id="cchh">장비 캐시를 지울까요?</h2><p>이 사이트가 브라우저에 저장한 자료를 모두 지우고 페이지를 다시 열어요. 빌드, 가이드 리스트, 저장함, 로그인도 같이 지워져요.</p><div class="row" style="margin-top:16px"><button class="btn on" id="ccg">장비 캐시 초기화</button><button class="btn" id="ccx">취소</button></div></dialog><dialog id="tsd" class="dl" aria-labelledby="tsh"><h2 id="tsh">거래소 설정</h2><p class="dim">거래소 버튼을 누를 때마다 이 설정으로 찾아요. 바꾸면 바로 저장돼요.</p><div id="tsb"></div><div class="row" style="margin-top:18px"><button class="btn on" id="tsx">완료</button><button class="btn" id="tsr">처음 설정으로</button></div></dialog><dialog id="gmd" class="dl" aria-labelledby="gmh"><h2 id="gmh">빌드 파일</h2><p>게임 안 빌드 플래너에 띄우는 안내 파일이에요. 어떤 패시브를 찍고 어떤 젬과 장비를 쓸지 게임 화면에 표시돼요. 캐릭터가 자동으로 바뀌지는 않아요. 찍고 끼우는 건 직접 해야 해요.</p><ol class="acs"><li><div class="gr"><b>파일 받아서 압축 풀기</b><span>.build 파일이 하나 들어 있어요.</span></div></li><li><div class="gr"><b>폴더에 넣기</b><span>문서 \ My Games \ Path of Exile 2 \ BuildPlanner. 폴더가 없으면 만드세요.</span></div></li><li><div class="gr"><b>게임에서 고르기</b><span>패시브 스킬 창(P)을 열고 왼쪽 위 빌드 플래너 아이콘을 누르세요.</span></div></li></ol><div class="row" style="margin-top:16px"><button class="btn on" id="gmgo">파일 받기</button><button class="btn" id="gmx">닫기</button></div></dialog><dialog id="gld" class="dl gyd" aria-labelledby="gldh"><h2 id="gldh">가이드 리스트</h2><p class="dim">이 브라우저에 저장된 가이드예요. 방문 기록이나 쿠키를 지우면 같이 지워지니, 중요한 가이드는 가이드 코드로 복사해 두세요.</p><div id="gll"></div><nav id="glq" aria-label="가이드 리스트 페이지"></nav><p id="glm" role="status"></p><div class="row"><button class="btn" id="glx">닫기</button></div></dialog><dialog id="gyd" class="dl gyd" aria-labelledby="gydh"><h2 id="gydh">가이드 코드 불러오기</h2><p class="dim">받은 가이드 코드를 붙여 넣으세요. PoB 코드가 아니에요.</p><textarea id="gyt" spellcheck="false" placeholder="ESG2-…" aria-label="가이드 코드"></textarea><div id="gyp" aria-live="polite"></div><div class="row"><button class="btn on" id="gyo" disabled>가이드 코드 불러오기</button><button class="btn" id="gydx">취소</button></div></dialog><dialog id="svd" class="dl" aria-labelledby="svh"><h2 id="svh">PoB 저장</h2><p class="dim">지금 빌드를 이 브라우저에 저장해 두고 언제든 다시 열 수 있어요. 방문 기록이나 쿠키를 지우면 같이 지워지니, 가끔 파일로 내보내 두세요.</p><div class="row"><input id="svn" aria-label="저장할 이름" autocomplete="off" maxlength="40"><button class="btn on" id="svs">지금 빌드 저장</button></div><p id="sve" role="alert"></p><div id="svl"></div><div class="row" style="margin-top:14px"><button class="btn" id="svo">전체를 파일로 내보내기</button><button class="btn" id="svi">파일에서 불러오기</button><input type="file" id="svf" accept=".json,application/json" hidden aria-label="저장함 파일 고르기"><button class="btn" id="svx">닫기</button></div></dialog><dialog id="dlg" aria-labelledby="dlgh"><h2 id="dlgh">PoB 불러오기</h2><p class="dim">PoB의 Import/Export Build에서 Generate를 눌러 나온 코드를 붙여 넣으세요.</p><p id="dlgg" hidden>빌드 보기로 옮겨서 불러와요. 작성 중인 가이드는 바뀌지 않아요.</p><textarea id="dlgt" rows="4" spellcheck="false" aria-label="PoB 코드" placeholder="PoB 코드"></textarea><p id="dlge" role="alert"></p><div class="row"><button class="btn on" id="dlgo">불러오기</button><button class="btn" id="dlgx">취소</button></div><section class="acd"><h3>PoB 코드가 없으면 poe.ninja에서 받으세요</h3><ol class="acs"><li><div class="gr"><b>계정 연결하기</b><span>처음 한 번만 하면 돼요. 열린 페이지에서 연결을 누르고, 게임할 때 쓰는 계정으로 로그인해 허용하세요.</span></div><a class="btn" href="https://poe.ninja/ko/account" target="_blank" rel="noopener noreferrer">계정 연결하러 가기</a></li><li><div class="gr"><b>내 캐릭터 열기</b><span>게임 계정 이름을 #숫자까지 넣으세요.</span><div class="row"><input id="acn" placeholder="닉네임#1234" aria-label="계정 이름" autocomplete="off" spellcheck="false"><a class="btn" id="acg" target="_blank" rel="noopener noreferrer" role="button" tabindex="0">캐릭터 보기</a></div><p id="ace" role="alert"></p></div></li><li><div class="gr"><b>코드 복사하기</b><span>캐릭터를 누르고 오른쪽 위 Path of Building 코드를 복사해 맨 위 칸에 붙여 넣으세요.</span></div></li></ol><p class="dim">연결하면 poe.ninja 프로필이 공개돼요. 숨기려면 poe.ninja 계정 설정에서 바꾸세요. 캐릭터가 안 보이면 계정 페이지에서 새로고침하세요.</p></section></dialog><div class="tp" id="t-def" role="tabpanel" hidden></div><div class="tp" id="t-asc" role="tabpanel" hidden></div>

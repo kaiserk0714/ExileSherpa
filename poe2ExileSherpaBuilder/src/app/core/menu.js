@@ -1,3 +1,6 @@
+// 휴대폰 화면(767px 이하)인지
+const MOBQ = matchMedia('(max-width: 767px)'),
+  MOB = () => MOBQ.matches;
 // 왼쪽 메뉴: 묶음 이름을 누르면 펼치고 접는다. 다른 곳에서 탭으로 이동하면 그 묶음은 자동으로 펼친다
 let MG = null,
   mgL = '';
@@ -81,7 +84,7 @@ function tabs() {
       .map((k, n, A) => {
         const s = TABS.findIndex(t => t[0] === k),
           e = A[n + 1] ? TABS.findIndex(t => t[0] === A[n + 1]) : TABS.length;
-        return `<div class="ng" role="presentation"><button type="button" class="tgp" id="m-${k}" data-mg="${k}" aria-expanded="true"><span>${TGP[k]}</span><i class="mw"></i><i class="ch" aria-hidden="true"></i></button>${TABS.slice(
+        return `<div class="ng" role="presentation"><button type="button" class="tgp" id="m-${k}" data-mg="${k}" aria-expanded="true"><span>${MOB() && k === 'gin' ? '가이드' : TGP[k]}</span><i class="mw"></i><i class="ch" aria-hidden="true"></i></button>${TABS.slice(
           s,
           e
         )
@@ -118,3 +121,44 @@ const opts = (o, v) =>
       z => `<option value="${esc(z[0])}"${String(z[0]) === String(v) ? ' selected' : ''}${z[2] ? ' disabled' : ''}>${esc(z[1])}</option>`
     )
     .join('');
+
+// ---- 휴대폰(767px 이하): 왼쪽 메뉴를 숨기고 맨 위 '메뉴' 버튼으로 연다. 묶음은 세로로 쌓이고 한 번에 하나만 열린다(mgUp, bdMenu와 같은 규칙)
+// 화면을 고르면 메뉴를 닫는다. 맨 위에는 지금 위치(묶음 › 화면)를 보여 준다
+const mnSet = on => {
+    document.body.classList.toggle('mnav', !!on);
+    $('mnavb').setAttribute('aria-expanded', !!on);
+    $('mnavt').textContent = on ? '닫기' : '메뉴';
+  },
+  mnCur = () => {
+    const sel = $('tabs').querySelector('[role=tab][aria-selected="true"]'),
+      g = sel?.closest('.ng')?.querySelector('.tgp span')?.textContent;
+    $('mcur').textContent = sel ? (g ? `${g} › ${sel.textContent.trim()}` : sel.textContent.trim()) : '';
+  };
+$('mnavb').addEventListener('click', () => mnSet(!document.body.classList.contains('mnav')));
+$('tabs').addEventListener('click', e => {
+  if (!MOB()) return;
+  const b = e.target.closest('[role=tab]');
+  if (b && !b.closest('.tgp')) setTimeout(() => mnSet(0), 0);
+});
+{
+  const t0 = tabs;
+  tabs = function () {
+    const v = t0.apply(this, arguments);
+    mnCur();
+    return v;
+  };
+}
+// 휴대폰은 화면 폭에 맞춰 글자와 버튼 크기를 같이 키우고 줄인다. 412px(갤럭시 노트20)을 1배로 보고 0.85~1.3배 사이
+const mnZoom = () => {
+  const z = MOB() ? Math.min(1.3, Math.max(0.85, innerWidth / 412)) : 1;
+  document.documentElement.style.zoom = z === 1 ? '' : z.toFixed(3);
+  // 확대·축소한 만큼 화면 높이도 맞춘다(그대로 두면 아래가 비거나 넘친다)
+  document.documentElement.style.setProperty('--mz', z.toFixed(3));
+};
+mnZoom();
+addEventListener('resize', mnZoom);
+MOBQ.addEventListener?.('change', () => {
+  mnSet(0);
+  mnZoom();
+  tabs();
+});

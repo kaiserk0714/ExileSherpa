@@ -1,3 +1,11 @@
+# 1.75.8 | 2026-12-31 | Add
+## Phone menu (responsive step 1)
+- At 767px wide or less, the left menu is hidden and opens from a Menu button at the top. Categories stack vertically and only one opens at a time
+- The current location (category › screen) shows next to the Menu button. Picking a screen closes the menu
+- On phones the Guide Maker category shows as Guide
+- The class, ascendancy and skill pickers at the top use two columns on phones
+- Text and button sizes scale with the phone's screen width (0.85–1.3x, based on 412px)
+
 # 1.75.7 | 2026-12-31 | Change
 ## Guide menu and passive buttons
 - Renamed Import guide and Export guide in the guide menu to Import guide code and Export guide code

@@ -86,3 +86,17 @@ test('카오스 면역이면 생명력을 보호막으로 전환하는 문구가
   assert.ok(Math.abs(withL(ci, t).es - def(ci).es) <= 1, `${def(ci).es} → ${withL(ci, t).es}`);
   assert.ok(withL(b, t).es > def(b).es);
 });
+
+// 보호막을 먼저 쌓는 혼합(es): 방어구 접두는 보호막, 허리띠와 장신구는 생명력
+const X2 = ENG.boot(path.resolve(SRC, '../dist'));
+for (const [a, g] of [['Deadeye', 'Lightning Arrow'], ['Invoker', 'Ice Strike'], ['Pathfinder', 'Poisonburst Arrow']])
+  test(`${a} ${g} es: 보호막이 생명력 이상이고 생명력도 남긴다`, () => {
+    const r = X2.E.settle(X2.E.dress(X2.E.generate(opts(a, g, { surv: 'es' })))), d = X2.K.dfn(r, r.T.order, {}, null);
+    assert.ok(d.es >= d.life, `생명력 ${d.life} 보호막 ${d.es}`);
+    assert.ok(d.life > 1200, `생명력 ${d.life}`);
+    assert.ok(!r.T.order.some(i => X2.E.N.get(i).n === 'Chaos Inoculation'));
+  });
+test('생존 방식 후보에 es가 들어간다', () => {
+  const r = X2.E.make(opts('Deadeye', 'Lightning Arrow'));
+  assert.ok(r.sv.tries.some(t => t.mode === 'es'), r.sv.tries.map(t => t.mode).join());
+});

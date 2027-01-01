@@ -1094,8 +1094,8 @@ function makeDef(D, E) {
   };
 }
 // 생명력 플라스크가 초당 채우는 양. 플라스크 수치는 PoB Data/Bases/flask.lua: [요구 레벨, 회복량, 지속시간, 최대 충전], 한 번에 충전 10
-// 자체 규칙: 30초 싸움에서 가득 찬 플라스크로 시작한다고 본다(자료에 전투 길이가 없음). 한 번에 채우는 양은 최대 생명력을 넘지 못한다
-const FLASK = [[1, 50, 3, 60], [10, 150, 4, 70], [16, 260, 5, 75], [23, 340, 4, 75], [30, 450, 4, 75], [40, 710, 5, 75], [50, 840, 4, 75], [60, 920, 3, 75]], FIGHT = 30;
+// 자체 규칙: 60초 싸움에서 가득 찬 플라스크로 시작한다고 본다(자료에 전투 길이가 없음). 한 번에 채우는 양은 최대 생명력을 넘지 못한다
+const FLASK = [[1, 50, 3, 60], [10, 150, 4, 70], [16, 260, 5, 75], [23, 340, 4, 75], [30, 450, 4, 75], [40, 710, 5, 75], [50, 840, 4, 75], [60, 920, 3, 75]], FIGHT = 60;
 function flaskPs(Y, YF, lv, life, es) {
   if (YF.nofk) return 0;
   const [, heal, dur, max] = FLASK.filter(z => z[0] <= Math.max(1, lv)).pop();
@@ -1115,15 +1115,16 @@ function makeSurv(DFN) {
       fm = Math.min(100, d.mom || 0) / 100,
       le = fm ? Math.min(d.life + d.mana, fm < 1 ? d.life / (1 - fm) : 1e9) : d.life,
       p = Math.max(1, le + d.es),
-      ch = d.ch === Infinity || ci ? p * 1.5 : Math.max(1, le + d.es / 2),
+      // 자체 규칙(아래 0.2회, 60초, 0.85와 화력:생존 1:1): 직업·스킬 35개에서 유저가 많이 쓰는 방어 방식과 가장 잘 맞는 값으로 정했다
+      ch = d.ch === Infinity || ci ? p : Math.max(1, le + d.es / 2),
       a = MACC[Math.max(0, Math.min(82, lv) - 1)],
       ev = 1 - Math.max(0.05, Math.min(1, (a * 1.25) / (a + d.ev * 0.3))),
       // 재충전은 맞지 않고 delay초를 버텨야 시작된다. 맞는 간격이 무작위라고 보면 재충전 중인 시간 비율은 exp(-초당 맞는 횟수 × delay)
-      // 자체 규칙: 공격이 초당 0.5번 온다고 본다(자료에 몬스터 공격 간격이 없음). 회피와 막기가 맞는 횟수를 줄인다
-      rc = d.rc && d.rc.ps > 0 ? d.rc.ps * Math.exp(-0.5 * (1 - ev) * (1 - (d.blk || 0) / 100) * d.rc.delay) : 0;
+      // 자체 규칙: 공격이 초당 0.2번 온다고 본다(자료에 몬스터 공격 간격이 없음). 회피와 막기가 맞는 횟수를 줄인다
+      rc = d.rc && d.rc.ps > 0 ? d.rc.ps * Math.exp(-0.2 * (1 - ev) * (1 - (d.blk || 0) / 100) * d.rc.delay) : 0;
     return (
       ((Math.pow(Math.max(1, (d.ph * p) / p0), 0.4) * Math.pow(p, 0.4) * Math.pow(ch, 0.2)) /
-        ((1 - 0.55 * ev) * (1 - (0.6 * d.blk) / 100))) *
+        ((1 - 0.85 * ev) * (1 - (0.6 * d.blk) / 100))) *
       // 회복은 많아질수록 덜 보탬이 된다 (자체 규칙: 아무리 많아도 80%까지)
       (1 + 0.8 * (1 - Math.exp((-(Math.max(0, d.rg) + rc + (d.fk || 0)) * 3) / p / 0.8))) *
       Math.pow(Math.max(0.2, d.stn / p0), 0.05) *

@@ -1586,8 +1586,8 @@ function makeEngine(D, ASC, SPI, M) {
     if (shield) on('shield');
     else if (dual) on('dual');
     if (!['wand', 'staff', 'sceptre'].includes(weapon)) on('martial');
-    // 생존 방식(o.surv): mix는 직업 방어에 보호막을 섞고, ci는 카오스 면역을 찍고 생명력 대신 보호막을 쓴다
-    const def = /^(mix|ci)$/.test(o.surv) && !DEFENCE[cls].includes('es') ? [DEFENCE[cls][0], 'es'] : DEFENCE[cls];
+    // 생존 방식(o.surv): mix는 직업 방어에 보호막을 섞고, es는 섞되 방어구 접두를 보호막부터 채우고(gear-fill.js), ci는 카오스 면역을 찍고 생명력 대신 보호막을 쓴다
+    const def = /^(mix|es|ci)$/.test(o.surv) && !DEFENCE[cls].includes('es') ? [DEFENCE[cls][0], 'es'] : DEFENCE[cls];
     def.forEach(z => on(z));
     if (def.includes('ev') && def.includes('es')) on('evES');
     if (def.includes('ar') && def.includes('es')) on('arES');
@@ -1614,7 +1614,7 @@ function makeEngine(D, ASC, SPI, M) {
     return { U, cf, dual, ci, sv: o.surv, g, cls, k, el, mainEl, minion, crit, weapon, opts, shield, def, offW, defW, svW, dotMain, ail };
   }
   // 성향마다 피해, 그 밖의 방어 옵션, 생존력에 두는 비중
-  const STW = { off: [1.5, 0.6, 0.3], bal: [1, 0.9, 0.7], def: [0.9, 1.2, 1.6], off2: [2.2, 0.4, 0.08], def2: [0.8, 1.4, 3.2] };
+  const STW = { off: [1.5, 0.6, 0.3], bal: [1, 0.9, 1], def: [0.9, 1.2, 1.6], off2: [2.2, 0.4, 0.08], def2: [0.8, 1.4, 3.2] };
   const evalW = (w, P) => {
     let r = 0;
     for (const p of w.split(' ')) {
@@ -2593,7 +2593,7 @@ function makeEngine(D, ASC, SPI, M) {
           ar = !!t && t.length > 2,
           q = t ? v / t[0] : 0,
           esl = x => [`+${Math.round(x * q)} to maximum Energy Shield`, `에너지 보호막 최대치 +${Math.round(x * q)}`];
-        if (!(P.ci || (P.sv === 'mix' && ar && P.def.includes('es')))) return [[`+${v} to maximum Life`, `생명력 최대치 +${v}`]];
+        if (!(P.ci || (/^(mix|es)$/.test(P.sv) && ar && P.def.includes('es')))) return [[`+${v} to maximum Life`, `생명력 최대치 +${v}`]];
         // 카오스 면역이면 생명력이 쓸모없다. 반지는 보호막이 안 붙으니 마나, 방패는 비운다
         if (!t) return /^Ring/.test(id) ? [['+100 to maximum Mana', '마나 최대치 +100']] : [];
         if (!ar || P.def.length === 1) return [esl(t[1])];
@@ -3744,11 +3744,11 @@ function makeEngine(D, ASC, SPI, M) {
   function survive(o) {
     const hasCI = r => r.T.order.some(i => N.get(i).n === CI),
       tries = [];
-    for (const mode of ['base', 'mix', 'ci']) {
+    for (const mode of ['base', 'mix', 'es', 'ci']) {
       const r = generate({ ...o, style: 'bal', surv: mode });
       if (hasCI(r) !== (mode === 'ci')) continue;
-      dress(r);
-      const v = opt.rate(r);
+      settle(dress(r));
+      const v = opt.rate(r, r.uq?.uni);
       if (!v || !(v[0] > 0) || !(v[1] > 0)) continue;
       tries.push({ mode, dps: v[0], surv: v[1], score: r.P.offW * Math.log(v[0]) + r.P.svW * Math.log(v[1]), r });
     }
@@ -3871,7 +3871,7 @@ function makeEngine(D, ASC, SPI, M) {
       q = z ? { ...o, surv: z.sv.mode } : o,
       r = /^(off|def)$/.test(o.style) ? styled(q) : z ? z.r : generate(q);
     if (z) r.sv = z.sv;
-    settle(dress(r));
+    if (!r.st9) settle(dress(r));
     r.o = { ...r.o, style: o.style };
     return r;
   }

@@ -121,6 +121,22 @@ function makeGearFill(D, E, M, RES, K) {
     };
     const ord = ['Weapon 1', 'Weapon 2', 'Body Armour', 'Helmet', 'Gloves', 'Boots', 'Amulet', 'Belt', 'Ring 1', 'Ring 2'];
     const S1 = own.sort((a, b) => ord.indexOf(a.id) - ord.indexOf(b.id));
+    // 보호막을 먼저 쌓는 방식: 방어구는 보호막이 가장 많이 느는 접두부터 채운다. 보호막은 기본값·증가·패시브가 같이 있어야 값이 커져서,
+    // 아래처럼 하나씩 점수를 비교하면 늘 생명력이 먼저 뽑힌다. 이렇게 만든 빌드와 아닌 빌드의 점수는 survive()가 비교한다
+    if (P.sv === 'es') {
+      const es = L => K.dfn({ ...r, E: L }, r.T.order, uni, null).es;
+      for (const s of S1.filter(s => /^(Body Armour|Helmet|Gloves|Boots)$/.test(s.id))) for (;;) {
+        const e0 = es(cur);
+        let top = null;
+        for (const a of list(s)) {
+          if (a.type !== 'P' || !room(s.id, 'P') || a.mods.some(m => SPIRIT.test(m[0]))) continue;
+          const g = es(put(cur, s.id, a)) - e0;
+          if (g > 1 && (!top || g > top.g)) top = { a, g };
+        }
+        if (!top) break;
+        add(s, top.a, top.g, '보호막');
+      }
+    }
     for (const s of S1) for (let t; (t = best([s], isW(s) ? ['P', 'S'] : ['P'])); ) add(t.s, t.a, t.g, '점수');
     const g0 = Math.min(gap(cur), gap(r.E)), no = new Set();
     for (;;) {

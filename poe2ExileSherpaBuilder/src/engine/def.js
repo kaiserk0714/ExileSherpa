@@ -66,7 +66,16 @@ function makeDef(D, E) {
         mrI: 0,
         mrL: 0,
         mrX: 0,
-        rage: 0
+        rage: 0,
+        // 생존력 점수에만 쓰는 것 (ux). 화면의 방어 수치는 그대로다
+        dfE: 0, // 회피의 몇 %를 굴절로 (PoB EvasionGainAsDeflection)
+        dfA: 0, // 방어도의 몇 %를 굴절로
+        dfF: 0, // 굴절 고정 수치
+        dfI: 0, // 굴절 증가
+        dfP: 0, // 굴절로 막는 피해의 가감
+        ls: 0, // 최근 맞지 않았을 때 받는 피해 감폭
+        rcp: 0, // 받은 피해를 회복으로 되돌리는 비율
+        avo: [0, 0, 0, 0, 0] // 피해 회피 확률: 물리, 화염, 냉기, 번개, 카오스
       },
       YF = {},
       k0 = P.k,
@@ -261,6 +270,40 @@ function makeDef(D, E) {
         const q = v(m[1]) * sg(m[2]);
         Y.mrI += q;
         if (m[3]) Y.rgI += q;
+        return 1;
+      }
+      // 고유에 많은 생존 문구. 점수(makeSurv)에만 쓴다
+      if (ck(101) && (m = t.match(/^gain deflection rating equal to ([\d.]+)% of (evasion rating|armour)$/))) {
+        Y[m[2] === 'armour' ? 'dfA' : 'dfE'] += v(m[1]);
+        return 1;
+      }
+      if (ck(102) && (m = t.match(/^\+([\d.]+) to deflection rating$/))) {
+        Y.dfF += v(m[1]);
+        return 1;
+      }
+      if (ck(103) && (m = t.match(/^([\d.]+)% (increased|reduced) deflection rating$/))) {
+        Y.dfI += v(m[1]) * sg(m[2]);
+        return 1;
+      }
+      if (ck(104) && (m = t.match(/^(?:([+-][\d.]+)% to amount of damage prevented by deflection|prevent \+?([\d.]+)% of damage from deflected hits)$/))) {
+        Y.dfP += +(m[1] || m[2]);
+        return 1;
+      }
+      if (ck(105) && (m = t.match(/^([\d.]+)% less damage taken if you have not been hit recently$/))) {
+        Y.ls += +m[1];
+        return 1;
+      }
+      if (ck(106) && (m = t.match(/^([\d.]+)% of damage taken recouped as life$/))) {
+        Y.rcp += v(m[1]);
+        return 1;
+      }
+      if (ck(107) && (m = t.match(/^([\d.]+)% chance to avoid (physical|fire|cold|lightning|chaos|all) damage from hits$/))) {
+        const i = ['physical', 'fire', 'cold', 'lightning', 'chaos'].indexOf(m[2]);
+        for (let j = 0; j < 5; j++) if (i < 0 || i === j) Y.avo[j] += v(m[1]);
+        return 1;
+      }
+      if (ck(108) && /^evasion rating is doubled if you have not been hit recently$/.test(t)) {
+        YF.ev2 = 1;
         return 1;
       }
       if (ck(42) && /^no inherent mana regeneration$/.test(t)) {
@@ -1017,6 +1060,16 @@ function makeDef(D, E) {
           delay: Math.max(0, (YF.rcB ?? 4) - Y.rcD) / Math.max(0.1, 1 + Y.rcF / 100)
         },
         fk: flaskPs(Y, YF, lv, life, es),
+        // 굴절 수치(rt)와 막는 비율(ef): PoB CalcDefence 1616~1622, 기본 40%
+        ux: {
+          rt: ((ev * Y.dfE + ar * Y.dfA) / 100) * Math.max(0, 1 + Y.dfI / 100) + Y.dfF,
+          ef: Math.max(0, Math.min(100, 40 + Y.dfP)) / 100,
+          ls: Math.min(75, Y.ls) / 100,
+          rcp: Math.min(60, Y.rcp) / 100,
+          // 피해 비중은 생존력과 같다: 물리 40%, 원소 40%, 카오스 20%
+          avo: (Y.avo[0] * 0.4 + ((Y.avo[1] + Y.avo[2] + Y.avo[3]) * 0.4) / 3 + Y.avo[4] * 0.2) / 100,
+          ev2: !!YF.ev2
+        },
         zo: !!YF.zo,
         mom: Y.mom || 0,
         mrg:
@@ -1159,14 +1212,23 @@ function makeSurv(DFN, W = { ...SURV_W }) {
       p = Math.max(1, le + d.es * W.es),
       ch = d.ch === Infinity || ci ? p : Math.max(1, le + (d.es * W.es) / 2),
       a = MACC[Math.max(0, Math.min(82, lv) - 1)],
-      ev = 1 - Math.max(0.05, Math.min(1, (a * 1.25) / (a + d.ev * 0.3))),
+      u = d.ux || {},
+      ch5 = e => 1 - Math.max(0.05, Math.min(1, (a * 1.25) / (a + e * 0.3))),
+      // 최근 4초 동안 맞지 않았을 확률
+      calm = Math.exp(-4 * W.hit * (1 - ch5(d.ev)) * (1 - (d.blk || 0) / 100)),
+      ev = u.ev2 ? ch5(d.ev) * (1 - calm) + ch5(2 * d.ev) * calm : ch5(d.ev),
+      // 굴절 확률 (PoB calcs.deflectChance)
+      df = u.rt >= 1 ? Math.max(0, Math.min(0.95, 1 - Math.round((a / (a + u.rt * 0.12)) * 150 - 50) / 100)) * u.ef : 0,
+      // 굴절·회피 확률 계열은 회피와 같은 비중(W.ev)으로 본다. 되돌려 받는 회복은 8초에 걸쳐 오므로 절반만 친다 (자체 규칙)
+      ux = 1 / ((1 - W.ev * df) * (1 - (u.ls || 0) * calm) * (1 - W.ev * Math.min(0.9, u.avo || 0)) * (1 - 0.5 * (u.rcp || 0))),
       // 재충전은 맞지 않고 delay초를 버텨야 시작된다. 맞는 간격이 무작위라고 보면 재충전 중인 시간 비율은 exp(-초당 맞는 횟수 × delay). 회피와 막기가 맞는 횟수를 줄인다
       rc = d.rc && d.rc.ps > 0 ? d.rc.ps * Math.exp(-W.hit * (1 - ev) * (1 - (d.blk || 0) / 100) * d.rc.delay) : 0;
     return [
       ((Math.pow(Math.max(1, (d.ph * p) / p0), W.ph) * Math.pow(p, W.pool) * Math.pow(ch, W.ch)) /
         ((1 - W.ev * ev) * (1 - (W.blk * d.blk) / 100))) *
         Math.pow(Math.max(0.2, d.stn / p0), W.lim) *
-        Math.pow(Math.max(0.2, d.ail / p0), W.lim),
+        Math.pow(Math.max(0.2, d.ail / p0), W.lim) *
+        ux,
       // 회복은 많아질수록 덜 보탬이 된다
       1 + W.cap * (1 - Math.exp((-(Math.max(0, d.rg) + rc + (d.fk || 0) * W.fk) * W.rec) / p / W.cap))
     ];

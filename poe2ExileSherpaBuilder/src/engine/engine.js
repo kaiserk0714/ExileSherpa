@@ -1624,7 +1624,8 @@ function makeEngine(D, ASC, SPI, M) {
   };
   // 만점에서 0점까지의 폭(로그). 같은 직업·스킬로 만든 후보끼리 보통 이만큼 차이 난다 (후보 401개로 잼, 2027-01-02)
   // 항목 점수 = 배분 × (1 - (후보 중 가장 좋은 값 - 내 값) / 폭)
-  const SPAN = { off: 1.06, base: 0.79, rec: 0.52, aid: 0.25 };
+  // 생존 쪽 폭은 굴절·피해 회피·최대 저항을 세기 시작하면서 30% 넓혔다. 그대로 두면 화력이 평균 15% 줄고, 넓히면 화력이 전과 같다 (35개 빌드, 2027-01-02)
+  const SPAN = { off: 1.06, base: 1.03, rec: 0.68, aid: 0.325 };
   // 문구만 보고 매기는 점수에 쓰는 화력·방어의 세기
   const TXW = { off: [1.5, 0.6], bal: [1, 0.9], def: [0.9, 1.2], off2: [2.2, 0.4], def2: [0.8, 1.4] };
   // 표의 점수를 계산에 쓰는 비중으로 바꾼다. svW: 기본 생존 1%의 값, wr·wa: 기본 생존에 견준 회복·추가 기제의 값. opt.score로 표를 바꿔 끼울 수 있다 (학습 도구)
@@ -3812,21 +3813,22 @@ function makeEngine(D, ASC, SPI, M) {
   const NEAR = new WeakMap();
   function dress(r) {
     if (!opt.fill || r.gl9) return r;
-    const f = opt.fill(r);
+    const fu = r.fu || {}; // 먼저 끼운 고유 (adapt). 나머지 희귀와 고유를 여기에 맞춘다
+    const f = opt.fill(r, r.fu ? { uni: fu } : {});
     r.E = f.E;
     r.gl9 = f.log;
     // 고유와 보조 세트 무기도 같은 점수로 정한다. 화면의 고유 목록(s.uni)에 없으면 넣는다
     if (opt.uniques) {
       // 고유 500개를 다 재는 것은 처음 한 번만. 다시 고를 때는 그때 희귀보다 크게 나쁘지 않았던 것만 잰다
       const among = NEAR.get(r),
-        q = opt.uniques(r, among ? { among } : {}),
+        q = opt.uniques(r, { ...(among ? { among } : {}), ...(r.fu ? { uni: fu } : {}) }),
         row = (u, x) => ({ u, tier: 1, pct: 0, n: 0, sc: 0, F: effects(u), hit: [], bad: 0, ...x });
-      if (!among) NEAR.set(r, new Set(q.rows.filter(z => z.d > -0.05).map(z => z.u)));
+      if (!among) NEAR.set(r, new Set(q.rows.filter(z => z.d > -0.05 && !z.risk.length).map(z => z.u)));
       for (const id in q.uni) {
         const s = r.E.find(z => z.id === id);
         if (!s.uni.some(z => z.u === q.uni[id])) s.uni = [row(q.uni[id]), ...s.uni];
       }
-      r.uq = { uni: q.uni, swap: q.swap.map(({ u, skill, why }) => ({ u, skill, why })) };
+      r.uq = { uni: q.uni, swap: q.swap.map(({ u, skill, why }) => ({ u, skill, why })), un: Object.fromEntries(Object.entries(q.uni).map(([id, u]) => [id, q.rows.find(z => z.u === u)?.unread]).filter(z => z[1]?.length)) }; // un: 낀 고유에서 계산이 못 읽은 문구
       r.E.swap = { ...r.E.swap, uni: [...q.swap.map(z => row(z.u, { swap: 1, auto: 1, why: z.why })), ...r.E.swap.uni.filter(z => !q.swap.some(y => y.u === z.u))] };
     }
     // 장비가 만드는 조건이 달라졌으니 보조 스킬의 보조젬을 다시 맞춘다
@@ -3930,6 +3932,55 @@ function makeEngine(D, ASC, SPI, M) {
     refitSup(r); // 마지막으로 시험한 장비에 맞춰진 보조젬을 되돌린다
     return r;
   }
+  // 고유에 맞춰 다시 짜기: 희귀에 맞춰 완성한 빌드에 끼워만 보면 늘 희귀가 이긴다.
+  // 그래서 가능성이 큰 고유를 먼저 끼운 상태에서 나머지 장비, 보조젬, 패시브를 다시 맞춘 뒤 점수를 견준다. 오를 때만 받아들이고, 받아들이면 그 상태에서 이어서 찾는다
+  const ADAPT = { tries: 5, near: -0.3 };
+  function adapt(r) {
+    const G = GROW.get(r);
+    if (!G || !r.uq || !opt.uniques || r.o.imN) return r;
+    const KEYS = ['T', 'U', 'at', 'cnt', 'E', 'gl9', 'uq', 'F', 'S', 'fu'];
+    const score = () => worth(r)?.s ?? -1e9;
+    const save = () => Object.fromEntries(KEYS.map(k => [k, r[k]])), load = z => { for (const k of KEYS) if (z[k] === undefined) delete r[k]; else r[k] = z[k]; };
+    // 완성된 패시브를 그대로 두고 나머지 장비를 고유에 맞춰 다시 채운 뒤, 패시브를 다듬는다. 처음부터 다시 짜면 여러 번 다듬은 원래 빌드보다 불리해서 비교가 안 된다
+    const again = fu => {
+      r.fu = fu;
+      r.E = G.E0;
+      delete r.gl9;
+      delete r.uq;
+      dress(r);
+      const a = { s: score(), z: save() };
+      polish(r);
+      const s = score();
+      if (s >= a.s) return s;
+      load(a.z);
+      return a.s;
+    };
+    const from = score(), seen = new Set(), log = [];
+    let top = { s: from, z: save() };
+    const near = () => opt.uniques(r, { max: 0, uni: { ...r.uq.uni } }).rows.filter(z => !z.risk.length && z.d > ADAPT.near && !seen.has(z.u));
+    // 지금 낀 고유에 맞춰 나머지를 다시 맞추는 것부터, 그다음 이득이 큰 차례로
+    const start = { ...r.uq.uni };
+    if (Object.keys(start).length) {
+      const s = again(start);
+      if (s > top.s + 1e-3) top = { s, z: save() };
+      load(top.z);
+    }
+    let L = near();
+    for (let n = 0; n < ADAPT.tries && L.length; n++) {
+      const z = L.shift();
+      seen.add(z.u);
+      const s = again({ ...r.uq.uni, [z.s.id]: z.u });
+      log.push([z.u.n, +z.d.toFixed(3), +(s - top.s).toFixed(3)]);
+      const ok = s > top.s + 1e-3;
+      if (ok) top = { s, z: save() };
+      load(top.z);
+      L = (ok ? near() : L).filter(q => !seen.has(q.u));
+    }
+    refitSup(r);
+    delete r.fu;
+    r.ad9 = { from, to: score(), log };
+    return r;
+  }
   // 만든 결과를 내보내기 전 정리. 계산 중에 붙인 방어 수치(함수가 들어 있어 저장할 수 없다)는 떼고, 쓰는 쪽이 다시 계산한다
   function done(r, o) {
     r.o = { ...r.o, style: o.style };
@@ -3946,7 +3997,7 @@ function makeEngine(D, ASC, SPI, M) {
       r = /^(off|def)$/.test(o.style) ? styled(q) : z ? z.r : generate(q);
     if (z) r.sv = z.sv;
     settle(dress(r)); // 뽑힌 빌드만 끝까지 다듬는다
-    return done(r, o);
+    return done(adapt(r), o);
   }
   // 나눠서 계산할 때의 마무리: attempt로 만든 것 가운데 뽑힌 r을 다듬어 결과로 남긴다. tries는 네 방식의 점수 (make와 같은 결과)
   function finish(o, r, tries) {
@@ -3954,7 +4005,7 @@ function makeEngine(D, ASC, SPI, M) {
       const sv = svRow(o, tries);
       if (/^(off|def)$/.test(o.style)) r = dress(styled({ ...o, surv: sv.mode }));
       r.sv = sv;
-      return done(settle(r), o);
+      return done(adapt(settle(r)), o);
     });
   }
   const keyOf = o =>

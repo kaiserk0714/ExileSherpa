@@ -79,7 +79,7 @@ function makeGearFill(D, E, M, RES, K) {
       if (i === 3 && (r.P.ci || t.imm)) return;
       const v = Math.min(c, t.t[i]);
       gap += c - v;
-      pts += (i === 3 ? 0.2 : 0.4 / 3) * Math.log((100 - c) / (100 - v));
+      pts += (i === 3 ? 0.2 : 0.4 / 3) * Math.log(25 / (100 - v)); // 기본 최대치 75%를 기준으로, 최대 저항이 오르면 더 준다
     });
     return { E: z.E, gap, pts: pts * r.P.svW, t };
   };
@@ -157,7 +157,20 @@ function makeGearFill(D, E, M, RES, K) {
     return { E: cur, log };
   }
   // ── 고유 ──
-  const NEG = /reduced|\bless\b|cannot|can't|lose |^-|no (?:energy|life|mana)|taken|you are|slower|^you have no|doubled|sacrifice/i;
+  // 계산이 못 읽는 문구 가운데 이 빌드에 불리한 것 (자체 규칙: 고유 500개의 문구를 하나씩 보고 정함). 단어만 보고 막으면 "실명되지 않음" 같은 이로운 문구까지 걸린다
+  // [문구, 이 빌드가 걸리는 조건]
+  const HARM = [
+    [/^can't use other rings$|^you are (?:blind|cursed with)|^you have no life regeneration|^cannot use (?:life flasks|warcries)$/i],
+    [/^life recovery other than flasks cannot|^mana recovery other than regeneration cannot|^every rage also grants .*damage taken$/i],
+    [/^-\d+% to all elemental resistances per|^\d+% of (?:fire|cold|lightning) damage from hits taken as physical|^chaos resistance is zero/i, r => !r.P.ci],
+    [/^you have no spirit/i, r => [...(r.S?.use || []), ...(r.F || [])].some(z => !z.off)],
+    [/^cannot evade enemy attacks|% reduced evasion/i, (r, d) => d.ev > 2000],
+    [/maximum energy shield per second$|damage taken(?: from hits)? bypasses energy shield|^cannot have energy shield|^damage over time bypasses your energy shield/i, (r, d) => d.es > 500],
+    [/^cannot inflict elemental ailments/i, r => r.P.el?.fire || r.P.el?.cold || r.P.el?.lightning],
+    [/^minions have \d.*reduced maximum life|^minions revive .*slower|damage taken on minion death$/i, r => r.P.minion],
+    [/accuracy rating$/i, (r, d, l) => r.P.k.attack && /^-|reduced/.test(l)]
+  ];
+  const harm = (l, r, d = K.dfn(r, r.T.order, r.uq?.uni || {}, null)) => HARM.some(([re, on]) => re.test(l) && (!on || !!on(r, d, l)));
   const READ = /to Spirit$|Resistances?$|^Has \d|Movement Speed|^Grants Skill|Requirements|Rarity|Light Radius/;
   // 계산이 읽는 문구인지: 피해 계산(P1)이 읽거나, 방어 계산 결과가 달라지면 읽는 것이다
   const sign = d => JSON.stringify(d, (k, v) => (typeof v === 'function' ? undefined : v));
@@ -201,8 +214,9 @@ function makeGearFill(D, E, M, RES, K) {
   // 고가 고유는 자동으로 끼우지 않는다. 가이드의 90레벨 이상 구간만 후보로 둔다 (o.pricy)
   const PRICY = new Set(['Headhunter', 'Mageblood', "Kalandra's Touch", 'Temporalis', 'Astramentis', 'Morior Invictus', 'Rite of Passage', 'Seven-League Step', 'The Flame of Hope', 'The Hallowed Monarch', 'Benevolence', 'Agnar', "Atziri's Acuity", "Mahuxotl's Machination"]);
   // 희귀와 같은 점수로 고유를 비교한다. 한 번에 하나씩 가장 많이 오르는 것을 끼우고 다시 잰다
-  // o: { uni 먼저 정한 고유, only 부위, pricy 고가 허용, max 개수(기본 2), prefer 공개 빌드에서 많이 쓰는 이름(차이가 작으면 우선), offW, among 이 고유들만 잰다 }
+  // o: { uni 먼저 정한 고유, only 부위, pricy 고가 허용, max 개수(기본 제한 없음), prefer 공개 빌드에서 많이 쓰는 이름(차이가 작으면 우선), offW, among 이 고유들만 잰다 }
   function uniques(r, o = {}) {
+    const d0 = K.dfn(r, r.T.order, {}, null), least = 0.01; // 점수 0.01은 화력이나 생존력 1%쯤
     const uni = { ...o.uni }, swap = swaps(r), sw = new Set(swap.map(z => z.u)), read = reader(r), pre = new Set(o.prefer || []), rows = [];
     const total = U => score(r, r.E, U, o.offW) + resist(r, r.E, U).pts;
     const slots = r.E.filter(s => !uni[s.id] && (!o.only || o.only.has(s.id)));
@@ -210,16 +224,21 @@ function makeGearFill(D, E, M, RES, K) {
     for (const s of slots) for (const u of D.U) {
       if ((o.among && !o.among.has(u)) || !fits(u, s) || (u.l || 0) > r.o.lv || sw.has(u) || (PRICY.has(u.n) && !(o.pricy && r.o.lv >= 90))) continue;
       const un = lines(u).filter(l => !read(l));
-      rows.push({ s, u, unread: un, risk: un.filter(l => NEG.test(l)), d: total({ ...uni, [s.id]: u }) - rare });
+      rows.push({ s, u, unread: un, risk: un.filter(l => harm(l, r, d0)), d: total({ ...uni, [s.id]: u }) - rare });
+    }
+    // 보호막형은 이름대로 보호막이 생명력 이상이어야 한다. 그걸 깨는 고유는 쓰지 않는다
+    if (r.P.sv === 'es') {
+      const es = U => { const d = K.dfn(r, r.T.order, U, null); return d.es >= d.life; };
+      if (es(uni)) for (const z of rows) if (z.d > -0.35 && !es({ ...uni, [z.s.id]: z.u })) z.risk.push('보호막 < 생명력');
     }
     let cur = rare;
-    const ok = rows.filter(z => !z.risk.length && z.d > (pre.has(z.u.n) ? 0 : 0.03)).sort((a, b) => b.d - a.d).slice(0, 24);
-    for (let n = 0; n < (o.max ?? 2); n++) {
+    const ok = rows.filter(z => !z.risk.length && z.d > (pre.has(z.u.n) ? 0 : least)).sort((a, b) => b.d - a.d).slice(0, 24);
+    for (let n = 0; n < (o.max ?? 20); n++) {
       let top = null;
       for (const z of ok) {
         if (uni[z.s.id] || Object.values(uni).includes(z.u)) continue;
         const d = total({ ...uni, [z.s.id]: z.u }) - cur;
-        if (d > (pre.has(z.u.n) ? 0 : 0.03) && (!top || d > top.d)) top = { z, d };
+        if (d > (pre.has(z.u.n) ? 0 : least) && (!top || d > top.d)) top = { z, d };
       }
       if (!top) break;
       uni[top.z.s.id] = top.z.u;
@@ -227,6 +246,6 @@ function makeGearFill(D, E, M, RES, K) {
     }
     return { uni, swap, rows: rows.sort((a, b) => b.d - a.d), rare, score: cur };
   }
-  return { fill, affixes, uniques, swaps, resist };
+  return { fill, affixes, uniques, swaps, resist, harm };
 }
 if (typeof module !== 'undefined') module.exports = makeGearFill;

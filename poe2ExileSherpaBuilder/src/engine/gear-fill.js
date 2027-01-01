@@ -83,6 +83,7 @@ function makeGearFill(D, E, M, RES, K) {
     });
     return { E: z.E, gap, pts: pts * r.P.svW, t };
   };
+  const SEEN = new WeakMap(); // 빌드(P)마다 옵션의 첫 이득
   // o: { uni 이미 정한 고유, only 고칠 부위(없으면 전부), offW }
   function fill(r, o = {}) {
     const uni = o.uni || {}, can = s => !uni[s.id] && (!o.only || o.only.has(s.id));
@@ -111,7 +112,11 @@ function makeGearFill(D, E, M, RES, K) {
     // 2. 무기부터 부위마다 접두를, 3. 그다음 전체에서 이득이 큰 접미를 저항 자리가 남는 만큼 고른다
     // 옵션의 이득은 다른 옵션이 붙을수록 대개 줄어든다. 지난번에 잰 이득이 큰 것부터 다시 재다가, 지금까지의 1등이 남은 것들의 지난 이득(10% 여유)보다 크면 멈춘다
     const past = new Map();
-    const was = (s, a) => past.get(s.id)?.get(a) ?? Infinity;
+    // 같은 빌드를 다시 채울 때는 지난번에 처음 잰 이득(30% 여유)에서 시작한다. 처음부터 전부 다시 재지 않아도 된다
+    const first = new Map();
+    const seen = SEEN.get(P) || new Map(), now = new Map();
+    SEEN.set(P, now);
+    const was = (s, a) => past.get(s.id)?.get(a) ?? (seen.has(s.id) && seen.get(s.id).has(a) ? Math.max(0.01, seen.get(s.id).get(a) * 1.3) : Infinity);
     const best = (S0, types) => {
       const b0 = val(cur); let top = null;
       const C = [];
@@ -124,6 +129,8 @@ function makeGearFill(D, E, M, RES, K) {
         const g = val(put(cur, s.id, a)) - b0 + soft(a);
         if (!past.has(s.id)) past.set(s.id, new Map());
         past.get(s.id).set(a, g);
+        if (!now.has(s.id)) now.set(s.id, new Map(seen.get(s.id))), first.set(s.id, new Set());
+        if (!first.get(s.id).has(a)) { first.get(s.id).add(a); now.get(s.id).set(a, g); }
         if (g > 2e-3 && (!top || g > top.g)) top = { s, a, g };
       }
       return top;

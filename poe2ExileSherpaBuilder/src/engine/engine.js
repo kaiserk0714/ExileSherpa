@@ -3934,7 +3934,7 @@ function makeEngine(D, ASC, SPI, M) {
   }
   // 고유에 맞춰 다시 짜기: 희귀에 맞춰 완성한 빌드에 끼워만 보면 늘 희귀가 이긴다.
   // 그래서 가능성이 큰 고유를 먼저 끼운 상태에서 나머지 장비, 보조젬, 패시브를 다시 맞춘 뒤 점수를 견준다. 오를 때만 받아들이고, 받아들이면 그 상태에서 이어서 찾는다
-  const ADAPT = { tries: 5, near: -0.3 };
+  const ADAPT = { tries: 5, near: -0.3, lost: 0.12 };
   function adapt(r) {
     const G = GROW.get(r);
     if (!G || !r.uq || !opt.uniques || r.o.imN) return r;
@@ -3949,6 +3949,7 @@ function makeEngine(D, ASC, SPI, M) {
       delete r.uq;
       dress(r);
       const a = { s: score(), z: save() };
+      if (a.s < top.s - ADAPT.lost) return a.s; // 패시브를 다듬어 뒤집을 수 없을 만큼 낮으면 여기서 그친다
       polish(r);
       const s = score();
       if (s >= a.s) return s;

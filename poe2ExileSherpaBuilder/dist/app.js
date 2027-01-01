@@ -61,6 +61,7 @@ let D,
     asc: 'Deadeye',
     main: -1,
     style: 'bal',
+    sv: '', // 생존 방식: 빈 글자면 추천
     lv: 90,
     weapon: '',
     boss: 1,
@@ -347,7 +348,7 @@ async function boot() {
   // 게임 패치·자료 날짜는 빌드 때 채워서 자료를 받기 전부터 같은 자리에 보인다
   $('ver').innerHTML = `게임 패치 ${'1.0.1'}<br>자료 ${'2026-12-24'}`;
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]),
-    pre = fetch(AT + 'made.json?v=87e5c582')
+    pre = fetch(AT + 'made.json?v=b2319fef')
       .then(q => q.json())
       .catch(() => []);
   try {
@@ -514,9 +515,38 @@ const TGP = { asc: '빌드 보기', gin: '가이드 제작', help: '도움말' }
 // 생존 방식 네 가지를 일꾼(engine-worker.js) 여럿이 나눠 만들고, 뽑힌 하나를 그 일꾼이 마저 다듬는다. 결과는 한 번에 만든 것과 같다
 // 그동안 화면에는 방식을 비교하지 않은 빠른 빌드를 먼저 보여 주고, 다 되면 바꿔 그린다. 일꾼을 못 쓰는 브라우저에서는 화면에서 바로 계산한다
 let bzN = 0;
-// '계산 중…' 표시. 여러 계산이 겹쳐도 모두 끝나야 사라진다
+// 진행률: 지금 기다리는 일들(L)이 끝난 만큼. 하는 중인 일은 전에 걸린 시간(sec, 초)으로 어림한다. 줄어들지 않고, 다 끝나기 전에는 99%까지만 오른다
+const BP = { L: [], top: 0, t: 0, sec: { init: 2, try: 5, end: 3, fast: 3 } };
+const bpItem = k => ({ k, t0: 0, done: 0 }),
+  bpRun = z => {
+    z.t0 ||= performance.now();
+  },
+  bpEnd = z => {
+    if (z.t0 && !z.done) BP.sec[z.k] = (BP.sec[z.k] + (performance.now() - z.t0) / 1000) / 2;
+    z.done = 1;
+  };
+const bpSet = L => {
+  BP.L = L;
+  BP.top = 0;
+  bpDraw();
+};
+const bpDraw = () => {
+  let a = 0,
+    b = 0;
+  for (const z of BP.L) {
+    const s = BP.sec[z.k];
+    b += s;
+    a += z.done ? s : z.t0 ? s * 0.95 * (1 - Math.exp((-1.5 * (performance.now() - z.t0)) / 1000 / s)) : 0;
+  }
+  BP.top = Math.max(BP.top, b ? Math.min(99, Math.floor((a / b) * 100)) : 0);
+  $('bzp').textContent = BP.top + '%';
+};
+// '계산 중 n%' 표시. 여러 계산이 겹쳐도 모두 끝나야 사라진다
 const busy = n => {
+  if (!bzN && n > 0) bpSet([]);
   bzN = Math.max(0, bzN + n);
+  clearInterval(BP.t);
+  if (bzN) BP.t = setInterval(bpDraw, 200);
   $('bz').hidden = !bzN;
   document.body.classList.toggle('busy', !!bzN);
 };
@@ -563,22 +593,26 @@ const bgPump = () => {
     if (i < 0) continue;
     const j = (w.job = BG.Q.splice(i, 1)[0]);
     j.w = w;
+    if (j.it) bpRun(j.it);
     w.w.postMessage({ ...j.msg, id: (j.id = ++BG.id), sw3: E.sw3 });
   }
   bgRest();
 };
 const bgHire = () => {
   if (BG.W.length) return;
+  BG.init = bpItem('init');
+  bpRun(BG.init);
   const files = [...document.scripts].map(s => s.src).filter(s => s.startsWith(AT) && !/\/(app|boot)(\.en)?\.js/.test(s));
   for (let i = bgSize(); i--;) {
-    const w = { w: new Worker(AT + 'engine-worker.js?v=8de37a66'), job: null };
-    w.job = { no() {}, ok() {}, id: ++BG.id };
+    const w = { w: new Worker(AT + 'engine-worker.js?v=ca241713'), job: null };
+    w.job = { no() {}, ok() {}, id: ++BG.id, it: BG.init };
     w.w.onerror = e => bgFail(e.message || 'error');
     w.w.onmessage = ({ data }) => {
       const j = w.job;
       if (!j || data.id !== j.id) return;
       if (data.err) return bgFail(data.err);
       w.job = null;
+      if (j.it) bpEnd(j.it);
       j.ok({ v: data.v, w });
       bgPump();
     };
@@ -586,9 +620,10 @@ const bgHire = () => {
     BG.W.push(w);
   }
 };
-const bgAsk = (msg, w, live) =>
+// it: 진행률에 넣을 칸 (bpItem)
+const bgAsk = (msg, w, live, it) =>
   new Promise((ok, no) => {
-    BG.Q.push({ msg, w, live, ok, no });
+    BG.Q.push({ msg, w, live, it, ok, no });
     bgHire();
     bgPump();
   });
@@ -598,52 +633,82 @@ const bgIn = L => {
   E.madeIn(L);
   E.onMade?.();
 };
+// 나머지 생존 방식도 이어서 다듬어 둔다. 메뉴에서 고르면 바로 바뀐다
+const bgMore = (o, job, tries, at) => {
+  const best = E.bestOf(tries).mode,
+    same = q => E.keyOf({ ...q, want: '' }),
+    k0 = same(o),
+    live = () => !GM && !IM && same(genO()) === k0;
+  for (const { mode } of tries) {
+    const q = { ...o, want: mode === best ? '' : mode },
+      key = JSON.stringify([E.keyOf(q)]);
+    if (!bgCan(q) || bgOn.has(key)) continue;
+    const it = bpItem('end'),
+      run = bgAsk({ what: 'end', job, o: q, tries }, at(q), live, it)
+        .then(x => {
+          if (x.drop) return;
+          bgIn(x.v);
+          svmUp();
+        })
+        .catch(() => {})
+        .finally(() => bgOn.delete(key));
+    run.L = [it];
+    bgOn.set(key, run);
+  }
+};
 // 조건에 맞는 추천 빌드를 미리 만들어 둔다. 끝나면 E.make(o)가 바로 나온다. live: 아직 필요한 계산인지
 const bgOn = new Map();
 function bgReady(o, live = () => true) {
   if (!bgCan(o)) return Promise.resolve();
   o = JSON.parse(JSON.stringify(o));
   const key = JSON.stringify([E.keyOf(o)]);
-  if (bgOn.has(key)) return bgOn.get(key);
+  if (bgOn.has(key)) {
+    bpSet(bgOn.get(key).L);
+    return bgOn.get(key);
+  }
   const job = ++BG.id,
+    L = [...E.MODES.map(() => bpItem('try')), bpItem('end')],
     run = (async () => {
       try {
-        const R = await Promise.all(E.MODES.map(mode => bgAsk({ what: 'try', job, o, mode }, null, live)));
+        const R = await Promise.all(E.MODES.map((mode, i) => bgAsk({ what: 'try', job, o, mode }, null, live, L[i])));
         if (R.some(x => x.drop)) return;
         const tries = R.map(x => x.v).filter(Boolean),
-          m = E.bestOf(tries)?.mode,
-          w = R[E.MODES.indexOf(m)]?.w;
-        const x = await bgAsk({ what: 'end', job, o, tries }, w, live);
+          at = q => R[E.MODES.indexOf(tries.length && E.pickOf(q, tries).mode)]?.w;
+        const x = await bgAsk({ what: 'end', job, o, tries }, at(o), live, L[4]);
         if (x.drop) return;
         bgIn(x.v);
         if (!E.has(o)) bgFail('empty result'); // 다시 그릴 때 또 뒤로 넘기지 않는다
+        else if (!GM && tries.length) bgMore(o, job, tries, at);
       } catch (e) {
         // 뒤에서 계산하지 못하면 부른 쪽이 화면에서 바로 계산한다
       } finally {
         bgOn.delete(key);
       }
     })();
+  if (!BG.init.done) L.unshift(BG.init);
+  run.L = L;
+  bpSet(L);
   bgOn.set(key, run);
   return run;
 }
-// 여러 전직을 훑을 때 쓰는 빠른 빌드. more: 이어서 필요한 것들
+// 여러 전직을 훑을 때 쓰는 빠른 빌드. more: 이어서 필요한 것들. it: 진행률 칸들 (o, more 순서)
 const bgFastOn = new Map();
-const bgFast = (o, more = []) => {
-  const go = q => {
+const bgFast = (o, more = [], it = []) => {
+  const go = (q, i) => {
     const k = E.keyOf(q);
     if (!bgCan(q)) return Promise.resolve();
     if (!bgFastOn.has(k))
       bgFastOn.set(
         k,
-        bgAsk({ what: 'fast', o: JSON.parse(JSON.stringify(q)) })
+        bgAsk({ what: 'fast', o: JSON.parse(JSON.stringify(q)) }, null, null, it[i])
           .then(x => E.madeIn(x.v))
           .catch(() => {})
           .finally(() => bgFastOn.delete(k))
       );
     return bgFastOn.get(k);
   };
-  const p = go(o);
-  more.forEach(go);
+  const p = go(o, 0);
+  more.forEach((q, i) => go(q, i + 1));
   return p;
 };
 // 빌드 보기: 아직 안 만들어 둔 빌드면 뒤에서 계산을 시작하고 true. 다 되면 다시 그린다
@@ -680,7 +745,7 @@ const bgGuide = keep => {
 };
 // 남은 포인트를 채울 때 보는 추천 빌드. 만들어 둔 것이 없으면 빠른 빌드로 채운다
 const recMake = () => {
-  const o = { ...S, im: undefined, imN: undefined };
+  const o = { ...S, want: S.sv || '', im: undefined, imN: undefined };
   return E.make(E.has(o) ? o : { ...o, fast: 1 });
 };
 // 휴대폰 화면(767px 이하)인지
@@ -918,6 +983,7 @@ function form() {
   form0();
   nwUp();
   nmUp();
+  svmUp();
   mfUp();
 }
 // 가이드에서 주력 스킬을 아직 안 고른 구간(S.nm). 계산용 스킬은 숨어 있고 화면에는 안 보인다
@@ -1086,6 +1152,7 @@ const qbUp = () => {
 // 지금 화면의 빌드를 만드는 조건
 const genO = () => ({
   ...S,
+  want: S.sv || '', // 직접 고른 생존 방식
   qp: GM ? 1 : 0,
   im: IM ? { ...IP.hand(IM.slots), ...wpHnd(), two: IP.hand(IM.slots, 1) } : undefined,
   imN: IM ? IM.nodes : undefined
@@ -1314,6 +1381,7 @@ function calcAll() {
   r.dex = K.dfn ? K.dfn(r, nodes, WU, null).dex : undefined; // 명중 계산용 실제 민첩
   X = K.calc(r, { boss: S.boss, q: S.q, uni: WU, part }, nodes);
   if (GM && S.nm) X = null;
+  svmUp();
   NG = {};
   if (X) for (const i of nodes) if ([1, 2].includes(E.N.get(i).t)) NG[i] = X.gain(s => s.n === '패시브' && s.id === i);
 }
@@ -1597,6 +1665,79 @@ const pn = l => {
     if (!bootLater) hdSave();
   };
 }
+// ---- 생존 방식 고르기 (성향 옆 버튼). 엔진이 만든 네 방식의 DPS, 생명력, 보호막, 점수를 견줘 보고 고른다
+// S.sv: 직접 고른 방식. 빈 글자면 점수가 가장 높은 추천 방식을 쓴다
+const svmName = m => ({ base: T('기본형', 'Standard'), mix: T('혼합형', 'Hybrid'), es: T('보호막형', 'Energy Shield'), ci: T('카오스 면역', 'Chaos Immune') })[m];
+const svmOpen = on => {
+  $('smp').hidden = !on;
+  $('smb').setAttribute('aria-expanded', !!on);
+  if (on) svmDraw();
+};
+// 방식마다 화면에 적을 값. 끝까지 다듬어 둔 빌드가 있으면 그 값, 없으면 견줄 때 잰 값
+const svmKept = new Map();
+function svmShow(t, best) {
+  const o = { ...genO(), want: t.mode === best ? '' : t.mode };
+  if (!E.has(o)) return t.show;
+  const k = E.keyOf(o) + S.boss + S.q;
+  if (!svmKept.has(k)) {
+    const q = E.make(o),
+      L = q.T.order,
+      u = q.uq?.uni || {},
+      d = (q.at3 = DFN(q, L, u, null)),
+      x = ((q.dex = d.dex), K.calc(q, { boss: S.boss, q: S.q, uni: u }, L));
+    if (svmKept.size > 40) svmKept.clear();
+    svmKept.set(k, { dps: x ? x.a.dps : 0, life: d.life, es: d.es });
+  }
+  return svmKept.get(k);
+}
+function svmDraw() {
+  const v = r?.sv;
+  if (!v) {
+    $('smp').innerHTML = `<p>${'네 방식을 견주는 중이에요.'}</p>`;
+    return;
+  }
+  const P = new Map(E.points(v.tries).map(p => [p.mode, p.total])),
+    row = m => {
+      const t = v.tries.find(t => t.mode === m);
+      if (!t) return `<tr class="no"><th scope="row">${svmName(m)}</th><td colspan="4">${'못 만듦'}</td></tr>`;
+      const q = svmShow(t, v.best);
+      return `<tr data-sm9="${m}"${m === v.mode ? ' class="on"' : ''}><th scope="row"><button type="button" aria-pressed="${m === v.mode}">${svmName(m)}</button>${m === v.best ? `<em>${'추천'}</em>` : ''}</th><td>${fm(q.dps)}</td><td>${Math.round(q.life).toLocaleString()}</td><td>${Math.round(q.es).toLocaleString()}</td><td>${Math.round(P.get(m)).toLocaleString()}</td></tr>`;
+    };
+  $('smp').innerHTML = `<table><thead><tr><th>${'생존 방식'}</th><th>DPS</th><th>${'생명력'}</th><th>${'보호막'}</th><th>${'점수'}</th></tr></thead><tbody>${E.MODES.map(row).join('')}</tbody></table><p>${'점수는 100,000점 만점이에요. 화력, 생존, 회복, 정신력 젬을 더한 값이에요.'}<br>${'추천이 아닌 방식을 고르면 직업이나 스킬을 바꿔도 그대로 써요.'}</p>`;
+}
+function svmUp() {
+  const b = $('smb'),
+    v = r?.sv,
+    off = !!S.nw || !!IM || !!(GM && (S.nm || gyV || (gyL && gyG()?.nw))) || !r,
+    m = v ? v.mode : S.sv;
+  b.disabled = off;
+  b.title = IM ? '불러온 캐릭터는 생존 방식을 바꿀 수 없어요' : '';
+  b.innerHTML = `<span>${IM ? '불러온 캐릭터' : S.nw || !r ? '' : `${m ? svmName(m) : ''}${!m ? '추천' : v && m === v.best ? ` (${T('추천', 'Best')})` : ''}`}</span>`;
+  if (off) svmOpen(0);
+  else if (!$('smp').hidden) svmDraw();
+}
+$('smb').onclick = () => svmOpen($('smp').hidden);
+$('smp').addEventListener('click', e => {
+  const t = e.target.closest('[data-sm9]');
+  if (!t || !r?.sv) return;
+  const m = t.dataset.sm9;
+  svmOpen(0);
+  $('smb').focus();
+  if (m === r.sv.mode) return;
+  S.sv = m === r.sv.best ? '' : m;
+  later(
+    () => gyGen('sty'),
+    () => bgGuide(1)
+  );
+});
+document.addEventListener('pointerdown', e => {
+  if (!$('smp').hidden && !e.target.closest('#smw')) svmOpen(0);
+});
+$('smw').addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || $('smp').hidden) return;
+  svmOpen(0);
+  $('smb').focus();
+});
 // 결과 탭은 보일 때만 그린다
 // 페이스브레이커를 끼고 있나
 const fbW = () => Object.values(WU || {}).some(u => u && u.n === 'Facebreaker') || !!(IM && Object.values(IM.slots || {}).some(q => q && q.name === 'Facebreaker'));
@@ -18447,6 +18588,7 @@ function guide() {
   if ($('gyTc') && !on) (($('gyTc').innerHTML = ''), ($('gyTc').dataset.k = ''));
   if (S.tab === 'gq') $('t-gq').innerHTML = gyQuest();
   if (nq && !on) for (const i of ['cls', 'asc', 'skb', 'wep', 'sty']) $(i).disabled = true;
+  svmUp();
   if (!on) return;
   gyDraw();
   if (nw) {
@@ -25813,11 +25955,15 @@ function jcAsk(g, keep) {
   busy(1);
   const now = { c: S.cls, a: S.asc, now: 1 },
     A = [now, ...L];
+  const P = A.map(() => bpItem('fast'));
+  bpSet(P);
   let i = 0;
   const step = async () => {
     if (i < A.length) {
-      await bgFast(jcO(g, A[i].c, A[i].a), A.slice(i + 1).map(z => jcO(g, z.c, z.a)));
+      await bgFast(jcO(g, A[i].c, A[i].a), A.slice(i + 1).map(z => jcO(g, z.c, z.a)), P.slice(i));
       A[i].x = jcRt(g, A[i].c, A[i].a);
+      P[i].done = 1;
+      bpDraw();
       i++;
       setTimeout(step, 0);
       return;

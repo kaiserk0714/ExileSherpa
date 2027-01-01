@@ -21,12 +21,11 @@ const DO = {
     return t;
   },
   end({ job, o, tries }) {
-    const mode = E.bestOf(tries)?.mode,
+    const mode = tries.length && E.pickOf(o, tries).mode,
       r = held?.job === job && held.r[mode];
     E.forget();
     if (r) E.finish(o, r, tries);
     else E.make(o);
-    held = null;
     return E.madeOut(o);
   },
   fast({ o }) {

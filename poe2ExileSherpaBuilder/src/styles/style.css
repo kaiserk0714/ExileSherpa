@@ -17708,3 +17708,34 @@ button.fav.on {
 #gyb .gy-pb > .hmw > .btn { width: 100% !important; min-width: 0 !important; max-width: none !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; font-size: 12.5px !important; font-weight: 600 !important; }
 #gyb .gy-pb > .gy-ud { font-size: 12.5px !important; font-weight: 600 !important; }
 #gyb .gy-pb > .btn, #gyb .gy-pb > .hmw { min-height: 26px !important; }
+
+/* ---- 생존 방식 고르기: 성향 옆 버튼을 누르면 네 방식을 표로 견준다 */
+#smw { position: relative; }
+#form #smb { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 8px 10px 8px 14px; border: 1px solid #8593a6; border-radius: 4px; background: var(--pan); color: var(--ink); font: inherit; text-align: left; white-space: nowrap; cursor: pointer; }
+#smb span { overflow: hidden; text-overflow: ellipsis; }
+#smb::after { content: ''; flex: none; border: 5px solid transparent; border-top-color: var(--dim); margin-top: 5px; }
+#form #smb:hover { border-color: #fff; }
+#smb:disabled { opacity: 0.6; cursor: default; }
+#smp { position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; width: 640px; max-width: calc(100vw - 20px); padding: 6px; background: var(--pan); border: 1px solid #8593a6; border-radius: 8px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7); }
+#smp[hidden] { display: none; }
+#smp table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#smp th, #smp td { padding: 10px 12px; text-align: right; font-weight: 400; font-size: 15px; }
+#smp th:first-child { text-align: left; }
+#smp thead th { padding: 7px 12px; color: var(--dim); font-size: 14px; }
+#smp tbody tr { border-top: 1px solid var(--line); }
+#smp tbody tr:not(.no) { cursor: pointer; }
+#smp tbody tr:not(.no):hover { background: #2b333e; }
+#smp tbody tr.on, #smp tbody tr.on:hover { background: #2b3a4d; }
+#smp tbody tr.on th { box-shadow: inset 4px 0 0 #ffd36a; }
+#smp tr.no th, #smp tr.no td { color: var(--dim); }
+#smp tbody button { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 16px; font-weight: 700; cursor: inherit; }
+#smp tbody button:focus-visible { outline: 2px solid #ffd36a; outline-offset: 3px; }
+#smp em { margin-left: 8px; padding: 1px 6px; border-radius: 3px; background: #ffd36a; color: #14171c; font-style: normal; font-size: 12px; font-weight: 700; }
+#smp p { margin: 0; padding: 9px 12px 7px; border-top: 1px solid var(--line); color: var(--dim); font-size: 14px; }
+@media (max-width: 767px) {
+  #smp { right: auto; left: 0; }
+  #smw:has(#smp:not([hidden])) { position: static; }
+  #top { position: relative; }
+  #smp { left: 10px; right: 10px; top: 100%; width: auto; }
+  #smp th, #smp td { padding: 9px 6px; font-size: 14px; }
+}

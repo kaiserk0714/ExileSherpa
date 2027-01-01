@@ -6,6 +6,7 @@ core/lang-menu.js
 core/header-form.js
 core/compute.js
 core/summary.js
+core/surv-mode.js
 stats/dps-screen.js
 passive/tree-links.js
 passive/tree-art.js

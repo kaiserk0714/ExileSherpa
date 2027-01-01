@@ -53,11 +53,15 @@ function jcAsk(g, keep) {
   busy(1);
   const now = { c: S.cls, a: S.asc, now: 1 },
     A = [now, ...L];
+  const P = A.map(() => bpItem('fast'));
+  bpSet(P);
   let i = 0;
   const step = async () => {
     if (i < A.length) {
-      await bgFast(jcO(g, A[i].c, A[i].a), A.slice(i + 1).map(z => jcO(g, z.c, z.a)));
+      await bgFast(jcO(g, A[i].c, A[i].a), A.slice(i + 1).map(z => jcO(g, z.c, z.a)), P.slice(i));
       A[i].x = jcRt(g, A[i].c, A[i].a);
+      P[i].done = 1;
+      bpDraw();
       i++;
       setTimeout(step, 0);
       return;

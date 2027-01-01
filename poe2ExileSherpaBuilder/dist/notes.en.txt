@@ -1,3 +1,12 @@
+# 1.77.0 | 2027-01-02 | New
+## Defence type
+- Added a Defence type menu next to Style (Standard, Hybrid, Energy Shield, Chaos Immune)
+- Added a table comparing DPS, Life, Energy Shield and score of the four types, where you can pick one
+- The type you pick stays when you change class or skill
+## Builds
+- Recommendation score is now out of 100,000 (damage, base survival, recovery, extra survival mechanics)
+- Defensive Spirit gems are now scored as extra survival mechanics instead of base survival
+- Added progress (%) to the calculating message
 # 1.76.5 | 2027-01-01 | Fix
 ## Gear
 - Added base implicit modifiers to recommended gear cards (Spirit on Solar Amulet and others, already counted in the calculation)

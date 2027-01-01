@@ -21,3 +21,20 @@ test('빠른 빌드는 저장하지 않고, 정식 빌드와 섞이지 않는다
   assert.strictEqual(E.has(o), false);
   assert.strictEqual(E.madeOut().length, 0);
 });
+test('생존 방식을 직접 고르면(want) 그 방식으로 만들고, 네 방식의 점수와 추천도 같이 남긴다', () => {
+  const o = mk('Titan', 'Boneshatter', 'bal');
+  E.forget();
+  const a = E.make(o), other = a.sv.tries.find(t => t.mode !== a.sv.best).mode, w = { ...o, want: other };
+  assert.strictEqual(a.sv.mode, a.sv.best);
+  assert.strictEqual(E.has(w), false);
+  const b = E.make(w);
+  assert.strictEqual(b.sv.mode, other);
+  assert.strictEqual(b.sv.best, a.sv.best);
+  assert.deepStrictEqual(b.sv.tries, a.sv.tries);
+  for (const t of b.sv.tries) assert.ok(t.show.dps > 0 && t.show.life > 0);
+});
+test('이 레벨에서 못 만드는 방식을 고르면 추천 방식으로 만든다', () => {
+  const o = { ...mk('Titan', 'Boneshatter', 'bal'), lv: 20, want: 'ci' }, r = E.make(o);
+  if (!r.sv.tries.some(t => t.mode === 'ci')) assert.strictEqual(r.sv.mode, r.sv.best);
+  else assert.strictEqual(r.sv.mode, 'ci');
+});

@@ -1148,10 +1148,11 @@ const MACC = [
 //   hit 초당 맞는 횟수, ev 회피 비중, blk 막기 비중, es 보호막 1의 값(생명력 1 기준), fk 플라스크 회복의 비중
 //   rec 회복을 몇 초치로 볼지, cap 회복으로 오르는 최대 비율, ph·pool·ch 한 방 물리·전체 양·카오스의 비중, lim 기절·상태 이상 한계치
 // 값은 진화 방식으로 학습했다 (2027-01-01, 직업·스킬 35개, 두 번째 학습. 학습에 안 쓴 전직에서 19개 → 21개 일치).
-// 학습만 따르면 화력을 잃어서, 화력이 그대로인 세기(engine.js STW bal 1.5)로 낮춰 쓴다
+// 화력과 생존에 몇 점씩 줄지는 engine.js SCORE(10만점 표)에서 정한다
 const SURV_W = { hit: 0.74, ev: 0.78, blk: 0.5, es: 1.2, fk: 1.45, rec: 15, cap: 1.6, ph: 0.16, pool: 0.14, ch: 0.44, lim: 0.02 };
 function makeSurv(DFN, W = { ...SURV_W }) {
-  const of = (d, lv, ci) => {
+  // [기본 생존, 회복 배율]
+  const two = (d, lv, ci) => {
     const p0 = Math.max(1, d.life + d.es),
       fm = Math.min(100, d.mom || 0) / 100,
       le = fm ? Math.min(d.life + d.mana, fm < 1 ? d.life / (1 - fm) : 1e9) : d.life,
@@ -1161,15 +1162,16 @@ function makeSurv(DFN, W = { ...SURV_W }) {
       ev = 1 - Math.max(0.05, Math.min(1, (a * 1.25) / (a + d.ev * 0.3))),
       // 재충전은 맞지 않고 delay초를 버텨야 시작된다. 맞는 간격이 무작위라고 보면 재충전 중인 시간 비율은 exp(-초당 맞는 횟수 × delay). 회피와 막기가 맞는 횟수를 줄인다
       rc = d.rc && d.rc.ps > 0 ? d.rc.ps * Math.exp(-W.hit * (1 - ev) * (1 - (d.blk || 0) / 100) * d.rc.delay) : 0;
-    return (
+    return [
       ((Math.pow(Math.max(1, (d.ph * p) / p0), W.ph) * Math.pow(p, W.pool) * Math.pow(ch, W.ch)) /
         ((1 - W.ev * ev) * (1 - (W.blk * d.blk) / 100))) *
+        Math.pow(Math.max(0.2, d.stn / p0), W.lim) *
+        Math.pow(Math.max(0.2, d.ail / p0), W.lim),
       // 회복은 많아질수록 덜 보탬이 된다
-      (1 + W.cap * (1 - Math.exp((-(Math.max(0, d.rg) + rc + (d.fk || 0) * W.fk) * W.rec) / p / W.cap))) *
-      Math.pow(Math.max(0.2, d.stn / p0), W.lim) *
-      Math.pow(Math.max(0.2, d.ail / p0), W.lim)
-    );
+      1 + W.cap * (1 - Math.exp((-(Math.max(0, d.rg) + rc + (d.fk || 0) * W.fk) * W.rec) / p / W.cap))
+    ];
   };
+  const of = (d, lv, ci) => two(d, lv, ci).reduce((a, b) => a * b);
   // 켜 둔 방어용 정신력 스킬. 수치는 PoB Data/Skills(20레벨)와 스킬 설명. 늘 켜져 있지 않은 것은 맞는 빈도로 평균을 낸다
   // 화면의 방어 수치(DFN)에는 넣지 않는다 (PoB도 설정을 켜야 넣는다)
   const guard = (r, d, lv = r.o.lv) => {
@@ -1190,6 +1192,15 @@ function makeSurv(DFN, W = { ...SURV_W }) {
     if (on.has('Ghost Dance') && q.es > 0) q.rg = Math.max(0, q.rg) + 0.02 * q.ev * (1 - Math.exp(-4 * Math.min(hits(), 3 / FIGHT + 1 / 10.1)));
     return q;
   };
-  return { of, W, guard, run: (r, L, uni) => of(guard(r, DFN(r, L, uni || {}, null)), r.o.lv, r.P.ci) };
+  // 로그로 나눈 [기본 생존, 회복, 생존 추가 기제]. 추가 기제는 정신력 스킬을 켰을 때와 껐을 때의 차이다
+  const split = (r, L, uni) => {
+    const d = DFN(r, L, uni || {}, null),
+      a = two(d, r.o.lv, r.P.ci),
+      g = guard(r, d);
+    return [Math.log(a[0]), Math.log(a[1]), g === d ? 0 : Math.log(of(g, r.o.lv, r.P.ci)) - Math.log(a[0]) - Math.log(a[1])];
+  };
+  // 한 숫자로 합친 생존력. 회복과 추가 기제의 비중(P.wr, P.wa)은 10만점 표에서 온다 (기본 생존 = 1)
+  const join = (x, P) => Math.exp(x[0] + (P.wr ?? 1) * x[1] + (P.wa ?? 1) * x[2]);
+  return { of, W, guard, split, join, run: (r, L, uni) => join(split(r, L, uni), r.P) };
 }
 if (typeof module !== 'undefined') module.exports = { makeDef, makeSurv };

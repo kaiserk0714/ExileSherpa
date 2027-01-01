@@ -1722,3 +1722,9 @@
 :root[data-theme=gold] .hp-b,
 :root[data-theme=gold] .lvb,
 :root[data-theme=gold] #t-tree .cv{border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cpath fill='none' stroke='%236b5a37' d='M.5 .5H71.5V71.5H.5Z'/%3E%3Cpath fill='none' stroke='%23e3c48a' stroke-width='3' d='M1.5 22V1.5H22M50 1.5H70.5V22M70.5 50V70.5H50M22 70.5H1.5V50'/%3E%3Cpath fill='%23e3c48a' d='M5 1l4 4-4 4-4-4ZM67 1l4 4-4 4-4-4ZM5 63l4 4-4 4-4-4ZM67 63l4 4-4 4-4-4Z'/%3E%3C/svg%3E") 24 / 24px / 0 stretch}
+
+:root[data-theme=gold] #form #smb{background:var(--pan);border:1px solid var(--line);border-radius:6px;color:var(--ink)}
+:root[data-theme=gold] #form #smb:hover{border-color:var(--hl)}
+:root[data-theme=gold] #smp{background:var(--deep);border:1px solid var(--hl)}
+:root[data-theme=gold] #smp tbody tr:not(.no):hover{background:#2c271f}
+:root[data-theme=gold] #smp tbody tr.on,:root[data-theme=gold] #smp tbody tr.on:hover{background:#483e2c}

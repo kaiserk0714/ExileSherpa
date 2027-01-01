@@ -29,6 +29,7 @@ const qbUp = () => {
 // 지금 화면의 빌드를 만드는 조건
 const genO = () => ({
   ...S,
+  want: S.sv || '', // 직접 고른 생존 방식
   qp: GM ? 1 : 0,
   im: IM ? { ...IP.hand(IM.slots), ...wpHnd(), two: IP.hand(IM.slots, 1) } : undefined,
   imN: IM ? IM.nodes : undefined
@@ -257,6 +258,7 @@ function calcAll() {
   r.dex = K.dfn ? K.dfn(r, nodes, WU, null).dex : undefined; // 명중 계산용 실제 민첩
   X = K.calc(r, { boss: S.boss, q: S.q, uni: WU, part }, nodes);
   if (GM && S.nm) X = null;
+  svmUp();
   NG = {};
   if (X) for (const i of nodes) if ([1, 2].includes(E.N.get(i).t)) NG[i] = X.gain(s => s.n === '패시브' && s.id === i);
 }

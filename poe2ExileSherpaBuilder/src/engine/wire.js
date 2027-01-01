@@ -22,7 +22,7 @@ function wireEngine(D, MECH) {
     const x = K.calc(r, { boss: 1, q: 0.75, uni: uni || 0 }, L);
     if (!x) return x;
     const s = K.surv.split(r, L, uni);
-    return [K.mix(K.shocked(x.a), K.shocked(x.b), 0.4), K.surv.join(s, r.P), s];
+    return [K.mix(K.shocked(x.a), K.shocked(x.b), 0.4), K.surv.join(s, r.P), s, x.a.dps];
   };
   const GF = makeGearFill(D, E, MECH, RES, K);
   Object.assign(E.opt, { resist: GF.resist, fill: GF.fill, uniques: GF.uniques });

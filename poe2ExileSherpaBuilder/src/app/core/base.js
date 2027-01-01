@@ -60,6 +60,7 @@ let D,
     asc: 'Deadeye',
     main: -1,
     style: 'bal',
+    sv: '', // 생존 방식: 빈 글자면 추천
     lv: 90,
     weapon: '',
     boss: 1,

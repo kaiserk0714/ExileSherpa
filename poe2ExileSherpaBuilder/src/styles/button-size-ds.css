@@ -9,7 +9,7 @@
 #tabs .ng > button, #tabs > button { white-space: nowrap; }
 /* 0-1. 상단: 주력 스킬 칸 289+10, 불러오기·저장 ▾ 147+10, 설정 메뉴 137+10, 계정 버튼 세 칸 같은 폭 */
 
-  #form { grid-template-columns: minmax(100px, 1fr) minmax(120px, 1.2fr) minmax(299px, 2fr) minmax(100px, 1fr) 118px 90px 68px; }
+  #form { grid-template-columns: minmax(100px, 1fr) minmax(120px, 1.2fr) minmax(299px, 2fr) minmax(100px, 1fr) 118px 170px 90px 68px; }
 
 /* BD: 로그인하면 계정 카드(224)가 언어 칸을 덮어서, 좁은 창에서는 스킬 칸부터 줄인다(긴 이름은 …) */
 

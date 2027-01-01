@@ -3738,7 +3738,7 @@ function makeEngine(D, ASC, SPI, M) {
   // 최근 조건 몇 개의 결과를 남겨 두고(두 빌드를 오갈 때), 같은 조건으로 다시 부르면 앞서 만든 결과를 복사해 준다. D의 객체는 그대로 가리킨다
   const DO = new WeakSet([D.G, D.P, D.U].flat());
   const MADE = new Map(),
-    MADE_MAX = 10;
+    MADE_MAX = 24; // 생존 방식 네 가지를 같이 담으므로 넉넉히
   const cp = v => {
     if (!v || typeof v !== 'object' || DO.has(v)) return v;
     if (Array.isArray(v)) {
@@ -3796,13 +3796,17 @@ function makeEngine(D, ASC, SPI, M) {
     if (r.T.order.some(i => N.get(i).n === CI) !== (mode === 'ci')) return null;
     settle(dress(r), true);
     const w = worth(r);
-    return w && { mode, dps: w.v[0], surv: w.v[1], score: w.s, x: [Math.log(w.v[0]), ...w.v[2], w.rs], r }; // x: 점수표 항목 (points)
+    return w && { mode, dps: w.v[0], surv: w.v[1], score: w.s, x: [Math.log(w.v[0]), ...w.v[2], w.rs], show: { dps: w.v[3], life: r.at3.life, es: r.at3.es }, r }; // x: 점수표 항목 (points), show: 화면에 보여 줄 값
   }
   const bestOf = L => L.reduce((a, b) => (!a || b.score > a.score ? b : a), null);
+  // 쓸 방식: 사용자가 고른 것(o.want), 없거나 이 빌드에서 못 만들면 점수가 가장 높은 것
+  const pickOf = (o, tries) => (o.want && tries.find(t => t.mode === o.want)) || bestOf(tries);
+  // mode 쓴 방식, best 추천 방식, tries 네 방식의 점수
+  const svRow = (o, tries) => ({ mode: pickOf(o, tries).mode, best: bestOf(tries).mode, tries: tries.map(({ r, ...t }) => t) });
   function survive(o) {
     const tries = MODES.map(m => attempt(o, m)).filter(Boolean),
-      best = bestOf(tries);
-    return best && { r: best.r, sv: { mode: best.mode, tries: tries.map(({ r, ...t }) => t) } };
+      z = pickOf(o, tries);
+    return z && { r: z.r, sv: svRow(o, tries) };
   }
   // 희귀 장비 옵션을 고른다 (gear-fill.js). 기본 틀(gear)은 베이스와 고유 후보를 정하는 데만 쓴다
   const NEAR = new WeakMap();
@@ -3936,7 +3940,7 @@ function makeEngine(D, ASC, SPI, M) {
   // o.fast: 생존 방식을 비교하지 않고 한 번만 만든다. 화면에 먼저 보여 주거나 여러 개를 훑을 때
   function build(o) {
     if (o.imN || !opt.rate) return generate(o);
-    if (o.fast) return done(dress(generate(o)), o);
+    if (o.fast) return done(dress(generate(o.want ? { ...o, surv: o.want } : o)), o);
     const z = o.surv ? null : survive(o),
       q = z ? { ...o, surv: z.sv.mode } : o,
       r = /^(off|def)$/.test(o.style) ? styled(q) : z ? z.r : generate(q);
@@ -3947,9 +3951,9 @@ function makeEngine(D, ASC, SPI, M) {
   // 나눠서 계산할 때의 마무리: attempt로 만든 것 가운데 뽑힌 r을 다듬어 결과로 남긴다. tries는 네 방식의 점수 (make와 같은 결과)
   function finish(o, r, tries) {
     return kept(keyOf(o), o, () => {
-      const mode = bestOf(tries).mode;
-      if (/^(off|def)$/.test(o.style)) r = dress(styled({ ...o, surv: mode }));
-      r.sv = { mode, tries: tries.map(({ r, ...t }) => t) };
+      const sv = svRow(o, tries);
+      if (/^(off|def)$/.test(o.style)) r = dress(styled({ ...o, surv: sv.mode }));
+      r.sv = sv;
       return done(settle(r), o);
     });
   }
@@ -3969,6 +3973,7 @@ function makeEngine(D, ASC, SPI, M) {
       o.im,
       o.imN,
       o.surv,
+      o.want || '',
       API.sw3,
       o.fast ? 1 : 0
     ]);
@@ -4082,6 +4087,7 @@ function makeEngine(D, ASC, SPI, M) {
     attempt,
     finish,
     bestOf,
+    pickOf,
     points,
     SCORE,
     MODES,

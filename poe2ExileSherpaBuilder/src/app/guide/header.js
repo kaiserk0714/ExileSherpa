@@ -30,6 +30,7 @@ function guide() {
   if ($('gyTc') && !on) (($('gyTc').innerHTML = ''), ($('gyTc').dataset.k = ''));
   if (S.tab === 'gq') $('t-gq').innerHTML = gyQuest();
   if (nq && !on) for (const i of ['cls', 'asc', 'skb', 'wep', 'sty']) $(i).disabled = true;
+  svmUp();
   if (!on) return;
   gyDraw();
   if (nw) {

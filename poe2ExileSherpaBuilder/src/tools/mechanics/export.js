@@ -3,6 +3,7 @@ const path = require('path');
 const { createHash } = require('crypto');
 
 const SRC = path.resolve(__dirname, '../..');
+const MECH_PARTS = require('../../engine/mech.js').PARTS;
 const DATA = path.join(SRC, 'data');
 const DIST = path.resolve(process.argv[2] || path.join(SRC, '..', 'dist'));
 const OUT = path.join(DIST, 'mechanics');
@@ -1088,6 +1089,7 @@ for (const [name, fx] of Object.entries(supportFx)) {
   row.support_effects = {
     supports: fx.to,
     excludes: fx.not || [],
+    ignore_sub_types: !!fx.im,
     makes: [...(fx.m || [])].sort(),
     uses: [...(fx.u || [])].sort(),
     blocks: [...(fx.n || [])].sort(),
@@ -1097,6 +1099,13 @@ for (const [name, fx] of Object.entries(supportFx)) {
   };
 }
 supportFxUnmatched.sort();
+
+// 스킬 유형: own은 스킬 자신, sub는 그 스킬이 부르는 것(소환수, 토템, 발동 타격)의 유형. 보조젬 판정이 쓴다
+for (const g of core.G) {
+  const row = catalog.find(x => (x.kind === 'active_skill_gem' || x.kind === 'spirit_gem') && x.name.en === g.n);
+  if (!row) throw new Error(`catalog에 없는 스킬: ${g.n}`);
+  row.skill_types = { own: g.st, sub: g.mt || [] };
+}
 
 // 조건마다 만드는 쪽을 잇는다: 스킬·보조젬의 조건 이름 → PoB 조건 키
 const COND_KEYS = {
@@ -1671,7 +1680,8 @@ writeJson('schema.json', {
           required: ['supports', 'excludes', 'makes', 'uses', 'blocks', 'keyword_ids', 'applies_to', 'status'],
           properties: {
             supports: { type: 'string' },
-            excludes: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+            excludes: { type: 'array', items: { type: 'string' }, description: 'PoB 후위식. 순서가 뜻을 정한다' },
+            ignore_sub_types: { type: 'boolean' },
             makes: { type: 'array', items: { type: 'string' }, uniqueItems: true },
             uses: { type: 'array', items: { type: 'string' }, uniqueItems: true },
             blocks: { type: 'array', items: { type: 'string' }, uniqueItems: true },
@@ -2208,7 +2218,7 @@ const manifest = {
     { id: 'monster', label: '몬스터', views: ['monster-bases', 'monster-levels', 'pob-spectres', 'monster-modifiers'], coverage_status: 'partial_reference_summary' }
   ],
   generated_from: ['src/data/data.json', 'src/data/skills.json', 'src/data/skills.en.json', 'src/data/ggg-tree/data.json', 'src/data/ggg-tree/VERSION.txt', 'src/data/input/p2db.json', 'src/data/pob-mods/conds.json', 'src/data/pob-mods/skill-fx.json', 'src/data/pob-mods/support-fx.json', 'src/data/pob-mods/keywords.json', 'src/data/affix.json', 'src/engine/weapons.js', 'src/tools/mechanics/monster-modifiers.json', 'src/tools/mechanics/monster-modifier-values.json', 'src/tools/mechanics/poe2db-monsters.json', 'src/tools/mechanics/pob-spectres.json', 'src/data/input/poe2db/poe2db-monsters-structured.json.gz', 'src/data/pob-mods/world-areas.json', 'src/tools/mechanics/pinnacle-bosses.json', 'src/data/jewel.json', 'src/data/runes.json', 'src/data/pob-mods/flask-charm.json', 'src/data/pob-mods/mod-conds.json', 'src/tools/mechanics/shrines.json', 'src/data/input/poe2db/poe2db-atlas-tree-1.0.json', 'src/data/pob-mods/gem-tags.json'],
-  files: ['index.html', 'mechanics-data.js', 'schema.json', 'manifest.json', 'catalog.jsonl', 'tooltip-lines.jsonl', 'term-candidates.jsonl', 'tag-links.jsonl', 'equipment-sources.jsonl', 'gear-effects.jsonl', 'affix-sources.jsonl', 'monster-modifiers.jsonl', 'passive-nodes.jsonl', 'monster-bases.jsonl', 'monster-levels.jsonl', 'pob-spectres.jsonl', 'granted-skills.jsonl', 'condition-usage.jsonl', 'data-pool-issues.jsonl', 'monster-details.jsonl', 'monster-mod-pool.jsonl', 'waystone-mods.jsonl', 'world-areas.jsonl', 'monster-rules.jsonl', 'pinnacle-bosses.jsonl', 'player-sources.jsonl', 'atlas-passives.jsonl']
+  files: ['index.html', ...Object.keys(MECH_PARTS).map(p => `mechanics-data-${p}.js`), 'schema.json', 'manifest.json', 'catalog.jsonl', 'tooltip-lines.jsonl', 'term-candidates.jsonl', 'tag-links.jsonl', 'equipment-sources.jsonl', 'gear-effects.jsonl', 'affix-sources.jsonl', 'monster-modifiers.jsonl', 'passive-nodes.jsonl', 'monster-bases.jsonl', 'monster-levels.jsonl', 'pob-spectres.jsonl', 'granted-skills.jsonl', 'condition-usage.jsonl', 'data-pool-issues.jsonl', 'monster-details.jsonl', 'monster-mod-pool.jsonl', 'waystone-mods.jsonl', 'world-areas.jsonl', 'monster-rules.jsonl', 'pinnacle-bosses.jsonl', 'player-sources.jsonl', 'atlas-passives.jsonl']
 };
 writeJson('manifest.json', manifest);
 const bundledData = {
@@ -2228,7 +2238,7 @@ const bundledData = {
   grantedSkills: grantedSkillLinks,
   conditions: conditionUsage,
   issues: dataPoolIssues,
-  // 시뮬레이션이 쓰는 맵·몬스터·환경 자료도 같은 묶음에 넣는다. 엔진은 이 묶음 하나만 읽는다
+  // 시뮬레이션이 쓰는 맵·몬스터·환경 자료도 넣는다. 어느 파일에 들어가는지는 engine/mech.js의 MECH_PARTS가 정한다
   monsterDetails,
   monsterModPool,
   waystoneMods,
@@ -2238,7 +2248,19 @@ const bundledData = {
   playerSources,
   atlasPassives
 };
-fs.writeFileSync(path.join(OUT, 'mechanics-data.js'), `window.MECHANICS_DATA=${JSON.stringify(bundledData)};\n`);
+// 묶음을 파일 여러 개로 나눠 쓴다. 빠진 자료가 있거나 한 파일이 Cloudflare 한도(25MiB)를 넘으면 멈춘다
+const inParts = Object.values(MECH_PARTS).flat();
+for (const k of Object.keys(bundledData)) if (!inParts.includes(k)) throw new Error(`묶음(MECH_PARTS)에 없는 자료: ${k}`);
+const partHash = {};
+for (const [p, keys] of Object.entries(MECH_PARTS)) {
+  const text = `window.MECHANICS_DATA=Object.assign(window.MECHANICS_DATA||{},${JSON.stringify(Object.fromEntries(keys.map(k => [k, bundledData[k]])))});\n`;
+  const size = Buffer.byteLength(text);
+  if (size >= 25 * 1024 * 1024) throw new Error(`mechanics-data-${p}.js가 25MiB를 넘어요: ${size}. MECH_PARTS를 더 나눠야 해요`);
+  fs.writeFileSync(path.join(OUT, `mechanics-data-${p}.js`), text);
+  partHash[p] = require('crypto').createHash('md5').update(text).digest('hex').slice(0, 8);
+  console.log(`mechanics-data-${p}.js ${(size / 1e6).toFixed(1)}MB`);
+}
+fs.rmSync(path.join(OUT, 'mechanics-data.js'), { force: true }); // 나누기 전 합본은 지운다
 const viewerPath = path.join(__dirname, 'viewer.html');
 const viewerTemplate = fs.readFileSync(viewerPath, 'utf8');
 if (viewerTemplate.includes('__MECHANICS_DATA__')) throw new Error('Viewer template must load data files from the selected folder.');
@@ -2246,6 +2268,7 @@ if (viewerTemplate.includes('__MECHANICS_DATA__')) throw new Error('Viewer templ
 const simHash = f => require('crypto').createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0, 8);
 const engineV = require('crypto').createHash('sha1').update(require(path.join(SRC, 'engine', 'load.js')).FILES.map(f => fs.readFileSync(path.join(SRC, 'engine', f + '.js'), 'utf8')).join('\n')).digest('hex').slice(0, 8);
 fs.writeFileSync(path.join(OUT, 'index.html'), viewerTemplate
+  .replace('<script src="mechanics-data.js"></script>', Object.keys(partHash).map(p => `<script src="mechanics-data-${p}.js?v=${partHash[p]}"></script>`).join('\n    '))
   .replace('<script src="sim-viewer.js"></script>', `<script>window.SIM_ENGINE_V = ${JSON.stringify(engineV)};</script>\n    <script src="sim-viewer.js?v=${simHash(path.join(__dirname, 'viewer-sim.js'))}"></script>`));
 fs.copyFileSync(path.join(__dirname, 'viewer-sim.js'), path.join(OUT, 'sim-viewer.js'));
 // 예전에 뷰어 옆에 두던 계산 파일 사본은 지운다 (엔진 파일 하나만 쓴다)

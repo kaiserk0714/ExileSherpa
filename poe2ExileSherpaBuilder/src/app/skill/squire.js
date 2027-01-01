@@ -9,7 +9,12 @@ const SQS = [
     ['bt', 'Boots', '장화']
   ],
   SQ = { k: 'w1', t: 'u', q: '', sel: 0, pc: 1 };
-const sq = () => ({ g: {}, gems: [], ...(S.sq || {}) }),
+// 직접 고르거나 불러온 젬(S.sq)이 없으면 엔진이 짠 구성(Companion.plan)을 쓴다. 불러온 빌드와 가이드에는 넣지 않는다
+const sqAuto = () => {
+  const p = S.sq || IM || GM || sqWhy() ? null : Companion.plan({ D, E, K, M: MECH }, r);
+  return p && { gems: [...p.skills, ...p.sups], m: p.main };
+};
+const sq = () => ({ g: {}, gems: [], ...(S.sq || sqAuto() || {}) }),
   sqSlot = n => (n === '보조 무기' ? T(n, 'Off hand') : n);
 const sqWhy = () =>
   S.asc !== 'Knight'

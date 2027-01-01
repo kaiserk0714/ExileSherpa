@@ -10,12 +10,14 @@ function loadEngine() {
   }
   return vm.runInThisContext('({ makeWeapons, makeMech, makeEngine, makeCalc, makeDef, makeSurv, makeSets, makeRes, makeImport, makeRoles, makeAdvise, makeSpirit, pobXML, gameBuild, addGranted, Companion, SimCore, GearPlan })');
 }
-// 메카닉 자료 묶음(dist/mechanics/mechanics-data.js)을 읽는다. 없으면 멈춘다
+// 메카닉 자료 묶음(dist/mechanics/mechanics-data-*.js)을 전부 읽는다. 하나라도 없으면 멈춘다
 function loadMechanics(dist) {
-  const f = path.join(dist, 'mechanics', 'mechanics-data.js');
-  if (!fs.existsSync(f)) throw new Error(`메카닉 자료가 없어 엔진을 시작할 수 없어요: ${f}`);
-  const box = { window: {} };
-  vm.runInNewContext(fs.readFileSync(f, 'utf8'), box);
+  const box = vm.createContext({ window: {} });
+  for (const p of Object.keys(require('./mech.js').PARTS)) {
+    const f = path.join(dist, 'mechanics', `mechanics-data-${p}.js`);
+    if (!fs.existsSync(f)) throw new Error(`메카닉 자료가 없어 엔진을 시작할 수 없어요: ${f}`);
+    vm.runInContext(fs.readFileSync(f, 'utf8'), box);
+  }
   return box.window.MECHANICS_DATA;
 }
 const engineHash = () => require('crypto').createHash('sha1').update(FILES.map(f => fs.readFileSync(path.join(DIR, f + '.js'), 'utf8')).join('\n')).digest('hex').slice(0, 8);

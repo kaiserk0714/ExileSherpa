@@ -1,4 +1,4 @@
-// 장비 세팅 판단 (시뮬레이션 탭의 '장비 비교'와 확인용 도구가 같이 쓴다)
+// 장비 세팅 판단 (엔진 일부. 기제 뷰어 시뮬레이션 탭과 시뮬레이션 도구가 같이 쓴다)
 // Gear planning: defence-aware rare gear plus unique judgement by skill synergy and simulated results.
 //
 // 1. 방어 방식 판단: 직업 방어 성향, 찍은 패시브의 보호막·생명력 문구, 장비 베이스로 에너지 보호막/생명력/혼합을 정한다
@@ -223,8 +223,9 @@
     const d = K.dfn(z, nodes, uni, rs);
     const gains = SimCore.conditionGains(K, z, o, nodes, x);
     // 종자: 따로 계산해 피해에 더한다
-    const sq = ctx.Squire ? ctx.Squire.squireOf(ctx, z, E2) : null;
-    if (sq) x = ctx.Squire.merge(x, sq);
+    // 반려수(종자 등) 피해: 엔진 반려수 계산(engine/companion.js, 메카닉 자료 규칙)
+    const sq = root.Companion ? root.Companion.companionDps(ctx, z, E2) : null;
+    if (sq) x = root.Companion.merge(x, sq);
     const B = { x, d, gains, tags: r.P.g.st || [], rate: x.a.rate || 1, charms: ctx.charms || [] };
     let t = 0, dmg = 0, big = 0;
     for (const seed of seeds) {
@@ -328,8 +329,8 @@
     z.at3 = K.dfn(z, nodes, uni, null);
     const rs = RES.solve(z, [{ nodes, slots: E2, uni }])[0];
     let x = K.calc(z, { boss: 0, q: 0, uni, part: null }, nodes);
-    const sq = x && ctx.Squire ? ctx.Squire.squireOf(ctx, z, E2) : null;
-    if (sq) x = ctx.Squire.merge(x, sq);
+    const sq = x && root.Companion ? root.Companion.companionDps(ctx, z, E2) : null;
+    if (sq) x = root.Companion.merge(x, sq);
     const d = K.dfn(z, nodes, uni, rs);
     return { dps: x ? x.a.dps : 0, life: d.life, es: d.es, ehp: d.life + d.es };
   }
@@ -341,7 +342,7 @@
     const tries = [{ w: 0, r: r0, label: '엔진 기본 패시브' }];
     if (dt.type === 'es') for (const w of weights) tries.push({ w, r: genTree(ctx, genOpt, w), label: '보호막 반영 패시브' });
     // 종자 빌드: 동료·소환수·아군 줄에 가중치를 준 패시브도 후보로 만들어 시트 결과로 비교한다
-    if (ctx.Squire && ctx.Squire.hasSquire(ctx, r0)) for (const w of weights) tries.push({ w, r: genTree(ctx, genOpt, w, compLine), label: '동료 반영 패시브' });
+    if (root.Companion && root.Companion.companionOf(ctx, r0)) for (const w of weights) tries.push({ w, r: genTree(ctx, genOpt, w, compLine), label: '동료 반영 패시브' });
     for (const t of tries) {
       t.m = sheet(ctx, t.r, fitGear(ctx.A, t.r, dt).E);
       t.esLines = 0;

@@ -68,7 +68,7 @@
 
   async function boot() {
     const v = window.ENGINE_V || Date.now();
-    await add(`../mechanics/mechanics-data.js?v=${v}`);
+    for (const p of ['skill', 'gear', 'monster']) await add(`../mechanics/mechanics-data-${p}.js?v=${v}`);
     const files = (await (await fetch(`../files.txt?v=${v}`)).text()).split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
     for (const f of files) await add(`../${f}.js?v=${v}`);
     D = (await (await fetch('../data.json')).json())[0];

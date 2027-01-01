@@ -5,7 +5,7 @@ OK=" AT MessageChannel document setTimeout console localStorage scrollTo clearTi
 bad=0
 for n in $(eslint -c eslint.config.mjs app.js 2>&1 | grep -oE "'[^']+' is not defined" | cut -d"'" -f2 | sort -u); do
   [[ $OK == *" $n "* ]] && continue
-  grep -qE "(function|const|let|var) $n\b|^ *$n =|[,{] ?$n = " "$E"/*.js && continue
+  grep -qE "(function|const|let|var) $n\b|^ *$n =|[,{] ?$n = |root\.$n = " "$E"/*.js && continue
   echo "정의 없음: $n"; bad=1
 done
 exit $bad

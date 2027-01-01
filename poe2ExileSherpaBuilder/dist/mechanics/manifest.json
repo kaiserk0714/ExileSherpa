@@ -1,7 +1,7 @@
 {
   "dataset": "ExileSherpa mechanics data pool",
   "schema_version": 10,
-  "exilesherpa_version": "1.76.0",
+  "exilesherpa_version": "1.76.1",
   "source_versions": {
     "pob_commit": null,
     "game_patch": null,
@@ -1808,7 +1808,7 @@
     "weapon_dependent_skill_sources": 233,
     "weapon_independent_skill_sources": 139,
     "contextual_skill_popups": 235,
-    "granted_skill_links": 56,
+    "granted_skill_links": 119,
     "unique_equipment_sources": 500,
     "unique_equipment_effects": 2778,
     "gear_effects_classified": 2776,
@@ -1966,7 +1966,7 @@
     "src/data/pob-mods/support-fx.json",
     "src/data/pob-mods/keywords.json",
     "src/data/affix.json",
-    "src/engine/engine.js",
+    "src/engine/weapons.js",
     "src/tools/mechanics/monster-modifiers.json",
     "src/tools/mechanics/monster-modifier-values.json",
     "src/tools/mechanics/poe2db-monsters.json",
@@ -1979,11 +1979,14 @@
     "src/data/pob-mods/flask-charm.json",
     "src/data/pob-mods/mod-conds.json",
     "src/tools/mechanics/shrines.json",
-    "src/data/input/poe2db/poe2db-atlas-tree-1.0.json"
+    "src/data/input/poe2db/poe2db-atlas-tree-1.0.json",
+    "src/data/pob-mods/gem-tags.json"
   ],
   "files": [
     "index.html",
-    "mechanics-data.js",
+    "mechanics-data-skill.js",
+    "mechanics-data-gear.js",
+    "mechanics-data-monster.js",
     "schema.json",
     "manifest.json",
     "catalog.jsonl",

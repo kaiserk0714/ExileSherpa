@@ -1,5 +1,5 @@
 # 엔진 파일 불러오는 순서. 사이트(index.html), 빌드·시뮬레이션 도구, 기제 뷰어가 모두 이 목록을 쓴다
-# 메카닉 자료(mechanics/mechanics-data.js)는 이 파일들보다 먼저 읽는다
+# 메카닉 자료(mechanics/mechanics-data-*.js)는 이 파일들보다 먼저 읽는다
 weapons
 mech
 engine

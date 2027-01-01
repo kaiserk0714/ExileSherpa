@@ -1,4 +1,4 @@
-// 맵 한 판 시뮬레이션 계산 (뷰어의 시뮬레이션 탭과 확인용 도구 map-sim.js가 같이 쓴다)
+// 맵 한 판 시뮬레이션 계산 (엔진 일부. 기제 뷰어 시뮬레이션 탭과 시뮬레이션 도구가 같이 쓴다)
 // Map run simulation core, shared by the mechanics viewer's simulation tab and the map-sim.js tool.
 //
 // 한 판을 팩 단위 사건으로 진행한다: 이동 → 팩 조우 → 처치 → 다음 이동 … → 맵 보스

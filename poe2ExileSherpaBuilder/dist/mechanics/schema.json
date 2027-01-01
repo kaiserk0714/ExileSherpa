@@ -1656,7 +1656,10 @@
               "items": {
                 "type": "string"
               },
-              "uniqueItems": true
+              "description": "PoB 후위식. 순서가 뜻을 정한다"
+            },
+            "ignore_sub_types": {
+              "type": "boolean"
             },
             "makes": {
               "type": "array",

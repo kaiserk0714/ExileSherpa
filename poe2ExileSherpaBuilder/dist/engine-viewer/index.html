@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>엔진 뷰어 · ExileSherpa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#16130f; --pn:#201c16; --ln:#3a3226; --tx:#e8dfcf; --dim:#9c8f7a; --ac:#d9a441; --ok:#6fbf73; --no:#d46a5a; --info:#7aa7d9; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--tx); font:14px/1.5 "Pretendard", "Noto Sans KR", system-ui, sans-serif; }
+  header { padding:14px 22px; border-bottom:1px solid var(--ln); display:flex; gap:18px; align-items:baseline; }
+  header h1 { margin:0; font-size:18px; color:var(--ac); }
+  header p { margin:0; color:var(--dim); }
+  nav { display:flex; gap:6px; padding:10px 22px; border-bottom:1px solid var(--ln); }
+  nav button, .btn { background:var(--pn); color:var(--tx); border:1px solid var(--ln); border-radius:6px; padding:6px 12px; cursor:pointer; font:inherit; }
+  nav button[aria-pressed="true"] { border-color:var(--ac); color:var(--ac); }
+  main { padding:16px 22px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+  input, select { background:var(--pn); color:var(--tx); border:1px solid var(--ln); border-radius:6px; padding:6px 10px; font:inherit; }
+  input[type=search] { width:360px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:8px; }
+  .card { background:var(--pn); border:1px solid var(--ln); border-radius:8px; padding:10px 12px; }
+  .card b { color:var(--ac); }
+  h2 { font-size:15px; color:var(--ac); margin:18px 0 8px; }
+  table { border-collapse:collapse; width:100%; background:var(--pn); }
+  th, td { border-bottom:1px solid var(--ln); padding:5px 8px; text-align:left; vertical-align:top; }
+  th { color:var(--dim); font-weight:600; }
+  .ok { color:var(--ok); } .no { color:var(--no); } .info { color:var(--info); } .dim { color:var(--dim); }
+  .src { color:var(--dim); font-size:12px; }
+  .tag { display:inline-block; border:1px solid var(--ln); border-radius:10px; padding:0 8px; margin:2px 4px 2px 0; font-size:12px; }
+  #msg { color:var(--dim); }
+</style>
+</head>
+<body>
+<header><h1>엔진 뷰어</h1><p>엔진이 메카닉 자료를 어떻게 읽고 판정했는지 보여 줘요. 판정마다 근거(파일·id·칸)가 붙어요.</p></header>
+<nav>
+  <button type="button" data-tab="data" aria-pressed="true">메카닉 자료</button>
+  <button type="button" data-tab="look" aria-pressed="false">항목 판정</button>
+  <button type="button" data-tab="build" aria-pressed="false">빌드 생성</button>
+  <button type="button" data-tab="gaps" aria-pressed="false">빈칸 목록</button>
+</nav>
+<main>
+  <p id="msg">엔진과 메카닉 자료를 불러오는 중…</p>
+  <section id="tab-data"></section>
+  <section id="tab-look" hidden>
+    <div class="row"><input type="search" id="q" placeholder="스킬·보조젬·노드 이름 (영어 또는 한글)"><button class="btn" id="go">판정 보기</button></div>
+    <div id="look"></div>
+  </section>
+  <section id="tab-build" hidden>
+    <div class="row">
+      <label>직업 <select id="cls"></select></label>
+      <label>전직 <select id="asc"></select></label>
+      <label>주력 스킬 <select id="main"></select></label>
+      <label>레벨 <select id="lv"><option>95</option><option>90</option><option>80</option><option>65</option><option>45</option><option>20</option></select></label>
+      <button class="btn" id="mk">빌드 만들기</button>
+    </div>
+    <div id="build"></div>
+  </section>
+  <section id="tab-gaps" hidden><div id="gaps"></div></section>
+</main>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const srcTxt = L => (Array.isArray(L) ? L : L ? [L] : []).filter(Boolean).map(s => `${esc(s.file)}${s.id ? ' · ' + esc(s.id) : ''}${s.field ? ' · ' + esc(s.field) : ''}`).join('<br>');
+  let D, MX, E, K;
+  const add = src => new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = () => no(new Error(src)); document.head.append(el); });
+
+  async function boot() {
+    const v = "348a60c4";
+    for (const p of ['skill', 'gear', 'monster']) await add(`../mechanics/mechanics-data-${p}.js?v=${v}`);
+    const files = (await (await fetch(`../files.txt?v=${v}`)).text()).split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+    for (const f of files) await add(`../${f}.js?v=${v}`);
+    D = (await (await fetch('../data.json')).json())[0];
+    D.G0 = D.G; D.G = [...D.G, ...(D.GR || [])];
+    MX = makeMech(window.MECHANICS_DATA);
+    addGranted(D, MX);
+    E = makeEngine(D, D.ASC, D.SPI, MX); K = makeCalc(D, E); K.dfn = makeDef(D, E);
+    E.opt.pickSup = K.pickSup; E.opt.nodeVal = K.nodeVal; E.opt.objective = K.objective;
+    $('#msg').textContent = `준비 완료 · 엔진 파일 ${files.length}개 (${files.join(', ')}) · 부여 스킬 ${D.GU.length}개 (메카닉 자료에 없던 것 ${D.GUgap.length}개)`;
+    drawData(); fillCls(); drawGaps();
+  }
+
+  function drawData() {
+    const st = MX.stats();
+    $('#tab-data').innerHTML = `<h2>엔진이 읽은 메카닉 자료</h2><div class="grid">${Object.entries(st).map(([k, n]) => `<div class="card"><b>${esc(MX.FILE[k])}</b><br>${n.toLocaleString()}개</div>`).join('')}</div>
+      <h2>연결 (공통 키)</h2><table><tr><th>연결</th><th>키</th></tr>
+      <tr><td>항목 ↔ 태그</td><td>catalog id ↔ tag-links from, tag-links to ↔ term-candidates id</td></tr>
+      <tr><td>항목 ↔ 툴팁</td><td>catalog id ↔ tooltip-lines entity_id (유형·보조 요구사항·설명·옵션 줄)</td></tr>
+      <tr><td>노드 ↔ 부여 스킬</td><td>passive-nodes stats "Grants Skill", 갈래 노드 effects, catalog ascendancy_sources, granted-skills source_node_ids</td></tr>
+      <tr><td>장비 ↔ 부여 스킬</td><td>catalog·granted-skills source_item_ids ↔ equipment-sources id</td></tr>
+      <tr><td>항목 ↔ PoB 원본</td><td>catalog pob_gem (PoB Data/Gems.lua, Data/Skills/*.lua 커밋 링크)</td></tr></table>`;
+  }
+
+  function look() {
+    const q = $('#q').value.trim();
+    const x = MX.find(q);
+    if (!x) { $('#look').innerHTML = `<p class="no">메카닉 자료에 없는 이름이에요: ${esc(q)}</p>`; return; }
+    const tip = MX.tip(x.name.en) || { props: {}, d: [], m: [] };
+    const g = D.G.find(g => g.n === x.name.en);
+    let h = `<h2>${esc(x.name.ko || '')} · ${esc(x.name.en)} <span class="dim">(${esc(x.kind)})</span></h2>
+      <table><tr><th style="width:180px">태그</th><td>${MX.tagsFull(x.name.en).map(t => `<span class="tag">${esc(t.ko || t.en)}</span>`).join('') || '<span class="dim">없음</span>'}<div class="src">${MX.tagsFull(x.name.en).map(t => srcTxt(t.src)).join('<br>')}</div></td></tr>
+      <tr><th>툴팁 칸</th><td>${Object.entries(tip.props).map(([k, p]) => `${esc(p.label?.ko || k)}: ${esc(p.ko || p.en)}`).join('<br>') || '-'}</td></tr>
+      <tr><th>설명</th><td>${tip.d.map(r => esc(r.ko || r.en)).join('<br>') || '-'}</td></tr>
+      <tr><th>옵션 줄</th><td>${tip.m.map(r => esc(r.ko || r.en)).join('<br>') || '-'}</td></tr>
+      <tr><th>PoB 원본</th><td>${x.pob_gem ? esc(JSON.stringify({ kind: x.pob_gem.kind, tags: x.pob_gem.tags, family: x.pob_gem.gem_family, types: x.pob_gem.skill_types })) + `<div class="src">${(x.pob_gem.source_refs || []).map(s => `<a class="src" href="${esc(s.file)}" target="_blank" rel="noopener">${esc(s.file)}</a>`).join('<br>')}</div>` : '-'}</td></tr>
+      <tr><th>부여 출처</th><td>${MX.grantSources(x.name.en).map(f => `${esc(f.name_ko || f.name)} <span class="dim">(${esc(f.type)})</span><div class="src">${srcTxt(f.src)}</div>`).join('') || '-'}</td></tr>`;
+    if (x.kind === 'support_gem') {
+      const t = MX.supportType(x.name.en);
+      h += `<tr><th>유형</th><td>${esc(t?.ko || t?.en)} ${t?.selfRule ? `<span class="info">자체 규칙: ${esc(t.selfRule)}</span>` : ''}<div class="src">${srcTxt(t?.src)}</div></td></tr>`;
+    }
+    if (MX.isMeta(x.name.en)) {
+      const r = MX.metaRule(x.name.en);
+      h += `<tr><th>메타 젬 규칙</th><td>허용: ${esc(r.only.map(o => o.text).join(', ') || '제한 없음')}<br>무기: ${esc(r.weapon?.text || '-')}<br>장비 부여 스킬 금지: ${r.noGearSkills ? '예' : '아니요'}<br>스킬 수 증폭: ${r.morePerSkill ? `서로 다른 스킬마다 ${r.morePerSkill.pct}% (${r.morePerSkill.sec}초)` : '-'}<br>레벨: ${r.levelOffset ?? 0}<div class="src">${srcTxt(r.src)}</div></td></tr>`;
+      const ok = D.G0.filter(g => E.isMain(g) && MX.canSocketMeta(x.name.en, g.n, g.st).ok);
+      h += `<tr><th>꽂을 수 있는 스킬</th><td>${ok.length}개: ${ok.map(g => esc(g.k || g.n)).join(', ')}</td></tr>`;
+    }
+    h += '</table>';
+    if (g && x.kind !== 'support_gem') {
+      const rows = D.P.map(s => ({ s, r: MX.canSupport(g.n, s.n, g.st) })).filter(z => z.r.ok);
+      h += `<h2>붙는 보조젬 ${rows.length}개 <span class="dim">(붙는 조건·제외 조건: catalog support_effects)</span></h2><table><tr><th>보조젬</th><th>유형</th><th>판정</th><th>근거</th></tr>${rows.map(z => `<tr><td>${esc(z.s.k || z.s.n)}</td><td>${esc(z.r.type?.ko || z.r.type?.en || '')}</td><td class="ok">${esc(z.r.why)}</td><td class="src">${srcTxt(z.r.src)}</td></tr>`).join('')}</table>`;
+    }
+    $('#look').innerHTML = h;
+  }
+
+  function fillCls() {
+    $('#cls').innerHTML = D.C.map((c, i) => `<option value="${i}">${esc(c.n)}</option>`).join('');
+    fillAsc();
+  }
+  function fillAsc() {
+    const c = D.C[+$('#cls').value];
+    $('#asc').innerHTML = c.as_.map(a => `<option>${esc(a[0])}</option>`).join('');
+    const mains = D.G0.filter(g => E.isMain(g)).sort((a, b) => (a.k || a.n).localeCompare(b.k || b.n, 'ko'));
+    $('#main').innerHTML = mains.map(g => `<option value="${D.G.indexOf(g)}">${esc(g.k || g.n)}</option>`).join('');
+  }
+  function mk() {
+    const cls = +$('#cls').value, asc = $('#asc').value, main = +$('#main').value, lv = +$('#lv').value;
+    const g = D.G[main], w = E.weaponsFor(g, D.C[cls].n, asc)[0];
+    let r;
+    try { r = E.generate({ cls, asc, main, lv, style: 'bal', weapon: w, boost: [], uni: 1, qp: 1 }); } catch (e) { $('#build').innerHTML = `<p class="no">빌드를 만들지 못했어요: ${esc(e.message)}</p>`; return; }
+    const x = K.calc(r, { boss: 1, q: 0.75, uni: 0 }, r.T.order);
+    const comp = Companion.companionDps({ D, E, K, M: MX }, r);
+    const sup = (z, L) => L.map(q => esc(q.s.k || q.s.n)).join(', ');
+    $('#build').innerHTML = `<h2>${esc(D.C[cls].n)} / ${esc(asc)} · ${esc(g.k || g.n)} · 레벨 ${lv}</h2>
+      <div class="grid"><div class="card"><b>DPS</b><br>${Math.round(x?.a.dps || 0).toLocaleString()}</div><div class="card"><b>무기</b><br>${esc(E.W[r.P.weapon] || r.P.weapon)}</div><div class="card"><b>패시브</b><br>${r.T.order.length}개</div><div class="card"><b>전직 노드</b><br>${r.A.order.map(i => esc(E.AN[asc].get(i)?.k || E.AN[asc].get(i)?.n)).join(', ')}</div>
+      ${comp ? `<div class="card"><b>반려수 (${esc(comp.meta)})</b><br>${esc(comp.skillKo || comp.skill || '-')} · DPS ${Math.round(comp.dps || 0).toLocaleString()}<div class="src">${srcTxt(comp.src)}</div></div>` : ''}</div>
+      <h2>스킬</h2><table><tr><th>스킬</th><th>보조젬</th></tr><tr><td><b>${esc(g.k || g.n)}</b> (주력)</td><td>${sup(null, r.U.main)}</td></tr>
+      ${r.F.map(z => `<tr><td>${esc(z.g.k || z.g.n)}${z.par ? ` <span class="dim">(${esc(z.par)}에 꽂힘)</span>` : ''}</td><td>${sup(z, [...(z.sup || []), ...(z.lin || [])])}</td></tr>`).join('')}
+      ${r.S.use.map(z => `<tr><td>${esc(z.g.k || z.g.n)} <span class="dim">(정신력 ${z.c})</span></td><td>${sup(z, [...(z.sup || []), ...(z.lin || [])])}</td></tr>`).join('')}</table>
+      <h2>장비</h2><table><tr><th>부위</th><th>베이스</th><th>옵션</th></tr>${r.E.map(s => `<tr><td>${esc(s.id)}</td><td>${esc(s.name || (s.base && s.base[1]) || '')}</td><td>${(s.mods || []).map(m => esc(m[1] || m[0])).join('<br>')}</td></tr>`).join('')}</table>`;
+  }
+  function drawGaps() {
+    const L = MX.gaps();
+    const by = {};
+    for (const g of L) (by[g.type] = by[g.type] || []).push(g);
+    $('#gaps').innerHTML = `<h2>메카닉 자료 빈칸 · ${L.length}건</h2>${Object.entries(by).map(([t, a]) => `<h2>${esc(t)} <span class="dim">${a.length}건</span></h2><p>${a.map(g => esc((g.name?.ko || '') + ' ' + (g.name?.en || g.id))).join(', ')}</p>`).join('')}
+      <h2>게임 자료 문구에서만 찾은 부여 스킬 <span class="dim">${D.GUgap.length}건</span></h2><p>${D.GUgap.map(g => esc(`${g.n} (${g.v})`)).join(', ') || '없음'}</p>`;
+  }
+  document.querySelectorAll('nav [data-tab]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('nav [data-tab]').forEach(z => z.setAttribute('aria-pressed', z === b));
+    for (const t of ['data', 'look', 'build', 'gaps']) $('#tab-' + t).hidden = t !== b.dataset.tab;
+  }));
+  $('#go').addEventListener('click', look);
+  $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') look(); });
+  $('#cls').addEventListener('change', fillAsc);
+  $('#mk').addEventListener('click', mk);
+  boot().catch(e => { $('#msg').innerHTML = `<span class="no">엔진을 시작하지 못했어요: ${esc(e.message)}</span>`; console.error(e); });
+})();
+</script>
+</body>
+</html>

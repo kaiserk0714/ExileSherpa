@@ -463,10 +463,36 @@ function makeImport(D, E, KO) {
         return G;
       });
     M.gs = {};
+    // 반려수 메타 젬(종자 소환 등) 묶음: 안에 꽂힌 스킬은 캐릭터가 아니라 반려수가 쓴다
+    // 메타·반려수 여부는 메카닉 자료 태그로 가린다 (E.M = makeMech, cowork/rule.md)
+    M.comp = null;
+    for (const G of gr) {
+      if (!G.on) continue;
+      const meta = [G.nm, ...G.act.map(a => a.g.n)].filter(Boolean).find(n => E.M.isMeta(n) && E.M.isCompanion(n));
+      if (!meta) continue;
+      G.comp = meta;
+      const inner = G.act.filter(a => a.g.n !== meta);
+      M.comp = {
+        meta,
+        skills: inner.map(a => ({ n: a.g.n, lv: a.lv, q: a.q })),
+        sups: G.sup.map(s => s.n),
+        main: (G.act[G.main] && G.act[G.main].g.n !== meta && G.act[G.main].g.n) || inner[0]?.g.n || '',
+        group: G.i,
+        rule: E.M.metaRule(meta),
+        src: E.M.grantSources(meta)
+      };
+    }
     // 전직·장비가 주는 스킬. 젬 자료에 없어서 이름과 보조 젬만 보여 준다
-    M.xs = gr
+    // 같은 스킬 묶음이 여러 개면(예: 방패 들기 20레벨+보조 젬 5개, 1레벨 빈 묶음) 보조 젬이 많고 레벨이 높은 쪽 하나만 남긴다
+    const xs0 = gr
       .filter(G => G.on && G.nm && G.src !== 'Default Attack' && !W.gems.has(G.nm))
       .map(G => ({ n: G.nm, sup: G.sup.map(s => s.n), in: G.act.map(a => a.g.n), lv: G.lv, src: /^Item/.test(G.src) ? 'i' : /^Tree/.test(G.src) ? 'a' : '', at: (G.src || '').replace(/^(Item:\d+|Tree):/, ''), sl: G.sl }));
+    M.xs = [];
+    for (const x of xs0) {
+      const o = M.xs.find(z => z.n === x.n);
+      if (!o) M.xs.push(x);
+      else if (x.sup.length > o.sup.length || (x.sup.length === o.sup.length && (x.lv || 0) > (o.lv || 0))) M.xs[M.xs.indexOf(o)] = x;
+    }
     for (const G of gr) if (G.on && G.gr) M.gs[G.gr.n] = { lv: G.gr.lv, sup: G.sup };
     const live = gr.filter(g => g.on && g.act.length);
     M.act = new Map();
@@ -480,17 +506,28 @@ function makeImport(D, E, KO) {
           o.s3 ||= G.s3;
         }
       }
+    const hurts = g => g.c.m || g.c.p.some(p => p.bm || Object.keys(p.d).some(t => p.d[t][0].length) || Object.keys(p.dot).length),
+      // 방패·변신 공격: 추천 주력 목록에는 없지만 피해를 주는 캐릭터 공격
+      atk2 = g => g && !(g.sp > 0) && g.st.includes('Attack') && g.st.includes('Hit') && !g.st.some(t => ['Warcry', 'Mark', 'AppliesCurse', 'Banner'].includes(t)) && hurts(g);
     const ok = g =>
-        g && E.isMain(g) && (g.c.m || g.c.p.some(p => p.bm || Object.keys(p.d).some(t => p.d[t][0].length) || Object.keys(p.dot).length)),
+        g && E.isMain(g) && hurts(g),
       mg = gr[(+A(B, 'mainSocketGroup') || 1) - 1],
-      c = [
+      cand = [
         mg?.act[mg.main]?.g,
         ...(mg?.act || []).map(a => a.g),
         ...live.filter(g => g.full).flatMap(g => g.act.map(a => a.g)),
         ...[...live].sort((a, b) => b.sup.length - a.sup.length).flatMap(g => g.act.map(a => a.g))
-      ].filter(ok);
+      ],
+      c0 = cand.filter(ok),
+      // 반려수가 쓰는 스킬은 캐릭터 주력으로 쓰지 않는다. 캐릭터에게 보통 주력이 없으면 방패·변신 공격에서 고르고,
+      // 그것도 없을 때만 반려수 스킬을 주력으로 둔다(M.mainComp로 표시)
+      compSet = new Set(gr.filter(G => G.comp).flatMap(G => G.act.map(a => a.g))),
+      own = L => L.filter(g => !compSet.has(g)),
+      c = [own(c0), compSet.size ? own(cand.filter(atk2)) : [], c0].find(L => L.length) || [];
     if (!c.length) throw IMPE('피해를 주는 주력 스킬을 찾지 못했어요. PoB에서 주력 스킬을 넣고 다시 복사하세요.');
     M.main = c[0].n;
+    M.mainComp = compSet.has(c[0]) ? M.comp?.meta || '' : '';
+    if (M.comp) M.comp.main = c0.find(g => compSet.has(g))?.n || M.comp.main;
     M.mains = new Set(c.map(g => g.n));
     M.sure = !!(mg && mg.act.some(a => a.g === c[0] && (a.g.gr || !mg.src)));
     M.pm = mg && mg.nm && !mg.act.length && mg.src !== 'Default Attack' ? mg.nm : ''; // PoB에서 고른 주력이 전직·장비 스킬일 때

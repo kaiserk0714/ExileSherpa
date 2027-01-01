@@ -366,7 +366,7 @@ async function boot() {
     D.G0 = D.G;
     D.G = [...D.G, ...(D.GR || [])];
     // 메카닉 자료가 1순위: 엔진보다 먼저 읽는다. 없으면 엔진을 시작하지 않는다 (cowork/rule.md)
-    MECH = makeMech(window.MECHANICS_DATA);
+    MECH = makeMech(window.MECHANICS_DATA, 'build'); // 몬스터 묶음은 빌드 화면에서 읽지 않는다
     addGranted(D, MECH);
   } catch (e) {
     console.error(e);
@@ -400,7 +400,7 @@ async function boot() {
   }
   $('load').hidden = $('skel').hidden = true;
   $('form').hidden = $('main').hidden = false;
-  if (!D.C[S.cls]?.as_.some(a => a[0] === S.asc) || !D.G[S.main] || !E.isMain(D.G[S.main])) {
+  if (!D.C[S.cls]?.as_.some(a => a[0] === S.asc) || !D.G[S.main] || !(E.isMain(D.G[S.main]) || (S.pob && K.parts(D.G[S.main]).length))) {
     S.cls = 0;
     S.asc = 'Deadeye';
     S.main = D.G.findIndex(g => g.n === 'Lightning Arrow');

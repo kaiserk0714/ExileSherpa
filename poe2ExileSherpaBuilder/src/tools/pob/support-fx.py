@@ -1,6 +1,8 @@
 # 보조젬 659개의 효과 자료 support-fx.json: 끼울 수 있는 스킬(to), 빼는 스킬(not), 만드는 조건(m), 쓰는 조건(u), 막는 조건(n), 게임 문구(parts)
 # 보조젬 효과는 끼운 스킬에만 적용된다. 만드는 조건은 그 스킬이 거는 것이라 빌드 전체 조건이 된다: python3 support-fx.py
 # 끼울 수 있는 스킬은 data.json의 PoB 후위식(q, x)을 읽기 쉬운 꼴로 바꾼다. +는 모두, |는 하나라도
+# 빼는 스킬(not)은 PoB 후위식 그대로 둔다. 순서가 뜻을 정하므로 정렬하거나 중복을 지우면 안 된다
+# im: 1이면 스킬이 부르는 것(소환수, 토템, 발동 타격)의 유형은 보지 않는다
 import json, re, os
 from condtext import scan, cat
 
@@ -86,7 +88,7 @@ for p in D['P']:
         z['m'].pop(k, None)
     for k in set(z['m']) & set(z['u']):  # 같은 조건을 키우기만 하는 보조젬이 대부분이라, PoB 수치로 확인되지 않은 '만듦'은 뺀다
         if not any(x.startswith('PoB ') for x in z['m'][k]): z['m'].pop(k)
-    OUT[p['n']] = {'id': p['id'], 'ko': p['k'], 'e': p['e'], 'family': p['f'], 'to': rpn(p['q']), 'not': sorted(set(p['x'])),
+    OUT[p['n']] = {'id': p['id'], 'ko': p['k'], 'e': p['e'], 'family': p['f'], 'to': rpn(p['q']), 'not': p['x'], **({'im': 1} if p.get('im') else {}),
                    **{k: sorted(v) for k, v in z.items() if v}, 'd': p['d'], 'dk': dk, 'parts': pr}
 
 json.dump(OUT, open(SRC + 'data/pob-mods/support-fx.json', 'w'), ensure_ascii=False, separators=(',', ':'))

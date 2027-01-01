@@ -46,6 +46,7 @@ const SE = {
   '무기 세트 2': 'Weapon Set 2'
 };
 let D,
+  MECH, // 메카닉 자료 연결(makeMech). 엔진보다 먼저 만든다
   E,
   K,
   X,
@@ -367,56 +368,15 @@ async function boot() {
     // 전직·장비가 주는 스킬(gr)은 D.G 뒤에 붙인다. 젬 목록에는 D.G0만 쓴다
     D.G0 = D.G;
     D.G = [...D.G, ...(D.GR || [])];
-    // 계산 자료가 없는 부여 스킬(광휘, 온기 같은 유지형·버프)도 빌드에 넣을 수 있게 빈 계산 자료로 붙인다. DPS·생존 계산에는 안 들어간다
-    {
-      const kz = t => String(t).toLowerCase().replace(/[^a-z0-9]/g, ''),
-        had = new Set(D.G.map(g => kz(g.n))),
-        R9 = /^Grants Skill: (?:Level \(?[\d-]+\)? )?(.+)$/,
-        nk = t => String(t || '').replace(/^스킬 부여: (?:레벨 \(?[\d-]+\)? |\(?[\d-]+\)?레벨 )?/, ''),
-        M = new Map(),
-        put = (i, k, v) => {
-          const m = R9.exec(D.S[i]?.[0] || '');
-          if (!m || had.has(kz(m[1]))) return;
-          const z = M.get(m[1]) || { n: m[1], k: nk(D.S[i][1]) || m[1], gr: {} };
-          (z.gr[k] = z.gr[k] || []).includes(v) || z.gr[k].push(v);
-          M.set(m[1], z);
-        };
-      for (const u of D.U) for (const i of u.m) put(i, 'u', u.n);
-      for (const L of Object.values(D.A || {})) for (const n of L) for (const i of n[6] || []) put(i, 'a', n[0]);
-      const dm = c => !!c?.p?.some(p => p.bm || Object.keys(p.d || {}).length || Object.keys(p.dot || {}).length);
-      D.GU = [...M.values()].map(z => {
-        const G = D.GS?.[z.n],
-          ok = dm(G?.c);
-        return {
-          n: z.n,
-          k: z.k,
-          id: 'Granted/' + z.n,
-          ty: ok ? (G.st.includes('Attack') ? 'Attack' : G.st.includes('Spell') ? 'Spell' : 'Buff') : 'Buff',
-          g: (ok && G.g) || '',
-          w: '',
-          r: [0, 0, 0],
-          T: 1,
-          st: ok ? [...G.st] : ['Buff', 'Persistent'],
-          mt: [],
-          d: G?.d || '',
-          sp: 0,
-          cs: 0,
-          cc: 0,
-          v: '',
-          e: '',
-          c: ok ? JSON.parse(JSON.stringify(G.c)) : { ct: 0, as: 0, aa: 0, cd: 0, us: 1, p: [] },
-          gr: z.gr,
-          ut: 1
-        };
-      });
-      D.GR = [...(D.GR || []), ...D.GU];
-      D.G = [...D.G, ...D.GU];
-    }
+    // 메카닉 자료가 1순위: 엔진보다 먼저 읽는다. 없으면 엔진을 시작하지 않는다 (cowork/rule.md)
+    MECH = makeMech(window.MECHANICS_DATA, 'build'); // 몬스터 묶음은 빌드 화면에서 읽지 않는다
+    addGranted(D, MECH);
   } catch (e) {
+    console.error(e);
     $('load').textContent = 'Could not load the data. Please refresh.';
     return;
   }
-  E = makeEngine(D, D.ASC, D.SPI); Object.assign(E.COND, {"stun": "Heavy Stun", "freeze": "Freeze", "chill": "Chill", "shock": "Shock", "ignite": "Ignite", "bleed": "Bleeding", "poison": "Poison", "crit": "Crit", "slam": "Slam", "strike": "Strike", "projectile": "Projectile", "melee": "Melee", "spell": "Spell", "minion": "Minion", "companion": "Companion", "totem": "Totem", "block": "Block", "trap": "Trap", "grenade": "Grenade", "warcry": "Warcry", "shape": "Shapeshift", "charge": "Charges", "rage": "Rage", "herald": "Herald", "attack": "Attack", "es": "Energy Shield", "armour": "Armour", "evasion": "Evasion"});
+  E = makeEngine(D, D.ASC, D.SPI, MECH); Object.assign(E.COND, {"stun": "Heavy Stun", "freeze": "Freeze", "chill": "Chill", "shock": "Shock", "ignite": "Ignite", "bleed": "Bleeding", "poison": "Poison", "crit": "Crit", "slam": "Slam", "strike": "Strike", "projectile": "Projectile", "melee": "Melee", "spell": "Spell", "minion": "Minion", "companion": "Companion", "totem": "Totem", "block": "Block", "trap": "Trap", "grenade": "Grenade", "warcry": "Warcry", "shape": "Shapeshift", "charge": "Charges", "rage": "Rage", "herald": "Herald", "attack": "Attack", "es": "Energy Shield", "armour": "Armour", "evasion": "Evasion"});
   K = makeCalc(D, E);
   DFN = K.dfn = makeDef(D, E);
   E.opt.pickSup = K.pickSup;
@@ -443,7 +403,7 @@ async function boot() {
   }
   $('load').hidden = $('skel').hidden = true;
   $('form').hidden = $('main').hidden = false;
-  if (!D.C[S.cls]?.as_.some(a => a[0] === S.asc) || !D.G[S.main] || !E.isMain(D.G[S.main])) {
+  if (!D.C[S.cls]?.as_.some(a => a[0] === S.asc) || !D.G[S.main] || !(E.isMain(D.G[S.main]) || (S.pob && K.parts(D.G[S.main]).length))) {
     S.cls = 0;
     S.asc = 'Deadeye';
     S.main = D.G.findIndex(g => g.n === 'Lightning Arrow');
@@ -3974,6 +3934,8 @@ async function loadPob(code, boot) {
   });
   riOff();
   HS = [];
+  // 반려수(종자) 묶음: 안에 꽂힌 스킬과 보조 젬을 종자 젬 칸에 그대로 넣는다 (PoB와 같은 묶음)
+  S.sq = M.comp ? { g: {}, gems: [...M.comp.skills.map(z => z.n), ...M.comp.sups], m: M.comp.main } : null;
   for (const k in M.slots) if (M.slots[k].u && !/Swap|Set 3/.test(k)) S.uw[k] = M.slots[k].u.n;
   S.du = IP.hand(M.slots).du ? 1 : 0;
   // 주력이 분명하지 않으면(발동 스킬이 골라져 있을 때) DPS가 가장 높은 내 스킬을 고른다
@@ -28050,7 +28012,12 @@ const SQS = [
     ['bt', 'Boots', 'Boots']
   ],
   SQ = { k: 'w1', t: 'u', q: '', sel: 0, pc: 1 };
-const sq = () => ({ g: {}, gems: [], ...(S.sq || {}) }),
+// 직접 고르거나 불러온 젬(S.sq)이 없으면 엔진이 짠 구성(Companion.plan)을 쓴다. 불러온 빌드와 가이드에는 넣지 않는다
+const sqAuto = () => {
+  const p = S.sq || IM || GM || sqWhy() ? null : Companion.plan({ D, E, K, M: MECH }, r);
+  return p && { gems: [...p.skills, ...p.sups], m: p.main };
+};
+const sq = () => ({ g: {}, gems: [], ...(S.sq || sqAuto() || {}) }),
   sqSlot = n => (n === '보조 무기' ? T(n, 'Off hand') : n);
 const sqWhy = () =>
   S.asc !== 'Knight'

@@ -109,7 +109,7 @@
     const v = window.SIM_ENGINE_V || Math.floor(Date.now() / 864e5);
     const files = (await (await fetch(`../files.txt?v=${v}`)).text()).split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
     const add = src => new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = () => no(new Error(src)); document.head.append(el); });
-    if (!window.MECHANICS_DATA) await add(`mechanics-data.js?v=${v}`);
+    for (const [p, k] of [['skill', 'manifest'], ['gear', 'passiveNodes'], ['monster', 'monsterDetails']]) if (!window.MECHANICS_DATA?.[k]) await add(`mechanics-data-${p}.js?v=${v}`);
     for (const f of files) await add(`../${f}.js?v=${v}`);
     const D = (await (await fetch('../data.json')).json())[0];
     D.G0 = D.G;

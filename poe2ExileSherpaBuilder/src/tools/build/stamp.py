@@ -6,7 +6,9 @@ ROOT = "../../../"
 URL = "/poe2ExileSherpaBuilder/dist/"
 h = {f: hashlib.md5(open(DIST + f, "rb").read()).hexdigest()[:8] for f in os.listdir(DIST) if os.path.isfile(DIST + f)}
 # 메카닉 자료 묶음은 하위 폴더에 있다 (엔진보다 먼저 읽음)
-h["mechanics/mechanics-data.js"] = hashlib.md5(open(DIST + "mechanics/mechanics-data.js", "rb").read()).hexdigest()[:8]
+for f in sorted(os.listdir(DIST + "mechanics")):
+    if f.startswith("mechanics-data-"):
+        h["mechanics/" + f] = hashlib.md5(open(DIST + "mechanics/" + f, "rb").read()).hexdigest()[:8]
 read = lambda p: open(p, encoding="utf-8").read()
 
 

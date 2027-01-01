@@ -1,12 +1,18 @@
 // 메카닉(기제) 자료 연결: 엔진이 가장 먼저 읽는 자료 (cowork/rule.md 최우선 규칙)
-// 원본: dist/mechanics/mechanics-data.js (window.MECHANICS_DATA). tools/mechanics/export.js가 만든다
+// 원본: dist/mechanics/mechanics-data-<묶음>.js (window.MECHANICS_DATA에 차례로 합쳐진다). tools/mechanics/export.js가 만든다
 // 파일끼리 공통 키로 양방향 연결하고, 판정 결과에는 근거(파일·id·칸)를 붙여 돌려준다
 // 자료가 없거나 비어 있으면 엔진을 시작하지 않는다
-function makeMech(raw) {
-  const NEED = ['manifest', 'catalog', 'tooltipLines', 'terms', 'tagLinks', 'passiveNodes', 'grantedSkills', 'equipmentSources', 'gearEffects', 'affixes', 'conditions',
-    'monsterBases', 'monsterLevels', 'monsterModifiers', 'monsterDetails', 'monsterModPool', 'monsterRules', 'worldAreas', 'waystoneMods', 'atlasPassives', 'pinnacleBosses', 'playerSources', 'spectreRecords'];
+// 묶음 나누기: 한 파일이 Cloudflare 한도(25MiB)를 넘지 않게 나눈다. 어느 자료가 어느 묶음에 드는지는 여기서만 정한다
+const MECH_PARTS = {
+  skill: ['manifest', 'catalog', 'tooltipLines', 'terms', 'tagLinks', 'grantedSkills'],
+  gear: ['passiveNodes', 'equipmentSources', 'gearEffects', 'affixes', 'conditions', 'issues'],
+  monster: ['monsterBases', 'monsterLevels', 'monsterModifiers', 'monsterDetails', 'monsterModPool', 'monsterRules', 'worldAreas', 'waystoneMods', 'atlasPassives', 'pinnacleBosses', 'playerSources', 'spectreRecords']
+};
+// use: 'sim'(기본)은 전부 필요, 'build'(빌드 화면)는 monster 묶음 없이 시작한다
+function makeMech(raw, use = 'sim') {
+  const NEED = Object.keys(MECH_PARTS).filter(p => use !== 'build' || p !== 'monster').flatMap(p => MECH_PARTS[p]).filter(k => k !== 'issues');
   if (!raw || typeof raw !== 'object') throw new Error('메카닉 자료(MECHANICS_DATA)가 없어 엔진을 시작할 수 없어요');
-  const miss = NEED.filter(k => !raw[k] || (Array.isArray(raw[k]) && !raw[k].length && k !== 'issues'));
+  const miss = NEED.filter(k => !raw[k] || (Array.isArray(raw[k]) && !raw[k].length));
   if (miss.length) throw new Error(`메카닉 자료에 없는 항목이 있어 엔진을 시작할 수 없어요: ${miss.join(', ')}`);
 
   // 파일 이름: 근거 표시용 (dist/mechanics/*.jsonl과 같은 이름)
@@ -144,16 +150,18 @@ function makeMech(raw) {
   // 스킬 자신의 유형: PoB 스킬 유형 + 태그 (키워드는 '쓸 수 있는 스킬' 같은 설명일 수 있어 뺌)
   const ownTypes = name => { const x = find(name); return [...new Set([...(x?.pob_gem?.skill_types || []), ...tags(name)])]; };
   const skillTypes = (name, gameTypes) => { const x = find(name); return new Set([...(gameTypes || []), ...(x?.pob_gem?.skill_types || []), ...tags(name), ...keywords(name)]); };
-  const canSupport = (skillName, supName, gameTypes) => {
+  // 제외 조건은 스킬 자신의 유형만, 붙는 조건은 스킬이 부르는 것(소환수, 토템, 발동 타격)의 유형까지 본다 (PoB와 같음)
+  // 부여 스킬처럼 catalog에 유형 칸이 없으면 게임 자료 유형(gameTypes, subTypes)을 쓴다
+  const canSupport = (skillName, supName, gameTypes, subTypes) => {
     const s = find(supName, 'support_gem');
     if (!s) return { ok: false, why: '메카닉 자료에 없는 보조젬', src: [] };
-    const e = s.support_effects || {};
-    const T = skillTypes(skillName, gameTypes);
-    const why = [];
-    if ((e.excludes || []).length && rpnOk(e.excludes, T)) return { ok: false, why: `제외 조건: ${e.excludes.join(' ')}`, src: [src('catalog', s.id, 'support_effects.excludes')] };
+    const e = s.support_effects || {}, x = find(skillName), ty = x?.skill_types;
+    const own = new Set(ty ? ty.own : gameTypes || ownTypes(skillName));
+    const T = e.ignore_sub_types ? own : new Set([...own, ...((ty ? ty.sub : subTypes) || [])]);
+    const at = ty ? [src('catalog', x.id, 'skill_types')] : [];
+    if ((e.excludes || []).length && rpnOk(e.excludes, own)) return { ok: false, why: `제외 조건: ${e.excludes.join(' ')}`, src: [src('catalog', s.id, 'support_effects.excludes'), ...at] };
     const ok = exprOk(e.supports, T);
-    why.push(ok ? `붙는 조건 맞음: ${e.supports}` : `붙는 조건 안 맞음: ${e.supports}`);
-    return { ok, why: why.join(', '), type: supportType(supName), src: [src('catalog', s.id, 'support_effects.supports')] };
+    return { ok, why: `붙는 조건 ${ok ? '맞음' : '안 맞음'}: ${e.supports}`, type: supportType(supName), src: [src('catalog', s.id, 'support_effects.supports'), ...at] };
   };
   // 같은 유형 중복 막기: 이미 고른 보조젬 유형과 겹치면 false
   const typeClash = (picked, supName) => {
@@ -214,10 +222,15 @@ function makeMech(raw) {
   const condition = key => raw.conditions.find(c => c.id === key || c.condition === key || low(c.name) === low(key)) || null;
 
   // ── 8. 맵·몬스터·환경 (시뮬레이션 기준: cowork/checkRule.md) ──
-  const env = {
-    worldAreas: raw.worldAreas, waystoneMods: raw.waystoneMods, atlasPassives: raw.atlasPassives, monsterRules: raw.monsterRules,
-    monsterDetails: raw.monsterDetails, monsterModPool: raw.monsterModPool, monsterBases: raw.monsterBases, monsterLevels: raw.monsterLevels,
-    pinnacleBosses: raw.pinnacleBosses, shrines: raw.playerSources.filter(p => /shrine/i.test(p.kind || p.source_kind || p.group || p.id || ''))
+  // 빌드 화면처럼 monster 묶음 없이 시작했으면 빈 값을 주지 않고 멈춘다
+  const envOf = () => {
+    const no = MECH_PARTS.monster.filter(k => !raw[k]);
+    if (no.length) throw new Error(`몬스터·맵 자료(mechanics-data-monster.js)를 읽지 않았어요: ${no.join(', ')}`);
+    return {
+      worldAreas: raw.worldAreas, waystoneMods: raw.waystoneMods, atlasPassives: raw.atlasPassives, monsterRules: raw.monsterRules,
+      monsterDetails: raw.monsterDetails, monsterModPool: raw.monsterModPool, monsterBases: raw.monsterBases, monsterLevels: raw.monsterLevels,
+      pinnacleBosses: raw.pinnacleBosses, shrines: raw.playerSources.filter(p => /shrine/i.test(p.kind || p.source_kind || p.group || p.id || ''))
+    };
   };
 
   // ── 9. 빈칸 목록: 연결이 끊긴 곳 (채워야 할 자료) ──
@@ -241,7 +254,9 @@ function makeMech(raw) {
   return {
     raw, FILE, src, find, entry, tags, tagsFull, tip, keywords, isMeta, isCompanion, isLineage, supportType, supportAttr,
     exprOk, rpnOk, skillTypes, ownTypes, canSupport, typeClash, metaRule, canSocketMeta, granted, grantSources, nodeGrants,
-    node, item, itemEffects, condition, env, gaps, stats, byId, tipById, tagsById, nodeByNum
+    node, item, itemEffects, condition, gaps, stats, byId, tipById, tagsById, nodeByNum,
+    get env() { return envOf(); }
   };
 }
+makeMech.PARTS = MECH_PARTS;
 if (typeof module !== 'undefined') module.exports = makeMech;

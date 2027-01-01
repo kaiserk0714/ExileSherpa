@@ -2214,24 +2214,14 @@ function makeEngine(D, ASC, SPI, M) {
     };
   }
 
-  const rpn = (L, T) => {
-    const s = [];
-    for (const x of L) {
-      if (x === 'OR') {
-        const b = s.pop();
-        s.push(s.pop() || b);
-      } else if (x === 'AND') {
-        const b = s.pop();
-        s.push(s.pop() && b);
-      } else if (x === 'NOT') s.push(!s.pop());
-      else s.push(T.has(x));
-    }
-    return s.some(Boolean);
-  };
+  // 보조젬이 붙는지는 메카닉 자료로 판정한다 (M.canSupport). 같은 짝은 한 번만 계산한다
+  const FIT = new WeakMap();
   const fits = (g, s) => {
-    const T = new Set(g.st),
-      M = s.im ? T : new Set([...g.st, ...g.mt]);
-    return !(s.x.length && rpn(s.x, T)) && (!s.q.length || rpn(s.q, M));
+    let z = FIT.get(g);
+    if (!z) FIT.set(g, (z = new Map()));
+    let ok = z.get(s);
+    if (ok === undefined) z.set(s, (ok = M.canSupport(g.n, s.n, g.st, g.mt).ok));
+    return ok;
   };
   // 추천 전용: 장착은 되지만 조건을 만들 수 없어 효과가 없는 보조 젬을 뺀다. 새 조건은 여기에만 넣는다(cowork/checkRule.md)
   const canUse = (g, s, asc, cold) => {
@@ -3808,6 +3798,7 @@ function makeEngine(D, ASC, SPI, M) {
     generate,
     supports,
     profile,
+    gear,
     W,
     D,
     lineScore,

@@ -1,0 +1,262 @@
+// 메카닉(기제) 자료 연결: 엔진이 가장 먼저 읽는 자료 (cowork/rule.md 최우선 규칙)
+// 원본: dist/mechanics/mechanics-data-<묶음>.js (window.MECHANICS_DATA에 차례로 합쳐진다). tools/mechanics/export.js가 만든다
+// 파일끼리 공통 키로 양방향 연결하고, 판정 결과에는 근거(파일·id·칸)를 붙여 돌려준다
+// 자료가 없거나 비어 있으면 엔진을 시작하지 않는다
+// 묶음 나누기: 한 파일이 Cloudflare 한도(25MiB)를 넘지 않게 나눈다. 어느 자료가 어느 묶음에 드는지는 여기서만 정한다
+const MECH_PARTS = {
+  skill: ['manifest', 'catalog', 'tooltipLines', 'terms', 'tagLinks', 'grantedSkills'],
+  gear: ['passiveNodes', 'equipmentSources', 'gearEffects', 'affixes', 'conditions', 'issues'],
+  monster: ['monsterBases', 'monsterLevels', 'monsterModifiers', 'monsterDetails', 'monsterModPool', 'monsterRules', 'worldAreas', 'waystoneMods', 'atlasPassives', 'pinnacleBosses', 'playerSources', 'spectreRecords']
+};
+// use: 'sim'(기본)은 전부 필요, 'build'(빌드 화면)는 monster 묶음 없이 시작한다
+function makeMech(raw, use = 'sim') {
+  const NEED = Object.keys(MECH_PARTS).filter(p => use !== 'build' || p !== 'monster').flatMap(p => MECH_PARTS[p]).filter(k => k !== 'issues');
+  if (!raw || typeof raw !== 'object') throw new Error('메카닉 자료(MECHANICS_DATA)가 없어 엔진을 시작할 수 없어요');
+  const miss = NEED.filter(k => !raw[k] || (Array.isArray(raw[k]) && !raw[k].length));
+  if (miss.length) throw new Error(`메카닉 자료에 없는 항목이 있어 엔진을 시작할 수 없어요: ${miss.join(', ')}`);
+
+  // 파일 이름: 근거 표시용 (dist/mechanics/*.jsonl과 같은 이름)
+  const FILE = {
+    catalog: 'catalog.jsonl', tooltipLines: 'tooltip-lines.jsonl', terms: 'term-candidates.jsonl', tagLinks: 'tag-links.jsonl', passiveNodes: 'passive-nodes.jsonl',
+    grantedSkills: 'granted-skills.jsonl', equipmentSources: 'equipment-sources.jsonl', gearEffects: 'gear-effects.jsonl', affixes: 'affix-sources.jsonl',
+    conditions: 'condition-usage.jsonl', monsterBases: 'monster-bases.jsonl', monsterLevels: 'monster-levels.jsonl', monsterModifiers: 'monster-modifiers.jsonl',
+    monsterDetails: 'monster-details.jsonl', monsterModPool: 'monster-mod-pool.jsonl', monsterRules: 'monster-rules.jsonl', worldAreas: 'world-areas.jsonl',
+    waystoneMods: 'waystone-mods.jsonl', atlasPassives: 'atlas-passives.jsonl', pinnacleBosses: 'pinnacle-bosses.jsonl', playerSources: 'player-sources.jsonl',
+    spectreRecords: 'pob-spectres.jsonl'
+  };
+  const src = (set, id, field) => ({ file: FILE[set] || set, id, ...(field ? { field } : {}) });
+  const low = t => String(t || '').toLowerCase();
+
+  // ── 1. 기본 색인 ──
+  const byId = new Map(raw.catalog.map(x => [x.id, x]));
+  const byName = new Map();
+  const nameKey = (n, x) => { const k = low(n); if (!k) return; const L = byName.get(k) || []; L.push(x); byName.set(k, L); };
+  for (const x of raw.catalog) { nameKey(x.name?.en, x); nameKey(x.name?.ko, x); }
+  // 같은 이름이 여러 종류로 있을 때 고르는 순서: 스킬젬 → 보조젬 → 정신력 젬 → 전직 부여 스킬 → 장비 부여 스킬
+  const KIND_ORDER = ['active_skill_gem', 'support_gem', 'spirit_gem', 'ascendancy_or_passive_skill', 'unique_item_granted_skill', 'base_equipment_skill', 'weapon_base_skill', 'rune_ward_skill'];
+  const find = (name, kind) => {
+    const L = byName.get(low(name)) || [];
+    if (kind) return L.find(x => x.kind === kind) || null;
+    return [...L].sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind))[0] || null;
+  };
+
+  // 용어 태그: tag-links(from → to) + term-candidates(id → 이름)
+  const termById = new Map(raw.terms.map(t => [t.id, t]));
+  const tagsById = new Map();
+  for (const l of raw.tagLinks) {
+    const t = termById.get(l.to);
+    if (!t) continue;
+    const L = tagsById.get(l.from) || [];
+    L.push({ en: t.canonical_name?.en, ko: t.canonical_name?.ko, src: [src('tagLinks', l.id), src('terms', t.id)] });
+    tagsById.set(l.from, L);
+  }
+
+  // 툴팁 줄: entity_id → 칸 이름(영어 라벨)별 값, 설명(d), 옵션 줄(m·q·x)
+  const tipById = new Map();
+  for (const t of raw.tooltipLines) {
+    const z = tipById.get(t.entity_id) || { props: {}, d: [], m: [], q: [], x: [], lines: [] };
+    const row = { en: t.text?.en || '', ko: t.text?.ko || '', src: src('tooltipLines', t.id, t.field) };
+    if (t.field === 'property') z.props[t.label?.en || t.label?.ko || '?'] = { ...row, label: t.label };
+    else if (z[t.field]) z[t.field].push(row);
+    z.lines.push(row);
+    tipById.set(t.entity_id, z);
+  }
+
+  // 패시브·전직 노드: 노드 번호 → 노드, 이름 → 노드
+  const nodeByNum = new Map(), nodeByName = new Map();
+  for (const n of raw.passiveNodes) {
+    const num = n.raw?.skill ?? Number(n.source_key);
+    if (num != null) nodeByNum.set(Number(num), n);
+    const k = low(n.name);
+    const L = nodeByName.get(k) || []; L.push(n); nodeByName.set(k, L);
+  }
+  const equipById = new Map(raw.equipmentSources.map(e => [e.id, e]));
+
+  // ── 2. 부여 관계: 스킬 이름 → 부여하는 노드·장비 (양방향) ──
+  const GRANT = /^Grants Skill:\s*(?:Level\s*\(?[\d~-]+\)?\s*)?(.+)$/i;
+  const clean = t => String(t).replace(/<[^>]*>/g, '').replace(/[{}]/g, '').trim();
+  const grantedBy = new Map(), grantsOf = new Map();
+  const addGrant = (skill, from) => {
+    const k = low(skill);
+    const L = grantedBy.get(k) || [];
+    if (!L.some(z => z.type === from.type && z.id === from.id)) L.push(from);
+    grantedBy.set(k, L);
+    const G = grantsOf.get(from.id) || [];
+    if (!G.includes(skill)) G.push(skill);
+    grantsOf.set(from.id, G);
+  };
+  for (const n of raw.passiveNodes) {
+    const from = f => ({ type: n.raw?.ascendancyId ? 'ascendancy_node' : 'passive_node', id: n.id, name: n.name, name_ko: n.name_ko, asc: n.raw?.ascendancyId || '', src: src('passiveNodes', n.id, f) });
+    for (const s of n.stats || []) {
+      const m = GRANT.exec(clean(s));
+      if (m) addGrant(m[1].trim(), from('stats'));
+    }
+    // 여러 갈래 중 고르는 노드의 "Grants Skill"
+    for (const e of n.effects || []) for (const r of e.rules || []) if (r.type === 'grant_skill' && r.name) addGrant(r.name, { ...from('effects'), option: e.option });
+  }
+  for (const x of raw.catalog) {
+    for (const a of x.ascendancy_sources || []) addGrant(x.name.en, { type: 'ascendancy_node', id: `passive-node:${a.node_id}`, name: a.node_name, asc: a.ascendancy_id, cls: a.class_name, ascName: a.ascendancy_name, src: src('catalog', x.id, 'ascendancy_sources') });
+    for (const i of x.source_item_ids || []) { const e = equipById.get(i); addGrant(x.name.en, { type: 'item', id: i, name: e?.name?.en || i, name_ko: e?.name?.ko, src: src('catalog', x.id, 'source_item_ids') }); }
+  }
+  for (const g of raw.grantedSkills) {
+    for (const i of g.source_item_ids || []) { const e = equipById.get(i); addGrant(g.skill_name.en, { type: 'item', id: i, name: e?.name?.en || i, name_ko: e?.name?.ko, src: src('grantedSkills', g.id, 'source_item_ids') }); }
+    for (const n of g.source_node_ids || []) addGrant(g.skill_name.en, { type: 'ascendancy_node', id: `passive-node:${n}`, name: nodeByNum.get(Number(n))?.name || String(n), src: src('grantedSkills', g.id, 'source_node_ids') });
+  }
+
+  // ── 3. 항목 조회 ──
+  const entry = name => find(name);
+  // 태그: 메카닉 용어 태그(영어 이름). 없으면 빈 목록
+  // 태그: 게임 툴팁 태그(tag-links) + PoB 젬 tagString(catalog.pob_gem). 둘 다 원본 자료이고 근거를 같이 남긴다
+  const tagsFullOf = x => {
+    if (!x) return [];
+    const L = [...(tagsById.get(x.id) || [])];
+    const have = new Set(L.map(t => t.en));
+    for (const w of String(x.pob_gem?.tag_string || '').split(',').map(t => t.trim()).filter(Boolean))
+      if (!have.has(w)) { have.add(w); L.push({ en: w, ko: null, src: [src('catalog', x.id, 'pob_gem.tag_string'), ...(x.pob_gem.source_refs || [])] }); }
+    return L;
+  };
+  const tags = name => tagsFullOf(find(name)).map(t => t.en);
+  const tagsFull = name => tagsFullOf(find(name));
+  const tip = name => { const x = find(name); return x ? tipById.get(x.id) || null : null; };
+  const keywords = name => { const x = find(name); return x ? [...((x.skill_effects || x.support_effects || {}).keyword_ids || [])] : []; };
+  const isMeta = name => tags(name).includes('Meta');
+  const isCompanion = name => tags(name).includes('Companion');
+  // 보조젬 유형: 같은 유형끼리는 한 스킬에 같이 못 꽂는다 (툴팁 'Category' 칸)
+  // 보조젬 유형: 툴팁 'Category' → PoB 젬 계열(gemFamily) 순. 둘 다 없으면 젬 이름 자체를 유형으로 봄(자체 규칙, 표시)
+  const supportType = name => {
+    const x = find(name, 'support_gem');
+    if (!x) return null;
+    const p = tipById.get(x.id)?.props?.Category;
+    if (p) return { en: p.en, ko: p.ko, src: p.src };
+    if (x.pob_gem?.gem_family) return { en: x.pob_gem.gem_family, ko: null, src: [src('catalog', x.id, 'pob_gem.gem_family'), ...(x.pob_gem.source_refs || [])] };
+    return { en: x.name.en, ko: x.name.ko, src: [src('catalog', x.id, 'name')], selfRule: '유형 칸이 없어 젬 이름을 유형으로 봄' };
+  };
+  const supportAttr = name => { const x = find(name, 'support_gem'); const p = x && tipById.get(x.id)?.props?.['Support Requirements']; return p ? { en: p.en, ko: p.ko, src: p.src } : null; };
+  const isLineage = name => tags(name).includes('Lineage');
+
+  // ── 4. 보조젬 판정: 붙는 조건(supports, '+'는 모두, '|'는 하나라도, '!'는 아님, '*'는 전부)과 제외 조건(PoB 후위식) ──
+  const exprOk = (expr, T) => !expr || expr === '*' || expr.split('|').some(alt => alt.split('+').every(t => (t[0] === '!' ? !T.has(t.slice(1)) : T.has(t))));
+  const rpnOk = (L, T) => {
+    const s = [];
+    for (const x of L || []) {
+      if (x === 'OR') { const b = s.pop(), a = s.pop(); s.push(!!(a || b)); }
+      else if (x === 'AND') { const b = s.pop(), a = s.pop(); s.push(!!(a && b)); }
+      else if (x === 'NOT') s.push(!s.pop());
+      else s.push(T.has(x));
+    }
+    return s.some(Boolean);
+  };
+  // types: 스킬 유형 목록(게임 자료 G.st) + 메카닉 태그·키워드. 메카닉 자료에 스킬 유형 칸이 없어 게임 자료 유형을 같이 씀 (근거에 표시)
+  // 스킬 자신의 유형: PoB 스킬 유형 + 태그 (키워드는 '쓸 수 있는 스킬' 같은 설명일 수 있어 뺌)
+  const ownTypes = name => { const x = find(name); return [...new Set([...(x?.pob_gem?.skill_types || []), ...tags(name)])]; };
+  const skillTypes = (name, gameTypes) => { const x = find(name); return new Set([...(gameTypes || []), ...(x?.pob_gem?.skill_types || []), ...tags(name), ...keywords(name)]); };
+  // 제외 조건은 스킬 자신의 유형만, 붙는 조건은 스킬이 부르는 것(소환수, 토템, 발동 타격)의 유형까지 본다 (PoB와 같음)
+  // 부여 스킬처럼 catalog에 유형 칸이 없으면 게임 자료 유형(gameTypes, subTypes)을 쓴다
+  const canSupport = (skillName, supName, gameTypes, subTypes) => {
+    const s = find(supName, 'support_gem');
+    if (!s) return { ok: false, why: '메카닉 자료에 없는 보조젬', src: [] };
+    const e = s.support_effects || {}, x = find(skillName), ty = x?.skill_types;
+    const own = new Set(ty ? ty.own : gameTypes || ownTypes(skillName));
+    const T = e.ignore_sub_types ? own : new Set([...own, ...((ty ? ty.sub : subTypes) || [])]);
+    const at = ty ? [src('catalog', x.id, 'skill_types')] : [];
+    if ((e.excludes || []).length && rpnOk(e.excludes, own)) return { ok: false, why: `제외 조건: ${e.excludes.join(' ')}`, src: [src('catalog', s.id, 'support_effects.excludes'), ...at] };
+    const ok = exprOk(e.supports, T);
+    return { ok, why: `붙는 조건 ${ok ? '맞음' : '안 맞음'}: ${e.supports}`, type: supportType(supName), src: [src('catalog', s.id, 'support_effects.supports'), ...at] };
+  };
+  // 같은 유형 중복 막기: 이미 고른 보조젬 유형과 겹치면 false
+  const typeClash = (picked, supName) => {
+    const t = supportType(supName)?.en;
+    return !!t && picked.some(p => supportType(p)?.en === t);
+  };
+
+  // ── 5. 메타 젬 규칙: 툴팁 옵션 줄에서 읽는다 (예: 종자 소환 "Can only use Melee Attacks, Warcries and Marks") ──
+  const TERM_EN = new Map(raw.terms.map(t => [low(t.canonical_name?.en), t.canonical_name?.en]));
+  const sing = w => { const l = low(w); return TERM_EN.get(l) || TERM_EN.get(l.replace(/ies$/, 'y')) || TERM_EN.get(l.replace(/es$/, '')) || TERM_EN.get(l.replace(/s$/, '')) || null; };
+  const metaRule = name => {
+    const x = find(name);
+    if (!x || !isMeta(name)) return null;
+    const t = tipById.get(x.id) || { m: [], d: [] };
+    const out = { name: x.name, only: [], weapon: null, noGearSkills: false, morePerSkill: null, levelOffset: null, lines: [], src: [] };
+    for (const row of t.m) {
+      const parts = row.en.split(/(?=Can only use|Cannot use)/);
+      for (const p of parts) {
+        const a = /^Can only use (.+?) Martial Weapons?$/i.exec(p.trim());
+        const b = /^Can only use (.+)$/i.exec(p.trim());
+        if (a) { out.weapon = { text: p.trim(), nonTalisman: /Non-Talisman/i.test(a[1]), melee: /Melee/i.test(a[1]) }; out.src.push(row.src); }
+        else if (b) {
+          for (const ph of b[1].split(/,\s*|\s+and\s+/)) { const need = ph.split(/\s+/).map(sing).filter(Boolean); if (need.length) out.only.push({ text: ph, need }); }
+          out.src.push(row.src);
+        } else if (/^Cannot use Skills granted by Equipment/i.test(p.trim())) { out.noGearSkills = true; out.src.push(row.src); }
+      }
+      const m = /deals (\d+)% more Damage for each different Skill .* past (\d+) seconds/i.exec(row.en);
+      if (m) { out.morePerSkill = { pct: +m[1], sec: +m[2] }; out.src.push(row.src); }
+      const lv = /is one level lower than you/i.test(row.en);
+      if (lv) { out.levelOffset = -1; out.src.push(row.src); }
+      out.lines.push(row.en);
+    }
+    return out;
+  };
+  // 메타 젬에 꽂을 수 있는 스킬인지
+  const canSocketMeta = (metaName, skillName, gameTypes) => {
+    const r = metaRule(metaName);
+    if (!r) return { ok: false, why: '메타 젬이 아님', src: [] };
+    if (r.noGearSkills && (grantedBy.get(low(skillName)) || []).some(z => z.type === 'item')) return { ok: false, why: '장비가 부여하는 스킬은 못 씀', src: r.src };
+    if (!r.only.length) return { ok: true, why: '제한 없음', src: r.src };
+    const T = skillTypes(skillName, gameTypes);
+    const hit = r.only.find(o => o.need.every(n => T.has(n)));
+    return { ok: !!hit, why: hit ? `허용: ${hit.text}` : `허용 종류(${r.only.map(o => o.text).join(', ')})에 없음`, src: r.src };
+  };
+
+  // ── 6. 부여 스킬 목록: 노드·장비가 주는 스킬, 태그와 근거 포함 ──
+  const granted = () => [...grantedBy.entries()].map(([k, from]) => {
+    const x = find(k);
+    return { name: x?.name?.en || from[0]?.skill || k, name_ko: x?.name?.ko || '', id: x?.id || null, kind: x?.kind || null, tags: x ? (tagsById.get(x.id) || []).map(t => t.en) : [], from };
+  });
+  const grantSources = name => grantedBy.get(low(name)) || [];
+  const nodeGrants = nodeId => grantsOf.get(nodeId) || [];
+
+  // ── 7. 패시브·장비·조건 ──
+  const node = key => (typeof key === 'number' || /^\d+$/.test(key) ? nodeByNum.get(Number(key)) : (nodeByName.get(low(key)) || [])[0]) || null;
+  const item = key => equipById.get(key) || raw.equipmentSources.find(e => low(e.name?.en) === low(key) || low(e.name?.ko) === low(key)) || null;
+  const itemEffects = id => raw.gearEffects.filter(g => g.source_item_id === id);
+  const condition = key => raw.conditions.find(c => c.id === key || c.condition === key || low(c.name) === low(key)) || null;
+
+  // ── 8. 맵·몬스터·환경 (시뮬레이션 기준: cowork/checkRule.md) ──
+  // 빌드 화면처럼 monster 묶음 없이 시작했으면 빈 값을 주지 않고 멈춘다
+  const envOf = () => {
+    const no = MECH_PARTS.monster.filter(k => !raw[k]);
+    if (no.length) throw new Error(`몬스터·맵 자료(mechanics-data-monster.js)를 읽지 않았어요: ${no.join(', ')}`);
+    return {
+      worldAreas: raw.worldAreas, waystoneMods: raw.waystoneMods, atlasPassives: raw.atlasPassives, monsterRules: raw.monsterRules,
+      monsterDetails: raw.monsterDetails, monsterModPool: raw.monsterModPool, monsterBases: raw.monsterBases, monsterLevels: raw.monsterLevels,
+      pinnacleBosses: raw.pinnacleBosses, shrines: raw.playerSources.filter(p => /shrine/i.test(p.kind || p.source_kind || p.group || p.id || ''))
+    };
+  };
+
+  // ── 9. 빈칸 목록: 연결이 끊긴 곳 (채워야 할 자료) ──
+  const gaps = () => {
+    const out = [];
+    for (const x of raw.catalog) {
+      const pg = x.pob_gem;
+      const noTag = !tagsFullOf(x).length;
+      if (x.kind === 'support_gem' && noTag) out.push(pg?.game_has_no_tags ? { type: '게임에 태그가 없는 보조젬(원본 그대로)', level: 'info', id: x.id, name: x.name, src: pg.source_refs } : { type: '태그 없는 보조젬', id: x.id, name: x.name });
+      if (x.kind === 'active_skill_gem' && noTag) out.push(pg?.game_has_no_tags ? { type: '게임에 태그가 없는 스킬젬(원본 그대로)', level: 'info', id: x.id, name: x.name, src: pg.source_refs } : { type: '태그 없는 스킬젬', id: x.id, name: x.name });
+      if (x.kind === 'support_gem' && supportType(x.name.en)?.selfRule) out.push({ type: '유형 칸이 없는 보조젬(젬 이름을 유형으로 봄, 자체 규칙)', level: 'self_rule', id: x.id, name: x.name });
+      if (pg?.kind === 'not_in_pob_source') out.push({ type: 'PoB 원본에 없는 항목(게임 자료에만 있음)', id: x.id, name: x.name, note: pg.note });
+      if (x.kind === 'ascendancy_or_passive_skill' && !(grantedBy.get(low(x.name?.en)) || []).length && !raw.grantedSkills.some(g => low(g.skill_name?.en) === low(x.name?.en) && (g.source_node_ids || []).length)) out.push({ type: '부여 출처를 찾지 못한 전직 부여 스킬', id: x.id, name: x.name });
+    }
+    for (const x of raw.catalog.filter(x => tagsFullOf(x).some(t => t.en === 'Meta')))
+      out.push({ type: '메타 젬 칸 수는 고정 자료가 없음(젬마다 다름)', level: 'info', id: x.id, name: x.name });
+    return out;
+  };
+
+  const stats = () => Object.fromEntries(Object.keys(FILE).map(k => [k, Array.isArray(raw[k]) ? raw[k].length : 0]));
+  return {
+    raw, FILE, src, find, entry, tags, tagsFull, tip, keywords, isMeta, isCompanion, isLineage, supportType, supportAttr,
+    exprOk, rpnOk, skillTypes, ownTypes, canSupport, typeClash, metaRule, canSocketMeta, granted, grantSources, nodeGrants,
+    node, item, itemEffects, condition, gaps, stats, byId, tipById, tagsById, nodeByNum,
+    get env() { return envOf(); }
+  };
+}
+makeMech.PARTS = MECH_PARTS;
+if (typeof module !== 'undefined') module.exports = makeMech;

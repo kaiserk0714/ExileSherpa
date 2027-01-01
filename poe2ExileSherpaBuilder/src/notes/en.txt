@@ -1,3 +1,10 @@
+# 1.76.1 | 2027-01-01 | Fix
+## Builds
+- Changed to a new engine that judges by the mechanics data
+- Whether a support gem fits a skill is now judged by the mechanics data
+## Summon Squire
+- Knight builds that take Esteemed Mentor now get the 5 Squire gem sockets filled automatically (gems you change yourself come first)
+- Fixed a skill used by the Squire being taken as the character's main skill when importing a Squire build from PoB
 # 1.76.0 | 2027-01-01 | Fix
 ## Builds
 - Fixed gear Spirit being assumed at 50-100 regardless of level (now capped to what items of that level can roll; quest Spirit first, gear only covers a worthwhile shortfall)

@@ -506,18 +506,24 @@ function makeImport(D, E, KO) {
           o.s3 ||= G.s3;
         }
       }
+    const hurts = g => g.c.m || g.c.p.some(p => p.bm || Object.keys(p.d).some(t => p.d[t][0].length) || Object.keys(p.dot).length),
+      // 방패·변신 공격: 추천 주력 목록에는 없지만 피해를 주는 캐릭터 공격
+      atk2 = g => g && !(g.sp > 0) && g.st.includes('Attack') && g.st.includes('Hit') && !g.st.some(t => ['Warcry', 'Mark', 'AppliesCurse', 'Banner'].includes(t)) && hurts(g);
     const ok = g =>
-        g && E.isMain(g) && (g.c.m || g.c.p.some(p => p.bm || Object.keys(p.d).some(t => p.d[t][0].length) || Object.keys(p.dot).length)),
+        g && E.isMain(g) && hurts(g),
       mg = gr[(+A(B, 'mainSocketGroup') || 1) - 1],
-      c0 = [
+      cand = [
         mg?.act[mg.main]?.g,
         ...(mg?.act || []).map(a => a.g),
         ...live.filter(g => g.full).flatMap(g => g.act.map(a => a.g)),
         ...[...live].sort((a, b) => b.sup.length - a.sup.length).flatMap(g => g.act.map(a => a.g))
-      ].filter(ok),
-      // 반려수가 쓰는 스킬은 캐릭터 주력 후보 뒤로 보낸다. 캐릭터 스킬 중에 주력이 없을 때만 반려수 스킬을 주력으로 둔다(M.mainComp로 표시)
+      ],
+      c0 = cand.filter(ok),
+      // 반려수가 쓰는 스킬은 캐릭터 주력으로 쓰지 않는다. 캐릭터에게 보통 주력이 없으면 방패·변신 공격에서 고르고,
+      // 그것도 없을 때만 반려수 스킬을 주력으로 둔다(M.mainComp로 표시)
       compSet = new Set(gr.filter(G => G.comp).flatMap(G => G.act.map(a => a.g))),
-      c = [...c0.filter(g => !compSet.has(g)), ...c0.filter(g => compSet.has(g))];
+      own = L => L.filter(g => !compSet.has(g)),
+      c = [own(c0), compSet.size ? own(cand.filter(atk2)) : [], c0].find(L => L.length) || [];
     if (!c.length) throw IMPE('피해를 주는 주력 스킬을 찾지 못했어요. PoB에서 주력 스킬을 넣고 다시 복사하세요.');
     M.main = c[0].n;
     M.mainComp = compSet.has(c[0]) ? M.comp?.meta || '' : '';

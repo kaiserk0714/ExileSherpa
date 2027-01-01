@@ -2223,16 +2223,21 @@ function makeEngine(D, ASC, SPI, M) {
     if (ok === undefined) z.set(s, (ok = M.canSupport(g.n, s.n, g.st, g.mt).ok));
     return ok;
   };
-  // 추천 전용: 장착은 되지만 조건을 만들 수 없어 효과가 없는 보조 젬을 뺀다. 새 조건은 여기에만 넣는다(cowork/checkRule.md)
-  const canUse = (g, s, asc, cold) => {
-    const d = s.d;
-    if (/Consum\w+ Darkness|spend Darkness|grant you Darkness/i.test(d) && asc !== 'Acolyte of Chayula') return false;
-    if (
-      /Freezing a target|Frozen (targets|enemies)|Consume Freeze|it Freezes|inflicts Freeze|Freeze it inflicts|effective at Freezing/i.test(d) &&
-      !(cold || g.st.includes('Cold'))
-    )
-      return false;
-    return !(/(Attack|cast) faster/i.test(d) && (g.st.includes('Triggered') || g.st.includes('InbuiltTrigger')));
+  // 추천 전용: 꽂을 수는 있지만 필요한 조건을 만들 수 없어 효과가 없는 보조 젬을 뺀다. 판정은 메카닉 자료로만 한다 (M.supportNeed)
+  // o: { el, team(teamConds 결과), picked(같이 꽂은 보조젬) }
+  const canUse = (g, s, o = {}) => M.supportNeed(g.n, s.n, { types: g.st, sub: g.mt, el: o.el, team: o.team, picked: (o.picked || []).filter(q => q !== s).map(q => q.n) }).ok;
+  // 주력 스킬 밖에서 생기는 조건: 다른 스킬, 정신력 스킬, 패시브, 전직 노드, 장비, 주얼
+  // me: 보조젬을 고르는 스킬. 그 스킬 자신을 뺀 나머지가 만드는 조건을 모은다 (없으면 주력 스킬)
+  const teamConds = (r, me = r.P?.g) => {
+    const C = new Set(), add = L => { for (const k of L) C.add(k); };
+    for (const z of [{ g: r.P?.g, sup: r.U?.main }, ...(r.F || []), ...(r.S?.use || [])]) if (z.g && z.g !== me && !z.off && !z.main) {
+      add(M.skillConds(z.g.n));
+      for (const q of [...(z.sup || []), ...(z.lin || [])]) add(M.find(q.s.n, 'support_gem')?.support_effects?.makes || []);
+    }
+    for (const i of [...(r.T?.order || []), ...(r.A?.order || [])]) add(M.nodeConds(i));
+    for (const e of r.E || []) for (const l of e.im ? e.im.lines || [] : (e.mods || []).map(m => m[0])) add(M.lineConds(l));
+    for (const q of r.J || []) for (const l of q.lines || []) add(M.lineConds(l));
+    return C;
   };
   function supScore(s, P, g) {
     let r = 0;
@@ -2351,7 +2356,7 @@ function makeEngine(D, ASC, SPI, M) {
       return D.P.filter(s => fits(g, s))
         .map(s => ({ s, v: supScore(s, P, g) }))
         .sort((a, b) => b.v - a.v);
-    const L = D.P.filter(s => (s.L || s.T > 0) && fits(g, s))
+    const L = D.P.filter(s => (s.L || s.T > 0) && fits(g, s) && canUse(g, s, { el: P.el }))
         .map(s => ({ s, v: supScore(s, P, g) }))
         .sort((a, b) => b.v - a.v),
       out = [],
@@ -3286,8 +3291,9 @@ function makeEngine(D, ASC, SPI, M) {
     if (/less damage|cannot|no longer/.test(t) && dmg) v -= 6;
     return v;
   }
-  function subSup(asc, g, mx, cold) {
-    const k = [g.n, mx || 0, asc, cold ? 1 : 0].join('|');
+  // team: 나머지 빌드가 만드는 조건(teamConds). 없으면 이 스킬과 같이 꽂은 보조젬만 본다
+  function subSup(asc, g, mx, cold, team) {
+    const k = [g.n, mx || 0, asc, cold ? 1 : 0, team ? [...team].sort() : ''].join('|');
     let q = memoS.get(k);
     if (q) return q;
     const dm = D.G.includes(g) && isMain(g) && !g.st.includes('Warcry') && !(g.sp > 0), // 전직·장비 스킬은 D.G에 없다
@@ -3296,14 +3302,20 @@ function makeEngine(D, ASC, SPI, M) {
         : null;
     const F = new Set(),
       sup = [],
-      C = D.P.filter(s => !s.L && s.T > 0 && fits(g, s) && canUse(g, s, asc, cold))
+      C = D.P.filter(s => !s.L && s.T > 0 && fits(g, s))
         .map(s => ({ s, v: subVal(g, s) + (P ? Math.min(40, supScore(s, P, g)) * PRAC(s) * 0.5 : 0) }))
         .sort((a, b) => b.v - a.v || b.s.T - a.s.T);
-    for (const z of C) {
-      const f = /exposure/i.test(z.s.n) ? 'expo' : z.s.f || z.s.n;
-      if (F.has(f) || z.v < 5 || sup.length >= (mx ? 10 : 5)) continue;
-      F.add(f);
-      sup.push({ s: z.s, v: z.v, pct: 0 });
+    // 앞에서 고른 보조젬이 조건을 만들어 주면 뒤의 것이 쓸 수 있으므로, 더 고를 것이 없을 때까지 처음부터 다시 본다
+    for (let more = 1; more && sup.length < (mx ? 10 : 5); ) {
+      more = 0;
+      for (const z of C) {
+        const f = /exposure/i.test(z.s.n) ? 'expo' : z.s.f || z.s.n;
+        if (F.has(f) || z.v < 5 || !canUse(g, z.s, { el: cold ? { cold: 1 } : null, team, picked: sup.map(q => q.s) })) continue;
+        F.add(f);
+        sup.push({ s: z.s, v: z.v, pct: 0 });
+        more = 1;
+        break;
+      }
     }
     q = { sup, lin: [], inner: [], sn: sup.length ? 1 : 0, own: 1, sa: '' };
     memoS.set(k, q);
@@ -3324,6 +3336,20 @@ function makeEngine(D, ASC, SPI, M) {
               : /^Elemental Focus/.test(s.n)
                 ? 0.8
                 : 1;
+  // 만들어진 빌드 r에서 스킬 g에 추천하는 보조젬. 빌드를 만들 때와 화면 추천이 모두 이것을 쓴다
+  const subSupOf = (r, g, mx, cold) => subSup(r.o.asc, g, mx, cold || r.P.el.cold > 0, teamConds(r, g));
+  // 보조 스킬이 서로 만들어 주는 조건까지 보고 보조젬을 다시 고른다. 더 바뀌지 않을 때까지 한다
+  function refitSup(R) {
+    const key = z => (z.sup || []).map(q => q.s.n).join(), L = [...R.F, ...R.S.use, ...R.S.add].filter(z => !z.main);
+    for (let i = 0, ch = 1; ch && i < 6; i++) {
+      ch = 0;
+      for (const z of L) {
+        const k = key(z);
+        Object.assign(z, subSupOf(R, z.g));
+        if (key(z) !== k) ch = 1;
+      }
+    }
+  }
   function subSup0(asc, g, mx) {
     const A = J.a[asc] && J.a[asc][g.n],
       js = J.s || { a: {}, g: {} },
@@ -3571,6 +3597,7 @@ function makeEngine(D, ASC, SPI, M) {
     // 역할 칸 보조 스킬을 덧붙인다
     if (!(P.U && P.U.e)) R.F = [...R.F, ...friendsRole(P, R.F).map(wsub)];
     slotCap(R, o);
+    refitSup(R);
     return R;
   }
   // 스킬 창(G)의 스킬 칸: 기본 9칸, 전직 노드의 '스킬 슬롯 N개 추가'만큼 늘어난다. 주력 + 보조 스킬 + 정신력 스킬이 넘으면
@@ -3774,7 +3801,9 @@ function makeEngine(D, ASC, SPI, M) {
     FRIEND,
     SPI: sp,
     subSup,
+    subSupOf,
     canUse,
+    teamConds,
     tree,
     usage,
     pctOf,

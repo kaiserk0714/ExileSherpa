@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const SRC = path.resolve(__dirname, '../..'), ENG = require('../../engine/load.js');
 Object.assign(global, ENG.loadEngine());
 const M = makeMech(ENG.loadMechanics(path.resolve(SRC, '../dist')));
-const D = JSON.parse(fs.readFileSync(path.join(SRC, 'data/data.json'), 'utf8'))[0];
+const D = require(path.join(SRC, 'engine', 'load.js')).loadData();
 D.G0 = D.G; D.G = [...D.G, ...(D.GR || [])]; addGranted(D, M);
 const E = makeEngine(D, D.ASC, D.SPI, M), K = makeCalc(D, E);
 K.dfn = makeDef(D, E); E.opt.pickSup = K.pickSup; E.opt.nodeVal = K.nodeVal; E.opt.objective = K.objective;

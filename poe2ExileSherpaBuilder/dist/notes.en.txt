@@ -1,3 +1,13 @@
+# 1.76.2 | 2027-01-01 | Fix
+## Support recommendations
+- Whether the build can create what a support needs (Ignite, Freeze, Rage, Armour Break and so on) is now judged by the mechanics data
+- Fixed supports with no effect, because their condition could not be created, being recommended for warcries, curses and other helper skills
+- Fixed supports that trigger on Freezing or Igniting being classed as creating that state
+- Fixed supports that use Darkness being recommended only for Acolyte of Chayula
+## Summon Squire
+- Companion, Minion and Allies in your Presence effects from passives, ascendancy, gear and jewels now all count for the Squire
+- Fixed damage gained as extra damage not reaching the Squire
+- Automatic Squire gems are now chosen with your companion effects included
 # 1.76.1 | 2027-01-01 | Fix
 ## Builds
 - Changed to a new engine that judges by the mechanics data

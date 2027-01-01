@@ -66,6 +66,9 @@ def parts(n):
     return r, ' '.join(a.get('d') or [])
 
 
+REV = json.load(open(H + '/support-fx-review.json')); REV.pop('_')
+base = lambda n: re.sub(r' (?:I|II|III|IV|V)$', '', n)
+used = set()
 OUT = {}
 for p in D['P']:
     pr, dk = parts(p['n'])
@@ -88,9 +91,14 @@ for p in D['P']:
         z['m'].pop(k, None)
     for k in set(z['m']) & set(z['u']):  # 같은 조건을 키우기만 하는 보조젬이 대부분이라, PoB 수치로 확인되지 않은 '만듦'은 뺀다
         if not any(x.startswith('PoB ') for x in z['m'][k]): z['m'].pop(k)
-    OUT[p['n']] = {'id': p['id'], 'ko': p['k'], 'e': p['e'], 'family': p['f'], 'to': rpn(p['q']), 'not': p['x'], **({'im': 1} if p.get('im') else {}),
+    rv = REV.get(p['n']) or REV.get(base(p['n']))  # 검수표가 문구 규칙보다 먼저다
+    if rv:
+        used.add(p['n'] if p['n'] in REV else base(p['n']))
+        z['m'], z['u'] = {k: ['검수'] for k in rv['m']}, {k: ['검수'] for k in rv['u']}
+    OUT[p['n']] = {'id': p['id'], 'ko': p['k'], 'e': p['e'], 'family': p['f'], 'to': rpn(p['q']), 'not': p['x'], **({'im': 1} if p.get('im') else {}), **({'all': 1} if rv and rv.get('all') else {}),
                    **{k: sorted(v) for k, v in z.items() if v}, 'd': p['d'], 'dk': dk, 'parts': pr}
 
+assert used == set(REV), ('검수표에만 있는 이름', set(REV) - used)
 json.dump(OUT, open(SRC + 'data/pob-mods/support-fx.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 if __name__ == '__main__':
     from collections import Counter

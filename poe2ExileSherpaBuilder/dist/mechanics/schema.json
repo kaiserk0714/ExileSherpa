@@ -1661,6 +1661,10 @@
             "ignore_sub_types": {
               "type": "boolean"
             },
+            "uses_all": {
+              "type": "boolean",
+              "description": "true면 uses가 모두 있어야 효과가 남, false면 하나라도"
+            },
             "makes": {
               "type": "array",
               "items": {

@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const SRC = path.resolve(__dirname, '../..'), DIST = path.resolve(SRC, '../dist');
 const makeMech = require('../../engine/mech.js');
 const { loadMechanics } = require('../../engine/load.js');
-const D = JSON.parse(fs.readFileSync(path.join(SRC, 'data/data.json'), 'utf8'))[0];
+const D = require(path.join(SRC, 'engine', 'load.js')).loadData();
 const M = makeMech(loadMechanics(DIST));
 // 기준: PoB calcLib.canGrantedEffectSupportActiveSkill과 같은 순서 계산
 const rpn = (L, T) => {

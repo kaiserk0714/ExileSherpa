@@ -64,7 +64,7 @@ function manual() {
     const g = D.G.find(g => g.n === n);
     if (!g || g === r.P.g || [...r.F, ...r.S.use].some(z => z.g === g)) continue;
     const o = r.S.add.find(z => z.g === g && !z.main),
-      z = { ...(o || { g, k: '', c: g.sp, ...E.subSup(S.asc, g) }), ak: 1 };
+      z = { ...(o || { g, k: '', c: g.sp, ...E.subSupOf(r, g) }), ak: 1 };
     r.S.add = r.S.add.filter(q => q !== o);
     (g.sp > 0 ? r.S.use : r.F).push(z);
   }
@@ -138,7 +138,7 @@ function recSkL() {
   return [...M]
     .map(([g, p]) => {
       const on = have.has(g),
-        z = { g, k: '', c: g.sp, sup: [], lin: [], ...E.subSup(S.asc, g) },
+        z = { g, k: '', c: g.sp, sup: [], lin: [], ...E.subSupOf(r, g) },
         d = on
           ? (() => {
               const v = X ? X.gain(s => s.n === '버프' && s.id === g.n) : [0, 0];

@@ -483,7 +483,7 @@ function subRecL(z) {
     cold =
       r.P.el.cold > 0 ||
       (z.g.st.includes('Attack') && !!IM && Object.values(IM.slots).some(s => s.lines.some(l => /(Adds|Gain).*Cold/i.test(l)))),
-    J = E.subSup(S.asc, z.g, 16, cold),
+    J = E.subSupOf(r, z.g, 16, cold),
     full = cur.length >= 5,
     cr = /^(Infernal|Seismic) Cry$/.test(z.g.n),
     L = [...J.sup, ...J.lin]

@@ -118,7 +118,8 @@ function makeAdvise(D, E, K, Z, RO) {
       M = new Map(),
       u = r.P.U && r.P.U.s;
     for (const z of [...(r.R0 || r).U.main, ...(r.R0 || r).U.alt, ...r.U.lin]) M.set(z.s, z.pct || 0);
-    const ok = s => E.fits(r.P.g, s) && E.canUse(r.P.g, s, r.o.asc, r.P.el.cold > 0);
+    const team = E.teamConds(r),
+      ok = s => E.fits(r.P.g, s) && E.canUse(r.P.g, s, { el: r.P.el, team, picked: r.U.main.map(z => z.s) });
     if (u)
       for (const [n, p] of u.g) {
         const s = D.P.find(q => q.n === n);

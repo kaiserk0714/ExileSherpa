@@ -16,7 +16,7 @@ const T0 = Date.now(), LIM = +LIMIT * 1000;
 // 전직마다 꼭 찍을 노드(사람이 정한 빌드 방향). 나이트: 존경받는 스승(종자 소환)
 const PIN = { Knight: ['Esteemed Mentor'] }[ASC] || null;
 
-const D = JSON.parse(fs.readFileSync(path.join(SRC, 'data/data.json'), 'utf8'))[0];
+const D = require(path.join(SRC, 'engine', 'load.js')).loadData();
 D.G0 = D.G;
 D.G = [...D.G, ...(D.GR || [])];
 // 엔진은 engine/files.txt 순서로, 메카닉 자료를 먼저 읽는다

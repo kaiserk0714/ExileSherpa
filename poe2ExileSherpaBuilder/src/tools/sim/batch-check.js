@@ -7,7 +7,7 @@ const SRC = path.resolve(__dirname, '../..'), DIST = path.resolve(SRC, '../dist'
 const N = +(process.argv[2] || 30), SEED = +(process.argv[3] || 1);
 const jl = f => fs.readFileSync(path.join(MECH, f), 'utf8').trim().split('\n').map(l => JSON.parse(l));
 
-const D = JSON.parse(fs.readFileSync(path.join(SRC, 'data/data.json'), 'utf8'))[0];
+const D = require(path.join(SRC, 'engine', 'load.js')).loadData();
 D.G0 = D.G;
 D.G = [...D.G, ...(D.GR || [])];
 // 엔진은 engine/files.txt 순서로, 메카닉 자료를 먼저 읽는다

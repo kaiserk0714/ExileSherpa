@@ -349,7 +349,7 @@ function makeSets(D, E, K) {
     }
     if (util(c.g) && !(M && M.act.get(c.g.n))) {
       const z = r.F.find(z => z.g === c.g),
-        q = z && z.sup ? z : E.subSup(r.o.asc, c.g);
+        q = z && z.sup ? z : E.subSupOf(r, c.g);
       r2.U = { ...r2.U, main: [...q.sup, ...(q.lin || [])].slice(0, 5).map(z => ({ s: z.s, v: 0, pct: z.pct })), alt: [], lin: [] };
     } else if (!M) {
       // 화면에 보이는 보조 젬과 세트 2 계산, 내보내기가 같은 젬을 쓴다

@@ -2092,7 +2092,7 @@ function makeCalc(D, E) {
           : pick(cand, n);
       if (sel.length < n) {
         const F = new Set(sel.map(z => z.s.f));
-        const more = D.P.filter(s => !s.L && s.T > 0 && s.T <= t && !F.has(s.f) && E.fits(g, s))
+        const more = D.P.filter(s => !s.L && s.T > 0 && s.T <= t && !F.has(s.f) && E.fits(g, s) && E.canUse(g, s, { el: r.P.el, team: E.teamConds(r), picked: sel.map(z => z.s) }))
           .map(s => ({ s, v: E.supScore(s, r.P, g), pct: 0 }))
           .filter(z => z.v > 8)
           .sort((a, b) => b.v - a.v)
@@ -2143,11 +2143,14 @@ function makeCalc(D, E) {
     const { S, W } = sources(r, o, nodes),
       base = S.flatMap(s => s.L);
     const f = L => Math.max(...ps.map(p => mix(run(r, o, L, W, p, false).dps, run(r, o, L, W, p, true).dps, 0.26)));
-    const C = D.P.filter(s => !s.L && s.T > 0 && E.fits(r.P.g, s) && E.canUse(r.P.g, s, r.o.asc, r.P.el.cold > 0))
+    const team = E.teamConds(r),
+      can = (s, L) => E.canUse(r.P.g, s, { el: r.P.el, team, picked: L.map(q => q.s) });
+    const C = D.P.filter(s => !s.L && s.T > 0 && E.fits(r.P.g, s))
         .map(s => ({ s, v: E.supScore(s, r.P, r.P.g), M: supMods(s, r.P) }))
         .map(z => ({ ...z, cd: z.M.some(m => m.c) && !z.M.some(m => !m.c && m.v > 0) }))
         .filter(z => z.v > 3)
         .sort((a, b) => b.v - a.v)
+        .filter((z, i, A) => can(z.s, []) || A.some(q => q !== z && can(z.s, [q]))) // 혼자 되거나, 다른 보조젬 하나가 조건을 만들어 주는 것
         .slice(0, 26),
       F = new Set(),
       out = [];
@@ -2165,7 +2168,9 @@ function makeCalc(D, E) {
         if (
           F.has(fm) ||
           (z.cd && out.filter(q => q.cd).length >= 1 && out.length < 5) ||
-          (/Attunement/.test(z.s.n) && out.some(q => /Attunement/.test(q.s.n)))
+          (/Attunement/.test(z.s.n) && out.some(q => /Attunement/.test(q.s.n))) ||
+          !can(z.s, out) ||
+          out.some(q => !can(q.s, [...out, z])) // 이 젬이 막는 조건 때문에 앞에서 고른 젬이 못 쓰게 되면 안 됨
         )
           continue;
         const g = (f([...L, ...z.M]) / cur - 1) * E.PRAC(z.s),
@@ -2183,7 +2188,9 @@ function makeCalc(D, E) {
         cur = f(L);
       }
     }
-    return { main: out.slice(0, 5), alt: out.slice(5, 8), lin: keep.lin };
+    // 앞 5개만 실제로 꽂으므로, 뒤쪽 대안이 만들어 주던 조건에 기대지 않는지 다시 본다
+    const main = out.slice(0, 5).filter((z, i, A) => can(z.s, A));
+    return { main, alt: out.slice(5, 8).filter(z => can(z.s, main)), lin: keep.lin.filter(z => can(z.s, main)) };
   }
   // 옵션 묶음 하나를 더했을 때의 가치: DPS 증가율 + 방어·유틸 점수
   function nodeVal(r, lineScore, o1) {

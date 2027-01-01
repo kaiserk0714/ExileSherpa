@@ -20,5 +20,11 @@ function loadMechanics(dist) {
   }
   return box.window.MECHANICS_DATA;
 }
+// 게임 자료. 사이트(dist/data.json)와 같게 종자 기본값(D.SQ)을 붙인다 (build.sh와 같음)
+const loadData = () => {
+  const d = path.join(DIR, '../data'), D = JSON.parse(fs.readFileSync(path.join(d, 'data.json'), 'utf8'))[0];
+  D.SQ = JSON.parse(fs.readFileSync(path.join(d, 'squire.json'), 'utf8'));
+  return D;
+};
 const engineHash = () => require('crypto').createHash('sha1').update(FILES.map(f => fs.readFileSync(path.join(DIR, f + '.js'), 'utf8')).join('\n')).digest('hex').slice(0, 8);
-module.exports = { FILES, loadEngine, loadMechanics, engineHash };
+module.exports = { FILES, loadEngine, loadMechanics, loadData, engineHash };

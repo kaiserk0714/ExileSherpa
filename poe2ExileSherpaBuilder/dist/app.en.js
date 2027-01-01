@@ -303,7 +303,8 @@ const DURL = AT + 'data.json?v=ce18784a';
 const keepSig = all =>
   [...document.scripts]
     .map(s => s.src.split('/').pop())
-    .filter(s => /^(engine|calc|sets|resist|roles|advise|spirit|def)\.js/.test(s) || (all && /^(app|import)/.test(s)))
+    // 화면 코드(app)와 boot만 빼고 엔진 파일과 메카닉 자료가 바뀌면 모두 새로 계산한다
+    .filter(s => /\.js\?v=/.test(s) && (all || !/^(app|boot)/.test(s)))
     .join() +
   DURL +
   E.opt.rate;
@@ -348,7 +349,7 @@ async function boot() {
   // 게임 패치·자료 날짜는 빌드 때 채워서 자료를 받기 전부터 같은 자리에 보인다
   $('ver').innerHTML = `Game patch ${'1.0.1'}<br>Data ${'2026-12-24'}`;
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]),
-    pre = fetch(AT + 'made.json?v=59c256c2')
+    pre = fetch(AT + 'made.json?v=535196b1')
       .then(q => q.json())
       .catch(() => []);
   try {
@@ -4716,7 +4717,7 @@ function manual() {
     const g = D.G.find(g => g.n === n);
     if (!g || g === r.P.g || [...r.F, ...r.S.use].some(z => z.g === g)) continue;
     const o = r.S.add.find(z => z.g === g && !z.main),
-      z = { ...(o || { g, k: '', c: g.sp, ...E.subSup(S.asc, g) }), ak: 1 };
+      z = { ...(o || { g, k: '', c: g.sp, ...E.subSupOf(r, g) }), ak: 1 };
     r.S.add = r.S.add.filter(q => q !== o);
     (g.sp > 0 ? r.S.use : r.F).push(z);
   }
@@ -4790,7 +4791,7 @@ function recSkL() {
   return [...M]
     .map(([g, p]) => {
       const on = have.has(g),
-        z = { g, k: '', c: g.sp, sup: [], lin: [], ...E.subSup(S.asc, g) },
+        z = { g, k: '', c: g.sp, sup: [], lin: [], ...E.subSupOf(r, g) },
         d = on
           ? (() => {
               const v = X ? X.gain(s => s.n === '버프' && s.id === g.n) : [0, 0];
@@ -12602,7 +12603,7 @@ function subRecL(z) {
     cold =
       r.P.el.cold > 0 ||
       (z.g.st.includes('Attack') && !!IM && Object.values(IM.slots).some(s => s.lines.some(l => /(Adds|Gain).*Cold/i.test(l)))),
-    J = E.subSup(S.asc, z.g, 16, cold),
+    J = E.subSupOf(r, z.g, 16, cold),
     full = cur.length >= 5,
     cr = /^(Infernal|Seismic) Cry$/.test(z.g.n),
     L = [...J.sup, ...J.lin]
@@ -28014,7 +28015,7 @@ const SQS = [
   SQ = { k: 'w1', t: 'u', q: '', sel: 0, pc: 1 };
 // 직접 고르거나 불러온 젬(S.sq)이 없으면 엔진이 짠 구성(Companion.plan)을 쓴다. 불러온 빌드와 가이드에는 넣지 않는다
 const sqAuto = () => {
-  const p = S.sq || IM || GM || sqWhy() ? null : Companion.plan({ D, E, K, M: MECH }, r);
+  const p = S.sq || IM || GM || sqWhy() ? null : Companion.plan(sqCtx(), sqR(), { uni: WU });
   return p && { gems: [...p.skills, ...p.sups], m: p.main };
 };
 const sq = () => ({ g: {}, gems: [], ...(S.sq || sqAuto() || {}) }),
@@ -28046,60 +28047,21 @@ const sqName = z => {
   const u = sqUni(z);
   return u ? gn(u) : z ? T(KOI?.B[z.b]?.[0], z.b) : '';
 };
-// 내 패시브, 전직, 장비에서 동료와 소환수에게 걸리는 줄을 종자 것으로 바꾼다
-function sqAlly() {
-  const L = [];
-  for (const i of nodes) for (const s of E.N.get(i).s) L.push(D.S[s][0]);
-  for (const i of r.A.order) for (const s of E.AN[S.asc].get(i)?.s || []) L.push(D.S[s][0]);
-  for (const s of r.E) {
-    const u = WU[s.id],
-      im = imOf(s, u);
-    L.push(...(im ? im.lines : u ? u.m.map(i => D.S[i][0]) : s.mods.map(m => m[0])));
-  }
-  const re = /^(?:Minions|Companions|Allies in your Presence) (?:have |has |deal |gain )?/i;
-  return L.filter(l => re.test(l)).map(l => l.replace(re, '').replace(/^(\S+ to \S+) added Attack (\w+) Damage$/i, 'Adds $1 $2 Damage'));
-}
-// 능력치: 소환 젬 레벨 값 + 퀄리티 + 넣은 젬마다(단일 능력치 젬은 2배) + 장비
-function sqStat(z = sq()) {
-  const Q = D.SQ,
-    lv = Math.max(1, S.lv - Q.lvOff),
-    glv = Math.min(Q.maxLv, Math.max(1, Q.lv.filter(x => x[0] <= S.lv).length)),
-    a = [0, 1, 2].map(() => Q.lv[glv - 1][1] + (S.lv >= 65 ? 20 : 0));
-  for (const n of z.gems) {
-    const g = sqSkill(n),
-      s = sqSup(n);
-    if (g) {
-      const used = g.r.filter(Boolean).length;
-      g.r.forEach((v, i) => v && (a[i] += used === 1 ? Q.per * 2 : Q.per));
-    } else if (s && s.c >= 1 && s.c <= 3) a[s.c - 1] += Q.per * 2;
-  }
-  const res = [Q.res, Q.res, Q.res];
-  for (const [k] of SQS)
-    for (const l of sqLines(z.g[k])) {
-      const t = midl(l);
-      let m;
-      if ((m = t.match(/^\+(\d+) to (Strength|Dexterity|Intelligence|all Attributes)$/i)))
-        [0, 1, 2].forEach(i => (/all/i.test(m[2]) || 'SDI'[i] === m[2][0].toUpperCase()) && (a[i] += +m[1]));
-      if ((m = t.match(/^\+(\d+)% to (Fire|Cold|Lightning|all Elemental) Resistances?$/i)))
-        [0, 1, 2].forEach(i => (/all/i.test(m[2]) || 'FCL'[i] === m[2][0].toUpperCase()) && (res[i] += +m[1]));
-    }
-  if (nodes.some(i => E.N.get(i).n === 'Sturdy Ally')) a[0] += Math.round(r.at3?.str || 0);
-  return { lv, a, res };
-}
-// 종자 DPS. 공격 계산식에 종자의 장비와 젬만 넣고, 내 패시브는 동료용 줄만 쓴다
+// 계산은 엔진(engine/companion.js)이 한다. 화면은 종자에게 끼운 장비와 젬만 넘긴다
+const sqCtx = () => ({ D, E, K, M: MECH }),
+  sqR = () => ({ ...r, T: { ...r.T, order: nodes } }),
+  sqGear = z => SQS.map(([k]) => sqLines(z.g[k]).map(midl));
+const sqStat = (z = sq()) => Companion.stat(sqCtx(), sqR(), { gems: z.gems, gear: sqGear(z), uni: WU });
 function sqCalc(z = sq()) {
   const skills = z.gems.map(sqSkill).filter(g => g && sqCan(g)),
     atk = skills.filter(sqAtk),
     g = atk.find(g => g.n === z.m) || atk[0];
   if (!g) return { no: 'Add a melee attack to the Squire gems to see DPS' };
-  const w = z.g.w1,
-    key = sqKey(w);
+  const key = sqKey(z.g.w1);
   if (!key) return { no: 'Equip a main weapon to see DPS' };
   const kind = WKC[key];
   if (!E.weaponsFor(g, 'Duelist', S.asc).includes(kind)) return { no: 'The main attack cannot be used with this weapon', g };
   const dual = !sqTwo(key) && !!sqKey(z.g.w2),
-    o = { ...r.o, lv: Math.max(1, r.o.lv - D.SQ.lvOff), main: D.G.indexOf(g), weapon: kind, im: { du: dual, sh: false } },
-    P = E.profile(o),
     uni = {},
     slots = [];
   for (const [k, id, name] of SQS) {
@@ -28108,40 +28070,26 @@ function sqCalc(z = sq()) {
     const u = sqUni(it),
       b = u ? u.b : it.b;
     if (u) uni[id] = u;
-    slots.push({
-      id,
-      name,
-      key: sqKey(it),
-      base: [b, KOI?.B[b]?.[0] || b],
-      mods: u ? [] : (it.x || []).flat().map(l => [l, l]),
-      uni: []
-    });
+    slots.push({ id, name, key: sqKey(it), base: [b, KOI?.B[b]?.[0] || b], mods: u ? [] : (it.x || []).flat().map(l => [l, l]), uni: [] });
   }
-  const at = sqStat(z),
-    ally = sqAlly(),
-    q = {
-      ...r,
-      o,
-      P,
-      E: slots,
-      J: [],
-      fx: [],
-      bl: ally.length ? ally : null,
-      U: { main: z.gems.map(sqSup).filter(s => s && !s.L && E.fits(g, s)).map(s => ({ s, v: 0, pct: 0 })), alt: [], lin: [] },
-      S: { ...r.S, use: [] },
-      F: skills.filter(x => x !== g && !sqAtk(x)).map(x => ({ g: x, sup: [], lin: [] })),
-      A: { order: [], pick: () => null, hide: [] },
-      at3: { str: at.a[0], dex: at.a[1], int: at.a[2], life: 0, mana: 0 },
-      IM: null,
-      pk: null,
-      cry: null,
-      gl: 0,
-      nch: 0
-    };
-  const x = K.calc(q, { boss: S.boss, q: S.q, uni }, []);
+  const R = sqR(),
+    al = Companion.allies(sqCtx(), R, { uni: WU }),
+    { x } = Companion.attack(sqCtx(), R, {
+      g,
+      weapon: kind,
+      slots,
+      uni,
+      du: dual,
+      al,
+      gear: sqGear(z),
+      gems: z.gems,
+      sups: z.gems.map(sqSup).filter(s => s && !s.L && E.fits(g, s)),
+      helpers: skills.filter(x => x !== g && !sqAtk(x)),
+      opt: { boss: S.boss, q: S.q }
+    });
   if (!x) return { no: 'This skill is not calculated yet', g };
-  const m = 1 + (D.SQ.dm / 100) * skills.length;
-  return { g, a: x.a.dps * m, b: x.b.dps * m };
+  const m = Companion.moreOf(Companion.companionOf(sqCtx(), R)?.rule, skills.length);
+  return { g, a: x.a.dps * m, b: x.b.dps * m, al };
 }
 // ---- 장비 창
 const SD = document.createElement('dialog');

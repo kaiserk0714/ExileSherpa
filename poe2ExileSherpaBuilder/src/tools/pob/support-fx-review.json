@@ -1,0 +1,328 @@
+{
+ "_": "보조젬 조건 검수표. 문구 규칙(condtext.py)이 거꾸로 읽은 것을 게임 설명을 직접 읽고 바로잡은 값. 이름은 단계(I~V)를 뺀 계열 이름. m 만드는 조건, u 필요한 조건, all이 1이면 u가 모두 있어야 함(없으면 하나라도)",
+ "Frost Nexus": {
+  "m": [
+   "gr_chill"
+  ],
+  "u": [
+   "freeze"
+  ]
+ },
+ "Shock Conduction": {
+  "m": [],
+  "u": [
+   "shock"
+  ]
+ },
+ "Neural Overload": {
+  "m": [],
+  "u": [
+   "electrocute"
+  ]
+ },
+ "Perpetual Charge": {
+  "m": [],
+  "u": []
+ },
+ "Charge Profusion": {
+  "m": [],
+  "u": []
+ },
+ "Corrosion": {
+  "m": [
+   "armbreak"
+  ],
+  "u": [
+   "poison"
+  ]
+ },
+ "Bursting Plague": {
+  "m": [],
+  "u": [
+   "poison"
+  ]
+ },
+ "Stormfire": {
+  "m": [],
+  "u": [
+   "shock",
+   "ignite"
+  ],
+  "all": 1
+ },
+ "Electrocute": {
+  "m": [
+   "electrocute"
+  ],
+  "u": []
+ },
+ "Eonyr's Thunder": {
+  "m": [
+   "electrocute"
+  ],
+  "u": []
+ },
+ "Combustion": {
+  "m": [],
+  "u": [
+   "ignite"
+  ]
+ },
+ "Innervate": {
+  "m": [],
+  "u": [
+   "shock",
+   "electrocute"
+  ]
+ },
+ "Escalating Poison": {
+  "m": [],
+  "u": [
+   "poison"
+  ]
+ },
+ "Armour Demolisher": {
+  "m": [],
+  "u": [
+   "armbreak"
+  ]
+ },
+ "Uruk's Smelting": {
+  "m": [],
+  "u": [
+   "armbreak"
+  ]
+ },
+ "Cold Exposure": {
+  "m": [
+   "exposure"
+  ],
+  "u": [
+   "freeze"
+  ]
+ },
+ "Ailith's Chimes": {
+  "m": [
+   "power"
+  ],
+  "u": [
+   "combo"
+  ]
+ },
+ "Compound Fracture": {
+  "m": [],
+  "u": [
+   "hstun",
+   "bleed"
+  ],
+  "all": 1
+ },
+ "Break Endurance": {
+  "m": [
+   "endurance"
+  ],
+  "u": [
+   "armbreak"
+  ]
+ },
+ "Meginord's Pride": {
+  "m": [],
+  "u": [
+   "glory"
+  ]
+ },
+ "Rusted Spikes": {
+  "m": [],
+  "u": [
+   "pin",
+   "bleed"
+  ],
+  "all": 1
+ },
+ "Tacati's Ire": {
+  "m": [],
+  "u": [
+   "poison",
+   "rage"
+  ],
+  "all": 1
+ },
+ "Arakaali's Lust": {
+  "m": [],
+  "u": [
+   "poison"
+  ]
+ },
+ "Coursing Current": {
+  "m": [],
+  "u": [
+   "shock",
+   "electrocute"
+  ]
+ },
+ "Lunar Bombardment": {
+  "m": [],
+  "u": [
+   "frenzy"
+  ]
+ },
+ "Greatwolf's Bane": {
+  "m": [],
+  "u": [
+   "endurance"
+  ]
+ },
+ "Brittle Armour": {
+  "m": [
+   "armbreak"
+  ],
+  "u": [
+   "freeze"
+  ]
+ },
+ "Prototype Seventeen": {
+  "m": [],
+  "u": [
+   "rage"
+  ]
+ },
+ "Breachlord's Rift": {
+  "m": [
+   "armbreak"
+  ],
+  "u": [
+   "freeze",
+   "electrocute"
+  ]
+ },
+ "Bloodthirst": {
+  "m": [
+   "rage"
+  ],
+  "u": [
+   "bleed"
+  ]
+ },
+ "Gouge": {
+  "m": [],
+  "u": [
+   "bleed"
+  ]
+ },
+ "Unstable Ground": {
+  "m": [],
+  "u": [
+   "jagged"
+  ]
+ },
+ "Inner Rage": {
+  "m": [
+   "rage"
+  ],
+  "u": [
+   "darkness"
+  ]
+ },
+ "Dark Torture": {
+  "m": [],
+  "u": [
+   "darkness"
+  ]
+ },
+ "Conceal": {
+  "m": [
+   "darkness"
+  ],
+  "u": []
+ },
+ "Break Posture": {
+  "m": [
+   "daze"
+  ],
+  "u": [
+   "armbreak"
+  ]
+ },
+ "Spar": {
+  "m": [],
+  "u": []
+ },
+ "Styrn's Mountain": {
+  "m": [],
+  "u": []
+ },
+ "Overextend": {
+  "m": [],
+  "u": []
+ },
+ "Tul's Stillness": {
+  "m": [
+   "freeze"
+  ],
+  "u": []
+ },
+ "Chaotic Freeze": {
+  "m": [
+   "freeze"
+  ],
+  "u": []
+ },
+ "Olroth's Hubris": {
+  "m": [
+   "freeze"
+  ],
+  "u": []
+ },
+ "Warm Blooded": {
+  "m": [],
+  "u": []
+ },
+ "Cool Headed": {
+  "m": [],
+  "u": []
+ },
+ "Strong Hearted": {
+  "m": [],
+  "u": []
+ },
+ "From the Icy Brink": {
+  "m": [],
+  "u": []
+ },
+ "Retaliate": {
+  "m": [],
+  "u": []
+ },
+ "Jagged Ground": {
+  "m": [
+   "jagged"
+  ],
+  "u": [
+   "endurance"
+  ]
+ },
+ "Frostfire": {
+  "m": [],
+  "u": [
+   "freeze",
+   "ignite"
+  ],
+  "all": 1
+ },
+ "Admixture": {
+  "m": [],
+  "u": [
+   "bleed",
+   "poison"
+  ],
+  "all": 1
+ },
+ "Syzygy": {
+  "m": [],
+  "u": [
+   "ignite",
+   "armbreak"
+  ],
+  "all": 1
+ }
+}

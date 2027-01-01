@@ -66,7 +66,7 @@ function makeMech(raw, use = 'sim') {
   const nodeByNum = new Map(), nodeByName = new Map();
   for (const n of raw.passiveNodes) {
     const num = n.raw?.skill ?? Number(n.source_key);
-    if (num != null) nodeByNum.set(Number(num), n);
+    for (const i of [num, ...(n.node_ids || [])]) if (i != null && !nodeByNum.has(Number(i))) nodeByNum.set(Number(i), n);
     const k = low(n.name);
     const L = nodeByName.get(k) || []; L.push(n); nodeByName.set(k, L);
   }
@@ -163,6 +163,66 @@ function makeMech(raw, use = 'sim') {
     const ok = exprOk(e.supports, T);
     return { ok, why: `붙는 조건 ${ok ? '맞음' : '안 맞음'}: ${e.supports}`, type: supportType(supName), src: [src('catalog', s.id, 'support_effects.supports'), ...at] };
   };
+  // ── 4-1. 보조젬 조건 판정: 꽂을 수 있어도 필요한 조건(support_effects.uses)이 안 생기면 효과가 없다 ──
+  // 조건을 만드는 쪽 (cowork/checkRule.md 빌드 조건 판단 순서): 스킬 → 같이 꽂은 보조젬 → 나머지 빌드(team: 다른 스킬·장비·전직·패시브)
+  // 보조젬이 스스로 막는 조건(blocks)은 이 스킬이 만들지 못하므로 team에 있을 때만 된다
+  const ELEM = { fire: ['ignite'], cold: ['chill', 'freeze'], lightning: ['shock'] }; // skill_effects.may_make와 같은 규칙: 그 속성으로 타격하면 걸 수 있음
+  // 자체 규칙: 자료에 만드는 쪽이 따로 없는 조건. 모든 타격은 기절을 쌓고, 시체는 처치로 생기고, 연계·영광은 그 보조젬이 스스로 쌓는 법을 준다
+  const SELF_COND = { hstun: T => T.has('Hit'), corpse: () => true, combo: () => true, glory: () => true, curse: T => T.has('AppliesCurse'), mark: T => T.has('Mark'),
+    darkness: T => T.has('GrantsStealth') }; // 어둠은 모두가 쓰는 자원이고 은신·매복으로 얻고 쓴다 (용어 Darkness)
+  // 설명(skill_effects)과 툴팁 옵션 줄("100% chance to Poison on Hit")을 함께 본다
+  const skillConds = name => { const x = find(name), f = x?.skill_effects; return [...(f?.makes || []), ...(f?.may_make || []), ...(tipById.get(x?.id)?.m || []).flatMap(l => lineConds(l.en)), ...(SELF_COND.darkness(new Set(x?.skill_types?.own || [])) ? ['darkness'] : [])]; };
+  const typesOf = (name, gameTypes, subTypes) => { const ty = find(name)?.skill_types; return new Set(ty ? [...ty.own, ...ty.sub] : [...(gameTypes || ownTypes(name)), ...(subTypes || [])]); };
+  // o: { el 속성별 피해 비율, team 나머지 빌드가 만드는 조건, picked 같이 꽂은 보조젬 이름, types·sub 게임 자료 유형 }
+  const supportNeed = (skillName, supName, o = {}) => {
+    const s = find(supName, 'support_gem');
+    if (!s) return { ok: false, why: '메카닉 자료에 없는 보조젬', miss: [], src: [] };
+    const e = s.support_effects || {}, T = typesOf(skillName, o.types, o.sub), at = [src('catalog', s.id, 'support_effects.uses')];
+    if ((T.has('Triggered') || T.has('InbuiltTrigger')) && !typesOf(skillName, o.types).has('Hit') && /(Attack|cast) faster/i.test((tipById.get(s.id)?.d || []).map(x => x.en).join(' ')))
+      return { ok: false, why: '발동 스킬은 사용 속도가 없음', miss: [], src: at, selfRule: 1 };
+    const self = new Set(e.makes || []), need = (e.uses || []).filter(k => !self.has(k));
+    if (!need.length) return { ok: true, why: '필요한 조건 없음', miss: [], src: at };
+    const fx = (o.picked || []).map(n => find(n, 'support_gem')?.support_effects || {});
+    const no = new Set([...(e.blocks || []), ...fx.flatMap(f => f.blocks || [])]);
+    const own = new Set([...skillConds(skillName), ...fx.flatMap(f => f.makes || [])]);
+    if (T.has('Hit')) for (const k in ELEM) if ((o.el?.[k] || 0) > 0 || T.has(k[0].toUpperCase() + k.slice(1))) for (const c of ELEM[k]) own.add(c);
+    const has = k => (own.has(k) && !no.has(k)) || !!o.team?.has(k) || !!SELF_COND[k]?.(T);
+    const miss = need.filter(k => !has(k));
+    const ok = e.uses_all ? !miss.length : miss.length < need.length;
+    return { ok, why: ok ? `필요한 조건 있음: ${need.filter(has).join(', ')}` : `필요한 조건 없음: ${miss.join(', ')}`, miss, src: at };
+  };
+  // 패시브·전직 노드와 장비 문구가 만드는 조건: 문구가 그 상태를 실제로 걸거나 얻게 해 주는지 본다
+  // (condition_effects.enemy_states_made는 "중독 면역", "지속시간 증가", "최대 분노"처럼 이름만 나오는 문구까지 들어 있어 쓰지 않는다)
+  const N = '\\(?[\\d.]+(?:[-–][\\d.]+\\))?', rx = t => new RegExp(t, 'i');
+  const gets = w => rx(`\\b(?:gain|grants?|generate|recover)s? (?:(?:${N}|an?|up to ${N}|maximum|that many|additional|random) )+${w}|\\bregenerate ${N} ${w}`);
+  const inflicts = w => rx(`(?<!increased |reduced |more |less )chance to (?:(?:also )?inflict |cause |apply |gain )?${w}|\\b(?:inflicts?|causes?|applies|apply) (?:an? |additional )?${w}(?! with| you| equal to .* on you)|\\b(?:always|can|to) ${w} |${w} (?:enemies |targets |them )?on hit|hits? (?:also )?${w}\\b`);
+  const element = (el, st) => rx(`as extra (?:\\w+ or )?${el} damage|(?:converted|conversion) to ${el}|\\badds? \\S+ to \\S+ ${el} damage|contributes? to [^.]*${st}|(?<!increased |reduced |more |less )chance to ${st}|${st} (?:enemies )?on hit|always ${st}`);
+  const SOURCE = {
+    ignite: element('fire', '(?:flammability|ignite)'), freeze: element('cold', 'freeze'), chill: element('cold', 'chill'), shock: element('lightning', 'shock'),
+    poison: inflicts('poison'), bleed: inflicts('bleed(?:ing)?'), blind: inflicts('blind'), maim: inflicts('maim'), pin: inflicts('pin'), daze: inflicts('daze'), hinder: inflicts('hinder'), electrocute: inflicts('electrocute'),
+    wither: inflicts('wither(?:ed)?'), exposure: inflicts('(?:fire |cold |lightning |elemental )?exposure'), armbreak: rx(`\\bbreaks? (?:${N}%? |increased |armour equal|enemy |target )*armour|chance to [^.]*break armour`),
+    rage: gets('rage'), endurance: gets('(?:endurance charges?|random charges?)'), frenzy: gets('(?:frenzy charges?|random charges?)'), power: gets('(?:power charges?|random charges?)'), darkness: gets('darkness'),
+    jagged: /(?:create|creates) [^.]*jagged ground/i, parried: /\bparry\b.*(?:grants|allows)/i,
+    inf_fire: gets('fire infusions?'), inf_cold: gets('cold infusions?'), inf_light: gets('lightning infusions?')
+  };
+  const AGAINST = { ignite: /against ignited/i, freeze: /against frozen/i, chill: /against chilled/i, shock: /against shocked/i };
+  const LC = new Map();
+  const lineConds = text => {
+    let L = LC.get(text);
+    if (L) return L;
+    L = [];
+    // 대괄호 용어([Freeze|Frozen])는 보이는 글자로 바꾼다. 소환수·아군이 하는 것과 내가 당하는 것은 뺀다
+    for (const t of String(text || '').replace(/\[(?:[^\]|]*\|)?([^\]]*)\]/g, '$1').replace(/ instead of [^.\n]*/gi, '').split('\n')) {
+      if (!t || /^(?:your )?(?:minions|companions|allies|totems?|enemies (?:have|deal|take)|skills (?:that have consumed|consuming))\b|\b(?:immune|cannot|can't|threshold|on you\b|to you\b|lose|taken as|while (?:poisoned|bleeding|ignited|shocked|frozen))|\bimmunity|hits against you|by minions|enemies in your presence gain|aggravate|if you would|when you gain|does not|consumes? (?:freeze|ignite|shock|chill|poison|bleeding)|increased armour|to below|when [^.]*breaks armour/i.test(t)) continue;
+      // "동결된 적에게 추가 냉기 피해"처럼 그 상태가 이미 있어야 하는 문구는 만드는 것이 아니다
+      for (const k in SOURCE) if (SOURCE[k].test(t) && !(AGAINST[k] && AGAINST[k].test(t))) L.push(k);
+    }
+    L = [...new Set(L)];
+    LC.set(text, L);
+    return L;
+  };
+  const nodeConds = id => [...new Set((nodeByNum.get(Number(id))?.stats || []).flatMap(lineConds))];
+
   // 같은 유형 중복 막기: 이미 고른 보조젬 유형과 겹치면 false
   const typeClash = (picked, supName) => {
     const t = supportType(supName)?.en;
@@ -253,7 +313,7 @@ function makeMech(raw, use = 'sim') {
   const stats = () => Object.fromEntries(Object.keys(FILE).map(k => [k, Array.isArray(raw[k]) ? raw[k].length : 0]));
   return {
     raw, FILE, src, find, entry, tags, tagsFull, tip, keywords, isMeta, isCompanion, isLineage, supportType, supportAttr,
-    exprOk, rpnOk, skillTypes, ownTypes, canSupport, typeClash, metaRule, canSocketMeta, granted, grantSources, nodeGrants,
+    exprOk, rpnOk, skillTypes, ownTypes, canSupport, supportNeed, skillConds, nodeConds, lineConds, typeClash, metaRule, canSocketMeta, granted, grantSources, nodeGrants,
     node, item, itemEffects, condition, gaps, stats, byId, tipById, tagsById, nodeByNum,
     get env() { return envOf(); }
   };

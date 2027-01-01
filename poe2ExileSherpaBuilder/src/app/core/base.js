@@ -300,7 +300,8 @@ const DURL = AT + 'data.json';
 const keepSig = all =>
   [...document.scripts]
     .map(s => s.src.split('/').pop())
-    .filter(s => /^(engine|calc|sets|resist|roles|advise|spirit|def)\.js/.test(s) || (all && /^(app|import)/.test(s)))
+    // 화면 코드(app)와 boot만 빼고 엔진 파일과 메카닉 자료가 바뀌면 모두 새로 계산한다
+    .filter(s => /\.js\?v=/.test(s) && (all || !/^(app|boot)/.test(s)))
     .join() +
   DURL +
   E.opt.rate;

@@ -1,7 +1,7 @@
 {
   "dataset": "ExileSherpa mechanics data pool",
   "schema_version": 10,
-  "exilesherpa_version": "1.76.1",
+  "exilesherpa_version": "1.76.2",
   "source_versions": {
     "pob_commit": null,
     "game_patch": null,
@@ -1890,7 +1890,7 @@
     "unique_effects_with_conditions": 414,
     "affix_records_with_conditions": 121,
     "conditions_with_item_consumers": 119,
-    "passive_records_with_conditions": 901,
+    "passive_records_with_conditions": 902,
     "passive_records_making_conditions": 423,
     "pinnacle_boss_life_known": 3,
     "pinnacle_life_calibration": 15.45,

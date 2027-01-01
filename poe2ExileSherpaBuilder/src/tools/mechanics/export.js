@@ -1059,6 +1059,14 @@ for (const key of [...itemConditionKeys].sort()) {
 // 스킬 효과(pob-mods/skill-fx.json)를 이름으로 catalog에 붙인다: 만드는·걸 수도 있는·쓰는 조건, 돕는 역할, 키워드
 const skillFx = read(path.join('pob-mods', 'skill-fx.json'));
 const keywordDefs = read(path.join('pob-mods', 'keywords.json'));
+// 게임 설명을 읽고 바로잡은 값(tools/pob/skill-fx-review.json)을 먼저 적용한다
+for (const [name, rv] of Object.entries(JSON.parse(fs.readFileSync(path.join(__dirname, '../pob/skill-fx-review.json'), 'utf8')))) {
+  if (name === '_') continue;
+  const fx = skillFx[name];
+  if (!fx || !rv.not.every(k => (fx.m || []).includes(k))) throw new Error(`스킬 검수표가 자료와 안 맞음: ${name}`);
+  fx.m = fx.m.filter(k => !rv.not.includes(k));
+  fx.u = [...new Set([...(fx.u || []), ...rv.u])];
+}
 const fxKey = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 const FX_ALIAS = { skeletalwarriorminion: 'skeletalwarrior', composerequiem: 'requiem', spiritsofngamahu: 'spiritofngamahu' };
 const catalogByFxKey = new Map(catalog.filter(x => x.kind !== 'support_gem').map(x => [fxKey(x.name.en), x]));
@@ -1090,6 +1098,7 @@ for (const [name, fx] of Object.entries(supportFx)) {
     supports: fx.to,
     excludes: fx.not || [],
     ignore_sub_types: !!fx.im,
+    uses_all: !!fx.all,
     makes: [...(fx.m || [])].sort(),
     uses: [...(fx.u || [])].sort(),
     blocks: [...(fx.n || [])].sort(),
@@ -1148,6 +1157,8 @@ for (const row of passiveNodes) {
     if (!rec) continue;
     for (const k of ['pu', 'pm', 'm', 'u']) for (const v of rec[k] || []) (merged[k] = merged[k] || new Set()).add(v);
   }
+  // 어둠을 만들어 주는 노드 (최대치만 늘리는 노드는 만드는 것이 아님)
+  if ((row.stats || []).some(t => /(?:Regenerate|[Gg]ain|[Gg]rants?) [^.]*\[?Darkness\b/.test(t))) (merged.m = merged.m || new Set()).add('darkness');
   const fx = conditionEffects(Object.fromEntries(Object.entries(merged).map(([k, v]) => [k, [...v].sort()])));
   if (fx) row.condition_effects = fx;
 }
@@ -1682,6 +1693,7 @@ writeJson('schema.json', {
             supports: { type: 'string' },
             excludes: { type: 'array', items: { type: 'string' }, description: 'PoB 후위식. 순서가 뜻을 정한다' },
             ignore_sub_types: { type: 'boolean' },
+            uses_all: { type: 'boolean', description: 'true면 uses가 모두 있어야 효과가 남, false면 하나라도' },
             makes: { type: 'array', items: { type: 'string' }, uniqueItems: true },
             uses: { type: 'array', items: { type: 'string' }, uniqueItems: true },
             blocks: { type: 'array', items: { type: 'string' }, uniqueItems: true },

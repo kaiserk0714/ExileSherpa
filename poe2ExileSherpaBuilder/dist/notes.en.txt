@@ -1,3 +1,6 @@
+# 1.76.4 | 2027-01-01 | Fix
+## Patch Notes
+- Fixed Patch Notes showing an empty screen before a build is made
 # 1.76.3 | 2027-01-01 | Change
 ## Builds
 - Recommended builds are now made four ways (Life, hybrid, Energy Shield, Chaos immune) and the best mix of damage and survival is kept

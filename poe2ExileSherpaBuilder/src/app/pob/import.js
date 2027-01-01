@@ -321,6 +321,8 @@ async function loadPob(code, boot) {
   });
   riOff();
   HS = [];
+  // 반려수(종자) 묶음: 안에 꽂힌 스킬과 보조 젬을 종자 젬 칸에 그대로 넣는다 (PoB와 같은 묶음)
+  S.sq = M.comp ? { g: {}, gems: [...M.comp.skills.map(z => z.n), ...M.comp.sups], m: M.comp.main } : null;
   for (const k in M.slots) if (M.slots[k].u && !/Swap|Set 3/.test(k)) S.uw[k] = M.slots[k].u.n;
   S.du = IP.hand(M.slots).du ? 1 : 0;
   // 주력이 분명하지 않으면(발동 스킬이 골라져 있을 때) DPS가 가장 높은 내 스킬을 고른다

@@ -1,3 +1,71 @@
+// 전직·장비가 주는 스킬 가운데 엔진 스킬 목록에 없는 것을 부여 스킬(D.GU)로 붙인다. 사이트와 시뮬레이션 도구가 같이 쓴다
+// 메카닉 자료(M)가 1순위: 부여 관계(노드·장비 → 스킬)와 태그(메타·반려수 등)는 M에서 가져온다 (cowork/rule.md)
+// 게임 자료(D.S 문구)에서만 찾은 부여 스킬도 빠뜨리지 않고 붙이되, 근거에 '메카닉 자료에 없음'으로 표시하고 D.GUgap에 남긴다
+// 계산 자료가 없는 부여 스킬(광휘, 온기 같은 유지형·버프)은 빈 계산 자료로 붙인다. DPS·생존 계산에는 안 들어간다
+function addGranted(D, M) {
+  if (!M) throw new Error('메카닉 자료가 없어 부여 스킬을 만들 수 없어요 (addGranted)');
+  const kz = t => String(t).toLowerCase().replace(/[^a-z0-9]/g, ''),
+    had = new Set(D.G.map(g => kz(g.n))),
+    R9 = /^Grants Skill: (?:Level \(?[\d-]+\)? )?(.+)$/,
+    nk = t => String(t || '').replace(/^스킬 부여: (?:레벨 \(?[\d-]+\)? |\(?[\d-]+\)?레벨 )?/, ''),
+    Z = new Map(),
+    put = (n, k, v, ko, src) => {
+      if (!n || had.has(kz(n))) return;
+      const key = kz(n);
+      const z = Z.get(key) || { n, k: ko || n, gr: {}, src: [] };
+      if (ko && z.k === z.n) z.k = ko;
+      (z.gr[k] = z.gr[k] || []).includes(v) || z.gr[k].push(v);
+      if (src) z.src.push(src);
+      Z.set(key, z);
+    };
+  // 1) 메카닉 자료: 노드·장비가 주는 스킬
+  for (const g of M.granted())
+    for (const f of g.from) put(g.name, f.type === 'item' ? 'u' : 'a', f.type === 'item' ? f.name : f.name, g.name_ko, f.src);
+  // 2) 게임 자료 문구에서만 찾은 것 (메카닉 자료에 없음)
+  const gap = [];
+  const fromD = (i, k, v) => {
+    const m = R9.exec(D.S[i]?.[0] || '');
+    if (!m || had.has(kz(m[1]))) return;
+    if (!Z.has(kz(m[1]))) gap.push({ n: m[1], k, v });
+    put(m[1], k, v, nk(D.S[i][1]), { file: 'data.json', id: k === 'u' ? `U/${v}` : `A/${v}`, field: 'S', note: Z.has(kz(m[1])) ? '' : '메카닉 자료에 없음' });
+  };
+  for (const u of D.U) for (const i of u.m) fromD(i, 'u', u.n);
+  for (const L of Object.values(D.A || {})) for (const n of L) for (const i of n[6] || []) fromD(i, 'a', n[0]);
+  D.GUgap = gap;
+  const dm = c => !!c?.p?.some(p => p.bm || Object.keys(p.d || {}).length || Object.keys(p.dot || {}).length);
+  D.GU = [...Z.values()].map(z => {
+    const G = D.GS?.[z.n],
+      ok = dm(G?.c),
+      T = M.tags(z.n),
+      types = [...new Set([...(G?.st || []), ...M.ownTypes(z.n)])],
+      minion = types.includes('Minion') || types.includes('Companion');
+    return {
+      n: z.n,
+      k: z.k,
+      id: 'Granted/' + z.n,
+      ty: ok ? (G.st.includes('Attack') ? 'Attack' : G.st.includes('Spell') ? 'Spell' : 'Buff') : minion ? 'Minion' : 'Buff',
+      g: (ok && G.g) || '',
+      w: '',
+      r: [0, 0, 0],
+      T: 1,
+      // 스킬 유형: 게임 계산 자료 + 메카닉 태그·PoB 스킬 유형. 반려수(종자 등)는 메타·반려수·소환수로 들어온다
+      st: ok ? [...new Set([...G.st, ...T.filter(t => t === 'Meta' || t === 'Companion')])] : minion ? types : ['Buff', 'Persistent', ...(T.includes('Meta') ? ['Meta'] : [])],
+      mt: [],
+      d: G?.d || '',
+      sp: 0,
+      cs: 0,
+      cc: 0,
+      v: '',
+      e: '',
+      c: ok ? JSON.parse(JSON.stringify(G.c)) : { ct: 0, as: 0, aa: 0, cd: 0, us: 1, p: [] },
+      gr: z.gr,
+      ut: 1,
+      src: z.src
+    };
+  });
+  D.GR = [...(D.GR || []), ...D.GU];
+  D.G = [...D.G, ...D.GU];
+}
 // 부위에 실제로 낀 아이템: 수치를 고친 고유, 불러온 내 장비 순. 없으면 null
 function imOf(s, u) {
   return u && s.imu && s.imu.u === u ? s.imu : s.im && (u ? s.im.u === u : !s.im.u) ? s.im : null;
@@ -1267,7 +1335,9 @@ function rnOf(s, im, u) {
   return f && f.x.length ? [...(a || []), ...f.x] : a;
 }
 // 빌드 추천 엔진: D(게임 데이터) → generate({cls,asc,main,lv,style,weapon})
-function makeEngine(D, ASC, SPI) {
+function makeEngine(D, ASC, SPI, M) {
+  // 메카닉 자료가 1순위. 없으면 엔진을 시작하지 않는다 (cowork/rule.md)
+  if (!M || typeof M.find !== 'function') throw new Error('메카닉 자료(makeMech 결과)가 없어 엔진을 시작할 수 없어요');
   const N = new Map(
     D.N.map(n => [n[0], { id: n[0], x: n[1], y: n[2], t: n[3], n: n[4], k: n[5], s: n[6], a: n[7], i: n[8], e: n[9] || {} }])
   );
@@ -1315,23 +1385,8 @@ function makeEngine(D, ASC, SPI) {
       return { n, w, k, r };
     });
   const EL = ['Physical', 'Fire', 'Cold', 'Lightning', 'Chaos'];
-  const W = {
-    bow: '활',
-    crossbow: '석궁',
-    spear: '창',
-    quarterstaff: '육척봉',
-    mace1: '한손 철퇴',
-    mace2: '양손 철퇴',
-    sword1: '한손 검',
-    sword2: '양손 검',
-    dagger: '단검',
-    talisman: '부적',
-    unarmed: '맨손',
-    wand: '마법봉',
-    staff: '지팡이',
-    sceptre: '셉터',
-    trap: '덫'
-  };
+  // 무기 규칙은 engine/weapons.js 한 곳에 둔다(메카닉 자료 내보내기도 같이 씀)
+  const { W, HOME, needW, weapons0 } = makeWeapons();
   const DEFENCE = {
     Warrior: ['ar'],
     Ranger: ['ev'],
@@ -1343,18 +1398,6 @@ function makeEngine(D, ASC, SPI) {
     Druid: ['ar', 'es'],
     Monk: ['ev', 'es'],
     Shadow: ['ev', 'es']
-  };
-  const HOME = {
-    Warrior: ['mace2', 'mace1'],
-    Ranger: ['bow', 'spear'],
-    Huntress: ['spear'],
-    Witch: ['wand', 'sceptre'],
-    Sorceress: ['staff', 'wand'],
-    Mercenary: ['crossbow', 'mace2'],
-    Duelist: ['sword2', 'sword1'],
-    Druid: ['talisman', 'staff'],
-    Monk: ['quarterstaff'],
-    Shadow: ['dagger', 'trap']
   };
 
   const isMain = g => {
@@ -1426,47 +1469,6 @@ function makeEngine(D, ASC, SPI) {
       if (c.w) s[c.w] = (s[c.w] || 0) + p;
     }
     return [...L].sort((a, b) => (s[b] || 0) - (s[a] || 0));
-  };
-  // 무기를 가리는 스킬인지. 주문과 소환수는 어떤 무기를 들어도 쓸 수 있다
-  const needW = g =>
-    !!g.w ||
-    g.ty === 'Trap' ||
-    g.st.some(t => /ThrowsTrap|Shapeshift/.test(t)) ||
-    /Shapeshift/.test(g.g) ||
-    (g.st.includes('Attack') && !g.st.includes('Spell'));
-  const weapons0 = (g, cls) => {
-    const s = new Set(g.st),
-      r = g.w,
-      home = HOME[cls];
-    const mart = ['bow', 'crossbow', 'spear', 'quarterstaff', 'mace2', 'mace1', 'sword2', 'sword1', 'dagger', 'talisman'];
-    let o = [];
-    if (/ThrowsTrap/.test(g.st.join()) || g.ty === 'Trap') o = ['trap'];
-    else if (/Unarmed/.test(r) && !/Any/.test(r)) o = ['unarmed'];
-    else if (/Any/.test(r))
-      o =
-        s.has('Melee') || /Melee/.test(r)
-          ? mart.filter(w => w !== 'bow' && w !== 'crossbow' && !(w === 'talisman' && /non-Tal/.test(r)))
-          : mart;
-    else if (/Shield/.test(r) && !/Dagger/.test(r)) o = ['mace1', 'sword1'];
-    else if (r) {
-      if (/Crossbow/.test(r)) o.push('crossbow');
-      if (/(^|, )Bow/.test(r)) o.push('bow');
-      if (/Spear/.test(r)) o.push('spear');
-      if (/Quarter/.test(r)) o.push('quarterstaff');
-      if (/Two Hand Mace/.test(r)) o.push('mace2');
-      if (/One Hand Mace/.test(r)) o.push('mace1');
-      if (/Two Hand Sword/.test(r)) o.push('sword2');
-      if (/One Hand Sword|Dual Swords/.test(r)) o.push('sword1');
-      if (/Dagger/.test(r)) o.push('dagger');
-      if (/Talisman/.test(r)) o.push('talisman');
-    } else if (s.has('SummonsTotem') && !s.has('Spell') && g.mt.includes('Attack')) o = mart;
-    else if ((s.has('Minion') || s.has('CreatesMinion')) && !s.has('Companion')) return ['sceptre', 'wand', 'staff'];
-    else if (s.has('Minion') || s.has('CreatesMinion')) o = ['sceptre', 'wand', 'staff'];
-    else if (s.has('Shapeshift') || /Shapeshift/.test(g.g)) o = ['talisman'];
-    else if (s.has('Attack') && !s.has('Spell')) o = s.has('Grenade') ? ['crossbow'] : mart;
-    else o = ['staff', 'wand', 'sceptre'];
-    if (s.has('Grenade') && !o.includes('crossbow')) o = ['crossbow'];
-    return [...o].sort((a, b) => (home.includes(b) ? 9 - home.indexOf(b) : 0) - (home.includes(a) ? 9 - home.indexOf(a) : 0));
   };
 
   function profile(o, g0) {
@@ -2121,6 +2123,8 @@ function makeEngine(D, ASC, SPI) {
         let s = ju ? pctOf(ju.A, n.n) * 0.5 : w ? evalW(w.w, P) : stats(n.s, P) * 0.5;
         // 그늘진 우물은 해골 소환수를 없앤다
         if (n.n === 'Umbral Well' && P.minion && /^Skeletal/.test(P.g.n)) s = -1;
+        // 시뮬레이션 도구가 꼭 찍을 노드를 정한 경우(o.pin, 노드 영어 이름 목록): 다른 노드보다 먼저 찍는다
+        if (o.pin && o.pin.includes(n.n)) return { n, p, s: 1e6 };
         if (ju) return { n, p, s };
         return { n, p, s: s * (/생명력|저항|방어|피해 30% 감폭|회피|흡수|불운/.test(w?.k || '') ? P.defW ** 0.5 : 1) };
       });
@@ -3807,7 +3811,8 @@ function makeEngine(D, ASC, SPI) {
     W,
     D,
     lineScore,
-    stats
+    stats,
+    M
   };
   return API;
 }

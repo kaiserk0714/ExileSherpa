@@ -5,10 +5,12 @@ const fs = require('fs'),
 const D = JSON.parse(fs.readFileSync(dir + 'data.json', 'utf8'))[0];
 D.G0 = D.G;
 D.G = [...D.G, ...(D.GR || [])];
-const files = ['engine', 'calc', 'sets', 'resist', 'import', 'roles', 'advise', 'spirit', 'export', 'def'];
-vm.runInThisContext(files.map(f => fs.readFileSync(`${dir}${f}.js`, 'utf8')).join('\n;'));
-const [makeEngine, makeCalc, makeDef, makeSurv] = vm.runInThisContext('[makeEngine, makeCalc, makeDef, makeSurv]');
-const E = makeEngine(D, D.ASC, D.SPI),
+// 엔진은 engine/files.txt 순서로 불러오고, 메카닉 자료를 먼저 읽는다 (사이트 app/core/base.js와 같은 순서)
+const { loadEngine, loadMechanics } = require('../../engine/load.js');
+const { makeMech, makeEngine, makeCalc, makeDef, makeSurv, addGranted } = loadEngine();
+const MECH = makeMech(loadMechanics(process.argv[2]));
+addGranted(D, MECH);
+const E = makeEngine(D, D.ASC, D.SPI, MECH),
   K = makeCalc(D, E),
   DFN = (K.dfn = makeDef(D, E));
 E.opt.pickSup = K.pickSup;

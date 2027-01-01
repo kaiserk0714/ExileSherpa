@@ -19,21 +19,25 @@ const PIN = { Knight: ['Esteemed Mentor'] }[ASC] || null;
 const D = JSON.parse(fs.readFileSync(path.join(SRC, 'data/data.json'), 'utf8'))[0];
 D.G0 = D.G;
 D.G = [...D.G, ...(D.GR || [])];
-vm.runInThisContext(['engine', 'calc', 'sets', 'resist', 'import', 'roles', 'advise', 'spirit', 'export', 'def'].map(f => fs.readFileSync(path.join(SRC, 'engine', f + '.js'), 'utf8')).join('\n;'));
-addGranted(D);
-const E = makeEngine(D, D.ASC, D.SPI), K = makeCalc(D, E);
+// 엔진은 engine/files.txt 순서로, 메카닉 자료를 먼저 읽는다
+const ENG = require(path.join(SRC, 'engine', 'load.js'));
+Object.assign(global, ENG.loadEngine());
+const MX = makeMech(ENG.loadMechanics(path.resolve(SRC, '../dist')));
+addGranted(D, MX);
+const E = makeEngine(D, D.ASC, D.SPI, MX), K = makeCalc(D, E);
 K.dfn = makeDef(D, E);
 E.opt.pickSup = K.pickSup;
 E.opt.nodeVal = K.nodeVal;
 E.opt.objective = K.objective;
-const SC = require('./sim-core.js'), GP = require('./gear-plan.js');
+// 시뮬레이션 계산은 엔진 안에 있다(engine/sim-core.js, engine/gear-plan.js, engine/companion.js)
+const SC = SimCore, GP = GearPlan;
 const P = SC.prepare({ levels: jl('monster-levels.jsonl'), monsters: jl('monster-details.jsonl'), areas: jl('world-areas.jsonl'), rules: jl('monster-rules.jsonl'), waystone: jl('waystone-mods.jsonl'), modPool: jl('monster-mod-pool.jsonl'), players: jl('player-sources.jsonl'), calibration: JSON.parse(fs.readFileSync(path.join(MECH, 'manifest.json'))).counts.pinnacle_life_calibration });
 const ctx = {
   D, E, K, RES: makeRes(D, E), A: JSON.parse(fs.readFileSync(path.join(DIST, 'affix.json'), 'utf8')),
   skillFx: new Map(jl('catalog.jsonl').filter(c => c.skill_effects).map(c => [c.name.en, c.skill_effects])),
   uniqFx: new Map(jl('equipment-sources.jsonl').map(c => [c.name.en, c]))
 };
-ctx.Squire = require('./squire.js');
+ctx.M = MX; // 반려수(종자) 계산은 엔진 Companion이 메카닉 자료 규칙으로 한다
 ctx.charms = P.charmBases.filter(b => ['Thawing Charm', 'Staunching Charm', 'Silver Charm'].includes(b.name)).map(b => ({ name: b.name, event: b.trigger_event, used: b.values.charges_used, max: b.values.charges_max, duration: b.values.duration, buff: b.text.join(', ') }));
 
 // 구간: 1~6장은 그 장 지역, 엔드게임은 8티어 맵(지역 레벨 72), 마지막은 15티어 맵
@@ -63,7 +67,7 @@ const SEG = PRESET === 'guide' ? SEG_GUIDE : SEG_ACT;
 const SEEDS = [11, 22, 33];
 // 실행 묶음: 엔진·시뮬레이터·기제 데이터가 바뀌면 새 묶음으로 쌓인다
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
-const ENGINE_V = hash(['engine', 'calc', 'sets', 'spirit', 'def'].map(f => fs.readFileSync(path.join(SRC, 'engine', f + '.js'), 'utf8')).join('') + fs.readFileSync(path.join(__dirname, 'sim-core.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'gear-plan.js'), 'utf8') + fs.readFileSync(path.join(__dirname, 'squire.js'), 'utf8'));
+const ENGINE_V = ENG.engineHash();
 const DATA_V = JSON.parse(fs.readFileSync(path.join(MECH, 'manifest.json'))).exilesherpa_version;
 const RUN = `${CLS}-${ASC}-${PRESET}${PIN ? '-pin' : ''}-${ENGINE_V}`;
 
@@ -111,7 +115,9 @@ for (const f of fs.readdirSync(LOG).filter(f => f.endsWith('.jsonl')))
 
 const cls = D.C.findIndex(c => c.n === CLS), c = D.C[cls];
 const want = SEGS ? SEGS.split(',').map(Number) : SEG.map((_, i) => i);
-const squire = id => ((E.AN[ASC] && E.AN[ASC].get(id)) || {}).s?.some(i => /Summon Squire/.test(D.S[i]?.[0] || ''));
+// 반려수 메타 젬을 주는 전직 노드: 메카닉 자료(부여 관계 + 메타·반려수 태그)로 가린다
+const COMP_NODES = new Set(MX.granted().filter(g => MX.isMeta(g.name) && MX.isCompanion(g.name)).flatMap(g => g.from.filter(f => f.type === 'ascendancy_node').map(f => f.name)));
+const squire = id => COMP_NODES.has(((E.AN[ASC] && E.AN[ASC].get(id)) || {}).n);
 let stop = false;
 for (const si of want) {
   const sg = SEG[si], L = sg.t;
@@ -136,7 +142,7 @@ for (const si of want) {
         clear: Math.round(M.clear), taken: Math.round(M.taken), big: +M.big.toFixed(3), score: Math.round(score(M)),
         sup: (r.U.main || []).map(q => q.s.n), helpers: (r.F || []).map(z => [z.g.n, (z.sup || []).map(q => q.s.n)]),
         spirit: (r.S.use || []).map(z => z.g.n), uniques: Object.entries(plan.uni).map(([k, u]) => [k, u.n]),
-        asc: r.A.order.length, squire: r.F.some(z => z.g.n === 'Summon Squire'), squireCalc: !!M.squire,
+        asc: r.A.order.length, squire: r.F.some(z => MX.isMeta(z.g.n) && MX.isCompanion(z.g.n)), squireCalc: !!M.squire,
         tree: [...r.T.order], ascNodes: [...r.A.order], gearSlots: plan.gear.map(e => [e.id, e.sl, e.key || '']),
         sq: M.squire ? { skill: M.squire.skill, weapon: M.squire.weapon, sup: M.squire.sup, base: Math.round(M.squire.base), mult: +M.squire.mult.toFixed(3), dps: Math.round(M.squire.dps) } : null,
         passives: r.T.order.length, gains: (M.gains || []).map(e => [e.k, +e.gain.toFixed(3)])

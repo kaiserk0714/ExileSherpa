@@ -105,19 +105,23 @@
   // 사이트와 같은 계산 파일(../engine.js 등)과 자료(../data.json)를 불러 빌드를 직접 만든다
   async function loadEngine() {
     if (EN) return EN;
-    const files = ['engine', 'calc', 'sets', 'resist', 'import', 'roles', 'advise', 'spirit', 'export', 'def'];
-    for (const f of files) {
-      await new Promise((ok, no) => { const el = document.createElement('script'); el.src = `../${f}.js?v=${window.SIM_ENGINE_V || Math.floor(Date.now() / 864e5)}`; el.onload = ok; el.onerror = () => no(new Error(f + '.js')); document.head.append(el); });
-    }
+    // 엔진 파일 순서는 engine/files.txt 하나로 정한다. 메카닉 자료 묶음을 먼저 읽는다 (cowork/rule.md)
+    const v = window.SIM_ENGINE_V || Math.floor(Date.now() / 864e5);
+    const files = (await (await fetch(`../files.txt?v=${v}`)).text()).split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+    const add = src => new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = () => no(new Error(src)); document.head.append(el); });
+    if (!window.MECHANICS_DATA) await add(`mechanics-data.js?v=${v}`);
+    for (const f of files) await add(`../${f}.js?v=${v}`);
     const D = (await (await fetch('../data.json')).json())[0];
     D.G0 = D.G;
     D.G = [...D.G, ...(D.GR || [])];
-    const E = makeEngine(D, D.ASC, D.SPI), K = makeCalc(D, E);
+    const MX = makeMech(window.MECHANICS_DATA);
+    addGranted(D, MX);
+    const E = makeEngine(D, D.ASC, D.SPI, MX), K = makeCalc(D, E);
     K.dfn = makeDef(D, E);
     E.opt.pickSup = K.pickSup;
     E.opt.nodeVal = K.nodeVal;
     E.opt.objective = K.objective;
-    EN = { D, E, K, RES: makeRes(D, E) };
+    EN = { D, E, K, M: MX, RES: makeRes(D, E) };
     return EN;
   }
   const ko = z => (z && (z.k || z.n)) || '';

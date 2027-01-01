@@ -216,9 +216,10 @@ const monsterModifierIds = new Set(monsterModifierDefinitions.map(row => row.id)
 for (const id of Object.keys(monsterModifierValues)) {
   if (!monsterModifierIds.has(id)) throw new Error(`Numeric values reference unknown monster modifier ${id}`);
 }
-const makeEngine = require(path.join(SRC, 'engine', 'engine.js'));
+// 무기 규칙만 쓴다(엔진 전체는 메카닉 자료가 있어야 돌기 때문에, 메카닉 자료를 만드는 여기서는 무기 규칙 파일만 부른다)
+const weaponRule = require(path.join(SRC, 'engine', 'weapons.js'))();
 const engineData = { ...core, G: [...core.G, ...core.GR] };
-const skillEngine = makeEngine(engineData, engineData.ASC, engineData.SPI);
+const skillEngine = { needW: weaponRule.needW, weaponsFor: (g, cls) => weaponRule.weapons0(g, cls) };
 const skillRecordByName = new Map(engineData.G.map(skill => [skill.n, skill]));
 const catalog = [];
 const tooltipLines = [];
@@ -1926,6 +1927,100 @@ writeJson('schema.json', {
     requirement: 'Use typed declarative operations with explicit inputs, units, conditions, order, and evidence. Do not evaluate formula strings.'
   }
 });
+// ── 빈칸 채우기 (2027-01-01): PoB(PoE2) 원본 젬 정의로 태그·젬 계열(유형)·스킬 유형을 붙이고, granted-skills에 빠진 전직 부여 스킬을 연결한다 ──
+// 원본: src/data/pob-mods/gem-tags.json (tools/pob/gem-tags.py가 PoB 저장소 Data/Gems.lua, Data/Skills/*.lua에서 만듦). 근거 링크는 PoB 커밋 기준
+{
+  const GT = read(path.join('pob-mods', 'gem-tags.json'));
+  const gk = id => String(id || '').replace(/^Metadata\/Items\/Gems?\//, '').toLowerCase();
+  const byGame = new Map(), byName = new Map();
+  for (const g of GT.gems) {
+    if (g.gameId) byGame.set(gk(g.gameId), g);
+    byGame.set(gk(g.key), g);
+    const nk = String(g.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (nk && !byName.has(nk)) byName.set(nk, g);
+  }
+  const pobRef = (g, what) => ({ file: g.link, collection: what, record_id: g.key });
+  // 젬이 아닌 스킬(소환수 스킬 등)은 PoB Data/Skills/*.lua 이름으로 찾는다
+  const skillByName = new Map();
+  for (const [k, v] of Object.entries(GT.skillTypes)) {
+    const nk = String(v.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (nk && !skillByName.has(nk)) skillByName.set(nk, { id: k, ...v });
+  }
+  let tagged = 0;
+  for (const x of catalog) {
+    const g = byGame.get(gk(x.id)) || byName.get(String(x.name?.en || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''));
+    if (!g) {
+      const sk = skillByName.get(String(x.name?.en || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''));
+      x.pob_gem = sk
+        ? { key: null, skill_id: sk.id, kind: 'pob_skill_only', tags: [], tag_string: '', gem_type: null, gem_family: null, skill_types: sk.types, game_has_no_tags: null, source_refs: [{ file: sk.link, collection: sk.file, record_id: sk.id }] }
+        : { kind: 'not_in_pob_source', note: `PoB(PoE2) ${GT.source.commit.slice(0, 8)}의 Gems.lua와 Skills/*.lua에 이름이 없음`, source_refs: [{ file: `${GT.source.repo}/tree/${GT.source.commit}/src/Data`, collection: 'src/Data/Gems.lua, src/Data/Skills/*.lua', record_id: x.name?.en || x.id }] };
+      continue;
+    }
+    const st = GT.skillTypes[g.grantedEffectId];
+    x.pob_gem = {
+      key: g.key, game_id: g.gameId || null, granted_effect_id: g.grantedEffectId || null,
+      tags: g.tags, tag_string: g.tagString ?? '', gem_type: g.gemType || null, gem_family: g.gemFamily || null,
+      tier: g.Tier ?? null, req: { str: g.reqStr ?? 0, dex: g.reqDex ?? 0, int: g.reqInt ?? 0 }, weapon_requirements: g.weaponRequirements || null,
+      skill_types: st ? st.types : [],
+      // 게임 툴팁에 태그 줄이 없는 젬(tagString 빈칸)은 태그가 없는 것이 원본 그대로다
+      game_has_no_tags: !(g.tagString || '').trim(),
+      source_refs: [pobRef(g, 'src/Data/Gems.lua'), ...(st ? [{ file: st.link, collection: st.file, record_id: g.grantedEffectId }] : [])]
+    };
+    tagged++;
+  }
+  // granted-skills에 빠진 전직 부여 스킬: 패시브 노드 "Grants Skill:", catalog의 전직 출처, PoB 젬 variantId와 노드 이름이 같은 경우 순으로 연결
+  const linked = new Set(grantedSkillLinks.map(l => String(l.skill_name?.en || '').toLowerCase()));
+  const alnum = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const nodeGrant = new Map();
+  for (const n of passiveNodes)
+    for (const s of n.stats || []) {
+      const m = /^Grants Skill:\s*(?:Level\s*\(?[\d~-]+\)?\s*)?(.+)$/i.exec(String(s).replace(/<[^>]*>/g, '').replace(/[{}]/g, '').trim());
+      if (m) { const k = m[1].trim().toLowerCase(); (nodeGrant.get(k) || nodeGrant.set(k, []).get(k)).push(n); }
+    }
+  // 여러 갈래 중 고르는 노드(variantEffects)의 "Grants Skill"·"Grants Item"도 연결한다
+  const nodeItem = new Map();
+  for (const n of passiveNodes)
+    for (const e of n.effects || [])
+      for (const r of e.rules || []) {
+        if (r.type === 'grant_skill' && r.name) { const k = String(r.name).toLowerCase(); const L = nodeGrant.get(k) || nodeGrant.set(k, []).get(k); if (!L.includes(n)) L.push(n); }
+        if (r.type === 'grant_item' && r.name) { const k = alnum(r.name); const L = nodeItem.get(k) || nodeItem.set(k, []).get(k); if (!L.includes(n)) L.push(n); }
+      }
+  const nodeNum = n => Number(n.raw?.skill ?? n.source_key);
+  let added = 0;
+  for (const x of catalog.filter(x => x.kind === 'ascendancy_or_passive_skill')) {
+    const name = x.name?.en;
+    if (!name || linked.has(name.toLowerCase())) continue;
+    const viaStat = nodeGrant.get(name.toLowerCase()) || [];
+    const viaAsc = (x.ascendancy_sources || []).map(a => a.node_id).filter(Number.isInteger);
+    const pg = x.pob_gem;
+    // 노드가 아이템을 주고 그 아이템이 스킬을 주는 경우: PoB 젬 variantId와 아이템 이름이 같음 (예: The Grand Heist → Maligaro's Perfection → Maligaro's Extraction)
+    const vId = pg && (GT.gems.find(g => g.key === pg.key)?.variantId || String(pg.key || '').replace(/^.*SkillGem/, ''));
+    const viaVariant = viaStat.length || viaAsc.length || !vId ? [] : [...(nodeItem.get(alnum(vId)) || []), ...passiveNodes.filter(n => alnum(n.name) === alnum(vId))];
+    const nodes = [...new Set([...viaStat.map(nodeNum), ...viaAsc, ...viaVariant.map(nodeNum)])].filter(Number.isFinite);
+    grantedSkillLinks.push({
+      id: `grant-link:${hash([x.id, 'asc-fill'])}`,
+      skill_id: pg?.game_id || x.id,
+      catalog_id: x.id,
+      skill_name: { en: name, ko: x.name?.ko || null },
+      ascendancy_sources: x.ascendancy_sources || [],
+      source_category: 'a',
+      source_labels: [...new Set([...viaStat, ...viaVariant].map(n => n.name))],
+      source_item_ids: [],
+      source_node_ids: nodes,
+      source_mapping_status: viaStat.length ? 'node_linked' : viaAsc.length ? 'node_linked' : viaVariant.length ? 'pob_variant_name_match' : 'unmapped',
+      analysis_status: 'not_started',
+      source_refs: [
+        sourceRef('catalog.jsonl', '/ascendancy_or_passive_skill', x.id),
+        ...viaStat.map(n => sourceRef('passive-nodes.jsonl', '/stats', n.id)),
+        ...(viaVariant.length && pg ? pg.source_refs.slice(0, 1) : [])
+      ]
+    });
+    linked.add(name.toLowerCase());
+    added++;
+  }
+  grantedSkillLinks.sort((a, b) => a.id.localeCompare(b.id));
+  console.log(`gap fill: PoB gem data on ${tagged} catalog entries, ${added} ascendancy granted-skill links added (PoB ${GT.source.commit.slice(0, 8)})`);
+}
 writeJsonl('catalog.jsonl', catalog);
 writeJsonl('tooltip-lines.jsonl', tooltipLines);
 writeJsonl('term-candidates.jsonl', terms);
@@ -2112,7 +2207,7 @@ const manifest = {
     { id: 'player', label: '플레이어', views: ['passive-nodes', 'skill-gems', 'support-gems', 'spirit-gems', 'ascendancy-skills', 'equipment-skills', 'equipment', 'gear-effects', 'affixes', 'implicit-options', 'terms', 'conditions', 'issues', 'weights', 'unclassified'] },
     { id: 'monster', label: '몬스터', views: ['monster-bases', 'monster-levels', 'pob-spectres', 'monster-modifiers'], coverage_status: 'partial_reference_summary' }
   ],
-  generated_from: ['src/data/data.json', 'src/data/skills.json', 'src/data/skills.en.json', 'src/data/ggg-tree/data.json', 'src/data/ggg-tree/VERSION.txt', 'src/data/input/p2db.json', 'src/data/pob-mods/conds.json', 'src/data/pob-mods/skill-fx.json', 'src/data/pob-mods/support-fx.json', 'src/data/pob-mods/keywords.json', 'src/data/affix.json', 'src/engine/engine.js', 'src/tools/mechanics/monster-modifiers.json', 'src/tools/mechanics/monster-modifier-values.json', 'src/tools/mechanics/poe2db-monsters.json', 'src/tools/mechanics/pob-spectres.json', 'src/data/input/poe2db/poe2db-monsters-structured.json.gz', 'src/data/pob-mods/world-areas.json', 'src/tools/mechanics/pinnacle-bosses.json', 'src/data/jewel.json', 'src/data/runes.json', 'src/data/pob-mods/flask-charm.json', 'src/data/pob-mods/mod-conds.json', 'src/tools/mechanics/shrines.json', 'src/data/input/poe2db/poe2db-atlas-tree-1.0.json'],
+  generated_from: ['src/data/data.json', 'src/data/skills.json', 'src/data/skills.en.json', 'src/data/ggg-tree/data.json', 'src/data/ggg-tree/VERSION.txt', 'src/data/input/p2db.json', 'src/data/pob-mods/conds.json', 'src/data/pob-mods/skill-fx.json', 'src/data/pob-mods/support-fx.json', 'src/data/pob-mods/keywords.json', 'src/data/affix.json', 'src/engine/weapons.js', 'src/tools/mechanics/monster-modifiers.json', 'src/tools/mechanics/monster-modifier-values.json', 'src/tools/mechanics/poe2db-monsters.json', 'src/tools/mechanics/pob-spectres.json', 'src/data/input/poe2db/poe2db-monsters-structured.json.gz', 'src/data/pob-mods/world-areas.json', 'src/tools/mechanics/pinnacle-bosses.json', 'src/data/jewel.json', 'src/data/runes.json', 'src/data/pob-mods/flask-charm.json', 'src/data/pob-mods/mod-conds.json', 'src/tools/mechanics/shrines.json', 'src/data/input/poe2db/poe2db-atlas-tree-1.0.json', 'src/data/pob-mods/gem-tags.json'],
   files: ['index.html', 'mechanics-data.js', 'schema.json', 'manifest.json', 'catalog.jsonl', 'tooltip-lines.jsonl', 'term-candidates.jsonl', 'tag-links.jsonl', 'equipment-sources.jsonl', 'gear-effects.jsonl', 'affix-sources.jsonl', 'monster-modifiers.jsonl', 'passive-nodes.jsonl', 'monster-bases.jsonl', 'monster-levels.jsonl', 'pob-spectres.jsonl', 'granted-skills.jsonl', 'condition-usage.jsonl', 'data-pool-issues.jsonl', 'monster-details.jsonl', 'monster-mod-pool.jsonl', 'waystone-mods.jsonl', 'world-areas.jsonl', 'monster-rules.jsonl', 'pinnacle-bosses.jsonl', 'player-sources.jsonl', 'atlas-passives.jsonl']
 };
 writeJson('manifest.json', manifest);
@@ -2132,21 +2227,27 @@ const bundledData = {
   spectreRecords,
   grantedSkills: grantedSkillLinks,
   conditions: conditionUsage,
-  issues: dataPoolIssues
+  issues: dataPoolIssues,
+  // 시뮬레이션이 쓰는 맵·몬스터·환경 자료도 같은 묶음에 넣는다. 엔진은 이 묶음 하나만 읽는다
+  monsterDetails,
+  monsterModPool,
+  waystoneMods,
+  worldAreas,
+  monsterRules,
+  pinnacleBosses,
+  playerSources,
+  atlasPassives
 };
 fs.writeFileSync(path.join(OUT, 'mechanics-data.js'), `window.MECHANICS_DATA=${JSON.stringify(bundledData)};\n`);
 const viewerPath = path.join(__dirname, 'viewer.html');
 const viewerTemplate = fs.readFileSync(viewerPath, 'utf8');
 if (viewerTemplate.includes('__MECHANICS_DATA__')) throw new Error('Viewer template must load data files from the selected folder.');
-// 시뮬레이션 파일은 내용이 바뀌면 브라우저가 새로 받도록 주소에 내용 값을 붙인다
+// 시뮬레이션 화면 파일은 내용이 바뀌면 브라우저가 새로 받도록 주소에 내용 값을 붙인다. 계산 파일은 엔진(../*.js)을 쓴다
 const simHash = f => require('crypto').createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0, 8);
+const engineV = require('crypto').createHash('sha1').update(require(path.join(SRC, 'engine', 'load.js')).FILES.map(f => fs.readFileSync(path.join(SRC, 'engine', f + '.js'), 'utf8')).join('\n')).digest('hex').slice(0, 8);
 fs.writeFileSync(path.join(OUT, 'index.html'), viewerTemplate
-  .replace('src="sim-core.js"', `src="sim-core.js?v=${simHash(path.join(__dirname, '../sim/sim-core.js'))}"`)
-  .replace('<script src="sim-core.js', `<script>window.SIM_ENGINE_V = ${JSON.stringify(require('crypto').createHash('sha1').update(['engine', 'calc', 'sets', 'resist', 'import', 'roles', 'advise', 'spirit', 'export', 'def'].map(f => fs.readFileSync(path.join(__dirname, '../../engine', f + '.js'), 'utf8')).join('\n')).digest('hex').slice(0, 8))};</script>\n    <script src="sim-core.js`)
-  .replace('src="gear-plan.js"', `src="gear-plan.js?v=${simHash(path.join(__dirname, '../sim/gear-plan.js'))}"`)
-  .replace('src="sim-viewer.js"', `src="sim-viewer.js?v=${simHash(path.join(__dirname, 'viewer-sim.js'))}"`));
-// 시뮬레이션 탭: 계산 파일과 화면 파일을 뷰어 옆에 둔다
-fs.copyFileSync(path.join(__dirname, '../sim/sim-core.js'), path.join(OUT, 'sim-core.js'));
+  .replace('<script src="sim-viewer.js"></script>', `<script>window.SIM_ENGINE_V = ${JSON.stringify(engineV)};</script>\n    <script src="sim-viewer.js?v=${simHash(path.join(__dirname, 'viewer-sim.js'))}"></script>`));
 fs.copyFileSync(path.join(__dirname, 'viewer-sim.js'), path.join(OUT, 'sim-viewer.js'));
-fs.copyFileSync(path.join(__dirname, '../sim/gear-plan.js'), path.join(OUT, 'gear-plan.js'));
+// 예전에 뷰어 옆에 두던 계산 파일 사본은 지운다 (엔진 파일 하나만 쓴다)
+for (const f of ['sim-core.js', 'gear-plan.js']) if (fs.existsSync(path.join(OUT, f))) fs.unlinkSync(path.join(OUT, f));
 console.log(`mechanics data pool: ${catalog.length} skill sources, ${equipmentSources.length} unique items, ${gearEffects.length} unique effects, ${affixSources.length} affix records`);

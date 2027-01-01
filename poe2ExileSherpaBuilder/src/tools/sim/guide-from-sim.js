@@ -1,10 +1,11 @@
 // 시뮬레이션 구간 1등 결과(data/sim-log/pick-*-guide.json)로 가이드를 만들고 가이드 코드(ESG2-)로 저장한다
 // 1) 사이트의 AI 가이드 가져오기 형식으로 글·구간 틀을 만들고 2) 구간마다 시뮬레이터 빌드(패시브 순서, 전직, 주력 보조 젬, 보조·정신력 스킬, 장비)를 그대로 넣는다
 // Build a guide code from the per-segment simulation winners: guide text through the site's AI import, then each segment's exact simulated build.
+// 마지막 인자로 PoB 코드 파일을 주면 마지막 구간은 그 PoB를 그대로 불러와 넣는다(기준 빌드)
 // 사용: 저장소 폴더에서 python3 -m http.server 8777 --bind 127.0.0.1 를 띄우고, node tools/sim/guide-from-sim.js <pick 파일> <저장할 코드 파일>  (playwright 필요)
 const { chromium } = require('playwright');
 const fs = require('fs');
-const PICK = process.argv[2], OUT = process.argv[3];
+const PICK = process.argv[2], OUT = process.argv[3], FINAL = process.argv[4] ? fs.readFileSync(process.argv[4], 'utf8').trim() : '';
 (async () => {
   const pick = JSON.parse(fs.readFileSync(PICK, 'utf8'));
   const b = await chromium.launch();
@@ -16,7 +17,7 @@ const PICK = process.argv[2], OUT = process.argv[3];
   await page.waitForFunction(() => window.__x && window.__x('typeof amMake') === 'function', null, { timeout: 60000 });
   await page.waitForTimeout(6000);
   const res = await page.evaluate(async P => {
-    window.__PICK = P;
+    window.__PICK = P.pick; window.__FINAL = P.fin;
     return await window.__x(`(async () => {
       const P = window.__PICK, cls = 'Duelist', asc = 'Knight';
       const G = n => D.G.find(g => g.n === n), SP = n => D.P.find(s => s.n === n), A = E.AN[asc];
@@ -86,11 +87,21 @@ const PICK = process.argv[2], OUT = process.argv[3];
         gySum();
         cmp.push([i + 1, z.best.mainKo, 'sim', z.check.dps, 'site before', site0, 'site after', Math.round(X?.a.dps || 0), 'nodes sim/site', B9.tree.length, nodes.length, 'asc', B9.ascNodes.length, r.A.order.length, 'main', r.P.g.n, (r.U.main||[]).map(q=>q.s.n).join('/'), 'granted', [...r.F, ...r.S.use].filter(z=>z.g.ut).map(z=>z.g.n).join('/')]);
       }
+      // 기준 PoB: 마지막 구간을 PoB 그대로
+      if (window.__FINAL) {
+        const i = segs.length - 1;
+        gyQ = i; gyV = 0; await gyOpenSeg(); gyE = 0; gyV = 0;
+        await loadPob(window.__FINAL);
+        gen(1);
+        gyPut(1);
+        gySum();
+        cmp.push([i + 1, 'PoB', 'site', Math.round(X?.a.dps || 0), 'main', r.P.g.n, 'asc', r.A.order.length, 'nodes', nodes.length, 'skills', [...r.F, ...r.S.use].map(z => z.g.n).join('/')]);
+      }
       gyQ = 0; await gyOpenSeg(); gyFlush();
       const code = await gyEnc(gyG());
       return { text, bad, cmp, code, n: gyG().n, segs: gyG().sg.map(z => [z.f, z.t, z.n, !!z.st, z.sm ? z.sm.sk.map(k => k[0]).slice(0, 2) : null]) };
     })()`);
-  }, pick);
+  }, { pick, fin: FINAL });
   fs.writeFileSync(OUT, res.code);
   fs.writeFileSync(OUT.replace(/\.txt$/, '.answer.txt'), res.text);
   console.log(JSON.stringify({ n: res.n, bad: res.bad, cmp: res.cmp, segs: res.segs, len: res.code.length }, null, 1));

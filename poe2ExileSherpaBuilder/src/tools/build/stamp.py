@@ -5,6 +5,8 @@ DIST = "../../dist/"
 ROOT = "../../../"
 URL = "/poe2ExileSherpaBuilder/dist/"
 h = {f: hashlib.md5(open(DIST + f, "rb").read()).hexdigest()[:8] for f in os.listdir(DIST) if os.path.isfile(DIST + f)}
+# 메카닉 자료 묶음은 하위 폴더에 있다 (엔진보다 먼저 읽음)
+h["mechanics/mechanics-data.js"] = hashlib.md5(open(DIST + "mechanics/mechanics-data.js", "rb").read()).hexdigest()[:8]
 read = lambda p: open(p, encoding="utf-8").read()
 
 
@@ -30,11 +32,11 @@ write(DIST + "boot.js", s)
 h["boot.js"] = hashlib.md5(s.encode()).hexdigest()[:8]
 
 s = read(DIST + "index.html")
-s, n = re.subn(r'(src|href)="([\w.]+\.(?:js|json|png|webp))"', lambda m: f'{m[1]}="{m[2]}?v={h[m[2]]}"', s)
+s, n = re.subn(r'(src|href)="([\w./-]+\.(?:js|json|png|webp))"', lambda m: f'{m[1]}="{m[2]}?v={h[m[2]]}"' if m[2] in h else m[0], s)
 assert n >= 15, n
 write(DIST + "index.html", s)
 # exilesherpa.com/poe2로 열리는 파일. 내용은 dist/index.html과 같고 파일 위치만 전체 주소로 적는다
-s, n = re.subn(r'(src|href)="([\w.]+\?v=)', lambda m: f'{m[1]}="{URL}{m[2]}', s)
+s, n = re.subn(r'(src|href)="([\w./-]+\?v=)', lambda m: f'{m[1]}="{URL}{m[2]}', s)
 assert n >= 15, n
 s = s.replace("<head>", '<head><link rel="canonical" href="https://exilesherpa.com/poe2">', 1)
 write(ROOT + "poe2.html", s)

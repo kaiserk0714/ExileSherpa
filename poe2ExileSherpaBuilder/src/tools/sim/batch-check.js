@@ -10,14 +10,18 @@ const jl = f => fs.readFileSync(path.join(MECH, f), 'utf8').trim().split('\n').m
 const D = JSON.parse(fs.readFileSync(path.join(SRC, 'data/data.json'), 'utf8'))[0];
 D.G0 = D.G;
 D.G = [...D.G, ...(D.GR || [])];
-vm.runInThisContext(['engine', 'calc', 'sets', 'resist', 'import', 'roles', 'advise', 'spirit', 'export', 'def'].map(f => fs.readFileSync(path.join(SRC, 'engine', f + '.js'), 'utf8')).join('\n;'));
-addGranted(D);
-const E = makeEngine(D, D.ASC, D.SPI), K = makeCalc(D, E);
+// 엔진은 engine/files.txt 순서로, 메카닉 자료를 먼저 읽는다
+const ENG = require(path.join(SRC, 'engine', 'load.js'));
+Object.assign(global, ENG.loadEngine());
+const MX = makeMech(ENG.loadMechanics(path.resolve(SRC, '../dist')));
+addGranted(D, MX);
+const E = makeEngine(D, D.ASC, D.SPI, MX), K = makeCalc(D, E);
 K.dfn = makeDef(D, E);
 E.opt.pickSup = K.pickSup;
 E.opt.nodeVal = K.nodeVal;
 E.opt.objective = K.objective;
-const SC = require('./sim-core.js'), GP = require('./gear-plan.js');
+// 시뮬레이션 계산은 엔진 안에 있다(engine/sim-core.js, engine/gear-plan.js, engine/companion.js)
+const SC = SimCore, GP = GearPlan;
 const P = SC.prepare({ levels: jl('monster-levels.jsonl'), monsters: jl('monster-details.jsonl'), areas: jl('world-areas.jsonl'), rules: jl('monster-rules.jsonl'), waystone: jl('waystone-mods.jsonl'), modPool: jl('monster-mod-pool.jsonl'), players: jl('player-sources.jsonl'), calibration: JSON.parse(fs.readFileSync(path.join(MECH, 'manifest.json'))).counts.pinnacle_life_calibration });
 const ctx = {
   D, E, K, RES: makeRes(D, E), A: JSON.parse(fs.readFileSync(path.join(DIST, 'affix.json'), 'utf8')),

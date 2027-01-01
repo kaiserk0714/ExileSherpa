@@ -1,0 +1,22 @@
+// node 도구에서 엔진을 불러온다: engine/files.txt 순서대로 이어 붙여 전역에 올린다
+// 사이트는 index.html이 같은 순서로 script를 붙인다
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const DIR = __dirname;
+const FILES = fs.readFileSync(path.join(DIR, 'files.txt'), 'utf8').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+function loadEngine() {
+  if (!global.__engineLoaded) {
+    vm.runInThisContext(FILES.map(f => fs.readFileSync(path.join(DIR, f + '.js'), 'utf8')).join('\n;'));
+    global.__engineLoaded = true;
+  }
+  return vm.runInThisContext('({ makeWeapons, makeMech, makeEngine, makeCalc, makeDef, makeSurv, makeSets, makeRes, makeImport, makeRoles, makeAdvise, makeSpirit, pobXML, gameBuild, addGranted, Companion, SimCore, GearPlan })');
+}
+// 메카닉 자료 묶음(dist/mechanics/mechanics-data.js)을 읽는다. 없으면 멈춘다
+function loadMechanics(dist) {
+  const f = path.join(dist, 'mechanics', 'mechanics-data.js');
+  if (!fs.existsSync(f)) throw new Error(`메카닉 자료가 없어 엔진을 시작할 수 없어요: ${f}`);
+  const box = { window: {} };
+  vm.runInNewContext(fs.readFileSync(f, 'utf8'), box);
+  return box.window.MECHANICS_DATA;
+}
+const engineHash = () => require('crypto').createHash('sha1').update(FILES.map(f => fs.readFileSync(path.join(DIR, f + '.js'), 'utf8')).join('\n')).digest('hex').slice(0, 8);
+module.exports = { FILES, loadEngine, loadMechanics, engineHash };

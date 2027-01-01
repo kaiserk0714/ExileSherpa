@@ -10,32 +10,6 @@ const GRC = [
   [89, 4, 4, 75, 30, 1.3, 0.6, 1.4, 2, 3],
   [100, 5, 5, 75, 60, 1.3, 0.8, 1.2, 2, 3]
 ];
-const GRX = /Modifiers? allowed|Socketed Items|Rarity of Items|Maximum Quality|Skill Slot|Abyssal|variant:/,
-  GRN =
-    /to (?:Fire|Cold|Lightning|Chaos|all Elemental)|maximum (?:Life|Mana|Energy Shield)$|Regeneration|Leech|per enemy|per Enemy|Flask|Charm|Duration of|Duration on|Stun Threshold|Thorns|Light Radius|Rarity|Attribute Requirements|Movement Speed|to Spirit|Revive|Remnant/i;
-// 고가 고유는 넣지 않는다
-const GRU = new Set([
-  'Headhunter',
-  'Mageblood',
-  "Kalandra's Touch",
-  'Temporalis',
-  'Astramentis',
-  'Heart of the Well',
-  'Prism of Belief',
-  'From Nothing',
-  'Against the Darkness',
-  'Megalomaniac',
-  'The Adorned',
-  "Mahuxotl's Machination",
-  'Morior Invictus',
-  'Rite of Passage',
-  'Seven-League Step',
-  'The Flame of Hope',
-  'The Hallowed Monarch',
-  'Benevolence',
-  'Agnar',
-  "Atziri's Acuity"
-]);
 // 엔드게임 허리띠: 효과가 DPS 계산에 안 잡혀서 점수로는 못 고른다. 많이 쓰는 순서로 추천 목록에 넣는다
 // 자주 쓰는 고유: 공개된 1.0 빌드 326개(PoB Archives, 2026-12-24)에서 어떤 전직과 스킬이 끼는지 본 것
 // [이름, 부위, 쓰는 빌드 수, 전직, 스킬, 조건, 9구간에서만(비싼 것)]
@@ -108,283 +82,63 @@ const GRB = [
     return GRH.includes(S.asc) ? L : [L[1], L[0]];
   },
   GRL = '고유를 구하기 전까지 쓸 희귀 장비예요.';
-const grTy = s => (s.key || '').split('|'),
-  grMk = (s, b, l, q = 0) => {
-    const o = { ...(s.og || s), im: undefined };
-    return { ...IP.slot(rbItem({ b, q, l }), s.id, o, r.P), name: s.name, key: s.key, cu: 1, og: s.og || s };
-  };
-function grBase(s) {
-  const [ty] = grTy(s),
-    al = Object.keys(KOI.B).filter(
-      n =>
-        AF.B[n] &&
-        !RFX.test(n) &&
-        /[가-힣]/.test(KOI.B[n][0]) &&
-        lvOk(KOI.B[n][2]) &&
-        bfit(n, rkey(s)) &&
-        !(AF.I[n] || []).some(l => GRX.test(l)) &&
-        (!/^(Ring|Amulet|Belt)$/.test(ty) || AF.I[n])
-    ),
-    sm = al.filter(n => KOI.B[n][1] === s.key);
-  return (sm.length ? sm : al).sort((a, b) => KOI.B[b][2] - KOI.B[a][2]);
-}
-function grRun(FU) {
-  // FU: 먼저 정한 고유. 고유를 끼운 채로 나머지를 다시 고른다
+// 빈 부위의 희귀 옵션, 고유, 보조 세트 무기를 엔진(engine/gear-fill.js)이 고른다. 생성 화면과 같은 함수, 같은 점수다
+// 주력 스킬이 없는 구간(가이드)은 피해를 보지 않고 생존만 본다
+function grRun() {
   const C = GRC.find(z => S.lv <= z[0]) || GRC[GRC.length - 1],
-    // 주력 스킬 없는 구간(가이드): 피해는 안 보고 생명력·방어도·회피·에너지 보호막·저항 위주로 고른다
     NM = !!(GM && S.nm),
-    [, nW, nA, TE, TC, wR0, wD0, wL0, nU, nC] = C,
-    wR = NM ? wR0 * 1.3 + 0.3 : wR0,
-    wD = NM ? 0 : wD0,
-    wL = NM ? wL0 * 1.5 : wL0,
-    wDf = NM ? 4 : 1,
-    T1 = S.lv <= 15,
+    nU = C[8],
     ri = {},
     uw = {},
-    st = {},
-    os = {};
-  let E2 = [...r.E];
-  E2.swap = r.E.swap;
-  const uni = { ...WU, ...FU };
-  const dps = (E3, u = uni) => {
-      if (NM) return 0;
-      const q = { ...r, E: E3 };
-      q.at3 = r.at3;
-      const x = K.calc(q, { boss: S.boss, q: S.q, uni: u, part }, nodes);
-      return x ? x.a.dps * 0.7 + x.b.dps * 0.3 : 0;
-    },
-    put = (id, o, L = E2) => {
-      const q = L.map(z => (z.id === id ? o : z));
-      q.swap = r.E.swap;
-      return q;
-    };
-  const res = E3 => RR0.solve({ ...r, E: E3 }, [{ nodes, slots: E3, uni }])[0].t,
-    life = Math.max(60, defOf().life + (r.P.ci ? defOf().es : 0)),
-    sp = !r.P.k.attack && !r.P.minion,
-    num = l => {
-      const n = numsOf(l).map(Math.abs);
-      return n.length ? n.reduce((a, b) => a + b, 0) / n.length : 0;
-    };
-  const UT = SW2 && WS.ut && r.P.g.st.includes('Spell');
-  let need = [0, 0, 0, 0];
-  const setNeed = () => {
-    const t = res(E2);
-    need = [0, 1, 2, 3].map(i => Math.max(0, (i === 3 ? TC : TE) - t[i]));
-  };
-  setNeed();
-  // 피해 말고 나머지 값어치
-  const val = (L, s, nd) => {
-    let v = 0;
-    for (const l of L) {
-      const n = num(l);
-      let m;
-      if (/^Minions/.test(l)) v += r.P.minion && /maximum Life/.test(l) ? 0.3 * n : 0;
-      else if (UT && /Level of all .*Skills?$/.test(l)) v += /all (?:Spell |Chaos )?Skills?$|all Spell/.test(l) ? 14 * n : 0;
-      else if (UT && /increased Cast Speed$/.test(l)) v += 0.5 * n;
-      else if (/to maximum Life$/.test(l)) v += r.P.ci ? 0 : ((wL * n) / life) * 100;
-      else if (/increased maximum Life$/.test(l)) v += r.P.ci ? 0 : wL * n;
-      else if (/to maximum Energy Shield$/.test(l)) v += (((r.P.ci ? wL : wL * 0.6) * n) / life) * 100;
-      else if (/increased .*(Armour|Evasion|Energy Shield)/.test(l)) v += 0.06 * wDf * n;
-      else if (/^\+\d+ to (Armour|Evasion)/.test(l)) v += 0.02 * wDf * n;
-      else if (/increased Movement Speed$/.test(l) && s.id === 'Boots') v += 2.2 * n;
-      else if (/to maximum Mana$/.test(l)) v += (((sp ? 0.22 : 0.08) * n) / Math.max(1, 34 + 4 * S.lv)) * 100;
-      else if (/Mana Regeneration/.test(l)) v += sp ? 0.09 * n : 0;
-      else if (/to Spirit$/.test(l)) v += S.lv >= 33 ? 0.25 * n : 0;
-      else if (/to all Attributes$/.test(l)) v += 0.25 * n;
-      else if (/^\+\d+ to (Strength|Dexterity|Intelligence)$/.test(l)) v += 0.1 * n;
-      else if ((m = l.match(/to all Elemental Resistances$/))) for (const i of [0, 1, 2]) v += wR * Math.min(n, nd[i]);
-      else if ((m = l.match(/to (Fire|Cold|Lightning|Chaos)(?: and (Fire|Cold|Lightning|Chaos))? Resistances?$/)))
-        for (const e of [m[1], m[2]])
-          if (e) {
-            const i = RR0.NE.indexOf(e);
-            v += (i === 3 ? 0.6 : 1) * wR * Math.min(n, nd[i]);
-          }
-    }
-    return v;
-  };
-  const useRes = (L, nd) => {
-    const q = [...nd];
-    for (const l of L) {
-      const n = num(l);
-      if (/to all Elemental Resistances$/.test(l)) for (const i of [0, 1, 2]) q[i] = Math.max(0, q[i] - n);
-      const m = l.match(/to (Fire|Cold|Lightning|Chaos)(?: and (Fire|Cold|Lightning|Chaos))? Resistances?$/);
-      if (m)
-        for (const e of [m[1], m[2]])
-          if (e) {
-            const i = RR0.NE.indexOf(e);
-            q[i] = Math.max(0, q[i] - n);
-          }
-    }
-    return q;
-  };
-  const ord = ['Weapon 1', 'Weapon 2', 'Boots', 'Body Armour', 'Helmet', 'Gloves', 'Belt', 'Amulet', 'Ring 1', 'Ring 2'],
-    S0 = r.E.filter(s => !uni[s.id] && !s.cu && s.im?.rar === 'NONE').sort((a, b) => ord.indexOf(a.id) - ord.indexOf(b.id));
-  for (const s of S0) {
-    const [ty] = grTy(s),
-      wp = s.id === 'Weapon 1' || s.name === '보조 무기',
-      jw = /^(Ring|Amulet|Belt)$/.test(ty),
-      BL = grBase(s);
-    if (!BL.length) continue;
-    const im = b => (AF.I[b] || []).map(l => (/Charm Slot$/.test(l) ? `Has ${/\(/.test(l) && S.lv >= 30 ? 2 : 1} Charm Slot` : midl(l))),
-      d00 = dps(E2);
-    let b = BL[0];
-    if (wp && r.P.k.attack && !r.P.minion)
-      b = BL.slice(0, 6)
-        .map(n => [n, dps(put(s.id, grMk(s, n, im(n))))])
-        .sort((x, y) => y[1] - x[1])[0][0];
-    else if (wp) b = BL.includes(s.rec?.base?.[0]) ? s.rec.base[0] : b;
-    else if (jw)
-      b = BL.slice(0, 14)
-        .map(n => {
-          const l = im(n);
-          return [
-            n,
-            val(l, s, need) +
-              wD * (d00 ? dps(put(s.id, grMk(s, n, l))) / d00 - 1 : 0) * 100 +
-              KOI.B[n][2] * 0.01 +
-              (/Has \d Charm/.test(l.join()) ? (S.lv >= 30 ? 14 : 2) * num(l.find(z => /Charm Slot/.test(z))) : 0) +
-              (/Life Recovery from Flasks|Flask Charges/.test(l.join()) ? 1 : 0)
+    os = {},
+    emp = new Set(r.E.filter(s => !WU[s.id] && !s.cu && s.im?.rar === 'NONE' && (s.rec?.base || s.base)?.[0]).map(s => s.id));
+  if (!emp.size) return { ri, uw, os, C, miss: 0, swap: [] };
+  const E0 = r.E.map(s => (emp.has(s.id) ? { ...s, base: s.rec?.base || s.base, mods: s.rec?.mods || [], m0: undefined, im: undefined, cu: undefined } : s));
+  E0.swap = r.E.swap;
+  const offW = NM ? 0 : undefined,
+    o = { uni: { ...WU }, only: emp, offW },
+    f = GF.fill({ ...r, E: E0 }, o),
+    q = { ...r, E: f.E },
+    // 자주 쓰는 고유는 억지로 넣지 않고, 점수 차이가 작을 때만 앞세운다
+    z = nU && !SW2 ? GF.uniques(q, { ...o, max: nU, pricy: S.lv > 89, prefer: grPop(E0.filter(s => emp.has(s.id))).map(z => z[0]) }) : { uni: { ...WU }, swap: [] },
+    rows = (L, U) => {
+      const t = GF.resist(q, L, U),
+        o = {};
+      for (const s of t.E) {
+        if (!emp.has(s.id)) continue;
+        const b = s.base[0],
+          // 베이스 고정 옵션도 같이 적는다
+          l = [
+            ...(AF.I[b] || []).map(l => (/Charm Slot$/.test(l) ? `Has ${/\(/.test(l) && S.lv >= 30 ? 2 : 1} Charm Slot` : midl(l))),
+            ...s.mods.map(m => m[0])
           ];
-        })
-        .sort((x, y) => y[1] - x[1])[0][0];
-    const q = S.lv >= 66 && !jw ? 20 : 0,
-      A = affs(b)
-        .filter(a => !a.d)
-        .map(a => {
-          let k = -1;
-          a.t.forEach((t, i) => {
-            if (lvOk(t[0])) k = i;
-          });
-          return k < 0 ? null : { a, k: Math.max(0, k - 1), l: a.t[Math.max(0, k - 1)][1].map(midl) };
-        })
-        .filter(Boolean);
-    let L = im(b),
-      nd = useRes(L, need),
-      cnt = { P: 0, S: 0 },
-      got = 0,
-      on = [];
-    const mx = wp ? nW : nA,
-      cap = mx < 3 ? 1 : mx < 4 ? 2 : 3; // 마법은 접두 1 + 접미 1, 희귀 3줄은 접두 2 + 접미 1이나 접두 1 + 접미 2
-    let d0 = dps(put(s.id, grMk(s, b, L, q))),
-      D = null;
-    for (let n = 0; n < mx; n++) {
-      if (!D || wp)
-        D = new Map(
-          A.map(z => [z, z.l.every(l => GRN.test(l)) ? 0 : d0 ? (dps(put(s.id, grMk(s, b, [...L, ...z.l], q))) / d0 - 1) * 100 : 0])
-        );
-      const c = A.filter(z => !on.includes(z) && cnt[z.a.p ? 'P' : 'S'] < cap)
-        .map(z => [z, wD * D.get(z) + val(z.l, s, nd)])
-        .sort((x, y) => y[1] - x[1])[0];
-      if (!c || c[1] < (n > 1 && (!cnt.P || !cnt.S) ? -99 : n ? (wp ? 1 : T1 ? 4 : 1.5) : 0.3)) break;
-      const z = c[0];
-      let l = z.l; // 저항이 조금만 모자라면 그만큼 낮은 티어로 채운다
-      if (l.length === 1) {
-        const m = l[0].match(/^\+\d+% to (Fire|Cold|Lightning|Chaos) Resistance$/);
-        if (m) {
-          const w = nd[RR0.NE.indexOf(m[1])];
-          for (let k = 0; k <= z.k; k++) {
-            const v = z.a.t[k][1].map(midl);
-            if (num(v[0]) >= w) {
-              l = v;
-              break;
-            }
-          }
-        }
+        o[s.id] = { b, q: S.lv >= 66 && !/^(Ring|Amulet|Belt)/.test(s.id) ? 20 : 0, l, on: 1, e: 0, m: magZ({ b, l }) ? 1 : 0 };
       }
-      on.push(z);
-      cnt[z.a.p ? 'P' : 'S']++;
-      L = [...L, ...l];
-      nd = useRes(l, nd);
-      got += c[1];
-      if (wp) d0 = dps(put(s.id, grMk(s, b, L, q)));
-    }
-    if (!on.length && !wp && !jw) continue;
-    const o = grMk(s, b, L, q),
-      d1 = dps(put(s.id, o));
-    st[s.id] = { v: wD * (d00 ? (d1 / d00 - 1) * 100 : 0) + val(L, s, need), d: d00 ? d1 / d00 - 1 : 0 };
-    ri[s.id] = { b, q, l: L, on: 1, e: 0, m: magZ({ b, l: L }) ? 1 : 0 };
-    os[s.id] = on.slice(0, on.length > 2 ? 2 : 1).map(z => z.l.map(tkey).join('/'));
-    E2 = put(s.id, o);
-    setNeed();
+      return { o, t };
+    },
+    { o: R, t } = rows(f.E, z.uni),
+    alt = {};
+  for (const id in z.uni) if (emp.has(id)) uw[id] = z.uni[id].n;
+  const R0 = Object.keys(uw).length ? rows(f.E, WU).o : R;
+  for (const id of emp) {
+    if (uw[id]) alt[id] = R0[id];
+    else ri[id] = R[id];
+    // 먼저 챙길 옵션: 점수를 많이 올린 순서
+    const L = f.log.filter(x => x.slot === id && x.gain > 0).sort((a, b) => b.gain - a.gain);
+    if (!uw[id] && L.length)
+      os[id] = L.slice(0, L.length > 2 ? 2 : 1).map(x => x.mods.map(m => tkey(m[0])).join('/'));
   }
-  // 고유: 희귀보다 확실히 좋을 때만
-  if (nU && !FU && !SW2) {
-    const U = [];
-    for (const s of S0) {
-      if (!ri[s.id]) continue;
-      const E0 = put(s.id, s),
-        d0 = dps(E0),
-        t0 = res(E0),
-        nd = [0, 1, 2, 3].map(i => Math.max(0, (i === 3 ? TC : TE) - t0[i])),
-        L0 = ri[s.id].l,
-        dR = d0 ? dps(E2) / d0 - 1 : 0,
-        vR = wD * dR * 100 + val(L0, s, nd);
-      for (const u of D.U) {
-        if (
-          !canU(u, s) ||
-          !lvOk(u.l) ||
-          u.l < (S.lv >= 66 ? 40 : S.lv - 22) ||
-          GRU.has(u.n) ||
-          u.m.some(i =>
-            /Corrupted|^-|reduced (?:Maximum|Movement)|cannot|Can't|no Energy|lose |^You have no|Converted to Energy Shield|Recharge Delay|inflicted with|You are|^Take |Total Cast Time|taken|you take|to you\b|yourself|less /i.test(
-              D.S[i][0]
-            )
-          )
-        )
-          continue;
-        const l = u.m.map(i => midl(D.S[i][0])),
-          d = d0 ? dps(E0, { ...uni, [s.id]: u }) / d0 - 1 : 0,
-          v = wD * d * 100 + val(l, s, nd);
-        if (d > dR - 0.05 && v > vR * (S.lv > 65 ? 0.95 : 1.1)) U.push({ s, u, v: v - vR });
-      }
-    }
-    U.sort((a, b) => b.v - a.v);
-    const h = new Set(),
-      bt = S.lv > 89 && ri.Belt ? 1 : 0;
-    if (bt) {
-      h.add('Belt');
-      uw.Belt = grBt()[0][0];
-    }
-    for (const [n, id] of grPop(S0.filter(s => ri[s.id])))
-      if (!h.has(id)) {
-        h.add(id);
-        uw[id] = n;
-      }
-    const h0 = h.size - bt;
-    for (const z of U) {
-      if (h.size - bt >= Math.max(nU, h0)) break;
-      if (h.has(z.s.id) || Object.values(uw).includes(z.u.n)) continue;
-      h.add(z.s.id);
-      uw[z.s.id] = z.u.n;
-    }
-    if (h.size) {
-      const F = {};
-      for (const k in uw) F[k] = D.U.find(u => u.n === uw[k]);
-      let q;
-      for (;;) {
-        q = grRun(F);
-        const k = Object.keys(F)
-          .filter(k => k !== 'Belt')
-          .pop();
-        if (q.miss < 8 || !k) break;
-        delete F[k];
-      }
-      q.alt = {};
-      for (const k in F) q.alt[k] = ri[k];
-      return q;
-    }
-  }
-  // 꼭 챙길 부위: 무기, 장화, 그리고 값어치가 큰 부위
+  // 꼭 챙길 부위: 무기, 장화, 그리고 점수를 많이 올리는 부위
   {
-    const R = Object.entries(st)
-        .filter(([id]) => ri[id])
-        .sort((a, b) => b[1].v - a[1].v),
-      k = T1 ? 4 : S.lv <= 32 ? 5 : S.lv <= 54 ? 6 : 8;
-    for (const [id] of [...R.filter(z => /^(Weapon 1|Boots)$/.test(z[0])), ...R.filter(z => !/^(Weapon 1|Boots)$/.test(z[0]))].slice(0, k))
+    const v = id => f.log.filter(x => x.slot === id).reduce((a, x) => a + x.gain, 0),
+      k = S.lv <= 15 ? 4 : S.lv <= 32 ? 5 : S.lv <= 54 ? 6 : 8,
+      must = id => (/^(Weapon 1|Boots)$/.test(id) ? 1 : 0);
+    for (const id of Object.keys(ri)
+      .sort((a, b) => must(b) - must(a) || v(b) - v(a))
+      .slice(0, k))
       ri[id].e = 1;
   }
-  for (const k in FU) uw[k] = FU[k].n;
-  return { ri, uw, os, C, miss: Math.max(...need.slice(0, 3)) };
+  return { ri, uw, os, C, miss: Math.max(0, ...[0, 1, 2].map(i => t.t.cap[i] - t.t.t[i])), alt, swap: z.swap };
 }
 // 허리띠가 주는 칸 수만큼 호신부를 채운다
 function grChm() {
@@ -449,7 +203,8 @@ function grSet2() {
   if ((WS.ut && !sp) || (WS.c.w === r.P.weapon && !WS.ut)) {
     for (const z of em)
       if (r.E.some(s => s.id === z.id) && (z.id === 'Weapon 2' || WS.can)) {
-        u[z.id] = '=';
+        // 주력과 맞물리는 스킬을 주는 무기가 있으면 세트 1 무기 대신 그것을 든다 (엔진이 고른 것)
+        u[z.id] = (z.id === 'Weapon 1' && GF.swaps(r)[0]?.u.n) || '=';
         c++;
       }
     if (c) {

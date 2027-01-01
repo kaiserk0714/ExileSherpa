@@ -211,6 +211,8 @@ const worn0 = () => {
 const worn = () => {
   const o = {};
   if (S.uni === 1 && !IM) {
+    // 엔진이 고른 고유가 있으면 그것을 쓴다 (gear-fill.js)
+    if (r.uq) return { ...r.uq.uni };
     const L = r.E.filter(s => s.name !== '보조 무기')
       .map(s => [s.id, (REC[s.id] || []).find(z => z.tier === 1 && z.d >= 0.05)])
       .filter(z => z[1])
@@ -237,7 +239,8 @@ let NG = {},
   AV = null,
   SPR = null,
   RSV = null,
-  RR0 = null;
+  RR0 = null,
+  GF = null;
 function calcAll() {
   cnSync();
   gbSync();

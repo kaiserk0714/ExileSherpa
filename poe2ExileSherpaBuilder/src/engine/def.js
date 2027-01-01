@@ -43,6 +43,9 @@ function makeDef(D, E) {
         rg: 0,
         rgP: 0,
         rgI: 0,
+        rcI: 0,
+        rcF: 0,
+        rcD: 0,
         ci: { mana: 0, life: 0, all: 0 },
         ce: { mana: 0, life: 0, all: 0 },
         cx: 1,
@@ -164,6 +167,27 @@ function makeDef(D, E) {
       }
       if (/^elemental ailment threshold is increased by uncapped chaos resistance$/.test(t)) {
         YF.acr = 1;
+        return 1;
+      }
+      // 보호막 재충전 속도와 시작 (조건 없는 옵션만. 변신 중, 기절했을 때 같은 조건부는 넣지 않는다)
+      if ((m = t.match(/^([\d.]+)% (increased|reduced) energy shield recharge rate$/))) {
+        Y.rcI += v(m[1]) * sg(m[2]);
+        return 1;
+      }
+      if ((m = t.match(/^([\d.]+)% (faster|slower) start of energy shield recharge$/))) {
+        Y.rcF += v(m[1]) * (m[2] === 'faster' ? 1 : -1);
+        return 1;
+      }
+      if ((m = t.match(/^-([\d.]+) seconds? to base energy shield recharge delay$/))) {
+        Y.rcD += v(m[1]);
+        return 1;
+      }
+      if ((m = t.match(/^your base energy shield recharge delay is ([\d.]+) seconds$/))) {
+        YF.rcB = +m[1];
+        return 1;
+      }
+      if (/^energy shield does not recharge$|^life recharges instead of energy shield$/.test(t)) {
+        YF.norc = 1;
         return 1;
       }
       if ((m = t.match(/^\+?([\d.]+) life regeneration per second$/))) {
@@ -663,7 +687,8 @@ function makeDef(D, E) {
     if (CO.mar) ar += Math.floor((bM * CO.mar) / 100 + 0.5) * (1 + I.ar / 100) * M.ar;
     if (CO.mes) es += Math.floor((bM * CO.mes) / 100 + 0.5) * (1 + I.es / 100) * M.es;
     if (CO.lwd) ward += Math.floor((bL * CO.lwd) / 100 + 0.5);
-    if (CO.les || YF.lx) es += Math.floor(bL * (1 - lk + (YF.lx || 0) / 100) + 0.5) * (1 + I.es / 100) * M.es;
+    // 카오스 면역이면 최대 생명력이 먼저 1이 되어 옮길 생명력이 없다 (PoB CalcDefence: Life Override)
+    if (CO.les || YF.lx) es += Math.floor((P.ci || K.has('Chaos Inoculation') ? 1 : bL) * (1 - lk + (YF.lx || 0) / 100) + 0.5) * (1 + I.es / 100) * M.es;
     for (const [q, n, w] of PL)
       if (w === 'maximum life') {
         const m = q.match(/^\+(\d+) to maximum (energy shield|mana)$/);
@@ -912,6 +937,11 @@ function makeDef(D, E) {
         pen: YF.nop ? 0 : pen,
         msi: Y.ms,
         rg,
+        // 보호막 재충전: 잃은 뒤 4초부터 초당 12.5% (메카닉 자료 키워드 ESRecharge)
+        rc: {
+          ps: YF.norc ? 0 : es * 0.125 * Math.max(0, 1 + Y.rcI / 100),
+          delay: Math.max(0, (YF.rcB ?? 4) - Y.rcD) / Math.max(0.1, 1 + Y.rcF / 100)
+        },
         zo: !!YF.zo,
         mom: Y.mom || 0,
         mrg:
@@ -1038,11 +1068,14 @@ function makeSurv(DFN) {
       p = Math.max(1, le + d.es),
       ch = d.ch === Infinity || ci ? p * 1.5 : Math.max(1, le + d.es / 2),
       a = MACC[Math.max(0, Math.min(82, lv) - 1)],
-      ev = 1 - Math.max(0.05, Math.min(1, (a * 1.25) / (a + d.ev * 0.3)));
+      ev = 1 - Math.max(0.05, Math.min(1, (a * 1.25) / (a + d.ev * 0.3))),
+      // 재충전은 맞지 않고 delay초를 버텨야 시작된다. 맞는 간격이 무작위라고 보면 재충전 중인 시간 비율은 exp(-초당 맞는 횟수 × delay)
+      // 자체 규칙: 공격이 초당 0.5번 온다고 본다(자료에 몬스터 공격 간격이 없음). 회피와 막기가 맞는 횟수를 줄인다
+      rc = d.rc && d.rc.ps > 0 ? d.rc.ps * Math.exp(-0.5 * (1 - ev) * (1 - (d.blk || 0) / 100) * d.rc.delay) : 0;
     return (
       ((Math.pow(Math.max(1, (d.ph * p) / p0), 0.4) * Math.pow(p, 0.4) * Math.pow(ch, 0.2)) /
         ((1 - 0.55 * ev) * (1 - (0.6 * d.blk) / 100))) *
-      (1 + Math.min(0.4, (Math.max(0, d.rg) * 3) / p)) *
+      (1 + Math.min(0.4, ((Math.max(0, d.rg) + rc) * 3) / p)) *
       Math.pow(Math.max(0.2, d.stn / p0), 0.05) *
       Math.pow(Math.max(0.2, d.ail / p0), 0.05)
     );

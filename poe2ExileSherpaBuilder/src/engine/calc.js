@@ -1625,7 +1625,7 @@ function makeCalc(D, E) {
       const fo = FOE[o.boss] || FOE[1],
         acc = accOf(),
         ev = fo.EV ?? Math.round(D.ME[(!fo.g && r.o.lv < 65 ? r.o.lv : fo.lv) - 1] * (1 + fo.ev / 100));
-      hc = !!BK.hit ? 1 : Math.max(5, Math.min(100, Math.floor(((acc * 1.25) / (acc + ev * 0.3)) * 100 + 0.5))) / 100;
+      hc = !!BK.hit || K('global_always_hit') ? 1 : Math.max(5, Math.min(100, Math.floor(((acc * 1.25) / (acc + ev * 0.3)) * 100 + 0.5))) / 100;
     }
     const no = !!BK.nocrit || !!r.nocrit;
     // PoB CalcOffence 4152~4163: 치명타 확률은 둘째 자리 반올림 후 상한, 치명타도 명중 판정을 한 번 더 하므로 명중률을 곱한다
@@ -2340,7 +2340,7 @@ function makeCalc(D, E) {
       pen: BOSS_PEN[tier] ?? 0
     };
   }
-  const api = { lvPlus, lvSum, lower, ON, mix, cry, FOE, GL, parts, stages, granted, objective, nodeVal, calc, pickSup, parse, supMods, foeHit };
+  const api = { lvPlus, lvSum, lower, ON, mix, cry, FOE, GL, parts, stages, granted, objective, nodeVal, calc, pickSup, parse, P1, supMods, foeHit };
   return api;
 }
 if (typeof module !== 'undefined') module.exports = makeCalc;

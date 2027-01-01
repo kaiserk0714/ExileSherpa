@@ -115,11 +115,11 @@ function makeSets(D, E, K) {
         im: r.o.im && (ws.im || pick2(ws)) ? ws.two2 : undefined,
         du: ws.u && ws.u['Weapon 2'] === '=' ? r.P.dual : (ws.du ?? (c.w === r.P.weapon ? r.P.dual : r.o.du))
       },
-      k = [JSON.stringify(o.im || 0), +!!o.du, o.cls, o.asc, o.main, o.lv, o.style, o.q, o.weapon].join('|');
+      k = [JSON.stringify(o.im || 0), +!!o.du, o.cls, o.asc, o.main, o.lv, o.style, o.q, o.weapon, o.surv].join('|');
     let q = cache.get(k);
     if (!q) {
       if (cache.size > 12) cache.clear();
-      q = E.kept('2|' + k, o, () => E.generate(o));
+      q = E.kept('2|' + k, o, () => E.dress(E.generate(o)));
       cache.set(k, q);
     }
     return q;
@@ -127,10 +127,10 @@ function makeSets(D, E, K) {
   function items(r, r2, ws) {
     const sw = r.E.swap.uni;
     return r2.E.filter(isW).map(s => {
-      const L = [...sw.filter(z => s.id === 'Weapon 1' && wkey(z.u) === s.key).map(z => ({ u: z.u, pct: z.pct, main: 1 }))];
+      const L = [...sw.filter(z => s.id === 'Weapon 1' && wkey(z.u) === s.key).map(z => ({ u: z.u, pct: z.pct, main: 1, auto: z.auto }))];
       for (const z of s.uni) if (!L.some(q => q.u === z.u)) L.push({ u: z.u, pct: z.pct });
       const v = ws.u && ws.u[s.id];
-      const u = v === undefined ? (L[0] && L[0].main && L[0].pct >= 40 ? L[0].u : null) : (L.find(z => z.u.n === v) || {}).u || null;
+      const u = v === undefined ? (L[0] && L[0].main && (L[0].pct >= 40 || L[0].auto) ? L[0].u : null) : (L.find(z => z.u.n === v) || {}).u || null;
       return { s, L, u };
     });
   }

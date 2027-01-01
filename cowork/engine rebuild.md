@@ -12,7 +12,8 @@
 - `engine.js`: `makeEngine(D, ASC, SPI, M)`. M(메카닉) 필수. `addGranted(D, M)`도 메카닉 자료로 부여 스킬을 만듦
 - `import.js`: PoB 불러오기. 반려수 메타 묶음(종자 소환)을 한 묶음으로 읽음(M.comp), 같은 스킬 묶음 중복 정리
 - `companion.js`: 반려수(종자) 계산 한 곳. 플레이어의 패시브·장비에서 반려수·아군에게 적용되는 문구를 모아 반영하고, 종자 젬을 자동으로 채움. 사이트 종자 화면(`app/skill/squire.js`)도 이것을 부름
-- `sim-core.js`, `gear-plan.js`: 시뮬레이션 계산 (tools/sim에서 옮김)
+- `gear-fill.js`: 희귀 옵션·고유·보조 세트 무기 고르기 (생성 화면과 가이드가 같이 씀)
+- `sim-core.js`, `gear-plan.js`: 시뮬레이션 계산. `gear-plan.js`는 아직 예전 방식이라 사이트에서 안 씀 (tools/sim에서 옮김)
 - `load.js`: node 도구용 엔진·메카닉 자료 불러오기
 - 나머지(calc, sets, resist, roles, advise, spirit, export, def)는 그대로
 
@@ -50,10 +51,10 @@
 
 ## 검사 (빌드한 뒤 `src`에서 `node <파일>`)
 - `tools/mechanics/`: mech-parts, support-rule, support-need, effect-parser (`.test.js`)
-- `tools/engine-test/`: companion-plan, companion-ally, keep-sig (`.test.js`)
+- `tools/engine-test/`: companion-plan, companion-ally, keep-sig, surv-mode, gear-fill, gear-plan-uni, calc-pob (`.test.js`)
 
 ## 남은 일
-- 추천 장비 세 경로(생성 화면, 가이드, 엔진)를 엔진 하나로 합치기. 검토 결과는 `cowork/continue.md`
-- 추천 장비·패시브의 조건 판단을 `teamConds`·`lineConds`로 바꾸기
+- 시뮬레이션 도구의 `gear-plan.js`를 `gear-fill.js`로 바꾸기
+- 패시브의 조건 판단을 `teamConds`·`lineConds`로 바꾸기 (할 일 순서는 `cowork/continue.md`)
 - 종자 DPS를 PoB와 대조하기
 - 희귀 장비 옵션 한글 칸 비어 있음 (엔진테스트 기록)

@@ -381,11 +381,12 @@ async function boot() {
   E.opt.nodeVal = K.nodeVal;
   E.opt.objective = K.objective;
   K.surv = makeSurv(DFN);
-  E.opt.rate = r => {
+  E.opt.rate = (r, uni) => {
     const L = r.T.order;
-    r.at3 = DFN(r, L, {}, null);
-    const x = K.calc(r, { boss: 1, q: 0.75, uni: 0 }, L);
-    return x && [K.mix(x.a.dps, x.b.dps, 0.4), K.surv.run(r, L)];
+    r.at3 = DFN(r, L, uni || {}, null);
+    r.dex = r.at3.dex; // 명중 계산용 실제 민첩 (화면 계산과 같음)
+    const x = K.calc(r, { boss: 1, q: 0.75, uni: uni || 0 }, L);
+    return x && [K.mix(x.a.dps, x.b.dps, 0.4), K.surv.run(r, L, uni)];
   };
   /* 추천 빌드는 켜 둔 조건이나 앞서 본 캐릭터의 설정과 상관없이 늘 같게 만든다 */ {
     const mk = E.make;
@@ -412,6 +413,9 @@ async function boot() {
   if (!S.ws) S.ws = { on: 0 };
   ZZ = makeSets(D, E, K);
   RR0 = makeRes(D, E);
+  GF = makeGearFill(D, E, MECH, RR0, K);
+  E.opt.fill = GF.fill;
+  E.opt.uniques = GF.uniques; // 희귀 장비 옵션 고르기
   RO_ = makeRoles(D, E);
   AV = makeAdvise(D, E, K, ZZ, RO_);
   SPR = makeSpirit(D, E);

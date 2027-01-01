@@ -1586,7 +1586,8 @@ function makeEngine(D, ASC, SPI, M) {
     if (shield) on('shield');
     else if (dual) on('dual');
     if (!['wand', 'staff', 'sceptre'].includes(weapon)) on('martial');
-    const def = DEFENCE[cls];
+    // 생존 방식(o.surv): mix는 직업 방어에 보호막을 섞고, ci는 카오스 면역을 찍고 생명력 대신 보호막을 쓴다
+    const def = /^(mix|ci)$/.test(o.surv) && !DEFENCE[cls].includes('es') ? [DEFENCE[cls][0], 'es'] : DEFENCE[cls];
     def.forEach(z => on(z));
     if (def.includes('ev') && def.includes('es')) on('evES');
     if (def.includes('ar') && def.includes('es')) on('arES');
@@ -1596,7 +1597,7 @@ function makeEngine(D, ASC, SPI, M) {
       !minion &&
       !dotMain &&
       (U.s && U.s.c !== null ? U.s.c >= 50 : !ail && !k.slam && !['Warrior'].includes(cls) && !/mace/.test(weapon) && !k.totem && !k.shape);
-    const ci = pctOf(U.s && U.s.K, 'Chaos Inoculation') >= 50;
+    const ci = o.surv ? o.surv === 'ci' : pctOf(U.s && U.s.K, 'Chaos Inoculation') >= 50;
     if (crit) on('crit');
     if (crit && elem) on('critelem');
     if (k.spell && elem) on('spellelem');
@@ -1610,7 +1611,7 @@ function makeEngine(D, ASC, SPI, M) {
     const st = o.style || 'bal';
     const [offW, defW, svW] = STW[st] || STW.bal; // 화력 1%와 생존력 1%를 맞바꾸는 비율
     if (ci) on('es');
-    return { U, cf, dual, ci, g, cls, k, el, mainEl, minion, crit, weapon, opts, shield, def, offW, defW, svW, dotMain, ail };
+    return { U, cf, dual, ci, sv: o.surv, g, cls, k, el, mainEl, minion, crit, weapon, opts, shield, def, offW, defW, svW, dotMain, ail };
   }
   // 성향마다 피해, 그 밖의 방어 옵션, 생존력에 두는 비중
   const STW = { off: [1.5, 0.6, 0.3], bal: [1, 0.9, 0.7], def: [0.9, 1.2, 1.6], off2: [2.2, 0.4, 0.08], def2: [0.8, 1.4, 3.2] };
@@ -1897,7 +1898,8 @@ function makeEngine(D, ASC, SPI, M) {
   };
 
   // 계산으로 비교해 볼 핵심 노드와 최소 조건. 나머지는 장비나 조작을 통째로 바꿔야 해서 자동으로 넣지 않는다
-  const KEYT = [
+  const CI = 'Chaos Inoculation',
+    KEYT = [
     ['Resolute Technique', P => P.k.attack && !P.minion && P.k.martial],
     ['Avatar of Fire', P => !P.minion && (P.el.fire || 0) > 0],
     ['Wildsurge Incantation', P => P.k.spell && P.g.st.some(z => /^(Storm|Plant)$/i.test(z)) && !P.g.st.includes('Duration')],
@@ -2536,8 +2538,30 @@ function makeEngine(D, ASC, SPI, M) {
       E = P.mainEl,
       eK = { fire: '화염', cold: '냉기', lightning: '번개', chaos: '카오스', physical: '물리' }[E],
       cap = E[0].toUpperCase() + E.slice(1);
-    const life = v =>
-        P.ci ? [`+${v} to maximum Energy Shield`, `에너지 보호막 최대치 +${v}`] : [`+${v} to maximum Life`, `생명력 최대치 +${v}`],
+    // 생존 옵션 한 줄 자리: 생명력이 기본이고, 보호막 방식이면 그 부위에 실제로 붙는 보호막 옵션으로 바꾼다
+    // 보호막 값은 affix.json 최고 단계의 가운데 값(LocalEnergyShield, LocalBase…AndEnergyShield, EnergyShield)에 생명력 옵션과 같은 완성도(추천값 ÷ 최고 단계)를 곱한다
+    // [생명력 최고, 보호막 단독, 혼합 보호막, 혼합 방어도, 혼합 회피]
+    const ESV = {
+        'Body Armour': [237.5, 93.5, 45.5, 160, 151.5],
+        Helmet: [169.5, 67, 27.5, 94, 86.5],
+        Gloves: [149.5, 54, 23.5, 78.5, 71.5],
+        Boots: [149.5, 54, 23.5, 78.5, 71.5],
+        Amulet: [149.5, 84.5],
+        Belt: [169.5, 84.5]
+      },
+      life = (v, id) => {
+        const t = ESV[id],
+          ar = !!t && t.length > 2,
+          q = t ? v / t[0] : 0,
+          esl = x => [`+${Math.round(x * q)} to maximum Energy Shield`, `에너지 보호막 최대치 +${Math.round(x * q)}`];
+        if (!(P.ci || (P.sv === 'mix' && ar && P.def.includes('es')))) return [[`+${v} to maximum Life`, `생명력 최대치 +${v}`]];
+        // 카오스 면역이면 생명력이 쓸모없다. 반지는 보호막이 안 붙으니 마나, 방패는 비운다
+        if (!t) return /^Ring/.test(id) ? [['+100 to maximum Mana', '마나 최대치 +100']] : [];
+        if (!ar || P.def.length === 1) return [esl(t[1])];
+        const a = P.def.includes('ar'),
+          n = Math.round(t[a ? 3 : 4] * q);
+        return [a ? [`+${n} to Armour`, `방어도 +${n}`] : [`+${n} to Evasion Rating`, `회피 +${n}`], esl(t[2])];
+      },
       res = (a, k, v) => [`+${v}% to ${a} Resistance`, `${k} 저항 +${v}%`],
       pick = (key, i = 0) => {
         const L = D.B[key] || [];
@@ -2712,7 +2736,7 @@ function makeEngine(D, ASC, SPI, M) {
         '방패',
         '보조',
         'Shield|' + shT,
-        [life(100), shD(shT), ['25% increased Block chance', '막기 확률 25% 증가'], res('Lightning', '번개', 38)],
+        [...life(100, 'Weapon 2'), shD(shT), ['25% increased Block chance', '막기 확률 25% 증가'], res('Lightning', '번개', 38)],
         '막기와 저항 확보'
       );
     else if (P.dual || ['trap', 'spear'].includes(P.weapon)) {
@@ -2726,7 +2750,7 @@ function makeEngine(D, ASC, SPI, M) {
           '보호막과 저항'
         );
       else if (P.weapon === 'spear')
-        slot('Weapon 2', '버클러', '보조', 'Shield|Evasion', [life(90), shD('Evasion'), res('Lightning', '번개', 38)], '흘려보내기와 생존');
+        slot('Weapon 2', '버클러', '보조', 'Shield|Evasion', [...life(90, 'Weapon 2'), shD('Evasion'), res('Lightning', '번개', 38)], '흘려보내기와 생존');
       else slot('Weapon 2', '보조 무기', '무기', TY[P.weapon], wm, '쌍수 두 번째 무기');
     }
     slot(
@@ -2735,7 +2759,7 @@ function makeEngine(D, ASC, SPI, M) {
       '투구',
       'Helmet|' + sub,
       [
-        life(110),
+        ...life(110, 'Helmet'),
         dfl(85),
         P.minion
           ? ['+2 to Level of all Minion Skills', '모든 소환수 스킬 레벨 +2']
@@ -2752,7 +2776,7 @@ function makeEngine(D, ASC, SPI, M) {
       '갑옷',
       '갑옷',
       'Body Armour|' + sub,
-      [life(150), dfl(100), P.spGear && P.spGear >= 2 * P.spOne ? [`+${P.spOne} to Spirit`, `정신력 +${P.spOne}`] : res('Cold', '냉기', 40), res('Fire', '화염', 40), res('Lightning', '번개', 40)],
+      [...life(150, 'Body Armour'), dfl(100), P.spGear && P.spGear >= 2 * P.spOne ? [`+${P.spOne} to Spirit`, `정신력 +${P.spOne}`] : res('Cold', '냉기', 40), res('Fire', '화염', 40), res('Lightning', '번개', 40)],
       P.spGear && P.spGear >= 2 * P.spOne ? '정신력을 챙겨 지속 스킬을 더 켜요' : '생명력·저항'
     );
     slot(
@@ -2763,14 +2787,14 @@ function makeEngine(D, ASC, SPI, M) {
       atk
         ? [
             add(0, 0),
-            life(100),
+            ...life(100, 'Gloves'),
             P.k.melee
               ? ['+2 to Level of all Melee Skills', '모든 근접 스킬 레벨 +2']
               : ['15% increased Attack Speed', '공격 속도 15% 증가'],
             P.crit ? ['32% increased Critical Hit Chance', '치명타 명중 확률 32% 증가'] : res('Cold', '냉기', 38),
             res('Fire', '화염', 38)
           ]
-        : [life(100), dfl(85), res('Fire', '화염', 38), res('Cold', '냉기', 38), res('Lightning', '번개', 38)],
+        : [...life(100, 'Gloves'), dfl(85), res('Fire', '화염', 38), res('Cold', '냉기', 38), res('Lightning', '번개', 38)],
       atk ? '공격 추가 피해와 공격 속도' : '저항 채우는 칸'
     );
     slot(
@@ -2780,7 +2804,7 @@ function makeEngine(D, ASC, SPI, M) {
       'Boots|' + sub,
       [
         ['35% increased Movement Speed', '이동 속도 35% 증가'],
-        life(100),
+        ...life(100, 'Boots'),
         res('Cold', '냉기', 38),
         res('Lightning', '번개', 38),
         res('Chaos', '카오스', 20)
@@ -2805,7 +2829,7 @@ function makeEngine(D, ASC, SPI, M) {
                   : ['Melee', '근접']
         ),
         P.spGear > 0 ? [`+${P.spOne} to Spirit`, `정신력 +${P.spOne}`] : res('Chaos', '카오스', 25),
-        life(80),
+        ...life(80, 'Amulet'),
         P.crit ? ['30% increased Critical Damage Bonus', '치명타 피해 보너스 30% 증가'] : [`+30 to ${at[0]}`, `${at[1]} +30`]
       ],
       P.spGear > 0 ? '스킬 레벨 + 정신력이 핵심' : '스킬 레벨이 핵심'
@@ -2821,7 +2845,7 @@ function makeEngine(D, ASC, SPI, M) {
           : P.minion || E === 'physical'
             ? ['+100 to maximum Mana', '마나 최대치 +100']
             : [`38% increased ${cap} Damage`, `${eK} 피해 38% 증가`],
-        life(80),
+        ...life(80, 'Ring 1'),
         res('Fire', '화염', 38),
         res('Lightning', '번개', 38),
         [`+30 to ${at[0]}`, `${at[1]} +30`]
@@ -2835,7 +2859,7 @@ function makeEngine(D, ASC, SPI, M) {
       'Ring|',
       [
         atk ? add(0, 0) : ['+100 to maximum Mana', '마나 최대치 +100'],
-        life(80),
+        ...life(80, 'Ring 2'),
         res('Cold', '냉기', 38),
         res('Chaos', '카오스', 23),
         [`+30 to ${at[0]}`, `${at[1]} +30`]
@@ -2847,7 +2871,7 @@ function makeEngine(D, ASC, SPI, M) {
       '허리띠',
       '허리띠',
       'Belt|',
-      [life(140), ['+30 to Strength', '힘 +30'], res('Fire', '화염', 38), res('Lightning', '번개', 38)],
+      [...life(140, 'Belt'), ['+30 to Strength', '힘 +30'], res('Fire', '화염', 38), res('Lightning', '번개', 38)],
       '생명력·저항'
     );
     const over = {
@@ -3460,6 +3484,7 @@ function makeEngine(D, ASC, SPI, M) {
     });
   }
   function generate(o) {
+    if (o.surv === 'ci') o = { ...o, fk: { ...o.fk, [CI]: 260 } };
     const P = profile(o);
     P.boost = o.boost && o.boost.length ? o.boost : null;
     P._c = new Map();
@@ -3573,10 +3598,10 @@ function makeEngine(D, ASC, SPI, M) {
           has = new Set(R.T.order.map(i => N.get(i).n));
         let b0 = val(),
           bk = cur(),
-          fk = {};
+          fk = { ...o.fk };
         R.ky = [];
         for (const [name, ok] of KEYT) {
-          if (has.has(name) || !ok(P) || (o.keys && o.keys.includes(name))) continue;
+          if (has.has(name) || !ok(P) || (o.surv && name === CI) || (o.keys && o.keys.includes(name))) continue;
           const f2 = { ...fk, [name]: 260 };
           Object.assign(R, bk);
           R.T = tree(P, { ...o, fk: f2 }, pv, 4);
@@ -3671,6 +3696,54 @@ function makeEngine(D, ASC, SPI, M) {
     z.r.o = { ...z.r.o, style: o.style };
     return z.r;
   }
+  // 생존 방식을 정한다: 직업 기본 / 보호막 혼합 / 카오스 면역으로 각각 빌드를 만들어, 화력과 생존력을 같은 비중(offW, svW)으로 재서 가장 나은 것을 쓴다
+  // 가정한 방식대로 안 만들어진 후보(레벨이 낮아 핵심 노드를 못 찍는 경우)는 뺀다
+  function survive(o) {
+    const hasCI = r => r.T.order.some(i => N.get(i).n === CI),
+      tries = [];
+    for (const mode of ['base', 'mix', 'ci']) {
+      const r = generate({ ...o, style: 'bal', surv: mode });
+      if (hasCI(r) !== (mode === 'ci')) continue;
+      dress(r);
+      const v = opt.rate(r);
+      if (!v || !(v[0] > 0) || !(v[1] > 0)) continue;
+      tries.push({ mode, dps: v[0], surv: v[1], score: r.P.offW * Math.log(v[0]) + r.P.svW * Math.log(v[1]), r });
+    }
+    if (!tries.length) return null;
+    const best = tries.reduce((a, b) => (b.score > a.score ? b : a));
+    return { r: best.r, sv: { mode: best.mode, tries: tries.map(({ r, ...t }) => t) } };
+  }
+  // 희귀 장비 옵션을 고른다 (gear-fill.js). 기본 틀(gear)은 베이스와 고유 후보를 정하는 데만 쓴다
+  function dress(r) {
+    if (!opt.fill || r.gl9) return r;
+    const f = opt.fill(r);
+    r.E = f.E;
+    r.gl9 = f.log;
+    // 고유와 보조 세트 무기도 같은 점수로 정한다. 화면의 고유 목록(s.uni)에 없으면 넣는다
+    if (opt.uniques) {
+      const q = opt.uniques(r),
+        row = (u, x) => ({ u, tier: 1, pct: 0, n: 0, sc: 0, F: effects(u), hit: [], bad: 0, ...x });
+      for (const id in q.uni) {
+        const s = r.E.find(z => z.id === id);
+        if (!s.uni.some(z => z.u === q.uni[id])) s.uni = [row(q.uni[id]), ...s.uni];
+      }
+      r.uq = { uni: q.uni, swap: q.swap.map(({ u, skill, why }) => ({ u, skill, why })) };
+      r.E.swap = { ...r.E.swap, uni: [...q.swap.map(z => row(z.u, { swap: 1, auto: 1, why: z.why })), ...r.E.swap.uni.filter(z => !q.swap.some(y => y.u === z.u))] };
+    }
+    // 장비가 만드는 조건이 달라졌으니 보조 스킬의 보조젬을 다시 맞춘다
+    refitSup(r);
+    return r;
+  }
+  function build(o) {
+    if (o.imN || !opt.rate) return generate(o);
+    const z = o.surv ? null : survive(o),
+      q = z ? { ...o, surv: z.sv.mode } : o,
+      r = /^(off|def)$/.test(o.style) ? styled(q) : z ? z.r : generate(q);
+    if (z) r.sv = z.sv;
+    dress(r);
+    r.o = { ...r.o, style: o.style };
+    return r;
+  }
   function make(o) {
     const k = JSON.stringify([
       o.cls,
@@ -3686,9 +3759,10 @@ function makeEngine(D, ASC, SPI, M) {
       o.boost,
       o.im,
       o.imN,
+      o.surv,
       API.sw3
     ]);
-    return kept(k, o, () => (!o.imN && opt.rate && /^(off|def)$/.test(o.style) ? styled(o) : generate(o)));
+    return kept(k, o, () => build(o));
   }
   // 만들어 둔 결과가 있으면 복사해 주고, 없으면 f로 만들어 남긴다
   function kept(k, o, f) {
@@ -3697,7 +3771,7 @@ function makeEngine(D, ASC, SPI, M) {
       MADE.delete(k);
       MADE.set(k, hit);
       label(o);
-      return cpR({ ...hit, o: { ...o, keys: hit.o.keys } });
+      return cpR({ ...hit, o: { ...o, keys: hit.o.keys, surv: hit.o.surv, fk: hit.o.fk } });
     }
     const R = f();
     MADE.set(k, cpR(R));
@@ -3831,6 +3905,7 @@ function makeEngine(D, ASC, SPI, M) {
     W,
     D,
     lineScore,
+    dress,
     stats,
     M
   };

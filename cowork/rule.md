@@ -15,7 +15,7 @@
 - 장비·옵션·조건: affix-sources, equipment-sources, gear-effects, condition-usage
 - 몬스터: monster-bases, monster-levels, monster-modifiers, monster-details, monster-mod-pool, monster-rules, pob-spectres, pinnacle-bosses
 - 맵·환경: world-areas, waystone-mods, atlas-passives, 성소(tools/mechanics/shrines.json)
-- 구조: schema.json, manifest.json, mechanics-data.js(전체 묶음)
+- 구조: schema.json, manifest.json, mechanics-data-skill.js·-gear.js·-monster.js(묶음 3개)
 
 ## 엔진 리팩토링 계획 (2027-01-01)
 1. 메카닉 자료 연결 모듈을 엔진 맨 앞에 둠 (engine/mech.js)

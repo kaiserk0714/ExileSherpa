@@ -1,7 +1,7 @@
 # engine rebuild (2027-01-01)
 
 ## 원칙
-- 메카닉(기제) 자료(`dist/mechanics/mechanics-data.js`)가 1순위. 없으면 엔진이 시작하지 않음
+- 메카닉(기제) 자료(`dist/mechanics/mechanics-data-skill.js`, `-gear.js`, `-monster.js`)가 1순위. 없으면 엔진이 시작하지 않음
 - 판정마다 근거(파일·id·칸)를 남김. 자료에 없는 부분만 "자체 규칙"으로 표시
 - 자세한 규칙: `cowork/rule.md`
 
@@ -11,7 +11,7 @@
   - 태그, 툴팁(유형·설명·옵션 줄), 보조젬 판정(붙는 조건·제외 조건·같은 유형 중복), 메타 젬 규칙, 부여 관계(노드·장비 → 스킬), 빈칸 목록
 - `engine.js`: `makeEngine(D, ASC, SPI, M)`. M(메카닉) 필수. `addGranted(D, M)`도 메카닉 자료로 부여 스킬을 만듦
 - `import.js`: PoB 불러오기. 반려수 메타 묶음(종자 소환)을 한 묶음으로 읽음(M.comp), 같은 스킬 묶음 중복 정리
-- `companion.js`: 반려수(종자) 계산. 규칙은 메카닉 툴팁에서 읽음
+- `companion.js`: 반려수(종자) 계산 한 곳. 플레이어의 패시브·장비에서 반려수·아군에게 적용되는 문구를 모아 반영하고, 종자 젬을 자동으로 채움. 사이트 종자 화면(`app/skill/squire.js`)도 이것을 부름
 - `sim-core.js`, `gear-plan.js`: 시뮬레이션 계산 (tools/sim에서 옮김)
 - `load.js`: node 도구용 엔진·메카닉 자료 불러오기
 - 나머지(calc, sets, resist, roles, advise, spirit, export, def)는 그대로
@@ -36,8 +36,24 @@
 - 결과: `src/data/engine-test/results.jsonl`, `src/data/engine-test/엔진테스트.xlsx`
 - 1,026회(전직 27개 × 38회), 실패 0, 가이드 코드 전부 있음
 
+## 메카닉 묶음 나누기 (1.76.1)
+- 단일 파일 34.8MB가 Cloudflare 파일 한도 25MiB를 넘어 skill, gear, monster 3개로 나눔. 정의는 `mech.js`의 `MECH_PARTS`, 25MiB를 넘으면 `export.js`가 멈춤
+- 사이트는 skill, gear만 읽음. monster는 뷰어와 시뮬레이션 도구만 읽음 (`makeMech(raw, 'build')` / `'sim'`)
+
+## 조건 판단 (1.76.2)
+- 붙는지: `M.canSupport`. 조건이 되는지: `M.supportNeed` (근거 포함)
+- 빌드가 만드는 조건: `E.teamConds`. 스킬은 `M.skillConds`, 패시브·장비 문구는 `M.lineConds`
+- 보조 스킬의 추천 보조젬은 생성과 화면이 `E.subSupOf` 하나를 씀
+- `condition_effects.enemy_states_made`는 면역 문구까지 들어 있어 쓰지 않음
+- 자료 검수표: `tools/pob/support-fx-review.json`(보조젬), `tools/pob/skill-fx-review.json`(스킬)
+- `support-fx.py`를 다시 돌리면 키워드 칸이 사라지므로 `keywords.py`도 이어서 돌릴 것
+
+## 검사 (빌드한 뒤 `src`에서 `node <파일>`)
+- `tools/mechanics/`: mech-parts, support-rule, support-need, effect-parser (`.test.js`)
+- `tools/engine-test/`: companion-plan, companion-ally, keep-sig (`.test.js`)
+
 ## 남은 일
-- 종자 PoB 불러오기: 캐릭터 주력이 아직 밤의 칼날. 사이트 종자 DPS·화면(app/skill/squire.js)을 엔진 companion 계산과 합치기
-- 엔진 빌드 생성이 종자(부여 스킬)를 스킬 목록에 자동으로 넣지 않음 (나이트 38회 중 종자 계산 20회)
+- 추천 장비 세 경로(생성 화면, 가이드, 엔진)를 엔진 하나로 합치기. 검토 결과는 `cowork/continue.md`
+- 추천 장비·패시브의 조건 판단을 `teamConds`·`lineConds`로 바꾸기
+- 종자 DPS를 PoB와 대조하기
 - 희귀 장비 옵션 한글 칸 비어 있음 (엔진테스트 기록)
-- 아직 커밋·배포 안 함

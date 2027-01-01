@@ -1,3 +1,16 @@
+# 1.76.3 | 2027-01-01 | Change
+## Builds
+- Recommended builds are now made four ways (Life, hybrid, Energy Shield, Chaos immune) and the best mix of damage and survival is kept
+- Passives are now re-picked to fit the chosen gear, and gear to fit the passives
+- Removed passive effects whose condition the build cannot create from the score
+- Uniques, Energy Shield and resistances are now compared using the mechanics data
+- Added a quick result shown first for new builds, replaced when the full calculation finishes in the background (calculation takes longer than before)
+## DPS and survival
+- Fixed calculations that differed from PoB: reload, cooldowns, extra damage, Detonating Arrow, Shield Wall and others
+- Added missing damage values to 20 skill parts
+- Added Energy Shield recharge, Life Flask recovery and defensive Spirit skills (Ghost Dance, Wind Dancer, Magma Barrier) to survival
+## Screen
+- Fixed coin slot names showing in Korean on the English gear screen
 # 1.76.2 | 2027-01-01 | Fix
 ## Support recommendations
 - Whether the build can create what a support needs (Ignite, Freeze, Rage, Armour Break and so on) is now judged by the mechanics data

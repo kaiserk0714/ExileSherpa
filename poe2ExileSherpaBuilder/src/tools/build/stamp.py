@@ -20,6 +20,8 @@ def write(p, s):
 for f in ["app.js", "app.en.js"]:
     s, n = re.subn(r"AT \+ '([\w.]+\.json)'", lambda m: f"AT + '{m[1]}?v={h[m[1]]}'", read(DIST + f))
     assert n >= 10, n
+    assert s.count("AT + 'engine-worker.js'") == 1, f
+    s = s.replace("AT + 'engine-worker.js'", f"AT + 'engine-worker.js?v={h['engine-worker.js']}'")
     assert s.count("'__DATA_SIZE__'") == 1, f
     s = s.replace("__DATA_SIZE__", str(os.path.getsize(DIST + "data.json")))
     V = json.load(open(DIST + "data.json", encoding="utf-8"))[0]["V"]

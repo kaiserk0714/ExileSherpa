@@ -1,15 +1,15 @@
 // ---- 입력
 // 오래 걸리는 계산은 '계산 중'을 먼저 그린 뒤에 한다
-const later = f => {
-  $('bz').hidden = false;
-  document.body.classList.add('busy');
+// pre: 먼저 기다릴 계산 (가이드)
+const later = (f, pre) => {
+  busy(1);
   requestAnimationFrame(() =>
-    setTimeout(() => {
+    setTimeout(async () => {
       try {
+        if (pre) await pre();
         f();
       } finally {
-        $('bz').hidden = true;
-        document.body.classList.remove('busy');
+        busy(-1);
       }
     }, 0)
   );
@@ -116,15 +116,18 @@ const swap = k => {
   if (GM && S.nm) {
     S.main = D.G.findIndex(g => g.n === DEF[D.C[S.cls].n]);
     form();
-    later(() => gyGen(k));
+    later(() => gyGen(k), () => bgGuide(k !== 'cls'));
     return;
   }
   const t = topSkill();
   form();
-  later(() => {
-    gyGen(k + (t ? ' skl' : ''));
-    if (t) say(`${gn(r.P.g)} 스킬로 맞췄어요. 주력 스킬에서 바꿀 수 있어요.`);
-  });
+  later(
+    () => {
+      gyGen(k + (t ? ' skl' : ''));
+      if (t) say(`${gn(r.P.g)} 스킬로 맞췄어요. 주력 스킬에서 바꿀 수 있어요.`);
+    },
+    () => bgGuide(k !== 'cls')
+  );
 };
 chg('cls', v => {
   if (S.nw) {
@@ -163,7 +166,10 @@ chg('asc', v => {
 chg('sty', v => {
   S.style = v;
   if (S.nw) return save();
-  later(() => (IM ? gen(1) : gyGen('sty')));
+  later(
+    () => (IM ? gen(1) : gyGen('sty')),
+    () => bgGuide(1)
+  );
 });
 chg('lang', v => {
   S.lang = v;
@@ -198,7 +204,10 @@ pickEl('skl', v => {
     if (!k) S.weapon = GM && S.nm && S.ri?.['Weapon 1']?.on && wCan(D.G[+v], r.P.weapon) ? r.P.weapon : '';
     form();
     if (!w1) $('skb').focus();
-    later(() => (k ? gen(1) : gyGen('skl')));
+    later(
+      () => (k ? gen(1) : gyGen('skl')),
+      () => bgGuide(!IM || k)
+    );
   });
 });
 $('skq').oninput = list;
@@ -206,10 +215,13 @@ $('wep').onchange = e => {
   const [w, d] = wVal(e.target.value);
   S.weapon = w;
   if (d !== undefined) S.du = d;
-  later(() => {
-    gyGen('wep');
-    form();
-  });
+  later(
+    () => {
+      gyGen('wep');
+      form();
+    },
+    () => bgGuide(!IM)
+  );
 };
 // 목표 레벨 목록: 20~100, 가이드 구간이 더 낮으면 그 레벨부터
 function lvSet() {
@@ -221,5 +233,8 @@ function lvSet() {
 $('lv').onchange = e => {
   S.lv = +e.target.value;
   if (S.nw) return save();
-  later(() => gen(IM ? 1 : 0));
+  later(
+    () => gen(IM ? 1 : 0),
+    () => bgGuide(IM ? 1 : 0)
+  );
 };

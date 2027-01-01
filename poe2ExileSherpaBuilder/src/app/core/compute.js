@@ -26,6 +26,13 @@ const qbUp = () => {
     if (v) for (const g of [z.g, ...kidsOf(z)]) QM[g.n] = v;
   }
 };
+// 지금 화면의 빌드를 만드는 조건
+const genO = () => ({
+  ...S,
+  qp: GM ? 1 : 0,
+  im: IM ? { ...IP.hand(IM.slots), ...wpHnd(), two: IP.hand(IM.slots, 1) } : undefined,
+  imN: IM ? IM.nodes : undefined
+});
 function gen(keep) {
   if (S.nw) {
     S.nw = 0;
@@ -80,12 +87,8 @@ function gen(keep) {
   if (!keep) dropIM();
   w3Fit();
   save();
-  r = E.make({
-    ...S,
-    qp: GM ? 1 : 0,
-    im: IM ? { ...IP.hand(IM.slots), ...wpHnd(), two: IP.hand(IM.slots, 1) } : undefined,
-    imN: IM ? IM.nodes : undefined
-  });
+  const o = genO();
+  r = E.make(bgSoon(o) ? { ...o, fast: 1 } : o);
   if (!IM && !GM && S.lv < 66) {
     const k = gsD(S.lv),
       c = z => {

@@ -3757,20 +3757,20 @@ function makeEngine(D, ASC, SPI, M) {
   }
   // 생존 방식을 정한다: 직업 기본 / 보호막 혼합 / 카오스 면역으로 각각 빌드를 만들어, 화력과 생존력을 같은 비중(offW, svW)으로 재서 가장 나은 것을 쓴다
   // 가정한 방식대로 안 만들어진 후보(레벨이 낮아 핵심 노드를 못 찍는 경우)는 뺀다
+  const MODES = ['base', 'mix', 'es', 'ci'];
+  // 방식 하나로 만들어 본다. 가정한 방식대로 안 만들어지면 null
+  function attempt(o, mode) {
+    const r = generate({ ...o, style: 'bal', surv: mode });
+    if (r.T.order.some(i => N.get(i).n === CI) !== (mode === 'ci')) return null;
+    settle(dress(r), true);
+    const w = worth(r);
+    return w && { mode, dps: w.v[0], surv: w.v[1], score: w.s, r };
+  }
+  const bestOf = L => L.reduce((a, b) => (!a || b.score > a.score ? b : a), null);
   function survive(o) {
-    const hasCI = r => r.T.order.some(i => N.get(i).n === CI),
-      tries = [];
-    for (const mode of ['base', 'mix', 'es', 'ci']) {
-      const r = generate({ ...o, style: 'bal', surv: mode });
-      if (hasCI(r) !== (mode === 'ci')) continue;
-      settle(dress(r), true);
-      const w = worth(r);
-      if (!w) continue;
-      tries.push({ mode, dps: w.v[0], surv: w.v[1], score: w.s, r });
-    }
-    if (!tries.length) return null;
-    const best = tries.reduce((a, b) => (b.score > a.score ? b : a));
-    return { r: best.r, sv: { mode: best.mode, tries: tries.map(({ r, ...t }) => t) } };
+    const tries = MODES.map(m => attempt(o, m)).filter(Boolean),
+      best = bestOf(tries);
+    return best && { r: best.r, sv: { mode: best.mode, tries: tries.map(({ r, ...t }) => t) } };
   }
   // 희귀 장비 옵션을 고른다 (gear-fill.js). 기본 틀(gear)은 베이스와 고유 후보를 정하는 데만 쓴다
   const NEAR = new WeakMap();
@@ -3892,23 +3892,40 @@ function makeEngine(D, ASC, SPI, M) {
     refitSup(r); // 마지막으로 시험한 장비에 맞춰진 보조젬을 되돌린다
     return r;
   }
+  // 만든 결과를 내보내기 전 정리. 계산 중에 붙인 방어 수치(함수가 들어 있어 저장할 수 없다)는 떼고, 쓰는 쪽이 다시 계산한다
+  function done(r, o) {
+    r.o = { ...r.o, style: o.style };
+    delete r.at3;
+    delete r.dex;
+    return r;
+  }
+  // o.fast: 생존 방식을 비교하지 않고 한 번만 만든다. 화면에 먼저 보여 주거나 여러 개를 훑을 때
   function build(o) {
     if (o.imN || !opt.rate) return generate(o);
+    if (o.fast) return done(dress(generate(o)), o);
     const z = o.surv ? null : survive(o),
       q = z ? { ...o, surv: z.sv.mode } : o,
       r = /^(off|def)$/.test(o.style) ? styled(q) : z ? z.r : generate(q);
     if (z) r.sv = z.sv;
     settle(dress(r)); // 뽑힌 빌드만 끝까지 다듬는다
-    r.o = { ...r.o, style: o.style };
-    return r;
+    return done(r, o);
   }
-  function make(o) {
-    const k = JSON.stringify([
+  // 나눠서 계산할 때의 마무리: attempt로 만든 것 가운데 뽑힌 r을 다듬어 결과로 남긴다. tries는 네 방식의 점수 (make와 같은 결과)
+  function finish(o, r, tries) {
+    return kept(keyOf(o), o, () => {
+      const mode = bestOf(tries).mode;
+      if (/^(off|def)$/.test(o.style)) r = dress(styled({ ...o, surv: mode }));
+      r.sv = { mode, tries: tries.map(({ r, ...t }) => t) };
+      return done(settle(r), o);
+    });
+  }
+  const keyOf = o =>
+    JSON.stringify([
       o.cls,
       o.asc,
       o.main,
       o.lv,
-      o.qp,
+      o.qp || 0,
       o.style,
       o.weapon,
       o.du,
@@ -3918,10 +3935,12 @@ function makeEngine(D, ASC, SPI, M) {
       o.im,
       o.imN,
       o.surv,
-      API.sw3
+      API.sw3,
+      o.fast ? 1 : 0
     ]);
-    return kept(k, o, () => build(o));
-  }
+  const make = o => kept(keyOf(o), o, () => build(o));
+  const has = o => MADE.has(keyOf(o));
+  const forget = () => MADE.clear();
   // 만들어 둔 결과가 있으면 복사해 주고, 없으면 f로 만들어 남긴다
   function kept(k, o, f) {
     const hit = MADE.get(k);
@@ -3974,8 +3993,9 @@ function makeEngine(D, ASC, SPI, M) {
     return o;
   };
   // 만들어 둔 추천 빌드를 꺼내고 넣는다. 전직 선택 함수는 고른 값을 표로 바꿔 적는다
-  const madeOut = () =>
+  const madeOut = only =>
     [...MADE].flatMap(([k, R]) => {
+      if ((only && k !== keyOf(only)) || (!only && R.o.fast)) return []; // 빠른 빌드는 남겨 두지 않는다
       try {
         const P = { ...R.P },
           A = { ...R.A },
@@ -4022,6 +4042,13 @@ function makeEngine(D, ASC, SPI, M) {
     pack,
     unpack,
     madeOut,
+    has,
+    keyOf,
+    forget,
+    attempt,
+    finish,
+    bestOf,
+    MODES,
     madeIn,
     sw3: false,
     WMN,

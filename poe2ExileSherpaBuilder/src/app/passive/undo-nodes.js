@@ -104,7 +104,7 @@ function nbBack(k) {
 }
 // 이 레벨의 추천 결과에서 순서대로 더한다. 이미 찍은 것은 그대로 둔다
 function nbFill(k) {
-  const R = E.make({ ...S, im: undefined, imN: undefined });
+  const R = recMake();
   if (k === 'a') {
     let L = [...r.A.order];
     for (const i of R.A.order) {

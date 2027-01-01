@@ -55,7 +55,7 @@ function spFill(only) {
     if (av) say('남은 패시브 포인트를 기본으로 채웠어요. ' + NOS2);
     return;
   }
-  const R = E.make({ ...S, im: undefined, imN: undefined }),
+  const R = recMake(),
     st = r.T.start,
     p = gyPrev(),
     fix = new Set([...(p?.ps || []), ...(p?.a || []), ...(p?.b || [])]);

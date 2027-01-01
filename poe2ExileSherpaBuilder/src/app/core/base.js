@@ -363,43 +363,14 @@ async function boot() {
       $('load').textContent = `데이터 로딩 중 ${Math.min(100, Math.floor((n * 100) / DATA_SIZE))}%`;
     }
     D = JSON.parse(await new Blob(ch).text())[0];
-    // 전직·장비가 주는 스킬(gr)은 D.G 뒤에 붙인다. 젬 목록에는 D.G0만 쓴다
-    D.G0 = D.G;
-    D.G = [...D.G, ...(D.GR || [])];
     // 메카닉 자료가 1순위: 엔진보다 먼저 읽는다. 없으면 엔진을 시작하지 않는다 (cowork/rule.md)
-    MECH = makeMech(window.MECHANICS_DATA, 'build'); // 몬스터 묶음은 빌드 화면에서 읽지 않는다
-    addGranted(D, MECH);
+    MECH = readyData(D, window.MECHANICS_DATA);
   } catch (e) {
     console.error(e);
     $('load').textContent = '데이터를 불러오지 못했어요. 새로고침해 주세요.';
     return;
   }
-  E = makeEngine(D, D.ASC, D.SPI, MECH);
-  K = makeCalc(D, E);
-  DFN = K.dfn = makeDef(D, E);
-  E.opt.pickSup = K.pickSup;
-  E.opt.nodeVal = K.nodeVal;
-  E.opt.objective = K.objective;
-  K.surv = makeSurv(DFN);
-  E.opt.rate = (r, uni) => {
-    const L = r.T.order;
-    r.at3 = DFN(r, L, uni || {}, null);
-    r.dex = r.at3.dex; // 명중 계산용 실제 민첩 (화면 계산과 같음)
-    const x = K.calc(r, { boss: 1, q: 0.75, uni: uni || 0 }, L);
-    return x && [K.mix(K.shocked(x.a), K.shocked(x.b), 0.4), K.surv.run(r, L, uni)];
-  };
-  /* 추천 빌드는 켜 둔 조건이나 앞서 본 캐릭터의 설정과 상관없이 늘 같게 만든다 */ {
-    const mk = E.make;
-    E.make = o => {
-      const on = { ...K.ON };
-      for (const k in K.ON) delete K.ON[k];
-      try {
-        return mk(o);
-      } finally {
-        Object.assign(K.ON, on);
-      }
-    };
-  }
+  ({ E, K, DFN, RES: RR0, GF } = wireEngine(D, MECH));
   $('load').hidden = $('skel').hidden = true;
   $('form').hidden = $('main').hidden = false;
   if (!D.C[S.cls]?.as_.some(a => a[0] === S.asc) || !D.G[S.main] || !(E.isMain(D.G[S.main]) || (S.pob && K.parts(D.G[S.main]).length))) {
@@ -412,11 +383,6 @@ async function boot() {
   if (!S.uw) S.uw = {};
   if (!S.ws) S.ws = { on: 0 };
   ZZ = makeSets(D, E, K);
-  RR0 = makeRes(D, E);
-  GF = makeGearFill(D, E, MECH, RR0, K);
-  E.opt.resist = GF.resist;
-  E.opt.fill = GF.fill;
-  E.opt.uniques = GF.uniques; // 희귀 장비 옵션 고르기
   RO_ = makeRoles(D, E);
   AV = makeAdvise(D, E, K, ZZ, RO_);
   SPR = makeSpirit(D, E);
@@ -458,6 +424,11 @@ async function boot() {
   else {
     if (Object.values(S.ri || {}).some(z => z.on) || GM || S.sj || [S.jw, S.jx, S.ws.r, S.tt, S.w3?.r].some(z => Object.keys(z || {}).length))
       await loadKO().catch(() => {});
+    if (GM) {
+      busy(1);
+      await bgHold(genO());
+      busy(-1);
+    }
     gen(1);
     gyReady();
   }

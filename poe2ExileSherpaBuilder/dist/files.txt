@@ -6,6 +6,7 @@ engine
 calc
 sets
 resist
+gear-fill
 import
 roles
 advise
@@ -15,3 +16,4 @@ def
 companion
 sim-core
 gear-plan
+wire

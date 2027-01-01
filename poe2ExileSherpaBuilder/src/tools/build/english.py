@@ -72,7 +72,8 @@ a = sub(
     r"const fm = n =>\s.*?toLocaleString\(\)",
     "const fm = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e8 ? 0 : 1) + 'M' : n >= 1e4 ? (n / 1e3).toFixed(n >= 1e5 ? 0 : 1) + 'K' : Math.round(n).toLocaleString('en')",
 )
-a = sub(a, r"E = makeEngine\(D, D\.ASC, D\.SPI, MECH\);", "E = makeEngine(D, D.ASC, D.SPI, MECH); Object.assign(E.COND, " + json.dumps(COND) + ");")
+W = "({ E, K, DFN, RES: RR0, GF } = wireEngine(D, MECH));"
+a = sub(a, re.escape(W), W + " Object.assign(E.COND, " + json.dumps(COND) + ");")
 # 한국어는 같지만 뜻이 다른 말: 게시판의 추천(Like)은 추천 장비·젬(Suggested)과, 버튼의 수정(Edit)은 스킬 부분 이름(Crystal)과 구분한다
 a = sub(a, r"▲ <span>추천</span>", "▲ <span>Like</span>")
 assert a.count("<span>추천</span>") == 2 and a.count('<th class="v">추천</th>') == 1

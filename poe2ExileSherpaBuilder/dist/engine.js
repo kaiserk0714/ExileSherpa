@@ -1586,7 +1586,8 @@ function makeEngine(D, ASC, SPI, M) {
     if (shield) on('shield');
     else if (dual) on('dual');
     if (!['wand', 'staff', 'sceptre'].includes(weapon)) on('martial');
-    const def = DEFENCE[cls];
+    // 생존 방식(o.surv): mix는 직업 방어에 보호막을 섞고, es는 섞되 방어구 접두를 보호막부터 채우고(gear-fill.js), ci는 카오스 면역을 찍고 생명력 대신 보호막을 쓴다
+    const def = /^(mix|es|ci)$/.test(o.surv) && !DEFENCE[cls].includes('es') ? [DEFENCE[cls][0], 'es'] : DEFENCE[cls];
     def.forEach(z => on(z));
     if (def.includes('ev') && def.includes('es')) on('evES');
     if (def.includes('ar') && def.includes('es')) on('arES');
@@ -1596,7 +1597,7 @@ function makeEngine(D, ASC, SPI, M) {
       !minion &&
       !dotMain &&
       (U.s && U.s.c !== null ? U.s.c >= 50 : !ail && !k.slam && !['Warrior'].includes(cls) && !/mace/.test(weapon) && !k.totem && !k.shape);
-    const ci = pctOf(U.s && U.s.K, 'Chaos Inoculation') >= 50;
+    const ci = o.surv ? o.surv === 'ci' : pctOf(U.s && U.s.K, 'Chaos Inoculation') >= 50;
     if (crit) on('crit');
     if (crit && elem) on('critelem');
     if (k.spell && elem) on('spellelem');
@@ -1608,12 +1609,13 @@ function makeEngine(D, ASC, SPI, M) {
     if (dotMain) on('dot');
     else if (!ail) delete k.dot;
     const st = o.style || 'bal';
-    const [offW, defW, svW] = STW[st] || STW.bal; // 화력 1%와 생존력 1%를 맞바꾸는 비율
+    const [offW, defW, svW] = (opt.stw && opt.stw[st]) || STW[st] || STW.bal; // 화력 1%와 생존력 1%를 맞바꾸는 비율
     if (ci) on('es');
-    return { U, cf, dual, ci, g, cls, k, el, mainEl, minion, crit, weapon, opts, shield, def, offW, defW, svW, dotMain, ail };
+    return { U, cf, dual, ci, sv: o.surv, g, cls, k, el, mainEl, minion, crit, weapon, opts, shield, def, offW, defW, svW, dotMain, ail };
   }
   // 성향마다 피해, 그 밖의 방어 옵션, 생존력에 두는 비중
-  const STW = { off: [1.5, 0.6, 0.3], bal: [1, 0.9, 0.7], def: [0.9, 1.2, 1.6], off2: [2.2, 0.4, 0.08], def2: [0.8, 1.4, 3.2] };
+  // 화력·방어 문구·생존력의 비중. opt.stw로 바꿔 끼울 수 있다 (학습 도구)
+  const STW = { off: [1.5, 0.6, 0.45], bal: [1, 0.9, 1.5], def: [0.9, 1.2, 2.4], off2: [2.2, 0.4, 0.12], def2: [0.8, 1.4, 4.8] };
   const evalW = (w, P) => {
     let r = 0;
     for (const p of w.split(' ')) {
@@ -1737,6 +1739,8 @@ function makeEngine(D, ASC, SPI, M) {
       neg = /\breduced\b|\bless\b|^-|cannot\b/.test(t);
     if (/^allies in your presence/.test(t) && !P.minion) return fin(0);
     if (/aura magnitude/.test(t)) return fin(0);
+    // 생명력이 1인 카오스 면역에는 생명력 회복이 쓸모없다
+    if (P.ci && /\blife\b/.test(t) && /flask|regenerat|leech|recover|recoup/.test(t) && !/energy shield|mana/.test(t)) return fin(0);
     let g = 1;
     for (const [re, key, off] of GATES)
       if (re.test(t)) {
@@ -1761,7 +1765,9 @@ function makeEngine(D, ASC, SPI, M) {
           ? 1
           : 0
         : /surrounded/.test(t)
-          ? 0.55
+          ? P.k.melee
+            ? 0.55
+            : 0.2 // 포위는 가까이 붙어 싸울 때나 걸린다
           : /sprinting/.test(t)
             ? 0.15
             : /on full life/.test(t)
@@ -1773,7 +1779,11 @@ function makeEngine(D, ASC, SPI, M) {
       v = /maximum/.test(t) ? n * 7 : /all elemental/.test(t) ? n * 1.3 : n * 0.5;
     } else if (/penetrat/.test(t)) v = n * 2 * el();
     else if (/gain.*(extra|as chaos|as physical)/.test(t) && /damage/.test(t)) v = n * 2;
-    else if (/additional projectile|additional arrow/.test(t)) v = 24;
+    else if (/additional projectile|additional arrow/.test(t)) {
+      // 확률이 붙은 문구는 늘어나는 투사체 수의 기댓값만큼만 (갈라질 때만 늘어나는 것은 갈라지는 일이 드물어 더 낮춘다)
+      const ch = t.match(/([\d.]+)% (?:surpassing )?chance/), k = t.match(/fire (\d+|an|two) additional/);
+      v = 24 * (ch ? Math.min(100, +ch[1]) / 100 : 1) * (k ? +k[1] || (k[1] === 'two' ? 2 : 1) : 1) * (/when forking/.test(t) ? 0.3 : 1);
+    }
     else if (/level of all/.test(t)) v = n * 13 * (/skills?/.test(t) ? el() : 0);
     else if (/critical damage bonus/.test(t) && !/on you|against you/.test(t)) v = P.crit || P.minion ? n * 0.8 : 0;
     else if (/critical hit chance/.test(t) && !/enem.*have|against you/.test(t)) v = P.crit || P.minion ? n * 0.9 : 0;
@@ -1844,6 +1854,7 @@ function makeEngine(D, ASC, SPI, M) {
     else if (/^grants skill/.test(t)) v = 0;
     else v = n ? 1.5 : 2.5;
     if (P.minion && !/minion|life|resist|armour|evasion|energy shield|spirit|reservation|attribute|allies|companions/.test(t)) g *= 0.08;
+    if (P.minion && /penetrat/.test(t) && !/minion/.test(t)) g *= 0.08; // 플레이어의 관통은 소환수에게 안 붙는다
     if (P.minion && /minion/.test(t)) g *= 1.15;
     if (neg && !/cost|charges used|penalty|slow|detonation|requirement|against you|on you|recharge delay/.test(t)) v = -Math.abs(v);
     return fin(v * g * cond * (isDef ? P.defW : P.offW));
@@ -1897,7 +1908,8 @@ function makeEngine(D, ASC, SPI, M) {
   };
 
   // 계산으로 비교해 볼 핵심 노드와 최소 조건. 나머지는 장비나 조작을 통째로 바꿔야 해서 자동으로 넣지 않는다
-  const KEYT = [
+  const CI = 'Chaos Inoculation',
+    KEYT = [
     ['Resolute Technique', P => P.k.attack && !P.minion && P.k.martial],
     ['Avatar of Fire', P => !P.minion && (P.el.fire || 0) > 0],
     ['Wildsurge Incantation', P => P.k.spell && P.g.st.some(z => /^(Storm|Plant)$/i.test(z)) && !P.g.st.includes('Duration')],
@@ -1925,13 +1937,30 @@ function makeEngine(D, ASC, SPI, M) {
   };
   const tree = (...a) => drain(treeG(...a));
   // 추천 트리. yield마다 멈췄다 이어 갈 수 있다
-  function* treeG(P, o, dv, its = 14) {
+  // from: 이미 찍은 노드 번호들. 주면 거기서부터 남은 점수만 더 찍는다
+  function* treeG(P, o, dv, its = 14, from = null) {
     const C = D.C[o.cls],
       start = C.st,
       val = new Map(),
       info = n => (n.e.w && (n.e.w[C.n] || n.e.w[o.asc])) || null;
     let cn = 0;
+    const pts = Math.min(123, o.lv - 1 + Math.round(24 * Math.min(1, o.lv / 65)));
+    // 이미 찍은 데서 이어 찍을 때는 남은 점수로 닿는 노드만 값을 잰다 (from.val: 나머지 노드에 그대로 둘 예전 값)
+    let near = null;
+    if (from && its === 0) {
+      near = new Set([start, ...from]);
+      let edge = [...near];
+      for (let d = pts - (near.size - 1); d > 0 && edge.length; d--) {
+        const nx = [];
+        for (const u of edge) for (const v of N.get(u).a) if (N.has(v) && !near.has(v)) near.add(v), nx.push(v);
+        edge = nx;
+      }
+    }
     for (const n of N.values()) {
+      if (near && !near.has(n.id)) {
+        val.set(n.id, from.val?.get(n.id) ?? 0);
+        continue;
+      }
       if (dv && !(++cn % 8)) yield;
       const w = info(n);
       const st = w ? w[1] : n.s;
@@ -1957,10 +1986,9 @@ function makeEngine(D, ASC, SPI, M) {
       }
       val.set(n.id, v);
     }
-    const pts = Math.min(123, o.lv - 1 + Math.round(24 * Math.min(1, o.lv / 65)));
     if (its < 0) return { order: o.imN.filter(i => N.has(i)), val, pts, start };
-    const S = new Set([start]);
-    let left = pts;
+    const S = new Set([start, ...(from || [])]);
+    let left = pts - (S.size - 1);
     const small = n => Math.max(0, val.get(n));
     const grow = (S, left, allow) => {
       const seq = [];
@@ -2228,6 +2256,35 @@ function makeEngine(D, ASC, SPI, M) {
   const canUse = (g, s, o = {}) => M.supportNeed(g.n, s.n, { types: g.st, sub: g.mt, el: o.el, team: o.team, picked: (o.picked || []).filter(q => q !== s).map(q => q.n) }).ok;
   // 주력 스킬 밖에서 생기는 조건: 다른 스킬, 정신력 스킬, 패시브, 전직 노드, 장비, 주얼
   // me: 보조젬을 고르는 스킬. 그 스킬 자신을 뺀 나머지가 만드는 조건을 모은다 (없으면 주력 스킬)
+  // 이 빌드가 만들 수 있는 조건 전부: 주력 스킬(속성·유형 포함)과 보조젬, 나머지 빌드(teamConds), 들고 다니는 스킬의 종류
+  const HAS = [['Totem', /^(?:SummonsTotem|TotemsAreBallistae)$/], ['companion', /^(?:CreatesCompanion|Companion)$/], ['minion', /^(?:CreatesMinion|Minion)$/], ['herald', /^Herald$/], ['banner', /^Banner$/], ['offering', /^Offering$/], ['warcry', /^Warcry$/], ['shapeshift', /^Shapeshift$/], ['curse', /^AppliesCurse$/], ['mark', /^Mark$/], ['darkness', /^GrantsStealth$/], ['combo', /^ComboStacking$/], ['glory', /^CanGainGlory$/], ['invocation', /^Invocation$/]].map(z => [z[0].toLowerCase(), z[1]]);
+  const reach = r => {
+    const C = teamConds(r, null), P = r.P, L = [P.g, ...(r.F || []).map(z => z.g), ...(r.S?.use || []).filter(z => !z.off).map(z => z.g)];
+    for (const k of M.skillConds(P.g.n)) C.add(k);
+    for (const g of L) for (const t of g.st || []) for (const [k, re] of HAS) if (re.test(t)) C.add(k);
+    for (const k in P.k) if (P.k[k] && HAS.some(z => z[0] === k)) C.add(k);
+    // 타격은 그 속성의 상태 이상을 걸 수 있고, 기절도 쌓는다 (보조젬 판단 supportNeed와 같은 규칙)
+    if (P.k.hit !== 0 && !(P.g.st || []).includes('DamageOverTime')) { for (const k of M.elemConds(P.el)) C.add(k); C.add('hstun'); }
+    return C;
+  };
+  // 문구가 요구하는 조건을 이 빌드(C)나 같은 노드의 다른 문구(own)가 만들 수 있는지
+  const lineMet = (r, txt, C = reach(r), own = []) => {
+    const q = M.lineNeeds(txt);
+    return !q.length || q.every(g => g.some(k => C.has(k) || own.includes(k))) || !!r.P.boost?.some(b => BOOST[b]?.test(txt.toLowerCase()));
+  };
+  // 노드 하나(문구 번호 묶음)에서 이 빌드가 쓸 수 있는 문구만 남긴다
+  const metLines = r => {
+    const C = reach(r), B = new Map();
+    return st => {
+      const k = st.join();
+      let v = B.get(k);
+      if (!v) {
+        const T = st.map(i => D.S[i][0]), own = T.flatMap(M.lineConds);
+        B.set(k, (v = st.filter((i, j) => lineMet(r, T[j], C, own))));
+      }
+      return v;
+    };
+  };
   const teamConds = (r, me = r.P?.g) => {
     const C = new Set(), add = L => { for (const k of L) C.add(k); };
     for (const z of [{ g: r.P?.g, sup: r.U?.main }, ...(r.F || []), ...(r.S?.use || [])]) if (z.g && z.g !== me && !z.off && !z.main) {
@@ -2536,8 +2593,30 @@ function makeEngine(D, ASC, SPI, M) {
       E = P.mainEl,
       eK = { fire: '화염', cold: '냉기', lightning: '번개', chaos: '카오스', physical: '물리' }[E],
       cap = E[0].toUpperCase() + E.slice(1);
-    const life = v =>
-        P.ci ? [`+${v} to maximum Energy Shield`, `에너지 보호막 최대치 +${v}`] : [`+${v} to maximum Life`, `생명력 최대치 +${v}`],
+    // 생존 옵션 한 줄 자리: 생명력이 기본이고, 보호막 방식이면 그 부위에 실제로 붙는 보호막 옵션으로 바꾼다
+    // 보호막 값은 affix.json 최고 단계의 가운데 값(LocalEnergyShield, LocalBase…AndEnergyShield, EnergyShield)에 생명력 옵션과 같은 완성도(추천값 ÷ 최고 단계)를 곱한다
+    // [생명력 최고, 보호막 단독, 혼합 보호막, 혼합 방어도, 혼합 회피]
+    const ESV = {
+        'Body Armour': [237.5, 93.5, 45.5, 160, 151.5],
+        Helmet: [169.5, 67, 27.5, 94, 86.5],
+        Gloves: [149.5, 54, 23.5, 78.5, 71.5],
+        Boots: [149.5, 54, 23.5, 78.5, 71.5],
+        Amulet: [149.5, 84.5],
+        Belt: [169.5, 84.5]
+      },
+      life = (v, id) => {
+        const t = ESV[id],
+          ar = !!t && t.length > 2,
+          q = t ? v / t[0] : 0,
+          esl = x => [`+${Math.round(x * q)} to maximum Energy Shield`, `에너지 보호막 최대치 +${Math.round(x * q)}`];
+        if (!(P.ci || (/^(mix|es)$/.test(P.sv) && ar && P.def.includes('es')))) return [[`+${v} to maximum Life`, `생명력 최대치 +${v}`]];
+        // 카오스 면역이면 생명력이 쓸모없다. 반지는 보호막이 안 붙으니 마나, 방패는 비운다
+        if (!t) return /^Ring/.test(id) ? [['+100 to maximum Mana', '마나 최대치 +100']] : [];
+        if (!ar || P.def.length === 1) return [esl(t[1])];
+        const a = P.def.includes('ar'),
+          n = Math.round(t[a ? 3 : 4] * q);
+        return [a ? [`+${n} to Armour`, `방어도 +${n}`] : [`+${n} to Evasion Rating`, `회피 +${n}`], esl(t[2])];
+      },
       res = (a, k, v) => [`+${v}% to ${a} Resistance`, `${k} 저항 +${v}%`],
       pick = (key, i = 0) => {
         const L = D.B[key] || [];
@@ -2712,7 +2791,7 @@ function makeEngine(D, ASC, SPI, M) {
         '방패',
         '보조',
         'Shield|' + shT,
-        [life(100), shD(shT), ['25% increased Block chance', '막기 확률 25% 증가'], res('Lightning', '번개', 38)],
+        [...life(100, 'Weapon 2'), shD(shT), ['25% increased Block chance', '막기 확률 25% 증가'], res('Lightning', '번개', 38)],
         '막기와 저항 확보'
       );
     else if (P.dual || ['trap', 'spear'].includes(P.weapon)) {
@@ -2726,7 +2805,7 @@ function makeEngine(D, ASC, SPI, M) {
           '보호막과 저항'
         );
       else if (P.weapon === 'spear')
-        slot('Weapon 2', '버클러', '보조', 'Shield|Evasion', [life(90), shD('Evasion'), res('Lightning', '번개', 38)], '흘려보내기와 생존');
+        slot('Weapon 2', '버클러', '보조', 'Shield|Evasion', [...life(90, 'Weapon 2'), shD('Evasion'), res('Lightning', '번개', 38)], '흘려보내기와 생존');
       else slot('Weapon 2', '보조 무기', '무기', TY[P.weapon], wm, '쌍수 두 번째 무기');
     }
     slot(
@@ -2735,7 +2814,7 @@ function makeEngine(D, ASC, SPI, M) {
       '투구',
       'Helmet|' + sub,
       [
-        life(110),
+        ...life(110, 'Helmet'),
         dfl(85),
         P.minion
           ? ['+2 to Level of all Minion Skills', '모든 소환수 스킬 레벨 +2']
@@ -2752,7 +2831,7 @@ function makeEngine(D, ASC, SPI, M) {
       '갑옷',
       '갑옷',
       'Body Armour|' + sub,
-      [life(150), dfl(100), P.spGear && P.spGear >= 2 * P.spOne ? [`+${P.spOne} to Spirit`, `정신력 +${P.spOne}`] : res('Cold', '냉기', 40), res('Fire', '화염', 40), res('Lightning', '번개', 40)],
+      [...life(150, 'Body Armour'), dfl(100), P.spGear && P.spGear >= 2 * P.spOne ? [`+${P.spOne} to Spirit`, `정신력 +${P.spOne}`] : res('Cold', '냉기', 40), res('Fire', '화염', 40), res('Lightning', '번개', 40)],
       P.spGear && P.spGear >= 2 * P.spOne ? '정신력을 챙겨 지속 스킬을 더 켜요' : '생명력·저항'
     );
     slot(
@@ -2763,14 +2842,14 @@ function makeEngine(D, ASC, SPI, M) {
       atk
         ? [
             add(0, 0),
-            life(100),
+            ...life(100, 'Gloves'),
             P.k.melee
               ? ['+2 to Level of all Melee Skills', '모든 근접 스킬 레벨 +2']
               : ['15% increased Attack Speed', '공격 속도 15% 증가'],
             P.crit ? ['32% increased Critical Hit Chance', '치명타 명중 확률 32% 증가'] : res('Cold', '냉기', 38),
             res('Fire', '화염', 38)
           ]
-        : [life(100), dfl(85), res('Fire', '화염', 38), res('Cold', '냉기', 38), res('Lightning', '번개', 38)],
+        : [...life(100, 'Gloves'), dfl(85), res('Fire', '화염', 38), res('Cold', '냉기', 38), res('Lightning', '번개', 38)],
       atk ? '공격 추가 피해와 공격 속도' : '저항 채우는 칸'
     );
     slot(
@@ -2780,7 +2859,7 @@ function makeEngine(D, ASC, SPI, M) {
       'Boots|' + sub,
       [
         ['35% increased Movement Speed', '이동 속도 35% 증가'],
-        life(100),
+        ...life(100, 'Boots'),
         res('Cold', '냉기', 38),
         res('Lightning', '번개', 38),
         res('Chaos', '카오스', 20)
@@ -2805,7 +2884,7 @@ function makeEngine(D, ASC, SPI, M) {
                   : ['Melee', '근접']
         ),
         P.spGear > 0 ? [`+${P.spOne} to Spirit`, `정신력 +${P.spOne}`] : res('Chaos', '카오스', 25),
-        life(80),
+        ...life(80, 'Amulet'),
         P.crit ? ['30% increased Critical Damage Bonus', '치명타 피해 보너스 30% 증가'] : [`+30 to ${at[0]}`, `${at[1]} +30`]
       ],
       P.spGear > 0 ? '스킬 레벨 + 정신력이 핵심' : '스킬 레벨이 핵심'
@@ -2821,7 +2900,7 @@ function makeEngine(D, ASC, SPI, M) {
           : P.minion || E === 'physical'
             ? ['+100 to maximum Mana', '마나 최대치 +100']
             : [`38% increased ${cap} Damage`, `${eK} 피해 38% 증가`],
-        life(80),
+        ...life(80, 'Ring 1'),
         res('Fire', '화염', 38),
         res('Lightning', '번개', 38),
         [`+30 to ${at[0]}`, `${at[1]} +30`]
@@ -2835,7 +2914,7 @@ function makeEngine(D, ASC, SPI, M) {
       'Ring|',
       [
         atk ? add(0, 0) : ['+100 to maximum Mana', '마나 최대치 +100'],
-        life(80),
+        ...life(80, 'Ring 2'),
         res('Cold', '냉기', 38),
         res('Chaos', '카오스', 23),
         [`+30 to ${at[0]}`, `${at[1]} +30`]
@@ -2847,7 +2926,7 @@ function makeEngine(D, ASC, SPI, M) {
       '허리띠',
       '허리띠',
       'Belt|',
-      [life(140), ['+30 to Strength', '힘 +30'], res('Fire', '화염', 38), res('Lightning', '번개', 38)],
+      [...life(140, 'Belt'), ['+30 to Strength', '힘 +30'], res('Fire', '화염', 38), res('Lightning', '번개', 38)],
       '생명력·저항'
     );
     const over = {
@@ -3459,7 +3538,10 @@ function makeEngine(D, ASC, SPI, M) {
         : [];
     });
   }
+  // 다시 고르기(settle)에 쓸 것: 능력치 배분 함수, 기본 보조젬, 장비 틀, 찍기로 한 핵심 노드. R에 함수를 넣으면 저장할 수 없어 따로 둔다
+  const GROW = new WeakMap();
   function generate(o) {
+    if (o.surv === 'ci') o = { ...o, fk: { ...o.fk, [CI]: 260 } };
     const P = profile(o);
     P.boost = o.boost && o.boost.length ? o.boost : null;
     P._c = new Map();
@@ -3528,6 +3610,8 @@ function makeEngine(D, ASC, SPI, M) {
           R.at[id] = b;
         }
     };
+    const grow = { attrs, U0, E0: E, fk: o.fk };
+    GROW.set(R, grow);
     // 불러온 캐릭터는 실제로 찍은 패시브를 쓰므로 추천 경로를 짜지 않는다
     if (o.imN) {
       if (opt.pickSup) R.U = pick5(R, U0);
@@ -3573,10 +3657,10 @@ function makeEngine(D, ASC, SPI, M) {
           has = new Set(R.T.order.map(i => N.get(i).n));
         let b0 = val(),
           bk = cur(),
-          fk = {};
+          fk = { ...o.fk };
         R.ky = [];
         for (const [name, ok] of KEYT) {
-          if (has.has(name) || !ok(P) || (o.keys && o.keys.includes(name))) continue;
+          if (has.has(name) || !ok(P) || (o.surv && name === CI) || (o.keys && o.keys.includes(name))) continue;
           const f2 = { ...fk, [name]: 260 };
           Object.assign(R, bk);
           R.T = tree(P, { ...o, fk: f2 }, pv, 4);
@@ -3588,7 +3672,7 @@ function makeEngine(D, ASC, SPI, M) {
             R.ky.push([name, v - b0]);
             b0 = v;
             bk = cur();
-            fk = f2;
+            fk = grow.fk = f2;
           }
         }
         Object.assign(R, bk);
@@ -3671,13 +3755,177 @@ function makeEngine(D, ASC, SPI, M) {
     z.r.o = { ...z.r.o, style: o.style };
     return z.r;
   }
-  function make(o) {
-    const k = JSON.stringify([
+  // 생존 방식을 정한다: 직업 기본 / 보호막 혼합 / 카오스 면역으로 각각 빌드를 만들어, 화력과 생존력을 같은 비중(offW, svW)으로 재서 가장 나은 것을 쓴다
+  // 가정한 방식대로 안 만들어진 후보(레벨이 낮아 핵심 노드를 못 찍는 경우)는 뺀다
+  const MODES = ['base', 'mix', 'es', 'ci'];
+  // 방식 하나로 만들어 본다. 가정한 방식대로 안 만들어지면 null
+  function attempt(o, mode) {
+    const r = generate({ ...o, style: 'bal', surv: mode });
+    if (r.T.order.some(i => N.get(i).n === CI) !== (mode === 'ci')) return null;
+    settle(dress(r), true);
+    const w = worth(r);
+    return w && { mode, dps: w.v[0], surv: w.v[1], score: w.s, r };
+  }
+  const bestOf = L => L.reduce((a, b) => (!a || b.score > a.score ? b : a), null);
+  function survive(o) {
+    const tries = MODES.map(m => attempt(o, m)).filter(Boolean),
+      best = bestOf(tries);
+    return best && { r: best.r, sv: { mode: best.mode, tries: tries.map(({ r, ...t }) => t) } };
+  }
+  // 희귀 장비 옵션을 고른다 (gear-fill.js). 기본 틀(gear)은 베이스와 고유 후보를 정하는 데만 쓴다
+  const NEAR = new WeakMap();
+  function dress(r) {
+    if (!opt.fill || r.gl9) return r;
+    const f = opt.fill(r);
+    r.E = f.E;
+    r.gl9 = f.log;
+    // 고유와 보조 세트 무기도 같은 점수로 정한다. 화면의 고유 목록(s.uni)에 없으면 넣는다
+    if (opt.uniques) {
+      // 고유 500개를 다 재는 것은 처음 한 번만. 다시 고를 때는 그때 희귀보다 크게 나쁘지 않았던 것만 잰다
+      const among = NEAR.get(r),
+        q = opt.uniques(r, among ? { among } : {}),
+        row = (u, x) => ({ u, tier: 1, pct: 0, n: 0, sc: 0, F: effects(u), hit: [], bad: 0, ...x });
+      if (!among) NEAR.set(r, new Set(q.rows.filter(z => z.d > -0.05).map(z => z.u)));
+      for (const id in q.uni) {
+        const s = r.E.find(z => z.id === id);
+        if (!s.uni.some(z => z.u === q.uni[id])) s.uni = [row(q.uni[id]), ...s.uni];
+      }
+      r.uq = { uni: q.uni, swap: q.swap.map(({ u, skill, why }) => ({ u, skill, why })) };
+      r.E.swap = { ...r.E.swap, uni: [...q.swap.map(z => row(z.u, { swap: 1, auto: 1, why: z.why })), ...r.E.swap.uni.filter(z => !q.swap.some(y => y.u === z.u))] };
+    }
+    // 장비가 만드는 조건이 달라졌으니 보조 스킬의 보조젬을 다시 맞춘다
+    refitSup(r);
+    return r;
+  }
+  // 다듬기: 지금 빌드에서 값이 가장 낮은 끝가지 몇 개를 걷어 내고, 걷어 낸 상태에서 값이 큰 쪽에 다시 찍는다. 목적 점수가 오를 때만 받아들인다
+  // 나무를 짤 때는 노드 값을 따로따로 더하므로, 관통이 넘치는 것처럼 같이 찍으면 값이 사라지는 조합은 여기서 걸러진다
+  const POLISH = 24;
+  function polish(r) {
+    const G = GROW.get(r);
+    if (!G || !opt.nodeVal || r.o.imN) return r;
+    const P = r.P, start = r.T.start, o1 = { boss: 1, q: 0.75, uni: r.uq?.uni || false }, ob = () => opt.objective(r, lineScore, o1) ?? -1e9;
+    let cur = ob(), k = 4, tabu = new Set();
+    for (let i = 0; i < POLISH && k > 0; i++) {
+      const v = opt.nodeVal(r, lineScore, o1);
+      if (!v) break;
+      const T = new Set(r.T.order), deg = x => N.get(x).a.filter(z => T.has(z) || z === start).length;
+      const val = x => { const n = N.get(x); return n.t === 2 ? 1e3 : n.t === 4 ? 14 : n.t === 3 ? 1.2 : v(n._s || n.s); };
+      const old = { T: r.T, at: r.at, cnt: r.cnt }, gone = [];
+      for (let c = 0; c < k; c++) {
+        let w = null, wr = 1e9;
+        for (const x of T) {
+          if (deg(x) > 1 || tabu.has(x)) continue;
+          // 값이 낮은 끝에서부터 갈림길까지 가운데 평균이 가장 낮은 만큼만 자른다
+          const br = [];
+          let sum = 0;
+          for (let y = x; y !== undefined && y !== start && N.get(y).a.filter(z => (T.has(z) || z === start) && !br.includes(z)).length <= 1 && br.length < 8; ) {
+            br.push(y);
+            sum += val(y);
+            if (sum / br.length < wr) { wr = sum / br.length; w = br.slice(); }
+            y = N.get(y).a.find(z => T.has(z) && !br.includes(z));
+          }
+        }
+        if (!w) break;
+        gone.push(w[0]);
+        for (const x of w) T.delete(x);
+      }
+      if (!gone.length) break;
+      r.T = { ...old.T, order: old.T.order.filter(x => T.has(x)) };
+      G.attrs();
+      const v2 = opt.nodeVal(r, lineScore, o1);
+      T.val = old.T.val;
+      r.T = tree(P, { ...r.o, fk: G.fk }, v2 || v, 0, T);
+      G.attrs();
+      const s = ob();
+      if (s > cur + 0.2) { cur = s; tabu = new Set(); }
+      else { Object.assign(r, old); if (k > 1) k >>= 1; else if (tabu.size < 5) tabu.add(gone[0]); else break; }
+    }
+    return r;
+  }
+  // 실제 장비를 낀 상태에서 패시브를 다시 고르고, 바뀐 패시브에 맞춰 장비를 다시 맞춘다. 화력·생존 점수가 오를 때만 받아들이고, 더 안 오르면 멈춘다
+  // 화력·생존력에 모자란 저항까지 더한 점수. 방식 비교와 다시 고르기가 같이 쓴다
+  const worth = r => {
+    const P = r.P, v = opt.rate(r, r.uq?.uni);
+    return v && v[0] > 0 && v[1] > 0 ? { v, s: P.offW * Math.log(v[0]) + P.svW * Math.log(v[1]) + (opt.resist ? opt.resist(r, r.E, r.uq?.uni).pts : 0) } : null;
+  };
+  const SETTLE = 4;
+  // quick: 통째로 다시 짜는 단계 없이 다듬기만 한다 (여러 후보를 비교할 때)
+  function settle(r, quick) {
+    const G = GROW.get(r);
+    if (!G || !r.gl9 || !opt.rate || r.o.imN) return r;
+    const P = r.P, KEYS = ['T', 'U', 'at', 'cnt', 'E', 'gl9', 'uq', 'F', 'S'];
+    const score = () => worth(r)?.s ?? -1e9;
+    const save = () => Object.fromEntries(KEYS.map(k => [k, r[k]])), load = z => { for (const k of KEYS) if (z[k] === undefined) delete r[k]; else r[k] = z[k]; };
+    let top = { s: score(), z: save() }, pv = null;
+    r.st9 = [+top.s.toFixed(4)];
+    for (let i = 0; i < (quick ? 0 : SETTLE); i++) {
+      const v = opt.nodeVal(r, lineScore, { boss: 1, q: 0.75, uni: r.uq?.uni || false });
+      if (!v) break;
+      const q = pv, m = q ? st => (v(st) + q(st)) / 2 : v;
+      pv = m;
+      r.T = tree(P, { ...r.o, fk: G.fk }, m, 12);
+      G.attrs();
+      r.U = pick5(r, G.U0);
+      r.E = G.E0;
+      delete r.gl9;
+      delete r.uq;
+      dress(r);
+      const s = score();
+      r.st9.push(+s.toFixed(4));
+      if (s > top.s + 1e-4) top = { s, z: save() };
+      else if (q) break;
+    }
+    load(top.z);
+    polish(r);
+    const keep = { s: score(), z: save() };
+    r.E = G.E0;
+    delete r.gl9;
+    delete r.uq;
+    dress(r);
+    const s1 = score();
+    if (!(s1 > keep.s)) load(keep.z);
+    if (Math.max(s1, keep.s) < top.s) load(top.z);
+    const z1 = { s: score(), z: save() };
+    polish(r); // 장비가 바뀌어 값이 없어진 끝가지를 한 번 더 정리한다
+    if (score() < z1.s - 1e-3) load(z1.z);
+    r.st9.push(+score().toFixed(4));
+    refitSup(r); // 마지막으로 시험한 장비에 맞춰진 보조젬을 되돌린다
+    return r;
+  }
+  // 만든 결과를 내보내기 전 정리. 계산 중에 붙인 방어 수치(함수가 들어 있어 저장할 수 없다)는 떼고, 쓰는 쪽이 다시 계산한다
+  function done(r, o) {
+    r.o = { ...r.o, style: o.style };
+    delete r.at3;
+    delete r.dex;
+    return r;
+  }
+  // o.fast: 생존 방식을 비교하지 않고 한 번만 만든다. 화면에 먼저 보여 주거나 여러 개를 훑을 때
+  function build(o) {
+    if (o.imN || !opt.rate) return generate(o);
+    if (o.fast) return done(dress(generate(o)), o);
+    const z = o.surv ? null : survive(o),
+      q = z ? { ...o, surv: z.sv.mode } : o,
+      r = /^(off|def)$/.test(o.style) ? styled(q) : z ? z.r : generate(q);
+    if (z) r.sv = z.sv;
+    settle(dress(r)); // 뽑힌 빌드만 끝까지 다듬는다
+    return done(r, o);
+  }
+  // 나눠서 계산할 때의 마무리: attempt로 만든 것 가운데 뽑힌 r을 다듬어 결과로 남긴다. tries는 네 방식의 점수 (make와 같은 결과)
+  function finish(o, r, tries) {
+    return kept(keyOf(o), o, () => {
+      const mode = bestOf(tries).mode;
+      if (/^(off|def)$/.test(o.style)) r = dress(styled({ ...o, surv: mode }));
+      r.sv = { mode, tries: tries.map(({ r, ...t }) => t) };
+      return done(settle(r), o);
+    });
+  }
+  const keyOf = o =>
+    JSON.stringify([
       o.cls,
       o.asc,
       o.main,
       o.lv,
-      o.qp,
+      o.qp || 0,
       o.style,
       o.weapon,
       o.du,
@@ -3686,10 +3934,13 @@ function makeEngine(D, ASC, SPI, M) {
       o.boost,
       o.im,
       o.imN,
-      API.sw3
+      o.surv,
+      API.sw3,
+      o.fast ? 1 : 0
     ]);
-    return kept(k, o, () => (!o.imN && opt.rate && /^(off|def)$/.test(o.style) ? styled(o) : generate(o)));
-  }
+  const make = o => kept(keyOf(o), o, () => build(o));
+  const has = o => MADE.has(keyOf(o));
+  const forget = () => MADE.clear();
   // 만들어 둔 결과가 있으면 복사해 주고, 없으면 f로 만들어 남긴다
   function kept(k, o, f) {
     const hit = MADE.get(k);
@@ -3697,7 +3948,7 @@ function makeEngine(D, ASC, SPI, M) {
       MADE.delete(k);
       MADE.set(k, hit);
       label(o);
-      return cpR({ ...hit, o: { ...o, keys: hit.o.keys } });
+      return cpR({ ...hit, o: { ...o, keys: hit.o.keys, surv: hit.o.surv, fk: hit.o.fk } });
     }
     const R = f();
     MADE.set(k, cpR(R));
@@ -3742,8 +3993,9 @@ function makeEngine(D, ASC, SPI, M) {
     return o;
   };
   // 만들어 둔 추천 빌드를 꺼내고 넣는다. 전직 선택 함수는 고른 값을 표로 바꿔 적는다
-  const madeOut = () =>
+  const madeOut = only =>
     [...MADE].flatMap(([k, R]) => {
+      if ((only && k !== keyOf(only)) || (!only && R.o.fast)) return []; // 빠른 빌드는 남겨 두지 않는다
       try {
         const P = { ...R.P },
           A = { ...R.A },
@@ -3790,6 +4042,13 @@ function makeEngine(D, ASC, SPI, M) {
     pack,
     unpack,
     madeOut,
+    has,
+    keyOf,
+    forget,
+    attempt,
+    finish,
+    bestOf,
+    MODES,
     madeIn,
     sw3: false,
     WMN,
@@ -3804,6 +4063,9 @@ function makeEngine(D, ASC, SPI, M) {
     subSupOf,
     canUse,
     teamConds,
+    reach,
+    lineMet,
+    metLines,
     tree,
     usage,
     pctOf,
@@ -3831,6 +4093,9 @@ function makeEngine(D, ASC, SPI, M) {
     W,
     D,
     lineScore,
+    dress,
+    settle,
+    polish,
     stats,
     M
   };

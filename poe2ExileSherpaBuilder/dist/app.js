@@ -295,9 +295,9 @@ const loadUR = () =>
       URP = null;
     }));
 // data.json의 압축을 푼 크기. 빌드 때 stamp.py가 채운다
-const DATA_SIZE = +'2805222';
+const DATA_SIZE = +'2807872';
 // 계산해 둔 추천 빌드(made)와 점검 결과(adv)를 브라우저에 남긴다. 계산 코드나 자료가 바뀌면 sig가 달라져 버린다
-const DURL = AT + 'data.json?v=ce18784a';
+const DURL = AT + 'data.json?v=fb262c46';
 const keepSig = all =>
   [...document.scripts]
     .map(s => s.src.split('/').pop())
@@ -347,7 +347,7 @@ async function boot() {
   // 게임 패치·자료 날짜는 빌드 때 채워서 자료를 받기 전부터 같은 자리에 보인다
   $('ver').innerHTML = `게임 패치 ${'1.0.1'}<br>자료 ${'2026-12-24'}`;
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]),
-    pre = fetch(AT + 'made.json?v=535196b1')
+    pre = fetch(AT + 'made.json?v=87e5c582')
       .then(q => q.json())
       .catch(() => []);
   try {
@@ -364,42 +364,14 @@ async function boot() {
       $('load').textContent = `데이터 로딩 중 ${Math.min(100, Math.floor((n * 100) / DATA_SIZE))}%`;
     }
     D = JSON.parse(await new Blob(ch).text())[0];
-    // 전직·장비가 주는 스킬(gr)은 D.G 뒤에 붙인다. 젬 목록에는 D.G0만 쓴다
-    D.G0 = D.G;
-    D.G = [...D.G, ...(D.GR || [])];
     // 메카닉 자료가 1순위: 엔진보다 먼저 읽는다. 없으면 엔진을 시작하지 않는다 (cowork/rule.md)
-    MECH = makeMech(window.MECHANICS_DATA, 'build'); // 몬스터 묶음은 빌드 화면에서 읽지 않는다
-    addGranted(D, MECH);
+    MECH = readyData(D, window.MECHANICS_DATA);
   } catch (e) {
     console.error(e);
     $('load').textContent = '데이터를 불러오지 못했어요. 새로고침해 주세요.';
     return;
   }
-  E = makeEngine(D, D.ASC, D.SPI, MECH);
-  K = makeCalc(D, E);
-  DFN = K.dfn = makeDef(D, E);
-  E.opt.pickSup = K.pickSup;
-  E.opt.nodeVal = K.nodeVal;
-  E.opt.objective = K.objective;
-  K.surv = makeSurv(DFN);
-  E.opt.rate = r => {
-    const L = r.T.order;
-    r.at3 = DFN(r, L, {}, null);
-    const x = K.calc(r, { boss: 1, q: 0.75, uni: 0 }, L);
-    return x && [K.mix(x.a.dps, x.b.dps, 0.4), K.surv.run(r, L)];
-  };
-  /* 추천 빌드는 켜 둔 조건이나 앞서 본 캐릭터의 설정과 상관없이 늘 같게 만든다 */ {
-    const mk = E.make;
-    E.make = o => {
-      const on = { ...K.ON };
-      for (const k in K.ON) delete K.ON[k];
-      try {
-        return mk(o);
-      } finally {
-        Object.assign(K.ON, on);
-      }
-    };
-  }
+  ({ E, K, DFN, RES: RR0, GF } = wireEngine(D, MECH));
   $('load').hidden = $('skel').hidden = true;
   $('form').hidden = $('main').hidden = false;
   if (!D.C[S.cls]?.as_.some(a => a[0] === S.asc) || !D.G[S.main] || !(E.isMain(D.G[S.main]) || (S.pob && K.parts(D.G[S.main]).length))) {
@@ -412,7 +384,6 @@ async function boot() {
   if (!S.uw) S.uw = {};
   if (!S.ws) S.ws = { on: 0 };
   ZZ = makeSets(D, E, K);
-  RR0 = makeRes(D, E);
   RO_ = makeRoles(D, E);
   AV = makeAdvise(D, E, K, ZZ, RO_);
   SPR = makeSpirit(D, E);
@@ -454,6 +425,11 @@ async function boot() {
   else {
     if (Object.values(S.ri || {}).some(z => z.on) || GM || S.sj || [S.jw, S.jx, S.ws.r, S.tt, S.w3?.r].some(z => Object.keys(z || {}).length))
       await loadKO().catch(() => {});
+    if (GM) {
+      busy(1);
+      await bgHold(genO());
+      busy(-1);
+    }
     gen(1);
     gyReady();
   }
@@ -534,6 +510,179 @@ const TGP = { asc: '빌드 보기', gin: '가이드 제작', help: '도움말' }
     ['lvl', '다음 목표'],
     ['help', '사용방법']
   ];
+// ---- 추천 빌드를 뒤에서 계산하기
+// 생존 방식 네 가지를 일꾼(engine-worker.js) 여럿이 나눠 만들고, 뽑힌 하나를 그 일꾼이 마저 다듬는다. 결과는 한 번에 만든 것과 같다
+// 그동안 화면에는 방식을 비교하지 않은 빠른 빌드를 먼저 보여 주고, 다 되면 바꿔 그린다. 일꾼을 못 쓰는 브라우저에서는 화면에서 바로 계산한다
+let bzN = 0;
+// '계산 중…' 표시. 여러 계산이 겹쳐도 모두 끝나야 사라진다
+const busy = n => {
+  bzN = Math.max(0, bzN + n);
+  $('bz').hidden = !bzN;
+  document.body.classList.toggle('busy', !!bzN);
+};
+const BG = {
+  n: 0, // 띄울 일꾼 수
+  off: typeof Worker !== 'function' || !location.protocol.startsWith('http'),
+  W: [],
+  Q: [], // 기다리는 일
+  id: 0,
+  rest: 0
+};
+// 일꾼 하나가 메모리를 수백 MB 쓰므로 PC 성능에 맞춰 1~4개만 띄운다
+const bgSize = () => {
+  const c = navigator.hardwareConcurrency || 2,
+    m = navigator.deviceMemory || 4;
+  return c >= 8 && m >= 8 ? 4 : c >= 4 && m >= 4 ? 2 : 1;
+};
+const bgFail = e => {
+  console.warn('background', e);
+  BG.off = true;
+  const L = [...BG.Q, ...BG.W.map(w => w.job).filter(Boolean)];
+  for (const w of BG.W) w.w.terminate();
+  BG.W = [];
+  BG.Q = [];
+  for (const j of L) j.no(e);
+};
+// 한동안 쓰지 않으면 일꾼을 닫아 메모리를 돌려준다
+const bgRest = () => {
+  clearTimeout(BG.rest);
+  BG.rest = setTimeout(() => {
+    if (BG.Q.length || BG.W.some(w => w.job)) return;
+    for (const w of BG.W) w.w.terminate();
+    BG.W = [];
+  }, 90000);
+};
+const bgPump = () => {
+  // 그사이 조건이 바뀌어 필요 없어진 일은 건너뛴다
+  const old = BG.Q.filter(j => j.live && !j.live());
+  BG.Q = BG.Q.filter(j => !old.includes(j));
+  for (const j of old) j.ok({ drop: 1 });
+  for (const w of BG.W) {
+    if (w.job) continue;
+    const i = BG.Q.findIndex(j => !j.w || j.w === w);
+    if (i < 0) continue;
+    const j = (w.job = BG.Q.splice(i, 1)[0]);
+    j.w = w;
+    w.w.postMessage({ ...j.msg, id: (j.id = ++BG.id), sw3: E.sw3 });
+  }
+  bgRest();
+};
+const bgHire = () => {
+  if (BG.W.length) return;
+  const files = [...document.scripts].map(s => s.src).filter(s => s.startsWith(AT) && !/\/(app|boot)(\.en)?\.js/.test(s));
+  for (let i = bgSize(); i--;) {
+    const w = { w: new Worker(AT + 'engine-worker.js?v=8de37a66'), job: null };
+    w.job = { no() {}, ok() {}, id: ++BG.id };
+    w.w.onerror = e => bgFail(e.message || 'error');
+    w.w.onmessage = ({ data }) => {
+      const j = w.job;
+      if (!j || data.id !== j.id) return;
+      if (data.err) return bgFail(data.err);
+      w.job = null;
+      j.ok({ v: data.v, w });
+      bgPump();
+    };
+    w.w.postMessage({ what: 'init', id: w.job.id, files, data: new URL(DURL, location.href).href });
+    BG.W.push(w);
+  }
+};
+const bgAsk = (msg, w, live) =>
+  new Promise((ok, no) => {
+    BG.Q.push({ msg, w, live, ok, no });
+    bgHire();
+    bgPump();
+  });
+// 계산을 뒤로 넘길 수 있는 빌드인가: 불러온 캐릭터(imN)는 바로 계산해도 빠르다
+const bgCan = o => !BG.off && !o.imN && !E.has(o);
+const bgIn = L => {
+  E.madeIn(L);
+  E.onMade?.();
+};
+// 조건에 맞는 추천 빌드를 미리 만들어 둔다. 끝나면 E.make(o)가 바로 나온다. live: 아직 필요한 계산인지
+const bgOn = new Map();
+function bgReady(o, live = () => true) {
+  if (!bgCan(o)) return Promise.resolve();
+  o = JSON.parse(JSON.stringify(o));
+  const key = JSON.stringify([E.keyOf(o)]);
+  if (bgOn.has(key)) return bgOn.get(key);
+  const job = ++BG.id,
+    run = (async () => {
+      try {
+        const R = await Promise.all(E.MODES.map(mode => bgAsk({ what: 'try', job, o, mode }, null, live)));
+        if (R.some(x => x.drop)) return;
+        const tries = R.map(x => x.v).filter(Boolean),
+          m = E.bestOf(tries)?.mode,
+          w = R[E.MODES.indexOf(m)]?.w;
+        const x = await bgAsk({ what: 'end', job, o, tries }, w, live);
+        if (x.drop) return;
+        bgIn(x.v);
+        if (!E.has(o)) bgFail('empty result'); // 다시 그릴 때 또 뒤로 넘기지 않는다
+      } catch (e) {
+        // 뒤에서 계산하지 못하면 부른 쪽이 화면에서 바로 계산한다
+      } finally {
+        bgOn.delete(key);
+      }
+    })();
+  bgOn.set(key, run);
+  return run;
+}
+// 여러 전직을 훑을 때 쓰는 빠른 빌드. more: 이어서 필요한 것들
+const bgFastOn = new Map();
+const bgFast = (o, more = []) => {
+  const go = q => {
+    const k = E.keyOf(q);
+    if (!bgCan(q)) return Promise.resolve();
+    if (!bgFastOn.has(k))
+      bgFastOn.set(
+        k,
+        bgAsk({ what: 'fast', o: JSON.parse(JSON.stringify(q)) })
+          .then(x => E.madeIn(x.v))
+          .catch(() => {})
+          .finally(() => bgFastOn.delete(k))
+      );
+    return bgFastOn.get(k);
+  };
+  const p = go(o);
+  more.forEach(go);
+  return p;
+};
+// 빌드 보기: 아직 안 만들어 둔 빌드면 뒤에서 계산을 시작하고 true. 다 되면 다시 그린다
+// 가이드에서는 만든 결과를 구간에 적어 두므로 임시 빌드를 쓰지 않는다
+let bgNow = '';
+function bgSoon(o) {
+  const key = (bgNow = E.keyOf(o));
+  if (GM || !bgCan(o)) return false;
+  const mine = () => !GM && bgNow === key && E.keyOf(genO()) === key;
+  busy(1);
+  bgReady(o, mine).finally(() => {
+    busy(-1);
+    if (!mine()) return;
+    if (bgCan(o) || E.has(o)) gen(1);
+    else later(() => gen(1));
+  });
+  return true;
+}
+// 가이드: 만든 결과를 바로 구간에 적으므로 다 될 때까지 화면 입력을 막고 기다린다
+const bgHold = async o => {
+  if (!bgCan(o)) return;
+  $('app').inert = true;
+  try {
+    await bgReady(o);
+  } finally {
+    $('app').inert = false;
+  }
+};
+// 가이드에서 고른 것을 바꾼 뒤 만들게 될 빌드. keep: 고친 내용을 남기는지 (gen의 keep과 같음)
+const bgGuide = keep => {
+  if (!GM || (keep && IM)) return;
+  const o = { ...genO(), im: undefined, imN: undefined };
+  return bgHold(keep ? o : { ...o, boost: [], uw: {}, uni: S.uni === 2 ? 1 : S.uni });
+};
+// 남은 포인트를 채울 때 보는 추천 빌드. 만들어 둔 것이 없으면 빠른 빌드로 채운다
+const recMake = () => {
+  const o = { ...S, im: undefined, imN: undefined };
+  return E.make(E.has(o) ? o : { ...o, fast: 1 });
+};
 // 휴대폰 화면(767px 이하)인지
 const MOBQ = matchMedia('(max-width: 767px)'),
   MOB = () => MOBQ.matches;
@@ -934,6 +1083,13 @@ const qbUp = () => {
     if (v) for (const g of [z.g, ...kidsOf(z)]) QM[g.n] = v;
   }
 };
+// 지금 화면의 빌드를 만드는 조건
+const genO = () => ({
+  ...S,
+  qp: GM ? 1 : 0,
+  im: IM ? { ...IP.hand(IM.slots), ...wpHnd(), two: IP.hand(IM.slots, 1) } : undefined,
+  imN: IM ? IM.nodes : undefined
+});
 function gen(keep) {
   if (S.nw) {
     S.nw = 0;
@@ -988,12 +1144,8 @@ function gen(keep) {
   if (!keep) dropIM();
   w3Fit();
   save();
-  r = E.make({
-    ...S,
-    qp: GM ? 1 : 0,
-    im: IM ? { ...IP.hand(IM.slots), ...wpHnd(), two: IP.hand(IM.slots, 1) } : undefined,
-    imN: IM ? IM.nodes : undefined
-  });
+  const o = genO();
+  r = E.make(bgSoon(o) ? { ...o, fast: 1 } : o);
   if (!IM && !GM && S.lv < 66) {
     const k = gsD(S.lv),
       c = z => {
@@ -1119,6 +1271,8 @@ const worn0 = () => {
 const worn = () => {
   const o = {};
   if (S.uni === 1 && !IM) {
+    // 엔진이 고른 고유가 있으면 그것을 쓴다 (gear-fill.js)
+    if (r.uq) return { ...r.uq.uni };
     const L = r.E.filter(s => s.name !== '보조 무기')
       .map(s => [s.id, (REC[s.id] || []).find(z => z.tier === 1 && z.d >= 0.05)])
       .filter(z => z[1])
@@ -1145,7 +1299,8 @@ let NG = {},
   AV = null,
   SPR = null,
   RSV = null,
-  RR0 = null;
+  RR0 = null,
+  GF = null;
 function calcAll() {
   cnSync();
   gbSync();
@@ -8857,7 +9012,7 @@ function nbBack(k) {
 }
 // 이 레벨의 추천 결과에서 순서대로 더한다. 이미 찍은 것은 그대로 둔다
 function nbFill(k) {
-  const R = E.make({ ...S, im: undefined, imN: undefined });
+  const R = recMake();
   if (k === 'a') {
     let L = [...r.A.order];
     for (const i of R.A.order) {
@@ -12692,8 +12847,8 @@ const gNone = s => !s || !!(s.im && s.im.rar === 'NONE' && !uOf(s) && !s.cu),
         'Tat 3': '갑옷 룬 2',
         'Tat 4': '장갑 룬',
         'Tat 5': '장화 룬',
-        'Coin 1': '동전 1',
-        'Coin 2': '동전 2',
+        'Coin 1': T('동전 1', 'Coin 1'),
+        'Coin 2': T('동전 2', 'Coin 2'),
         'Flask 1': '생명력 플라스크',
         'Flask 2': '마나 플라스크',
         Phyl: '성구함 주얼'
@@ -17116,10 +17271,12 @@ async function gyState(q0) {
     // 빌드 보기로 돌아올 때는 가이드 장비가 아니라 빌드 보기에서 쓰던 장비를 다시 쓴다
     V = !GM && BVM ? [BVM.im, BVM.pk, q0.pob, q0.p0] : [IM, PK, S.pob, S.p0],
     M = V[0] && q0.pob && V[2] === q0.pob && V[3] === q0.p0 ? [V[0], V[1]] : null,
-    bz = $('bz');
+    wait = async () => {
+      await bgHold(genO());
+      gen(1);
+    };
   gyB = 1;
-  bz.hidden = false;
-  document.body.classList.add('busy');
+  busy(1);
   await new Promise(f => requestAnimationFrame(() => setTimeout(f, 0)));
   try {
     for (const k in S) delete S[k];
@@ -17155,13 +17312,12 @@ async function gyState(q0) {
         form();
       } else {
         form();
-        gen(1);
+        await wait();
       }
     }
   } finally {
     gyB = 0;
-    bz.hidden = true;
-    document.body.classList.remove('busy');
+    busy(-1);
   }
 }
 const gyBase = () => {
@@ -20429,32 +20585,6 @@ const GRC = [
   [89, 4, 4, 75, 30, 1.3, 0.6, 1.4, 2, 3],
   [100, 5, 5, 75, 60, 1.3, 0.8, 1.2, 2, 3]
 ];
-const GRX = /Modifiers? allowed|Socketed Items|Rarity of Items|Maximum Quality|Skill Slot|Abyssal|variant:/,
-  GRN =
-    /to (?:Fire|Cold|Lightning|Chaos|all Elemental)|maximum (?:Life|Mana|Energy Shield)$|Regeneration|Leech|per enemy|per Enemy|Flask|Charm|Duration of|Duration on|Stun Threshold|Thorns|Light Radius|Rarity|Attribute Requirements|Movement Speed|to Spirit|Revive|Remnant/i;
-// 고가 고유는 넣지 않는다
-const GRU = new Set([
-  'Headhunter',
-  'Mageblood',
-  "Kalandra's Touch",
-  'Temporalis',
-  'Astramentis',
-  'Heart of the Well',
-  'Prism of Belief',
-  'From Nothing',
-  'Against the Darkness',
-  'Megalomaniac',
-  'The Adorned',
-  "Mahuxotl's Machination",
-  'Morior Invictus',
-  'Rite of Passage',
-  'Seven-League Step',
-  'The Flame of Hope',
-  'The Hallowed Monarch',
-  'Benevolence',
-  'Agnar',
-  "Atziri's Acuity"
-]);
 // 엔드게임 허리띠: 효과가 DPS 계산에 안 잡혀서 점수로는 못 고른다. 많이 쓰는 순서로 추천 목록에 넣는다
 // 자주 쓰는 고유: 공개된 1.0 빌드 326개(PoB Archives, 2026-12-24)에서 어떤 전직과 스킬이 끼는지 본 것
 // [이름, 부위, 쓰는 빌드 수, 전직, 스킬, 조건, 9구간에서만(비싼 것)]
@@ -20527,283 +20657,63 @@ const GRB = [
     return GRH.includes(S.asc) ? L : [L[1], L[0]];
   },
   GRL = '고유를 구하기 전까지 쓸 희귀 장비예요.';
-const grTy = s => (s.key || '').split('|'),
-  grMk = (s, b, l, q = 0) => {
-    const o = { ...(s.og || s), im: undefined };
-    return { ...IP.slot(rbItem({ b, q, l }), s.id, o, r.P), name: s.name, key: s.key, cu: 1, og: s.og || s };
-  };
-function grBase(s) {
-  const [ty] = grTy(s),
-    al = Object.keys(KOI.B).filter(
-      n =>
-        AF.B[n] &&
-        !RFX.test(n) &&
-        /[가-힣]/.test(KOI.B[n][0]) &&
-        lvOk(KOI.B[n][2]) &&
-        bfit(n, rkey(s)) &&
-        !(AF.I[n] || []).some(l => GRX.test(l)) &&
-        (!/^(Ring|Amulet|Belt)$/.test(ty) || AF.I[n])
-    ),
-    sm = al.filter(n => KOI.B[n][1] === s.key);
-  return (sm.length ? sm : al).sort((a, b) => KOI.B[b][2] - KOI.B[a][2]);
-}
-function grRun(FU) {
-  // FU: 먼저 정한 고유. 고유를 끼운 채로 나머지를 다시 고른다
+// 빈 부위의 희귀 옵션, 고유, 보조 세트 무기를 엔진(engine/gear-fill.js)이 고른다. 생성 화면과 같은 함수, 같은 점수다
+// 주력 스킬이 없는 구간(가이드)은 피해를 보지 않고 생존만 본다
+function grRun() {
   const C = GRC.find(z => S.lv <= z[0]) || GRC[GRC.length - 1],
-    // 주력 스킬 없는 구간(가이드): 피해는 안 보고 생명력·방어도·회피·에너지 보호막·저항 위주로 고른다
     NM = !!(GM && S.nm),
-    [, nW, nA, TE, TC, wR0, wD0, wL0, nU, nC] = C,
-    wR = NM ? wR0 * 1.3 + 0.3 : wR0,
-    wD = NM ? 0 : wD0,
-    wL = NM ? wL0 * 1.5 : wL0,
-    wDf = NM ? 4 : 1,
-    T1 = S.lv <= 15,
+    nU = C[8],
     ri = {},
     uw = {},
-    st = {},
-    os = {};
-  let E2 = [...r.E];
-  E2.swap = r.E.swap;
-  const uni = { ...WU, ...FU };
-  const dps = (E3, u = uni) => {
-      if (NM) return 0;
-      const q = { ...r, E: E3 };
-      q.at3 = r.at3;
-      const x = K.calc(q, { boss: S.boss, q: S.q, uni: u, part }, nodes);
-      return x ? x.a.dps * 0.7 + x.b.dps * 0.3 : 0;
-    },
-    put = (id, o, L = E2) => {
-      const q = L.map(z => (z.id === id ? o : z));
-      q.swap = r.E.swap;
-      return q;
-    };
-  const res = E3 => RR0.solve({ ...r, E: E3 }, [{ nodes, slots: E3, uni }])[0].t,
-    life = Math.max(60, defOf().life + (r.P.ci ? defOf().es : 0)),
-    sp = !r.P.k.attack && !r.P.minion,
-    num = l => {
-      const n = numsOf(l).map(Math.abs);
-      return n.length ? n.reduce((a, b) => a + b, 0) / n.length : 0;
-    };
-  const UT = SW2 && WS.ut && r.P.g.st.includes('Spell');
-  let need = [0, 0, 0, 0];
-  const setNeed = () => {
-    const t = res(E2);
-    need = [0, 1, 2, 3].map(i => Math.max(0, (i === 3 ? TC : TE) - t[i]));
-  };
-  setNeed();
-  // 피해 말고 나머지 값어치
-  const val = (L, s, nd) => {
-    let v = 0;
-    for (const l of L) {
-      const n = num(l);
-      let m;
-      if (/^Minions/.test(l)) v += r.P.minion && /maximum Life/.test(l) ? 0.3 * n : 0;
-      else if (UT && /Level of all .*Skills?$/.test(l)) v += /all (?:Spell |Chaos )?Skills?$|all Spell/.test(l) ? 14 * n : 0;
-      else if (UT && /increased Cast Speed$/.test(l)) v += 0.5 * n;
-      else if (/to maximum Life$/.test(l)) v += r.P.ci ? 0 : ((wL * n) / life) * 100;
-      else if (/increased maximum Life$/.test(l)) v += r.P.ci ? 0 : wL * n;
-      else if (/to maximum Energy Shield$/.test(l)) v += (((r.P.ci ? wL : wL * 0.6) * n) / life) * 100;
-      else if (/increased .*(Armour|Evasion|Energy Shield)/.test(l)) v += 0.06 * wDf * n;
-      else if (/^\+\d+ to (Armour|Evasion)/.test(l)) v += 0.02 * wDf * n;
-      else if (/increased Movement Speed$/.test(l) && s.id === 'Boots') v += 2.2 * n;
-      else if (/to maximum Mana$/.test(l)) v += (((sp ? 0.22 : 0.08) * n) / Math.max(1, 34 + 4 * S.lv)) * 100;
-      else if (/Mana Regeneration/.test(l)) v += sp ? 0.09 * n : 0;
-      else if (/to Spirit$/.test(l)) v += S.lv >= 33 ? 0.25 * n : 0;
-      else if (/to all Attributes$/.test(l)) v += 0.25 * n;
-      else if (/^\+\d+ to (Strength|Dexterity|Intelligence)$/.test(l)) v += 0.1 * n;
-      else if ((m = l.match(/to all Elemental Resistances$/))) for (const i of [0, 1, 2]) v += wR * Math.min(n, nd[i]);
-      else if ((m = l.match(/to (Fire|Cold|Lightning|Chaos)(?: and (Fire|Cold|Lightning|Chaos))? Resistances?$/)))
-        for (const e of [m[1], m[2]])
-          if (e) {
-            const i = RR0.NE.indexOf(e);
-            v += (i === 3 ? 0.6 : 1) * wR * Math.min(n, nd[i]);
-          }
-    }
-    return v;
-  };
-  const useRes = (L, nd) => {
-    const q = [...nd];
-    for (const l of L) {
-      const n = num(l);
-      if (/to all Elemental Resistances$/.test(l)) for (const i of [0, 1, 2]) q[i] = Math.max(0, q[i] - n);
-      const m = l.match(/to (Fire|Cold|Lightning|Chaos)(?: and (Fire|Cold|Lightning|Chaos))? Resistances?$/);
-      if (m)
-        for (const e of [m[1], m[2]])
-          if (e) {
-            const i = RR0.NE.indexOf(e);
-            q[i] = Math.max(0, q[i] - n);
-          }
-    }
-    return q;
-  };
-  const ord = ['Weapon 1', 'Weapon 2', 'Boots', 'Body Armour', 'Helmet', 'Gloves', 'Belt', 'Amulet', 'Ring 1', 'Ring 2'],
-    S0 = r.E.filter(s => !uni[s.id] && !s.cu && s.im?.rar === 'NONE').sort((a, b) => ord.indexOf(a.id) - ord.indexOf(b.id));
-  for (const s of S0) {
-    const [ty] = grTy(s),
-      wp = s.id === 'Weapon 1' || s.name === '보조 무기',
-      jw = /^(Ring|Amulet|Belt)$/.test(ty),
-      BL = grBase(s);
-    if (!BL.length) continue;
-    const im = b => (AF.I[b] || []).map(l => (/Charm Slot$/.test(l) ? `Has ${/\(/.test(l) && S.lv >= 30 ? 2 : 1} Charm Slot` : midl(l))),
-      d00 = dps(E2);
-    let b = BL[0];
-    if (wp && r.P.k.attack && !r.P.minion)
-      b = BL.slice(0, 6)
-        .map(n => [n, dps(put(s.id, grMk(s, n, im(n))))])
-        .sort((x, y) => y[1] - x[1])[0][0];
-    else if (wp) b = BL.includes(s.rec?.base?.[0]) ? s.rec.base[0] : b;
-    else if (jw)
-      b = BL.slice(0, 14)
-        .map(n => {
-          const l = im(n);
-          return [
-            n,
-            val(l, s, need) +
-              wD * (d00 ? dps(put(s.id, grMk(s, n, l))) / d00 - 1 : 0) * 100 +
-              KOI.B[n][2] * 0.01 +
-              (/Has \d Charm/.test(l.join()) ? (S.lv >= 30 ? 14 : 2) * num(l.find(z => /Charm Slot/.test(z))) : 0) +
-              (/Life Recovery from Flasks|Flask Charges/.test(l.join()) ? 1 : 0)
+    os = {},
+    emp = new Set(r.E.filter(s => !WU[s.id] && !s.cu && s.im?.rar === 'NONE' && (s.rec?.base || s.base)?.[0]).map(s => s.id));
+  if (!emp.size) return { ri, uw, os, C, miss: 0, swap: [] };
+  const E0 = r.E.map(s => (emp.has(s.id) ? { ...s, base: s.rec?.base || s.base, mods: s.rec?.mods || [], m0: undefined, im: undefined, cu: undefined } : s));
+  E0.swap = r.E.swap;
+  const offW = NM ? 0 : undefined,
+    o = { uni: { ...WU }, only: emp, offW },
+    f = GF.fill({ ...r, E: E0 }, o),
+    q = { ...r, E: f.E },
+    // 자주 쓰는 고유는 억지로 넣지 않고, 점수 차이가 작을 때만 앞세운다
+    z = nU && !SW2 ? GF.uniques(q, { ...o, max: nU, pricy: S.lv > 89, prefer: grPop(E0.filter(s => emp.has(s.id))).map(z => z[0]) }) : { uni: { ...WU }, swap: [] },
+    rows = (L, U) => {
+      const t = GF.resist(q, L, U),
+        o = {};
+      for (const s of t.E) {
+        if (!emp.has(s.id)) continue;
+        const b = s.base[0],
+          // 베이스 고정 옵션도 같이 적는다
+          l = [
+            ...(AF.I[b] || []).map(l => (/Charm Slot$/.test(l) ? `Has ${/\(/.test(l) && S.lv >= 30 ? 2 : 1} Charm Slot` : midl(l))),
+            ...s.mods.map(m => m[0])
           ];
-        })
-        .sort((x, y) => y[1] - x[1])[0][0];
-    const q = S.lv >= 66 && !jw ? 20 : 0,
-      A = affs(b)
-        .filter(a => !a.d)
-        .map(a => {
-          let k = -1;
-          a.t.forEach((t, i) => {
-            if (lvOk(t[0])) k = i;
-          });
-          return k < 0 ? null : { a, k: Math.max(0, k - 1), l: a.t[Math.max(0, k - 1)][1].map(midl) };
-        })
-        .filter(Boolean);
-    let L = im(b),
-      nd = useRes(L, need),
-      cnt = { P: 0, S: 0 },
-      got = 0,
-      on = [];
-    const mx = wp ? nW : nA,
-      cap = mx < 3 ? 1 : mx < 4 ? 2 : 3; // 마법은 접두 1 + 접미 1, 희귀 3줄은 접두 2 + 접미 1이나 접두 1 + 접미 2
-    let d0 = dps(put(s.id, grMk(s, b, L, q))),
-      D = null;
-    for (let n = 0; n < mx; n++) {
-      if (!D || wp)
-        D = new Map(
-          A.map(z => [z, z.l.every(l => GRN.test(l)) ? 0 : d0 ? (dps(put(s.id, grMk(s, b, [...L, ...z.l], q))) / d0 - 1) * 100 : 0])
-        );
-      const c = A.filter(z => !on.includes(z) && cnt[z.a.p ? 'P' : 'S'] < cap)
-        .map(z => [z, wD * D.get(z) + val(z.l, s, nd)])
-        .sort((x, y) => y[1] - x[1])[0];
-      if (!c || c[1] < (n > 1 && (!cnt.P || !cnt.S) ? -99 : n ? (wp ? 1 : T1 ? 4 : 1.5) : 0.3)) break;
-      const z = c[0];
-      let l = z.l; // 저항이 조금만 모자라면 그만큼 낮은 티어로 채운다
-      if (l.length === 1) {
-        const m = l[0].match(/^\+\d+% to (Fire|Cold|Lightning|Chaos) Resistance$/);
-        if (m) {
-          const w = nd[RR0.NE.indexOf(m[1])];
-          for (let k = 0; k <= z.k; k++) {
-            const v = z.a.t[k][1].map(midl);
-            if (num(v[0]) >= w) {
-              l = v;
-              break;
-            }
-          }
-        }
+        o[s.id] = { b, q: S.lv >= 66 && !/^(Ring|Amulet|Belt)/.test(s.id) ? 20 : 0, l, on: 1, e: 0, m: magZ({ b, l }) ? 1 : 0 };
       }
-      on.push(z);
-      cnt[z.a.p ? 'P' : 'S']++;
-      L = [...L, ...l];
-      nd = useRes(l, nd);
-      got += c[1];
-      if (wp) d0 = dps(put(s.id, grMk(s, b, L, q)));
-    }
-    if (!on.length && !wp && !jw) continue;
-    const o = grMk(s, b, L, q),
-      d1 = dps(put(s.id, o));
-    st[s.id] = { v: wD * (d00 ? (d1 / d00 - 1) * 100 : 0) + val(L, s, need), d: d00 ? d1 / d00 - 1 : 0 };
-    ri[s.id] = { b, q, l: L, on: 1, e: 0, m: magZ({ b, l: L }) ? 1 : 0 };
-    os[s.id] = on.slice(0, on.length > 2 ? 2 : 1).map(z => z.l.map(tkey).join('/'));
-    E2 = put(s.id, o);
-    setNeed();
+      return { o, t };
+    },
+    { o: R, t } = rows(f.E, z.uni),
+    alt = {};
+  for (const id in z.uni) if (emp.has(id)) uw[id] = z.uni[id].n;
+  const R0 = Object.keys(uw).length ? rows(f.E, WU).o : R;
+  for (const id of emp) {
+    if (uw[id]) alt[id] = R0[id];
+    else ri[id] = R[id];
+    // 먼저 챙길 옵션: 점수를 많이 올린 순서
+    const L = f.log.filter(x => x.slot === id && x.gain > 0).sort((a, b) => b.gain - a.gain);
+    if (!uw[id] && L.length)
+      os[id] = L.slice(0, L.length > 2 ? 2 : 1).map(x => x.mods.map(m => tkey(m[0])).join('/'));
   }
-  // 고유: 희귀보다 확실히 좋을 때만
-  if (nU && !FU && !SW2) {
-    const U = [];
-    for (const s of S0) {
-      if (!ri[s.id]) continue;
-      const E0 = put(s.id, s),
-        d0 = dps(E0),
-        t0 = res(E0),
-        nd = [0, 1, 2, 3].map(i => Math.max(0, (i === 3 ? TC : TE) - t0[i])),
-        L0 = ri[s.id].l,
-        dR = d0 ? dps(E2) / d0 - 1 : 0,
-        vR = wD * dR * 100 + val(L0, s, nd);
-      for (const u of D.U) {
-        if (
-          !canU(u, s) ||
-          !lvOk(u.l) ||
-          u.l < (S.lv >= 66 ? 40 : S.lv - 22) ||
-          GRU.has(u.n) ||
-          u.m.some(i =>
-            /Corrupted|^-|reduced (?:Maximum|Movement)|cannot|Can't|no Energy|lose |^You have no|Converted to Energy Shield|Recharge Delay|inflicted with|You are|^Take |Total Cast Time|taken|you take|to you\b|yourself|less /i.test(
-              D.S[i][0]
-            )
-          )
-        )
-          continue;
-        const l = u.m.map(i => midl(D.S[i][0])),
-          d = d0 ? dps(E0, { ...uni, [s.id]: u }) / d0 - 1 : 0,
-          v = wD * d * 100 + val(l, s, nd);
-        if (d > dR - 0.05 && v > vR * (S.lv > 65 ? 0.95 : 1.1)) U.push({ s, u, v: v - vR });
-      }
-    }
-    U.sort((a, b) => b.v - a.v);
-    const h = new Set(),
-      bt = S.lv > 89 && ri.Belt ? 1 : 0;
-    if (bt) {
-      h.add('Belt');
-      uw.Belt = grBt()[0][0];
-    }
-    for (const [n, id] of grPop(S0.filter(s => ri[s.id])))
-      if (!h.has(id)) {
-        h.add(id);
-        uw[id] = n;
-      }
-    const h0 = h.size - bt;
-    for (const z of U) {
-      if (h.size - bt >= Math.max(nU, h0)) break;
-      if (h.has(z.s.id) || Object.values(uw).includes(z.u.n)) continue;
-      h.add(z.s.id);
-      uw[z.s.id] = z.u.n;
-    }
-    if (h.size) {
-      const F = {};
-      for (const k in uw) F[k] = D.U.find(u => u.n === uw[k]);
-      let q;
-      for (;;) {
-        q = grRun(F);
-        const k = Object.keys(F)
-          .filter(k => k !== 'Belt')
-          .pop();
-        if (q.miss < 8 || !k) break;
-        delete F[k];
-      }
-      q.alt = {};
-      for (const k in F) q.alt[k] = ri[k];
-      return q;
-    }
-  }
-  // 꼭 챙길 부위: 무기, 장화, 그리고 값어치가 큰 부위
+  // 꼭 챙길 부위: 무기, 장화, 그리고 점수를 많이 올리는 부위
   {
-    const R = Object.entries(st)
-        .filter(([id]) => ri[id])
-        .sort((a, b) => b[1].v - a[1].v),
-      k = T1 ? 4 : S.lv <= 32 ? 5 : S.lv <= 54 ? 6 : 8;
-    for (const [id] of [...R.filter(z => /^(Weapon 1|Boots)$/.test(z[0])), ...R.filter(z => !/^(Weapon 1|Boots)$/.test(z[0]))].slice(0, k))
+    const v = id => f.log.filter(x => x.slot === id).reduce((a, x) => a + x.gain, 0),
+      k = S.lv <= 15 ? 4 : S.lv <= 32 ? 5 : S.lv <= 54 ? 6 : 8,
+      must = id => (/^(Weapon 1|Boots)$/.test(id) ? 1 : 0);
+    for (const id of Object.keys(ri)
+      .sort((a, b) => must(b) - must(a) || v(b) - v(a))
+      .slice(0, k))
       ri[id].e = 1;
   }
-  for (const k in FU) uw[k] = FU[k].n;
-  return { ri, uw, os, C, miss: Math.max(...need.slice(0, 3)) };
+  return { ri, uw, os, C, miss: Math.max(0, ...[0, 1, 2].map(i => t.t.cap[i] - t.t.t[i])), alt, swap: z.swap };
 }
 // 허리띠가 주는 칸 수만큼 호신부를 채운다
 function grChm() {
@@ -20868,7 +20778,8 @@ function grSet2() {
   if ((WS.ut && !sp) || (WS.c.w === r.P.weapon && !WS.ut)) {
     for (const z of em)
       if (r.E.some(s => s.id === z.id) && (z.id === 'Weapon 2' || WS.can)) {
-        u[z.id] = '=';
+        // 주력과 맞물리는 스킬을 주는 무기가 있으면 세트 1 무기 대신 그것을 든다 (엔진이 고른 것)
+        u[z.id] = (z.id === 'Weapon 1' && GF.swaps(r)[0]?.u.n) || '=';
         c++;
       }
     if (c) {
@@ -22837,7 +22748,7 @@ function spFill(only) {
     if (av) say('남은 패시브 포인트를 기본으로 채웠어요. ' + NOS2);
     return;
   }
-  const R = E.make({ ...S, im: undefined, imN: undefined }),
+  const R = recMake(),
     st = r.T.start,
     p = gyPrev(),
     fix = new Set([...(p?.ps || []), ...(p?.a || []), ...(p?.b || [])]);
@@ -23022,16 +22933,16 @@ nbFill = function (k) {
 }
 // ---- 입력
 // 오래 걸리는 계산은 '계산 중'을 먼저 그린 뒤에 한다
-const later = f => {
-  $('bz').hidden = false;
-  document.body.classList.add('busy');
+// pre: 먼저 기다릴 계산 (가이드)
+const later = (f, pre) => {
+  busy(1);
   requestAnimationFrame(() =>
-    setTimeout(() => {
+    setTimeout(async () => {
       try {
+        if (pre) await pre();
         f();
       } finally {
-        $('bz').hidden = true;
-        document.body.classList.remove('busy');
+        busy(-1);
       }
     }, 0)
   );
@@ -23138,15 +23049,18 @@ const swap = k => {
   if (GM && S.nm) {
     S.main = D.G.findIndex(g => g.n === DEF[D.C[S.cls].n]);
     form();
-    later(() => gyGen(k));
+    later(() => gyGen(k), () => bgGuide(k !== 'cls'));
     return;
   }
   const t = topSkill();
   form();
-  later(() => {
-    gyGen(k + (t ? ' skl' : ''));
-    if (t) say(`${gn(r.P.g)} 스킬로 맞췄어요. 주력 스킬에서 바꿀 수 있어요.`);
-  });
+  later(
+    () => {
+      gyGen(k + (t ? ' skl' : ''));
+      if (t) say(`${gn(r.P.g)} 스킬로 맞췄어요. 주력 스킬에서 바꿀 수 있어요.`);
+    },
+    () => bgGuide(k !== 'cls')
+  );
 };
 chg('cls', v => {
   if (S.nw) {
@@ -23185,7 +23099,10 @@ chg('asc', v => {
 chg('sty', v => {
   S.style = v;
   if (S.nw) return save();
-  later(() => (IM ? gen(1) : gyGen('sty')));
+  later(
+    () => (IM ? gen(1) : gyGen('sty')),
+    () => bgGuide(1)
+  );
 });
 chg('lang', v => {
   S.lang = v;
@@ -23220,7 +23137,10 @@ pickEl('skl', v => {
     if (!k) S.weapon = GM && S.nm && S.ri?.['Weapon 1']?.on && wCan(D.G[+v], r.P.weapon) ? r.P.weapon : '';
     form();
     if (!w1) $('skb').focus();
-    later(() => (k ? gen(1) : gyGen('skl')));
+    later(
+      () => (k ? gen(1) : gyGen('skl')),
+      () => bgGuide(!IM || k)
+    );
   });
 });
 $('skq').oninput = list;
@@ -23228,10 +23148,13 @@ $('wep').onchange = e => {
   const [w, d] = wVal(e.target.value);
   S.weapon = w;
   if (d !== undefined) S.du = d;
-  later(() => {
-    gyGen('wep');
-    form();
-  });
+  later(
+    () => {
+      gyGen('wep');
+      form();
+    },
+    () => bgGuide(!IM)
+  );
 };
 // 목표 레벨 목록: 20~100, 가이드 구간이 더 낮으면 그 레벨부터
 function lvSet() {
@@ -23243,7 +23166,10 @@ function lvSet() {
 $('lv').onchange = e => {
   S.lv = +e.target.value;
   if (S.nw) return save();
-  later(() => gen(IM ? 1 : 0));
+  later(
+    () => gen(IM ? 1 : 0),
+    () => bgGuide(IM ? 1 : 0)
+  );
 };
 // ---- 레벨링 가이드 스킬 화면: 구간 안을 1레벨씩 보면서 그 레벨에 바뀌는 스킬 젬과 보조 젬을 확인한다. 막대를 움직여도 빌드는 안 바뀐다
 let lsV = null,
@@ -24166,7 +24092,7 @@ function plGen(K9) {
   const av = lvW(S.lv),
     m = lvP(S.lv),
     g = av && S.lv >= SPL9 ? ws2On() : null,
-    R = E.make({ ...S, im: undefined, imN: undefined }),
+    R = recMake(),
     st = r.T.start;
   let C = [...K9.C],
     A = [...K9.A],
@@ -25857,9 +25783,11 @@ function jcList(g) {
     for (const [a] of c.as_) if (a !== 'Abyssal Lich' && E.weaponsFor(g, c.n, a).length) L.push({ c: D.C.indexOf(c), a });
   return L.slice(0, 9);
 }
+// 비교만 하므로 생존 방식을 견주지 않는 빠른 빌드로 잰다
+const jcO = (g, c, a) => ({ ...JSON.parse(S0), cls: c, asc: a, main: D.G.indexOf(g), lv: S.lv, style: S.style, weapon: '', fast: 1 });
 const jcRt = (g, c, a) => {
   try {
-    const q = E.make({ ...JSON.parse(S0), cls: c, asc: a, main: D.G.indexOf(g), lv: S.lv, style: S.style, weapon: '' }),
+    const q = E.make(jcO(g, c, a)),
       L = q.T.order;
     q.at3 = DFN(q, L, {}, null);
     const x = K.calc(q, { boss: 1, q: 0.75, uni: 0 }, L);
@@ -25875,21 +25803,19 @@ function jcAsk(g, keep) {
   if (GM && (gyQ || gyG().sg.some((z, i) => i && z.st && !z.st.nm))) return keep();
   const L = jcList(g);
   if (!L.length) return keep();
-  const z = $('bz');
-  z.hidden = false;
-  document.body.classList.add('busy');
+  busy(1);
   const now = { c: S.cls, a: S.asc, now: 1 },
     A = [now, ...L];
   let i = 0;
-  const step = () => {
+  const step = async () => {
     if (i < A.length) {
+      await bgFast(jcO(g, A[i].c, A[i].a), A.slice(i + 1).map(z => jcO(g, z.c, z.a)));
       A[i].x = jcRt(g, A[i].c, A[i].a);
       i++;
       setTimeout(step, 0);
       return;
     }
-    z.hidden = true;
-    document.body.classList.remove('busy');
+    busy(-1);
     jcShow(g, keep, now, L);
   };
   requestAnimationFrame(() => setTimeout(step, 0));
@@ -25944,7 +25870,7 @@ function jcShow(g, keep, now, L) {
         guide();
       }
       say(`${cn(z.a)}${roj(cn(z.a))} 바꾸고 주력 스킬을 ${gn(g)}${roj(gn(g))} 맞췄어요.`);
-    });
+    }, () => bgGuide(0));
   };
 }
 

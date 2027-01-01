@@ -275,10 +275,12 @@ async function gyState(q0) {
     // 빌드 보기로 돌아올 때는 가이드 장비가 아니라 빌드 보기에서 쓰던 장비를 다시 쓴다
     V = !GM && BVM ? [BVM.im, BVM.pk, q0.pob, q0.p0] : [IM, PK, S.pob, S.p0],
     M = V[0] && q0.pob && V[2] === q0.pob && V[3] === q0.p0 ? [V[0], V[1]] : null,
-    bz = $('bz');
+    wait = async () => {
+      await bgHold(genO());
+      gen(1);
+    };
   gyB = 1;
-  bz.hidden = false;
-  document.body.classList.add('busy');
+  busy(1);
   await new Promise(f => requestAnimationFrame(() => setTimeout(f, 0)));
   try {
     for (const k in S) delete S[k];
@@ -314,13 +316,12 @@ async function gyState(q0) {
         form();
       } else {
         form();
-        gen(1);
+        await wait();
       }
     }
   } finally {
     gyB = 0;
-    bz.hidden = true;
-    document.body.classList.remove('busy');
+    busy(-1);
   }
 }
 const gyBase = () => {

@@ -457,7 +457,7 @@ function plGen(K9) {
   const av = lvW(S.lv),
     m = lvP(S.lv),
     g = av && S.lv >= SPL9 ? ws2On() : null,
-    R = E.make({ ...S, im: undefined, imN: undefined }),
+    R = recMake(),
     st = r.T.start;
   let C = [...K9.C],
     A = [...K9.A],

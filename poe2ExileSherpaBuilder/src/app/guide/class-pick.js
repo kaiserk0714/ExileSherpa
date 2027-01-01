@@ -30,9 +30,11 @@ function jcList(g) {
     for (const [a] of c.as_) if (a !== 'Abyssal Lich' && E.weaponsFor(g, c.n, a).length) L.push({ c: D.C.indexOf(c), a });
   return L.slice(0, 9);
 }
+// 비교만 하므로 생존 방식을 견주지 않는 빠른 빌드로 잰다
+const jcO = (g, c, a) => ({ ...JSON.parse(S0), cls: c, asc: a, main: D.G.indexOf(g), lv: S.lv, style: S.style, weapon: '', fast: 1 });
 const jcRt = (g, c, a) => {
   try {
-    const q = E.make({ ...JSON.parse(S0), cls: c, asc: a, main: D.G.indexOf(g), lv: S.lv, style: S.style, weapon: '' }),
+    const q = E.make(jcO(g, c, a)),
       L = q.T.order;
     q.at3 = DFN(q, L, {}, null);
     const x = K.calc(q, { boss: 1, q: 0.75, uni: 0 }, L);
@@ -48,21 +50,19 @@ function jcAsk(g, keep) {
   if (GM && (gyQ || gyG().sg.some((z, i) => i && z.st && !z.st.nm))) return keep();
   const L = jcList(g);
   if (!L.length) return keep();
-  const z = $('bz');
-  z.hidden = false;
-  document.body.classList.add('busy');
+  busy(1);
   const now = { c: S.cls, a: S.asc, now: 1 },
     A = [now, ...L];
   let i = 0;
-  const step = () => {
+  const step = async () => {
     if (i < A.length) {
+      await bgFast(jcO(g, A[i].c, A[i].a), A.slice(i + 1).map(z => jcO(g, z.c, z.a)));
       A[i].x = jcRt(g, A[i].c, A[i].a);
       i++;
       setTimeout(step, 0);
       return;
     }
-    z.hidden = true;
-    document.body.classList.remove('busy');
+    busy(-1);
     jcShow(g, keep, now, L);
   };
   requestAnimationFrame(() => setTimeout(step, 0));
@@ -117,7 +117,7 @@ function jcShow(g, keep, now, L) {
         guide();
       }
       say(`${cn(z.a)}${roj(cn(z.a))} 바꾸고 주력 스킬을 ${gn(g)}${roj(gn(g))} 맞췄어요.`);
-    });
+    }, () => bgGuide(0));
   };
 }
 

@@ -16,3 +16,4 @@ def
 companion
 sim-core
 gear-plan
+wire

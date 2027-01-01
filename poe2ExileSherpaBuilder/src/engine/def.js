@@ -1258,8 +1258,10 @@ function makeSurv(DFN, W = { ...SURV_W }) {
   const split = (r, L, uni) => {
     const d = DFN(r, L, uni || {}, null),
       a = two(d, r.o.lv, r.P.ci),
-      g = guard(r, d);
-    return [Math.log(a[0]), Math.log(a[1]), g === d ? 0 : Math.log(of(g, r.o.lv, r.P.ci)) - Math.log(a[0]) - Math.log(a[1])];
+      g = guard(r, d),
+      // 보호막형은 이름대로 보호막이 생명력 이상이어야 한다. 모자란 만큼 깎아 패시브·장비·고유가 모두 그쪽으로 고르게 한다 (자체 규칙)
+      es = r.P.sv === 'es' && d.es < d.life ? Math.log(Math.max(1, d.es) / d.life) : 0;
+    return [Math.log(a[0]) + es, Math.log(a[1]), g === d ? 0 : Math.log(of(g, r.o.lv, r.P.ci)) - Math.log(a[0]) - Math.log(a[1])];
   };
   // 한 숫자로 합친 생존력. 회복과 추가 기제의 비중(P.wr, P.wa)은 10만점 표에서 온다 (기본 생존 = 1)
   const join = (x, P) => Math.exp(x[0] + (P.wr ?? 1) * x[1] + (P.wa ?? 1) * x[2]);

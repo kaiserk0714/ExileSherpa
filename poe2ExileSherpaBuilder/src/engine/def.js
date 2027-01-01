@@ -1147,9 +1147,9 @@ const MACC = [
 // 생존력의 비중. 자료에 근거가 없어 정한 값들이라 한곳에 모았다 (자체 규칙). 유저가 많이 쓰는 방어 방식과 맞춰 고친다
 //   hit 초당 맞는 횟수, ev 회피 비중, blk 막기 비중, es 보호막 1의 값(생명력 1 기준), fk 플라스크 회복의 비중
 //   rec 회복을 몇 초치로 볼지, cap 회복으로 오르는 최대 비율, ph·pool·ch 한 방 물리·전체 양·카오스의 비중, lim 기절·상태 이상 한계치
-// 값은 진화 방식으로 학습했다 (2027-01-01, 직업·스킬 35개, 학습에 안 쓴 전직에서 16개 → 21개 일치).
-// 학습만 따르면 화력을 25% 잃어서, 화력이 그대로인 세기(engine.js STW bal 1.2)로 낮춰 쓴다
-const SURV_W = { hit: 0.4, ev: 0.88, blk: 0.85, es: 0.8, fk: 2, rec: 10, cap: 0.65, ph: 0.18, pool: 0.16, ch: 0.54, lim: 0.03 };
+// 값은 진화 방식으로 학습했다 (2027-01-01, 직업·스킬 35개, 두 번째 학습. 학습에 안 쓴 전직에서 19개 → 21개 일치).
+// 학습만 따르면 화력을 잃어서, 화력이 그대로인 세기(engine.js STW bal 1.5)로 낮춰 쓴다
+const SURV_W = { hit: 0.74, ev: 0.78, blk: 0.5, es: 1.2, fk: 1.45, rec: 15, cap: 1.6, ph: 0.16, pool: 0.14, ch: 0.44, lim: 0.02 };
 function makeSurv(DFN, W = { ...SURV_W }) {
   const of = (d, lv, ci) => {
     const p0 = Math.max(1, d.life + d.es),
@@ -1170,6 +1170,26 @@ function makeSurv(DFN, W = { ...SURV_W }) {
       Math.pow(Math.max(0.2, d.ail / p0), W.lim)
     );
   };
-  return { of, W, run: (r, L, uni) => of(DFN(r, L, uni || {}, null), r.o.lv, r.P.ci) };
+  // 켜 둔 방어용 정신력 스킬. 수치는 PoB Data/Skills(20레벨)와 스킬 설명. 늘 켜져 있지 않은 것은 맞는 빈도로 평균을 낸다
+  // 화면의 방어 수치(DFN)에는 넣지 않는다 (PoB도 설정을 켜야 넣는다)
+  const guard = (r, d, lv = r.o.lv) => {
+    const on = new Set([...(r.S?.use || []), ...(r.F || [])].filter(z => !z.off).map(z => z.g.n));
+    if (!on.has('Ghost Dance') && !on.has('Wind Dancer') && !on.has('Magma Barrier')) return d;
+    const q = { ...d },
+      a = MACC[Math.max(0, Math.min(82, lv) - 1)],
+      // 초당 실제로 맞는 횟수
+      hits = () => W.hit * Math.max(0.05, Math.min(1, (a * 1.25) / (a + q.ev * 0.3))) * (1 - (q.blk || 0) / 100);
+    // 마그마 장벽: 막기 확률 25% 증가
+    if (on.has('Magma Barrier') && q.blk > 0) q.blk = Math.max(q.blk, Math.min(75, q.blk * 1.25));
+    // 바람의 무희: 1.12초마다 한 단계, 단계당 회피 10% 증폭, 최대 3단계, 맞으면 모두 사라진다. 마지막으로 맞은 뒤 k단계가 차 있을 확률의 합
+    if (on.has('Wind Dancer')) {
+      const h = hits();
+      q.ev *= 1 + 0.1 * [1, 2, 3].reduce((n, k) => n + Math.exp(-h * 1.12 * k), 0);
+    }
+    // 혼의 춤: 맞으면 장막 하나를 잃고, 4초 동안 초당 회피의 2%만큼 보호막 재생. 장막은 최대 3개에서 시작해 10.1초마다 하나씩 찬다
+    if (on.has('Ghost Dance') && q.es > 0) q.rg = Math.max(0, q.rg) + 0.02 * q.ev * (1 - Math.exp(-4 * Math.min(hits(), 3 / FIGHT + 1 / 10.1)));
+    return q;
+  };
+  return { of, W, guard, run: (r, L, uni) => of(guard(r, DFN(r, L, uni || {}, null)), r.o.lv, r.P.ci) };
 }
 if (typeof module !== 'undefined') module.exports = { makeDef, makeSurv };

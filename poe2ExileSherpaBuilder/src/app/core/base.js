@@ -414,6 +414,7 @@ async function boot() {
   ZZ = makeSets(D, E, K);
   RR0 = makeRes(D, E);
   GF = makeGearFill(D, E, MECH, RR0, K);
+  E.opt.resist = GF.resist;
   E.opt.fill = GF.fill;
   E.opt.uniques = GF.uniques; // 희귀 장비 옵션 고르기
   RO_ = makeRoles(D, E);

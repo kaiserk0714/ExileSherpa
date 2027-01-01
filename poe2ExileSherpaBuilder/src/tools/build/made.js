@@ -26,6 +26,7 @@ E.opt.rate = (r, uni) => {
   return x && [K.mix(K.shocked(x.a), K.shocked(x.b), 0.4), K.surv.run(r, L, uni)];
 };
 const GF = makeGearFill(D, E, MECH, makeRes(D, E), K);
+E.opt.resist = GF.resist;
 E.opt.fill = GF.fill;
 E.opt.uniques = GF.uniques;
 for (const k in K.ON) delete K.ON[k];

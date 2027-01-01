@@ -241,7 +241,7 @@ function makeAdvise(D, E, K, Z, RO) {
     const start = r.T.start,
       GR = RO.groups(nodes),
       why = {},
-      keepS = r.P.svW > 0.5,
+      keepS = !/^off/.test(r.o.style),
       off = ns ? [] : [...M.A, ...M.B],
       lock = new Set(off),
       jn = r.J.filter(q => /radius/i.test(q.raw))
@@ -339,9 +339,9 @@ function makeAdvise(D, E, K, Z, RO) {
         if (free > 0 && !z.del.length) return true;
         if (!z.x || !x0) return false;
         const d = K.mix(z.x.a.dps, z.x.b.dps, 0.4) / K.mix(x0.a.dps, x0.b.dps, 0.4) - 1;
-        return r.P.svW > 1
+        return /^def/.test(r.o.style)
           ? z.sv >= 0.03 && d > -0.15
-          : r.P.svW > 0.5
+          : !/^off/.test(r.o.style)
             ? (d >= 0.02 && z.sv >= -0.03) || (z.sv >= 0.03 && d >= -0.01)
             : d >= 0.02 && z.sv >= -0.25;
       };

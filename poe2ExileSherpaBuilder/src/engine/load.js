@@ -44,6 +44,7 @@ function boot(dist) {
     return x && [K.mix(K.shocked(x.a), K.shocked(x.b), 0.4), K.surv.run(r, n, uni)];
   };
   const GF = L.makeGearFill(D, E, M, RES, K);
+  E.opt.resist = GF.resist;
   E.opt.fill = GF.fill;
   E.opt.uniques = GF.uniques;
   return { ...L, D, M, E, K, RES, ...GF };

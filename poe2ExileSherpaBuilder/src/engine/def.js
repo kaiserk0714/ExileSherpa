@@ -1144,28 +1144,32 @@ const MACC = [
   844, 878, 914, 951, 990, 1030, 1071, 1114, 1158, 1204, 1251, 1300, 1351, 1403, 1457, 1514, 1572, 1632, 1694, 1758, 1824, 1893, 1964, 2038,
   2114, 2192, 2273, 2357, 2444, 2534, 2626, 2722, 2821, 2923, 3029, 3138, 3251, 3368, 3488, 3613, 3741, 3874, 4011
 ];
-function makeSurv(DFN) {
+// 생존력의 비중. 자료에 근거가 없어 정한 값들이라 한곳에 모았다 (자체 규칙). 유저가 많이 쓰는 방어 방식과 맞춰 고친다
+//   hit 초당 맞는 횟수, ev 회피 비중, blk 막기 비중, es 보호막 1의 값(생명력 1 기준), fk 플라스크 회복의 비중
+//   rec 회복을 몇 초치로 볼지, cap 회복으로 오르는 최대 비율, ph·pool·ch 한 방 물리·전체 양·카오스의 비중, lim 기절·상태 이상 한계치
+// 값은 진화 방식으로 학습했다 (2027-01-01, 직업·스킬 35개, 학습에 안 쓴 전직에서 16개 → 21개 일치).
+// 학습만 따르면 화력을 25% 잃어서, 화력이 그대로인 세기(engine.js STW bal 1.2)로 낮춰 쓴다
+const SURV_W = { hit: 0.4, ev: 0.88, blk: 0.85, es: 0.8, fk: 2, rec: 10, cap: 0.65, ph: 0.18, pool: 0.16, ch: 0.54, lim: 0.03 };
+function makeSurv(DFN, W = { ...SURV_W }) {
   const of = (d, lv, ci) => {
     const p0 = Math.max(1, d.life + d.es),
       fm = Math.min(100, d.mom || 0) / 100,
       le = fm ? Math.min(d.life + d.mana, fm < 1 ? d.life / (1 - fm) : 1e9) : d.life,
-      p = Math.max(1, le + d.es),
-      // 자체 규칙(아래 0.2회, 60초, 0.85와 화력:생존 1:1): 직업·스킬 35개에서 유저가 많이 쓰는 방어 방식과 가장 잘 맞는 값으로 정했다
-      ch = d.ch === Infinity || ci ? p : Math.max(1, le + d.es / 2),
+      p = Math.max(1, le + d.es * W.es),
+      ch = d.ch === Infinity || ci ? p : Math.max(1, le + (d.es * W.es) / 2),
       a = MACC[Math.max(0, Math.min(82, lv) - 1)],
       ev = 1 - Math.max(0.05, Math.min(1, (a * 1.25) / (a + d.ev * 0.3))),
-      // 재충전은 맞지 않고 delay초를 버텨야 시작된다. 맞는 간격이 무작위라고 보면 재충전 중인 시간 비율은 exp(-초당 맞는 횟수 × delay)
-      // 자체 규칙: 공격이 초당 0.2번 온다고 본다(자료에 몬스터 공격 간격이 없음). 회피와 막기가 맞는 횟수를 줄인다
-      rc = d.rc && d.rc.ps > 0 ? d.rc.ps * Math.exp(-0.2 * (1 - ev) * (1 - (d.blk || 0) / 100) * d.rc.delay) : 0;
+      // 재충전은 맞지 않고 delay초를 버텨야 시작된다. 맞는 간격이 무작위라고 보면 재충전 중인 시간 비율은 exp(-초당 맞는 횟수 × delay). 회피와 막기가 맞는 횟수를 줄인다
+      rc = d.rc && d.rc.ps > 0 ? d.rc.ps * Math.exp(-W.hit * (1 - ev) * (1 - (d.blk || 0) / 100) * d.rc.delay) : 0;
     return (
-      ((Math.pow(Math.max(1, (d.ph * p) / p0), 0.4) * Math.pow(p, 0.4) * Math.pow(ch, 0.2)) /
-        ((1 - 0.85 * ev) * (1 - (0.6 * d.blk) / 100))) *
-      // 회복은 많아질수록 덜 보탬이 된다 (자체 규칙: 아무리 많아도 80%까지)
-      (1 + 0.8 * (1 - Math.exp((-(Math.max(0, d.rg) + rc + (d.fk || 0)) * 3) / p / 0.8))) *
-      Math.pow(Math.max(0.2, d.stn / p0), 0.05) *
-      Math.pow(Math.max(0.2, d.ail / p0), 0.05)
+      ((Math.pow(Math.max(1, (d.ph * p) / p0), W.ph) * Math.pow(p, W.pool) * Math.pow(ch, W.ch)) /
+        ((1 - W.ev * ev) * (1 - (W.blk * d.blk) / 100))) *
+      // 회복은 많아질수록 덜 보탬이 된다
+      (1 + W.cap * (1 - Math.exp((-(Math.max(0, d.rg) + rc + (d.fk || 0) * W.fk) * W.rec) / p / W.cap))) *
+      Math.pow(Math.max(0.2, d.stn / p0), W.lim) *
+      Math.pow(Math.max(0.2, d.ail / p0), W.lim)
     );
   };
-  return { of, run: (r, L, uni) => of(DFN(r, L, uni || {}, null), r.o.lv, r.P.ci) };
+  return { of, W, run: (r, L, uni) => of(DFN(r, L, uni || {}, null), r.o.lv, r.P.ci) };
 }
 if (typeof module !== 'undefined') module.exports = { makeDef, makeSurv };

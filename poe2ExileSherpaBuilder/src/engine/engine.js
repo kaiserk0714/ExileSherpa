@@ -1609,12 +1609,13 @@ function makeEngine(D, ASC, SPI, M) {
     if (dotMain) on('dot');
     else if (!ail) delete k.dot;
     const st = o.style || 'bal';
-    const [offW, defW, svW] = STW[st] || STW.bal; // 화력 1%와 생존력 1%를 맞바꾸는 비율
+    const [offW, defW, svW] = (opt.stw && opt.stw[st]) || STW[st] || STW.bal; // 화력 1%와 생존력 1%를 맞바꾸는 비율
     if (ci) on('es');
     return { U, cf, dual, ci, sv: o.surv, g, cls, k, el, mainEl, minion, crit, weapon, opts, shield, def, offW, defW, svW, dotMain, ail };
   }
   // 성향마다 피해, 그 밖의 방어 옵션, 생존력에 두는 비중
-  const STW = { off: [1.5, 0.6, 0.3], bal: [1, 0.9, 1], def: [0.9, 1.2, 1.6], off2: [2.2, 0.4, 0.08], def2: [0.8, 1.4, 3.2] };
+  // 화력·방어 문구·생존력의 비중. opt.stw로 바꿔 끼울 수 있다 (학습 도구)
+  const STW = { off: [1.5, 0.6, 0.35], bal: [1, 0.9, 1.2], def: [0.9, 1.2, 1.9], off2: [2.2, 0.4, 0.1], def2: [0.8, 1.4, 3.8] };
   const evalW = (w, P) => {
     let r = 0;
     for (const p of w.split(' ')) {
@@ -3763,9 +3764,9 @@ function makeEngine(D, ASC, SPI, M) {
       const r = generate({ ...o, style: 'bal', surv: mode });
       if (hasCI(r) !== (mode === 'ci')) continue;
       settle(dress(r), true);
-      const v = opt.rate(r, r.uq?.uni);
-      if (!v || !(v[0] > 0) || !(v[1] > 0)) continue;
-      tries.push({ mode, dps: v[0], surv: v[1], score: r.P.offW * Math.log(v[0]) + r.P.svW * Math.log(v[1]), r });
+      const w = worth(r);
+      if (!w) continue;
+      tries.push({ mode, dps: w.v[0], surv: w.v[1], score: w.s, r });
     }
     if (!tries.length) return null;
     const best = tries.reduce((a, b) => (b.score > a.score ? b : a));
@@ -3842,13 +3843,18 @@ function makeEngine(D, ASC, SPI, M) {
     return r;
   }
   // 실제 장비를 낀 상태에서 패시브를 다시 고르고, 바뀐 패시브에 맞춰 장비를 다시 맞춘다. 화력·생존 점수가 오를 때만 받아들이고, 더 안 오르면 멈춘다
+  // 화력·생존력에 모자란 저항까지 더한 점수. 방식 비교와 다시 고르기가 같이 쓴다
+  const worth = r => {
+    const P = r.P, v = opt.rate(r, r.uq?.uni);
+    return v && v[0] > 0 && v[1] > 0 ? { v, s: P.offW * Math.log(v[0]) + P.svW * Math.log(v[1]) + (opt.resist ? opt.resist(r, r.E, r.uq?.uni).pts : 0) } : null;
+  };
   const SETTLE = 4;
   // quick: 통째로 다시 짜는 단계 없이 다듬기만 한다 (여러 후보를 비교할 때)
   function settle(r, quick) {
     const G = GROW.get(r);
     if (!G || !r.gl9 || !opt.rate || r.o.imN) return r;
     const P = r.P, KEYS = ['T', 'U', 'at', 'cnt', 'E', 'gl9', 'uq', 'F', 'S'];
-    const score = () => { const v = opt.rate(r, r.uq?.uni); return v && v[0] > 0 && v[1] > 0 ? P.offW * Math.log(v[0]) + P.svW * Math.log(v[1]) : -1e9; };
+    const score = () => worth(r)?.s ?? -1e9;
     const save = () => Object.fromEntries(KEYS.map(k => [k, r[k]])), load = z => { for (const k of KEYS) if (z[k] === undefined) delete r[k]; else r[k] = z[k]; };
     let top = { s: score(), z: save() }, pv = null;
     r.st9 = [+top.s.toFixed(4)];

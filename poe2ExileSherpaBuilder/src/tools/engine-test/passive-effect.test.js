@@ -10,8 +10,9 @@ const spark = E.generate(opts('Stormweaver', 'Spark')), sv = K.nodeVal(spark, E.
 test('감전 강도 증가는 번개 주력에서 피해 증가로 계산된다', () => {
   const i = id(/^15% increased Magnitude of Shock you inflict$/), L = K.P1(D.S[i][0], spark.P);
   assert.ok(L.length > 0, '계산이 읽어야 한다');
-  const v = sv([i]), dmg = sv([id(/^10% increased Lightning Damage$/)]);
-  assert.ok(v > 0 && v < dmg * 2, `감전 강도 ${v}, 번개 피해 ${dmg}`);
+  // 감전은 받는 피해 20% 증가이므로 강도 15% 증가는 피해를 최대 3% 올린다 (점수는 1%당 4.6)
+  const v = sv([i]), top = 3 * 4.6 * spark.P.offW;
+  assert.ok(v > 0 && v <= top + 1e-6, `감전 강도 ${v}, 상한 ${top}`);
 });
 test('치명타로 건 감전의 강도는 그냥 강도보다 크지 않다', () => {
   const a = sv([id(/^15% increased Magnitude of Non-Damaging Ailments you inflict with Critical Hits$/)]), b = sv([id(/^15% increased Magnitude of Shock you inflict$/)]);

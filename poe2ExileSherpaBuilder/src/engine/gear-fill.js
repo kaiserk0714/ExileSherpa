@@ -109,12 +109,21 @@ function makeGearFill(D, E, M, RES, K) {
     }
     const gap = L => resist(r, L, uni).gap;
     // 2. 무기부터 부위마다 접두를, 3. 그다음 전체에서 이득이 큰 접미를 저항 자리가 남는 만큼 고른다
+    // 옵션의 이득은 다른 옵션이 붙을수록 대개 줄어든다. 지난번에 잰 이득이 큰 것부터 다시 재다가, 지금까지의 1등이 남은 것들의 지난 이득(10% 여유)보다 크면 멈춘다
+    const past = new Map();
+    const was = (s, a) => past.get(s.id)?.get(a) ?? Infinity;
     const best = (S0, types) => {
       const b0 = val(cur); let top = null;
-      for (const s of S0) for (const a of list(s)) {
+      const C = [];
+      for (const s of S0) for (const a of list(s)) C.push([s, a, was(s, a)]);
+      C.sort((x, y) => (x[2] === y[2] ? 0 : y[2] - x[2]));
+      for (const [s, a, w] of C) {
+        if (top && w * 1.1 + 1e-3 < top.g) break;
         if (!types.includes(a.type) || !room(s.id, a.type) || a.mods.some(m => RESL.test(m[0]) || SPIRIT.test(m[0]))) continue;
         if (a.type === 'S' && !isW(s) && !a.mods.every(m => RES.KEEP.test(m[0]))) continue; // 저항 배분이 자리를 세는 접미만
         const g = val(put(cur, s.id, a)) - b0 + soft(a);
+        if (!past.has(s.id)) past.set(s.id, new Map());
+        past.get(s.id).set(a, g);
         if (g > 2e-3 && (!top || g > top.g)) top = { s, a, g };
       }
       return top;
@@ -192,14 +201,14 @@ function makeGearFill(D, E, M, RES, K) {
   // 고가 고유는 자동으로 끼우지 않는다. 가이드의 90레벨 이상 구간만 후보로 둔다 (o.pricy)
   const PRICY = new Set(['Headhunter', 'Mageblood', "Kalandra's Touch", 'Temporalis', 'Astramentis', 'Morior Invictus', 'Rite of Passage', 'Seven-League Step', 'The Flame of Hope', 'The Hallowed Monarch', 'Benevolence', 'Agnar', "Atziri's Acuity", "Mahuxotl's Machination"]);
   // 희귀와 같은 점수로 고유를 비교한다. 한 번에 하나씩 가장 많이 오르는 것을 끼우고 다시 잰다
-  // o: { uni 먼저 정한 고유, only 부위, pricy 고가 허용, max 개수(기본 2), prefer 공개 빌드에서 많이 쓰는 이름(차이가 작으면 우선), offW }
+  // o: { uni 먼저 정한 고유, only 부위, pricy 고가 허용, max 개수(기본 2), prefer 공개 빌드에서 많이 쓰는 이름(차이가 작으면 우선), offW, among 이 고유들만 잰다 }
   function uniques(r, o = {}) {
     const uni = { ...o.uni }, swap = swaps(r), sw = new Set(swap.map(z => z.u)), read = reader(r), pre = new Set(o.prefer || []), rows = [];
     const total = U => score(r, r.E, U, o.offW) + resist(r, r.E, U).pts;
     const slots = r.E.filter(s => !uni[s.id] && (!o.only || o.only.has(s.id)));
     const rare = total(uni);
     for (const s of slots) for (const u of D.U) {
-      if (!fits(u, s) || (u.l || 0) > r.o.lv || sw.has(u) || (PRICY.has(u.n) && !(o.pricy && r.o.lv >= 90))) continue;
+      if ((o.among && !o.among.has(u)) || !fits(u, s) || (u.l || 0) > r.o.lv || sw.has(u) || (PRICY.has(u.n) && !(o.pricy && r.o.lv >= 90))) continue;
       const un = lines(u).filter(l => !read(l));
       rows.push({ s, u, unread: un, risk: un.filter(l => NEG.test(l)), d: total({ ...uni, [s.id]: u }) - rare });
     }

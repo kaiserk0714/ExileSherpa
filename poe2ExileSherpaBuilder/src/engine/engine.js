@@ -1943,7 +1943,23 @@ function makeEngine(D, ASC, SPI, M) {
       val = new Map(),
       info = n => (n.e.w && (n.e.w[C.n] || n.e.w[o.asc])) || null;
     let cn = 0;
+    const pts = Math.min(123, o.lv - 1 + Math.round(24 * Math.min(1, o.lv / 65)));
+    // 이미 찍은 데서 이어 찍을 때는 남은 점수로 닿는 노드만 값을 잰다 (from.val: 나머지 노드에 그대로 둘 예전 값)
+    let near = null;
+    if (from && its === 0) {
+      near = new Set([start, ...from]);
+      let edge = [...near];
+      for (let d = pts - (near.size - 1); d > 0 && edge.length; d--) {
+        const nx = [];
+        for (const u of edge) for (const v of N.get(u).a) if (N.has(v) && !near.has(v)) near.add(v), nx.push(v);
+        edge = nx;
+      }
+    }
     for (const n of N.values()) {
+      if (near && !near.has(n.id)) {
+        val.set(n.id, from.val?.get(n.id) ?? 0);
+        continue;
+      }
       if (dv && !(++cn % 8)) yield;
       const w = info(n);
       const st = w ? w[1] : n.s;
@@ -1969,7 +1985,6 @@ function makeEngine(D, ASC, SPI, M) {
       }
       val.set(n.id, v);
     }
-    const pts = Math.min(123, o.lv - 1 + Math.round(24 * Math.min(1, o.lv / 65)));
     if (its < 0) return { order: o.imN.filter(i => N.has(i)), val, pts, start };
     const S = new Set([start, ...(from || [])]);
     let left = pts - (S.size - 1);
@@ -3747,7 +3762,7 @@ function makeEngine(D, ASC, SPI, M) {
     for (const mode of ['base', 'mix', 'es', 'ci']) {
       const r = generate({ ...o, style: 'bal', surv: mode });
       if (hasCI(r) !== (mode === 'ci')) continue;
-      settle(dress(r));
+      settle(dress(r), true);
       const v = opt.rate(r, r.uq?.uni);
       if (!v || !(v[0] > 0) || !(v[1] > 0)) continue;
       tries.push({ mode, dps: v[0], surv: v[1], score: r.P.offW * Math.log(v[0]) + r.P.svW * Math.log(v[1]), r });
@@ -3757,6 +3772,7 @@ function makeEngine(D, ASC, SPI, M) {
     return { r: best.r, sv: { mode: best.mode, tries: tries.map(({ r, ...t }) => t) } };
   }
   // 희귀 장비 옵션을 고른다 (gear-fill.js). 기본 틀(gear)은 베이스와 고유 후보를 정하는 데만 쓴다
+  const NEAR = new WeakMap();
   function dress(r) {
     if (!opt.fill || r.gl9) return r;
     const f = opt.fill(r);
@@ -3764,8 +3780,11 @@ function makeEngine(D, ASC, SPI, M) {
     r.gl9 = f.log;
     // 고유와 보조 세트 무기도 같은 점수로 정한다. 화면의 고유 목록(s.uni)에 없으면 넣는다
     if (opt.uniques) {
-      const q = opt.uniques(r),
+      // 고유 500개를 다 재는 것은 처음 한 번만. 다시 고를 때는 그때 희귀보다 크게 나쁘지 않았던 것만 잰다
+      const among = NEAR.get(r),
+        q = opt.uniques(r, among ? { among } : {}),
         row = (u, x) => ({ u, tier: 1, pct: 0, n: 0, sc: 0, F: effects(u), hit: [], bad: 0, ...x });
+      if (!among) NEAR.set(r, new Set(q.rows.filter(z => z.d > -0.05).map(z => z.u)));
       for (const id in q.uni) {
         const s = r.E.find(z => z.id === id);
         if (!s.uni.some(z => z.u === q.uni[id])) s.uni = [row(q.uni[id]), ...s.uni];
@@ -3813,6 +3832,7 @@ function makeEngine(D, ASC, SPI, M) {
       r.T = { ...old.T, order: old.T.order.filter(x => T.has(x)) };
       G.attrs();
       const v2 = opt.nodeVal(r, lineScore, o1);
+      T.val = old.T.val;
       r.T = tree(P, { ...r.o, fk: G.fk }, v2 || v, 0, T);
       G.attrs();
       const s = ob();
@@ -3823,7 +3843,8 @@ function makeEngine(D, ASC, SPI, M) {
   }
   // 실제 장비를 낀 상태에서 패시브를 다시 고르고, 바뀐 패시브에 맞춰 장비를 다시 맞춘다. 화력·생존 점수가 오를 때만 받아들이고, 더 안 오르면 멈춘다
   const SETTLE = 4;
-  function settle(r) {
+  // quick: 통째로 다시 짜는 단계 없이 다듬기만 한다 (여러 후보를 비교할 때)
+  function settle(r, quick) {
     const G = GROW.get(r);
     if (!G || !r.gl9 || !opt.rate || r.o.imN) return r;
     const P = r.P, KEYS = ['T', 'U', 'at', 'cnt', 'E', 'gl9', 'uq', 'F', 'S'];
@@ -3831,7 +3852,7 @@ function makeEngine(D, ASC, SPI, M) {
     const save = () => Object.fromEntries(KEYS.map(k => [k, r[k]])), load = z => { for (const k of KEYS) if (z[k] === undefined) delete r[k]; else r[k] = z[k]; };
     let top = { s: score(), z: save() }, pv = null;
     r.st9 = [+top.s.toFixed(4)];
-    for (let i = 0; i < SETTLE; i++) {
+    for (let i = 0; i < (quick ? 0 : SETTLE); i++) {
       const v = opt.nodeVal(r, lineScore, { boss: 1, q: 0.75, uni: r.uq?.uni || false });
       if (!v) break;
       const q = pv, m = q ? st => (v(st) + q(st)) / 2 : v;
@@ -3871,7 +3892,7 @@ function makeEngine(D, ASC, SPI, M) {
       q = z ? { ...o, surv: z.sv.mode } : o,
       r = /^(off|def)$/.test(o.style) ? styled(q) : z ? z.r : generate(q);
     if (z) r.sv = z.sv;
-    if (!r.st9) settle(dress(r));
+    settle(dress(r)); // 뽑힌 빌드만 끝까지 다듬는다
     r.o = { ...r.o, style: o.style };
     return r;
   }

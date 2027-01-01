@@ -1,3 +1,10 @@
+# 1.76.5 | 2027-01-01 | Fix
+## Gear
+- Added base implicit modifiers to recommended gear cards (Spirit on Solar Amulet and others, already counted in the calculation)
+- Fixed explicit modifiers of recommended gear showing in the implicit section
+- Fixed broken text on the belt modifier for Flask charges
+## Help
+- Fixed Help showing an empty screen before a build is made
 # 1.76.4 | 2027-01-01 | Fix
 ## Patch Notes
 - Fixed Patch Notes showing an empty screen before a build is made

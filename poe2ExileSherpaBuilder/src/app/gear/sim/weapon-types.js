@@ -11,7 +11,7 @@ const riOff = () => {
     l.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, (m, a, b) => {
       const v = (+a + +b) / 2,
         dp = (a.split('.')[1] || '').length;
-      return String(+(dp ? v : Math.round(v)).toFixed(dp));
+      return String(+(dp ? v : /to Spirit$/i.test(l) ? Math.floor(v) : Math.round(v)).toFixed(dp)); // 정신력은 계산(spirit.js)과 같이 내림
     });
 async function loadAF() {
   await loadKO();

@@ -196,6 +196,12 @@ function gIt(k, s) {
     })),
     rest = R0.filter(o => !fxS.has(o)),
     ql = own ? own.qual || 0 : s.cu ? im.qual : D.WB[b] || D.DF[b] ? 20 : 0;
+  // 추천 희귀 장비: 계산에 넣는 베이스 고정 옵션(engine baseImp)을 카드에도 적는다
+  if (KOI && !u && !im && !s.imu)
+    for (const l of baseImp(D, s.base?.[0])) {
+      const m = l.match(/\((-?[\d.]+)-(-?[\d.]+)\)/);
+      fx.push({ t: koL(midl(l)), x: '', rg: m ? rgT(+m[1], +m[2]) : '' });
+    }
   for (const l of rF?.x || []) fx.push({ t: koL(l), f: 1, x: '' });
   const rows = mr ? mirL(mr).map(t => ({ t })) : rest.map(o => gRw(o, im)),
     c = corOf(s);

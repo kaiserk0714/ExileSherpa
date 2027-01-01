@@ -6600,7 +6600,7 @@ const riOff = () => {
     l.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, (m, a, b) => {
       const v = (+a + +b) / 2,
         dp = (a.split('.')[1] || '').length;
-      return String(+(dp ? v : Math.round(v)).toFixed(dp));
+      return String(+(dp ? v : /to Spirit$/i.test(l) ? Math.floor(v) : Math.round(v)).toFixed(dp)); // 정신력은 계산(spirit.js)과 같이 내림
     });
 async function loadAF() {
   await loadKO();
@@ -11997,12 +11997,13 @@ function rowsOf(s) {
             g: im.inf?.[j]?.g || '',
             ko: (im.tr[j] || [])[1] || koL(l)
           }))
-        : s.mods.map((m, i) => ({ l: m[0], src: '', i, g: '', ko: m[1] || m[0] }));
+        : s.mods.map((m, i) => ({ l: m[0], src: '', i, g: '', ko: m[1] && !/\(\d/.test(m[1]) ? m[1] : koL(m[0]) })); // 수치가 안 채워진 번역은 다시 만든다
   const sI = new Set(),
     X9 = [];
   for (const z of I) {
     if (z.g === 'R') continue;
-    if (z.g === 'I' || z.g === 'C' || (!z.g && !sI.has(tkey(z.l)) && IM0.some(l => tkey(l) === tkey(z.l)))) {
+    // 추천 장비의 옵션(s.mods)에는 고정 옵션이 없다. 같은 글이어도 접두·접미다
+    if (z.g === 'I' || z.g === 'C' || (im && !z.g && !sI.has(tkey(z.l)) && IM0.some(l => tkey(l) === tkey(z.l)))) {
       sI.add(tkey(z.l));
       O.push({ g: z.g || 'I', L: [z] });
     } else X9.push(z);
@@ -13257,6 +13258,12 @@ function gIt(k, s) {
     })),
     rest = R0.filter(o => !fxS.has(o)),
     ql = own ? own.qual || 0 : s.cu ? im.qual : D.WB[b] || D.DF[b] ? 20 : 0;
+  // 추천 희귀 장비: 계산에 넣는 베이스 고정 옵션(engine baseImp)을 카드에도 적는다
+  if (KOI && !u && !im && !s.imu)
+    for (const l of baseImp(D, s.base?.[0])) {
+      const m = l.match(/\((-?[\d.]+)-(-?[\d.]+)\)/);
+      fx.push({ t: koL(midl(l)), x: '', rg: m ? rgT(+m[1], +m[2]) : '' });
+    }
   for (const l of rF?.x || []) fx.push({ t: koL(l), f: 1, x: '' });
   const rows = mr ? mirL(mr).map(t => ({ t })) : rest.map(o => gRw(o, im)),
     c = corOf(s);

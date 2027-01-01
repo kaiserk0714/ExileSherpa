@@ -239,12 +239,13 @@ function rowsOf(s) {
             g: im.inf?.[j]?.g || '',
             ko: (im.tr[j] || [])[1] || koL(l)
           }))
-        : s.mods.map((m, i) => ({ l: m[0], src: '', i, g: '', ko: m[1] || m[0] }));
+        : s.mods.map((m, i) => ({ l: m[0], src: '', i, g: '', ko: m[1] && !/\(\d/.test(m[1]) ? m[1] : koL(m[0]) })); // 수치가 안 채워진 번역은 다시 만든다
   const sI = new Set(),
     X9 = [];
   for (const z of I) {
     if (z.g === 'R') continue;
-    if (z.g === 'I' || z.g === 'C' || (!z.g && !sI.has(tkey(z.l)) && IM0.some(l => tkey(l) === tkey(z.l)))) {
+    // 추천 장비의 옵션(s.mods)에는 고정 옵션이 없다. 같은 글이어도 접두·접미다
+    if (z.g === 'I' || z.g === 'C' || (im && !z.g && !sI.has(tkey(z.l)) && IM0.some(l => tkey(l) === tkey(z.l)))) {
       sI.add(tkey(z.l));
       O.push({ g: z.g || 'I', L: [z] });
     } else X9.push(z);

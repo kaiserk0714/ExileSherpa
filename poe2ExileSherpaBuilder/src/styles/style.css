@@ -16553,8 +16553,8 @@ html[lang^=en] .dp-x > span { overflow-wrap: normal; }
 #nwb {
   display: none !important;
 }
-/* 새로 만들기 단계의 빌드 보기 화면과 DPS 칸은 자리만 남기고 비워 둔다. 패치 노트는 빌드와 상관없어 그대로 보인다 */
-.nw .tp:not(#t-news),
+/* 새로 만들기 단계의 빌드 보기 화면과 DPS 칸은 자리만 남기고 비워 둔다. 패치 노트와 도움말은 빌드와 상관없어 그대로 보인다 */
+.nw .tp:not(#t-news, #t-help),
 .nw #head #big {
   visibility: hidden;
 }

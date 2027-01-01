@@ -1738,6 +1738,8 @@ function makeEngine(D, ASC, SPI, M) {
       neg = /\breduced\b|\bless\b|^-|cannot\b/.test(t);
     if (/^allies in your presence/.test(t) && !P.minion) return fin(0);
     if (/aura magnitude/.test(t)) return fin(0);
+    // 생명력이 1인 카오스 면역에는 생명력 회복이 쓸모없다
+    if (P.ci && /\blife\b/.test(t) && /flask|regenerat|leech|recover|recoup/.test(t) && !/energy shield|mana/.test(t)) return fin(0);
     let g = 1;
     for (const [re, key, off] of GATES)
       if (re.test(t)) {
@@ -1762,7 +1764,9 @@ function makeEngine(D, ASC, SPI, M) {
           ? 1
           : 0
         : /surrounded/.test(t)
-          ? 0.55
+          ? P.k.melee
+            ? 0.55
+            : 0.2 // 포위는 가까이 붙어 싸울 때나 걸린다
           : /sprinting/.test(t)
             ? 0.15
             : /on full life/.test(t)
@@ -1774,7 +1778,11 @@ function makeEngine(D, ASC, SPI, M) {
       v = /maximum/.test(t) ? n * 7 : /all elemental/.test(t) ? n * 1.3 : n * 0.5;
     } else if (/penetrat/.test(t)) v = n * 2 * el();
     else if (/gain.*(extra|as chaos|as physical)/.test(t) && /damage/.test(t)) v = n * 2;
-    else if (/additional projectile|additional arrow/.test(t)) v = 24;
+    else if (/additional projectile|additional arrow/.test(t)) {
+      // 확률이 붙은 문구는 늘어나는 투사체 수의 기댓값만큼만 (갈라질 때만 늘어나는 것은 갈라지는 일이 드물어 더 낮춘다)
+      const ch = t.match(/([\d.]+)% (?:surpassing )?chance/), k = t.match(/fire (\d+|an|two) additional/);
+      v = 24 * (ch ? Math.min(100, +ch[1]) / 100 : 1) * (k ? +k[1] || (k[1] === 'two' ? 2 : 1) : 1) * (/when forking/.test(t) ? 0.3 : 1);
+    }
     else if (/level of all/.test(t)) v = n * 13 * (/skills?/.test(t) ? el() : 0);
     else if (/critical damage bonus/.test(t) && !/on you|against you/.test(t)) v = P.crit || P.minion ? n * 0.8 : 0;
     else if (/critical hit chance/.test(t) && !/enem.*have|against you/.test(t)) v = P.crit || P.minion ? n * 0.9 : 0;
@@ -1845,6 +1853,7 @@ function makeEngine(D, ASC, SPI, M) {
     else if (/^grants skill/.test(t)) v = 0;
     else v = n ? 1.5 : 2.5;
     if (P.minion && !/minion|life|resist|armour|evasion|energy shield|spirit|reservation|attribute|allies|companions/.test(t)) g *= 0.08;
+    if (P.minion && /penetrat/.test(t) && !/minion/.test(t)) g *= 0.08; // 플레이어의 관통은 소환수에게 안 붙는다
     if (P.minion && /minion/.test(t)) g *= 1.15;
     if (neg && !/cost|charges used|penalty|slow|detonation|requirement|against you|on you|recharge delay/.test(t)) v = -Math.abs(v);
     return fin(v * g * cond * (isDef ? P.defW : P.offW));
@@ -1927,7 +1936,8 @@ function makeEngine(D, ASC, SPI, M) {
   };
   const tree = (...a) => drain(treeG(...a));
   // 추천 트리. yield마다 멈췄다 이어 갈 수 있다
-  function* treeG(P, o, dv, its = 14) {
+  // from: 이미 찍은 노드 번호들. 주면 거기서부터 남은 점수만 더 찍는다
+  function* treeG(P, o, dv, its = 14, from = null) {
     const C = D.C[o.cls],
       start = C.st,
       val = new Map(),
@@ -1961,8 +1971,8 @@ function makeEngine(D, ASC, SPI, M) {
     }
     const pts = Math.min(123, o.lv - 1 + Math.round(24 * Math.min(1, o.lv / 65)));
     if (its < 0) return { order: o.imN.filter(i => N.has(i)), val, pts, start };
-    const S = new Set([start]);
-    let left = pts;
+    const S = new Set([start, ...(from || [])]);
+    let left = pts - (S.size - 1);
     const small = n => Math.max(0, val.get(n));
     const grow = (S, left, allow) => {
       const seq = [];
@@ -2230,6 +2240,35 @@ function makeEngine(D, ASC, SPI, M) {
   const canUse = (g, s, o = {}) => M.supportNeed(g.n, s.n, { types: g.st, sub: g.mt, el: o.el, team: o.team, picked: (o.picked || []).filter(q => q !== s).map(q => q.n) }).ok;
   // 주력 스킬 밖에서 생기는 조건: 다른 스킬, 정신력 스킬, 패시브, 전직 노드, 장비, 주얼
   // me: 보조젬을 고르는 스킬. 그 스킬 자신을 뺀 나머지가 만드는 조건을 모은다 (없으면 주력 스킬)
+  // 이 빌드가 만들 수 있는 조건 전부: 주력 스킬(속성·유형 포함)과 보조젬, 나머지 빌드(teamConds), 들고 다니는 스킬의 종류
+  const HAS = [['Totem', /^(?:SummonsTotem|TotemsAreBallistae)$/], ['companion', /^(?:CreatesCompanion|Companion)$/], ['minion', /^(?:CreatesMinion|Minion)$/], ['herald', /^Herald$/], ['banner', /^Banner$/], ['offering', /^Offering$/], ['warcry', /^Warcry$/], ['shapeshift', /^Shapeshift$/], ['curse', /^AppliesCurse$/], ['mark', /^Mark$/], ['darkness', /^GrantsStealth$/], ['combo', /^ComboStacking$/], ['glory', /^CanGainGlory$/], ['invocation', /^Invocation$/]].map(z => [z[0].toLowerCase(), z[1]]);
+  const reach = r => {
+    const C = teamConds(r, null), P = r.P, L = [P.g, ...(r.F || []).map(z => z.g), ...(r.S?.use || []).filter(z => !z.off).map(z => z.g)];
+    for (const k of M.skillConds(P.g.n)) C.add(k);
+    for (const g of L) for (const t of g.st || []) for (const [k, re] of HAS) if (re.test(t)) C.add(k);
+    for (const k in P.k) if (P.k[k] && HAS.some(z => z[0] === k)) C.add(k);
+    // 타격은 그 속성의 상태 이상을 걸 수 있고, 기절도 쌓는다 (보조젬 판단 supportNeed와 같은 규칙)
+    if (P.k.hit !== 0 && !(P.g.st || []).includes('DamageOverTime')) { for (const k of M.elemConds(P.el)) C.add(k); C.add('hstun'); }
+    return C;
+  };
+  // 문구가 요구하는 조건을 이 빌드(C)나 같은 노드의 다른 문구(own)가 만들 수 있는지
+  const lineMet = (r, txt, C = reach(r), own = []) => {
+    const q = M.lineNeeds(txt);
+    return !q.length || q.every(g => g.some(k => C.has(k) || own.includes(k))) || !!r.P.boost?.some(b => BOOST[b]?.test(txt.toLowerCase()));
+  };
+  // 노드 하나(문구 번호 묶음)에서 이 빌드가 쓸 수 있는 문구만 남긴다
+  const metLines = r => {
+    const C = reach(r), B = new Map();
+    return st => {
+      const k = st.join();
+      let v = B.get(k);
+      if (!v) {
+        const T = st.map(i => D.S[i][0]), own = T.flatMap(M.lineConds);
+        B.set(k, (v = st.filter((i, j) => lineMet(r, T[j], C, own))));
+      }
+      return v;
+    };
+  };
   const teamConds = (r, me = r.P?.g) => {
     const C = new Set(), add = L => { for (const k of L) C.add(k); };
     for (const z of [{ g: r.P?.g, sup: r.U?.main }, ...(r.F || []), ...(r.S?.use || [])]) if (z.g && z.g !== me && !z.off && !z.main) {
@@ -3483,6 +3522,8 @@ function makeEngine(D, ASC, SPI, M) {
         : [];
     });
   }
+  // 다시 고르기(settle)에 쓸 것: 능력치 배분 함수, 기본 보조젬, 장비 틀, 찍기로 한 핵심 노드. R에 함수를 넣으면 저장할 수 없어 따로 둔다
+  const GROW = new WeakMap();
   function generate(o) {
     if (o.surv === 'ci') o = { ...o, fk: { ...o.fk, [CI]: 260 } };
     const P = profile(o);
@@ -3553,6 +3594,8 @@ function makeEngine(D, ASC, SPI, M) {
           R.at[id] = b;
         }
     };
+    const grow = { attrs, U0, E0: E, fk: o.fk };
+    GROW.set(R, grow);
     // 불러온 캐릭터는 실제로 찍은 패시브를 쓰므로 추천 경로를 짜지 않는다
     if (o.imN) {
       if (opt.pickSup) R.U = pick5(R, U0);
@@ -3613,7 +3656,7 @@ function makeEngine(D, ASC, SPI, M) {
             R.ky.push([name, v - b0]);
             b0 = v;
             bk = cur();
-            fk = f2;
+            fk = grow.fk = f2;
           }
         }
         Object.assign(R, bk);
@@ -3734,13 +3777,101 @@ function makeEngine(D, ASC, SPI, M) {
     refitSup(r);
     return r;
   }
+  // 다듬기: 지금 빌드에서 값이 가장 낮은 끝가지 몇 개를 걷어 내고, 걷어 낸 상태에서 값이 큰 쪽에 다시 찍는다. 목적 점수가 오를 때만 받아들인다
+  // 나무를 짤 때는 노드 값을 따로따로 더하므로, 관통이 넘치는 것처럼 같이 찍으면 값이 사라지는 조합은 여기서 걸러진다
+  const POLISH = 24;
+  function polish(r) {
+    const G = GROW.get(r);
+    if (!G || !opt.nodeVal || r.o.imN) return r;
+    const P = r.P, start = r.T.start, o1 = { boss: 1, q: 0.75, uni: r.uq?.uni || false }, ob = () => opt.objective(r, lineScore, o1) ?? -1e9;
+    let cur = ob(), k = 4, tabu = new Set();
+    for (let i = 0; i < POLISH && k > 0; i++) {
+      const v = opt.nodeVal(r, lineScore, o1);
+      if (!v) break;
+      const T = new Set(r.T.order), deg = x => N.get(x).a.filter(z => T.has(z) || z === start).length;
+      const val = x => { const n = N.get(x); return n.t === 2 ? 1e3 : n.t === 4 ? 14 : n.t === 3 ? 1.2 : v(n._s || n.s); };
+      const old = { T: r.T, at: r.at, cnt: r.cnt }, gone = [];
+      for (let c = 0; c < k; c++) {
+        let w = null, wr = 1e9;
+        for (const x of T) {
+          if (deg(x) > 1 || tabu.has(x)) continue;
+          // 값이 낮은 끝에서부터 갈림길까지 가운데 평균이 가장 낮은 만큼만 자른다
+          const br = [];
+          let sum = 0;
+          for (let y = x; y !== undefined && y !== start && N.get(y).a.filter(z => (T.has(z) || z === start) && !br.includes(z)).length <= 1 && br.length < 8; ) {
+            br.push(y);
+            sum += val(y);
+            if (sum / br.length < wr) { wr = sum / br.length; w = br.slice(); }
+            y = N.get(y).a.find(z => T.has(z) && !br.includes(z));
+          }
+        }
+        if (!w) break;
+        gone.push(w[0]);
+        for (const x of w) T.delete(x);
+      }
+      if (!gone.length) break;
+      r.T = { ...old.T, order: old.T.order.filter(x => T.has(x)) };
+      G.attrs();
+      const v2 = opt.nodeVal(r, lineScore, o1);
+      r.T = tree(P, { ...r.o, fk: G.fk }, v2 || v, 0, T);
+      G.attrs();
+      const s = ob();
+      if (s > cur + 0.2) { cur = s; tabu = new Set(); }
+      else { Object.assign(r, old); if (k > 1) k >>= 1; else if (tabu.size < 5) tabu.add(gone[0]); else break; }
+    }
+    return r;
+  }
+  // 실제 장비를 낀 상태에서 패시브를 다시 고르고, 바뀐 패시브에 맞춰 장비를 다시 맞춘다. 화력·생존 점수가 오를 때만 받아들이고, 더 안 오르면 멈춘다
+  const SETTLE = 4;
+  function settle(r) {
+    const G = GROW.get(r);
+    if (!G || !r.gl9 || !opt.rate || r.o.imN) return r;
+    const P = r.P, KEYS = ['T', 'U', 'at', 'cnt', 'E', 'gl9', 'uq', 'F', 'S'];
+    const score = () => { const v = opt.rate(r, r.uq?.uni); return v && v[0] > 0 && v[1] > 0 ? P.offW * Math.log(v[0]) + P.svW * Math.log(v[1]) : -1e9; };
+    const save = () => Object.fromEntries(KEYS.map(k => [k, r[k]])), load = z => { for (const k of KEYS) if (z[k] === undefined) delete r[k]; else r[k] = z[k]; };
+    let top = { s: score(), z: save() }, pv = null;
+    r.st9 = [+top.s.toFixed(4)];
+    for (let i = 0; i < SETTLE; i++) {
+      const v = opt.nodeVal(r, lineScore, { boss: 1, q: 0.75, uni: r.uq?.uni || false });
+      if (!v) break;
+      const q = pv, m = q ? st => (v(st) + q(st)) / 2 : v;
+      pv = m;
+      r.T = tree(P, { ...r.o, fk: G.fk }, m, 12);
+      G.attrs();
+      r.U = pick5(r, G.U0);
+      r.E = G.E0;
+      delete r.gl9;
+      delete r.uq;
+      dress(r);
+      const s = score();
+      r.st9.push(+s.toFixed(4));
+      if (s > top.s + 1e-4) top = { s, z: save() };
+      else if (q) break;
+    }
+    load(top.z);
+    polish(r);
+    const keep = { s: score(), z: save() };
+    r.E = G.E0;
+    delete r.gl9;
+    delete r.uq;
+    dress(r);
+    const s1 = score();
+    if (!(s1 > keep.s)) load(keep.z);
+    if (Math.max(s1, keep.s) < top.s) load(top.z);
+    const z1 = { s: score(), z: save() };
+    polish(r); // 장비가 바뀌어 값이 없어진 끝가지를 한 번 더 정리한다
+    if (score() < z1.s - 1e-3) load(z1.z);
+    r.st9.push(+score().toFixed(4));
+    refitSup(r); // 마지막으로 시험한 장비에 맞춰진 보조젬을 되돌린다
+    return r;
+  }
   function build(o) {
     if (o.imN || !opt.rate) return generate(o);
     const z = o.surv ? null : survive(o),
       q = z ? { ...o, surv: z.sv.mode } : o,
       r = /^(off|def)$/.test(o.style) ? styled(q) : z ? z.r : generate(q);
     if (z) r.sv = z.sv;
-    dress(r);
+    settle(dress(r));
     r.o = { ...r.o, style: o.style };
     return r;
   }
@@ -3878,6 +4009,9 @@ function makeEngine(D, ASC, SPI, M) {
     subSupOf,
     canUse,
     teamConds,
+    reach,
+    lineMet,
+    metLines,
     tree,
     usage,
     pctOf,
@@ -3906,6 +4040,8 @@ function makeEngine(D, ASC, SPI, M) {
     D,
     lineScore,
     dress,
+    settle,
+    polish,
     stats,
     M
   };

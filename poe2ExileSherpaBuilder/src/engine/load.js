@@ -41,7 +41,7 @@ function boot(dist) {
     r.at3 = K.dfn(r, n, uni || {}, null);
     r.dex = r.at3.dex; // 명중 계산용 실제 민첩 (화면 계산과 같음)
     const x = K.calc(r, { boss: 1, q: 0.75, uni: uni || 0 }, n);
-    return x && [K.mix(x.a.dps, x.b.dps, 0.4), K.surv.run(r, n, uni)];
+    return x && [K.mix(K.shocked(x.a), K.shocked(x.b), 0.4), K.surv.run(r, n, uni)];
   };
   const GF = L.makeGearFill(D, E, M, RES, K);
   E.opt.fill = GF.fill;

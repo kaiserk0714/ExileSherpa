@@ -13,7 +13,9 @@ test('항상 명중하는 스킬은 명중률이 100%다 (global_always_hit)', (
 });
 for (const [n, asc, el] of [['Stormblast Bolts', 'Witchhunter', 'lightning'], ['Wave of Frost', 'Invoker', 'cold']])
   test(`${n}: 퀄리티의 저항 관통 20%를 읽고 퀄리티에 맞춰 바뀐다`, () => {
-    const r = mk(asc, n), a = run({ ...r, U: { ...r.U, main: [] } }).by[el], b = run({ ...r, U: { ...r.U, main: [] }, gq: () => 0 }).by[el];
+    const r = mk(asc, n);
+    r.T = { ...r.T, order: [] }; // 패시브의 관통과 겹쳐 적 저항을 넘으면 차이가 안 보이므로 뺀다
+    const a = run({ ...r, U: { ...r.U, main: [] } }).by[el], b = run({ ...r, U: { ...r.U, main: [] }, gq: () => 0 }).by[el];
     assert.ok(a > b * 1.05, `${a} / ${b}`);
   });
 test('빌드를 고를 때의 명중은 실제 민첩으로 계산한다', () => {

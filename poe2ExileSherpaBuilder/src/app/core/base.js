@@ -386,7 +386,7 @@ async function boot() {
     r.at3 = DFN(r, L, uni || {}, null);
     r.dex = r.at3.dex; // 명중 계산용 실제 민첩 (화면 계산과 같음)
     const x = K.calc(r, { boss: 1, q: 0.75, uni: uni || 0 }, L);
-    return x && [K.mix(x.a.dps, x.b.dps, 0.4), K.surv.run(r, L, uni)];
+    return x && [K.mix(K.shocked(x.a), K.shocked(x.b), 0.4), K.surv.run(r, L, uni)];
   };
   /* 추천 빌드는 켜 둔 조건이나 앞서 본 캐릭터의 설정과 상관없이 늘 같게 만든다 */ {
     const mk = E.make;

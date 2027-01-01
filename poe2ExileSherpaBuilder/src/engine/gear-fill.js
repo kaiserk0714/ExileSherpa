@@ -38,7 +38,7 @@ function makeGearFill(D, E, M, RES, K) {
     if (!/\([\d.]+-[\d.]+\)/.test(l)) return l;
     return l.replace(/\(([\d.]+)-([\d.]+)\)|\d+(?:\.\d+)?/g, (t, a, b) => {
       const v = a === undefined ? +t : (+a + +b) / 2;
-      return /to Level of/.test(l) ? Math.round(v) : v < 10 && /Critical Hit Chance$/.test(l) ? +(v * q).toFixed(1) : Math.max(1, Math.round(v * q));
+      return /to Level of/.test(l) ? Math.round(v) : /per Second$/i.test(l) && v < 2 ? +(v * q).toFixed(2) : v < 10 && /Critical Hit Chance$/.test(l) ? +(v * q).toFixed(1) : Math.max(1, Math.round(v * q));
     });
   };
   const memo = new Map();

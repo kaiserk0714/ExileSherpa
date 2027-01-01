@@ -172,6 +172,8 @@ function makeMech(raw, use = 'sim') {
     darkness: T => T.has('GrantsStealth') }; // 어둠은 모두가 쓰는 자원이고 은신·매복으로 얻고 쓴다 (용어 Darkness)
   // 설명(skill_effects)과 툴팁 옵션 줄("100% chance to Poison on Hit")을 함께 본다
   const skillConds = name => { const x = find(name), f = x?.skill_effects; return [...(f?.makes || []), ...(f?.may_make || []), ...(tipById.get(x?.id)?.m || []).flatMap(l => lineConds(l.en)), ...(SELF_COND.darkness(new Set(x?.skill_types?.own || [])) ? ['darkness'] : [])]; };
+  // 그 속성으로 타격할 때 걸 수 있는 상태 이상
+  const elemConds = el => Object.keys(ELEM).flatMap(k => (el?.[k] || 0) > 0 ? ELEM[k] : []);
   const typesOf = (name, gameTypes, subTypes) => { const ty = find(name)?.skill_types; return new Set(ty ? [...ty.own, ...ty.sub] : [...(gameTypes || ownTypes(name)), ...(subTypes || [])]); };
   // o: { el 속성별 피해 비율, team 나머지 빌드가 만드는 조건, picked 같이 꽂은 보조젬 이름, types·sub 게임 자료 유형 }
   const supportNeed = (skillName, supName, o = {}) => {
@@ -202,6 +204,8 @@ function makeMech(raw, use = 'sim') {
     poison: inflicts('poison'), bleed: inflicts('bleed(?:ing)?'), blind: inflicts('blind'), maim: inflicts('maim'), pin: inflicts('pin'), daze: inflicts('daze'), hinder: inflicts('hinder'), electrocute: inflicts('electrocute'),
     wither: inflicts('wither(?:ed)?'), exposure: inflicts('(?:fire |cold |lightning |elemental )?exposure'), armbreak: rx(`\\bbreaks? (?:${N}%? |increased |armour equal|enemy |target )*armour|chance to [^.]*break armour`),
     rage: gets('rage'), endurance: gets('(?:endurance charges?|random charges?)'), frenzy: gets('(?:frenzy charges?|random charges?)'), power: gets('(?:power charges?|random charges?)'), darkness: gets('darkness'),
+    leech: /\bleech(?:es)? \(?[\d.]+\S* of [^.]*damage as|damage leeched as|leeched as (?:life|mana)/i,
+    archon: /\bgain (?:\w+ )?archon|grants skill: archon/i, echo: /chance to (?:be )?echo/i,
     jagged: /(?:create|creates) [^.]*jagged ground/i, parried: /\bparry\b.*(?:grants|allows)/i,
     inf_fire: gets('fire infusions?'), inf_cold: gets('cold infusions?'), inf_light: gets('lightning infusions?')
   };
@@ -219,6 +223,57 @@ function makeMech(raw, use = 'sim') {
     }
     L = [...new Set(L)];
     LC.set(text, L);
+    return L;
+  };
+  // 패시브·장비 문구가 요구하는 조건 묶음. 묶음은 모두 있어야 하고, 묶음 안은 하나만 있으면 된다 (기제 데이터 condition_effects.uses를 문구 단위로 읽는 쪽, 검사: passive-cond.test.js)
+  const AIL = ['ignite', 'chill', 'freeze', 'shock', 'electrocute'], IMMO = ['freeze', 'pin', 'electrocute', 'hstun'], INF = ['inf_fire', 'inf_cold', 'inf_light'];
+  const hurt = (adj, verb, noun) => new RegExp(`\\b(?:against|per|killing|kill|killed|to|of|hitting|enemies|targets?|knock back) (?:an? |each |other )?(?:enemies )?${adj}\\b|${adj} (?:enem|target)|enem(?:y|ies) (?:are |you(?:'ve)? |recently )?(?:${adj}|${verb})\\b|you(?:'ve| have) (?:recently )?${adj}\\b|(?:${noun})s? (?:magnitude|duration|effect|chance|debuff)|(?:magnitude|duration|effect) of (?:\\w+, )?(?:${noun})s?\\b|(?:${noun})s? you (?:inflict|cause)|chance to (?:${verb})\\b(?=$)|(?:${noun}) buildup`, 'i');
+  const NEEDS = [ // 적에게 걸린 상태
+    [hurt('blinded', 'blind', 'blind'), ['blind']], [hurt('maimed', 'maim', 'maim'), ['maim']], [hurt('hindered', 'hinder', 'hinder'), ['hinder']],
+    [hurt('pinned', 'pin', 'pin'), ['pin']], [hurt('dazed', 'daze', 'daze'), ['daze']], [hurt('electrocuted', 'electrocute', 'electrocut(?:e|ion)'), ['electrocute']],
+    [hurt('poisoned', 'poison', 'poison'), ['poison']], [hurt('bleeding', 'bleed', 'bleeding'), ['bleed']],
+    [hurt('ignited', 'ignite', 'ignite|flammability'), ['ignite']], [hurt('burning', 'burn', 'burning'), ['ignite']], [hurt('frozen', 'freeze', 'freeze'), ['freeze']], [hurt('chilled', 'chill', 'chill'), ['chill']], [hurt('shocked', 'shock', 'shock'), ['shock']],
+    [hurt('withered', 'wither', 'withered'), ['wither']], [/exposure (?:effect|you inflict)|(?:with|by) exposure/i, ['exposure']], [/fully broken armour|fully armour break|armour break (?:duration|effect)/i, ['armbreak']],
+    [/impales? (?:magnitude|you have|on (?:them|target)|inflicted)|per impale/i, ['impale']],
+    [/\bcursed\b|you curse|\bcurses?\b/i, ['curse']], [/\bmark(?:ed|s)?\b(?! of)/i, ['mark']],
+    [/heavy stunned (?:enem|target)|against (?:heavy )?stunned/i, ['hstun']],
+    [/immobilised|immobilisation buildup/i, IMMO], [/(?:affected by|with|each type of|by an?) (?:an? )?elemental ailments?\b/i, AIL], [/(?:affected by|with) (?:an? )?ailments?\b/i, [...AIL, 'poison', 'bleed']],
+  ], OWN = [ // 내가 가지거나 쓰는 것
+    [/\b(?:maximum|every|per|each|all|inherent|spent|no) (?:\d+ |five )?rage\b|\brage (?:effect|spent|loss)|while you have [^.]*rage/i, ['rage']],
+    [/endurance, frenzy and power charge/i, ['endurance', 'frenzy', 'power']],
+    [/maximum (?:number of )?(?:endurance)|(?:consumed?|when you gain|would gain|for each|per) (?:an? )?endurance charge|endurance charges? duration/i, ['endurance']],
+    [/maximum (?:number of )?(?:frenzy)|(?:consumed?|spent|when you gain|would gain|for each|per) (?:an? )?frenzy charge|frenzy charges? duration/i, ['frenzy']],
+    [/maximum (?:number of )?(?:power)|(?:consumed?|gained|when you gain|would gain|for each|per) (?:an? )?power charge|(?<!frenzy and )power charges? duration/i, ['power']],
+    [/(?:consumed?|collecting) an elemental infusion|elemental infusions? duration|number of elemental infusions|not remove elemental infusions/i, INF],
+    [/maximum fire infusion/i, ['inf_fire']], [/maximum cold infusion/i, ['inf_cold']], [/maximum lightning infusion/i, ['inf_light']],
+    [/shapeshift/i, ['shapeshift']], [/while you have a(?:n active)? totem|nearest totem|(?:summon(?:ed)?|place[sd]?) a totem|\btotems? (?:placement|limit|duration)|^totems? |totem (?:damage|life|stun)/i, ['totem']],
+    [/^companions? |companion (?:is )?in your presence|your companion/i, ['companion']], [/^minions? |minions? (?:in your presence|damage|life|attack)/i, ['minion']],
+    [/affected by (?:a )?herald|^herald|heralds? (?:skills?|damage)/i, ['herald']], [/^banner|banners? (?:also|have|you)|\bbanner (?:aura|duration|skills)/i, ['banner']], [/^offering|offerings? (?:have|life|duration)/i, ['offering']],
+    [/warcr(?:y|ies|ied)|\bempowered\b/i, ['warcry']], [/parried/i, ['parried']], [/stealth|ambush|darkness/i, ['darkness']], [/jagged ground/i, ['jagged']],
+    [/(?:life|mana|amount) leeched(?! as)|while leeching|^leech (?:life|mana) |^leech recovers|^(?:life|mana) leech |leeching life from/i, ['leech']],
+    [/^archon|archon (?:buffs?|recovery)/i, ['archon']], [/invocat(?:ed|ion) (?:skills|spells)/i, ['invocation']], [/^echoed|spell echoed/i, ['echo']], [/consuming heat/i, ['heat']],
+    [/\bcombo\b/i, ['combo']], [/requires? glory|glory (?:generation|gain)/i, ['glory']]
+  ];
+  const ONME = /\b(?:on you|you take|taken|to you|you are|immune|immunity|(?<!culling strike )threshold|against you|unaffected)\b|^(?:you )?cannot be |^remove |reflected back/i;
+  const SELFA = /\bwhile (?:you are )?(?:ignited|chilled|shocked|frozen|bleeding|poisoned|blinded|maimed)\b|while on (?:chilled|ignited|shocked) ground/i;
+  const LN = new Map();
+  const lineNeeds = text => {
+    let L = LN.get(text);
+    if (L) return L;
+    L = [];
+    const plain = String(text || '').replace(/\[(?:[^\]|]*\|)?([^\]]*)\]/g, '$1');
+    for (let t of plain.split('\n')) {
+      // "중독되지 않은 적"처럼 아니어야 하는 조건은 요구가 아니다
+      t = t.replace(/(?:enemies|targets) that are not \w+/gi, 'enemies').replace(/\bunwithered enemies are withered\b.*/i, '');
+      if (!t) continue;
+      if (SELFA.test(t)) { if (/damage|speed|critical/i.test(t)) L.push(['self_ailment']); continue; }
+      const made = lineConds(t), use = ONME.test(t) ? OWN : [...NEEDS, ...OWN];
+      // 여러 상태를 나열한 문구(점화, 감전, 냉각 지속시간)는 하나만 있어도 쓸모가 있다
+      const q = use.filter(z => z[0].test(t)).map(z => z[1]), st = q.filter(z => z.length === 1 && AIL.includes(z[0]));
+      if (st.length > 1 && /\b(?:and|or)\b/i.test(t)) L.push(st.flat(), ...q.filter(z => !st.includes(z)));
+      else L.push(...q.filter(z => !(made.length && z.every(k => made.includes(k)))));
+    }
+    LN.set(text, L);
     return L;
   };
   const nodeConds = id => [...new Set((nodeByNum.get(Number(id))?.stats || []).flatMap(lineConds))];
@@ -313,7 +368,7 @@ function makeMech(raw, use = 'sim') {
   const stats = () => Object.fromEntries(Object.keys(FILE).map(k => [k, Array.isArray(raw[k]) ? raw[k].length : 0]));
   return {
     raw, FILE, src, find, entry, tags, tagsFull, tip, keywords, isMeta, isCompanion, isLineage, supportType, supportAttr,
-    exprOk, rpnOk, skillTypes, ownTypes, canSupport, supportNeed, skillConds, nodeConds, lineConds, typeClash, metaRule, canSocketMeta, granted, grantSources, nodeGrants,
+    exprOk, rpnOk, skillTypes, ownTypes, canSupport, supportNeed, skillConds, nodeConds, lineConds, lineNeeds, elemConds, typeClash, metaRule, canSocketMeta, granted, grantSources, nodeGrants,
     node, item, itemEffects, condition, gaps, stats, byId, tipById, tagsById, nodeByNum,
     get env() { return envOf(); }
   };

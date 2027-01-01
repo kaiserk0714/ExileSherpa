@@ -46,6 +46,12 @@ function makeDef(D, E) {
         rcI: 0,
         rcF: 0,
         rcD: 0,
+        fkL: 0, // 생명력 플라스크 회복량 증가
+        fkM: 1, // 회복량 증폭
+        fkC: 0, // 충전 획득 증가
+        fkU: 0, // 충전 소모 감소
+        fkN: 0, // 충전을 안 쓸 확률
+        fkG: 0, // 초당 충전
         ci: { mana: 0, life: 0, all: 0 },
         ce: { mana: 0, life: 0, all: 0 },
         cx: 1,
@@ -188,6 +194,39 @@ function makeDef(D, E) {
       }
       if (/^energy shield does not recharge$|^life recharges instead of energy shield$/.test(t)) {
         YF.norc = 1;
+        return 1;
+      }
+      // 생명력 플라스크 (조건 없는 옵션만)
+      if ((m = t.match(/^([\d.]+)% (increased|reduced) life (?:and mana )?recovery from flasks$/))) {
+        Y.fkL += v(m[1]) * sg(m[2]);
+        return 1;
+      }
+      if ((m = t.match(/^([\d.]+)% (more|less) (?:life )?recovery from flasks$|^([\d.]+)% less life flask recovery$/))) {
+        Y.fkM *= 1 + ((m[2] === 'more' ? 1 : -1) * (m[1] || m[3])) / 100;
+        return 1;
+      }
+      if ((m = t.match(/^([\d.]+)% (increased|reduced) (?:life flask|flask|flask and charm) charges gained$/))) {
+        Y.fkC += v(m[1]) * sg(m[2]);
+        return 1;
+      }
+      if ((m = t.match(/^([\d.]+)% reduced flask charges used$/))) {
+        Y.fkU += v(m[1]);
+        return 1;
+      }
+      if ((m = t.match(/^([\d.]+)% chance for flasks you use to not consume charges$/))) {
+        Y.fkN += v(m[1]);
+        return 1;
+      }
+      if ((m = t.match(/^(?:life )?flasks gain ([\d.]+) charges per second$/))) {
+        Y.fkG += v(m[1]);
+        return 1;
+      }
+      if (/^cannot use life flasks$/.test(t)) {
+        YF.nofk = 1;
+        return 1;
+      }
+      if (/^life recovery from flasks also applies to energy shield$/.test(t)) {
+        YF.fkE = 1;
         return 1;
       }
       if ((m = t.match(/^\+?([\d.]+) life regeneration per second$/))) {
@@ -942,6 +981,7 @@ function makeDef(D, E) {
           ps: YF.norc ? 0 : es * 0.125 * Math.max(0, 1 + Y.rcI / 100),
           delay: Math.max(0, (YF.rcB ?? 4) - Y.rcD) / Math.max(0.1, 1 + Y.rcF / 100)
         },
+        fk: flaskPs(Y, YF, lv, life, es),
         zo: !!YF.zo,
         mom: Y.mom || 0,
         mrg:
@@ -1053,6 +1093,15 @@ function makeDef(D, E) {
     };
   };
 }
+// 생명력 플라스크가 초당 채우는 양. 플라스크 수치는 PoB Data/Bases/flask.lua: [요구 레벨, 회복량, 지속시간, 최대 충전], 한 번에 충전 10
+// 자체 규칙: 30초 싸움에서 가득 찬 플라스크로 시작한다고 본다(자료에 전투 길이가 없음). 한 번에 채우는 양은 최대 생명력을 넘지 못한다
+const FLASK = [[1, 50, 3, 60], [10, 150, 4, 70], [16, 260, 5, 75], [23, 340, 4, 75], [30, 450, 4, 75], [40, 710, 5, 75], [50, 840, 4, 75], [60, 920, 3, 75]], FIGHT = 30;
+function flaskPs(Y, YF, lv, life, es) {
+  if (YF.nofk) return 0;
+  const [, heal, dur, max] = FLASK.filter(z => z[0] <= Math.max(1, lv)).pop();
+  const charges = max + Y.fkG * FIGHT * Math.max(0, 1 + Y.fkC / 100), use = 10 * Math.max(0.1, 1 - Y.fkU / 100) * Math.max(0.1, 1 - Y.fkN / 100);
+  return (Math.min(charges / use, FIGHT / dur) * Math.min(heal * Math.max(0, 1 + Y.fkL / 100) * Y.fkM, life + (YF.fkE ? es : 0))) / FIGHT;
+}
 // 생존력 한 숫자: 한 방에 버티는 피해(물리 40%, 원소 40%, 카오스 20%)에 회피, 막기, 재생, 한계치를 곱한 값
 const MACC = [
   32, 35, 39, 43, 48, 52, 57, 62, 67, 72, 78, 84, 90, 96, 103, 110, 117, 124, 132, 140, 149, 158, 167, 176, 186, 196, 207, 218, 230, 242,
@@ -1075,7 +1124,8 @@ function makeSurv(DFN) {
     return (
       ((Math.pow(Math.max(1, (d.ph * p) / p0), 0.4) * Math.pow(p, 0.4) * Math.pow(ch, 0.2)) /
         ((1 - 0.55 * ev) * (1 - (0.6 * d.blk) / 100))) *
-      (1 + Math.min(0.4, ((Math.max(0, d.rg) + rc) * 3) / p)) *
+      // 회복은 많아질수록 덜 보탬이 된다 (자체 규칙: 아무리 많아도 80%까지)
+      (1 + 0.8 * (1 - Math.exp((-(Math.max(0, d.rg) + rc + (d.fk || 0)) * 3) / p / 0.8))) *
       Math.pow(Math.max(0.2, d.stn / p0), 0.05) *
       Math.pow(Math.max(0.2, d.ail / p0), 0.05)
     );

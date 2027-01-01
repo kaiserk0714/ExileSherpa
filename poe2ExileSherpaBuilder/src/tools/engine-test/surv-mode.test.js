@@ -2,13 +2,7 @@
 const test = require('node:test'), assert = require('node:assert');
 const path = require('path');
 const SRC = path.resolve(__dirname, '../..'), ENG = require('../../engine/load.js');
-Object.assign(global, ENG.loadEngine());
-const M = makeMech(ENG.loadMechanics(path.resolve(SRC, '../dist')));
-const D = ENG.loadData();
-D.G0 = D.G; D.G = [...D.G, ...(D.GR || [])]; addGranted(D, M);
-const E = makeEngine(D, D.ASC, D.SPI, M), K = makeCalc(D, E);
-K.dfn = makeDef(D, E); E.opt.pickSup = K.pickSup; E.opt.nodeVal = K.nodeVal; E.opt.objective = K.objective; K.surv = makeSurv(K.dfn);
-E.opt.rate = r => { const L = r.T.order; r.at3 = K.dfn(r, L, {}, null); const x = K.calc(r, { boss: 1, q: 0.75, uni: 0 }, L); return x && [K.mix(x.a.dps, x.b.dps, 0.4), K.surv.run(r, L)]; };
+const { D, E, K } = require('../../engine/load.js').boot(path.resolve(__dirname, '../../../dist'));
 const opts = (asc, main, more) => { const c = D.C.findIndex(z => z.as_.some(a => a[0] === asc)), g = D.G.find(z => z.n === main); return { cls: c, asc, main: D.G.indexOf(g), lv: 95, style: 'bal', weapon: E.weaponsFor(g, D.C[c].n, asc)[0], boost: [], uni: 1, qp: 1, ...more }; };
 const def = r => K.dfn(r, r.T.order, {}, null);
 const has = (r, n) => r.T.order.some(i => E.N.get(i).n === n);

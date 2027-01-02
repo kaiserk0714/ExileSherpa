@@ -3575,6 +3575,7 @@ function makeEngine(D, ASC, SPI, M) {
   function generate(o) {
     if (o.surv === 'ci') o = { ...o, fk: { ...o.fk, [CI]: 260 } };
     const P = profile(o);
+    P.svW *= o.tilt || 1; // 출발점을 바꿔 짤 때만 (attempt)
     P.boost = o.boost && o.boost.length ? o.boost : null;
     P._c = new Map();
     o.keys = gkeys(P, o);
@@ -3792,13 +3793,30 @@ function makeEngine(D, ASC, SPI, M) {
   // 생존 방식을 정한다: 직업 기본 / 보호막 혼합 / 카오스 면역으로 각각 빌드를 만들어, 화력과 생존력을 같은 비중(offW, svW)으로 재서 가장 나은 것을 쓴다
   // 가정한 방식대로 안 만들어진 후보(레벨이 낮아 핵심 노드를 못 찍는 경우)는 뺀다
   const MODES = ['base', 'mix', 'es', 'ci'];
-  // 방식 하나로 만들어 본다. 가정한 방식대로 안 만들어지면 null
-  function attempt(o, mode) {
-    const r = generate({ ...o, style: 'bal', surv: mode });
-    if (r.T.order.some(i => N.get(i).n === CI) !== (mode === 'ci')) return null;
-    settle(dress(r), true);
-    const w = worth(r);
-    return w && { mode, dps: w.v[0], surv: w.v[1], score: w.s, x: [Math.log(w.v[0]), ...w.v[2], w.rs], show: { dps: w.v[3], life: r.at3.life, es: r.at3.es }, r }; // x: 점수표 항목 (points), show: 화면에 보여 줄 값
+  // 첫 나무를 짤 때 생존 비중을 바꿔 보는 배율 (1은 원래 비중). 나무는 한 길로만 뻗어 나가고 나중에 다시 짜도 거의 못 이기므로,
+  // 출발점 하나로는 더 좋은 빌드를 놓친다. 일곱 개를 재서 가장 이득이 큰 셋을 골랐다 (35개 빌드, 2027-01-02)
+  const TILT = [1, 0.8, 1.25];
+  // 방식 하나로 만들어 본다. 출발점마다 짜서 점수가 가장 높은 것을 쓴다. 가정한 방식대로 안 만들어지면 null
+  function attempt(o, mode, tilts = TILT) {
+    const seen = new Set();
+    let top = null;
+    for (const tilt of tilts) {
+      const r = generate({ ...o, style: 'bal', surv: mode, tilt });
+      // 나무를 다 짰으니 원래 비중으로 되돌린다. 점수는 모든 출발점을 같은 비중으로 잰다
+      r.P.svW = weigh('bal').svW;
+      r.P._c.clear();
+      delete r.o.tilt;
+      if (r.T.order.some(i => N.get(i).n === CI) !== (mode === 'ci')) continue;
+      const k = JSON.stringify([r.T.order, r.U.main.map(z => z.s.n), r.F.map(z => z.g.n)]);
+      if (seen.has(k)) continue; // 같은 출발점
+      seen.add(k);
+      settle(dress(r), true);
+      const w = worth(r);
+      if (w && (!top || w.s > top.w.s)) top = { w, r };
+    }
+    if (!top) return null;
+    const { w, r } = top;
+    return { mode, dps: w.v[0], surv: w.v[1], score: w.s, x: [Math.log(w.v[0]), ...w.v[2], w.rs], show: { dps: w.v[3], life: r.at3.life, es: r.at3.es }, r }; // x: 점수표 항목 (points), show: 화면에 보여 줄 값
   }
   const bestOf = L => L.reduce((a, b) => (!a || b.score > a.score ? b : a), null);
   // 쓸 방식: 사용자가 고른 것(o.want), 없거나 이 빌드에서 못 만들면 점수가 가장 높은 것
@@ -4144,6 +4162,7 @@ function makeEngine(D, ASC, SPI, M) {
     points,
     SCORE,
     MODES,
+    TILT,
     madeIn,
     sw3: false,
     WMN,

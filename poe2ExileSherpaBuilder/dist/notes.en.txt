@@ -1,3 +1,11 @@
+# 1.77.9 | 2027-01-02 | New
+## DPS calculation
+- Added the chance for Grenades to activate a second time
+- Added extra crossbow bolts and the chance to not consume a bolt
+- Added the chance for Attacks and Spells to Repeat (PoB does not count this, so DPS can be higher than in PoB)
+## Recommended supports
+- Second activation, extra bolt, ammo conservation and reload speed supports are now measured by DPS
+- Fixed only the penalty being counted for the support that makes Grenades activate twice
 # 1.77.8 | 2027-01-02 | New
 ## Builds
 - Finished builds are now recorded by class, ascendancy and main skill, then by level (kept after a refresh)

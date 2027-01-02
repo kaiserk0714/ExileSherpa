@@ -386,7 +386,7 @@ async function boot() {
   // 게임 패치·자료 날짜는 빌드 때 채워서 자료를 받기 전부터 같은 자리에 보인다
   $('ver').innerHTML = `게임 패치 ${'1.0.1'}<br>자료 ${'2026-12-24'}`;
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]),
-    pre = fetch(AT + 'made.json?v=abd85fa5')
+    pre = fetch(AT + 'made.json?v=41bca23f')
       .then(q => q.json())
       .catch(() => []);
   try {

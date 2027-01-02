@@ -3,7 +3,7 @@
 Path of Exile 도구 모음 저장소. 사이트는 exilesherpa.com, 지금 주력은 POE2 빌드 도구(`poe2ExileSherpaBuilder/`, exilesherpa.com/poe2).
 
 ## 시작할 때 먼저 읽기
-1. `cowork/continue.md`: 지금 하던 일과 다음 할 일
+1. `cowork/2027-01-02_인계.md`: 지금 하던 일과 다음 할 일
 2. `cowork/checkRule.md`: 작업 규칙과 진행 기록
 3. `cowork/ExileSherpa_기제데이터_및_foeHit_통합_작업정리.md`: 기제 데이터(`dist/mechanics/`)와 foeHit
 4. `poe2ExileSherpaBuilder/src/README.md`: 소스 구조

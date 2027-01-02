@@ -9,7 +9,7 @@ function makeRes(D, E) {
   for (const k in D.B) for (const b of D.B[k]) if (/resist/i.test(b[5] || '')) IMP[b[0]] = b[5];
   Object.assign(IMP, RIMP);
   const RL = /^\+\d+% to (Fire|Cold|Lightning|Chaos) Resistance$/,
-    KEEP = /Level of all|Critical|to (Strength|Dexterity|Intelligence)$|increased (Attack|Cast) Speed/,
+    KEEP = /Level of all|Critical|to (Strength|Dexterity|Intelligence)$|increased (Attack|Cast) Speed|^Leech(es)? .*Damage as Life$/,
     FL = /Flask Charges/;
   const PXS = new Set(D.PX || []);
   function line(t, A, F, body) {

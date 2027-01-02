@@ -75,7 +75,14 @@ function makeDef(D, E) {
         dfP: 0, // 굴절로 막는 피해의 가감
         ls: 0, // 최근 맞지 않았을 때 받는 피해 감폭
         rcp: 0, // 받은 피해를 회복으로 되돌리는 비율
-        avo: [0, 0, 0, 0, 0] // 피해 회피 확률: 물리, 화염, 냉기, 번개, 카오스
+        avo: [0, 0, 0, 0, 0], // 피해 회피 확률: 물리, 화염, 냉기, 번개, 카오스
+        lc: { attack: {}, spell: {} }, // 생명력으로 흡수하는 비율: 공격·주문의 유형별 (all은 모든 피해)
+        lcB: {}, // 물리 흡수를 같이 적용하는 다른 유형 (PoB LifeLeechBasedOn...Damage)
+        lcI: 0, // 흡수량 증가
+        lcM: 1, // 흡수량 증폭
+        lrI: 0, // 흡수 속도 증가
+        lrM: 1, // 흡수 속도 증폭
+        loh: 0 // 공격이 적중할 때마다 얻는 생명력
       },
       YF = {},
       k0 = P.k,
@@ -304,6 +311,43 @@ function makeDef(D, E) {
       }
       if (ck(108) && /^evasion rating is doubled if you have not been hit recently$/.test(t)) {
         YF.ev2 = 1;
+        return 1;
+      }
+      // 생명력 흡수 (PoB ModParser 610~619, 2533~2537, 2861~2933)
+      if (ck(109) && (m = t.match(/^leech(?:es)? ([\d.]+)% of (physical|fire|cold|lightning|chaos|elemental) (?:attack )?damage as life$/))) {
+        Y.lc.attack[m[2]] = (Y.lc.attack[m[2]] || 0) + v(m[1]);
+        return 1;
+      }
+      if (ck(110) && (m = t.match(/^([\d.]+)% of spell damage leeched as life$/))) {
+        Y.lc.spell.all = (Y.lc.spell.all || 0) + v(m[1]);
+        return 1;
+      }
+      if (ck(111) && (m = t.match(/^([\d.]+)% (increased|reduced|more|less) amount of life leeched$/))) {
+        if (/more|less/.test(m[2])) Y.lcM *= 1 + (m[1] * sg(m[2])) / 100;
+        else Y.lcI += v(m[1]) * sg(m[2]);
+        return 1;
+      }
+      if (ck(112) && (m = t.match(/^leech life ([\d.]+)% (faster|slower|more quickly|less quickly)$/))) {
+        const q = /slower|less/.test(m[2]) ? -1 : 1;
+        if (/quickly/.test(m[2])) Y.lrM *= 1 + (m[1] * q) / 100;
+        else Y.lrI += v(m[1]) * q;
+        return 1;
+      }
+      if (ck(113) && (m = t.match(/^(?:life )?leech recovers based on (?:your )?(fire|cold|lightning|chaos|elemental) damage (as well as|instead of) physical damage$/))) {
+        for (const z of m[1] === 'elemental' ? ['fire', 'cold', 'lightning'] : [m[1]]) Y.lcB[z] = 1;
+        if (m[2] === 'instead of') YF.lcP = 1;
+        return 1;
+      }
+      if (ck(114) && /^life leech is converted to energy shield leech$/.test(t)) {
+        YF.lcE = 1;
+        return 1;
+      }
+      if (ck(115) && (m = t.match(/^gain ([\d.]+) life per enemy hit with attacks$/))) {
+        Y.loh += v(m[1]);
+        return 1;
+      }
+      if (ck(116) && /^cannot recover life other than from leech$/.test(t)) {
+        YF.olk = 1;
         return 1;
       }
       if (ck(42) && /^no inherent mana regeneration$/.test(t)) {
@@ -1068,7 +1112,12 @@ function makeDef(D, E) {
           rcp: Math.min(60, Y.rcp) / 100,
           // 피해 비중은 생존력과 같다: 물리 40%, 원소 40%, 카오스 20%
           avo: (Y.avo[0] * 0.4 + ((Y.avo[1] + Y.avo[2] + Y.avo[3]) * 0.4) / 3 + Y.avo[4] * 0.2) / 100,
-          ev2: !!YF.ev2
+          ev2: !!YF.ev2,
+          // 초당 생명력 흡수(lk)와 적중 시 생명력(loh). 카오스 면역은 생명력이 1이라 보호막 흡수로 바뀔 때만 쓸모가 있다
+          lk: P.ci && !YF.lcE ? 0 : leechPs(r.hitS, P, Y, YF),
+          loh: P.ci || YF.olk || P.minion || k0.totem || !k0.attack || !r.hitS ? 0 : Y.loh * r.hitS.n,
+          // 흡수 말고는 생명력을 회복할 수 없음
+          olk: YF.olk ? Math.max(rg, 1e-9) : 0
         },
         zo: !!YF.zo,
         mom: Y.mom || 0,
@@ -1190,6 +1239,31 @@ function flaskPs(Y, YF, lv, life, es) {
   const charges = max + Y.fkG * FIGHT * Math.max(0, 1 + Y.fkC / 100), use = 10 * Math.max(0.1, 1 - Y.fkU / 100) * Math.max(0.1, 1 - Y.fkN / 100);
   return (Math.min(charges / use, FIGHT / dur) * Math.min(heal * Math.max(0, 1 + Y.fkL / 100) * Y.fkM, life + (YF.fkE ? es : 0))) / FIGHT;
 }
+// 적의 흡수 저항 (PoB Data/Misc.lua monsterLeechResistanceTable, 만분율). 31레벨부터, 그 아래는 0
+const LEECHR = [
+  248, 638, 987, 1416, 1835, 2246, 2634, 3013, 3384, 3742, 4077, 4405, 4717, 5022, 5307, 5453, 5601, 5749, 5892, 6038, 6178, 6314, 6453, 6586, 6718,
+  6848, 6973, 7097, 7218, 7336, 7453, 7565, 7674, 7781, 7884, 8003, 8119, 8227, 8332, 8432, 8528, 8619, 8706, 8789, 8867, 8942, 9013, 9080, 9144,
+  9204, 9262, 9316, 9367, 9415, 9460, 9502, 9542, 9579, 9613, 9645, 9675, 9703, 9729, 9752, 9775, 9795, 9814, 9831, 9847, 9861
+];
+// 초당 생명력 흡수 (PoB CalcOffence 4750~4875, 5271~5400): 한 방에서 흡수한 양을 1초에 걸쳐 회복하고, 여러 건 가운데 가장 큰 것만 적용된다
+// 한 방은 4만까지만 친다. 피해 폭은 평균으로 본다 (자체 규칙). 토템과 소환수의 피해는 플레이어가 흡수하지 못한다
+function leechPs(h, P, Y, YF) {
+  const k = P.k.attack ? Y.lc.attack : P.k.spell ? Y.lc.spell : null;
+  if (!h || !k || !(h.hit > 0) || !(h.n > 0) || P.minion || P.k.totem) return 0;
+  let w = 0;
+  for (const t in h.by) {
+    const el = t === 'fire' || t === 'cold' || t === 'lightning';
+    w += h.by[t] * ((k.all || 0) + (el ? k.elemental || 0 : 0) + (t === 'physical' && YF.lcP ? 0 : k[t] || 0) + (Y.lcB[t] ? k.physical || 0 : 0));
+  }
+  if (!(w > 0)) return 0;
+  const sum = Object.values(h.by).reduce((a, b) => a + b, 0),
+    speed = Math.max(0.01, Math.max(0, 1 + Y.lrI / 100) * Y.lrM),
+    n = h.n / speed,
+    base = h.hit / (1 + h.cc * h.cb),
+    crit = 1 - Math.pow(1 - h.cc, Math.max(1, n)),
+    one = crit * Math.min(40000, base * (1 + h.cb)) + (1 - crit) * Math.min(40000, base);
+  return (w / sum / 100) * one * Math.max(0, 1 + Y.lcI / 100) * Y.lcM * (1 - (LEECHR[Math.round(h.lv) - 31] || 0) / 1e4) * speed * Math.min(1, n);
+}
 // 생존력 한 숫자: 한 방에 버티는 피해(물리 40%, 원소 40%, 카오스 20%)에 회피, 막기, 재생, 한계치를 곱한 값
 const MACC = [
   32, 35, 39, 43, 48, 52, 57, 62, 67, 72, 78, 84, 90, 96, 103, 110, 117, 124, 132, 140, 149, 158, 167, 176, 186, 196, 207, 218, 230, 242,
@@ -1230,7 +1304,7 @@ function makeSurv(DFN, W = { ...SURV_W }) {
         Math.pow(Math.max(0.2, d.ail / p0), W.lim) *
         ux,
       // 회복은 많아질수록 덜 보탬이 된다
-      1 + W.cap * (1 - Math.exp((-(Math.max(0, d.rg) + rc + (d.fk || 0) * W.fk) * W.rec) / p / W.cap))
+      1 + W.cap * (1 - Math.exp((-(Math.max(0, d.rg - (u.olk || 0)) + rc + (u.olk ? 0 : (d.fk || 0) * W.fk) + (u.lk || 0) + (u.loh || 0)) * W.rec) / p / W.cap))
     ];
   };
   const of = (d, lv, ci) => two(d, lv, ci).reduce((a, b) => a * b);

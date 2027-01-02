@@ -161,6 +161,14 @@ let NOB = 0,
 try {
   const q0 = JSON.parse(localStorage.getItem('poe2gen') || '{}');
   NOB = !('cls' in q0);
+  // 예전 기본 목표 레벨(90)로 저장돼 있으면 한 번만 새 기본값(95)으로 바꾼다. 불러온 캐릭터와 패시브를 직접 고친 빌드는 그대로 둔다
+  if (!localStorage.getItem('poe2lv95')) {
+    if (q0.lv === 90 && !q0.pob && !q0.gp) {
+      q0.lv = S.lv;
+      localStorage.setItem('poe2gen', JSON.stringify(q0));
+    }
+    localStorage.setItem('poe2lv95', '1');
+  }
   Object.assign(S, q0);
   // 빌드 보기에는 추천 장비가 없으므로 저장된 장비 기록을 모두 지운다
   S.ri = {};

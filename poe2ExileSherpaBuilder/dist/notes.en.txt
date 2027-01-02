@@ -1,3 +1,8 @@
+# 1.77.2 | 2027-01-02 | New
+## Gear and passive recommendations
+- Added Life Leech and Life per Enemy Hit to the survival score
+- Added Life Leech on gloves and rings to the recommended modifiers
+- Adjusted the balance between damage and survival to fit the new calculation
 # 1.77.1 | 2027-01-02 | Change
 ## Unique recommendations
 - Reworked how uniques are chosen (helpful lines are no longer treated as drawbacks, the limit of two is removed)

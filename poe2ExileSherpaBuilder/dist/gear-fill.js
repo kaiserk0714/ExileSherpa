@@ -178,7 +178,7 @@ function makeGearFill(D, E, M, RES, K) {
     [/accuracy rating$/i, (r, d, l) => r.P.k.attack && /^-|reduced/.test(l)]
   ];
   const harm = (l, r, d = K.dfn(r, r.T.order, r.uq?.uni || {}, null)) => HARM.some(([re, on]) => re.test(l) && (!on || !!on(r, d, l)));
-  const READ = /to Spirit$|Resistances?$|^Has \d|Movement Speed|^Grants Skill|Requirements|Rarity|Light Radius/;
+  const READ = /to Spirit$|Resistances?$|^Has \d|Movement Speed|^Grants Skill|Requirements|Rarity|Light Radius|^Leech.* as Life$|amount of Life Leeched$|^Leech Life \d|Life per Enemy Hit with Attacks$/;
   // 계산이 읽는 문구인지: 피해 계산(P1)이 읽거나, 방어 계산 결과가 달라지면 읽는 것이다
   const sign = d => JSON.stringify(d, (k, v) => (typeof v === 'function' ? undefined : v));
   function reader(r) {
@@ -253,6 +253,6 @@ function makeGearFill(D, E, M, RES, K) {
     }
     return { uni, swap, rows: rows.sort((a, b) => b.d - a.d), rare, score: cur };
   }
-  return { fill, affixes, uniques, swaps, resist, harm };
+  return { fill, affixes, uniques, swaps, resist, harm, reads: (l, r) => reader(r)(l) };
 }
 if (typeof module !== 'undefined') module.exports = makeGearFill;

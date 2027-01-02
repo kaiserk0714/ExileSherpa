@@ -1969,7 +1969,7 @@ function makeCalc(D, E) {
       cuC = BK.ccull ? Math.min(cuT, cuT * (1 - Math.pow(1 - cch, hc * rate * both * mult))) : 0,
       cu = mult > 0 ? Math.max(cuC, BK.cull ? cuT : 0) * (1 + sum('culli') / 100) : 0,
       cuM = 100 / (100 - cu);
-    return { cu, sg, sl, hit, dps: (dps + ex) * cnt * cuM, hd: dps * cnt, x, xi, cch, cb, rate, spd, hc, glv, lim, by, sh, cnt, both, shk };
+    return { cu, sg, sl, hit, dps: (dps + ex) * cnt * cuM, hd: dps * cnt, x, xi, cch, cb, rate, spd, hc, glv, lim, by, sh, cnt, both, shk, lvE, hn: rate * hc * both * mult };
   }
   // 감전까지 넣은 DPS. 추천 점수에만 쓴다 (화면 DPS와 PoB 대조에는 넣지 않는다)
   const shocked = x => x.dps * (x.shk || 1);
@@ -2042,6 +2042,8 @@ function makeCalc(D, E) {
     const R = kp(() => ps.map((p, i) => ({ i, l: p.l, a: kx(runW(r, o, L, W, p, c0)), b: kx(runW(r, o, L, W, p, true)) })));
     let m = o.part != null && R[o.part] ? o.part : R.reduce((b, x) => (x.a.dps > R[b].a.dps && !VAR.test(x.l) ? x.i : b), 0);
     const X = R[m];
+    // 생명력 흡수와 적중 시 생명력 계산용 (def.js leechPs): 한 방 피해, 유형별 비율, 치명타, 초당 적중, 적 레벨
+    r.hitS = { hit: X.a.hit, by: X.a.by, cc: X.a.cch, cb: X.a.cb, n: X.a.hn || 0, lv: X.a.lvE };
     let TG = null;
     const wo = f => {
       const Q = S.filter(s => !f(s)).flatMap(s => s.L);

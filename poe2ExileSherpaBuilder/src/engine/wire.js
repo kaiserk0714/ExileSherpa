@@ -14,7 +14,7 @@ function wireEngine(D, MECH) {
     DFN = (K.dfn = makeDef(D, E)),
     RES = makeRes(D, E);
   K.surv = makeSurv(DFN);
-  Object.assign(E.opt, { pickSup: K.pickSup, nodeVal: K.nodeVal, objective: K.objective });
+  Object.assign(E.opt, { pickSup: K.pickSup, nodeVal: K.nodeVal, objective: K.objective, softOf: K.softOf });
   E.opt.rate = (r, uni) => {
     const L = r.T.order;
     r.at3 = DFN(r, L, uni || {}, null);

@@ -28,52 +28,56 @@ pub struct Work {
     pub path: Vec<u64>
 }
 
-fn grow(g: Graph, mut w: Work, mut s: Vec<u64>, mut ins: Vec<u8>, left0: i64, val: Vec<f64>, use_allow: bool, allow: Vec<u8>) -> () {
-    let left: i64 = left0
-    while left > 0 {
-        let i: u64 = 0
-        while i < g.n {
-            w.dist[i] = -1
-            i += 1
-        }
-        w.q.clear()
-        for k in 0..s.len() {
-            let x: u64 = s[k]
-            w.dist[x] = 0
-            w.gain[x] = 0.0
-            w.q.push(x)
-        }
-        let n0: u64 = w.q.len()
-        let lim: i64 = if left < 11 { left } else { 11 }
-        let h: u64 = 0
-        while h < w.q.len() {
-            let u: u64 = w.q[h]
-            h += 1
-            let d: i64 = w.dist[u]
-            if d > lim { break }
-            let gu: f64 = w.gain[u]
-            let k: u64 = g.off[u]
-            let e: u64 = g.off[u + 1]
-            while k < e {
-                let v: u64 = g.adj[k]
-                k += 1
-                let vv: f64 = val[v]
-                let bad: bool = g.uc[v] != 0 || g.t[v] == 5 || (g.t[v] == 2 && vv < 0.0) || ins[v] != 0 || (use_allow && allow[v] == 0)
-                if !bad {
-                    let ng: f64 = gu + vv
-                    let dv: i64 = w.dist[v]
-                    if dv < 0 {
-                        w.dist[v] = d + 1
-                        w.gain[v] = ng
-                        w.prev[v] = u
-                        w.q.push(v)
-                    } else if dv == d + 1 && ng > w.gain[v] {
-                        w.gain[v] = ng
-                        w.prev[v] = u
-                    }
+/// 찍은 노드(s)에서 lim칸까지 퍼져 나가며 거리(dist), 길에서 얻는 값(gain), 온 길(prev)을 적는다
+fn spread(g: Graph, mut w: Work, s: Vec<u64>, ins: Vec<u8>, lim: i64, val: Vec<f64>, use_allow: bool, allow: Vec<u8>) -> () {
+    let i: u64 = 0
+    while i < g.n {
+        w.dist[i] = -1
+        i += 1
+    }
+    w.q.clear()
+    for k in 0..s.len() {
+        let x: u64 = s[k]
+        w.dist[x] = 0
+        w.gain[x] = 0.0
+        w.q.push(x)
+    }
+    let h: u64 = 0
+    while h < w.q.len() {
+        let u: u64 = w.q[h]
+        h += 1
+        let d: i64 = w.dist[u]
+        if d > lim { break }
+        let gu: f64 = w.gain[u]
+        let k: u64 = g.off[u]
+        let e: u64 = g.off[u + 1]
+        while k < e {
+            let v: u64 = g.adj[k]
+            k += 1
+            let vv: f64 = val[v]
+            let bad: bool = g.uc[v] != 0 || g.t[v] == 5 || (g.t[v] == 2 && vv < 0.0) || ins[v] != 0 || (use_allow && allow[v] == 0)
+            if !bad {
+                let ng: f64 = gu + vv
+                let dv: i64 = w.dist[v]
+                if dv < 0 {
+                    w.dist[v] = d + 1
+                    w.gain[v] = ng
+                    w.prev[v] = u
+                    w.q.push(v)
+                } else if dv == d + 1 && ng > w.gain[v] {
+                    w.gain[v] = ng
+                    w.prev[v] = u
                 }
             }
         }
+    }
+}
+
+fn grow(g: Graph, mut w: Work, mut s: Vec<u64>, mut ins: Vec<u8>, left0: i64, val: Vec<f64>, use_allow: bool, allow: Vec<u8>) -> () {
+    let left: i64 = left0
+    while left > 0 {
+        spread(g, mut w, s, ins, if left < 11 { left } else { 11 }, val, use_allow, allow)
+        let n0: u64 = s.len()
         let best: u64 = g.n
         let br: f64 = -1.0
         let j: u64 = n0
@@ -215,6 +219,167 @@ fn solve(g: Graph, mut w: Work, c: Case) -> Vec<u64> {
     o
 }
 
+/// v를 뺐을 때 시작점에서 끊기는 노드를 keep에서 지우고 [끊긴 수, 끊긴 값의 합]을 돌려준다
+fn cut_at(g: Graph, start: u64, v: u64, ins: Vec<u8>, val: Vec<f64>, s: Vec<u64>, mut keep: Vec<u8>, mut q: Vec<u64>) -> f64 {
+    for i in 0..g.n {
+        keep[i] = 0
+    }
+    keep[start] = 1
+    q.clear()
+    q.push(start)
+    let h: u64 = 0
+    while h < q.len() {
+        let u: u64 = q[h]
+        h += 1
+        let k: u64 = g.off[u]
+        while k < g.off[u + 1] {
+            let a: u64 = g.adj[k]
+            k += 1
+            if ins[a] != 0 && a != v && keep[a] == 0 {
+                keep[a] = 1
+                q.push(a)
+            }
+        }
+    }
+    let sum: f64 = 0.0
+    for i in 0..s.len() {
+        if keep[s[i]] == 0 { sum += val[s[i]] }
+    }
+    sum
+}
+
+/// 노드 t에서 3칸 안에 있는 값의 합. 멀리 건너갈 만한 무리인지 본다
+fn halo(g: Graph, t: u64, val: Vec<f64>, mut seen: Vec<u8>, mut q: Vec<u64>, mut d: Vec<i64>) -> f64 {
+    q.clear()
+    q.push(t)
+    d[t] = 0
+    seen[t] = 1
+    let sum: f64 = 0.0
+    let h: u64 = 0
+    while h < q.len() {
+        let u: u64 = q[h]
+        h += 1
+        if d[u] < 3 {
+            let k: u64 = g.off[u]
+            while k < g.off[u + 1] {
+                let a: u64 = g.adj[k]
+                k += 1
+                if seen[a] == 0 && g.uc[a] == 0 && g.t[a] != 5 && g.t[a] != 2 {
+                    seen[a] = 1
+                    d[a] = d[u] + 1
+                    q.push(a)
+                    if val[a] > 2.0 { sum += val[a] }
+                }
+            }
+        }
+    }
+    for i in 0..q.len() {
+        seen[q[i]] = 0
+    }
+    sum
+}
+
+/// 가지 옮기기. 값이 낮은 가지를 통째로 떼고, 그 점수로 닿을 수 있는 먼 곳까지 건너가 본 결과 가운데 값이 큰 것 top개를 돌려준다
+fn moves(g: Graph, mut w: Work, c: Case, top: u64) -> Vec<Vec<u64>> {
+    let none: Vec<u8> = []
+    let s: Vec<u64> = [c.start]
+    for k in 0..c.from.len() {
+        s.push(c.from[k])
+    }
+    let ins: Vec<u8> = flags(g.n, s)
+    let keep: Vec<u8> = Vec.filled(g.n, 0)
+    let seen: Vec<u8> = Vec.filled(g.n, 0)
+    let hd: Vec<i64> = Vec.filled(g.n, 0)
+    let q: Vec<u64> = []
+    let hal: Vec<f64> = Vec.filled(g.n, -1.0)
+    // 크기별로(3~7, 8~15, 16~28, 29~45) 평균 값이 가장 낮은 가지 4개씩
+    let cv: Vec<u64> = Vec.filled(16, g.n)
+    let cr: Vec<f64> = Vec.filled(16, 1000000000.0)
+    for i in 1..s.len() {
+        let sum: f64 = cut_at(g, c.start, s[i], ins, c.val, s, mut keep, mut q)
+        let m: u64 = s.len() - q.len()
+        if m >= 3 && m <= 45 {
+            let b: u64 = if m < 8 { 0 } else if m < 16 { 4 } else if m < 29 { 8 } else { 12 }
+            let r: f64 = sum / m.to_f64()
+            let worst: u64 = b
+            for j in b..(b + 4) {
+                if cr[j] > cr[worst] { worst = j }
+            }
+            if r < cr[worst] {
+                cr[worst] = r
+                cv[worst] = s[i]
+            }
+        }
+    }
+    let bt: Vec<f64> = []
+    let bo: Vec<Vec<u64>> = []
+    for ci in 0..16 {
+        if cv[ci] < g.n {
+            let _ = cut_at(g, c.start, cv[ci], ins, c.val, s, mut keep, mut q)
+            let base: Vec<u64> = []
+            for i in 0..s.len() {
+                if keep[s[i]] != 0 { base.push(s[i]) }
+            }
+            let bi: Vec<u8> = flags(g.n, base)
+            let left: i64 = c.pts - (base.len().to_i64() - 1)
+            spread(g, mut w, base, bi, left, c.val, false, none)
+            // 도착지: 길에서 얻는 값이 좋은 것 6개와, 주변에 값이 모인 것 6개
+            let tv: Vec<u64> = Vec.filled(12, g.n)
+            let tr: Vec<f64> = Vec.filled(12, 0.0)
+            for i in base.len()..w.q.len() {
+                let v: u64 = w.q[i]
+                if w.dist[v] <= left && (g.t[v] == 1 || g.t[v] == 2 || g.t[v] == 4) {
+                    if hal[v] < 0.0 { hal[v] = halo(g, v, c.val, mut seen, mut q, mut hd) }
+                    let d: f64 = w.dist[v].to_f64()
+                    for z in 0..2 {
+                        let r: f64 = if z == 0 { w.gain[v] / (d + 0.6) } else { (w.gain[v] + hal[v]) / (d + 6.0) }
+                        let b: u64 = z * 6
+                        let worst: u64 = b
+                        for j in b..(b + 6) {
+                            if tr[j] < tr[worst] { worst = j }
+                        }
+                        if r > tr[worst] {
+                            tr[worst] = r
+                            tv[worst] = v
+                        }
+                    }
+                }
+            }
+            let prev: Vec<u64> = w.prev.clone()
+            for ti in 0..12 {
+                if tv[ti] < g.n {
+                    let t: Vec<u64> = base.clone()
+                    let f: Vec<u8> = flags(g.n, t)
+                    let x: u64 = tv[ti]
+                    while f[x] == 0 {
+                        f[x] = 1
+                        t.push(x)
+                        x = prev[x]
+                    }
+                    grow(g, mut w, mut t, mut f, c.pts - (t.len().to_i64() - 1), c.val, false, none)
+                    let r: f64 = total(t, c.val)
+                    let dup: bool = false
+                    let worst: u64 = 0
+                    for j in 0..bt.len() {
+                        if r > bt[j] - 0.000001 && r < bt[j] + 0.000001 { dup = true }
+                        if bt[j] < bt[worst] { worst = j }
+                    }
+                    if !dup {
+                        if bt.len() < top {
+                            bt.push(r)
+                            bo.push(t)
+                        } else if r > bt[worst] {
+                            bt[worst] = r
+                            bo[worst] = t
+                        }
+                    }
+                }
+            }
+        }
+    }
+    bo
+}
+
 fn wide(x: [u32]) -> Vec<u64> {
     let v: Vec<u64> = Vec.with_capacity<u64>(x.len())
     for k in 0..x.len() {
@@ -239,6 +404,31 @@ pub fn poe_tree(t: [u8], uc: [u8], off: [u32], adj: [u32], val: [f64], from: [u3
     (o.len() - 1).to_u32()
 }
 
+/// 지금 나무(from)에서 가지를 옮긴 후보들. out에 [개수, 노드들]을 이어 적고 후보 수를 돌려준다
+@export("poe_move")
+pub fn poe_move(t: [u8], uc: [u8], off: [u32], adj: [u32], val: [f64], from: [u32], start: u32, pts: i32, top: u32, mut out: [u32]) -> u32 {
+    let n: u64 = t.len()
+    let g: Graph = Graph { n: n, t: t.to_vec(), uc: uc.to_vec(), off: wide(off), adj: wide(adj) }
+    let c: Case = Case { its: 0, pts: pts.to_i64(), start: start.to_u64(), from: wide(from), val: val.to_vec() }
+    let w: Work = Work { dist: Vec.filled(n, 0), gain: Vec.filled(n, 0.0), prev: Vec.filled(n, 0), q: Vec.with_capacity<u64>(n), path: [] }
+    let b: Vec<Vec<u64>> = moves(g, mut w, c, top.to_u64())
+    let none: Vec<u8> = []
+    let p: u64 = 0
+    for i in 0..b.len() {
+        // 찍는 차례는 시작점에서 좋은 것부터 다시 정한다
+        let allow: Vec<u8> = flags(n, b[i])
+        let o: Vec<u64> = [c.start]
+        let f: Vec<u8> = flags(n, o)
+        grow(g, mut w, mut o, mut f, c.pts, c.val, true, allow)
+        out[p] = (o.len() - 1).to_u32()
+        for k in 1..o.len() {
+            out[p + k] = o[k].to_u32()
+        }
+        p += o.len()
+    }
+    b.len().to_u32()
+}
+
 @export("poe_root")
 pub fn root(flag: u32) -> u32 {
     if flag == 1 {
@@ -250,7 +440,7 @@ pub fn root(flag: u32) -> u32 {
         let m: [f64; 1] = [0.0]
         let r: [f64; 1] = [0.0]
         let x: [u32; 1] = [0]
-        return z + poe_run(mut m, 0, v, v, mut x, mut o, mut r)
+        return z + poe_run(mut m, 0, v, v, mut x, mut o, mut r) + poe_move(a, a, b, b, v, b, 0, 0, 0, mut o)
     }
     0
 }

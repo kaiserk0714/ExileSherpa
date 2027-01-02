@@ -1360,6 +1360,28 @@ function makeCalc(D, E) {
     AIL = { ignite: 1, poison: 2, bleed: 3, shock: 4, all: 5 },
     TID = new Map([['O|', 0]]),
     TBIT = [...TY, 'minimum', 'maximum'];
+  // 옵션 하나를 숫자 한 줄로. 같은 옵션은 한 번만 바꾼다. 계산에 안 쓰는 옵션은 null
+  const ROW = new WeakMap();
+  function rowOf(m) {
+    let w = ROW.get(m);
+    if (w !== undefined) return w;
+    const k = KID[m.k],
+      t0 = m.t ? TY.indexOf(m.t[0]) : -1;
+    if (k === undefined || (t0 < 0 && (m.k === 'conv' || m.k === 'gain' || m.k === 'gainLC'))) w = null;
+    else {
+      const v = +m.v || 0,
+        key = (m.sg ? 'S|' : 'O|') + (m.t ? [].concat(m.t).join() : '');
+      let id = TID.get(key);
+      if (id === undefined) TID.set(key, (id = TID.size));
+      w = Float64Array.of(
+        k, v, m.lo ?? v, m.hi ?? v, m.t ? TBIT.reduce((s, t, i) => s + (m.t.includes(t) ? 1 << i : 0), 0) : 0, id,
+        m.f === 'elemental' ? 6 : m.f ? TY.indexOf(m.f) + 1 : 0, AIL[m.a] || 0,
+        (m.t ? 1 : 0) + (m.sg ? 2 : 0) + (m.ec ? 4 : 0), m.ag || 0, m.rp || 0, m.gain || 0, m.cnt || 0, m.cyc || 0, t0, 0, 0
+      );
+    }
+    ROW.set(m, w);
+    return w;
+  }
   let BM = null; // 웹어셈블리 메모리에 잡아 둔 자리
   const bloodMem = () => {
     const x = E.wasm(),
@@ -1421,34 +1443,29 @@ function makeCalc(D, E) {
         !(m.nf && PF !== null && (m.nf.length === 1 ? !PF.includes(m.nf) : [...m.nf].some(z => !PF.includes(z))));
     // 옵션 목록 하나를 걸러 숫자로 적는다. Blood가 볼 필요 없는 것(레벨, 마나, 저주 여부)은 여기서 센다
     const pack = (list, cond, px) => {
-      const a = [],
+      const a = new Float64Array(list.length * MW),
         z = { lvl: 0, f: 0, i: 0, e: 0, mg: [], curse: false, lc: false, cry: [], n: 0, a, row: new Map() }; // row: 목록의 몇 번째가 몇 번째 줄인지
-      for (const [at, m] of list.entries()) {
+      for (let at = 0; at < list.length; at++) {
+        const m = list[at];
         if (!px && !keep(m, cond)) continue;
         if (m.g === 'curse' && !m.ec) z.curse = true;
         if (m.k === 'mf') z.f += m.v;
         else if (m.k === 'mi') z.i += m.v;
         else if (m.k === 'eb') z.e = 1;
-        const k = KID[m.k];
-        if (k === undefined) continue;
-        const t0 = m.t ? TY.indexOf(m.t[0]) : -1;
-        if (t0 < 0 && (m.k === 'conv' || m.k === 'gain' || m.k === 'gainLC')) continue;
+        const w = rowOf(m);
+        if (!w) continue;
+        const p0 = z.n * MW;
+        a.set(w, p0);
+        if (px) a[p0 + MC.fl] += 8;
+        if ((m.nf && m.nf.includes('a')) || (m.ns && PF !== null && !PF.includes('d'))) a[p0 + MC.fl] += 16;
+        if (m.qn > 1 && CF0 && CF0[m.q]) a[p0 + MC.v] *= m.qn;
         if (m.k === 'flatLC' || m.k === 'gainLC') z.lc = true;
-        const v = (+m.v || 0) * (m.qn > 1 && CF0 && CF0[m.q] ? m.qn : 1);
-        if (m.k === 'lvl') z.lvl += v;
-        if (m.k === 'cry') z.cry.push(m);
-        if (m.mg) z.mg.push([z.n, v, m.mg]);
-        const key = (m.sg ? 'S|' : 'O|') + (m.t ? [].concat(m.t).join() : '');
-        let id = TID.get(key);
-        if (id === undefined) TID.set(key, (id = TID.size));
-        const nd = (m.nf && m.nf.includes('a')) || (m.ns && PF !== null && !PF.includes('d'));
-        a.push(
-          k, v, m.lo ?? v, m.hi ?? v, m.t ? TBIT.reduce((s, t, i) => s + (m.t.includes(t) ? 1 << i : 0), 0) : 0, id,
-          m.f === 'elemental' ? 6 : m.f ? TY.indexOf(m.f) + 1 : 0, AIL[m.a] || 0,
-          (m.t ? 1 : 0) + (m.sg ? 2 : 0) + (m.ec ? 4 : 0) + (px ? 8 : 0) + (nd ? 16 : 0), m.ag || 0, m.rp || 0, m.gain || 0, m.cnt || 0, m.cyc || 0, t0, 0, 0
-        );
+        else if (m.k === 'lvl') z.lvl += a[p0 + MC.v];
+        else if (m.k === 'cry') z.cry.push(m);
+        if (m.mg) z.mg.push([z.n, a[p0 + MC.v], m.mg]);
         z.row.set(at, z.n++);
       }
+      z.a = a.subarray(0, z.n * MW);
       return z;
     };
     const wpn = !mini && !!(p.wt || (p.bm && W)),
@@ -1615,10 +1632,11 @@ function makeCalc(D, E) {
       tail = pack(PX, true, true),
       gl0 = r.gl || Math.max(1, GL.filter(x => x <= r.o.lv).length),
       mc = r.at3 && r.at3.mc;
-    return function calcWith(add, cond, cut) {
+    // lite: 점수만 잴 때. DPS와 감전만 돌려준다
+    return function calcWith(add, cond, cut, lite) {
       const B = (base[cond ? 1 : 0] ||= pack(L, cond));
       // 레벨·마나·저주처럼 목록 밖에서 세는 옵션을 빼면 목록부터 다시 만든다
-      if (cut && cut.some(i => L[i].g === 'curse' || L[i].mg || /^(lvl|mf|mi|eb|cry|flatLC|gainLC)$/.test(L[i].k))) return runner(r, o, W, part, L.filter((m, i) => !cut.includes(i)))(add, cond);
+      if (cut && cut.some(i => L[i].g === 'curse' || L[i].mg || /^(lvl|mf|mi|eb|cry|flatLC|gainLC)$/.test(L[i].k))) return runner(r, o, W, part, L.filter((m, i) => !cut.includes(i)))(add, cond, null, lite);
       const
         A = add && add.length ? pack(add, cond) : null,
         n = B.n + (A ? A.n : 0) + tail.n,
@@ -1626,7 +1644,7 @@ function makeCalc(D, E) {
         m = G.m;
       if (n + 20 > G.ROWS) throw new Error('옵션이 너무 많음: ' + n);
       if (G.base !== B) {
-        m.set((B.f64 ||= Float64Array.from(B.a)), 0);
+        m.set(B.a, 0);
         G.base = B;
       }
       if (cut)
@@ -1650,6 +1668,7 @@ function makeCalc(D, E) {
       G.c.set(C);
       G.l.set(level(glv));
       G.x.poe_run(G.at[0], G.ROWS * MW, n, G.at[1], C.length, G.at[2], 80, G.at[3], 120, G.at[4], G.ROWS, G.at[5], 60);
+      if (lite) return { dps: G.o[OI.dps], shk: G.o[OI.shk] };
       const O = G.o.slice(0, OW),
         v = k => O[OI[k]],
         x = {},
@@ -1941,7 +1960,7 @@ function makeCalc(D, E) {
       base = S.flatMap(s => s.L);
     let R = null;
     const from = L => (R = ps.map(p => runner(r, o, W, p, L))),
-      f = M => Math.max(...R.map(z => mix(z(M, false).dps, z(M, true).dps, 0.26)));
+      f = M => Math.max(...R.map(z => mix(z(M, false, null, true).dps, z(M, true, null, true).dps, 0.26)));
     const team = E.teamConds(r),
       can = (s, L) => E.canUse(r.P.g, s, { el: r.P.el, team, picked: L.map(q => q.s) });
     const C = D.P.filter(s => !s.L && s.T > 0 && E.fits(r.P.g, s))
@@ -2011,7 +2030,7 @@ function makeCalc(D, E) {
       p = ps[m ? m[1] : 0],
       R = runner(r, o, W, p, base),
       // add: 바탕에 더할 옵션, cut: 바탕에서 뺄 옵션의 자리
-      f = (add, cut) => kp(() => mix(shocked(R(add, false, cut)), shocked(R(add, true, cut)), 0.4)),
+      f = (add, cut) => kp(() => mix(shocked(R(add, false, cut, true)), shocked(R(add, true, cut, true)), 0.4)),
       cur = f(null);
     if (!(cur > 0)) return null;
     const sm = SMALL(r),
@@ -2064,10 +2083,11 @@ function makeCalc(D, E) {
     if (!api.surv) return null;
     const P = r.P,
       B = P._sv || (P._sv = new Map()),
+      seed = api.dfn.base(r, nodes, {}), // 문구 하나씩 더해 볼 것이므로 빌드의 문구는 한 번만 더해 둔다
       run = L => {
         r.xL = L;
         try {
-          return api.surv.run(r, nodes);
+          return api.surv.run(r, nodes, undefined, api.dfn(r, nodes, {}, null, undefined, seed));
         } finally {
           delete r.xL;
         }

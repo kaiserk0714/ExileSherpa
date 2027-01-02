@@ -2,11 +2,13 @@
 function makeDef(D, E) {
   const mid = s => s.replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, (m, a, b) => String((+a + +b) / 2)),
     PC = { Helmet: 'h', 'Body Armour': 'b', Gloves: 'g', Boots: 't', 'Weapon 2': 's' };
-  // 문구마다 몇 번째 규칙에 걸렸는지 기억해, 다음부터는 그 규칙만 본다. 규칙은 모두 문구만 보고 정해지고 맞으면 거기서 끝난다
-  // (새 규칙을 넣을 때: 맞으면 return 하는 규칙에만 ck(번호)를 붙인다. 번호는 안 겹치면 된다)
-  const HIT = new Map(),
-    TXT = [new Map(), new Map(), new Map(), new Map()];
-  const NOP = new Set(); // 생존 수치와 상관없는 줄은 한 번만 읽는다
+  // 문구 표: 문구를 처음 한 번만 규칙(rule)으로 읽어 "어느 칸에, 더하기·곱하기·정하기, 얼마"로 적어 두고, 다음부터는 그 숫자만 적용한다
+  // 규칙은 문구와 아래 SIG에 모은 빌드의 성질만 보고 정해져야 한다. 규칙이 새로운 값을 보게 되면 SIG에도 넣는다
+  const TABLE = new Map();
+  // 칸이 들어 있는 곳. 0 더하기, 1 곱하기, 2 정하기, 3 큰 값
+  const HOW = { M: 1, PX: 2, NI: 2, lcB: 2 },
+    HOWK = { 'Y.fkM': 1, 'Y.lcM': 1, 'Y.lrM': 1, 'SL.bm': 2, 'YF.lx': 0, 'YF.dg': 0, 'YF.mrM': 1, 'CO.noes': 2, 'CO.cae': 2, 'CO.stes': 2, 'CO.adef': 3 },
+    how = (o, k) => HOWK[o + '.' + k] ?? HOW[o] ?? (o === 'YF' ? 2 : 0);
   const PXS = new Set(D.PX || []);
   // 생명력 예약 비율. 같은 문구는 한 번만 읽는다
   const RSV = new Map(),
@@ -15,8 +17,9 @@ function makeDef(D, E) {
       if (v === undefined) RSV.set(l, (v = +(String(l).match(/^Reserves ([\d.]+)% of Life$/i) || [0, 0])[1]));
       return v;
     };
-  return function (r, nodes, uni, RS, dn) {
-    const Z = prep(D, E, r, nodes, r.E, uni);
+  // seed: 같은 빌드의 문구를 모두 더해 둔 상태(base가 만든다). 있으면 r.xL의 문구만 더해 이어서 계산한다. grab: 그 상태만 돌려준다
+  const dfn = function (r, nodes, uni, RS, dn, seed, grab) {
+    const Z = seed ? seed.Z : prep(D, E, r, nodes, r.E, uni);
     uni = Z.uni;
     nodes = Z.nodes;
     const P = r.P,
@@ -115,278 +118,277 @@ function makeDef(D, E) {
       let m;
       const sg = w => (w === 'reduced' || w === 'less' ? -1 : 1);
       // 규율 같은 버프: 증가를 받지 않고 최종 에너지 보호막에 더한다 (PoB EnergyShieldTotal)
-      if (ck(1) && (m = t.match(/^\+([\d.]+) to total maximum energy shield$/))) {
+      if ((m = t.match(/^\+([\d.]+) to total maximum energy shield$/))) {
         Y.esT = (Y.esT || 0) + v(m[1]);
         return 1;
       }
-      if (ck(2) && (m = t.match(/^(all|[\d.]+%) (?:of )?damage is taken from mana before life$/))) {
+      if ((m = t.match(/^(all|[\d.]+%) (?:of )?damage is taken from mana before life$/))) {
         Y.mom = (Y.mom || 0) + (m[1] === 'all' ? 100 : v(m[1].slice(0, -1)));
         return 1;
       }
-      if (ck(3) && (m = t.match(/^\+([\d.]+)% (?:chance )?to block(?: chance)?$/))) {
+      if ((m = t.match(/^\+([\d.]+)% (?:chance )?to block(?: chance)?$/))) {
         Y.bl += v(m[1]);
         return 1;
       }
-      if (ck(4) && (m = t.match(/^([\d.]+)% (increased|reduced) (?:block chance|chance to block)$/))) {
+      if ((m = t.match(/^([\d.]+)% (increased|reduced) (?:block chance|chance to block)$/))) {
         Y.blI += v(m[1]) * sg(m[2]);
         return 1;
       }
-      if (ck(5) && (m = t.match(/^\+([\d.]+)% to maximum block chance$/))) {
+      if ((m = t.match(/^\+([\d.]+)% to maximum block chance$/))) {
         Y.blM += v(m[1]);
         return 1;
       }
-      if (ck(6) && (m = t.match(/^maximum block chance is (\d+)%$/))) {
+      if ((m = t.match(/^maximum block chance is (\d+)%$/))) {
         YF.bmax = +m[1];
         return 1;
       }
-      if (ck(7) && (m = t.match(/^gain (\d+)% base chance to block from equipped shield instead/))) {
+      if ((m = t.match(/^gain (\d+)% base chance to block from equipped shield instead/))) {
         YF.bbase = +m[1];
         return 1;
       }
-      if (ck(8) && /^modifiers to maximum block chance instead apply/.test(t)) {
+      if (/^modifiers to maximum block chance instead apply/.test(t)) {
         YF.bmr = 1;
         return 1;
       }
-      if (ck(9) && (m = t.match(/^([\d.]+)% (increased|reduced) movement speed$/))) {
+      if ((m = t.match(/^([\d.]+)% (increased|reduced) movement speed$/))) {
         Y.ms += v(m[1]) * sg(m[2]);
         return 1;
       }
-      if (ck(10) && /^ignore all movement penalties from armour/.test(t)) {
+      if (/^ignore all movement penalties from armour/.test(t)) {
         YF.nop = 1;
         return 1;
       }
-      if (ck(11) && (m = t.match(/^increases movement speed by (\d+)%, plus 1% per (\d+) evasion rating, up to a maximum of (\d+)%/))) {
+      if ((m = t.match(/^increases movement speed by (\d+)%, plus 1% per (\d+) evasion rating, up to a maximum of (\d+)%/))) {
         YF.mse = [+m[1], +m[2], +m[3]];
         return 1;
       }
-      if (ck(12) && (m = t.match(/^\+([\d.]+) to (stun|ailment|stun and ailment|elemental ailment) threshold$/))) {
+      if ((m = t.match(/^\+([\d.]+) to (stun|ailment|stun and ailment|elemental ailment) threshold$/))) {
         if (/stun/.test(m[2])) Y.st += v(m[1]);
         if (/ailment/.test(m[2])) Y.ai += v(m[1]);
         return 1;
       }
-      if (ck(13) && (m = t.match(/^([\d.]+)% (increased|reduced) (stun|ailment|elemental ailment|stun and ailment|ailment and stun) threshold$/))) {
+      if ((m = t.match(/^([\d.]+)% (increased|reduced) (stun|ailment|elemental ailment|stun and ailment|ailment and stun) threshold$/))) {
         const q = v(m[1]) * sg(m[2]);
         if (/stun/.test(m[3])) Y.stI += q;
         if (/ailment/.test(m[3])) Y.aiI += q;
         return 1;
       }
-      if (ck(14) && (m = t.match(/^add ([\d.]+)% of maximum energy shield to your (stun|ailment) threshold$/))) {
+      if ((m = t.match(/^add ([\d.]+)% of maximum energy shield to your (stun|ailment) threshold$/))) {
         Y[m[2] === 'stun' ? 'esS' : 'esA'] += v(m[1]);
         return 1;
       }
-      if (ck(15) && /^modifiers which add a percentage of maximum energy shield to your stun or ailment/.test(t)) {
+      if (/^modifiers which add a percentage of maximum energy shield to your stun or ailment/.test(t)) {
         YF.thm = 1;
         return 1;
       }
-      if (ck(16) && (m = t.match(/^gain ([\d.]+)% of maximum life as extra maximum energy shield$/))) {
+      if ((m = t.match(/^gain ([\d.]+)% of maximum life as extra maximum energy shield$/))) {
         YF.lx = (YF.lx || 0) + v(m[1]);
         return 1;
       }
-      if (ck(17) && (m = t.match(/^stun threshold is based on (\d+)% of your energy shield instead of life$/))) {
+      if ((m = t.match(/^stun threshold is based on (\d+)% of your energy shield instead of life$/))) {
         YF.stes = +m[1];
         return 1;
       }
-      if (ck(18) && (m = t.match(/^gain additional (stun|ailment) threshold equal to (\d+)% of item armour on equipped armour items$/))) {
+      if ((m = t.match(/^gain additional (stun|ailment) threshold equal to (\d+)% of item armour on equipped armour items$/))) {
         (YF.ta ??= []).push([m[1], +m[2]]);
         return 1;
       }
-      if (ck(19) && (m = t.match(/^gain (\d+)% of evasion rating as extra ailment threshold$/))) {
+      if ((m = t.match(/^gain (\d+)% of evasion rating as extra ailment threshold$/))) {
         YF.eva = +m[1];
         return 1;
       }
-      if (ck(20) && (m = t.match(/^gain (stun|ailment) threshold equal to the lowest of evasion and armour on your (helmet|boots)$/))) {
+      if ((m = t.match(/^gain (stun|ailment) threshold equal to the lowest of evasion and armour on your (helmet|boots)$/))) {
         (YF.lo ??= []).push([m[1], m[2] === 'helmet' ? 'h' : 't']);
         return 1;
       }
-      if (ck(21) && /^elemental ailment threshold is increased by uncapped chaos resistance$/.test(t)) {
+      if (/^elemental ailment threshold is increased by uncapped chaos resistance$/.test(t)) {
         YF.acr = 1;
         return 1;
       }
       // 보호막 재충전 속도와 시작 (조건 없는 옵션만. 변신 중, 기절했을 때 같은 조건부는 넣지 않는다)
-      if (ck(22) && (m = t.match(/^([\d.]+)% (increased|reduced) energy shield recharge rate$/))) {
+      if ((m = t.match(/^([\d.]+)% (increased|reduced) energy shield recharge rate$/))) {
         Y.rcI += v(m[1]) * sg(m[2]);
         return 1;
       }
-      if (ck(23) && (m = t.match(/^([\d.]+)% (faster|slower) start of energy shield recharge$/))) {
+      if ((m = t.match(/^([\d.]+)% (faster|slower) start of energy shield recharge$/))) {
         Y.rcF += v(m[1]) * (m[2] === 'faster' ? 1 : -1);
         return 1;
       }
-      if (ck(24) && (m = t.match(/^-([\d.]+) seconds? to base energy shield recharge delay$/))) {
+      if ((m = t.match(/^-([\d.]+) seconds? to base energy shield recharge delay$/))) {
         Y.rcD += v(m[1]);
         return 1;
       }
-      if (ck(25) && (m = t.match(/^your base energy shield recharge delay is ([\d.]+) seconds$/))) {
+      if ((m = t.match(/^your base energy shield recharge delay is ([\d.]+) seconds$/))) {
         YF.rcB = +m[1];
         return 1;
       }
-      if (ck(26) && /^energy shield does not recharge$|^life recharges instead of energy shield$/.test(t)) {
+      if (/^energy shield does not recharge$|^life recharges instead of energy shield$/.test(t)) {
         YF.norc = 1;
         return 1;
       }
       // 생명력 플라스크 (조건 없는 옵션만)
-      if (ck(27) && (m = t.match(/^([\d.]+)% (increased|reduced) life (?:and mana )?recovery from flasks$/))) {
+      if ((m = t.match(/^([\d.]+)% (increased|reduced) life (?:and mana )?recovery from flasks$/))) {
         Y.fkL += v(m[1]) * sg(m[2]);
         return 1;
       }
-      if (ck(28) && (m = t.match(/^([\d.]+)% (more|less) (?:life )?recovery from flasks$|^([\d.]+)% less life flask recovery$/))) {
+      if ((m = t.match(/^([\d.]+)% (more|less) (?:life )?recovery from flasks$|^([\d.]+)% less life flask recovery$/))) {
         Y.fkM *= 1 + ((m[2] === 'more' ? 1 : -1) * (m[1] || m[3])) / 100;
         return 1;
       }
-      if (ck(29) && (m = t.match(/^([\d.]+)% (increased|reduced) (?:life flask|flask|flask and charm) charges gained$/))) {
+      if ((m = t.match(/^([\d.]+)% (increased|reduced) (?:life flask|flask|flask and charm) charges gained$/))) {
         Y.fkC += v(m[1]) * sg(m[2]);
         return 1;
       }
-      if (ck(30) && (m = t.match(/^([\d.]+)% reduced flask charges used$/))) {
+      if ((m = t.match(/^([\d.]+)% reduced flask charges used$/))) {
         Y.fkU += v(m[1]);
         return 1;
       }
-      if (ck(31) && (m = t.match(/^([\d.]+)% chance for flasks you use to not consume charges$/))) {
+      if ((m = t.match(/^([\d.]+)% chance for flasks you use to not consume charges$/))) {
         Y.fkN += v(m[1]);
         return 1;
       }
-      if (ck(32) && (m = t.match(/^(?:life )?flasks gain ([\d.]+) charges per second$/))) {
+      if ((m = t.match(/^(?:life )?flasks gain ([\d.]+) charges per second$/))) {
         Y.fkG += v(m[1]);
         return 1;
       }
-      if (ck(33) && /^cannot use life flasks$/.test(t)) {
+      if (/^cannot use life flasks$/.test(t)) {
         YF.nofk = 1;
         return 1;
       }
-      if (ck(34) && /^life recovery from flasks also applies to energy shield$/.test(t)) {
+      if (/^life recovery from flasks also applies to energy shield$/.test(t)) {
         YF.fkE = 1;
         return 1;
       }
-      if (ck(35) && (m = t.match(/^\+?([\d.]+) life regeneration per second$/))) {
+      if ((m = t.match(/^\+?([\d.]+) life regeneration per second$/))) {
         Y.rg += v(m[1]);
         return 1;
       }
-      if (ck(36) && (m = t.match(/^regenerate ([\d.]+)% of maximum life per second$/))) {
+      if ((m = t.match(/^regenerate ([\d.]+)% of maximum life per second$/))) {
         Y.rgP += +m[1] * sc;
         return 1;
       }
-      if (ck(37) && (m = t.match(/^lose ([\d.]+)% of maximum life per second$/))) {
+      if ((m = t.match(/^lose ([\d.]+)% of maximum life per second$/))) {
         YF.dg = (YF.dg || 0) + +m[1];
         return 1;
       }
-      if (ck(38) && (m = t.match(/^regenerate ([\d.]+) life per second per maximum energy shield$/))) {
+      if ((m = t.match(/^regenerate ([\d.]+) life per second per maximum energy shield$/))) {
         YF.rgE = +m[1];
         return 1;
       }
-      if (ck(39) && (m = t.match(/^regenerate ([\d.]+) life per second for every (\d+) intelligence$/))) {
+      if ((m = t.match(/^regenerate ([\d.]+) life per second for every (\d+) intelligence$/))) {
         YF.rgN = [+m[1], +m[2]];
         return 1;
       }
-      if (ck(40) && (m = t.match(/^([\d.]+)% (increased|reduced) (?:life regeneration|life recovery) rate$/))) {
+      if ((m = t.match(/^([\d.]+)% (increased|reduced) (?:life regeneration|life recovery) rate$/))) {
         Y.rgI += v(m[1]) * sg(m[2]);
         return 1;
       }
-      if (ck(41) && (m = t.match(/^([\d.]+)% (increased|reduced) (life and )?mana regeneration rate$/))) {
+      if ((m = t.match(/^([\d.]+)% (increased|reduced) (life and )?mana regeneration rate$/))) {
         const q = v(m[1]) * sg(m[2]);
         Y.mrI += q;
         if (m[3]) Y.rgI += q;
         return 1;
       }
       // 고유에 많은 생존 문구. 점수(makeSurv)에만 쓴다
-      if (ck(101) && (m = t.match(/^gain deflection rating equal to ([\d.]+)% of (evasion rating|armour)$/))) {
+      if ((m = t.match(/^gain deflection rating equal to ([\d.]+)% of (evasion rating|armour)$/))) {
         Y[m[2] === 'armour' ? 'dfA' : 'dfE'] += v(m[1]);
         return 1;
       }
-      if (ck(102) && (m = t.match(/^\+([\d.]+) to deflection rating$/))) {
+      if ((m = t.match(/^\+([\d.]+) to deflection rating$/))) {
         Y.dfF += v(m[1]);
         return 1;
       }
-      if (ck(103) && (m = t.match(/^([\d.]+)% (increased|reduced) deflection rating$/))) {
+      if ((m = t.match(/^([\d.]+)% (increased|reduced) deflection rating$/))) {
         Y.dfI += v(m[1]) * sg(m[2]);
         return 1;
       }
-      if (ck(104) && (m = t.match(/^(?:([+-][\d.]+)% to amount of damage prevented by deflection|prevent \+?([\d.]+)% of damage from deflected hits)$/))) {
+      if ((m = t.match(/^(?:([+-][\d.]+)% to amount of damage prevented by deflection|prevent \+?([\d.]+)% of damage from deflected hits)$/))) {
         Y.dfP += +(m[1] || m[2]);
         return 1;
       }
-      if (ck(105) && (m = t.match(/^([\d.]+)% less damage taken if you have not been hit recently$/))) {
+      if ((m = t.match(/^([\d.]+)% less damage taken if you have not been hit recently$/))) {
         Y.ls += +m[1];
         return 1;
       }
-      if (ck(106) && (m = t.match(/^([\d.]+)% of damage taken recouped as life$/))) {
+      if ((m = t.match(/^([\d.]+)% of damage taken recouped as life$/))) {
         Y.rcp += v(m[1]);
         return 1;
       }
-      if (ck(107) && (m = t.match(/^([\d.]+)% chance to avoid (physical|fire|cold|lightning|chaos|all) damage from hits$/))) {
+      if ((m = t.match(/^([\d.]+)% chance to avoid (physical|fire|cold|lightning|chaos|all) damage from hits$/))) {
         const i = ['physical', 'fire', 'cold', 'lightning', 'chaos'].indexOf(m[2]);
         for (let j = 0; j < 5; j++) if (i < 0 || i === j) Y.avo[j] += v(m[1]);
         return 1;
       }
-      if (ck(108) && /^evasion rating is doubled if you have not been hit recently$/.test(t)) {
+      if (/^evasion rating is doubled if you have not been hit recently$/.test(t)) {
         YF.ev2 = 1;
         return 1;
       }
       // 생명력 흡수 (PoB ModParser 610~619, 2533~2537, 2861~2933)
-      if (ck(109) && (m = t.match(/^leech(?:es)? ([\d.]+)% of (physical|fire|cold|lightning|chaos|elemental) (?:attack )?damage as life$/))) {
+      if ((m = t.match(/^leech(?:es)? ([\d.]+)% of (physical|fire|cold|lightning|chaos|elemental) (?:attack )?damage as life$/))) {
         Y.lc.attack[m[2]] = (Y.lc.attack[m[2]] || 0) + v(m[1]);
         return 1;
       }
-      if (ck(110) && (m = t.match(/^([\d.]+)% of spell damage leeched as life$/))) {
+      if ((m = t.match(/^([\d.]+)% of spell damage leeched as life$/))) {
         Y.lc.spell.all = (Y.lc.spell.all || 0) + v(m[1]);
         return 1;
       }
-      if (ck(111) && (m = t.match(/^([\d.]+)% (increased|reduced|more|less) amount of life leeched$/))) {
+      if ((m = t.match(/^([\d.]+)% (increased|reduced|more|less) amount of life leeched$/))) {
         if (/more|less/.test(m[2])) Y.lcM *= 1 + (m[1] * sg(m[2])) / 100;
         else Y.lcI += v(m[1]) * sg(m[2]);
         return 1;
       }
-      if (ck(112) && (m = t.match(/^leech life ([\d.]+)% (faster|slower|more quickly|less quickly)$/))) {
+      if ((m = t.match(/^leech life ([\d.]+)% (faster|slower|more quickly|less quickly)$/))) {
         const q = /slower|less/.test(m[2]) ? -1 : 1;
         if (/quickly/.test(m[2])) Y.lrM *= 1 + (m[1] * q) / 100;
         else Y.lrI += v(m[1]) * q;
         return 1;
       }
-      if (ck(113) && (m = t.match(/^(?:life )?leech recovers based on (?:your )?(fire|cold|lightning|chaos|elemental) damage (as well as|instead of) physical damage$/))) {
+      if ((m = t.match(/^(?:life )?leech recovers based on (?:your )?(fire|cold|lightning|chaos|elemental) damage (as well as|instead of) physical damage$/))) {
         for (const z of m[1] === 'elemental' ? ['fire', 'cold', 'lightning'] : [m[1]]) Y.lcB[z] = 1;
         if (m[2] === 'instead of') YF.lcP = 1;
         return 1;
       }
-      if (ck(114) && /^life leech is converted to energy shield leech$/.test(t)) {
+      if (/^life leech is converted to energy shield leech$/.test(t)) {
         YF.lcE = 1;
         return 1;
       }
-      if (ck(115) && (m = t.match(/^gain ([\d.]+) life per enemy hit with attacks$/))) {
+      if ((m = t.match(/^gain ([\d.]+) life per enemy hit with attacks$/))) {
         Y.loh += v(m[1]);
         return 1;
       }
-      if (ck(116) && /^cannot recover life other than from leech$/.test(t)) {
+      if (/^cannot recover life other than from leech$/.test(t)) {
         YF.olk = 1;
         return 1;
       }
-      if (ck(42) && /^no inherent mana regeneration$/.test(t)) {
+      if (/^no inherent mana regeneration$/.test(t)) {
         YF.nmr = 1;
         return 1;
       }
-      if (ck(43) && (m = t.match(/^regenerate mana equal to ([\d.]+)% of maximum life per second$/))) {
+      if ((m = t.match(/^regenerate mana equal to ([\d.]+)% of maximum life per second$/))) {
         Y.mrL += +m[1];
         return 1;
       }
-      if (ck(44) && (m = t.match(/^lose ([\d.]+)% of maximum mana per second$/))) {
+      if ((m = t.match(/^lose ([\d.]+)% of maximum mana per second$/))) {
         Y.mrX += +m[1];
         return 1;
       }
-      if (ck(45) && (m = t.match(/^skills have \+(\d+) to rage cost$/))) {
+      if ((m = t.match(/^skills have \+(\d+) to rage cost$/))) {
         Y.rage += +m[1];
         return 1;
       }
-      if (ck(46) && /^skills cost divinity instead of mana or life$/.test(t)) {
+      if (/^skills cost divinity instead of mana or life$/.test(t)) {
         YF.dv = 1;
         return 1;
       }
-      if (ck(47) && /^you have no life regeneration$/.test(t)) {
+      if (/^you have no life regeneration$/.test(t)) {
         YF.nor = 1;
         return 1;
       }
-      if (ck(48) && /^life regeneration is applied to energy shield instead$/.test(t)) {
+      if (/^life regeneration is applied to energy shield instead$/.test(t)) {
         YF.zo = 1;
         return 1;
       }
       if (
-        ck(49) &&
         (m = t.match(
           /^([\d.]+)% (increased|reduced) (mana |life )?cost efficiency(?: of (attacks|spells|channelling skills|marks|curses|skills used by totems))?$/
         ))
@@ -394,87 +396,135 @@ function makeDef(D, E) {
         if (tagOk(m[4])) Y.ce[(m[3] || 'all').trim()] += v(m[1]) * sg(m[2]);
         return 1;
       }
-      if (ck(50) && (m = t.match(/^([\d.]+)% (increased|reduced) (mana |life )?cost of (skills|attacks|spells)$/))) {
+      if ((m = t.match(/^([\d.]+)% (increased|reduced) (mana |life )?cost of (skills|attacks|spells)$/))) {
         if (m[4] === 'skills' || tagOk(m[4])) Y.ci[(m[3] || 'all').trim()] += v(m[1]) * sg(m[2]);
         return 1;
       }
-      if (ck(51) && (m = t.match(/^([\d.]+)% of (skill|spell) mana costs? converted to life costs?$/))) {
+      if ((m = t.match(/^([\d.]+)% of (skill|spell) mana costs? converted to life costs?$/))) {
         if (m[2] === 'skill' || k0.spell) Y.hy += v(m[1]);
         return 1;
       }
-      if (ck(52) && /^skill mana costs converted to life costs$/.test(t)) {
+      if (/^skill mana costs converted to life costs$/.test(t)) {
         YF.bm = 1;
         return 1;
       }
-      if (ck(53) && /^skills gain a base life cost equal to base mana cost$/.test(t)) {
+      if (/^skills gain a base life cost equal to base mana cost$/.test(t)) {
         Y.add += 100;
         return 1;
       }
-      if (ck(54) && (m = t.match(/^skills gain ([\d.]+)% of mana cost as extra life cost$/))) {
+      if ((m = t.match(/^skills gain ([\d.]+)% of mana cost as extra life cost$/))) {
         Y.add += +m[1];
         return 1;
       }
-      if (ck(55) && /^mana costs are doubled$/.test(t)) {
+      if (/^mana costs are doubled$/.test(t)) {
         YF.md = 1;
         return 1;
       }
-      if (ck(56) && (m = t.match(/^(attacks|non-channelling spells) cost an additional ([\d.]+)% of your maximum (mana|life)$/))) {
+      if ((m = t.match(/^(attacks|non-channelling spells) cost an additional ([\d.]+)% of your maximum (mana|life)$/))) {
         if (m[1] === 'attacks' ? k0.attack : k0.spell && !gst.includes('Channel')) Y[m[3] === 'mana' ? 'pm' : 'pl'] += +m[2];
         return 1;
       }
       return 0;
     }
-    let HI = -1,
-      CU = 0;
-    const ck = i => (HI < 0 ? ((CU = i), true) : i === HI);
     // 비교하기 좋게 다듬은 문구. PoB가 읽지 않는 문구는 null
-    const text = raw => {
-      const C = TXT[(P.ci ? 1 : 0) + (P.lowL ? 2 : 0)];
-      let t = C.get(raw);
-      if (t === undefined) {
-        t = PXS.has(String(raw).toLowerCase().replace(/[+-]?\d+(?:\.\d+)?/g, '#'))
-          ? null
-          : mid(raw)
-              .toLowerCase()
-              .replace(P.ci ? / (when|while) on full life$/ : /$^/, '')
-              .replace(P.lowL ? / (when|while) on low life$/ : /$^/, '');
-        C.set(raw, t);
+    const text = raw =>
+      PXS.has(raw.toLowerCase().replace(/[+-]?\d+(?:\.\d+)?/g, '#'))
+        ? null
+        : mid(raw)
+            .toLowerCase()
+            .replace(P.ci ? / (when|while) on full life$/ : /$^/, '')
+            .replace(P.lowL ? / (when|while) on low life$/ : /$^/, '');
+    // 규칙이 값을 적는 곳 전부
+    const BOX = { F, I, M, A, AP, SL, PX, NI, Y, YF, CO, ci: Y.ci, ce: Y.ce, avo: Y.avo, lcA: Y.lc.attack, lcS: Y.lc.spell, lcB: Y.lcB, ae: CO.ae, gf: CO.gf, tk0: CO.tka[0], tk1: CO.tka[1], tk2: CO.tka[2], tk3: CO.tka[3], tk4: CO.tka[4] },
+      LIST = { whE, PL, PB, cond };
+    let tab = null;
+    // 문구 하나를 읽어 적용할 일로 바꾼다. 모든 칸을 비우고 규칙을 돌려 무엇이 달라졌는지 본 뒤 되돌린다
+    function learn(raw0, sc) {
+      const t0 = String(raw0),
+        raw = P.sur ? t0.replace(/ while surrounded$/i, '') : t0, // 포위 판정은 DPS 계산(PoB SurroundedMinimum)과 같다
+        t = text(raw),
+        ops = [];
+      if (/^Grants Skill: Demon Form$/i.test(t0)) ops.push(['YF', 'dfm', 2, 1]);
+      if (t === null) return ops.length ? { ops } : null;
+      // 마석 애호가: 끼운 보조 젬의 색깔 수로 켜진다
+      const g = t.match(/^(.*) if you have at least (\d+) (red|green|blue) support gems socketed$/);
+      if (g) return { ops, gem: [{ red: 1, green: 2, blue: 3 }[g[3]], +g[2], g[1]] };
+      const old = {},
+        oldL = {},
+        k9 = [...K],
+        am = AM,
+        ib = IB;
+      for (const o in BOX) {
+        old[o] = { ...BOX[o] };
+        for (const k in BOX[o]) {
+          if (typeof BOX[o][k] === 'object') continue;
+          if (/^(SL|NI|YF|lcA|lcS|lcB)$/.test(o) || (o === 'Y' && (k === 'esT' || k === 'mom'))) delete BOX[o][k];
+          else BOX[o][k] = [0, 1, NaN, 0][how(o, k)];
+        }
+        if (o === 'YF') for (const k in YF) delete YF[k];
       }
-      return t;
-    };
-    function line(raw, sc) {
-      if (/^Grants Skill: Demon Form$/i.test(raw)) YF.dfm = 1;
-      if (P.sur) raw = String(raw).replace(/ while surrounded$/i, ''); // 포위 판정은 DPS 계산(PoB SurroundedMinimum)과 같다
-      if (NOP.has(raw)) return;
-      const t = text(raw);
-      if (t === null) return;
-      const h0 = HI,
-        c0 = CU,
-        known = HIT.get(t);
-      HI = known ?? -1;
-      CU = 0;
+      for (const o in LIST) oldL[o] = LIST[o].splice(0);
+      K.clear();
+      AM = 1;
+      IB = 0;
       rule(t, raw, sc);
-      if (known === undefined) HIT.set(t, CU);
-      HI = h0;
-      CU = c0;
+      for (const o in BOX)
+        for (const k in BOX[o]) {
+          const v = BOX[o][k],
+            h = how(o, k);
+          if (o === 'YF' && (k === 'ta' || k === 'lo')) ops.push([o, k, 4, v]);
+          else if (o !== 'YF' && typeof v === 'object') continue;
+          else if (h === 2 ? v === v : v !== (h === 1 ? 1 : 0)) ops.push([o, k, h, v]);
+        }
+      for (const o in LIST) for (const v of LIST[o]) ops.push([o, 0, 5, v]);
+      for (const v of K) ops.push(['K', 0, 6, v]);
+      if (AM !== 1) ops.push(['', 0, 7, AM]);
+      if (IB) ops.push(['', 0, 8, IB]);
+      for (const o in BOX) {
+        for (const k in BOX[o]) if (!(k in old[o])) delete BOX[o][k];
+        Object.assign(BOX[o], old[o]);
+      }
+      for (const o in LIST) LIST[o].splice(0, 1e9, ...oldL[o]);
+      K.clear();
+      for (const v of k9) K.add(v);
+      AM = am;
+      IB = ib;
+      return ops.length ? { ops } : null;
+    }
+    function line(raw, sc) {
+      const T = tab[sc === 1 ? 0 : 1];
+      let e = T.get(raw);
+      if (e === undefined) T.set(raw, (e = learn(raw, sc)));
+      if (e) apply(e, sc);
+    }
+    function apply(e, sc) {
+      for (const [o, k, h, v] of e.ops) {
+        const b = BOX[o];
+        if (h === 0) b[k] = (b[k] || 0) + v;
+        else if (h === 1) b[k] = (b[k] ?? 1) * v;
+        else if (h === 2) b[k] = v;
+        else if (h === 3) b[k] = Math.max(b[k], v);
+        else if (h === 4) (b[k] ??= []).push(...v);
+        else if (h === 5) LIST[o].push(v);
+        else if (h === 6) K.add(v);
+        else if (h === 7) AM *= v;
+        else IB = v;
+      }
+      if (e.gem) {
+        const [c, n, l] = e.gem,
+          G = [r.U ? [...r.U.main, ...(r.U.lin || [])] : [], ...[...(r.F || []), ...((r.S && r.S.use) || [])].map(z => [...(z.sup || []), ...(z.lin || [])])];
+        if (G.flat().filter(z => z.s && z.s.c === c).length >= n) line(l, sc);
+      }
     }
     function rule(t, raw, sc) {
       let m;
-      // 마석 애호가: 끼운 보조 젬의 색깔 수로 켜진다
-      if (ck(57) && (m = t.match(/^(.*) if you have at least (\d+) (red|green|blue) support gems socketed$/))) {
-        const c = { red: 1, green: 2, blue: 3 }[m[3]],
-          G = [r.U ? [...r.U.main, ...(r.U.lin || [])] : [], ...[...(r.F || []), ...((r.S && r.S.use) || [])].map(z => [...(z.sup || []), ...(z.lin || [])])];
-        if (G.flat().filter(z => z.s && z.s.c === c).length >= +m[2]) line(m[1], sc);
-        return;
-      }
       const v = x => (sc === 1 ? +x : Math.trunc(+x * sc));
-      if (ck(58) && (m = t.match(/^(.*?) per (?:(\d+) )?(strength|dexterity|intelligence|maximum life)$/))) {
+      if ((m = t.match(/^(.*?) per (?:(\d+) )?(strength|dexterity|intelligence|maximum life)$/))) {
         PL.push([m[1], +m[2] || 1, m[3]]);
         return;
       }
       // 부위 방어력에 비례하는 옵션: 투구 방어도 8당 보호막 +1 등
       if (
-        ck(59) &&
         (m = t.match(
           /^\+(\d+) to (maximum energy shield|armour|evasion rating|maximum life|maximum mana) per (\d+) (?:item )?(armour|energy shield|evasion|evasion rating) on equipped (helmet|body armour|gloves|boots)$/
         ))
@@ -488,153 +538,150 @@ function makeDef(D, E) {
         ]);
         return;
       }
-      if (ck(60) && /^evasion rating from equipped helmet, gloves and boots is doubled$/.test(t)) {
+      if (/^evasion rating from equipped helmet, gloves and boots is doubled$/.test(t)) {
         PX.h = PX.g = PX.t = 2;
         return;
       }
-      if (ck(61) && /^evasion rating from equipped body armour is halved$/.test(t)) {
+      if (/^evasion rating from equipped body armour is halved$/.test(t)) {
         PX.b = 0.5;
         return;
       }
-      if (ck(62) && (m = t.match(/^([\d.]+)% less (armour and evasion rating|armour|evasion rating|attributes)$/))) {
+      if ((m = t.match(/^([\d.]+)% less (armour and evasion rating|armour|evasion rating|attributes)$/))) {
         const k = 1 - m[1] / 100;
         if (m[2] === 'attributes') AM *= k;
         else for (const z of m[2].split(' and ')) M[KN[z]] *= k;
         return;
       }
-      if (ck(63) && /^inherent bonuses gained from attributes are doubled$/.test(t)) {
+      if (/^inherent bonuses gained from attributes are doubled$/.test(t)) {
         IB = 2;
         return;
       }
-      if (ck(64) && (m = t.match(/^-(\d+) to all attributes per level$/))) {
+      if ((m = t.match(/^-(\d+) to all attributes per level$/))) {
         for (const z in A) A[z] -= m[1] * r.o.lv;
         return;
       }
-      if (ck(65) && (m = t.match(/^\+([\d.]+) to armour and evasion rating$/))) {
+      if ((m = t.match(/^\+([\d.]+) to armour and evasion rating$/))) {
         F.ar += v(m[1]);
         F.ev += v(m[1]);
         return;
       }
-      if (ck(66) && (m = t.match(/^([\d.]+)% increased maximum life, mana and energy shield$/))) {
+      if ((m = t.match(/^([\d.]+)% increased maximum life, mana and energy shield$/))) {
         for (const z of ['life', 'mana', 'es']) I[z] += v(m[1]);
         return;
       }
-      if (ck(67) && (m = t.match(/^([\d.]+)% of maximum life converted to energy shield$/))) {
+      if ((m = t.match(/^([\d.]+)% of maximum life converted to energy shield$/))) {
         CO.les += +m[1];
         return;
       }
-      if (ck(68) && (m = t.match(/^gain ([\d.]+)% of (evasion rating as extra armour|maximum mana as armour|maximum mana as extra maximum energy shield|maximum life as extra maximum runic ward)$/))) {
+      if ((m = t.match(/^gain ([\d.]+)% of (evasion rating as extra armour|maximum mana as armour|maximum mana as extra maximum energy shield|maximum life as extra maximum runic ward)$/))) {
         CO[/^ev/.test(m[2]) ? 'evar' : /life/.test(m[2]) ? 'lwd' : /shield/.test(m[2]) ? 'mes' : 'mar'] += +m[1];
         return;
       }
-      if (ck(69) && (m = t.match(/^your maximum energy shield is equal to ([\d.]+)% of your strength$/))) {
+      if ((m = t.match(/^your maximum energy shield is equal to ([\d.]+)% of your strength$/))) {
         CO.stes = +m[1];
         return;
       }
-      if (ck(70) && /^cannot have energy shield$/.test(t)) {
+      if (/^cannot have energy shield$/.test(t)) {
         CO.noes = 1;
         return;
       }
-      if (ck(71) && /^cannot block$/.test(t)) {
+      if (/^cannot block$/.test(t)) {
         YF.nob = 1;
         return;
       }
-      if (ck(72) && /^physical damage reduction from armour is based on your combined armour and evasion rating$/.test(t)) {
+      if (/^physical damage reduction from armour is based on your combined armour and evasion rating$/.test(t)) {
         CO.cae = 1;
         return;
       }
       // 방어도가 원소 피해에도 적용 (PoB ModParser 2690~2715, ArmourAppliesTo...DamageTaken)
-      if (ck(73) && (m = t.match(/^\+?([\d.]+)% of armour (?:also )?applies to (elemental|fire|cold|lightning) damage(?: taken from hits)?$/))) {
+      if ((m = t.match(/^\+?([\d.]+)% of armour (?:also )?applies to (elemental|fire|cold|lightning) damage(?: taken from hits)?$/))) {
         for (const i of m[2] === 'elemental' ? [0, 1, 2] : [['fire', 'cold', 'lightning'].indexOf(m[2])]) CO.ae[i] += v(m[1]);
         return;
       }
-      if (ck(74) && (m = t.match(/^armour (?:also )?applies to (elemental|fire|cold|lightning) damage(?: taken from hits)?$/))) {
+      if ((m = t.match(/^armour (?:also )?applies to (elemental|fire|cold|lightning) damage(?: taken from hits)?$/))) {
         for (const i of m[1] === 'elemental' ? [0, 1, 2] : [['fire', 'cold', 'lightning'].indexOf(m[1])]) CO.ae[i] += 100 * sc;
         return;
       }
       // 받는 피해 전환 (PoB ModParser 'x% of y damage taken as z damage')
-      if (ck(75) && (m = t.match(/^([\d.]+)% of (physical|fire|cold|lightning|chaos|elemental) damage (?:from hits )?(?:is )?taken as (physical|fire|cold|lightning|chaos) damage$/))) {
+      if ((m = t.match(/^([\d.]+)% of (physical|fire|cold|lightning|chaos|elemental) damage (?:from hits )?(?:is )?taken as (physical|fire|cold|lightning|chaos) damage$/))) {
         const TI = ['physical', 'fire', 'cold', 'lightning', 'chaos'],
           S = m[2] === 'elemental' ? [1, 2, 3] : [TI.indexOf(m[2])];
         for (const i of S) CO.tka[i][TI.indexOf(m[3])] += v(m[1]);
         return;
       }
       // 생명력 예약 (PoB ModParser 'reserves N% of life' → ExtraLifeReserved)
-      if (ck(76) && (m = t.match(/^reserves ([\d.]+)% of life$/))) {
+      if ((m = t.match(/^reserves ([\d.]+)% of life$/))) {
         CO.lrv += v(m[1]);
         return;
       }
       // 플라스크 회복량만큼 수호 (PoB CalcPerform 1870 addFlaskGuard, GuardFrom...FlaskRecovery)
-      if (ck(77) && (m = t.match(/^using a (life|mana) flask grants guard equal to ([\d.]+)% of (?:the )?flask's recovery amount/))) {
+      if ((m = t.match(/^using a (life|mana) flask grants guard equal to ([\d.]+)% of (?:the )?flask's recovery amount/))) {
         CO.gf[m[1] === 'life' ? 0 : 1] += v(m[2]);
         return;
       }
       // 방어도의 N%로 방어 (PoB ModParser 2802~2816, ArmourDefense MAX). 확률형은 PoB 기본(최소) 계산처럼 100% 이상일 때만
-      if (ck(78) && (m = t.match(/^defend with ([\d.]+)% of armour(?: during effect)?$/))) {
+      if ((m = t.match(/^defend with ([\d.]+)% of armour(?: during effect)?$/))) {
         CO.adef = Math.max(CO.adef, +m[1] - 100);
         return;
       }
-      if (ck(79) && (m = t.match(/^([\d.]+)% chance to defend with (?:([\d.]+)% of|double) armour$/))) {
+      if ((m = t.match(/^([\d.]+)% chance to defend with (?:([\d.]+)% of|double) armour$/))) {
         if (+m[1] * sc >= 100) CO.adef = Math.max(CO.adef, m[2] ? +m[2] - 100 : 100);
         return;
       }
-      if (ck(80) && (m = t.match(/^([\d.]+)% additional physical damage reduction$/))) {
+      if ((m = t.match(/^([\d.]+)% additional physical damage reduction$/))) {
         CO.pdr += v(m[1]);
         return;
       }
-      if (ck(81) && (m = t.match(/^([\d.]+)% increased runic ward$/))) {
+      if ((m = t.match(/^([\d.]+)% increased runic ward$/))) {
         I.wd += v(m[1]);
         return;
       }
-      if (ck(82) && (m = t.match(/^([\d.]+)% less mana (?:regeneration|recovery) rate$/))) {
+      if ((m = t.match(/^([\d.]+)% less mana (?:regeneration|recovery) rate$/))) {
         YF.mrM = (YF.mrM ?? 1) * (1 - m[1] / 100);
         return;
       }
-      if (ck(83) && (m = t.match(/^gain no inherent bonus from (strength|dexterity|intelligence)$/))) {
+      if ((m = t.match(/^gain no inherent bonus from (strength|dexterity|intelligence)$/))) {
         NI[m[1].slice(0, 3)] = 1;
         return;
       }
       if (xl(t, v, sc)) return;
-      if (ck(84) && /^(minions|allies|totems|companions|enemies|bonded|overgrown|regenerate|recover|leech)/.test(t)) {
-        if (!/on (full|low) life/i.test(raw)) NOP.add(raw);
+      if (/^(minions|allies|totems|companions|enemies|bonded|overgrown|regenerate|recover|leech)/.test(t)) {
         return;
       }
-      if (ck(85) && (m = t.match(/^([+-][\d.]+) to (strength|dexterity|intelligence)(?: and (strength|dexterity|intelligence))?$/))) {
+      if ((m = t.match(/^([+-][\d.]+) to (strength|dexterity|intelligence)(?: and (strength|dexterity|intelligence))?$/))) {
         for (const z of [m[2], m[3]]) if (z) A[z.slice(0, 3)] += v(m[1]);
         return;
       }
-      if (ck(86) && (m = t.match(/^([\d.]+)% (increased|reduced) (strength|dexterity|intelligence|attributes)$/))) {
+      if ((m = t.match(/^([\d.]+)% (increased|reduced) (strength|dexterity|intelligence|attributes)$/))) {
         for (const z of m[3] === 'attributes' ? ['str', 'dex', 'int'] : [m[3].slice(0, 3)]) AP[z] += v(m[1]) * (m[2] === 'reduced' ? -1 : 1);
         return;
       }
-      if (ck(87) && (m = t.match(/^\+([\d.]+) to all attributes$/))) {
+      if ((m = t.match(/^\+([\d.]+) to all attributes$/))) {
         A.str += v(m[1]);
         A.dex += v(m[1]);
         A.int += v(m[1]);
         return;
       }
-      if (ck(88) && (m = t.match(/^([+-])([\d.]+) to maximum (life|mana|energy shield|runic ward)$/))) {
+      if ((m = t.match(/^([+-])([\d.]+) to maximum (life|mana|energy shield|runic ward)$/))) {
         F[KN[m[3]]] += v(m[2]) * (m[1] === '-' ? -1 : 1);
         return;
       }
-      if (ck(89) && (m = t.match(/^\+([\d.]+) to (armour|evasion rating)$/))) {
+      if ((m = t.match(/^\+([\d.]+) to (armour|evasion rating)$/))) {
         F[KN[m[2]]] += v(m[1]);
         return;
       }
       if (
-        ck(90) &&
         (m = t.match(/^([\d.]+)% (increased|reduced) maximum (life|mana|energy shield|runic ward)(?: and (life|mana|energy shield))?$/))
       ) {
         const q = v(m[1]) * (m[2] === 'reduced' ? -1 : 1);
         for (const z of [m[3], m[4]]) if (z) I[KN[z]] += q;
         return;
       }
-      if (ck(91) && (m = t.match(/^([\d.]+)% (more|less) maximum (life|mana|energy shield)$/))) {
+      if ((m = t.match(/^([\d.]+)% (more|less) maximum (life|mana|energy shield)$/))) {
         M[KN[m[3]]] *= 1 + ((m[2] === 'less' ? -1 : 1) * m[1]) / 100;
         return;
       }
       if (
-        ck(92) &&
         (m = t.match(
           /^([\d.]+)% (increased|reduced) (?:global )?((?:armour|evasion rating|evasion|energy shield)(?:, (?:armour|evasion rating|evasion|energy shield))*(?: and (?:evasion rating|evasion|energy shield|armour))?)(.*)$/
         ))
@@ -655,150 +702,168 @@ function makeDef(D, E) {
         cond.push(raw);
         return;
       }
-      if (ck(93) && (m = t.match(/^([\d.]+)% more armour from equipped body armour$/))) {
+      if ((m = t.match(/^([\d.]+)% more armour from equipped body armour$/))) {
         SL.bm = m[1] / 100;
         return;
       }
       if (/converts? all evasion rating to armour/.test(t)) K.add('e2a');
       if (/convert all armour to evasion rating/.test(t)) K.add('a2e');
-      if (!/convert|on (full|low) life/i.test(raw)) NOP.add(raw);
     }
     const kn = n => {
       K.add(n.n);
     };
-    // 낮은 생명력: PoB CalcDefence 381처럼 예약되지 않은 생명력이 35% 이하면 켜진다 (예약 비율만으로 정해짐)
-    {
-      let q = 0;
-      for (const i of nodes) for (const s of E.N.get(i)._s || E.N.get(i).s) q += resv(D.S[s][0]);
+    let bes = 0,
+      ward = 0,
+      pen = 0;
+    if (seed) {
+      for (const o in BOX) for (const k in seed.box[o]) BOX[o][k] = Array.isArray(seed.box[o][k]) ? seed.box[o][k].slice() : seed.box[o][k];
+      for (const o in LIST) LIST[o].push(...seed.list[o]);
+      for (const v of seed.K) K.add(v);
+      for (const k in seed.part) part[k] = k === 'bl' ? seed.part.bl : seed.part[k].slice();
+      ({ AM, IB, bes, ward, pen, tab } = seed);
+      P.lowL = seed.lowL;
+    } else {
+      // 낮은 생명력: PoB CalcDefence 381처럼 예약되지 않은 생명력이 35% 이하면 켜진다 (예약 비율만으로 정해짐)
+      {
+        let q = 0;
+        for (const i of nodes) for (const s of E.N.get(i)._s || E.N.get(i).s) q += resv(D.S[s][0]);
+        for (const i of Z.asc) {
+          const n = E.AN[r.o.asc].get(i),
+            p = r.A.pick(i);
+          for (const s of p !== null ? n.e.o[p][1] : n.s) q += resv(D.S[s][0]);
+        }
+        for (const L of [r.IM ? r.IM.ql : [], Z.jl, Z.xl]) for (const l of L) q += resv(l);
+        P.lowL = !P.ci && q > 0 && (100 - Math.min(100, q)) / 100 <= 0.35;
+      }
+      {
+        const SIG = [P.ci, P.lowL, P.sur, k0.attack, k0.spell, k0.totem, gst.includes('Channel'), gst.includes('Mark'), gst.includes('AppliesCurse')].map(z => (z ? 1 : 0)).join('') + r.o.lv;
+        tab = TABLE.get(SIG);
+        if (!tab) TABLE.set(SIG, (tab = [new Map(), new Map()]));
+      }
+      const small = r.A.order.includes(30115);
+      for (const i of nodes) {
+        const n = E.N.get(i);
+        if (n.t === 2) kn(n);
+        for (const s of n._s || n.s) line(D.S[s][0], small && n.t === 0 ? 1.5 : 1);
+      }
       for (const i of Z.asc) {
         const n = E.AN[r.o.asc].get(i),
           p = r.A.pick(i);
-        for (const s of p !== null ? n.e.o[p][1] : n.s) q += resv(D.S[s][0]);
+        for (const s of p !== null ? n.e.o[p][1] : n.s) line(D.S[s][0], 1);
       }
-      for (const L of [r.IM ? r.IM.ql : [], Z.jl, Z.xl]) for (const l of L) q += resv(l);
-      P.lowL = !P.ci && q > 0 && (100 - Math.min(100, q)) / 100 <= 0.35;
-    }
-    const small = r.A.order.includes(30115);
-    for (const i of nodes) {
-      const n = E.N.get(i);
-      if (n.t === 2) kn(n);
-      for (const s of n._s || n.s) line(D.S[s][0], small && n.t === 0 ? 1.5 : 1);
-    }
-    for (const i of Z.asc) {
-      const n = E.AN[r.o.asc].get(i),
-        p = r.A.pick(i);
-      for (const s of p !== null ? n.e.o[p][1] : n.s) line(D.S[s][0], 1);
-    }
-    if (r.IM) for (const l of r.IM.ql) line(l, 1);
-    else if (r.gy)
-      for (const [q, l] of [
-        [15, '+20 to maximum Life'],
-        [46, '5% increased maximum Mana'],
-        [55, '5% increased maximum Life']
-      ])
-        if (r.o.lv >= q) line(l, 1);
-    for (const l of [...Z.jl, ...Z.xl]) line(l, 1);
-    if (r.xL) for (const l of r.xL) line(l, 1);
-    for (const z of r.fx || []) for (const l of [...(z.ef || []), ...z.L]) line(l, 1);
-    // 켜 둔 부여 스킬의 버프(순수함, 규율, 온기 등)
-    for (const l of r.gbl || []) line(l, 1);
-    let bes = 0;
-    for (const i of Z.asc) {
-      const n = E.AN[r.o.asc].get(i),
-        p = r.A.pick(i);
-      for (const s of p !== null ? n.e.o[p][1] : n.s) {
-        const t = D.S[s][0];
-        let m;
-        if ((m = t.match(/^Gain additional maximum Life equal to (\d+)% of the Item Energy Shield on Equipped Body Armour/))) bes = +m[1];
-      }
-    }
-    let ward = 0,
-      pen = 0;
-    for (const s of Z.E) {
-      const u = uni[s.id],
-        im = imOf(s, u);
-      let L = im ? im.lines : u ? u.m.map(i => D.S[i][0]) : s.mods.map(m => m[0]);
-      const R0 = rnOf(s, im, u);
-      if (R0) L = [...L, ...R0];
-      const pc = PC[s.id],
-        rb =
-          im &&
-          im.raw &&
-          im.raw
-            .split('\n')
-            .slice(1, 6)
-            .map(z => z.trim())
-            .find(z => D.DF[z]),
-        bn = rb ? rb : u ? u.b : s.base && s.base[0],
-        RF = rfOf(s, u),
-        df = pc && (im && im.base === 'Fists of Stone' ? [0, 0, 0, 0, 0] : (RF && RF.d) || D.DF[bn]);
-      if (RF && RF.wd) {
-        const w = Math.round(RF.wd * (1 + (im ? im.qual : 20) / 100));
-        ward += w;
-        if (pc) part[pc][3] += w;
-      }
-      if (df) {
-        const f = [0, 0, 0];
-        let inc = [0, 0, 0];
-        L = L.filter(x => {
-          const t = mid(x).toLowerCase();
+      if (r.IM) for (const l of r.IM.ql) line(l, 1);
+      else if (r.gy)
+        for (const [q, l] of [
+          [15, '+20 to maximum Life'],
+          [46, '5% increased maximum Mana'],
+          [55, '5% increased maximum Life']
+        ])
+          if (r.o.lv >= q) line(l, 1);
+      for (const l of [...Z.jl, ...Z.xl]) line(l, 1);
+      for (const z of r.fx || []) for (const l of [...(z.ef || []), ...z.L]) line(l, 1);
+      // 켜 둔 부여 스킬의 버프(순수함, 규율, 온기 등)
+      for (const l of r.gbl || []) line(l, 1);
+      for (const i of Z.asc) {
+        const n = E.AN[r.o.asc].get(i),
+          p = r.A.pick(i);
+        for (const s of p !== null ? n.e.o[p][1] : n.s) {
+          const t = D.S[s][0];
           let m;
-          if ((m = t.match(/^\+([\d.]+) to (armour|evasion rating|maximum energy shield)$/))) {
-            f[{ armour: 0, 'evasion rating': 1, 'maximum energy shield': 2 }[m[2]]] += +m[1];
-            return false;
-          }
-          // 레벨에 따라 커지는 방어구(돌 주먹): 플레이어 레벨 2당 +1
-          if ((m = t.match(/^has \+([\d.]+) to (armour|evasion rating|maximum energy shield) per (\d+ )?player levels?$/))) {
-            f[{ armour: 0, 'evasion rating': 1, 'maximum energy shield': 2 }[m[2]]] += (+m[1] * r.o.lv) / (parseInt(m[3]) || 1);
-            return false;
-          }
-          if (
-            (m = t.match(
-              /^([\d.]+)% increased (armour|evasion rating|energy shield|evasion|armour and evasion|armour and energy shield|evasion and energy shield|armour, evasion and energy shield|armour and evasion rating)$/
-            ))
-          ) {
-            m[2].split(/, | and /).forEach(z => {
-              const k = { armour: 0, evasion: 1, 'evasion rating': 1, 'energy shield': 2 }[z];
-              if (k !== undefined) inc[k] += +m[1];
-            });
-            return false;
-          }
-          return true;
-        });
-        const q = 1 + (im ? im.qual : 20) / 100;
-        for (let k = 0; k < 3; k++) part[pc][k] = Math.round((df[k] + f[k]) * (1 + inc[k] / 100) * q);
-        if (!RF || !RF.d) pen += df[4] || 0;
-        else pen += (D.DF[bn] && D.DF[bn][4]) || 0;
-        if (pc === 's') {
-          let b0 = 0,
-            b1 = 0;
+          if ((m = t.match(/^Gain additional maximum Life equal to (\d+)% of the Item Energy Shield on Equipped Body Armour/))) bes = +m[1];
+        }
+      }
+      for (const s of Z.E) {
+        const u = uni[s.id],
+          im = imOf(s, u);
+        let L = im ? im.lines : u ? u.m.map(i => D.S[i][0]) : s.mods.map(m => m[0]);
+        const R0 = rnOf(s, im, u);
+        if (R0) L = [...L, ...R0];
+        const pc = PC[s.id],
+          rb =
+            im &&
+            im.raw &&
+            im.raw
+              .split('\n')
+              .slice(1, 6)
+              .map(z => z.trim())
+              .find(z => D.DF[z]),
+          bn = rb ? rb : u ? u.b : s.base && s.base[0],
+          RF = rfOf(s, u),
+          df = pc && (im && im.base === 'Fists of Stone' ? [0, 0, 0, 0, 0] : (RF && RF.d) || D.DF[bn]);
+        if (RF && RF.wd) {
+          const w = Math.round(RF.wd * (1 + (im ? im.qual : 20) / 100));
+          ward += w;
+          if (pc) part[pc][3] += w;
+        }
+        if (df) {
+          const f = [0, 0, 0];
+          let inc = [0, 0, 0];
           L = L.filter(x => {
             const t = mid(x).toLowerCase();
             let m;
-            if ((m = t.match(/^\+([\d.]+)% to block chance$/))) {
-              b0 += +m[1];
+            if ((m = t.match(/^\+([\d.]+) to (armour|evasion rating|maximum energy shield)$/))) {
+              f[{ armour: 0, 'evasion rating': 1, 'maximum energy shield': 2 }[m[2]]] += +m[1];
               return false;
             }
-            if ((m = t.match(/^([\d.]+)% (increased|reduced) block chance$/))) {
-              b1 += m[2] === 'reduced' ? -m[1] : +m[1];
+            // 레벨에 따라 커지는 방어구(돌 주먹): 플레이어 레벨 2당 +1
+            if ((m = t.match(/^has \+([\d.]+) to (armour|evasion rating|maximum energy shield) per (\d+ )?player levels?$/))) {
+              f[{ armour: 0, 'evasion rating': 1, 'maximum energy shield': 2 }[m[2]]] += (+m[1] * r.o.lv) / (parseInt(m[3]) || 1);
+              return false;
+            }
+            if (
+              (m = t.match(
+                /^([\d.]+)% increased (armour|evasion rating|energy shield|evasion|armour and evasion|armour and energy shield|evasion and energy shield|armour, evasion and energy shield|armour and evasion rating)$/
+              ))
+            ) {
+              m[2].split(/, | and /).forEach(z => {
+                const k = { armour: 0, evasion: 1, 'evasion rating': 1, 'energy shield': 2 }[z];
+                if (k !== undefined) inc[k] += +m[1];
+              });
               return false;
             }
             return true;
           });
-          part.bl = Math.floor((df[3] + b0) * (1 + b1 / 100));
+          const q = 1 + (im ? im.qual : 20) / 100;
+          for (let k = 0; k < 3; k++) part[pc][k] = Math.round((df[k] + f[k]) * (1 + inc[k] / 100) * q);
+          if (!RF || !RF.d) pen += df[4] || 0;
+          else pen += (D.DF[bn] && D.DF[bn][4]) || 0;
+          if (pc === 's') {
+            let b0 = 0,
+              b1 = 0;
+            L = L.filter(x => {
+              const t = mid(x).toLowerCase();
+              let m;
+              if ((m = t.match(/^\+([\d.]+)% to block chance$/))) {
+                b0 += +m[1];
+                return false;
+              }
+              if ((m = t.match(/^([\d.]+)% (increased|reduced) block chance$/))) {
+                b1 += m[2] === 'reduced' ? -m[1] : +m[1];
+                return false;
+              }
+              return true;
+            });
+            part.bl = Math.floor((df[3] + b0) * (1 + b1 / 100));
+          }
         }
+        // 장비에 붙은 룬 수호 증가는 그 장비의 룬 수호에만 붙는다
+        if (df)
+          L = L.filter(x => {
+            const m = mid(x).match(/^([\d.]+)% increased Runic Ward$/i);
+            if (!m) return true;
+            const w = L.reduce((a, l) => a + +(mid(l).match(/^\+([\d.]+) to maximum Runic Ward$/i) || [0, 0])[1], part[pc][3]);
+            ward += (w * m[1]) / 100;
+            return false;
+          });
+        for (const l of L) line(l, 1);
       }
-      // 장비에 붙은 룬 수호 증가는 그 장비의 룬 수호에만 붙는다
-      if (df)
-        L = L.filter(x => {
-          const m = mid(x).match(/^([\d.]+)% increased Runic Ward$/i);
-          if (!m) return true;
-          const w = L.reduce((a, l) => a + +(mid(l).match(/^\+([\d.]+) to maximum Runic Ward$/i) || [0, 0])[1], part[pc][3]);
-          ward += (w * m[1]) / 100;
-          return false;
-        });
-      for (const l of L) line(l, 1);
     }
+    if (grab) {
+      const box = {};
+      for (const o in BOX) box[o] = Object.fromEntries(Object.entries(BOX[o]).filter(([, v]) => o === 'YF' || typeof v !== 'object'));
+      return { Z, box, list: LIST, K, part, AM, IB, bes, ward, pen, tab, lowL: P.lowL };
+    }
+    if (r.xL) for (const l of r.xL) line(l, 1);
     if (bes) F.life += Math.round((part.b[2] * bes) / 100);
     for (const [a, n, k, j, p] of PB) F[k] += Math.floor(part[p][j] / n) * a;
     for (const z in AP) A[z] = Math.max(0, Math.round(A[z] * (1 + AP[z] / 100) * AM));
@@ -1045,6 +1110,11 @@ function makeDef(D, E) {
       hit = [1, 2, 3].map(mxT);
     const ch = life === 1 ? Infinity : mxT(4),
       ph = mxT(0);
+    // 초당 흡수와 적중 시 생명력: 방금 잰 DPS(r.hitS)에 따라 달라진다
+    const leech = () => ({
+      lk: P.ci && !YF.lcE ? 0 : leechPs(r.hitS, P, Y, YF),
+      loh: P.ci || YF.olk || P.minion || k0.totem || !k0.attack || !r.hitS ? 0 : Y.loh * r.hitS.n
+    });
     function more() {
       const rd = (v, n = 0) => Math.round(v * 10 ** n + 1e-9) / 10 ** n,
         ls = lifeBC,
@@ -1117,8 +1187,7 @@ function makeDef(D, E) {
           avo: (Y.avo[0] * 0.4 + ((Y.avo[1] + Y.avo[2] + Y.avo[3]) * 0.4) / 3 + Y.avo[4] * 0.2) / 100,
           ev2: !!YF.ev2,
           // 초당 생명력 흡수(lk)와 적중 시 생명력(loh). 카오스 면역은 생명력이 1이라 보호막 흡수로 바뀔 때만 쓸모가 있다
-          lk: P.ci && !YF.lcE ? 0 : leechPs(r.hitS, P, Y, YF),
-          loh: P.ci || YF.olk || P.minion || k0.totem || !k0.attack || !r.hitS ? 0 : Y.loh * r.hitS.n,
+          ...leech(),
           // 흡수 말고는 생명력을 회복할 수 없음
           olk: YF.olk ? Math.max(rg, 1e-9) : 0
         },
@@ -1229,9 +1298,12 @@ function makeDef(D, E) {
       part,
       cond,
       incL: I.life,
+      leech,
       ...more()
     };
   };
+  dfn.base = (r, nodes, uni) => dfn(r, nodes, uni, null, undefined, null, true);
+  return dfn;
 }
 // 생명력 플라스크가 초당 채우는 양. 플라스크 수치는 PoB Data/Bases/flask.lua: [요구 레벨, 회복량, 지속시간, 최대 충전], 한 번에 충전 10
 // 자체 규칙: 60초 싸움에서 가득 찬 플라스크로 시작한다고 본다(자료에 전투 길이가 없음). 한 번에 채우는 양은 최대 생명력을 넘지 못한다
@@ -1332,9 +1404,8 @@ function makeSurv(DFN, W = { ...SURV_W }) {
     return q;
   };
   // 로그로 나눈 [기본 생존, 회복, 생존 추가 기제]. 추가 기제는 정신력 스킬을 켰을 때와 껐을 때의 차이다
-  const split = (r, L, uni) => {
-    const d = DFN(r, L, uni || {}, null),
-      a = two(d, r.o.lv, r.P.ci),
+  const split = (r, L, uni, d = DFN(r, L, uni || {}, null)) => {
+    const a = two(d, r.o.lv, r.P.ci),
       g = guard(r, d),
       // 보호막형은 이름대로 보호막이 생명력 이상이어야 한다. 모자란 만큼 깎아 패시브·장비·고유가 모두 그쪽으로 고르게 한다 (자체 규칙)
       es = r.P.sv === 'es' && d.es < d.life ? Math.log(Math.max(1, d.es) / d.life) : 0;
@@ -1342,6 +1413,6 @@ function makeSurv(DFN, W = { ...SURV_W }) {
   };
   // 한 숫자로 합친 생존력. 회복과 추가 기제의 비중(P.wr, P.wa)은 10만점 표에서 온다 (기본 생존 = 1)
   const join = (x, P) => Math.exp(x[0] + (P.wr ?? 1) * x[1] + (P.wa ?? 1) * x[2]);
-  return { of, W, guard, split, join, run: (r, L, uni) => join(split(r, L, uni), r.P) };
+  return { of, W, guard, split, join, run: (r, L, uni, d) => join(split(r, L, uni, d), r.P) };
 }
 if (typeof module !== 'undefined') module.exports = { makeDef, makeSurv };

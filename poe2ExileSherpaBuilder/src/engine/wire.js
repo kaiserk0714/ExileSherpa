@@ -21,7 +21,8 @@ function wireEngine(D, MECH) {
     r.dex = r.at3.dex; // 명중 계산용 실제 민첩 (화면 계산과 같음)
     const x = K.calc(r, { boss: 1, q: 0.75, uni: uni || 0 }, L);
     if (!x) return x;
-    const s = K.surv.split(r, L, uni);
+    Object.assign(r.at3.ux, r.at3.leech()); // 흡수는 방금 잰 DPS로 다시 잰다
+    const s = K.surv.split(r, L, uni, r.at3);
     return [K.mix(K.shocked(x.a), K.shocked(x.b), 0.4), K.surv.join(s, r.P), s, x.a.dps];
   };
   const GF = makeGearFill(D, E, MECH, RES, K);

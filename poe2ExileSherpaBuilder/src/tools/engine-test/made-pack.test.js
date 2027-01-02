@@ -5,7 +5,7 @@ const o = { cls: 0, asc: 'Deadeye', main: D.G.findIndex(g => g.n === 'Lightning 
 const sig = r => JSON.stringify([r.T.order, r.A.order, r.U.main.map(z => z.s.n), r.E.map(s => [s.id, s.mods]), Object.entries(r.uq.uni).map(([k, u]) => [k, u.n]), r.F.map(z => z.g.n), r.S.use.map(z => z.g.n), r.sv]);
 test('만든 빌드가 저장되고, 꺼내 쓰면 새로 만든 것과 같다', () => {
   const r = E.make(o), out = JSON.parse(JSON.stringify(E.madeOut()));
-  assert.strictEqual(out.length, 1);
+  assert.strictEqual(out.length, 2); // 90레벨과 바탕이 된 95레벨
   const a = sig(r);
   E.forget();
   E.madeIn(out);

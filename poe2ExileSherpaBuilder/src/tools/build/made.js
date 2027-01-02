@@ -11,7 +11,7 @@ const { E, K } = wireEngine(D, MECH);
 for (const k in K.ON) delete K.ON[k];
 // 값은 app/core/base.js의 S 첫 값과 같아야 한다. 다르면 화면이 새로 계산할 뿐 틀린 값이 나오지는 않는다
 const main = D.G.findIndex(g => g.n === 'Lightning Arrow');
-E.make({ cls: 0, asc: 'Deadeye', main, style: 'bal', lv: 90, weapon: 'bow', uni: 1, boost: [], qp: 0 });
+E.make({ cls: 0, asc: 'Deadeye', main, style: 'bal', lv: E.GOAL, weapon: 'bow', uni: 1, boost: [], qp: 0 });
 const out = E.madeOut();
 if (!out.length) throw new Error('made.json: 기본 빌드를 저장하지 못했어요');
 fs.writeFileSync(dir + 'made.json', JSON.stringify(out));

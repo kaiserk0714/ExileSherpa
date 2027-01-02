@@ -3,7 +3,7 @@
 // 그동안 화면에는 방식을 비교하지 않은 빠른 빌드를 먼저 보여 주고, 다 되면 바꿔 그린다. 일꾼을 못 쓰는 브라우저에서는 화면에서 바로 계산한다
 let bzN = 0;
 // 진행률: 지금 기다리는 일들(L)이 끝난 만큼. 하는 중인 일은 전에 걸린 시간(sec, 초)으로 어림한다. 줄어들지 않고, 다 끝나기 전에는 99%까지만 오른다
-const BP = { L: [], top: 0, t: 0, sec: { init: 2, try: 5, end: 3, fast: 3 } };
+const BP = { L: [], top: 0, t: 0, sec: { init: 2, try: 5, end: 3, level: 8, fast: 3 } };
 const bpItem = k => ({ k, t0: 0, done: 0 }),
   bpRun = z => {
     z.t0 ||= performance.now();
@@ -128,7 +128,7 @@ const bgAsk = (msg, w, live, it) =>
 const bgCan = o => !BG.off && !o.imN && !E.has(o);
 const bgIn = L => {
   E.madeIn(L);
-  E.onMade?.();
+  for (const c of new Set(L.filter(x => !x[1].fast).map(x => x[1].c))) E.onMade?.(c);
 };
 // 나머지 생존 방식도 이어서 다듬어 둔다. 메뉴에서 고르면 바로 바뀐다
 const bgMore = (o, job, tries, at) => {
@@ -162,6 +162,23 @@ function bgReady(o, live = () => true) {
   if (bgOn.has(key)) {
     bpSet(bgOn.get(key).L);
     return bgOn.get(key);
+  }
+  // 같은 캐릭터의 95레벨 결과가 기록에 있으면 그것을 바탕으로 레벨만 맞춘다
+  const g = E.goal(o);
+  if (g !== o && E.has(g)) {
+    const it = bpItem('level'),
+      run = bgAsk({ what: 'level', o, made: E.madeOut(g) }, null, live, it)
+        .then(x => {
+          if (x.drop) return;
+          bgIn(x.v);
+          if (!E.has(o)) bgFail('empty result');
+        })
+        .catch(() => {})
+        .finally(() => bgOn.delete(key));
+    run.L = BG.init.done ? [it] : [BG.init, it];
+    bpSet(run.L);
+    bgOn.set(key, run);
+    return run;
   }
   const job = ++BG.id,
     L = [...E.MODES.map(() => bpItem('try')), bpItem('end')],

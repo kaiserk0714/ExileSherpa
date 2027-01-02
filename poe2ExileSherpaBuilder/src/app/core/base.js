@@ -304,7 +304,7 @@ const loadUR = () =>
     }));
 // data.json의 압축을 푼 크기. 빌드 때 stamp.py가 채운다
 const DATA_SIZE = +'__DATA_SIZE__';
-// 계산해 둔 추천 빌드(made)와 점검 결과(adv)를 브라우저에 남긴다. 계산 코드나 자료가 바뀌면 sig가 달라져 버린다
+// 계산해 둔 추천 빌드(made:캐릭터, 그 안에 레벨별)와 점검 결과(adv)를 브라우저에 남긴다. 계산 코드나 자료가 바뀌면 sig가 달라져 버린다
 const DURL = AT + 'data.json';
 const keepSig = all =>
   [...document.scripts]
@@ -344,12 +344,42 @@ const keepPut = (id, all, f) => {
         try {
           const v = JSON.stringify(f()),
             db = await keepDb();
-          db.transaction('kv', 'readwrite').objectStore('kv').put({ sig: keepSig(all), v }, id);
+          db.transaction('kv', 'readwrite').objectStore('kv').put({ sig: keepSig(all), v, t: Date.now() }, id);
           db.close();
         } catch (e) {}
       }),
     1500
   );
+};
+// 캐릭터(직업·전직·주력 스킬)마다 한 칸씩 남긴 기록을 오래된 것부터 모두 읽는다. 계산 코드나 자료가 바뀌어 못 쓰는 칸은 지운다
+const madeId = c => 'made:' + c;
+const madeDrop = async L => {
+  try {
+    const db = await keepDb(),
+      st = db.transaction('kv', 'readwrite').objectStore('kv');
+    for (const id of L) {
+      clearTimeout(keepT[id]);
+      st.delete(id);
+    }
+    db.close();
+  } catch (e) {}
+};
+const madeGet = async () => {
+  try {
+    const db = await keepDb(),
+      st = db.transaction('kv').objectStore('kv'),
+      all = f => new Promise((ok, no) => ((f.onsuccess = () => ok(f.result)), (f.onerror = no))),
+      [K0, V0] = await Promise.all([all(st.getAllKeys()), all(st.getAll())]);
+    db.close();
+    const sig = keepSig(0),
+      L = K0.map((id, i) => ({ id, ...V0[i] })).filter(z => /^made(:|$)/.test(z.id)),
+      ok = L.filter(z => z.id !== 'made' && z.sig === sig),
+      old = L.filter(z => !ok.includes(z)).map(z => z.id);
+    if (old.length) madeDrop(old);
+    return ok.sort((a, b) => a.t - b.t).flatMap(z => JSON.parse(z.v));
+  } catch (e) {
+    return [];
+  }
 };
 async function boot() {
   // 게임 패치·자료 날짜는 빌드 때 채워서 자료를 받기 전부터 같은 자리에 보인다
@@ -397,7 +427,7 @@ async function boot() {
   SPR = makeSpirit(D, E);
   await early;
   // 저장해 둔 빌드 변환 결과는 풀어 넣는 데 시간이 걸려서, 빌드를 계산할 때 넣는다
-  const madeP = Promise.all([pre, keepGet('made'), S.pob ? keepGet('adv', 1) : null]);
+  const madeP = Promise.all([pre, madeGet(), S.pob ? keepGet('adv', 1) : null]);
   const madeGo = async () => {
     const [p0, m0, a0] = await madeP;
     for (const L of [p0, m0])
@@ -406,7 +436,8 @@ async function boot() {
       } catch (e) {
         console.warn(e);
       }
-    E.onMade = () => keepPut('made', 0, E.madeOut);
+    E.onMade = c => keepPut(madeId(c), 0, () => E.madeOut(c));
+    E.onDrop = c => madeDrop([madeId(c)]);
     if (a0) ADK = new Map(a0);
   };
   if (Object.keys(S.iv || {}).length || S.pob) await loadUR();

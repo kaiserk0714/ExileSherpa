@@ -17,7 +17,7 @@ for (const [a, s] of [['Spirit Walker', 'Wolf Pack'], ['Chronomancer', 'Comet']]
       assert.strictEqual(r.o.lv, lv);
       assert.ok(!('within' in r.o));
       assert.strictEqual(r.sv.mode, top.sv.mode);
-      assert.strictEqual(E.madeOut(mk(a, s, lv)).length, 1, '화면으로 보낼 결과가 없다');
+      assert.strictEqual(E.madeOut(mk(a, s, lv)).length, 2, '화면으로 보낼 결과가 없다');
     }
     const hi = E.make(mk(a, s, 100));
     assert.strictEqual(out(top, hi), 0);

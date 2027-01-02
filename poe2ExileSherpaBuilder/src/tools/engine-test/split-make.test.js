@@ -12,7 +12,7 @@ for (const [a, s, t] of [['Titan', 'Boneshatter', 'bal'], ['Stormweaver', 'Spark
     E.forget();
     const T = E.MODES.map(m => E.attempt(o, m)).filter(Boolean), r = E.finish(o, E.bestOf(T).r, T);
     assert.strictEqual(sig(r), one);
-    assert.strictEqual(E.madeOut(o).length, 1, '화면으로 보낼 결과가 없다');
+    assert.strictEqual(E.madeOut(o).length, 2, '화면으로 보낼 결과(고른 레벨과 바탕이 된 95레벨)가 없다');
   });
 test('빠른 빌드는 저장하지 않고, 정식 빌드와 섞이지 않는다', () => {
   const o = mk('Titan', 'Boneshatter', 'bal');

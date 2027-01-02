@@ -3506,6 +3506,27 @@ function makeEngine(D, ASC, SPI, M) {
   }
   // 다시 고르기(settle)에 쓸 것: 능력치 배분 함수, 기본 보조젬, 장비 틀, 찍기로 한 핵심 노드. R에 함수를 넣으면 저장할 수 없어 따로 둔다
   const GROW = new WeakMap();
+  // 찍은 능력치 노드를 힘·민첩·지능에 비중(aw)대로 나눈다
+  function attrsOf(R) {
+    R.cnt = [0, 0, 0];
+    R.at = {};
+    let c = 0;
+    for (const id of R.T.order)
+      if (N.get(id).t === 3) {
+        c++;
+        let b = 0,
+          bd = -1e9;
+        R.aw.forEach((x, i) => {
+          const d = x * c - R.cnt[i];
+          if (d > bd) {
+            bd = d;
+            b = i;
+          }
+        });
+        R.cnt[b]++;
+        R.at[id] = b;
+      }
+  }
   function generate(o) {
     if (o.surv === 'ci') o = { ...o, fk: { ...o.fk, [CI]: 260 } };
     const P = profile(o);
@@ -3555,28 +3576,9 @@ function makeEngine(D, ASC, SPI, M) {
         cnt[b]++;
         at[id] = b;
       }
-    const R = { o, P, T, A, S, U: U0, E, F: fr, at, cnt };
+    const R = { o, P, T, A, S, U: U0, E, F: fr, at, cnt, aw: w.map(x => x / sum) };
     // 실제 DPS 증가량으로 패시브를 다시 고른다 (관통 과잉·치명 불균형 방지)
-    const attrs = () => {
-      R.cnt = [0, 0, 0];
-      R.at = {};
-      let c = 0;
-      for (const id of R.T.order)
-        if (N.get(id).t === 3) {
-          c++;
-          let b = 0,
-            bd = -1e9;
-          w.forEach((x, i) => {
-            const d = (x / sum) * c - R.cnt[i];
-            if (d > bd) {
-              bd = d;
-              b = i;
-            }
-          });
-          R.cnt[b]++;
-          R.at[id] = b;
-        }
-    };
+    const attrs = () => attrsOf(R);
     const grow = { attrs, U0, E0: E, fk: o.fk };
     GROW.set(R, grow);
     // 불러온 캐릭터는 실제로 찍은 패시브를 쓰므로 추천 경로를 짜지 않는다
@@ -3672,10 +3674,33 @@ function makeEngine(D, ASC, SPI, M) {
     R.S.use = R.S.use.filter(z => !cut.has(z));
     if (sp) { R.S.spent -= sp; R.S.left += sp; }
   }
-  // 최근 조건 몇 개의 결과를 남겨 두고(두 빌드를 오갈 때), 같은 조건으로 다시 부르면 앞서 만든 결과를 복사해 준다. D의 객체는 그대로 가리킨다
   const DO = new WeakSet([D.G, D.P, D.U].flat());
+  // 만든 결과의 기록. 먼저 캐릭터(직업·전직·주력 스킬)로 묶고, 그 안에 레벨과 나머지 조건(성향, 무기, 생존 방식 등)별로 남긴다
+  // 같은 조건으로 다시 부르면 남긴 결과를 복사해 준다. 95레벨 결과(GOAL)는 다른 레벨의 바탕이 되므로 자리가 모자라도 나중에 지운다
+  // 칸: { lv, R: 결과, z: 저장된 모양(아직 안 푼 것) }
   const MADE = new Map(),
-    MADE_MAX = 24; // 생존 방식 네 가지를 같이 담으므로 넉넉히
+    FAST = new Map(), // 여러 전직을 훑을 때 쓰는 빠른 빌드. 기록에는 남기지 않는다
+    KEEP = { chars: 10, each: 12, fast: 24 };
+  const charOf = o => [o.cls, o.asc, o.main].join('|');
+  const room = o => (o.fast ? FAST : MADE.get(charOf(o)));
+  function put(c, k, v, fast) {
+    if (fast) {
+      FAST.set(k, v);
+      if (FAST.size > KEEP.fast) FAST.delete(FAST.keys().next().value);
+      return;
+    }
+    const M = MADE.get(c) || new Map();
+    MADE.delete(c);
+    MADE.set(c, M);
+    M.delete(k);
+    M.set(k, v);
+    while (M.size > KEEP.each) M.delete(([...M].find(([q, z]) => z.lv !== GOAL && q !== k) || [...M][0])[0]);
+    while (MADE.size > KEEP.chars) {
+      const old = MADE.keys().next().value;
+      MADE.delete(old);
+      API.onDrop?.(old);
+    }
+  }
   const cp = v => {
     if (!v || typeof v !== 'object' || DO.has(v)) return v;
     if (Array.isArray(v)) {
@@ -4009,21 +4034,24 @@ function makeEngine(D, ASC, SPI, M) {
   function build(o) {
     if (o.imN || !opt.rate) return generate(o);
     if (o.fast) return done(dress(generate(o.want ? { ...o, surv: o.want } : o)), o);
-    const g = goal(o),
-      z = g.surv ? null : survive(g),
-      q = z ? { ...g, surv: z.sv.mode } : g,
+    const g = goal(o);
+    if (g !== o) return make(g), done(toLevel(make(g), o), o);
+    const z = o.surv ? null : survive(o),
+      q = z ? { ...o, surv: z.sv.mode } : o,
       r = /^(off|def)$/.test(o.style) ? styled(q) : z ? z.r : generate(q);
     if (z) r.sv = z.sv;
-    return done(toLevel(refine(dress(r)), o), o);
+    return done(refine(dress(r)), o);
   }
   // 나눠서 계산할 때의 마무리: attempt로 만든 것 가운데 뽑힌 r을 다듬어 결과로 남긴다. tries는 네 방식의 점수 (make와 같은 결과)
   function finish(o, r, tries) {
-    return kept(keyOf(o), o, () => {
-      const sv = svRow(o, tries);
-      if (/^(off|def)$/.test(o.style)) r = dress(styled({ ...goal(o), surv: sv.mode }));
-      r.sv = sv;
-      return done(toLevel(refine(r), o), o);
-    });
+    const g = goal(o),
+      top = kept(keyOf(g), g, () => {
+        const sv = svRow(g, tries);
+        if (/^(off|def)$/.test(g.style)) r = dress(styled({ ...g, surv: sv.mode }));
+        r.sv = sv;
+        return done(refine(r), g);
+      });
+    return g === o ? top : make(o);
   }
   // 뽑힌 빌드만 끝까지 다듬는다
   function refine(r) {
@@ -4035,16 +4063,20 @@ function makeEngine(D, ASC, SPI, M) {
   // 가이드 구간(qp)과 불러온 캐릭터(imN)는 그 레벨 그대로 만든다
   const GOAL = 95;
   const goal = o => (o.qp || o.imN || o.lv === GOAL ? o : { ...o, lv: GOAL });
-  // 95레벨 나무 r을 목표 레벨에 맞춘다. 낮으면 그 나무 안에서만 골라 찍고(장비와 젬은 그 레벨에 맞게 다시), 높으면 남는 점수를 더 찍는다
+  // 95레벨 나무 r(기록에서 꺼낸 복사본)을 목표 레벨에 맞춘다. 낮으면 그 나무 안에서만 골라 찍고(장비와 젬은 그 레벨에 맞게 다시), 높으면 남는 점수를 더 찍는다
   function toLevel(r, o) {
     if (r.o.lv === o.lv) return r;
     const sv = r.sv;
     if (o.lv > r.o.lv) {
-      const G = GROW.get(r), v = opt.nodeVal(r, lineScore, { boss: 1, q: 0.75, uni: r.uq?.uni || false });
+      // 95레벨에서 기억해 둔 중간 계산값을 비운다
+      r.P = { ...r.P, _c: new Map() };
+      delete r.P._m;
+      delete r.P._sv;
+      const v = opt.nodeVal(r, lineScore, { boss: 1, q: 0.75, uni: r.uq?.uni || false });
       r.o = { ...r.o, lv: o.lv };
       if (!v) return r;
-      r.T = tree(r.P, { ...r.o, fk: G.fk }, v, 0, Object.assign(new Set(r.T.order), { val: r.T.val }));
-      G.attrs();
+      r.T = tree(r.P, r.o, v, 0, Object.assign(new Set(r.T.order), { val: r.T.val }));
+      attrsOf(r);
       refitSup(r);
       return r;
     }
@@ -4079,21 +4111,19 @@ function makeEngine(D, ASC, SPI, M) {
       o.fast ? 1 : 0
     ]);
   const make = o => kept(keyOf(o), o, () => build(o));
-  const has = o => MADE.has(keyOf(o));
-  const forget = () => MADE.clear();
-  // 만들어 둔 결과가 있으면 복사해 주고, 없으면 f로 만들어 남긴다
+  const has = o => !!room(o)?.has(keyOf(o));
+  const forget = () => (MADE.clear(), FAST.clear());
+  // 기록에 있으면 복사해 주고, 없으면 f로 만들어 남긴다
   function kept(k, o, f) {
-    const hit = MADE.get(k);
+    const hit = open(room(o)?.get(k));
     if (hit) {
-      MADE.delete(k);
-      MADE.set(k, hit);
+      put(charOf(o), k, hit, o.fast);
       label(o);
-      return cpR({ ...hit, o: { ...o, keys: hit.o.keys, surv: hit.o.surv, fk: hit.o.fk } });
+      return cpR({ ...hit.R, o: { ...o, keys: hit.R.o.keys, surv: hit.R.o.surv, fk: hit.R.o.fk } });
     }
     const R = f();
-    MADE.set(k, cpR(R));
-    API.onMade?.();
-    if (MADE.size > MADE_MAX) MADE.delete(MADE.keys().next().value);
+    put(charOf(o), k, { lv: o.lv, R: cpR(R) }, o.fast);
+    if (!o.fast) API.onMade?.(charOf(o));
     return R;
   }
   // 계산 결과를 저장할 수 있는 모양으로 바꾼다. 자료(D)의 객체는 번호로 적고, 함수가 섞여 있으면 저장하지 않는다. X: 따로 번호를 붙일 객체
@@ -4132,35 +4162,48 @@ function makeEngine(D, ASC, SPI, M) {
     if (!o) throw new Error('unpack: ' + v.$);
     return o;
   };
-  // 만들어 둔 추천 빌드를 꺼내고 넣는다. 전직 선택 함수는 고른 값을 표로 바꿔 적는다
-  const madeOut = only =>
-    [...MADE].flatMap(([k, R]) => {
-      if ((only && k !== keyOf(only)) || (!only && R.o.fast)) return []; // 빠른 빌드는 남겨 두지 않는다
+  // 기록을 저장용 모양으로 꺼내고 넣는다. 전직 선택 함수는 고른 값을 표로 바꿔 적는다
+  // which: 조건이면 그 결과와 바탕이 된 95레벨 결과, 글자면 그 캐릭터의 모든 기록, 없으면 전부
+  const madeOut = which => {
+    const one = which && typeof which === 'object',
+      L = one
+        ? [...new Set([goal(which), which])].map(o => [charOf(o), keyOf(o), room(o)?.get(keyOf(o))]).filter(x => x[2])
+        : [...MADE].filter(([c]) => !which || c === which).flatMap(([c, M]) => [...M].map(([k, v]) => [c, k, v]));
+    return L.flatMap(([c, k, v]) => {
+      if (v.z) return [[k, v.z]];
       try {
-        const P = { ...R.P },
+        const R = v.R,
+          P = { ...R.P },
           A = { ...R.A },
           ids = [...AN[R.o.asc].keys()],
           val = [...N.keys()].map(i => R.T.val.get(i));
         for (const x of ['_c', '_m', '_sv']) delete P[x];
         delete A.note;
         delete A.pick;
-        return [[k, { R: pack({ ...R, P, A, T: { ...R.T, val } }), ap: pack(ids.map(i => [i, R.A.pick(i), R.A.note(i)])) }]];
+        return [[k, { c, lv: v.lv, fast: R.o.fast ? 1 : 0, R: pack({ ...R, P, A, T: { ...R.T, val } }), ap: pack(ids.map(i => [i, R.A.pick(i), R.A.note(i)])) }]];
       } catch (e) {
         return [];
       }
     });
+  };
   const madeIn = L => {
-    for (const [k, z] of L) {
-      if (MADE.has(k)) continue;
-      const R = unpack(z.R),
-        ap = new Map(unpack(z.ap).map(([i, a, b]) => [i, [a, b]]));
+    for (const [k, z] of L) if (!(z.fast ? FAST : MADE.get(z.c))?.has(k)) put(z.c, k, { lv: z.lv, z }, z.fast);
+  };
+  // 저장된 모양으로 넣어 둔 칸은 처음 쓸 때 푼다
+  function open(v) {
+    if (!v?.z) return v;
+    try {
+      const R = unpack(v.z.R),
+        ap = new Map(unpack(v.z.ap).map(([i, a, b]) => [i, [a, b]]));
       R.P._c = new Map();
       R.A.pick = i => ap.get(i)[0];
       R.A.note = i => ap.get(i)?.[1];
       R.T.val = new Map([...N.keys()].map((i, j) => [i, R.T.val[j]]));
-      MADE.set(k, R);
+      return { lv: v.lv, R };
+    } catch (e) {
+      console.warn(e);
     }
-  };
+  }
   // 전직·장비가 주는 스킬의 한국어 이름. 모르는 스킬이면 빈 글자
   let GSK = null;
   const gsk = n => {
@@ -4194,6 +4237,7 @@ function makeEngine(D, ASC, SPI, M) {
     MODES,
     TILT,
     GOAL,
+    goal,
     lookAhead,
     LOOK,
     wasm,

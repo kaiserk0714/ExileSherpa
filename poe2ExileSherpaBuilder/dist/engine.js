@@ -4275,6 +4275,7 @@ function makeEngine(D, ASC, SPI, M) {
     AN,
     HOME,
     isMain,
+    label,
     hands,
     weaponsFor,
     needW,

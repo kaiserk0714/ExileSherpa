@@ -1,3 +1,9 @@
+# 1.77.10 | 2027-01-02 | New
+## Simulation
+- Added the Simulation menu
+- Added Map Simulation, which runs one map with the recommended build or the build you have open and shows clear time, damage taken and triggered effects
+- Added search for picking class, ascendancy and main skill in one go
+- Added the Analysis screen (Player tab: gems, passives, gear and terms. Monsters tab: bosses, normal monsters, modifiers, areas and waystone modifiers)
 # 1.77.9 | 2027-01-02 | New
 ## DPS calculation
 - Added the chance for Grenades to activate a second time

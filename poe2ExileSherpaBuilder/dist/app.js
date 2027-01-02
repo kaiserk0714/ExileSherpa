@@ -305,7 +305,7 @@ const loadUR = () =>
     }));
 // data.json의 압축을 푼 크기. 빌드 때 stamp.py가 채운다
 const DATA_SIZE = +'2807872';
-// 계산해 둔 추천 빌드(made)와 점검 결과(adv)를 브라우저에 남긴다. 계산 코드나 자료가 바뀌면 sig가 달라져 버린다
+// 계산해 둔 추천 빌드(made:캐릭터, 그 안에 레벨별)와 점검 결과(adv)를 브라우저에 남긴다. 계산 코드나 자료가 바뀌면 sig가 달라져 버린다
 const DURL = AT + 'data.json?v=fb262c46';
 const keepSig = all =>
   [...document.scripts]
@@ -345,18 +345,48 @@ const keepPut = (id, all, f) => {
         try {
           const v = JSON.stringify(f()),
             db = await keepDb();
-          db.transaction('kv', 'readwrite').objectStore('kv').put({ sig: keepSig(all), v }, id);
+          db.transaction('kv', 'readwrite').objectStore('kv').put({ sig: keepSig(all), v, t: Date.now() }, id);
           db.close();
         } catch (e) {}
       }),
     1500
   );
 };
+// 캐릭터(직업·전직·주력 스킬)마다 한 칸씩 남긴 기록을 오래된 것부터 모두 읽는다. 계산 코드나 자료가 바뀌어 못 쓰는 칸은 지운다
+const madeId = c => 'made:' + c;
+const madeDrop = async L => {
+  try {
+    const db = await keepDb(),
+      st = db.transaction('kv', 'readwrite').objectStore('kv');
+    for (const id of L) {
+      clearTimeout(keepT[id]);
+      st.delete(id);
+    }
+    db.close();
+  } catch (e) {}
+};
+const madeGet = async () => {
+  try {
+    const db = await keepDb(),
+      st = db.transaction('kv').objectStore('kv'),
+      all = f => new Promise((ok, no) => ((f.onsuccess = () => ok(f.result)), (f.onerror = no))),
+      [K0, V0] = await Promise.all([all(st.getAllKeys()), all(st.getAll())]);
+    db.close();
+    const sig = keepSig(0),
+      L = K0.map((id, i) => ({ id, ...V0[i] })).filter(z => /^made(:|$)/.test(z.id)),
+      ok = L.filter(z => z.id !== 'made' && z.sig === sig),
+      old = L.filter(z => !ok.includes(z)).map(z => z.id);
+    if (old.length) madeDrop(old);
+    return ok.sort((a, b) => a.t - b.t).flatMap(z => JSON.parse(z.v));
+  } catch (e) {
+    return [];
+  }
+};
 async function boot() {
   // 게임 패치·자료 날짜는 빌드 때 채워서 자료를 받기 전부터 같은 자리에 보인다
   $('ver').innerHTML = `게임 패치 ${'1.0.1'}<br>자료 ${'2026-12-24'}`;
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]),
-    pre = fetch(AT + 'made.json?v=f7886556')
+    pre = fetch(AT + 'made.json?v=abd85fa5')
       .then(q => q.json())
       .catch(() => []);
   try {
@@ -398,7 +428,7 @@ async function boot() {
   SPR = makeSpirit(D, E);
   await early;
   // 저장해 둔 빌드 변환 결과는 풀어 넣는 데 시간이 걸려서, 빌드를 계산할 때 넣는다
-  const madeP = Promise.all([pre, keepGet('made'), S.pob ? keepGet('adv', 1) : null]);
+  const madeP = Promise.all([pre, madeGet(), S.pob ? keepGet('adv', 1) : null]);
   const madeGo = async () => {
     const [p0, m0, a0] = await madeP;
     for (const L of [p0, m0])
@@ -407,7 +437,8 @@ async function boot() {
       } catch (e) {
         console.warn(e);
       }
-    E.onMade = () => keepPut('made', 0, E.madeOut);
+    E.onMade = c => keepPut(madeId(c), 0, () => E.madeOut(c));
+    E.onDrop = c => madeDrop([madeId(c)]);
     if (a0) ADK = new Map(a0);
   };
   if (Object.keys(S.iv || {}).length || S.pob) await loadUR();
@@ -524,7 +555,7 @@ const TGP = { asc: '빌드 보기', gin: '가이드 제작', help: '도움말' }
 // 그동안 화면에는 방식을 비교하지 않은 빠른 빌드를 먼저 보여 주고, 다 되면 바꿔 그린다. 일꾼을 못 쓰는 브라우저에서는 화면에서 바로 계산한다
 let bzN = 0;
 // 진행률: 지금 기다리는 일들(L)이 끝난 만큼. 하는 중인 일은 전에 걸린 시간(sec, 초)으로 어림한다. 줄어들지 않고, 다 끝나기 전에는 99%까지만 오른다
-const BP = { L: [], top: 0, t: 0, sec: { init: 2, try: 5, end: 3, fast: 3 } };
+const BP = { L: [], top: 0, t: 0, sec: { init: 2, try: 5, end: 3, level: 8, fast: 3 } };
 const bpItem = k => ({ k, t0: 0, done: 0 }),
   bpRun = z => {
     z.t0 ||= performance.now();
@@ -622,7 +653,7 @@ const bgHire = () => {
   bpRun(BG.init);
   const files = [...document.scripts].map(s => s.src).filter(s => s.startsWith(AT) && !/\/(app|boot)(\.en)?\.js/.test(s));
   for (let i = bgSize(); i--;) {
-    const w = { w: new Worker(AT + 'engine-worker.js?v=ca241713'), job: null };
+    const w = { w: new Worker(AT + 'engine-worker.js?v=04e1b3c9'), job: null };
     w.job = { no() {}, ok() {}, id: ++BG.id, it: BG.init };
     w.w.onerror = e => bgFail(e.message || 'error');
     w.w.onmessage = ({ data }) => {
@@ -649,7 +680,7 @@ const bgAsk = (msg, w, live, it) =>
 const bgCan = o => !BG.off && !o.imN && !E.has(o);
 const bgIn = L => {
   E.madeIn(L);
-  E.onMade?.();
+  for (const c of new Set(L.filter(x => !x[1].fast).map(x => x[1].c))) E.onMade?.(c);
 };
 // 나머지 생존 방식도 이어서 다듬어 둔다. 메뉴에서 고르면 바로 바뀐다
 const bgMore = (o, job, tries, at) => {
@@ -683,6 +714,23 @@ function bgReady(o, live = () => true) {
   if (bgOn.has(key)) {
     bpSet(bgOn.get(key).L);
     return bgOn.get(key);
+  }
+  // 같은 캐릭터의 95레벨 결과가 기록에 있으면 그것을 바탕으로 레벨만 맞춘다
+  const g = E.goal(o);
+  if (g !== o && E.has(g)) {
+    const it = bpItem('level'),
+      run = bgAsk({ what: 'level', o, made: E.madeOut(g) }, null, live, it)
+        .then(x => {
+          if (x.drop) return;
+          bgIn(x.v);
+          if (!E.has(o)) bgFail('empty result');
+        })
+        .catch(() => {})
+        .finally(() => bgOn.delete(key));
+    run.L = BG.init.done ? [it] : [BG.init, it];
+    bpSet(run.L);
+    bgOn.set(key, run);
+    return run;
   }
   const job = ++BG.id,
     L = [...E.MODES.map(() => bpItem('try')), bpItem('end')],

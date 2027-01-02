@@ -1,3 +1,9 @@
+# 1.77.8 | 2027-01-02 | New
+## Builds
+- Finished builds are now recorded by class, ascendancy and main skill, then by level (kept after a refresh)
+- Other levels are built from the recorded level 95 result, so changing level is faster
+- Fixed level 96 and above reusing intermediate values from level 95
+- The default build shown on a first visit is now level 95
 # 1.77.7 | 2027-01-02 | Change
 ## Builds
 - A saved target level of 90 (the old default) is changed to 95 once, except for imported characters and builds with hand-edited passives

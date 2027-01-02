@@ -281,7 +281,7 @@ async function gyState(q0) {
     };
   gyB = 1;
   busy(1);
-  await new Promise(f => requestAnimationFrame(() => setTimeout(f, 0)));
+  await new Promise(painted);
   try {
     for (const k in S) delete S[k];
     Object.assign(S, JSON.parse(S0), q0, { lang, tab });

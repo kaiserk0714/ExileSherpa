@@ -391,7 +391,7 @@ document.body.append(swDlg);
 async function swRun(id, f) {
   if (swDlg.open) return;
   const key = 'poe2sw-' + id,
-    frame = () => new Promise(ok => requestAnimationFrame(() => setTimeout(ok)));
+    frame = () => new Promise(painted);
   let ms = 0;
   try {
     ms = +localStorage.getItem(key);

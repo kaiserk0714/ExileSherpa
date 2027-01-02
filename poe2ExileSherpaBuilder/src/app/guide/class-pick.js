@@ -69,7 +69,7 @@ function jcAsk(g, keep) {
     busy(-1);
     jcShow(g, keep, now, L);
   };
-  requestAnimationFrame(() => setTimeout(step, 0));
+  painted(step);
 }
 function jcShow(g, keep, now, L) {
   L.sort((a, b) => (b.x?.[0] || 0) - (a.x?.[0] || 0));

@@ -3,16 +3,14 @@
 // pre: 먼저 기다릴 계산 (가이드)
 const later = (f, pre) => {
   busy(1);
-  requestAnimationFrame(() =>
-    setTimeout(async () => {
-      try {
-        if (pre) await pre();
-        f();
-      } finally {
-        busy(-1);
-      }
-    }, 0)
-  );
+  painted(async () => {
+    try {
+      if (pre) await pre();
+      f();
+    } finally {
+      busy(-1);
+    }
+  });
 };
 const pickEl = (id, f) =>
   $(id).addEventListener('click', e => {

@@ -1,3 +1,7 @@
+# 1.77.5 | 2027-01-02 | Change
+## Build recommendations
+- Added a step that looks 12 moves ahead when choosing the passive tree
+- Whole branches can now be moved a long way across the tree
 # 1.77.4 | 2027-01-02 | Fix
 ## Builds
 - Fixed build calculation stopping at 0% while another tab or window is in front

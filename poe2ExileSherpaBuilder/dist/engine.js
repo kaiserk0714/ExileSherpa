@@ -1972,7 +1972,7 @@ function makeEngine(D, ASC, SPI, M) {
   let TW = null,
     WX = null;
   const wasm = () => (WX ||= new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob(TREE_WASM), c => c.charCodeAt(0)))).exports);
-  function growTree(val, start, pts, its, from) {
+  function treeMem(val, from) {
     if (!TW) {
       const x = wasm(),
         ids = [...N.keys()],
@@ -1995,8 +1995,24 @@ function makeEngine(D, ASC, SPI, M) {
       F = from ? [...from].map(v => ix.get(v)) : [];
     for (let i = 0; i < n; i++) V[i] = val.get(ids[i]);
     u32(at[5], F.length).set(F);
-    const c = x.poe_tree(at[0], n, at[1], n, at[2], n + 1, at[3], m, at[4], n, at[5], F.length, ix.get(start), pts, its, at[6], n);
+    return { ...TW, nF: F.length, g: [at[0], n, at[1], n, at[2], n + 1, at[3], m, at[4], n, at[5], F.length] };
+  }
+  function growTree(val, start, pts, its, from) {
+    const { x, ids, ix, at, n, u32, g } = treeMem(val, from),
+      c = x.poe_tree(...g, ix.get(start), pts, its, at[6], n);
     return Array.from(u32(at[6], c), i => ids[i]);
+  }
+  // 지금 나무에서 가지 한 덩어리를 떼어 다른 곳에 붙인 나무 후보들. 값의 합이 큰 것 top개
+  function moveTree(val, start, pts, order, top) {
+    const { x, ids, ix, at, n, u32, g } = treeMem(val, order),
+      c = x.poe_move(...g, ix.get(start), pts, top, at[6], n),
+      o = u32(at[6], n),
+      L = [];
+    for (let i = 0, p = 0; i < c; i++) {
+      L.push(Array.from(o.slice(p + 1, p + 1 + o[p]), z => ids[z]));
+      p += o[p] + 1;
+    }
+    return L;
   }
   // 추천 트리. yield마다 멈췄다 이어 갈 수 있다
   // from: 이미 찍은 노드 번호들. 주면 거기서부터 남은 점수만 더 찍는다
@@ -3823,6 +3839,44 @@ function makeEngine(D, ASC, SPI, M) {
     const rs = opt.resist ? opt.resist(r, r.E, r.uq?.uni).pts : 0;
     return { v, rs, s: P.offW * Math.log(v[0]) + P.svW * Math.log(v[1]) + rs };
   };
+  // 내다보기: 가지를 통째로 떼어 멀리 있는 무리로 건너가는 수를 여러 번 이어 둔다. 다듬기(polish)는 끝가지를 조금씩만 바꾸므로 이런 길을 못 찾는다
+  // 바둑처럼 좋은 형세를 width개씩 들고 depth수 앞까지 둬 본다. 중간에 손해인 수도 두어 보되, 마지막에 화력·생존 점수(worth)가 실제로 오른 것만 받아들인다
+  // 한 수마다 Blood(poe_move)가 값의 합으로 후보 top개를 추리고, 그 나무를 실제 점수로 다시 잰다
+  // soft: 계산이 못 읽는 문구에 매긴 어림 점수의 비중. 크게 잡으면 실제 화력·생존을 버리고 어림 점수를 좇는다 (자체 규칙)
+  // wait: 이만큼 더 둬도 나아지지 않으면 멈춘다. 빌드 9개에서 1수 앞 +0.020, 6수(폭 4) +0.057, 12수(폭 8) +0.075 (2027-01-02)
+  const LOOK = { width: 8, depth: 12, top: 24, soft: 0.3, wait: 6 };
+  function lookAhead(r, K9 = LOOK) {
+    const G = GROW.get(r);
+    if (!G || !opt.nodeVal || r.o.imN) return r;
+    const P = r.P, o1 = { boss: 1, q: 0.75, uni: r.uq?.uni || false }, T0 = r.T, soft = opt.softOf(r, lineScore);
+    const at = T => { r.T = T; G.attrs(); };
+    const rate = () => { const w = worth(r)?.s ?? -1e6; return { w, s: 460 * w + K9.soft * r.T.order.reduce((a, i) => a + soft(i), 0) }; };
+    const key = T => T.order.slice().sort((a, b) => a - b).join();
+    const first = { T: T0, ...rate() }, seen = new Set([key(T0)]);
+    let top = first, now = [first], evals = 0;
+    for (let d = 1; d <= K9.depth && now.length && d - (top.d || 0) <= K9.wait; d++) {
+      const next = [];
+      for (const z of now) {
+        at(z.T);
+        const v = opt.nodeVal(r, lineScore, o1);
+        if (!v) continue;
+        const { val } = tree(P, { ...r.o, fk: G.fk }, v, 0);
+        for (const order of moveTree(val, T0.start, T0.pts, z.T.order, K9.top)) {
+          const T = { ...T0, order, val }, k = key(T);
+          if (seen.has(k)) continue;
+          seen.add(k);
+          at(T);
+          evals++;
+          next.push({ T, d, ...rate() });
+        }
+      }
+      now = next.sort((a, b) => b.s - a.s).slice(0, K9.width);
+      for (const z of now) if (z.w > first.w + 1e-4 && z.s > top.s) top = z;
+    }
+    at(top.T);
+    r.la9 = { gain: +(top.w - first.w).toFixed(3), depth: top.d || 0, evals, moved: top.T.order.filter(x => !T0.order.includes(x)).length };
+    return r;
+  }
   // 끝가지에 남은 값 없는 노드(1점 미만)만 걷어 내고 그 점수를 값이 있는 쪽에 찍는다. 화력·생존 점수가 낮아지면 되돌린다
   // polish는 통째로 받아들이거나 되돌리므로, 되돌려질 때 값 없는 노드까지 같이 돌아온다
   function trim(r) {
@@ -3957,7 +4011,9 @@ function makeEngine(D, ASC, SPI, M) {
       r = /^(off|def)$/.test(o.style) ? styled(q) : z ? z.r : generate(q);
     if (z) r.sv = z.sv;
     settle(dress(r)); // 뽑힌 빌드만 끝까지 다듬는다
-    return done(adapt(r), o);
+    adapt(r);
+    refitSup(lookAhead(r));
+    return done(r, o);
   }
   // 나눠서 계산할 때의 마무리: attempt로 만든 것 가운데 뽑힌 r을 다듬어 결과로 남긴다. tries는 네 방식의 점수 (make와 같은 결과)
   function finish(o, r, tries) {
@@ -3965,7 +4021,9 @@ function makeEngine(D, ASC, SPI, M) {
       const sv = svRow(o, tries);
       if (/^(off|def)$/.test(o.style)) r = dress(styled({ ...o, surv: sv.mode }));
       r.sv = sv;
-      return done(adapt(settle(r)), o);
+      adapt(settle(r));
+      refitSup(lookAhead(r));
+      return done(r, o);
     });
   }
   const keyOf = o =>
@@ -4103,6 +4161,8 @@ function makeEngine(D, ASC, SPI, M) {
     SCORE,
     MODES,
     TILT,
+    lookAhead,
+    LOOK,
     wasm,
     madeIn,
     sw3: false,

@@ -67,7 +67,7 @@
   const add = src => new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = () => no(new Error(src)); document.head.append(el); });
 
   async function boot() {
-    const v = "e131d64e";
+    const v = "9cf3b937";
     for (const p of ['skill', 'gear', 'monster']) await add(`../mechanics/mechanics-data-${p}.js?v=${v}`);
     const files = (await (await fetch(`../files.txt?v=${v}`)).text()).split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
     for (const f of files) await add(`../${f}.js?v=${v}`);

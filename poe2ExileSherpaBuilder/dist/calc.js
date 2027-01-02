@@ -2138,13 +2138,24 @@ function makeCalc(D, E) {
     if (!(b > 0)) return null;
     let d = 0;
     const sv = svOf(r, nodes);
-    for (const i of nodes) {
-      const n = E.N.get(i);
-      if (n.t === 4) d += 14;
-      else if (n.t !== 3) for (const s of met(n._s || n.s)) if (!P1(D.S[s][0], P).length && !(sv && sv.on(s))) d += lineScore(D.S[s][0], P);
-    }
+    const soft = softNode(P, met, sv, lineScore);
+    for (const i of nodes) d += soft(i);
     return 460 * (P.offW * Math.log(b) + (sv ? P.svW * Math.log(sv.base) : 0)) + d;
   }
+  // 노드 하나에서 계산이 못 읽는 문구에 매긴 어림 점수의 합. 주얼 홈은 14점
+  function softNode(P, met, sv, lineScore) {
+    const memo = new Map();
+    return i => {
+      let d = memo.get(i);
+      if (d !== undefined) return d;
+      const n = E.N.get(i);
+      d = n.t === 4 ? 14 : 0;
+      if (n.t !== 4 && n.t !== 3) for (const s of met(n._s || n.s)) if (!P1(D.S[s][0], P).length && !(sv && sv.on(s))) d += lineScore(D.S[s][0], P);
+      memo.set(i, d);
+      return d;
+    };
+  }
+  const softOf = (r, lineScore) => softNode(r.P, E.metLines(r), svOf(r, r.T.order), lineScore);
   // 스킬별로 장비와 노드가 올려 주는 젬 레벨. 젬 태그(lt)를 낱말 단위로 맞춘다
   const lvSum = (L, g) => {
     const W = new Set(g.lt || (g.g + ', ' + g.st.join(', ')).toLowerCase().split(/[ ,]+/));
@@ -2177,7 +2188,7 @@ function makeCalc(D, E) {
       pen: BOSS_PEN[tier] ?? 0
     };
   }
-  const api = { shocked, lvPlus, lvSum, lower, ON, mix, cry, FOE, GL, parts, stages, granted, objective, nodeVal, calc, pickSup, parse, P1, supMods, foeHit };
+  const api = { shocked, lvPlus, lvSum, lower, ON, mix, cry, FOE, GL, parts, stages, granted, objective, softOf, nodeVal, calc, pickSup, parse, P1, supMods, foeHit };
   return api;
 }
 if (typeof module !== 'undefined') module.exports = makeCalc;

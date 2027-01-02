@@ -1969,10 +1969,12 @@ function makeEngine(D, ASC, SPI, M) {
   };
   const tree = (...a) => drain(treeG(...a));
   // 노드 값을 정한 뒤 어느 노드를 찍을지 고르는 계산은 Blood로 쓴 웹어셈블리가 한다 (engine/blood/tree.blood, tools/blood.sh)
-  let TW = null;
+  let TW = null,
+    WX = null;
+  const wasm = () => (WX ||= new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob(TREE_WASM), c => c.charCodeAt(0)))).exports);
   function growTree(val, start, pts, its, from) {
     if (!TW) {
-      const x = new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob(TREE_WASM), c => c.charCodeAt(0)))).exports,
+      const x = wasm(),
         ids = [...N.keys()],
         ix = new Map(ids.map((k, i) => [k, i])),
         A = ids.map(k => N.get(k).a.filter(v => ix.has(v)).map(v => ix.get(v))),
@@ -4077,6 +4079,7 @@ function makeEngine(D, ASC, SPI, M) {
     SCORE,
     MODES,
     TILT,
+    wasm,
     madeIn,
     sw3: false,
     WMN,

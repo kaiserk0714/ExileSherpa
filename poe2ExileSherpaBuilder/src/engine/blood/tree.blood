@@ -247,7 +247,10 @@ pub fn root(flag: u32) -> u32 {
         let v: [f64; 1] = [0.0]
         let o: [u32; 1] = [0]
         let z: u32 = poe_tree(a, a, b, b, v, b, 0, 0, 0, mut o)
-        return z
+        let m: [f64; 1] = [0.0]
+        let r: [f64; 1] = [0.0]
+        let x: [u32; 1] = [0]
+        return z + poe_run(mut m, 0, v, v, mut x, mut o, mut r)
     }
     0
 }

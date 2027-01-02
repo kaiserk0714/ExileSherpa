@@ -8,6 +8,13 @@ function makeDef(D, E) {
     TXT = [new Map(), new Map(), new Map(), new Map()];
   const NOP = new Set(); // 생존 수치와 상관없는 줄은 한 번만 읽는다
   const PXS = new Set(D.PX || []);
+  // 생명력 예약 비율. 같은 문구는 한 번만 읽는다
+  const RSV = new Map(),
+    resv = l => {
+      let v = RSV.get(l);
+      if (v === undefined) RSV.set(l, (v = +(String(l).match(/^Reserves ([\d.]+)% of Life$/i) || [0, 0])[1]));
+      return v;
+    };
   return function (r, nodes, uni, RS, dn) {
     const Z = prep(D, E, r, nodes, r.E, uni);
     uni = Z.uni;
@@ -661,18 +668,14 @@ function makeDef(D, E) {
     };
     // 낮은 생명력: PoB CalcDefence 381처럼 예약되지 않은 생명력이 35% 이하면 켜진다 (예약 비율만으로 정해짐)
     {
-      const RL = [
-        ...nodes.flatMap(i => (E.N.get(i)._s || E.N.get(i).s).map(s => D.S[s][0])),
-        ...Z.asc.flatMap(i => {
-          const n = E.AN[r.o.asc].get(i),
-            p = r.A.pick(i);
-          return (p !== null ? n.e.o[p][1] : n.s).map(s => D.S[s][0]);
-        }),
-        ...(r.IM ? r.IM.ql : []),
-        ...Z.jl,
-        ...Z.xl
-      ];
-      const q = RL.reduce((a, l) => a + +((String(l).match(/^Reserves ([\d.]+)% of Life$/i) || [0, 0])[1]), 0);
+      let q = 0;
+      for (const i of nodes) for (const s of E.N.get(i)._s || E.N.get(i).s) q += resv(D.S[s][0]);
+      for (const i of Z.asc) {
+        const n = E.AN[r.o.asc].get(i),
+          p = r.A.pick(i);
+        for (const s of p !== null ? n.e.o[p][1] : n.s) q += resv(D.S[s][0]);
+      }
+      for (const L of [r.IM ? r.IM.ql : [], Z.jl, Z.xl]) for (const l of L) q += resv(l);
       P.lowL = !P.ci && q > 0 && (100 - Math.min(100, q)) / 100 <= 0.35;
     }
     const small = r.A.order.includes(30115);

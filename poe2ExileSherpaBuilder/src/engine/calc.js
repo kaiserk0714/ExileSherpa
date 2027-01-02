@@ -819,33 +819,43 @@ function makeCalc(D, E) {
     }
     return L;
   }
+  // 함성에 걸리는 문구 한 줄: [재사용 대기시간, 속도, 위력, 강화 횟수, 강화 공격 피해]. 같은 문구는 한 번만 읽는다
+  const CRY = new Map(),
+    CRL = [/^\(?([\d.]+)(?:-([\d.]+))?\)?% increased (?:Warcry )?Cooldown Recovery Rate$/i, /^\(?([\d.]+)(?:-([\d.]+))?\)?% increased (?:Warcry|Skill) Speed$/i, /^\(?([\d.]+)(?:-([\d.]+))?\)?% increased total Power counted/i]; // PoB: 스킬 속도는 함성 속도에도 붙음
+  function cryLine(l) {
+    let a = CRY.get(l);
+    if (a) return a;
+    CRY.set(l, (a = [0, 0, 0, 0, 0]));
+    const v = m => (+m[1] + +(m[2] || m[1])) / 2,
+      i = CRL.findIndex(q => q.test(l));
+    let m;
+    if (i >= 0) a[i] = v(l.match(CRL[i]));
+    else if ((m = l.match(/^Warcries Empower (\d+) additional Attacks?$/i))) a[3] = +m[1];
+    else if (/^Warcries Empower an additional Attack/i.test(l)) a[3] = 1;
+    else if ((m = l.match(/^Warcries have (\d+)% chance to Empower (\d+) additional/i))) a[3] = (m[1] * m[2]) / 100;
+    if ((m = l.match(/^Empowered Attacks deal \(?([\d.]+)(?:-([\d.]+))?\)?% increased Damage/i))) a[4] = v(m);
+    return a;
+  }
   // 함성: PoB CalcPerform 2471~2485(강화 횟수), CalcOffence 3746~3775(지옥불 함성 유지율·화염 획득)
   // PoB 0.28.1은 지진·선조의 함성 강화 횟수를 NumSeismicExerts·NumAncestralExerts로 읽는데 저장은 Num...Empowers라 0회가 된다. 그대로 따른다
   function cry(r, o, nodes, z) {
     if (z.g.n !== 'Infernal Cry' || !r.P.k.attack || r.P.minion || (!r.P.g.st.includes('Melee') && !r.P.g.mt.includes('Melee'))) return null;
     const c = r.cry && r.cry.g === z.g.n ? r.cry : null,
       A = txt(r, o, c ? c.nodes : nodes, c ? c.E : r.E, c ? c.uni : o.uni),
-      B = c ? txt(r, o, nodes, r.E, o.uni) : A,
-      v = m => (+m[1] + +(m[2] || m[1])) / 2;
+      B = c ? txt(r, o, nodes, r.E, o.uni) : A;
     let cdr = 0,
       spd = 0,
       pow = 0,
       ex = 0;
-    const N0 = '\\(?([\\d.]+)(?:-([\\d.]+))?\\)?%';
     for (const l of A) {
-      let m;
-      if ((m = l.match(new RegExp('^' + N0 + ' increased (?:Warcry )?Cooldown Recovery Rate$', 'i')))) cdr += v(m);
-      else if ((m = l.match(new RegExp('^' + N0 + ' increased (?:Warcry|Skill) Speed$', 'i')))) spd += v(m); // PoB: 스킬 속도는 함성 속도에도 붙음
-      else if ((m = l.match(new RegExp('^' + N0 + ' increased total Power counted', 'i')))) pow += v(m);
-      else if ((m = l.match(/^Warcries Empower (\d+) additional Attacks?$/i))) ex += +m[1];
-      else if (/^Warcries Empower an additional Attack/i.test(l)) ex += 1;
-      else if ((m = l.match(/^Warcries have (\d+)% chance to Empower (\d+) additional/i))) ex += (m[1] * m[2]) / 100;
+      const c = cryLine(l);
+      cdr += c[0];
+      spd += c[1];
+      pow += c[2];
+      ex += c[3];
     }
     let inc = 0;
-    for (const l of B) {
-      const m = l.match(/^Empowered Attacks deal \(?([\d.]+)(?:-([\d.]+))?\)?% increased Damage/i);
-      if (m) inc += v(m);
-    }
+    for (const l of B) inc += cryLine(l)[4];
     const sup = [...(z.sup || []), ...(z.lin || [])].map(q => q.s),
       st = k => sup.reduce((a, s) => a + s.s.filter(q => q[0] === k).reduce((b, q) => b + q[1], 0), 0);
     cdr += st('support_cooldown_reduction_cooldown_recovery_+%');
@@ -1307,19 +1317,9 @@ function makeCalc(D, E) {
   }
   const GL = [1, 3, 6, 10, 14, 18, 22, 26, 31, 36, 41, 46, 52, 58, 64, 66, 72, 78, 84, 90];
   // 지금 켜진 옵션으로 최대 마나를 구해 mg 옵션을 실제 수치로 바꾼다
-  function manaMods(r, L) {
-    const c = r.at3 && r.at3.mc;
-    if (!c || !L.some(m => m.mg)) return L;
-    let f = 0,
-      i = 0,
-      e = 0;
-    for (const m of L)
-      if (m.k === 'mf') f += m.v;
-      else if (m.k === 'mi') i += m.v;
-      else if (m.k === 'eb') e = 1;
+  function manaAt(c, f, i, e) {
     if (!c.b) c.b = { f: c.f - f, i: c.i - i, x: c.t - (c.f + c.eb) * (1 + c.i / 100) * c.m };
-    const M = c.no ? 0 : (c.b.f + f + (e ? c.eb : 0)) * (1 + (c.b.i + i) / 100) * c.m + c.b.x;
-    return L.map(m => (m.mg ? { ...m, v: (m.v * M) / m.mg } : m));
+    return c.no ? 0 : (c.b.f + f + (e ? c.eb : 0)) * (1 + (c.b.i + i) / 100) * c.m + c.b.x;
   }
   // 젬 퀄리티: 자료에는 20% 기준 값이 들어 있어서 다른 퀄리티면 그만큼 다시 맞춘다
   const PQ = new WeakMap(),
@@ -1340,7 +1340,44 @@ function makeCalc(D, E) {
       })
     );
   }
-  function run(r, o, L, W, part, cond) {
+  // Blood 계산(engine/blood/calc.blood)에 넘기는 칸의 차례. calc.blood의 번호와 같아야 한다
+  const BLOOD = {
+    kind: 'flat flatLC inc more gain gainLC conv zero mx lky mm lvl spd spdm tct rls irl cdr cdrm acc acci cc ccb ccm ccset ccw cd cdb cdm cdx cdset inev nocrit hit crs etk pen inv nores ignA wie canw wch critres einc binc bup bcd cry aft brg rearm proj ps2d psp pst pst2 chp chb noig nobl flam flamm shc shm shmc adur adum mag magm fast dcy dotm nodot cull ccull culli rsrc rmax rmaxm reff reffm ons none',
+    col: 'k v lo hi mask tid f a fl ag rp gain cnt cyc t0 bv mv',
+    ctx: 'rate cc wpn mini cv0 cv1 cv2 cv3 cv4 cvf cvk ct rageCap rageAtk ev isf aa rl relK hr cdT cdUs slam wmx det fin sg0 sgd both cf wlo nomin accB accW prc spell ev2 alwaysHit noc hh r1 r2 r3 r4 foeA foeDt wStk canw cond quake hf hm aftOn aftQ brgOk haz hazQ dw2 nh grd cloud burst fk poiE poiAll poiB bleE bleAll bleB infPst dualPst noIgn igK atv boss curse lcost dotOn dcyOn inf',
+    lv: 'A0 A1 A2 A3 A4 b C0 C1 C2 C3 C4 mm ma0 ma1 ma2 ma3 ma4 mb0 mb1 mb2 mb3 mb4 mc0 mc1 mc2 mc3 mc4 md0 md1 md2 md3 md4 qa0 qa1 qa2 qa3 qa4 qb0 qb1 qb2 qb3 qb4 lq0 lq1 lq2 lq3 lq4 bolt yc yd dot0 dot1 dot2 dot3 dot4 cnt',
+    out: 'cu sg sl hit dps hd x0 x1 x2 x3 mask d0 s0 n0 p0 d1 s1 n1 p1 d2 s2 n2 p2 cch cb rate spd hc lim boltN rt by0 by1 by2 by3 by4 sh both shk hn sfin',
+  };
+  // 옵션을 계산에 넘길 칸으로 바꾼다
+  const KID = Object.fromEntries(BLOOD.kind.split(' ').map((k, i) => [k, i])),
+    idx = s => Object.fromEntries(s.split(' ').map((k, i) => [k, i])),
+    MC = idx(BLOOD.col),
+    CI = idx(BLOOD.ctx),
+    LI = idx(BLOOD.lv),
+    OI = idx(BLOOD.out),
+    MW = BLOOD.col.split(' ').length,
+    OW = BLOOD.out.split(' ').length,
+    AIL = { ignite: 1, poison: 2, bleed: 3, shock: 4, all: 5 },
+    TID = new Map([['O|', 0]]),
+    TBIT = [...TY, 'minimum', 'maximum'];
+  let BM = null; // 웹어셈블리 메모리에 잡아 둔 자리
+  const bloodMem = () => {
+    const x = E.wasm(),
+      ROWS = 1500;
+    if (!BM) {
+      const at = [ROWS * MW * 8, 8 * 120, 8 * 80, 4 * 120, 4 * ROWS, 8 * 60].map(b => x.blood_alloc(b, 16) >>> 0);
+      BM = { at, x, ROWS, buf: null, base: null };
+    }
+    if (BM.buf !== x.memory.buffer) {
+      const b = (BM.buf = x.memory.buffer),
+        f = (i, n) => new Float64Array(b, BM.at[i], n);
+      Object.assign(BM, { m: f(0, ROWS * MW), c: f(1, 120), l: f(2, 80), o: f(5, 60), base: null });
+    }
+    return BM;
+  };
+  // 스킬 하나의 DPS 계산을 준비한다. 빌드와 무기, 스킬에서 정해지는 값과 바탕 옵션(L)을 한 번만 정리해 두고,
+  // 돌려준 함수에 더할 옵션(add)과 조건부 옵션을 켤지(cond)만 넘겨 여러 번 부른다. 숫자 계산은 Blood가 한다 (engine/blood/calc.blood)
+  function runner(r, o, W, part, L) {
     if (part.p.wt) W = { lo: 0.4 };
     const HZ = r.S.use
         .concat(r.F)
@@ -1359,618 +1396,298 @@ function makeCalc(D, E) {
       },
       P = r.P,
       g = P.g,
-      c = part.min ? g.c.m.g : g.das && P.k.dual ? { ...g.c, as: g.das } : g.c,
-      p = pq(part.p, qOf(r, g)),
+      q0 = qOf(r, g),
+      mini = !!part.min,
+      c = mini ? g.c.m.g : g.das && P.k.dual ? { ...g.c, as: g.das } : g.c,
+      p = pq(part.p, q0),
       PF = p.fl === undefined ? null : p.fl,
       PX = (p.px || []).map(z => ({ k: z[0], v: z[1], t: z[2] || (z[0] === 'gain' ? ELS : null), f: null, c: 0 })),
-      M00 = [
-        ...L.filter(
-          m =>
-            !(m.nq && CF0 && CF0[m.nq]) &&
-            (!m.hd || HZ.some(z => z.startsWith(m.hd)) || (m.xk && ON[m.xk])) &&
-            (cond ||
-              !m.c ||
-              (m.hd && HZ.some(z => z.startsWith(m.hd))) ||
-              ON[m.g || 'etc'] ||
-              (m.xk && ON[m.xk]) ||
-              (CF0 && ((m.q && CF0[m.q]) || (m.g === 'ban' && CF0.bannerPlanted) || (m.g === 'rage' && CF0.multiplierRage > 0))) ||
-              (m.g === 'curse' && ON.curse === undefined) ||
-              (m.g === 'boss' && o.boss > 0) ||
-              (m.q === 'conditionFullLife' && P.ci) || // PoB CalcDefence 135: 혼돈 접종이면 늘 생명력 가득
-              (m.q && FLQ[m.q])) &&
-            !(m.nf && PF !== null && (m.nf.length === 1 ? !PF.includes(m.nf) : [...m.nf].some(z => !PF.includes(z))))
-        ),
-        ...PX
-      ],
-      M0 = manaMods(r, M00),
-      S1 = k => M0.reduce((s, m) => s + (m.k === k ? m.v : 0), 0),
-      P1m = k => M0.reduce((s, m) => s * (m.k === k ? 1 + m.v / 100 : 1), 1),
-      // 격노: PoB CalcPerform처럼 최대치(기본 × 증폭)와 설정값 중 작은 것에 격노 효과를 곱해 내림
-      RG = M0.some(m => m.k === 'rsrc')
-        ? Math.floor(
-            Math.min(CF0 && CF0.multiplierRage > 0 && !ON.rage ? CF0.multiplierRage : 1e9, Math.max(0, 30 + S1('rmax')) * P1m('rmaxm')) *
-              (1 + S1('reff') / 100) *
-              P1m('reffm')
-          )
-        : 0,
-      M1 =
-        RG || M0.some(m => m.rp)
-          ? [
-              ...M0.filter(m => !m.rp || RG).map(m => (m.rp ? { ...m, v: m.v * Math.floor(RG / m.rp) } : m)),
-              ...(RG && r.P.k.attack && !r.P.minion ? [{ k: 'more', v: RG, t: null, c: 0 }] : [])
-            ]
-          : M0,
-      M = M1.some(m => m.k === 'ons') ? [...M1, { k: 'spd', v: 20, c: 0 }] : M1;
-    if (CF0)
-      for (let i = 0; i < M.length; i++) {
-        const m = M[i];
-        if (m.qn > 1 && CF0[m.q]) M[i] = { ...m, v: m.v * m.qn };
+      K = n => p.k.filter(z => z[0] === n).reduce((a, z) => a + z[1], 0),
+      FO = FOE[o.boss] || FOE[1],
+      lvE = !FO.g && r.o.lv < 65 ? r.o.lv : FO.lv,
+      keep = (m, cond) =>
+        !(m.nq && CF0 && CF0[m.nq]) &&
+        (!m.hd || HZ.some(z => z.startsWith(m.hd)) || (m.xk && ON[m.xk])) &&
+        (cond ||
+          !m.c ||
+          (m.hd && HZ.some(z => z.startsWith(m.hd))) ||
+          ON[m.g || 'etc'] ||
+          (m.xk && ON[m.xk]) ||
+          (CF0 && ((m.q && CF0[m.q]) || (m.g === 'ban' && CF0.bannerPlanted) || (m.g === 'rage' && CF0.multiplierRage > 0))) ||
+          (m.g === 'curse' && ON.curse === undefined) ||
+          (m.g === 'boss' && o.boss > 0) ||
+          (m.q === 'conditionFullLife' && P.ci) || // PoB CalcDefence 135: 혼돈 접종이면 늘 생명력 가득
+          (m.q && FLQ[m.q])) &&
+        !(m.nf && PF !== null && (m.nf.length === 1 ? !PF.includes(m.nf) : [...m.nf].some(z => !PF.includes(z))));
+    // 옵션 목록 하나를 걸러 숫자로 적는다. Blood가 볼 필요 없는 것(레벨, 마나, 저주 여부)은 여기서 센다
+    const pack = (list, cond, px) => {
+      const a = [],
+        z = { lvl: 0, f: 0, i: 0, e: 0, mg: [], curse: false, lc: false, cry: [], n: 0, a, row: new Map() }; // row: 목록의 몇 번째가 몇 번째 줄인지
+      for (const [at, m] of list.entries()) {
+        if (!px && !keep(m, cond)) continue;
+        if (m.g === 'curse' && !m.ec) z.curse = true;
+        if (m.k === 'mf') z.f += m.v;
+        else if (m.k === 'mi') z.i += m.v;
+        else if (m.k === 'eb') z.e = 1;
+        const k = KID[m.k];
+        if (k === undefined) continue;
+        const t0 = m.t ? TY.indexOf(m.t[0]) : -1;
+        if (t0 < 0 && (m.k === 'conv' || m.k === 'gain' || m.k === 'gainLC')) continue;
+        if (m.k === 'flatLC' || m.k === 'gainLC') z.lc = true;
+        const v = (+m.v || 0) * (m.qn > 1 && CF0 && CF0[m.q] ? m.qn : 1);
+        if (m.k === 'lvl') z.lvl += v;
+        if (m.k === 'cry') z.cry.push(m);
+        if (m.mg) z.mg.push([z.n, v, m.mg]);
+        const key = (m.sg ? 'S|' : 'O|') + (m.t ? [].concat(m.t).join() : '');
+        let id = TID.get(key);
+        if (id === undefined) TID.set(key, (id = TID.size));
+        const nd = (m.nf && m.nf.includes('a')) || (m.ns && PF !== null && !PF.includes('d'));
+        a.push(
+          k, v, m.lo ?? v, m.hi ?? v, m.t ? TBIT.reduce((s, t, i) => s + (m.t.includes(t) ? 1 << i : 0), 0) : 0, id,
+          m.f === 'elemental' ? 6 : m.f ? TY.indexOf(m.f) + 1 : 0, AIL[m.a] || 0,
+          (m.t ? 1 : 0) + (m.sg ? 2 : 0) + (m.ec ? 4 : 0) + (px ? 8 : 0) + (nd ? 16 : 0), m.ag || 0, m.rp || 0, m.gain || 0, m.cnt || 0, m.cyc || 0, t0, 0, 0
+        );
+        z.row.set(at, z.n++);
       }
-    const BK = {},
-      NO = [];
-    for (const m of M) (BK[m.k] ||= []).push(m);
-    const sum = (k, t) => {
-        let v = 0;
-        for (const m of BK[k] || NO) if (!t || !m.t || m.t.includes(t)) v += m.v;
-        return v;
-      },
-      mul = (k, t) => {
-        let v = 1;
-        for (const m of BK[k] || NO) if (!t || !m.t || m.t.includes(t)) v *= Math.max(0.05, 1 + m.v / 100);
-        return v;
-      },
-      // 피해 증폭: PoB ModList MoreInternalMulti처럼 옵션 목록(보조 젬 / 캐릭터)과 이름(피해 종류)마다 곱해 소수 둘째 자리 반올림 후 곱한다
-      mulM = t => {
-        const G = new Map();
-        for (const m of BK.more || NO)
-          if (!t || !m.t || m.t.includes(t)) {
-            const q = (m.sg ? 'S' : 'O') + '|' + (m.t ? m.t.join() : '');
-            G.set(q, (G.get(q) ?? 1) * Math.max(0.05, 1 + m.v / 100));
-          }
-        let v = 1;
-        for (const x of G.values()) v *= Math.floor(x * 100 + 0.5) / 100;
-        return v;
-      };
-    const glv = Math.min(40, Math.max(1, Math.round((r.gl || Math.max(1, GL.filter(x => x <= r.o.lv).length)) + sum('lvl')))),
-      at = a => a[Math.min(glv, a.length) - 1] || 0,
-      K = n => p.k.filter(z => z[0] === n).reduce((a, z) => a + z[1], 0);
-    // 생명력 비용에 따라 붙는 피해: 주력 스킬 한 번의 생명력 비용 (생존 계산과 같은 값)
-    let lc = null;
-    const lcOf = () => {
-      if (lc === null) lc = LC?.get(glv) ?? null;
-      if (lc === null) {
-        lc = (api.dfn && CN ? api.dfn(r, CN, o.uni || {}, null).cost(glv)?.life : 0) || 0;
-        LC?.set(glv, lc);
-      }
-      return lc;
+      return z;
     };
-    for (const m of BK.flatLC || NO) {
-      const f = { k: 'flat', v: Math.floor((lcOf() * m.v) / 100 + 1e-6), t: m.t, c: 0 };
-      M.push(f);
-      (BK.flat ||= []).push(f);
-    }
-    const dmg = { physical: 0, fire: 0, cold: 0, lightning: 0, chaos: 0 };
-    let rate,
-      cc,
-      wpn = false;
-    if (part.min) {
-      const m = g.c.m,
-        bv = D.AD[Math.min(100, glv * 2) - 1] * m.dm * (m.ig ? 1 : m.at);
-      if (p.at) {
-        const b = p.bm ? at(p.bm) : 1;
-        dmg.physical = bv * b;
-        for (const t of TY) dmg[t] += sum('flat', t) * +M.some(m => m.k === 'flat' && m.t.includes(t)) * b;
-        rate = 1 / m.at;
-      } else {
-        for (const t in p.d) dmg[t] += (at(p.d[t][0]) + at(p.d[t][1])) / 2;
-        rate = 1 / (c.ct || 1);
-      }
-      cc = m.cc;
-    } else if (p.wt) {
-      // 혼합물: 무기 대신 스킬이 정한 피해와 공격 시간을 쓴다
-      wpn = true;
-      for (const t of TY) dmg[t] = ((p.wd[t] ? (at(p.wd[t][0]) + at(p.wd[t][1])) / 2 : 0) + sum('flat', t) * +M.some(m => m.k === 'flat' && m.t.includes(t))) * at(p.bm);
-      // 방패 공격: 방패 방어도 15당 물리 피해가 더해진다 (def.js part.s: 보조 손 방어구)
-      if (p.sha) dmg.physical += Math.floor(((r.at3 && r.at3.part && r.at3.part.s[0]) || 0) / 15) * ((at(p.sha[0]) + at(p.sha[1])) / 2) * at(p.bm);
-      rate = (1 / p.wt) * (1 + c.as / 100);
-      cc = p.cc || 5;
-    } else if (p.bm && W) {
-      wpn = true;
-      const b = at(p.bm);
-      for (const t of TY) dmg[t] = ((W.d[t] || 0) + sum('flat', t) * +M.some(m => m.k === 'flat' && m.t.includes(t))) * b;
-      for (const t in p.d) dmg[t] += (at(p.d[t][0]) + at(p.d[t][1])) / 2;
-      rate = p.pt ? 1 / p.pt : W.r * (1 + W.is / 100) * (1 + c.as / 100);
-      cc = W.cc;
-    } else {
-      for (const t in p.d) if (p.d[t][0].length) dmg[t] += (at(p.d[t][0]) + at(p.d[t][1])) / 2;
-      // 시체 폭발: 몬스터 최대 생명력의 일부를 물리 피해로 더한다
-      if (p.cl && D.ML) {
-        const f = FOE[o.boss] || FOE[1];
-        dmg.physical += (D.ML[(!f.g && r.o.lv < 65 ? r.o.lv : f.lv) - 1] * at(p.cl)) / 1000;
-      }
-      rate = 1 / (p.ct || c.ct || 1);
-      cc = p.cc || 0;
-    }
-    // 최소·최대 피해 (PoB처럼 따로 계산해 상태 이상 굴림에 쓴다). 무기 공격과 스킬 기본 피해만
-    const fl = (t, i) => (BK.flat || NO).reduce((a, m) => a + (m.t && m.t.includes(t) ? (i ? m.hi ?? m.v : m.lo ?? m.v) : 0), 0);
-    let dMM = null;
-    if (!part.min && !p.wt && p.bm && W && W.rg)
-      dMM = [0, 1].map(i => {
-        const d = {};
-        for (const t of TY) d[t] = ((W.rg[t] ? W.rg[t][i] : 0) + fl(t, i)) * at(p.bm);
-        for (const t in p.d) if (p.d[t][0].length) d[t] += at(p.d[t][i]);
-        return d;
-      });
-    else if (!part.min && !p.wt && !p.bm && !p.cl) dMM = [0, 1].map(i => Object.fromEntries(TY.map(t => [t, p.d[t] && p.d[t][0].length ? at(p.d[t][i]) : 0])));
-    const cv = {};
-    let ct = 0;
-    for (const t of [...ELS, 'chaos']) {
-      cv[t] = K('active_skill_base_physical_damage_%_to_convert_to_' + t);
-      ct += cv[t];
-    }
-    if (ct) {
-      const ph = dmg.physical,
-        f = ct > 100 ? 100 / ct : 1;
-      for (const t in cv) {
-        dmg[t] += (ph * cv[t] * f) / 100;
-      }
-      dmg.physical = ph * (1 - Math.min(100, ct) / 100);
-      if (dMM)
-        for (const d of dMM) {
-          const q = d.physical;
-          for (const t in cv) d[t] += (q * cv[t] * f) / 100;
-          d.physical = q * (1 - Math.min(100, ct) / 100);
-        }
-    }
-    const CV = M.filter(m => m.k === 'conv' && TY.includes(m.t[0]));
-    if (CV.length) {
-      const s0 = { ...dmg };
-      for (const f of TY) {
-        const L = CV.filter(m => m.f === f || (m.f === 'elemental' && ELS.includes(f))),
-          q = L.reduce((a, m) => a + m.v, 0);
-        if (!q || !s0[f]) continue;
-        const z = q > 100 ? 100 / q : 1;
-        for (const m of L) {
-          dmg[f] -= (s0[f] * m.v * z) / 100;
-          dmg[m.t[0]] += (s0[f] * m.v * z) / 100;
-        }
-      }
-      if (dMM)
-        for (const d of dMM) {
-          const s1 = { ...d };
-          for (const f of TY) {
-            const L = CV.filter(m => m.f === f || (m.f === 'elemental' && ELS.includes(f))),
-              q = L.reduce((a, m) => a + m.v, 0);
-            if (!q || !s1[f]) continue;
-            const z = q > 100 ? 100 / q : 1;
-            for (const m of L) {
-              d[f] -= (s1[f] * m.v * z) / 100;
-              d[m.t[0]] += (s1[f] * m.v * z) / 100;
-            }
-          }
-        }
-    }
-    // 함성으로 강화된 공격의 평균: 유지율만큼만 반영
-    let aftC = 0,
-      incC = 0,
-      exU = 0,
-      bU = 0,
-      bEff = 1;
-    const CR = M.filter(m => m.k === 'cry'),
-      GC = [],
-      WMX = !!(CF0 && CF0.warcryMode === 'MAX');
-    // 최종 공격 속도(PoB globalOutput.Speed). 아래 공격 속도 계산과 같은 순서
-    const rFin = () => {
-      let x = rate;
-      const eR = g.n === 'Eviscerate' && (cond || (CF0 && CF0.useFrenzyCharges)) ? 12 / (1 + 12 / 5.8) : 1;
-      if (g.n === 'Infernal Step') {
-        const n = 2 + 3 * ((CF0 && CF0.multiplierSacrificialFlame) || 3);
-        x *= n / (1 + (n - 1) / 2.13);
-      }
-      if (c.aa) x = 1 / (1 / x + c.aa / (1 + c.as / 100));
-      x *= Math.floor((1 + sum('spd') / 100) * mul('spdm') * eR * 100 + 0.5) / 100;
-      if (sum('tct')) x = 1 / (1 / x + sum('tct'));
-      if (wpn && W.rl && (D.BC[g.n] || g.n === 'Crossbow Shot')) {
-        const L0 = D.BC[g.n] || D.BC['Basic Bolt'],
-          n = (L0[Math.min(glv, L0.length) - 1] || 1) + K('base_number_of_crossbow_bolts'),
-          rt = (W.rl / Math.max(0.1, 1 + (sum('spd') + sum('rls')) / 100) / (1 + K('active_skill_reload_speed_+%_final') / 100) / mul('spdm')) * (1 - Math.min(100, sum('irl')) / 100);
-        x = n / (n / x + rt);
-      }
-      if (p.hr) x *= p.hr;
-      if (c.cd && !p.nc) x = Math.min(x, 1 / tick(c.cd / ((1 + sum('cdr') / 100) * mul('cdrm')), c.us));
-      return x;
-    };
-    // 슬램 선조의 강화: PoB CalcOffence 3615~3660(calcAncestralBoost, calcCombinedAncestralBoost), 3955~3975
-    if (P.k.slam && !part.min) {
-      const bcd = M.find(m => m.k === 'bcd'),
-        ae = sum('bup') > 0,
-        sp = rFin(),
-        uF = bcd ? Math.min(1, 1 / Math.max(0.01, sp) / bcd.v) : 0;
-      if (ae || bcd) {
-        bU = WMX ? 1 : ae ? Math.min(1, 0.5 + uF) : uF;
-        bEff = 1 + 0.3 * (1 + sum('beff')) * bU;
-      }
-    }
-    exU = bU;
-    if (CR.length && !part.min) {
-      // 재사용 대기시간이 긴 공격은 그만큼 드물게 쓰므로 강화 횟수가 오래간다
-      const s0 = rFin();
-      for (const m of CR) {
-        // PoB: 설정에서 함성 최대 효과(Condition:WarcryMaxHit)를 켰을 때만 유지율 100%
-        const up = CF0 && CF0.warcryMode === 'MAX' ? 1 : Math.min(1, m.cnt / Math.max(0.01, s0) / m.cyc);
-        if (!cond) m.up1 = up;
-        if (m.gain) GC.push(['fire', m.gain * up]);
-        exU = Math.max(exU, up);
-      }
-    }
-    // PoB 4015~4060: 강화 공격 피해 증가 × 강화 유지율, 선조의 강화 피해 증가 × 선조의 강화 유지율 (공격 피해 증가로 더함)
-    incC = sum('einc') * exU + sum('binc') * bU;
-    const b0 = { ...dmg },
-      tot = TY.reduce((a, t) => a + b0[t], 0);
-    // 아탈루이의 사혈: 생명력 비용 20당 v%, 합계 최대 40% (PoB PerStat LifeCost, limitTotal)
-    for (const m of M) if (m.k === 'gainLC') dmg[m.t[0]] += (tot * Math.min(40, m.v * Math.floor(lcOf() / 20 + 0.0001))) / 100;
-    for (const m of M) if (m.k === 'gain') dmg[m.t[0]] += ((m.f === 'elemental' ? b0.fire + b0.cold + b0.lightning : m.f ? b0[m.f] : tot) * m.v) / 100;
-    // 폭발 화살: 단계마다 피해의 일부를 화염으로 추가 획득. 화살은 한 단계만 넣고, 폭발은 최대 단계에서만 생기므로 최대 단계(4 + 퀄리티)를 넣는다
-    {
-      const v = K('detonating_arrow_all_damage_%_to_gain_as_fire_per_stage');
-      if (v) GC.push(['fire', v * (/Explosion/.test(p.l) ? 4 + qAt(g, 'detonating_arrow_max_number_of_stages', qOf(r, g)) : 1)]);
-    }
-    for (const [t, v] of GC) dmg[t] += (tot * v) / 100;
-    if (dMM)
-      for (const d of dMM) {
-        const c0 = { ...d },
-          t0 = TY.reduce((a, t) => a + c0[t], 0);
-        for (const m of M) if (m.k === 'gainLC') d[m.t[0]] += (t0 * Math.min(40, m.v * Math.floor(lcOf() / 20 + 0.0001))) / 100;
-        for (const m of M) if (m.k === 'gain') d[m.t[0]] += ((m.f === 'elemental' ? c0.fire + c0.cold + c0.lightning : m.f ? c0[m.f] : t0) * m.v) / 100;
-        for (const [t, v] of GC) d[t] += (t0 * v) / 100;
-      }
-    let fin = 1;
-    if (!p.px) for (const [k, v] of p.k) if (/^(active_skill_damage|support_\w+_damage)_\+%_final$/.test(k)) fin *= 1 + v / 100;
-    if (!p.px && P.k.dual && K('active_skill_damage_+%_final_while_dual_wielding'))
-      fin *= 1 + K('active_skill_damage_+%_final_while_dual_wielding') / 100;
-    const SG = p.sg
-        ? (p.sg + M.reduce((s, m) => s + (m.k === 'proj' && !PX.includes(m) ? m.v : 0), 0)) * (p.sgd && P.k.dual ? p.sgd : 1) // PoB: 투사체 수는 소수 그대로
-        : 0,
-      both = SG ? Math.min(ON.ph || 1, SG) : 1, // PoB: 한 적에게 맞는 투사체는 1발(동시 적중 수 설정이 있을 때만 그만큼)
-      sg = SG;
-    const pre = {};
-    for (const t of TY)
-      pre[t] = dmg[t] * (p.cf || 1) * Math.max(0, 1 + (sum('inc', t) + incC + (sum('ps2d') ? sum('psp') : 0)) / 100) * mulM(t) * fin;
-    if (wpn && !!BK.mm) pre.physical *= W.lo * (1 + sum('mm', 'minimum') / 100) + (1 - W.lo) * (1 + sum('mm', 'maximum') / 100);
-    for (const m of M) if (m.k === 'zero') for (const t of m.t) pre[t] = 0;
-    if (r.nomin && part.min) for (const t of TY) pre[t] = 0;
-    for (const t of TY) {
-      const v = sum('mx', t),
-        lk = Math.min(100, sum('lky', t));
-      if (pre[t] && (v || lk)) {
-        const q =
-            p.d[t] && p.d[t][0].length
-              ? [at(p.d[t][0]), at(p.d[t][1])]
-              : (wpn && W.rg && W.rg[t]) || [(W && W.lo) || 0.4, 1 - ((W && W.lo) || 0.4)],
-          hi = q[1] / Math.max(1e-9, q[0] + q[1]),
-          a = 1 - hi,
-          b = hi * (1 + v / 100);
-        pre[t] *= (a + b) * (1 - lk / 100) + (2 * (a / 3 + (2 * b) / 3) * lk) / 100;
-      }
-    }
-    const accOf = () => {
-      const prc = r.S.use.filter(z => !z.off).reduce((a, z) => a + [...(z.sup || []), ...(z.lin || [])].reduce((b, q) => b + q.s.s.filter(w => w[0] === 'support_precision_accuracy_rating_+%').reduce((c, w) => c + w[1], 0), 0), 0),
-        dex = r.dex ?? D.C[r.o.cls].at[1] + 5 * r.cnt[1] + 20;
-      return Math.floor((6 * (r.o.lv - 1) + 6 * dex + sum('acc') + ((W && W.acc) || 0)) * (1 + (sum('acci') + prc) / 100));
-    };
-    if (M.some(m => m.ag)) {
-      const ac = accOf();
-      for (const k in BK) if (BK[k].some(m => m.ag)) BK[k] = BK[k].map(m => (m.ag ? { ...m, v: m.v * Math.floor(ac / m.ag + 1e-4) } : m));
-    }
-    if (!!BK.ccset && P.k.spell) cc = Math.max(cc, 15);
-    if (BK.ccw && wpn) cc = BK.ccw[0].v;
-    let hc = 1;
-    if (wpn) {
-      // PoB: 명중 = 6×(레벨-1) + 민첩×6 + 추가 명중, 증가·정밀(보조 젬 버프) 적용 후 내림. 명중률은 % 단위 반올림(CalcDefence.lua 33)
-      const fo = FOE[o.boss] || FOE[1],
-        acc = accOf(),
-        ev = fo.EV ?? Math.round(D.ME[(!fo.g && r.o.lv < 65 ? r.o.lv : fo.lv) - 1] * (1 + fo.ev / 100));
-      hc = !!BK.hit || K('global_always_hit') ? 1 : Math.max(5, Math.min(100, Math.floor(((acc * 1.25) / (acc + ev * 0.3)) * 100 + 0.5))) / 100;
-    }
-    const no = !!BK.nocrit || !!r.nocrit;
-    // PoB CalcOffence 4152~4163: 치명타 확률은 둘째 자리 반올림 후 상한, 치명타도 명중 판정을 한 번 더 하므로 명중률을 곱한다
-    let cch = no ? 0 : (Math.min(100, Math.floor((cc + sum('ccb')) * (1 + sum('cc') / 100) * mul('ccm') * 100 + 0.5) / 100) / 100) * hc,
-      cb = ((100 + sum('cdb') + (W && W.hh ? W.cdb || 0 : 0)) * (1 + sum('cd') / 100) * mul('cdm')) / 100 + sum('cdx') / 100;
-    if (BK.cdset) cb = Math.max(...BK.cdset.map(m => m.v)) / 100 + sum('cdx') / 100;
-    if (cch > 0 && !!BK.inev) {
-      let q = 0;
-      for (let i = 0; i < 100; i++) {
-        const b = 1 - INEV * i;
-        if (b <= 0) break;
-        q += b * Math.pow(1 - cch, i) * cch;
-      }
-      cb *= q;
-      cch = 1;
-    }
-    const cm = 1 + cch * cb;
-    const foe = FOE[o.boss] || FOE[1],
-      rs = { fire: foe.r[0], cold: foe.r[1], lightning: foe.r[2], chaos: foe.r[3] },
-      CS = TY.forEach(t => {
-        if (t !== 'physical') rs[t] -= sum('crs', t);
-      }),
-      NR =
-        !!BK.nores &&
-        ELS.forEach(t => {
-          rs[t] = Math.min(0, rs[t]);
-        }),
-      lvE = !foe.g && r.o.lv < 65 ? r.o.lv : foe.lv;
-    // 적출 광란 소모 증폭: PoB 스킬 증폭이라 방어도 계산과 상태 이상 원천 피해에도 들어간다 (스킬 목록 증폭 곱은 둘째 자리 반올림)
-    // 저주 걸린 적 옵션은 저주를 걸 때만 (PoB Condition:Cursed)
-    if (!M.some(m => m.g === 'curse' && !m.ec)) for (const k of ['crs', 'etk']) if (BK[k]) BK[k] = BK[k].filter(m => !m.ec);
-    // 적이 받는 피해 증가: 저주(etk), 시듦(중첩당 floor(5×(1+시듦 효과 증가)), PoB 설정 중첩 수, 최대 10)
-    const etk = sum('etk'),
-      wStk = CF0 ? Math.min(10, Math.max(0, +CF0.multiplierWitheredStackCount || 0)) : 0,
-      canW =
-        !!BK.canw ||
-        [...r.S.use, ...r.F]
-          .filter(z => !z.off)
-          .some(
-            z =>
-              (z.g.c && z.g.c.p.some(q => (q.k || []).some(w => WSTAT.test(w[0])))) ||
-              [...(z.sup || []), ...(z.lin || [])].some(y => y.s.s.some(w => WSTAT.test(w[0])))
-          ),
-      wEff = canW && wStk ? Math.floor(5 * (1 + sum('wie') / 100) + 1e-9) * wStk : 0,
-      DTK = 1 + (etk + wEff) / 100;
-    const EVM = g.n === 'Eviscerate' && (cond || (CF0 && CF0.useFrenzyCharges)) ? Math.floor((1 + (12 - 1) * 0.025) * 100 + 0.5) / 100 : 1;
-    let hit = 0;
-    const by = {};
-    const cr = !!BK.critres;
-    for (const t of TY) {
-      let f;
-      if (t === 'physical') {
-        const A = Math.max(0, (foe.A ?? Math.round(D.MA[lvE - 1] * (1 + foe.a / 100))) - sum('ignA')); // PoB: 적 방어도 기본값은 반올림
-        // 방어도는 한 방이 클수록 덜 막으므로 치명타를 따로 계산한다
-        const red = q => (q > 0 ? q * (1 - A / (A + 10 * q)) : 0),
-          E = EVM;
-        by[t] = (red(pre[t] * E) * (1 - cch) + red(pre[t] * E * (1 + cb)) * cch) / E;
-        f = pre[t] ? by[t] / pre[t] / cm : 1;
-      } else {
-        const R = rs[t],
-          iv = t === 'chaos' ? 0 : Math.min(100, sum('inv')) / 100,
-          e = (1 - iv) * (1 - Math.max(Math.min(0, R), R - sum('pen', t)) / 100) + iv * (1 + R / 100);
-        f = e;
-        by[t] = cr && t !== 'chaos' ? pre[t] * (e * (1 - cch) + (1 - Math.min(0, R) / 100) * cch * (1 + cb)) : pre[t] * f * cm;
-      }
-      hit += by[t];
-    }
-    // 적이 받는 피해 증감(PoB 우버 보스 DamageTaken -70% 등)
-    if (foe.dt) {
-      hit *= 1 + foe.dt / 100;
-      for (const t in by) by[t] *= 1 + foe.dt / 100;
-    }
-    if (etk || (BK.wch && wEff)) {
-      hit = 0;
-      for (const t in by) {
-        by[t] *= 1 + (etk + (t === 'chaos' && BK.wch ? wEff : 0)) / 100;
-        hit += by[t];
-      }
-    }
-    const sh = cond && by.lightning > hit * 0.3 ? 1.2 : 1;
-    hit *= sh;
-    let evR = 1;
-    if (g.n === 'Eviscerate' && (cond || (CF0 && CF0.useFrenzyCharges))) {
-      const n = 12;
-      evR = n / (1 + n / 5.8);
-      const ev = EVM;
-      hit *= ev;
-      for (const t in by) by[t] *= ev;
-    }
-    // 지옥불 걸음: 희생의 불길마다 타격 3회 추가, 둘째 타격부터 공격 속도 113% 증폭. 피해 증폭은 불길 3개를 기준으로 자료(px)에 들어 있다
-    if (g.n === 'Infernal Step') {
-      const f = (CF0 && CF0.multiplierSacrificialFlame) || 3,
-        n = 2 + 3 * f;
-      rate *= n / (1 + (n - 1) / 2.13);
-    }
-    if (c.aa) rate = 1 / (1 / rate + c.aa / (1 + c.as / 100));
-    rate *= Math.floor((1 + sum('spd') / 100) * mul('spdm') * evR * 100 + 0.5) / 100; // PoB CalcOffence 3171: 속도 증가×증폭(광란 소모 포함)은 둘째 자리 반올림
-    if (sum('tct')) rate = 1 / (1 / rate + sum('tct'));
-    let lim = '';
-    if (wpn && W.rl && (D.BC[g.n] || g.n === 'Crossbow Shot')) {
-      const L0 = D.BC[g.n] || D.BC['Basic Bolt'],
-        n = (L0[Math.min(glv, L0.length) - 1] || 1) + K('base_number_of_crossbow_bolts'),
-        rt =
-          (W.rl / Math.max(0.1, 1 + (sum('spd') + sum('rls')) / 100) / (1 + K('active_skill_reload_speed_+%_final') / 100) / mul('spdm')) *
-          (1 - Math.min(100, sum('irl')) / 100);
-      rate = n / (n / rate + rt);
-      lim = ['볼트', n, rt.toFixed(2)];
-    }
-    if (p.hr) rate *= p.hr;
-    const spd = rate;
-    if (c.cd && !p.nc) {
-      const u = 1 / tick(c.cd / ((1 + sum('cdr') / 100) * mul('cdrm')), c.us);
-      if (u < rate) {
-        rate = u;
-        lim = '재사용 대기시간';
-      }
-    }
-    const eq = K('base_number_of_earthquakes_allowed');
-    if (eq && /After/.test(p.l)) {
-      const u = eq / (K('base_skill_detonation_time') / 1000);
-      if (u < rate) {
-        rate = u;
-        lim = '균열 개수 제한';
-      }
-    }
-    // 정해진 간격으로 때리는 스킬은 속도와 재사용 대기시간이 초당 명중 횟수를 바꾸지 않는다
-    if (p.hf) {
-      // 최소 집중 시간이 있는 스킬은 그보다 빨라지지 않을 뿐, 느린 무기로는 느려진다
-      rate = p.hm ? Math.min(rate, p.hf) : p.hf;
-      lim = '';
-    }
-    // 여진과 선조의 강화(강타 전용): 기본 30% 증폭, 전쟁의 주먹 III은 효과 2배, 발동 주기만큼만 반영
-    let sl = 1,
-      // PoB CalcOffence 1458: 양손 무기로 적중하는 스킬(display_skill_hits_with_both_weapons_when_dual_wielding)은 DPS 2배
-      dw2 = P.k.dual && P.k.attack && !part.min && W && p.k.some(z => z[0] === 'display_skill_hits_with_both_weapons_when_dual_wielding') ? 2 : 1;
-    if (P.k.slam && !part.min) {
-      // PoB 0.28.1: 선조의 강화 증폭(FistOfWar·AncestralEmpowermentCombinedDamageEffect)은 적중 계산의 allMult(CalcOffence 4537)에 1로 들어가 DPS에 반영되지 않는다. 그대로 따른다
-      void bEff;
-      if (g.n !== 'Earthquake' || /Aftershock/.test(p.l)) sl *= 1 + (sum('aft') + aftC + qAt(g, 'slam_aftershock_chance_%', qOf(r, g))) / 100;
-    }
-    {
-      const B = BK.brg;
-      if (B && (PF === null || PF.includes('p'))) {
-        const l = Math.min(40, B[0].v),
-          cdp = l <= 20 ? 6 - 0.1 * (l - 1) : Math.max(2.6, 4.1 - 0.1 * (l - 20)),
-          up = 1 / (1 + cdp + 0.7 * spd);
-        sl *= 1 + 2 * 0.55 * up;
-      }
-    }
-    // 위험 재무장: 확률만큼 한 번 더 터진다 (PoB Chance To Rearm)
-    if ((g.st || []).includes('Hazard')) sl *= 1 + (sum('rearm') + qAt(g, 'hazard_rearm_surpassing_%_chance', qOf(r, g))) / 100;
-    sl *= dw2;
-    const nh = p.nh || p.nh1 || p.fk || K('display_statset_no_hit_damage') > 0,
+    const wpn = !mini && !!(p.wt || (p.bm && W)),
+      spell = !mini && !wpn,
+      wmx = !!(CF0 && CF0.warcryMode === 'MAX'),
+      ph = Object.fromEntries([...ELS, 'chaos'].map(t => [t, K('active_skill_base_physical_damage_%_to_convert_to_' + t)])),
+      ct = Object.values(ph).reduce((a, b) => a + b, 0),
+      evis = g.n === 'Eviscerate',
+      frz = evis && !!(CF0 && CF0.useFrenzyCharges),
+      isN = 2 + 3 * ((CF0 && CF0.multiplierSacrificialFlame) || 3),
+      bolt = wpn && W.rl && (D.BC[g.n] || g.n === 'Crossbow Shot') ? D.BC[g.n] || D.BC['Basic Bolt'] : null,
+      prc = r.S.use.filter(z => !z.off).reduce((a, z) => a + [...(z.sup || []), ...(z.lin || [])].reduce((b, q) => b + q.s.s.filter(w => w[0] === 'support_precision_accuracy_rating_+%').reduce((c, w) => c + w[1], 0), 0), 0),
+      dex = r.dex ?? D.C[r.o.cls].at[1] + 5 * r.cnt[1] + 20,
+      nh = p.nh || p.nh1 || p.fk || K('display_statset_no_hit_damage') > 0,
       cloud = nh && /Gas Cloud/.test(p.l),
       burst = nh && /Poison Burst/.test(p.l),
       grd = /Ignited Ground/.test(p.l),
-      mult = nh || grd ? 0 : sl,
-      dps = hit * rate * hc * both * mult,
-      x = {},
-      xi = {};
-    const av = { p: (pre.physical + pre.chaos) * cm, b: pre.physical * cm, i: pre.fire * cm };
-    // PoB와 같은 순서: 확률 x 지속시간 x 명중 횟수로 평균 중첩을 구하고, 겹칠수록 큰 피해와 치명타 쪽으로 당긴다
-    const lot = t => {
-        if (dMM && dMM[1][t] > 0) return dMM[0][t] / (dMM[0][t] + dMM[1][t]);
-        const q = wpn && W.rg && W.rg[t];
-        return q && q[1] > 0 ? q[0] / (q[0] + q[1]) : wpn ? W.lo : 0.4;
-      },
-      am = (k, a) => M.reduce((s, m) => s + (m.k === k && (m.a === a || m.a === 'all') ? m.v : 0), 0) / 100,
-      amm = (k, a) => M.reduce((s, m) => s * (m.k === k && (m.a === a || m.a === 'all') ? 1 + m.v / 100 : 1), 1);
-    const ail = (a, base, per, dur0, ch, n, one) => {
-      if (ch <= 0 || base <= 0 || (a === 'ignite' && sum('noig') > 0) || (a === 'bleed' && sum('nobl') > 0)) return;
-      const mg = 1 + am('mag', a),
-        mm = amm('magm', a) * (1 + (a === 'ignite' ? K('active_skill_ignite_effect_+%_final') : 0) / 100),
-        fast = 1 + am('fast', a),
-        dur = (dur0 * Math.max(0, 1 + am('adur', a)) * amm('adum', a)) / fast,
-        ev = rate * hc * both * (mult || sl),
-        st = one ? 1 : ch * ev * dur,
-        sp = st / n,
-        roll = sp > 1 ? (st - (n - 1) / 2) / (st + 1) : 0.5,
-        lo = lot(a === 'ignite' ? 'fire' : 'physical'),
-        rg = 2 * (lo + (1 - 2 * lo) * roll),
-        cc2 = 1 - Math.pow(1 - cch, Math.max(sp, 1));
-      xi[a] = { dur, st: Math.min(st, n), n, per: (rate * hc * both * (mult || sl) * ch) };
-      x[a] =
-        base *
-        EVM *
-        rg *
-        (1 + cc2 * cb) *
-        per *
-        mg *
-        mm *
-        fast *
-        Math.min(st, n) *
-        DTK *
-        (a === 'ignite' ? 1 - rs.fire / 100 : a === 'poison' ? 1 - rs.chaos / 100 : 1);
-    };
-    if (grd || (p.fk && !cloud && !burst)) ail('ignite', pre.fire, 0.2, 5, 1, 1, grd);
-    else if (cloud || burst) {
-      let n = 1 + sum('pst');
-      if (!!BK.pst2) n *= 2;
-      ail('poison', (pre.physical + pre.chaos) * (1 + K('active_skill_poison_effect_+%_final') / 100), 0.2, !!BK.pst2 ? 2 : 4, 1, n, cloud);
-    }
-    if (!nh && !grd) {
-      const pc = K('global_poison_on_hit') ? 1 : Math.min(1, (sum('chp') + K('base_chance_to_poison_on_hit_%')) / 100);
-      let n = 1 + sum('pst') + (P.k.dual ? K('number_of_additional_poison_stacks_while_dual_wielding') : 0);
-      if (!!BK.pst2) n *= 2;
-      if (K('poisons_you_inflict_can_stack_infintely') || K('display_fake_attack_hit_stacking_poison')) n = Infinity;
-      const pe = 1 + K('active_skill_poison_effect_+%_final') / 100;
-      ail('poison', (pre.physical + pre.chaos) * pe, 0.2, !!BK.pst2 ? 2 : 4, pc, n);
-      ail(
-        'bleed',
-        pre.physical * (1 + K('active_skill_bleeding_effect_+%_final') / 100) * (1 + K('base_aggravate_bleeding_on_attack_hit_chance_%') / 100),
-        0.3,
-        8,
-        Math.min(
-          1,
-          (K('global_bleed_on_hit')
-            ? 100
-            : 0 + sum('chb') + K('base_chance_to_inflict_bleeding_%') + (K('attacks_inflict_bleeding_on_hit') ? 100 : 0)) / 100
-        ),
-        1
-      );
-      if (pre.fire > 0 && !K('never_ignite')) {
-        const f1 = q => (q / D.AT[lvE - 1]) * 20 * (1 + sum('flam') / 100) * mul('flamm'),
-          av1 = f1(pre.fire * cm),
-          oth = av1 * Math.max(rate * hc * both * mult * 8 - 1, 0);
-        ail(
-          'ignite',
-          pre.fire,
-          0.2,
-          5,
-          (Math.min(100, f1(pre.fire) + oth) * (1 - cch) + Math.min(100, f1(pre.fire * (1 + cb)) + oth) * cch) / 100,
-          1
-        );
-      }
-    }
-    // 감전: 적이 받는 피해 증가. 확률·강도·지속시간은 PoB Data/Misc.lua (ShockChanceMultiplier 25, BaseShockMagnitude 20, BaseShockDuration 8)
-    // 걸려 있는 시간 비율 = 지속시간 안의 타격 가운데 하나라도 감전을 걸 확률
-    let shk = 1;
-    if (!nh && !grd && pre.lightning > 0) {
-      const c1 = q => Math.max(0, Math.min(1, ((q / D.AT[lvE - 1]) * 25 * (1 + sum('shc') / 100)) / 100)),
-        hits = rate * hc * both * (mult || sl) * 8 * Math.max(0, 1 + am('adur', 'shock')),
-        n0 = c1(pre.lightning),
-        n1 = c1(pre.lightning * (1 + cb)),
-        up = 1 - Math.pow(1 - (n0 * (1 - cch) + n1 * cch), hits),
-        uc = 1 - Math.pow(1 - n1 * cch, hits);
-      shk = 1 + Math.min(1, (20 * Math.max(0, up * (1 + sum('shm') / 100) + (uc * sum('shmc')) / 100)) / 100);
-    }
-    // 부패를 먹는 스킬: 같이 쓰는 스킬이 거는 부패가 먹는 양을 채우는 만큼만 추가 피해가 붙는다
-    let dcy = 0;
-    if (p.yd) {
-      const U = [...r.S.use, ...r.F].filter(z => !z.off && z.g.c && !z.g.c.m),
-        lv = (L, z) => L[Math.min(L.length, BL(r, z)) - 1] || 0,
-        inf =
+      eq = K('base_number_of_earthquakes_allowed'),
+      dv = K('detonating_arrow_all_damage_%_to_gain_as_fire_per_stage'),
+      on = z => !z.off,
+      // 부패를 먹는 스킬: 같이 쓰는 스킬이 거는 부패가 먹는 양을 채우는 만큼만 추가 피해가 붙는다
+      decay = () => {
+        const U = [...r.S.use, ...r.F].filter(z => on(z) && z.g.c && !z.g.c.m),
+          lv = (L, z) => L[Math.min(L.length, BL(r, z)) - 1] || 0;
+        return (
           U.reduce((s, z) => s + Math.max(0, ...z.g.c.p.map(q => (q.yi ? lv(q.yi, z) : 0))), 0) +
-          Math.max(0, ...U.map(z => ([...(z.sup || []), ...(z.lin || [])].some(q => q.s.n === 'Decaying Hex') ? lv(D.PD, z) : 0)));
-      dcy = Math.min(1, (inf * (1 + sum('dcy') / 100)) / at(p.yc)) * at(p.yd);
-    }
-    // 지속 피해 증폭: PoB ModList MoreInternal처럼 목록(보조 젬 / 캐릭터)마다 곱해 소수 둘째 자리 반올림
-    const dotMore = t => {
-      const G = { S: 1, O: 1 };
-      for (const m of BK.more || NO)
-        if ((!m.t || m.t.includes(t)) && !((m.nf && m.nf.includes('a')) || (m.ns && PF !== null && !PF.includes('d')))) G[m.sg ? 'S' : 'O'] *= Math.max(0.05, 1 + m.v / 100);
-      for (const m of BK.dotm || NO) G[m.sg ? 'S' : 'O'] *= Math.max(0.05, 1 + m.v / 100);
-      return (Math.floor(G.S * 100 + 0.5) / 100) * (Math.floor(G.O * 100 + 0.5) / 100);
+          Math.max(0, ...U.map(z => ([...(z.sup || []), ...(z.lin || [])].some(q => q.s.n === 'Decaying Hex') ? lv(D.PD, z) : 0)))
+        );
+      };
+    let fin = 1;
+    if (!p.px) for (const [k, v] of p.k) if (/^(active_skill_damage|support_\w+_damage)_\+%_final$/.test(k)) fin *= 1 + v / 100;
+    if (!p.px && P.k.dual && K('active_skill_damage_+%_final_while_dual_wielding')) fin *= 1 + K('active_skill_damage_+%_final_while_dual_wielding') / 100;
+    const C0 = {
+      rate: mini ? 1 / (p.at ? g.c.m.at : c.ct || 1) : p.wt ? (1 / p.wt) * (1 + c.as / 100) : wpn ? (p.pt ? 1 / p.pt : W.r * (1 + W.is / 100) * (1 + c.as / 100)) : 1 / (p.ct || c.ct || 1),
+      cc: mini ? g.c.m.cc : p.wt ? p.cc || 5 : wpn ? W.cc : p.cc || 0,
+      wpn,
+      mini,
+      cv1: ph.fire,
+      cv2: ph.cold,
+      cv3: ph.lightning,
+      cv4: ph.chaos,
+      cvf: ct > 100 ? 100 / ct : 1,
+      cvk: 1 - Math.min(100, ct) / 100,
+      ct,
+      rageCap: CF0 && CF0.multiplierRage > 0 && !ON.rage ? CF0.multiplierRage : 1e9,
+      rageAtk: P.k.attack && !P.minion,
+      isf: g.n === 'Infernal Step' ? isN / (1 + (isN - 1) / 2.13) : 1,
+      aa: c.aa ? c.aa / (1 + c.as / 100) : 0,
+      rl: bolt ? W.rl : 0,
+      relK: 1 + K('active_skill_reload_speed_+%_final') / 100,
+      hr: p.hr,
+      cdT: c.cd && !p.nc ? c.cd : 0,
+      cdUs: c.us,
+      slam: P.k.slam && !mini,
+      wmx,
+      // 폭발 화살: 단계마다 피해의 일부를 화염으로 추가 획득. 화살은 한 단계만 넣고, 폭발은 최대 단계에서만 생기므로 최대 단계(4 + 퀄리티)를 넣는다
+      det: dv ? dv * (/Explosion/.test(p.l) ? 4 + qAt(g, 'detonating_arrow_max_number_of_stages', q0) : 1) : 0,
+      fin,
+      sg0: p.sg,
+      sgd: p.sgd && P.k.dual ? p.sgd : 1, // PoB: 투사체 수는 소수 그대로
+      both: ON.ph || 1, // PoB: 한 적에게 맞는 투사체는 1발(동시 적중 수 설정이 있을 때만 그만큼)
+      cf: p.cf || 1,
+      wlo: W && W.lo,
+      nomin: r.nomin && mini,
+      accB: 6 * (r.o.lv - 1) + 6 * dex,
+      accW: W && W.acc,
+      prc,
+      spell: P.k.spell,
+      // PoB: 명중 = 6×(레벨-1) + 민첩×6 + 추가 명중, 증가·정밀(보조 젬 버프) 적용 후 내림. 명중률은 % 단위 반올림(CalcDefence.lua 33)
+      ev2: FO.EV ?? Math.round(D.ME[lvE - 1] * (1 + FO.ev / 100)),
+      alwaysHit: K('global_always_hit'),
+      noc: r.nocrit,
+      hh: W && W.hh ? W.cdb || 0 : 0,
+      r1: FO.r[0],
+      r2: FO.r[1],
+      r3: FO.r[2],
+      r4: FO.r[3],
+      foeA: FO.A ?? Math.round(D.MA[lvE - 1] * (1 + FO.a / 100)), // PoB: 적 방어도 기본값은 반올림
+      foeDt: FO.dt, // 적이 받는 피해 증감(PoB 우버 보스 DamageTaken -70% 등)
+      wStk: CF0 ? Math.min(10, Math.max(0, +CF0.multiplierWitheredStackCount || 0)) : 0,
+      canw: [...r.S.use, ...r.F].filter(on).some(z => (z.g.c && z.g.c.p.some(q => (q.k || []).some(w => WSTAT.test(w[0])))) || [...(z.sup || []), ...(z.lin || [])].some(y => y.s.s.some(w => WSTAT.test(w[0])))),
+      quake: eq && /After/.test(p.l) ? eq / (K('base_skill_detonation_time') / 1000) : 0,
+      // 정해진 간격으로 때리는 스킬은 속도와 재사용 대기시간이 초당 명중 횟수를 바꾸지 않는다. 최소 집중 시간(hm)이 있으면 느린 무기로는 느려진다
+      hf: p.hf,
+      hm: p.hm,
+      // PoB 0.28.1: 선조의 강화 증폭은 적중 계산의 allMult(CalcOffence 4537)에 1로 들어가 DPS에 반영되지 않는다. 그대로 따른다
+      aftOn: P.k.slam && !mini && (g.n !== 'Earthquake' || /Aftershock/.test(p.l)),
+      aftQ: qAt(g, 'slam_aftershock_chance_%', q0),
+      brgOk: PF === null || PF.includes('p'),
+      haz: (g.st || []).includes('Hazard'), // 위험 재무장: 확률만큼 한 번 더 터진다 (PoB Chance To Rearm)
+      hazQ: qAt(g, 'hazard_rearm_surpassing_%_chance', q0),
+      // PoB CalcOffence 1458: 양손 무기로 적중하는 스킬은 DPS 2배
+      dw2: P.k.dual && P.k.attack && !mini && W && p.k.some(z => z[0] === 'display_skill_hits_with_both_weapons_when_dual_wielding') ? 2 : 1,
+      nh,
+      grd,
+      cloud,
+      burst,
+      fk: p.fk,
+      poiE: 1 + K('active_skill_poison_effect_+%_final') / 100,
+      poiAll: K('global_poison_on_hit'),
+      poiB: K('base_chance_to_poison_on_hit_%'),
+      bleE: (1 + K('active_skill_bleeding_effect_+%_final') / 100) * (1 + K('base_aggravate_bleeding_on_attack_hit_chance_%') / 100),
+      bleAll: K('global_bleed_on_hit'),
+      bleB: K('base_chance_to_inflict_bleeding_%') + (K('attacks_inflict_bleeding_on_hit') ? 100 : 0),
+      infPst: K('poisons_you_inflict_can_stack_infintely') || K('display_fake_attack_hit_stacking_poison'),
+      dualPst: P.k.dual ? K('number_of_additional_poison_stacks_while_dual_wielding') : 0,
+      noIgn: K('never_ignite'),
+      igK: K('active_skill_ignite_effect_+%_final'),
+      atv: D.AT[lvE - 1],
+      boss: o.boss,
+      dotOn: TY.reduce((s, t, i) => s + (p.dot[t] && p.dot[t].length ? 1 << i : 0), 0),
+      dcyOn: !!p.yd,
+      inf: p.yd ? decay() : 0
     };
-    for (const t in p.dot)
-      if (p.dot[t].length) {
-        const v = (at(p.dot[t]) + (t === 'chaos' ? dcy : 0)) / 60;
-        x.dot =
-          (x.dot || 0) +
-          ((v *
-            (p.cf || 1) *
-            (1 +
-              (sum('inc', t) -
-                M.reduce(
-                  (s, m) =>
-                    s +
-                    (m.k === 'inc' &&
-                    ((m.nf && m.nf.includes('a')) || (m.ns && PF !== null && !PF.includes('d'))) &&
-                    (!m.t || m.t.includes(t))
-                      ? m.v
-                      : 0),
-                  0
-                )) /
-                100) *
-            dotMore(t))) *
-            DTK *
-            (t === 'chaos' ? 1 - rs.chaos / 100 : t === 'physical' ? 1 : 1 - Math.max(Math.min(0, rs[t]), rs[t] - sum('pen', t)) / 100);
+    const C = new Float64Array(Object.keys(CI).length);
+    for (const k in C0) C[CI[k]] = +C0[k] || 0;
+    // 젬 레벨마다 달라지는 값
+    const LVS = new Map(),
+      level = glv => {
+        let a = LVS.get(glv);
+        if (a) return a;
+        LVS.set(glv, (a = new Float64Array(Object.keys(LI).length)));
+        const at = z => z[Math.min(glv, z.length) - 1] || 0,
+          dd = (t, i) => (p.d[t] && p.d[t][0].length ? at(p.d[t][i]) : 0),
+          put = (k, i, v) => (a[LI[k + '0'] + i] = v),
+          b = mini ? (p.at ? (p.bm ? at(p.bm) : 1) : 0) : wpn ? at(p.bm) : 0;
+        a[LI.b] = b;
+        if (mini && p.at) a[LI.A0] = D.AD[Math.min(100, glv * 2) - 1] * g.c.m.dm * (g.c.m.ig ? 1 : g.c.m.at);
+        TY.forEach((t, i) => {
+          if (wpn) put('A', i, p.wt ? (p.wd[t] ? (at(p.wd[t][0]) + at(p.wd[t][1])) / 2 : 0) : W.d[t] || 0);
+          if (!p.wt && !(mini && p.at)) put('C', i, (dd(t, 0) + dd(t, 1)) / 2);
+          const rg = wpn && W.rg && W.rg[t];
+          if (rg) put('ma', i, rg[0]), put('mb', i, rg[1]);
+          put('mc', i, dd(t, 0));
+          put('md', i, dd(t, 1));
+          const lo = (W && W.lo) || 0.4,
+            q = p.d[t] && p.d[t][0].length ? [dd(t, 0), dd(t, 1)] : rg || [lo, 1 - lo];
+          put('qa', i, q[0]);
+          put('qb', i, q[1]);
+          put('lq', i, rg && rg[1] > 0 ? rg[0] / (rg[0] + rg[1]) : wpn ? W.lo : 0.4);
+          put('dot', i, p.dot[t] && p.dot[t].length ? at(p.dot[t]) : 0);
+        });
+        // 방패 공격: 방패 방어도 15당 물리 피해가 더해진다 (def.js part.s: 보조 손 방어구)
+        if (wpn && p.wt && p.sha) a[LI.C0] += Math.floor(((r.at3 && r.at3.part && r.at3.part.s[0]) || 0) / 15) * ((at(p.sha[0]) + at(p.sha[1])) / 2) * b;
+        // 시체 폭발: 몬스터 최대 생명력의 일부를 물리 피해로 더한다
+        if (spell && p.cl && D.ML) a[LI.C0] += (D.ML[lvE - 1] * at(p.cl)) / 1000;
+        // 최소·최대 피해 (PoB처럼 따로 계산해 상태 이상 굴림에 쓴다). 무기 공격과 스킬 기본 피해만
+        a[LI.mm] = !mini && !p.wt && (p.bm && W ? !!W.rg : !p.bm && !p.cl) ? 1 : 0;
+        if (bolt) a[LI.bolt] = (bolt[Math.min(glv, bolt.length) - 1] || 1) + K('base_number_of_crossbow_bolts');
+        if (p.yd) (a[LI.yc] = at(p.yc)), (a[LI.yd] = at(p.yd));
+        a[LI.cnt] = g.n === 'Wolf Pack' ? 3 + Math.floor((glv - 1) / 6) : mini && r.S.main ? r.S.main.n : 1;
+        return a;
+      },
+      // 생명력 비용에 따라 붙는 피해: 주력 스킬 한 번의 생명력 비용 (생존 계산과 같은 값)
+      cost = glv => {
+        let v = LC?.get(glv) ?? null;
+        if (v === null) {
+          v = (api.dfn && CN ? api.dfn(r, CN, o.uni || {}, null).cost(glv)?.life : 0) || 0;
+          LC?.set(glv, v);
+        }
+        return v;
+      },
+      base = [null, null],
+      tail = pack(PX, true, true),
+      gl0 = r.gl || Math.max(1, GL.filter(x => x <= r.o.lv).length),
+      mc = r.at3 && r.at3.mc;
+    return function calcWith(add, cond, cut) {
+      const B = (base[cond ? 1 : 0] ||= pack(L, cond));
+      // 레벨·마나·저주처럼 목록 밖에서 세는 옵션을 빼면 목록부터 다시 만든다
+      if (cut && cut.some(i => L[i].g === 'curse' || L[i].mg || /^(lvl|mf|mi|eb|cry|flatLC|gainLC)$/.test(L[i].k))) return runner(r, o, W, part, L.filter((m, i) => !cut.includes(i)))(add, cond);
+      const
+        A = add && add.length ? pack(add, cond) : null,
+        n = B.n + (A ? A.n : 0) + tail.n,
+        G = bloodMem(),
+        m = G.m;
+      if (n + 20 > G.ROWS) throw new Error('옵션이 너무 많음: ' + n);
+      if (G.base !== B) {
+        m.set((B.f64 ||= Float64Array.from(B.a)), 0);
+        G.base = B;
       }
-    if (BK.nodot) for (const k in x) delete x[k];
-    const cnt = g.n === 'Wolf Pack' ? 3 + Math.floor((glv - 1) / 6) : part.min && r.S.main ? r.S.main.n : 1,
-      ex = Object.values(x).reduce((a, b) => a + b, 0);
-    // 컬링 DPS: PoB CalcOffence 4363~4376, 6983 (적 등급 기준치 gameConstants CullingStrike*Threshold: 일반 35, 고유 5)
-    const cuT = o.boss > 0 ? 5 : 35,
-      cuC = BK.ccull ? Math.min(cuT, cuT * (1 - Math.pow(1 - cch, hc * rate * both * mult))) : 0,
-      cu = mult > 0 ? Math.max(cuC, BK.cull ? cuT : 0) * (1 + sum('culli') / 100) : 0,
-      cuM = 100 / (100 - cu);
-    return { cu, sg, sl, hit, dps: (dps + ex) * cnt * cuM, hd: dps * cnt, x, xi, cch, cb, rate, spd, hc, glv, lim, by, sh, cnt, both, shk, lvE, hn: rate * hc * both * mult };
+      if (cut)
+        for (const i of cut) {
+          const j = B.row.get(i);
+          if (j !== undefined) (m[j * MW] = KID.none), (G.base = null);
+        }
+      if (A) m.set(A.a, B.n * MW);
+      m.set(tail.a, (n - tail.n) * MW);
+      const glv = Math.min(40, Math.max(1, Math.round(gl0 + (B.lvl + (A ? A.lvl : 0) + tail.lvl))));
+      C[CI.cond] = cond ? 1 : 0;
+      C[CI.ev] = evis && (cond || frz) ? 1 : 0;
+      C[CI.curse] = B.curse || (A && A.curse) ? 1 : 0;
+      C[CI.lcost] = B.lc || (A && A.lc) ? cost(glv) : 0;
+      // 비용 계산이 방어 계산을 부르면 메모리가 바뀔 수 있으므로 상수는 여기서 적는다
+      if (mc && (B.mg.length || (A && A.mg.length))) {
+        const M = manaAt(mc, B.f + (A ? A.f : 0), B.i + (A ? A.i : 0), B.e || (A && A.e));
+        for (const [i, v, d] of B.mg) m[i * MW + MC.v] = (v * M) / d;
+        if (A) for (const [i, v, d] of A.mg) m[(B.n + i) * MW + MC.v] = (v * M) / d;
+      }
+      G.c.set(C);
+      G.l.set(level(glv));
+      G.x.poe_run(G.at[0], G.ROWS * MW, n, G.at[1], C.length, G.at[2], 80, G.at[3], 120, G.at[4], G.ROWS, G.at[5], 60);
+      const O = G.o.slice(0, OW),
+        v = k => O[OI[k]],
+        x = {},
+        xi = {},
+        mk = v('mask');
+      ['poison', 'bleed', 'ignite', 'dot'].forEach((k, i) => {
+        if (mk & (1 << i)) x[k] = O[OI.x0 + i];
+        if (i < 3 && O[OI.n0 + i * 4] > 0) xi[k] = { dur: O[OI.d0 + i * 4], st: O[OI.s0 + i * 4], n: O[OI.n0 + i * 4], per: O[OI.p0 + i * 4] };
+      });
+      if (!cond && !mini) for (const z of A ? [...B.cry, ...A.cry] : B.cry) z.up1 = wmx ? 1 : Math.min(1, z.cnt / Math.max(0.01, v('sfin')) / z.cyc);
+      const lim = v('lim');
+      return {
+        cu: v('cu'),
+        sg: v('sg'),
+        sl: v('sl'),
+        hit: v('hit'),
+        dps: v('dps'),
+        hd: v('hd'),
+        x,
+        xi,
+        cch: v('cch'),
+        cb: v('cb'),
+        rate: v('rate'),
+        spd: v('spd'),
+        hc: v('hc'),
+        glv,
+        lim: lim === 1 ? ['볼트', v('boltN'), v('rt').toFixed(2)] : lim === 2 ? '재사용 대기시간' : lim === 3 ? '균열 개수 제한' : '',
+        by: Object.fromEntries(TY.map((t, i) => [t, O[OI.by0 + i]])),
+        sh: v('sh'),
+        cnt: level(glv)[LI.cnt],
+        both: v('both'),
+        shk: v('shk'),
+        lvE,
+        hn: v('hn')
+      };
+    };
   }
+  const run = (r, o, L, W, part, cond) => runner(r, o, W, part, L)(null, cond);
   // 감전까지 넣은 DPS. 추천 점수에만 쓴다 (화면 DPS와 PoB 대조에는 넣지 않는다)
   const shocked = x => x.dps * (x.shk || 1);
   const mix = (a, b, w) => (a > 0 && b > 0 ? Math.pow(a, 1 - w) * Math.pow(b, w) : a * (1 - w) + b * w);
@@ -1997,7 +1714,12 @@ function makeCalc(D, E) {
       cu = Math.max(a.cu || 0, b.cu || 0);
     return { ...a, cu, shk: mn(a.shk || 1, b.shk || 1), hit: mn(a.hit, b.hit), dps: (hd + Object.values(x).reduce((s, v) => s + v, 0) * a.cnt) * (100 / (100 - cu)), hd, x, cch: mn(a.cch, b.cch), cb: mn(a.cb, b.cb), rate: hm(A, B), spd: hm(a.spd, b.spd), hc: mn(a.hc, b.hc), by: ob(mn, a.by, b.by) };
   };
-  const runW = (r, o, L, W, p, c) => (W && W.h && !p.min ? cmb(run(r, o, L, W.h[0], p, c), run(r, o, L, W.h[1], p, c)) : run(r, o, L, W, p, c));
+  // 쌍수면 손마다 준비해 합친다
+  const runnerW = (r, o, W, p, L) => {
+    if (!(W && W.h && !p.min)) return runner(r, o, W, p, L);
+    const [a, b] = W.h.map(w => runner(r, o, w, p, L));
+    return (add, c) => cmb(a(add, c), b(add, c));
+  };
   let CN = null; // 지금 계산 중인 노드 (생명력 비용 계산용)
   // 같은 빌드로 여러 번 계산할 때 생명력 비용(젬 레벨마다 하나)을 한 번만 구한다
   let LC = null;
@@ -2039,15 +1761,25 @@ function makeCalc(D, E) {
       },
       c0 = !!(Q0 && Q0.c),
       k0 = Q0 ? Q0.k : 1;
-    const R = kp(() => ps.map((p, i) => ({ i, l: p.l, a: kx(runW(r, o, L, W, p, c0)), b: kx(runW(r, o, L, W, p, true)) })));
+    const R = kp(() => 
+      ps.map((p, i) => {
+        const f = runnerW(r, o, W, p, L);
+        return { i, l: p.l, a: kx(f(null, c0)), b: kx(f(null, true)) };
+      })
+    );
     let m = o.part != null && R[o.part] ? o.part : R.reduce((b, x) => (x.a.dps > R[b].a.dps && !VAR.test(x.l) ? x.i : b), 0);
     const X = R[m];
     // 생명력 흡수와 적중 시 생명력 계산용 (def.js leechPs): 한 방 피해, 유형별 비율, 치명타, 초당 적중, 적 레벨
     r.hitS = { hit: X.a.hit, by: X.a.by, cc: X.a.cch, cb: X.a.cb, n: X.a.hn || 0, lv: X.a.lvE };
     let TG = null;
+    // 이 옵션들만 있을 때의 DPS [조건부 끔, 켬]
+    const two = Q => {
+      const f = runnerW(r, o, W, ps[m], Q);
+      return [f(null, c0).dps * k0, f(null, true).dps * k0];
+    };
     const wo = f => {
       const Q = S.filter(s => !f(s)).flatMap(s => s.L);
-      return kp(() => [runW(r, o, Q, W, ps[m], c0).dps * k0, runW(r, o, Q, W, ps[m], true).dps * k0]);
+      return kp(() => two(Q));
     };
     return {
       R,
@@ -2065,10 +1797,11 @@ function makeCalc(D, E) {
         if (!TG) {
           TG = sources(r, { ...o, tg: 1 }, nodes);
           TG.v = TG.S.flatMap(s => s.L);
-          TG.b = [runW(r, o, TG.v, W, ps[m], c0).dps, runW(r, o, TG.v, W, ps[m], true).dps];
+          TG.b = two(TG.v);
         }
         const Q = TG.S.flatMap(s => (s.n === '패시브' || s.n === '전직' ? s.L.filter(m => !f(m)) : s.L));
-        return [(TG.b[0] - runW(r, o, Q, W, ps[m], c0).dps) * k0, (TG.b[1] - runW(r, o, Q, W, ps[m], true).dps) * k0];
+        const t = two(Q);
+        return [TG.b[0] - t[0], TG.b[1] - t[1]];
       }
     };
   }
@@ -2206,7 +1939,9 @@ function makeCalc(D, E) {
     r.nocrit = hasN(r, o, nodes, 'Resolute Technique');
     const { S, W } = sources(r, o, nodes),
       base = S.flatMap(s => s.L);
-    const f = L => Math.max(...ps.map(p => mix(run(r, o, L, W, p, false).dps, run(r, o, L, W, p, true).dps, 0.26)));
+    let R = null;
+    const from = L => (R = ps.map(p => runner(r, o, W, p, L))),
+      f = M => Math.max(...R.map(z => mix(z(M, false).dps, z(M, true).dps, 0.26)));
     const team = E.teamConds(r),
       can = (s, L) => E.canUse(r.P.g, s, { el: r.P.el, team, picked: L.map(q => q.s) });
     const C = D.P.filter(s => !s.L && s.T > 0 && E.fits(r.P.g, s))
@@ -2218,8 +1953,9 @@ function makeCalc(D, E) {
         .slice(0, 26),
       F = new Set(),
       out = [];
-    let L = base,
-      cur = f(L);
+    let L = base;
+    from(L);
+    let cur = f(null);
     if (!(cur > 0)) {
       r.U = keep;
       return null;
@@ -2237,7 +1973,7 @@ function makeCalc(D, E) {
           out.some(q => !can(q.s, [...out, z])) // 이 젬이 막는 조건 때문에 앞에서 고른 젬이 못 쓰게 되면 안 됨
         )
           continue;
-        const g = (f([...L, ...z.M]) / cur - 1) * E.PRAC(z.s),
+        const g = (f(z.M) / cur - 1) * E.PRAC(z.s),
           sc = g * 100 * 0.8 + z.v * 0.2 * E.PRAC(z.s);
         if (z.v > -5 && sc > bs) {
           bs = sc;
@@ -2249,7 +1985,8 @@ function makeCalc(D, E) {
       out.push(b);
       if (out.length <= 5) {
         L = [...L, ...b.M];
-        cur = f(L);
+        from(L);
+        cur = f(null);
       }
     }
     // 앞 5개만 실제로 꽂으므로, 뒤쪽 대안이 만들어 주던 조건에 기대지 않는지 다시 본다
@@ -2272,8 +2009,10 @@ function makeCalc(D, E) {
         .filter(z => !VAR.test(ps[z[1]].l))
         .sort((a, b) => b[0] - a[0])[0],
       p = ps[m ? m[1] : 0],
-      f = L => kp(() => mix(shocked(run(r, o, L, W, p, false)), shocked(run(r, o, L, W, p, true)), 0.4)),
-      cur = f(base);
+      R = runner(r, o, W, p, base),
+      // add: 바탕에 더할 옵션, cut: 바탕에서 뺄 옵션의 자리
+      f = (add, cut) => kp(() => mix(shocked(R(add, false, cut)), shocked(R(add, true, cut)), 0.4)),
+      cur = f(null);
     if (!(cur > 0)) return null;
     const sm = SMALL(r),
       sv = svOf(r, nodes),
@@ -2300,18 +2039,20 @@ function makeCalc(D, E) {
       if (M.length) {
         let g;
         if (have.has(k)) {
-          const B = base.slice();
+          // 이미 찍은 노드와 같은 문구는 바탕에서 하나 빼 보고 잰다
+          const cut = [],
+            at = t => base.findIndex((y, i) => !cut.includes(i) && t(y));
           let ok = 1;
           for (const x of M) {
-            let j = B.indexOf(x);
-            if (j < 0 && SCM.has(x)) j = B.indexOf(SCM.get(x));
+            let j = at(y => y === x);
+            if (j < 0 && SCM.has(x)) j = at(y => y === SCM.get(x));
             // 조건부 옵션은 sources()가 문구(tx)를 붙여 복사해 두므로 문구로 찾는다
-            if (j < 0 && x.c) j = B.findIndex(y => y.tx === TXT.get(x) && y.k === x.k && (y.v === x.v || sm > 1));
+            if (j < 0 && x.c) j = at(y => y.tx === TXT.get(x) && y.k === x.k && (y.v === x.v || sm > 1));
             if (j < 0) ok = 0;
-            else B.splice(j, 1);
+            else cut.push(j);
           }
-          g = ok ? cur / Math.max(1, f(B)) - 1 : f([...base, ...M]) / cur - 1;
-        } else g = f([...base, ...M]) / cur - 1;
+          g = ok ? cur / Math.max(1, f(null, cut)) - 1 : f(M) / cur - 1;
+        } else g = f(M) / cur - 1;
         v += g * 100 * 4.6 * P.offW;
       }
       memo.set(k, v);
@@ -2369,7 +2110,9 @@ function makeCalc(D, E) {
     let b = 0;
     lcKeep(nodes)(() =>
       ps.forEach(p => {
-        if (!VAR.test(p.l) || ps.length === 1) b = Math.max(b, mix(shocked(run(r, o, L, W, p, false)), shocked(run(r, o, L, W, p, true)), 0.4));
+        if (VAR.test(p.l) && ps.length > 1) return;
+        const f = runner(r, o, W, p, L);
+        b = Math.max(b, mix(shocked(f(null, false)), shocked(f(null, true)), 0.4));
       })
     );
     if (!(b > 0)) return null;

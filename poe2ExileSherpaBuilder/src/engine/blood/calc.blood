@@ -1,0 +1,923 @@
+/// 옵션 목록 하나의 DPS 계산. calc.js runner가 빌드마다 한 번 상수(c)와 젬 레벨별 값(l)을 정리해 두고, 옵션(m)만 바꿔 여러 번 부른다
+/// 아래 번호의 차례는 calc.js의 BLOOD 목록과 같아야 한다. 피해 종류 차례: 물리, 화염, 냉기, 번개, 카오스
+namespace poetree
+
+priv const K_FLAT: u64 = 0
+priv const K_FLAT_LC: u64 = 1
+priv const K_INC: u64 = 2
+priv const K_MORE: u64 = 3
+priv const K_GAIN: u64 = 4
+priv const K_GAIN_LC: u64 = 5
+priv const K_CONV: u64 = 6
+priv const K_ZERO: u64 = 7
+priv const K_MX: u64 = 8
+priv const K_LKY: u64 = 9
+priv const K_MM: u64 = 10
+priv const K_LVL: u64 = 11
+priv const K_SPD: u64 = 12
+priv const K_SPDM: u64 = 13
+priv const K_TCT: u64 = 14
+priv const K_RLS: u64 = 15
+priv const K_IRL: u64 = 16
+priv const K_CDR: u64 = 17
+priv const K_CDRM: u64 = 18
+priv const K_ACC: u64 = 19
+priv const K_ACCI: u64 = 20
+priv const K_CC: u64 = 21
+priv const K_CCB: u64 = 22
+priv const K_CCM: u64 = 23
+priv const K_CCSET: u64 = 24
+priv const K_CCW: u64 = 25
+priv const K_CD: u64 = 26
+priv const K_CDB: u64 = 27
+priv const K_CDM: u64 = 28
+priv const K_CDX: u64 = 29
+priv const K_CDSET: u64 = 30
+priv const K_INEV: u64 = 31
+priv const K_NOCRIT: u64 = 32
+priv const K_HIT: u64 = 33
+priv const K_CRS: u64 = 34
+priv const K_ETK: u64 = 35
+priv const K_PEN: u64 = 36
+priv const K_INV: u64 = 37
+priv const K_NORES: u64 = 38
+priv const K_IGN_A: u64 = 39
+priv const K_WIE: u64 = 40
+priv const K_CANW: u64 = 41
+priv const K_WCH: u64 = 42
+priv const K_CRITRES: u64 = 43
+priv const K_EINC: u64 = 44
+priv const K_BINC: u64 = 45
+priv const K_BUP: u64 = 46
+priv const K_BCD: u64 = 47
+priv const K_CRY: u64 = 48
+priv const K_AFT: u64 = 49
+priv const K_BRG: u64 = 50
+priv const K_REARM: u64 = 51
+priv const K_PROJ: u64 = 52
+priv const K_PS2D: u64 = 53
+priv const K_PSP: u64 = 54
+priv const K_PST: u64 = 55
+priv const K_PST2: u64 = 56
+priv const K_CHP: u64 = 57
+priv const K_CHB: u64 = 58
+priv const K_NOIG: u64 = 59
+priv const K_NOBL: u64 = 60
+priv const K_FLAM: u64 = 61
+priv const K_FLAMM: u64 = 62
+priv const K_SHC: u64 = 63
+priv const K_SHM: u64 = 64
+priv const K_SHMC: u64 = 65
+priv const K_ADUR: u64 = 66
+priv const K_ADUM: u64 = 67
+priv const K_MAG: u64 = 68
+priv const K_MAGM: u64 = 69
+priv const K_FAST: u64 = 70
+priv const K_DCY: u64 = 71
+priv const K_DOTM: u64 = 72
+priv const K_NODOT: u64 = 73
+priv const K_CULL: u64 = 74
+priv const K_CCULL: u64 = 75
+priv const K_CULLI: u64 = 76
+priv const K_RSRC: u64 = 77
+priv const K_RMAX: u64 = 78
+priv const K_RMAXM: u64 = 79
+priv const K_REFF: u64 = 80
+priv const K_REFFM: u64 = 81
+priv const K_ONS: u64 = 82
+priv const K_NONE: u64 = 83
+
+priv const M_K: u64 = 0
+priv const M_V: u64 = 1
+priv const M_LO: u64 = 2
+priv const M_HI: u64 = 3
+priv const M_MASK: u64 = 4
+priv const M_TID: u64 = 5
+priv const M_F: u64 = 6
+priv const M_A: u64 = 7
+priv const M_FL: u64 = 8
+priv const M_AG: u64 = 9
+priv const M_RP: u64 = 10
+priv const M_GAIN: u64 = 11
+priv const M_CNT: u64 = 12
+priv const M_CYC: u64 = 13
+priv const M_T0: u64 = 14
+priv const M_BV: u64 = 15
+priv const M_MV: u64 = 16
+
+priv const C_RATE: u64 = 0
+priv const C_CC: u64 = 1
+priv const C_WPN: u64 = 2
+priv const C_MINI: u64 = 3
+priv const C_CV0: u64 = 4
+priv const C_CV1: u64 = 5
+priv const C_CV2: u64 = 6
+priv const C_CV3: u64 = 7
+priv const C_CV4: u64 = 8
+priv const C_CVF: u64 = 9
+priv const C_CVK: u64 = 10
+priv const C_CT: u64 = 11
+priv const C_RAGE_CAP: u64 = 12
+priv const C_RAGE_ATK: u64 = 13
+priv const C_EV: u64 = 14
+priv const C_ISF: u64 = 15
+priv const C_AA: u64 = 16
+priv const C_RL: u64 = 17
+priv const C_REL_K: u64 = 18
+priv const C_HR: u64 = 19
+priv const C_CD_T: u64 = 20
+priv const C_CD_US: u64 = 21
+priv const C_SLAM: u64 = 22
+priv const C_WMX: u64 = 23
+priv const C_DET: u64 = 24
+priv const C_FIN: u64 = 25
+priv const C_SG0: u64 = 26
+priv const C_SGD: u64 = 27
+priv const C_BOTH: u64 = 28
+priv const C_CF: u64 = 29
+priv const C_WLO: u64 = 30
+priv const C_NOMIN: u64 = 31
+priv const C_ACC_B: u64 = 32
+priv const C_ACC_W: u64 = 33
+priv const C_PRC: u64 = 34
+priv const C_SPELL: u64 = 35
+priv const C_EV2: u64 = 36
+priv const C_ALWAYS_HIT: u64 = 37
+priv const C_NOC: u64 = 38
+priv const C_HH: u64 = 39
+priv const C_R1: u64 = 40
+priv const C_R2: u64 = 41
+priv const C_R3: u64 = 42
+priv const C_R4: u64 = 43
+priv const C_FOE_A: u64 = 44
+priv const C_FOE_DT: u64 = 45
+priv const C_W_STK: u64 = 46
+priv const C_CANW: u64 = 47
+priv const C_COND: u64 = 48
+priv const C_QUAKE: u64 = 49
+priv const C_HF: u64 = 50
+priv const C_HM: u64 = 51
+priv const C_AFT_ON: u64 = 52
+priv const C_AFT_Q: u64 = 53
+priv const C_BRG_OK: u64 = 54
+priv const C_HAZ: u64 = 55
+priv const C_HAZ_Q: u64 = 56
+priv const C_DW2: u64 = 57
+priv const C_NH: u64 = 58
+priv const C_GRD: u64 = 59
+priv const C_CLOUD: u64 = 60
+priv const C_BURST: u64 = 61
+priv const C_FK: u64 = 62
+priv const C_POI_E: u64 = 63
+priv const C_POI_ALL: u64 = 64
+priv const C_POI_B: u64 = 65
+priv const C_BLE_E: u64 = 66
+priv const C_BLE_ALL: u64 = 67
+priv const C_BLE_B: u64 = 68
+priv const C_INF_PST: u64 = 69
+priv const C_DUAL_PST: u64 = 70
+priv const C_NO_IGN: u64 = 71
+priv const C_IG_K: u64 = 72
+priv const C_ATV: u64 = 73
+priv const C_BOSS: u64 = 74
+priv const C_CURSE: u64 = 75
+priv const C_LCOST: u64 = 76
+priv const C_DOT_ON: u64 = 77
+priv const C_DCY_ON: u64 = 78
+priv const C_INF: u64 = 79
+
+priv const L_A0: u64 = 0
+priv const L_A1: u64 = 1
+priv const L_A2: u64 = 2
+priv const L_A3: u64 = 3
+priv const L_A4: u64 = 4
+priv const L_B: u64 = 5
+priv const L_C0: u64 = 6
+priv const L_C1: u64 = 7
+priv const L_C2: u64 = 8
+priv const L_C3: u64 = 9
+priv const L_C4: u64 = 10
+priv const L_MM: u64 = 11
+priv const L_MA0: u64 = 12
+priv const L_MA1: u64 = 13
+priv const L_MA2: u64 = 14
+priv const L_MA3: u64 = 15
+priv const L_MA4: u64 = 16
+priv const L_MB0: u64 = 17
+priv const L_MB1: u64 = 18
+priv const L_MB2: u64 = 19
+priv const L_MB3: u64 = 20
+priv const L_MB4: u64 = 21
+priv const L_MC0: u64 = 22
+priv const L_MC1: u64 = 23
+priv const L_MC2: u64 = 24
+priv const L_MC3: u64 = 25
+priv const L_MC4: u64 = 26
+priv const L_MD0: u64 = 27
+priv const L_MD1: u64 = 28
+priv const L_MD2: u64 = 29
+priv const L_MD3: u64 = 30
+priv const L_MD4: u64 = 31
+priv const L_QA0: u64 = 32
+priv const L_QA1: u64 = 33
+priv const L_QA2: u64 = 34
+priv const L_QA3: u64 = 35
+priv const L_QA4: u64 = 36
+priv const L_QB0: u64 = 37
+priv const L_QB1: u64 = 38
+priv const L_QB2: u64 = 39
+priv const L_QB3: u64 = 40
+priv const L_QB4: u64 = 41
+priv const L_LQ0: u64 = 42
+priv const L_LQ1: u64 = 43
+priv const L_LQ2: u64 = 44
+priv const L_LQ3: u64 = 45
+priv const L_LQ4: u64 = 46
+priv const L_BOLT: u64 = 47
+priv const L_YC: u64 = 48
+priv const L_YD: u64 = 49
+priv const L_DOT0: u64 = 50
+priv const L_DOT1: u64 = 51
+priv const L_DOT2: u64 = 52
+priv const L_DOT3: u64 = 53
+priv const L_DOT4: u64 = 54
+priv const L_CNT: u64 = 55
+
+priv const O_CU: u64 = 0
+priv const O_SG: u64 = 1
+priv const O_SL: u64 = 2
+priv const O_HIT: u64 = 3
+priv const O_DPS: u64 = 4
+priv const O_HD: u64 = 5
+priv const O_X0: u64 = 6
+priv const O_X1: u64 = 7
+priv const O_X2: u64 = 8
+priv const O_X3: u64 = 9
+priv const O_MASK: u64 = 10
+priv const O_D0: u64 = 11
+priv const O_S0: u64 = 12
+priv const O_N0: u64 = 13
+priv const O_P0: u64 = 14
+priv const O_D1: u64 = 15
+priv const O_S1: u64 = 16
+priv const O_N1: u64 = 17
+priv const O_P1: u64 = 18
+priv const O_D2: u64 = 19
+priv const O_S2: u64 = 20
+priv const O_N2: u64 = 21
+priv const O_P2: u64 = 22
+priv const O_CCH: u64 = 23
+priv const O_CB: u64 = 24
+priv const O_RATE: u64 = 25
+priv const O_SPD: u64 = 26
+priv const O_HC: u64 = 27
+priv const O_LIM: u64 = 28
+priv const O_BOLT_N: u64 = 29
+priv const O_RT: u64 = 30
+priv const O_BY0: u64 = 31
+priv const O_BY1: u64 = 32
+priv const O_BY2: u64 = 33
+priv const O_BY3: u64 = 34
+priv const O_BY4: u64 = 35
+priv const O_SH: u64 = 36
+priv const O_BOTH: u64 = 37
+priv const O_SHK: u64 = 38
+priv const O_HN: u64 = 39
+priv const O_SFIN: u64 = 40
+priv const NK: u64 = 84
+priv const W: u64 = 17
+
+/// 종류별 옵션 위치. st[k]..st[k+1]이 ls에서 종류 k가 있는 자리 (넣은 차례 그대로)
+fn bucket(m: [f64], n: u64, mut st: [u32], mut ls: [u32]) -> () {
+    for k in 0..(NK + 2) {
+        st[k] = 0
+    }
+    for i in 0..n {
+        st[m[i * W].to_u64() + 2] += 1
+    }
+    for k in 2..(NK + 2) {
+        st[k] += st[k - 1]
+    }
+    for i in 0..n {
+        let k: u64 = m[i * W].to_u64() + 1
+        ls[st[k].to_u64()] = i.to_u32()
+        st[k] += 1
+    }
+}
+
+fn bit(m: f64, t: u64) -> bool {
+    (m.to_u32() >> t.to_u32()) & 1 == 1
+}
+
+fn any(st: [u32], k: u64) -> bool {
+    st[k + 1] > st[k]
+}
+
+/// 종류 k의 합. t가 9면 피해 종류를 가리지 않는다
+fn sum(m: [f64], st: [u32], ls: [u32], k: u64, t: u64) -> f64 {
+    let v: f64 = 0.0
+    for j in st[k].to_u64()..st[k + 1].to_u64() {
+        let p: u64 = ls[j].to_u64() * W
+        if t == 9 || !bit(m[p + M_FL], 0) || bit(m[p + M_MASK], t) { v += m[p + M_BV] }
+    }
+    v
+}
+
+fn mul(m: [f64], st: [u32], ls: [u32], k: u64) -> f64 {
+    let v: f64 = 1.0
+    for j in st[k].to_u64()..st[k + 1].to_u64() {
+        v *= max(0.05, 1.0 + m[ls[j].to_u64() * W + M_BV] / 100.0)
+    }
+    v
+}
+
+fn max(a: f64, b: f64) -> f64 {
+    if a > b { a } else { b }
+}
+
+fn min(a: f64, b: f64) -> f64 {
+    if a < b { a } else { b }
+}
+
+fn floor(x: f64) -> f64 {
+    std.f64.floor(x)
+}
+
+/// 피해 증폭: 옵션 목록(보조 젬 / 캐릭터)과 피해 종류 묶음마다 곱해 소수 둘째 자리에서 반올림한 뒤 곱한다
+fn more(m: [f64], st: [u32], ls: [u32], t: u64) -> f64 {
+    let id: [f64; 24] = [0.0; 24]
+    let g: [f64; 24] = [1.0; 24]
+    let n: u64 = 0
+    for j in st[K_MORE].to_u64()..st[K_MORE + 1].to_u64() {
+        let p: u64 = ls[j].to_u64() * W
+        if !bit(m[p + M_FL], 0) || bit(m[p + M_MASK], t) {
+            let q: f64 = m[p + M_TID]
+            let i: u64 = 0
+            while i < n && id[i] != q {
+                i += 1
+            }
+            if i == n {
+                id[i] = q
+                n += 1
+            }
+            g[i] = g[i] * max(0.05, 1.0 + m[p + M_BV] / 100.0)
+        }
+    }
+    let v: f64 = 1.0
+    for i in 0..n {
+        v *= floor(g[i] * 100.0 + 0.5) / 100.0
+    }
+    v
+}
+
+fn flat_range(m: [f64], st: [u32], ls: [u32], t: u64, col: u64) -> f64 {
+    let v: f64 = 0.0
+    for j in st[K_FLAT].to_u64()..st[K_FLAT + 1].to_u64() {
+        let p: u64 = ls[j].to_u64() * W
+        if bit(m[p + M_MASK], t) { v += m[p + col] }
+    }
+    v
+}
+
+fn has_flat(m: [f64], st: [u32], ls: [u32], t: u64) -> bool {
+    for j in st[K_FLAT].to_u64()..st[K_FLAT + 1].to_u64() {
+        if bit(m[ls[j].to_u64() * W + M_MASK], t) { return true }
+    }
+    false
+}
+
+/// 피해 전환 (conv): 원래 피해 종류마다 전환 합이 100%를 넘으면 줄여서 나눈다
+fn convert(m: [f64], st: [u32], ls: [u32], mut d: [f64]) -> () {
+    if !any(st, K_CONV) { return }
+    let s: [f64; 5] = [d[0], d[1], d[2], d[3], d[4]]
+    for f in 0..5 {
+        let q: f64 = 0.0
+        for j in st[K_CONV].to_u64()..st[K_CONV + 1].to_u64() {
+            let p: u64 = ls[j].to_u64() * W
+            if from(m[p + M_F], f) { q += m[p + M_MV] }
+        }
+        if q != 0.0 && s[f] != 0.0 {
+            let z: f64 = if q > 100.0 { 100.0 / q } else { 1.0 }
+            for j in st[K_CONV].to_u64()..st[K_CONV + 1].to_u64() {
+                let p: u64 = ls[j].to_u64() * W
+                if from(m[p + M_F], f) {
+                    let x: f64 = s[f] * m[p + M_MV] * z / 100.0
+                    d[f] -= x
+                    d[m[p + M_T0].to_u64()] += x
+                }
+            }
+        }
+    }
+}
+
+fn from(f: f64, t: u64) -> bool {
+    f == (t + 1).to_f64() || (f == 6.0 && t >= 1 && t <= 3)
+}
+
+/// 스킬이 정한 물리 피해 전환
+fn skill_conv(c: [f64], mut d: [f64]) -> () {
+    if c[C_CT] == 0.0 { return }
+    let ph: f64 = d[0]
+    for t in 1..5 {
+        d[t] += ph * c[C_CV0 + t] * c[C_CVF] / 100.0
+    }
+    d[0] = ph * c[C_CVK]
+}
+
+/// 피해의 일부를 다른 종류로 추가 획득
+fn gains(m: [f64], st: [u32], ls: [u32], c: [f64], ups: [f64], mut d: [f64]) -> () {
+    let b: [f64; 5] = [d[0], d[1], d[2], d[3], d[4]]
+    let tot: f64 = b[0] + b[1] + b[2] + b[3] + b[4]
+    for j in st[K_GAIN_LC].to_u64()..st[K_GAIN_LC + 1].to_u64() {
+        let p: u64 = ls[j].to_u64() * W
+        d[m[p + M_T0].to_u64()] += tot * min(40.0, m[p + M_MV] * floor(c[C_LCOST] / 20.0 + 0.0001)) / 100.0
+    }
+    for j in st[K_GAIN].to_u64()..st[K_GAIN + 1].to_u64() {
+        let p: u64 = ls[j].to_u64() * W
+        let f: f64 = m[p + M_F]
+        let s: f64 = if f == 0.0 { tot } else if f == 6.0 { b[1] + b[2] + b[3] } else { b[f.to_u64() - 1] }
+        d[m[p + M_T0].to_u64()] += s * m[p + M_MV] / 100.0
+    }
+    let i: u64 = 0
+    for j in st[K_CRY].to_u64()..st[K_CRY + 1].to_u64() {
+        let p: u64 = ls[j].to_u64() * W
+        if m[p + M_GAIN] != 0.0 && c[C_MINI] == 0.0 && i < 4 { d[1] += tot * (m[p + M_GAIN] * ups[i]) / 100.0 }
+        i += 1
+    }
+    if c[C_DET] != 0.0 { d[1] += tot * c[C_DET] / 100.0 }
+}
+
+/// 재사용 대기시간은 서버 간격으로 올림한다
+fn tick(s: f64, us: f64) -> f64 {
+    if us > 1.0 { s } else { std.f64.ceil(s / 0.033 - 1e-9) * 0.033 }
+}
+
+fn reload(m: [f64], st: [u32], ls: [u32], c: [f64]) -> f64 {
+    c[C_RL] / max(0.1, 1.0 + (sum(m, st, ls, K_SPD, 9) + sum(m, st, ls, K_RLS, 9)) / 100.0) / c[C_REL_K] / mul(m, st, ls, K_SPDM) * (1.0 - min(100.0, sum(m, st, ls, K_IRL, 9)) / 100.0)
+}
+
+fn speed(m: [f64], st: [u32], ls: [u32], c: [f64], bolt: f64) -> f64 {
+    let x: f64 = c[C_RATE] * c[C_ISF]
+    if c[C_AA] != 0.0 { x = 1.0 / (1.0 / x + c[C_AA]) }
+    x *= floor((1.0 + sum(m, st, ls, K_SPD, 9) / 100.0) * mul(m, st, ls, K_SPDM) * (if c[C_EV] > 0.0 { 12.0 / (1.0 + 12.0 / 5.8) } else { 1.0 }) * 100.0 + 0.5) / 100.0
+    let tct: f64 = sum(m, st, ls, K_TCT, 9)
+    if tct != 0.0 { x = 1.0 / (1.0 / x + tct) }
+    if c[C_RL] > 0.0 { x = bolt / (bolt / x + reload(m, st, ls, c)) }
+    if c[C_HR] != 0.0 { x *= c[C_HR] }
+    x
+}
+
+fn cap_cd(m: [f64], st: [u32], ls: [u32], c: [f64]) -> f64 {
+    1.0 / tick(c[C_CD_T] / ((1.0 + sum(m, st, ls, K_CDR, 9) / 100.0) * mul(m, st, ls, K_CDRM)), c[C_CD_US])
+}
+
+fn accuracy(m: [f64], st: [u32], ls: [u32], c: [f64]) -> f64 {
+    floor((c[C_ACC_B] + sum(m, st, ls, K_ACC, 9) + c[C_ACC_W]) * (1.0 + (sum(m, st, ls, K_ACCI, 9) + c[C_PRC]) / 100.0))
+}
+
+/// 상태 이상 종류 a(1 점화, 2 중독, 3 출혈)에 걸리는 옵션의 합과 곱. 5는 모든 상태 이상
+fn ail_sum(m: [f64], st: [u32], ls: [u32], k: u64, a: f64) -> f64 {
+    let v: f64 = 0.0
+    for j in st[k].to_u64()..st[k + 1].to_u64() {
+        let p: u64 = ls[j].to_u64() * W
+        if m[p + M_A] == a || m[p + M_A] == 5.0 { v += m[p + M_MV] }
+    }
+    v / 100.0
+}
+
+fn ail_mul(m: [f64], st: [u32], ls: [u32], k: u64, a: f64) -> f64 {
+    let v: f64 = 1.0
+    for j in st[k].to_u64()..st[k + 1].to_u64() {
+        let p: u64 = ls[j].to_u64() * W
+        if m[p + M_A] == a || m[p + M_A] == 5.0 { v = v * (1.0 + m[p + M_MV] / 100.0) }
+    }
+    v
+}
+
+/// ev: 초당 적중, lo: 최소 피해 비중, tail: 나머지 곱
+fn ailment(m: [f64], st: [u32], ls: [u32], mut o: [f64], slot: u64, a: f64, base: f64, per: f64, dur0: f64, ch: f64, n: f64, one: bool, ev: f64, lo: f64, cch: f64, cb: f64, evm: f64, igk: f64, tail: f64) -> () {
+    if ch <= 0.0 || base <= 0.0 || (a == 1.0 && sum(m, st, ls, K_NOIG, 9) > 0.0) || (a == 3.0 && sum(m, st, ls, K_NOBL, 9) > 0.0) { return }
+    let mg: f64 = 1.0 + ail_sum(m, st, ls, K_MAG, a)
+    let mm: f64 = ail_mul(m, st, ls, K_MAGM, a) * (1.0 + (if a == 1.0 { igk } else { 0.0 }) / 100.0)
+    let fast: f64 = 1.0 + ail_sum(m, st, ls, K_FAST, a)
+    let dur: f64 = dur0 * max(0.0, 1.0 + ail_sum(m, st, ls, K_ADUR, a)) * ail_mul(m, st, ls, K_ADUM, a) / fast
+    let s: f64 = if one { 1.0 } else { ch * ev * dur }
+    let sp: f64 = s / n
+    let roll: f64 = if sp > 1.0 { (s - (n - 1.0) / 2.0) / (s + 1.0) } else { 0.5 }
+    let rg: f64 = 2.0 * (lo + (1.0 - 2.0 * lo) * roll)
+    let cc2: f64 = 1.0 - std.f64.pow(1.0 - cch, max(sp, 1.0))
+    o[O_D0 + slot * 4] = dur
+    o[O_S0 + slot * 4] = min(s, n)
+    o[O_N0 + slot * 4] = n
+    o[O_P0 + slot * 4] = ev * ch
+    o[O_X0 + slot] = base * evm * rg * (1.0 + cc2 * cb) * per * mg * mm * fast * min(s, n) * tail
+    o[O_MASK] += (if slot == 0 { 1.0 } else if slot == 1 { 2.0 } else { 4.0 })
+}
+
+/// 방어도로 줄어든 피해. 한 방이 클수록 덜 막힌다
+fn armoured(q: f64, a: f64) -> f64 {
+    if q > 0.0 { q * (1.0 - a / (a + 10.0 * q)) } else { 0.0 }
+}
+
+/// 옵션 한 줄을 끝에 붙인다. mask가 0이면 모든 피해 종류
+fn append(mut m: [f64], i: u64, k: u64, v: f64, mask: f64) -> () {
+    for j in 0..W {
+        m[i * W + j] = 0.0
+    }
+    m[i * W + M_K] = k.to_f64()
+    m[i * W + M_V] = v
+    m[i * W + M_LO] = v
+    m[i * W + M_HI] = v
+    m[i * W + M_MASK] = mask
+    m[i * W + M_FL] = if mask > 0.0 { 1.0 } else { 0.0 }
+    m[i * W + M_BV] = v
+    m[i * W + M_MV] = v
+}
+
+fn plain(m: [f64], st: [u32], ls: [u32], k: u64) -> f64 {
+    let v: f64 = 1.0
+    for j in st[k].to_u64()..st[k + 1].to_u64() {
+        v = v * (1.0 + m[ls[j].to_u64() * W + M_BV] / 100.0)
+    }
+    v
+}
+
+fn first(m: [f64], st: [u32], ls: [u32], k: u64) -> f64 {
+    m[ls[st[k].to_u64()].to_u64() * W + M_BV]
+}
+
+/// m의 앞 n줄이 옵션이고 뒤에 빈 줄이 8개 넘게 있어야 한다 (격노, 맹공, 생명력 비용 피해를 붙인다)
+@export("poe_run")
+pub fn poe_run(mut m: [f64], n0: u32, c: [f64], l: [f64], mut st: [u32], mut ls: [u32], mut o: [f64]) -> u32 {
+    let n: u64 = n0.to_u64()
+    for i in 0..23 {
+        o[i] = 0.0
+    }
+    o[O_LIM] = 0.0
+    o[O_SFIN] = 0.0
+    for i in 0..n {
+        m[i * W + M_BV] = m[i * W + M_V]
+        m[i * W + M_MV] = m[i * W + M_V]
+    }
+    bucket(m, n, mut st, mut ls)
+    // 격노: 최대치(기본 × 증폭)와 설정값 중 작은 것에 격노 효과를 곱해 내림
+    let rage: f64 = 0.0
+    if any(st, K_RSRC) {
+        rage = floor(min(c[C_RAGE_CAP], max(0.0, 30.0 + sum(m, st, ls, K_RMAX, 9)) * plain(m, st, ls, K_RMAXM)) * (1.0 + sum(m, st, ls, K_REFF, 9) / 100.0) * plain(m, st, ls, K_REFFM))
+    }
+    let ag: bool = false
+    for i in 0..n {
+        let p: u64 = i * W
+        if m[p + M_RP] != 0.0 {
+            let v: f64 = m[p + M_V] * floor(rage / m[p + M_RP])
+            m[p + M_BV] = v
+            m[p + M_MV] = v
+        }
+        if m[p + M_AG] != 0.0 { ag = true }
+    }
+    let n1: u64 = n
+    if rage != 0.0 && c[C_RAGE_ATK] > 0.0 {
+        append(mut m, n1, K_MORE, rage, 0.0)
+        m[n1 * W + M_TID] = 0.0
+        n1 += 1
+    }
+    if any(st, K_ONS) {
+        append(mut m, n1, K_SPD, 20.0, 0.0)
+        n1 += 1
+    }
+    for j in st[K_FLAT_LC].to_u64()..st[K_FLAT_LC + 1].to_u64() {
+        let p: u64 = ls[j].to_u64() * W
+        append(mut m, n1, K_FLAT, floor(c[C_LCOST] * m[p + M_V] / 100.0 + 0.000001), m[p + M_MASK])
+        n1 += 1
+    }
+    if n1 > n { bucket(m, n1, mut st, mut ls) }
+    let wpn: bool = c[C_WPN] > 0.0
+    let cond: bool = c[C_COND] > 0.0
+
+    // 기본 피해
+    let d: [f64; 5] = [0.0; 5]
+    for t in 0..5 {
+        let f: f64 = if l[L_B] != 0.0 && has_flat(m, st, ls, t) { sum(m, st, ls, K_FLAT, t) } else { 0.0 }
+        d[t] = (l[L_A0 + t] + f) * l[L_B] + l[L_C0 + t]
+    }
+    let lo: [f64; 5] = [0.0; 5]
+    let hi: [f64; 5] = [0.0; 5]
+    let mm: bool = l[L_MM] > 0.0
+    if mm {
+        for t in 0..5 {
+            let a: f64 = if l[L_B] != 0.0 { flat_range(m, st, ls, t, M_LO) } else { 0.0 }
+            let b: f64 = if l[L_B] != 0.0 { flat_range(m, st, ls, t, M_HI) } else { 0.0 }
+            lo[t] = (l[L_MA0 + t] + a) * l[L_B] + l[L_MC0 + t]
+            hi[t] = (l[L_MB0 + t] + b) * l[L_B] + l[L_MD0 + t]
+        }
+        skill_conv(c, mut lo)
+        skill_conv(c, mut hi)
+        convert(m, st, ls, mut lo)
+        convert(m, st, ls, mut hi)
+    }
+    skill_conv(c, mut d)
+    convert(m, st, ls, mut d)
+
+    // 함성과 선조의 강화가 걸려 있는 비율
+    let sfin: f64 = speed(m, st, ls, c, l[L_BOLT])
+    if c[C_CD_T] != 0.0 { sfin = min(sfin, cap_cd(m, st, ls, c)) }
+    o[O_SFIN] = sfin
+    let bu: f64 = 0.0
+    if c[C_SLAM] > 0.0 {
+        let has: bool = any(st, K_BCD)
+        let ae: bool = sum(m, st, ls, K_BUP, 9) > 0.0
+        let uf: f64 = if has { min(1.0, 1.0 / max(0.01, sfin) / first(m, st, ls, K_BCD)) } else { 0.0 }
+        if ae || has { bu = if c[C_WMX] > 0.0 { 1.0 } else if ae { min(1.0, 0.5 + uf) } else { uf } }
+    }
+    let exu: f64 = bu
+    let ups: [f64; 4] = [0.0; 4]
+    if c[C_MINI] == 0.0 {
+        let i: u64 = 0
+        for j in st[K_CRY].to_u64()..st[K_CRY + 1].to_u64() {
+            let p: u64 = ls[j].to_u64() * W
+            let u: f64 = if c[C_WMX] > 0.0 { 1.0 } else { min(1.0, m[p + M_CNT] / max(0.01, sfin) / m[p + M_CYC]) }
+            if i < 4 { ups[i] = u }
+            exu = max(exu, u)
+            i += 1
+        }
+    }
+    let incc: f64 = sum(m, st, ls, K_EINC, 9) * exu + sum(m, st, ls, K_BINC, 9) * bu
+    gains(m, st, ls, c, ups, mut d)
+    if mm {
+        gains(m, st, ls, c, ups, mut lo)
+        gains(m, st, ls, c, ups, mut hi)
+    }
+
+    let sg: f64 = 0.0
+    if c[C_SG0] != 0.0 {
+        let q: f64 = 0.0
+        for j in st[K_PROJ].to_u64()..st[K_PROJ + 1].to_u64() {
+            let p: u64 = ls[j].to_u64() * W
+            if !bit(m[p + M_FL], 3) { q += m[p + M_MV] }
+        }
+        sg = (c[C_SG0] + q) * c[C_SGD]
+    }
+    let both: f64 = if sg != 0.0 { min(c[C_BOTH], sg) } else { 1.0 }
+
+    // 증가와 증폭을 곱한 피해
+    let ps: f64 = if sum(m, st, ls, K_PS2D, 9) != 0.0 { sum(m, st, ls, K_PSP, 9) } else { 0.0 }
+    let pre: [f64; 5] = [0.0; 5]
+    for t in 0..5 {
+        pre[t] = d[t] * c[C_CF] * max(0.0, 1.0 + (sum(m, st, ls, K_INC, t) + incc + ps) / 100.0) * more(m, st, ls, t) * c[C_FIN]
+    }
+    if wpn && any(st, K_MM) {
+        pre[0] *= c[C_WLO] * (1.0 + sum(m, st, ls, K_MM, 5) / 100.0) + (1.0 - c[C_WLO]) * (1.0 + sum(m, st, ls, K_MM, 6) / 100.0)
+    }
+    for j in st[K_ZERO].to_u64()..st[K_ZERO + 1].to_u64() {
+        for t in 0..5 {
+            if bit(m[ls[j].to_u64() * W + M_MASK], t) { pre[t] = 0.0 }
+        }
+    }
+    if c[C_NOMIN] > 0.0 {
+        for t in 0..5 {
+            pre[t] = 0.0
+        }
+    }
+    for t in 0..5 {
+        let v: f64 = sum(m, st, ls, K_MX, t)
+        let lk: f64 = min(100.0, sum(m, st, ls, K_LKY, t))
+        if pre[t] != 0.0 && (v != 0.0 || lk != 0.0) {
+            let h: f64 = l[L_QB0 + t] / max(1e-9, l[L_QA0 + t] + l[L_QB0 + t])
+            let a: f64 = 1.0 - h
+            let b: f64 = h * (1.0 + v / 100.0)
+            pre[t] *= (a + b) * (1.0 - lk / 100.0) + 2.0 * (a / 3.0 + 2.0 * b / 3.0) * lk / 100.0
+        }
+    }
+    if ag {
+        let ac: f64 = accuracy(m, st, ls, c)
+        for i in 0..n {
+            let p: u64 = i * W
+            if m[p + M_AG] != 0.0 { m[p + M_BV] = m[p + M_BV] * floor(ac / m[p + M_AG] + 0.0001) }
+        }
+    }
+
+    // 명중과 치명타
+    let cc: f64 = c[C_CC]
+    if any(st, K_CCSET) && c[C_SPELL] > 0.0 { cc = max(cc, 15.0) }
+    if any(st, K_CCW) && wpn { cc = first(m, st, ls, K_CCW) }
+    let hc: f64 = 1.0
+    if wpn && !any(st, K_HIT) && c[C_ALWAYS_HIT] == 0.0 {
+        let ac: f64 = accuracy(m, st, ls, c)
+        hc = max(5.0, min(100.0, floor(ac * 1.25 / (ac + c[C_EV2] * 0.3) * 100.0 + 0.5))) / 100.0
+    }
+    let cch: f64 = 0.0
+    if !any(st, K_NOCRIT) && c[C_NOC] == 0.0 {
+        cch = min(100.0, floor((cc + sum(m, st, ls, K_CCB, 9)) * (1.0 + sum(m, st, ls, K_CC, 9) / 100.0) * mul(m, st, ls, K_CCM) * 100.0 + 0.5) / 100.0) / 100.0 * hc
+    }
+    let cb: f64 = (100.0 + sum(m, st, ls, K_CDB, 9) + c[C_HH]) * (1.0 + sum(m, st, ls, K_CD, 9) / 100.0) * mul(m, st, ls, K_CDM) / 100.0 + sum(m, st, ls, K_CDX, 9) / 100.0
+    if any(st, K_CDSET) {
+        let x: f64 = first(m, st, ls, K_CDSET)
+        for j in st[K_CDSET].to_u64()..st[K_CDSET + 1].to_u64() {
+            x = max(x, m[ls[j].to_u64() * W + M_BV])
+        }
+        cb = x / 100.0 + sum(m, st, ls, K_CDX, 9) / 100.0
+    }
+    if cch > 0.0 && any(st, K_INEV) {
+        let q: f64 = cch + 0.5 * std.f64.pow(1.0 - cch, 1.0) * cch
+        cb *= q
+        cch = 1.0
+    }
+    let cm: f64 = 1.0 + cch * cb
+
+    // 적: 저항, 저주, 받는 피해
+    let rs: [f64; 5] = [0.0, c[C_R1], c[C_R2], c[C_R3], c[C_R4]]
+    for t in 1..5 {
+        rs[t] -= sum(m, st, ls, K_CRS, t)
+    }
+    if any(st, K_NORES) {
+        for t in 1..4 {
+            rs[t] = min(0.0, rs[t])
+        }
+    }
+    let etk: f64 = 0.0
+    for j in st[K_ETK].to_u64()..st[K_ETK + 1].to_u64() {
+        let p: u64 = ls[j].to_u64() * W
+        if c[C_CURSE] > 0.0 || !bit(m[p + M_FL], 2) { etk += m[p + M_BV] }
+    }
+    let weff: f64 = if (any(st, K_CANW) || c[C_CANW] > 0.0) && c[C_W_STK] != 0.0 { floor(5.0 * (1.0 + sum(m, st, ls, K_WIE, 9) / 100.0) + 1e-9) * c[C_W_STK] } else { 0.0 }
+    let dtk: f64 = 1.0 + (etk + weff) / 100.0
+    let evm: f64 = if c[C_EV] > 0.0 { floor((1.0 + 11.0 * 0.025) * 100.0 + 0.5) / 100.0 } else { 1.0 }
+    let by: [f64; 5] = [0.0; 5]
+    let hit: f64 = 0.0
+    for t in 0..5 {
+        if t == 0 {
+            let a: f64 = max(0.0, c[C_FOE_A] - sum(m, st, ls, K_IGN_A, 9))
+            by[0] = (armoured(pre[0] * evm, a) * (1.0 - cch) + armoured(pre[0] * evm * (1.0 + cb), a) * cch) / evm
+        } else {
+            let r: f64 = rs[t]
+            let iv: f64 = if t == 4 { 0.0 } else { min(100.0, sum(m, st, ls, K_INV, 9)) / 100.0 }
+            let e: f64 = (1.0 - iv) * (1.0 - max(min(0.0, r), r - sum(m, st, ls, K_PEN, t)) / 100.0) + iv * (1.0 + r / 100.0)
+            by[t] = if any(st, K_CRITRES) && t != 4 { pre[t] * (e * (1.0 - cch) + (1.0 - min(0.0, r) / 100.0) * cch * (1.0 + cb)) } else { pre[t] * e * cm }
+        }
+        hit += by[t]
+    }
+    if c[C_FOE_DT] != 0.0 {
+        hit *= 1.0 + c[C_FOE_DT] / 100.0
+        for t in 0..5 {
+            by[t] *= 1.0 + c[C_FOE_DT] / 100.0
+        }
+    }
+    let wch: bool = any(st, K_WCH)
+    if etk != 0.0 || (wch && weff != 0.0) {
+        hit = 0.0
+        for t in 0..5 {
+            by[t] *= 1.0 + (etk + (if t == 4 && wch { weff } else { 0.0 })) / 100.0
+            hit += by[t]
+        }
+    }
+    let sh: f64 = if cond && by[3] > hit * 0.3 { 1.2 } else { 1.0 }
+    hit *= sh
+    hit *= evm
+    for t in 0..5 {
+        by[t] *= evm
+    }
+
+    // 초당 횟수
+    let rate: f64 = speed(m, st, ls, c, l[L_BOLT])
+    if c[C_RL] > 0.0 {
+        o[O_LIM] = 1.0
+        o[O_BOLT_N] = l[L_BOLT]
+        o[O_RT] = reload(m, st, ls, c)
+    }
+    let spd: f64 = rate
+    if c[C_CD_T] != 0.0 {
+        let u: f64 = cap_cd(m, st, ls, c)
+        if u < rate {
+            rate = u
+            o[O_LIM] = 2.0
+        }
+    }
+    if c[C_QUAKE] > 0.0 && c[C_QUAKE] < rate {
+        rate = c[C_QUAKE]
+        o[O_LIM] = 3.0
+    }
+    if c[C_HF] != 0.0 {
+        rate = if c[C_HM] > 0.0 { min(rate, c[C_HF]) } else { c[C_HF] }
+        o[O_LIM] = 0.0
+    }
+    let sl: f64 = 1.0
+    if c[C_AFT_ON] > 0.0 { sl *= 1.0 + (sum(m, st, ls, K_AFT, 9) + c[C_AFT_Q]) / 100.0 }
+    if any(st, K_BRG) && c[C_BRG_OK] > 0.0 {
+        let b: f64 = min(40.0, first(m, st, ls, K_BRG))
+        let cdp: f64 = if b <= 20.0 { 6.0 - 0.1 * (b - 1.0) } else { max(2.6, 4.1 - 0.1 * (b - 20.0)) }
+        sl *= 1.0 + 2.0 * 0.55 * (1.0 / (1.0 + cdp + 0.7 * spd))
+    }
+    if c[C_HAZ] > 0.0 { sl *= 1.0 + (sum(m, st, ls, K_REARM, 9) + c[C_HAZ_Q]) / 100.0 }
+    sl *= c[C_DW2]
+    let nh: bool = c[C_NH] > 0.0
+    let grd: bool = c[C_GRD] > 0.0
+    let mult: f64 = if nh || grd { 0.0 } else { sl }
+    let dps: f64 = hit * rate * hc * both * mult
+    let ev: f64 = rate * hc * both * (if mult != 0.0 { mult } else { sl })
+
+    // 상태 이상
+    let lp: f64 = if mm && hi[0] > 0.0 { lo[0] / (lo[0] + hi[0]) } else { l[L_LQ0] }
+    let lf: f64 = if mm && hi[1] > 0.0 { lo[1] / (lo[1] + hi[1]) } else { l[L_LQ0 + 1] }
+    let fres: f64 = 1.0 - rs[1] / 100.0
+    let cres: f64 = 1.0 - rs[4] / 100.0
+    let pst2: bool = any(st, K_PST2)
+    let pdur: f64 = if pst2 { 2.0 } else { 4.0 }
+    let pm: f64 = if pst2 { 2.0 } else { 1.0 }
+    if grd || (c[C_FK] > 0.0 && c[C_CLOUD] == 0.0 && c[C_BURST] == 0.0) {
+        ailment(m, st, ls, mut o, 2, 1.0, pre[1], 0.2, 5.0, 1.0, 1.0, grd, ev, lf, cch, cb, evm, c[C_IG_K], dtk * fres)
+    } else if c[C_CLOUD] > 0.0 || c[C_BURST] > 0.0 {
+        let k: f64 = (1.0 + sum(m, st, ls, K_PST, 9)) * pm
+        ailment(m, st, ls, mut o, 0, 2.0, (pre[0] + pre[4]) * c[C_POI_E], 0.2, pdur, 1.0, k, c[C_CLOUD] > 0.0, ev, lp, cch, cb, evm, 0.0, dtk * cres)
+    }
+    if !nh && !grd {
+        let pc: f64 = if c[C_POI_ALL] > 0.0 { 1.0 } else { min(1.0, (sum(m, st, ls, K_CHP, 9) + c[C_POI_B]) / 100.0) }
+        let k: f64 = if c[C_INF_PST] > 0.0 { std.f64.INFINITY } else { (1.0 + sum(m, st, ls, K_PST, 9) + c[C_DUAL_PST]) * pm }
+        ailment(m, st, ls, mut o, 0, 2.0, (pre[0] + pre[4]) * c[C_POI_E], 0.2, pdur, pc, k, false, ev, lp, cch, cb, evm, 0.0, dtk * cres)
+        let bc: f64 = min(1.0, (if c[C_BLE_ALL] > 0.0 { 100.0 } else { sum(m, st, ls, K_CHB, 9) + c[C_BLE_B] }) / 100.0)
+        ailment(m, st, ls, mut o, 1, 3.0, pre[0] * c[C_BLE_E], 0.3, 8.0, bc, 1.0, false, ev, lp, cch, cb, evm, 0.0, dtk)
+        if pre[1] > 0.0 && c[C_NO_IGN] == 0.0 {
+            let k1: f64 = 20.0 * (1.0 + sum(m, st, ls, K_FLAM, 9) / 100.0) * mul(m, st, ls, K_FLAMM) / c[C_ATV]
+            let oth: f64 = pre[1] * cm * k1 * max(rate * hc * both * mult * 8.0 - 1.0, 0.0)
+            let ch: f64 = (min(100.0, pre[1] * k1 + oth) * (1.0 - cch) + min(100.0, pre[1] * (1.0 + cb) * k1 + oth) * cch) / 100.0
+            ailment(m, st, ls, mut o, 2, 1.0, pre[1], 0.2, 5.0, ch, 1.0, false, ev, lf, cch, cb, evm, c[C_IG_K], dtk * fres)
+        }
+    }
+    let shk: f64 = 1.0
+    if !nh && !grd && pre[3] > 0.0 {
+        let k1: f64 = 25.0 * (1.0 + sum(m, st, ls, K_SHC, 9) / 100.0) / 100.0 / c[C_ATV]
+        let hits: f64 = ev * 8.0 * max(0.0, 1.0 + ail_sum(m, st, ls, K_ADUR, 4.0))
+        let a: f64 = max(0.0, min(1.0, pre[3] * k1))
+        let b: f64 = max(0.0, min(1.0, pre[3] * (1.0 + cb) * k1))
+        let up: f64 = 1.0 - std.f64.pow(1.0 - (a * (1.0 - cch) + b * cch), hits)
+        let uc: f64 = 1.0 - std.f64.pow(1.0 - b * cch, hits)
+        shk = 1.0 + min(1.0, 20.0 * max(0.0, up * (1.0 + sum(m, st, ls, K_SHM, 9) / 100.0) + uc * sum(m, st, ls, K_SHMC, 9) / 100.0) / 100.0)
+    }
+
+    // 지속 피해
+    if c[C_DOT_ON] > 0.0 {
+        let dcy: f64 = 0.0
+        if c[C_DCY_ON] > 0.0 { dcy = min(1.0, c[C_INF] * (1.0 + sum(m, st, ls, K_DCY, 9) / 100.0) / l[L_YC]) * l[L_YD] }
+        let x: f64 = 0.0
+        for t in 0..5 {
+            if bit(c[C_DOT_ON], t) {
+                let ic: f64 = sum(m, st, ls, K_INC, t)
+                for j in st[K_INC].to_u64()..st[K_INC + 1].to_u64() {
+                    let p: u64 = ls[j].to_u64() * W
+                    if bit(m[p + M_FL], 4) && (!bit(m[p + M_FL], 0) || bit(m[p + M_MASK], t)) { ic -= m[p + M_MV] }
+                }
+                let gs: f64 = 1.0
+                let go: f64 = 1.0
+                for j in st[K_MORE].to_u64()..st[K_MORE + 1].to_u64() {
+                    let p: u64 = ls[j].to_u64() * W
+                    if !bit(m[p + M_FL], 4) && (!bit(m[p + M_FL], 0) || bit(m[p + M_MASK], t)) {
+                        let q: f64 = max(0.05, 1.0 + m[p + M_BV] / 100.0)
+                        if bit(m[p + M_FL], 1) { gs *= q } else { go *= q }
+                    }
+                }
+                for j in st[K_DOTM].to_u64()..st[K_DOTM + 1].to_u64() {
+                    let p: u64 = ls[j].to_u64() * W
+                    let q: f64 = max(0.05, 1.0 + m[p + M_BV] / 100.0)
+                    if bit(m[p + M_FL], 1) { gs *= q } else { go *= q }
+                }
+                let res: f64 = if t == 4 { cres } else if t == 0 { 1.0 } else { 1.0 - max(min(0.0, rs[t]), rs[t] - sum(m, st, ls, K_PEN, t)) / 100.0 }
+                let v: f64 = (l[L_DOT0 + t] + (if t == 4 { dcy } else { 0.0 })) / 60.0
+                x += v * c[C_CF] * (1.0 + ic / 100.0) * (floor(gs * 100.0 + 0.5) / 100.0) * (floor(go * 100.0 + 0.5) / 100.0) * dtk * res
+            }
+        }
+        o[O_X0 + 3] = x
+        o[O_MASK] += 8.0
+    }
+    if any(st, K_NODOT) {
+        o[O_MASK] = 0.0
+        for i in 0..4 {
+            o[O_X0 + i] = 0.0
+        }
+    }
+    let ex: f64 = o[O_X0] + o[O_X0 + 1] + o[O_X0 + 2] + o[O_X0 + 3]
+    // 처형: 적 등급 기준치 (일반 35, 고유 5)
+    let cut: f64 = if c[C_BOSS] > 0.0 { 5.0 } else { 35.0 }
+    let cu: f64 = 0.0
+    if mult > 0.0 {
+        let a: f64 = if any(st, K_CCULL) { min(cut, cut * (1.0 - std.f64.pow(1.0 - cch, hc * rate * both * mult))) } else { 0.0 }
+        cu = max(a, if any(st, K_CULL) { cut } else { 0.0 }) * (1.0 + sum(m, st, ls, K_CULLI, 9) / 100.0)
+    }
+    o[O_CU] = cu
+    o[O_SG] = sg
+    o[O_SL] = sl
+    o[O_HIT] = hit
+    o[O_DPS] = (dps + ex) * l[L_CNT] * (100.0 / (100.0 - cu))
+    o[O_HD] = dps * l[L_CNT]
+    o[O_CCH] = cch
+    o[O_CB] = cb
+    o[O_RATE] = rate
+    o[O_SPD] = spd
+    o[O_HC] = hc
+    for t in 0..5 {
+        o[O_BY0 + t] = by[t]
+    }
+    o[O_SH] = sh
+    o[O_BOTH] = both
+    o[O_SHK] = shk
+    o[O_HN] = rate * hc * both * mult
+    0
+}

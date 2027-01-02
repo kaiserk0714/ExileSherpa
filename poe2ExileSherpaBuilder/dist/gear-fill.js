@@ -182,10 +182,10 @@ function makeGearFill(D, E, M, RES, K) {
   // 계산이 읽는 문구인지: 피해 계산(P1)이 읽거나, 방어 계산 결과가 달라지면 읽는 것이다
   const sign = d => JSON.stringify(d, (k, v) => (typeof v === 'function' ? undefined : v));
   function reader(r) {
-    const d0 = sign(K.dfn(r, r.T.order, {}, null)), m = new Map();
+    const seed = K.dfn.base(r, r.T.order, {}), d0 = sign(K.dfn(r, r.T.order, {}, null, undefined, seed)), m = new Map();
     return l => {
       if (READ.test(l)) return true;
-      if (!m.has(l)) m.set(l, K.P1(l, r.P).length > 0 || sign(K.dfn({ ...r, xL: [l] }, r.T.order, {}, null)) !== d0);
+      if (!m.has(l)) m.set(l, K.P1(l, r.P).length > 0 || sign(K.dfn({ ...r, xL: [l] }, r.T.order, {}, null, undefined, seed)) !== d0);
       return m.get(l);
     };
   }

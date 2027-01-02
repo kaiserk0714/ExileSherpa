@@ -19,7 +19,12 @@ for (const [t, want] of [
   ['10% increased Cast Speed while Chilled', ['self_ailment']],
   ['10% increased effect of [Archon|Archon] Buffs on you', ['archon']], ['Invocated Spells deal 15% increased Damage', ['invocation']], ['15% increased Archon Buff duration', ['archon']],
   ['10% increased Endurance, Frenzy and Power Charge Duration', ['endurance|frenzy|power']],
+  // 일부러 만들 수 없는 나쁜 상태, 볼트를 쏘는 스킬만 쓰는 문구
+  ['25% increased Attack Damage if you have been Heavy Stunned Recently', ['self_stun']],
+  ['25% increased Attack Damage while you have no Life Flask uses left', ['no_flask']],
+  ['15% increased Bolt Speed', ['bolt']], ["expend Ammunition if you've Reloaded Recently", ['bolt']], ['Bolts fired by Crossbow Attacks have 30% chance to not', ['bolt']],
   // 조건을 요구하지 않는 문구
+  ["15% increased Stun Threshold if you've been Stunned Recently", []], ['12% increased Damage with Crossbows', []],
   ['Gain 3 Rage on Melee Hit', []], ['20% chance to Poison on Hit', []], ['50% chance to Poison on Hit against Enemies that are not Poisoned', []],
   ['Cannot be Blinded', []], ['20% reduced Poison Duration on you', []], ['30% increased Freeze Threshold', []], ['20% reduced Magnitude of Ignite on you', []], ['Immune to Poison', []], ['30% reduced effect of Curses on you', []], ['Unwithered enemies are Withered for 8 seconds when they enter your Presence', []], ['12% increased Attack Damage', []]
 ]) test(`필요 조건: ${t}`, () => assert.deepStrictEqual(needs(t), want.sort()));
@@ -37,6 +42,11 @@ test('기제 데이터가 조건을 요구한다고 적은 노드에서 같은 �
 });
 
 const met = (r, s) => E.lineMet(r, D.S[s][0]);
+test('볼트 문구는 볼트를 쏘는 스킬에만 쓸모가 있고, 유탄에는 없다', () => {
+  const l = '15% increased Bolt Speed';
+  assert.ok(E.lineMet(E.generate(opts('Gemling Legionnaire', 'Galvanic Rounds')), l));
+  assert.ok(!E.lineMet(E.generate(opts('Gemling Legionnaire', 'Voltaic Grenade')), l));
+});
 test('빌드가 만들 수 있는 조건에 주력 스킬의 속성과 보조 스킬이 들어간다', () => {
   const r = E.generate(opts('Stormweaver', 'Spark')), C = E.reach(r);
   assert.ok(C.has('shock'));

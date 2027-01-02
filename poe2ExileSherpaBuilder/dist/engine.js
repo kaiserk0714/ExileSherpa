@@ -1968,6 +1968,36 @@ function makeEngine(D, ASC, SPI, M) {
     return z.value;
   };
   const tree = (...a) => drain(treeG(...a));
+  // 노드 값을 정한 뒤 어느 노드를 찍을지 고르는 계산은 Blood로 쓴 웹어셈블리가 한다 (engine/blood/tree.blood, tools/blood.sh)
+  let TW = null,
+    WX = null;
+  const wasm = () => (WX ||= new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob(TREE_WASM), c => c.charCodeAt(0)))).exports);
+  function growTree(val, start, pts, its, from) {
+    if (!TW) {
+      const x = wasm(),
+        ids = [...N.keys()],
+        ix = new Map(ids.map((k, i) => [k, i])),
+        A = ids.map(k => N.get(k).a.filter(v => ix.has(v)).map(v => ix.get(v))),
+        n = ids.length,
+        m = A.reduce((s, a) => s + a.length, 0),
+        // 웹어셈블리 메모리에 자리를 잡는다: [종류, 막힘, 시작칸, 이웃, 값, 이미 찍은 것, 결과]
+        at = [n, n, 4 * (n + 1), 4 * m, 8 * n, 4 * n, 4 * n].map(b => x.blood_alloc(b, 16) >>> 0),
+        u32 = (p, q) => new Uint32Array(x.memory.buffer, p, q);
+      new Uint8Array(x.memory.buffer, at[0], n).set(ids.map(k => N.get(k).t));
+      new Uint8Array(x.memory.buffer, at[1], n).set(ids.map(k => (N.get(k).e.uc ? 1 : 0)));
+      let k = 0;
+      u32(at[2], n + 1).set([...A.map(a => (k += a.length) - a.length), m]);
+      u32(at[3], m).set(A.flat());
+      TW = { x, ids, ix, at, n, m, u32 };
+    }
+    const { x, ids, ix, at, n, m, u32 } = TW,
+      V = new Float64Array(x.memory.buffer, at[4], n),
+      F = from ? [...from].map(v => ix.get(v)) : [];
+    for (let i = 0; i < n; i++) V[i] = val.get(ids[i]);
+    u32(at[5], F.length).set(F);
+    const c = x.poe_tree(at[0], n, at[1], n, at[2], n + 1, at[3], m, at[4], n, at[5], F.length, ix.get(start), pts, its, at[6], n);
+    return Array.from(u32(at[6], c), i => ids[i]);
+  }
   // 추천 트리. yield마다 멈췄다 이어 갈 수 있다
   // from: 이미 찍은 노드 번호들. 주면 거기서부터 남은 점수만 더 찍는다
   function* treeG(P, o, dv, its = 14, from = null) {
@@ -2019,121 +2049,7 @@ function makeEngine(D, ASC, SPI, M) {
       val.set(n.id, v);
     }
     if (its < 0) return { order: o.imN.filter(i => N.has(i)), val, pts, start };
-    const S = new Set([start, ...(from || [])]);
-    let left = pts - (S.size - 1);
-    const small = n => Math.max(0, val.get(n));
-    const grow = (S, left, allow) => {
-      const seq = [];
-      while (left > 0) {
-        const dist = new Map(),
-          gain = new Map(),
-          prev = new Map(),
-          buckets = [[]];
-        for (const s of S) {
-          dist.set(s, 0);
-          gain.set(s, 0);
-          buckets[0].push(s);
-        }
-        const lim = Math.min(left, 11);
-        for (let d = 0; d <= lim; d++) {
-          const nx = [];
-          for (const u of buckets[d] || [])
-            for (const v of N.get(u).a) {
-              const nv = N.get(v);
-              if (!nv || nv.e.uc || nv.t === 5 || (nv.t === 2 && val.get(v) < 0) || S.has(v) || (allow && !allow.has(v))) continue;
-              const ng = gain.get(u) + val.get(v);
-              const dv = dist.get(v);
-              if (dv === undefined) {
-                dist.set(v, d + 1);
-                gain.set(v, ng);
-                prev.set(v, u);
-                nx.push(v);
-              } else if (dv === d + 1 && ng > gain.get(v)) {
-                gain.set(v, ng);
-                prev.set(v, u);
-              }
-            }
-          buckets[d + 1] = nx;
-        }
-        let best = null,
-          br = -1;
-        for (const [v, d] of dist) {
-          if (!d || d > left) continue;
-          const t = N.get(v).t;
-          if (!allow && t !== 1 && t !== 2 && t !== 4 && left > 3) continue;
-          const r = gain.get(v) / (d + 0.6);
-          if (r > br) {
-            br = r;
-            best = v;
-          }
-        }
-        if (best === null || (!allow && br <= 0.05)) break;
-        const path = [];
-        for (let v = best; !S.has(v); v = prev.get(v)) path.unshift(v);
-        for (const v of path) {
-          S.add(v);
-          seq.push(v);
-        }
-        left -= path.length;
-      }
-      return seq;
-    };
-    const connectedWithout = (S, x) => {
-      const q = [start],
-        seen = new Set(q);
-      while (q.length)
-        for (const v of N.get(q.pop()).a)
-          if (S.has(v) && v !== x && !seen.has(v)) {
-            seen.add(v);
-            q.push(v);
-          }
-      return seen.size === S.size - 1;
-    };
-    let seq = grow(S, left);
-    // 가치가 낮은 잎 가지를 잘라내고 더 좋은 곳에 재투자
-    const total = S => [...S].reduce((a, v) => a + val.get(v), 0);
-    let best = new Set(S),
-      bs = total(S);
-    for (let it = 0; it < its; it++) {
-      yield;
-      const T = new Set(best);
-      let cut = 0;
-      for (let r = 0; r < 6 + (it % 3) * 5; r++) {
-        let w = null,
-          wr = 1e9;
-        for (const v of T) {
-          if (v === start) continue;
-          if (N.get(v).a.filter(z => T.has(z)).length > 1) continue;
-          const br = [];
-          let c = v,
-            sum = 0;
-          while (c !== start && N.get(c).a.filter(z => T.has(z) && !br.includes(z)).length <= 1) {
-            br.push(c);
-            sum += val.get(c);
-            const nx = N.get(c).a.find(z => T.has(z) && !br.includes(z));
-            if (nx === undefined) break;
-            c = nx;
-            if (br.length > 12) break;
-          }
-          const rate = sum / br.length;
-          if (rate < wr) {
-            wr = rate;
-            w = br;
-          }
-        }
-        if (!w) break;
-        w.forEach(z => T.delete(z));
-        cut += w.length;
-      }
-      grow(T, pts - (T.size - 1));
-      const s = total(T);
-      if (s > bs + 0.01) {
-        bs = s;
-        best = T;
-      }
-    }
-    const order = grow(new Set([start]), pts, best);
-    for (const v of best) if (v !== start && !order.includes(v)) order.push(v);
+    const order = growTree(val, start, pts, its, from);
     return { order, val, pts, start };
   }
 
@@ -2289,7 +2205,7 @@ function makeEngine(D, ASC, SPI, M) {
   // 주력 스킬 밖에서 생기는 조건: 다른 스킬, 정신력 스킬, 패시브, 전직 노드, 장비, 주얼
   // me: 보조젬을 고르는 스킬. 그 스킬 자신을 뺀 나머지가 만드는 조건을 모은다 (없으면 주력 스킬)
   // 이 빌드가 만들 수 있는 조건 전부: 주력 스킬(속성·유형 포함)과 보조젬, 나머지 빌드(teamConds), 들고 다니는 스킬의 종류
-  const HAS = [['Totem', /^(?:SummonsTotem|TotemsAreBallistae)$/], ['companion', /^(?:CreatesCompanion|Companion)$/], ['minion', /^(?:CreatesMinion|Minion)$/], ['herald', /^Herald$/], ['banner', /^Banner$/], ['offering', /^Offering$/], ['warcry', /^Warcry$/], ['shapeshift', /^Shapeshift$/], ['curse', /^AppliesCurse$/], ['mark', /^Mark$/], ['darkness', /^GrantsStealth$/], ['combo', /^ComboStacking$/], ['glory', /^CanGainGlory$/], ['invocation', /^Invocation$/]].map(z => [z[0].toLowerCase(), z[1]]);
+  const HAS = [['Totem', /^(?:SummonsTotem|TotemsAreBallistae)$/], ['companion', /^(?:CreatesCompanion|Companion)$/], ['minion', /^(?:CreatesMinion|Minion)$/], ['herald', /^Herald$/], ['banner', /^Banner$/], ['offering', /^Offering$/], ['warcry', /^Warcry$/], ['shapeshift', /^Shapeshift$/], ['curse', /^AppliesCurse$/], ['mark', /^Mark$/], ['darkness', /^GrantsStealth$/], ['combo', /^ComboStacking$/], ['glory', /^CanGainGlory$/], ['invocation', /^Invocation$/], ['bolt', /^CrossbowSkill$/]].map(z => [z[0].toLowerCase(), z[1]]);
   const reach = r => {
     const C = teamConds(r, null), P = r.P, L = [P.g, ...(r.F || []).map(z => z.g), ...(r.S?.use || []).filter(z => !z.off).map(z => z.g)];
     for (const k of M.skillConds(P.g.n)) C.add(k);
@@ -3575,6 +3491,7 @@ function makeEngine(D, ASC, SPI, M) {
   function generate(o) {
     if (o.surv === 'ci') o = { ...o, fk: { ...o.fk, [CI]: 260 } };
     const P = profile(o);
+    P.svW *= o.tilt || 1; // 출발점을 바꿔 짤 때만 (attempt)
     P.boost = o.boost && o.boost.length ? o.boost : null;
     P._c = new Map();
     o.keys = gkeys(P, o);
@@ -3792,13 +3709,30 @@ function makeEngine(D, ASC, SPI, M) {
   // 생존 방식을 정한다: 직업 기본 / 보호막 혼합 / 카오스 면역으로 각각 빌드를 만들어, 화력과 생존력을 같은 비중(offW, svW)으로 재서 가장 나은 것을 쓴다
   // 가정한 방식대로 안 만들어진 후보(레벨이 낮아 핵심 노드를 못 찍는 경우)는 뺀다
   const MODES = ['base', 'mix', 'es', 'ci'];
-  // 방식 하나로 만들어 본다. 가정한 방식대로 안 만들어지면 null
-  function attempt(o, mode) {
-    const r = generate({ ...o, style: 'bal', surv: mode });
-    if (r.T.order.some(i => N.get(i).n === CI) !== (mode === 'ci')) return null;
-    settle(dress(r), true);
-    const w = worth(r);
-    return w && { mode, dps: w.v[0], surv: w.v[1], score: w.s, x: [Math.log(w.v[0]), ...w.v[2], w.rs], show: { dps: w.v[3], life: r.at3.life, es: r.at3.es }, r }; // x: 점수표 항목 (points), show: 화면에 보여 줄 값
+  // 첫 나무를 짤 때 생존 비중을 바꿔 보는 배율 (1은 원래 비중). 나무는 한 길로만 뻗어 나가고 나중에 다시 짜도 거의 못 이기므로,
+  // 출발점 하나로는 더 좋은 빌드를 놓친다. 일곱 개를 재서 가장 이득이 큰 셋을 골랐다 (35개 빌드, 2027-01-02)
+  const TILT = [1, 0.8, 1.25];
+  // 방식 하나로 만들어 본다. 출발점마다 짜서 점수가 가장 높은 것을 쓴다. 가정한 방식대로 안 만들어지면 null
+  function attempt(o, mode, tilts = TILT) {
+    const seen = new Set();
+    let top = null;
+    for (const tilt of tilts) {
+      const r = generate({ ...o, style: 'bal', surv: mode, tilt });
+      // 나무를 다 짰으니 원래 비중으로 되돌린다. 점수는 모든 출발점을 같은 비중으로 잰다
+      r.P.svW = weigh('bal').svW;
+      r.P._c.clear();
+      delete r.o.tilt;
+      if (r.T.order.some(i => N.get(i).n === CI) !== (mode === 'ci')) continue;
+      const k = JSON.stringify([r.T.order, r.U.main.map(z => z.s.n), r.F.map(z => z.g.n)]);
+      if (seen.has(k)) continue; // 같은 출발점
+      seen.add(k);
+      settle(dress(r), true);
+      const w = worth(r);
+      if (w && (!top || w.s > top.w.s)) top = { w, r };
+    }
+    if (!top) return null;
+    const { w, r } = top;
+    return { mode, dps: w.v[0], surv: w.v[1], score: w.s, x: [Math.log(w.v[0]), ...w.v[2], w.rs], show: { dps: w.v[3], life: r.at3.life, es: r.at3.es }, r }; // x: 점수표 항목 (points), show: 화면에 보여 줄 값
   }
   const bestOf = L => L.reduce((a, b) => (!a || b.score > a.score ? b : a), null);
   // 쓸 방식: 사용자가 고른 것(o.want), 없거나 이 빌드에서 못 만들면 점수가 가장 높은 것
@@ -3889,6 +3823,24 @@ function makeEngine(D, ASC, SPI, M) {
     const rs = opt.resist ? opt.resist(r, r.E, r.uq?.uni).pts : 0;
     return { v, rs, s: P.offW * Math.log(v[0]) + P.svW * Math.log(v[1]) + rs };
   };
+  // 끝가지에 남은 값 없는 노드(1점 미만)만 걷어 내고 그 점수를 값이 있는 쪽에 찍는다. 화력·생존 점수가 낮아지면 되돌린다
+  // polish는 통째로 받아들이거나 되돌리므로, 되돌려질 때 값 없는 노드까지 같이 돌아온다
+  function trim(r) {
+    const G = GROW.get(r);
+    if (!G || !opt.nodeVal || r.o.imN) return r;
+    const P = r.P, start = r.T.start, v = opt.nodeVal(r, lineScore, { boss: 1, q: 0.75, uni: r.uq?.uni || false });
+    if (!v) return r;
+    const T = new Set(r.T.order), old = { T: r.T, at: r.at, cnt: r.cnt }, s0 = worth(r)?.s ?? -1e9;
+    const dead = () => [...T].find(x => { const n = N.get(x); return n.t < 2 && n.a.filter(z => T.has(z) || z === start).length < 2 && v(n._s || n.s) < 1; });
+    for (let x; (x = dead()) !== undefined; ) T.delete(x);
+    if (T.size === r.T.order.length) return r;
+    T.val = r.T.val;
+    r.T = { ...old.T, order: old.T.order.filter(x => T.has(x)) };
+    r.T = tree(P, { ...r.o, fk: G.fk }, v, 0, T);
+    G.attrs();
+    if ((worth(r)?.s ?? -1e9) < s0 - 1e-6) Object.assign(r, old);
+    return r;
+  }
   const SETTLE = 4;
   // quick: 통째로 다시 짜는 단계 없이 다듬기만 한다 (여러 후보를 비교할 때)
   function settle(r, quick) {
@@ -3929,13 +3881,14 @@ function makeEngine(D, ASC, SPI, M) {
     const z1 = { s: score(), z: save() };
     polish(r); // 장비가 바뀌어 값이 없어진 끝가지를 한 번 더 정리한다
     if (score() < z1.s - 1e-3) load(z1.z);
+    trim(r);
     r.st9.push(+score().toFixed(4));
     refitSup(r); // 마지막으로 시험한 장비에 맞춰진 보조젬을 되돌린다
     return r;
   }
   // 고유에 맞춰 다시 짜기: 희귀에 맞춰 완성한 빌드에 끼워만 보면 늘 희귀가 이긴다.
   // 그래서 가능성이 큰 고유를 먼저 끼운 상태에서 나머지 장비, 보조젬, 패시브를 다시 맞춘 뒤 점수를 견준다. 오를 때만 받아들이고, 받아들이면 그 상태에서 이어서 찾는다
-  const ADAPT = { tries: 5, near: -0.3, lost: 0.12 };
+  const ADAPT = { tries: [5, 3], near: -0.3, lost: 0.12 }; // tries: 차례마다 시험할 고유 수
   function adapt(r) {
     const G = GROW.get(r);
     if (!G || !r.uq || !opt.uniques || r.o.imN) return r;
@@ -3967,17 +3920,22 @@ function makeEngine(D, ASC, SPI, M) {
       if (s > top.s + 1e-3) top = { s, z: save() };
       load(top.z);
     }
-    let L = near();
-    for (let n = 0; n < ADAPT.tries && L.length; n++) {
-      const z = L.shift();
-      seen.add(z.u);
-      const s = again({ ...r.uq.uni, [z.s.id]: z.u });
-      log.push([z.u.n, +z.d.toFixed(3), +(s - top.s).toFixed(3)]);
-      const ok = s > top.s + 1e-3;
-      if (ok) top = { s, z: save() };
+    // 차례마다 가능성이 큰 고유를 모두 재 본 뒤 가장 좋은 것 하나를 낀다. 좋아지는 대로 끼면 이득이 거의 없는 고유가 부위를 먼저 차지한다
+    for (const tries of ADAPT.tries) {
+      let best = null;
+      for (const z of near().slice(0, tries)) {
+        const s = again({ ...r.uq.uni, [z.s.id]: z.u }),
+          up = s > top.s + 1e-3;
+        log.push([z.u.n, +z.d.toFixed(3), +(s - top.s).toFixed(3)]);
+        if (!up) seen.add(z.u);
+        else if (!best || s > best.s) best = { s, z: save() };
+        load(top.z);
+      }
+      if (!best) break;
+      top = best;
       load(top.z);
-      L = (ok ? near() : L).filter(q => !seen.has(q.u));
     }
+    trim(r);
     refitSup(r);
     delete r.fu;
     r.ad9 = { from, to: score(), log };
@@ -4144,6 +4102,8 @@ function makeEngine(D, ASC, SPI, M) {
     points,
     SCORE,
     MODES,
+    TILT,
+    wasm,
     madeIn,
     sw3: false,
     WMN,

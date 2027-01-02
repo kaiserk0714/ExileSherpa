@@ -1,3 +1,13 @@
+# 1.77.3 | 2027-01-02 | Change
+## Build recommendations
+- Three passive trees with different starting weights are now compared for each defence type
+- Uniques are now measured side by side and the best one is equipped first (fixed near-useless uniques taking a slot before better ones)
+- Removed damage that only applies after being Heavy Stunned or with no flask uses left from the recommendation score
+- Fixed bolt and reload passives being valued for Grenade skills
+- Fixed passives with no effect being left at the end of a branch
+## Speed
+- Moved the passive tree and DPS calculations to WebAssembly
+- The defence calculation now reads each game text only once
 # 1.77.2 | 2027-01-02 | New
 ## Gear and passive recommendations
 - Added Life Leech and Life per Enemy Hit to the survival score

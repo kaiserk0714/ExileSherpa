@@ -252,6 +252,10 @@ function makeMech(raw, use = 'sim') {
     [/warcr(?:y|ies|ied)|\bempowered\b/i, ['warcry']], [/parried/i, ['parried']], [/stealth|ambush|darkness/i, ['darkness']], [/jagged ground/i, ['jagged']],
     [/(?:life|mana|amount) leeched(?! as)|while leeching|^leech (?:life|mana) |^leech recovers|^(?:life|mana) leech |leeching life from/i, ['leech']],
     [/^archon|archon (?:buffs?|recovery)/i, ['archon']], [/invocat(?:ed|ion) (?:skills|spells)/i, ['invocation']], [/^echoed|spell echoed/i, ['echo']], [/consuming heat/i, ['heat']],
+    // 강력 기절을 당하거나 플라스크를 다 쓴 상태는 일부러 만들지 않으므로, 그때만 붙는 피해는 아무 빌드도 못 채우는 조건으로 둔다 (자체 규칙)
+    [/(?:damage|attack speed|cast speed|critical \w+(?: \w+)?) if you(?:'ve| have) been (?:heavy )?stunned recently/i, ['self_stun']], [/while you have no life flask uses left/i, ['no_flask']],
+    // 볼트와 재장전: 석궁 탄약 스킬만 쓴다 (유탄은 볼트를 쓰지 않는다)
+    [/\bbolts?\b|expend ammunition|\breload/i, ['bolt']],
     [/\bcombo\b/i, ['combo']], [/requires? glory|glory (?:generation|gain)/i, ['glory']]
   ];
   const ONME = /\b(?:on you|you take|taken|to you|you are|immune|immunity|(?<!culling strike )threshold|against you|unaffected)\b|^(?:you )?cannot be |^remove |reflected back/i;

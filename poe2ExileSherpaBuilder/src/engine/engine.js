@@ -2205,7 +2205,7 @@ function makeEngine(D, ASC, SPI, M) {
   // 주력 스킬 밖에서 생기는 조건: 다른 스킬, 정신력 스킬, 패시브, 전직 노드, 장비, 주얼
   // me: 보조젬을 고르는 스킬. 그 스킬 자신을 뺀 나머지가 만드는 조건을 모은다 (없으면 주력 스킬)
   // 이 빌드가 만들 수 있는 조건 전부: 주력 스킬(속성·유형 포함)과 보조젬, 나머지 빌드(teamConds), 들고 다니는 스킬의 종류
-  const HAS = [['Totem', /^(?:SummonsTotem|TotemsAreBallistae)$/], ['companion', /^(?:CreatesCompanion|Companion)$/], ['minion', /^(?:CreatesMinion|Minion)$/], ['herald', /^Herald$/], ['banner', /^Banner$/], ['offering', /^Offering$/], ['warcry', /^Warcry$/], ['shapeshift', /^Shapeshift$/], ['curse', /^AppliesCurse$/], ['mark', /^Mark$/], ['darkness', /^GrantsStealth$/], ['combo', /^ComboStacking$/], ['glory', /^CanGainGlory$/], ['invocation', /^Invocation$/]].map(z => [z[0].toLowerCase(), z[1]]);
+  const HAS = [['Totem', /^(?:SummonsTotem|TotemsAreBallistae)$/], ['companion', /^(?:CreatesCompanion|Companion)$/], ['minion', /^(?:CreatesMinion|Minion)$/], ['herald', /^Herald$/], ['banner', /^Banner$/], ['offering', /^Offering$/], ['warcry', /^Warcry$/], ['shapeshift', /^Shapeshift$/], ['curse', /^AppliesCurse$/], ['mark', /^Mark$/], ['darkness', /^GrantsStealth$/], ['combo', /^ComboStacking$/], ['glory', /^CanGainGlory$/], ['invocation', /^Invocation$/], ['bolt', /^CrossbowSkill$/]].map(z => [z[0].toLowerCase(), z[1]]);
   const reach = r => {
     const C = teamConds(r, null), P = r.P, L = [P.g, ...(r.F || []).map(z => z.g), ...(r.S?.use || []).filter(z => !z.off).map(z => z.g)];
     for (const k of M.skillConds(P.g.n)) C.add(k);
@@ -3823,6 +3823,24 @@ function makeEngine(D, ASC, SPI, M) {
     const rs = opt.resist ? opt.resist(r, r.E, r.uq?.uni).pts : 0;
     return { v, rs, s: P.offW * Math.log(v[0]) + P.svW * Math.log(v[1]) + rs };
   };
+  // 끝가지에 남은 값 없는 노드(1점 미만)만 걷어 내고 그 점수를 값이 있는 쪽에 찍는다. 화력·생존 점수가 낮아지면 되돌린다
+  // polish는 통째로 받아들이거나 되돌리므로, 되돌려질 때 값 없는 노드까지 같이 돌아온다
+  function trim(r) {
+    const G = GROW.get(r);
+    if (!G || !opt.nodeVal || r.o.imN) return r;
+    const P = r.P, start = r.T.start, v = opt.nodeVal(r, lineScore, { boss: 1, q: 0.75, uni: r.uq?.uni || false });
+    if (!v) return r;
+    const T = new Set(r.T.order), old = { T: r.T, at: r.at, cnt: r.cnt }, s0 = worth(r)?.s ?? -1e9;
+    const dead = () => [...T].find(x => { const n = N.get(x); return n.t < 2 && n.a.filter(z => T.has(z) || z === start).length < 2 && v(n._s || n.s) < 1; });
+    for (let x; (x = dead()) !== undefined; ) T.delete(x);
+    if (T.size === r.T.order.length) return r;
+    T.val = r.T.val;
+    r.T = { ...old.T, order: old.T.order.filter(x => T.has(x)) };
+    r.T = tree(P, { ...r.o, fk: G.fk }, v, 0, T);
+    G.attrs();
+    if ((worth(r)?.s ?? -1e9) < s0 - 1e-6) Object.assign(r, old);
+    return r;
+  }
   const SETTLE = 4;
   // quick: 통째로 다시 짜는 단계 없이 다듬기만 한다 (여러 후보를 비교할 때)
   function settle(r, quick) {
@@ -3863,13 +3881,14 @@ function makeEngine(D, ASC, SPI, M) {
     const z1 = { s: score(), z: save() };
     polish(r); // 장비가 바뀌어 값이 없어진 끝가지를 한 번 더 정리한다
     if (score() < z1.s - 1e-3) load(z1.z);
+    trim(r);
     r.st9.push(+score().toFixed(4));
     refitSup(r); // 마지막으로 시험한 장비에 맞춰진 보조젬을 되돌린다
     return r;
   }
   // 고유에 맞춰 다시 짜기: 희귀에 맞춰 완성한 빌드에 끼워만 보면 늘 희귀가 이긴다.
   // 그래서 가능성이 큰 고유를 먼저 끼운 상태에서 나머지 장비, 보조젬, 패시브를 다시 맞춘 뒤 점수를 견준다. 오를 때만 받아들이고, 받아들이면 그 상태에서 이어서 찾는다
-  const ADAPT = { tries: 5, near: -0.3, lost: 0.12 };
+  const ADAPT = { tries: [5, 3], near: -0.3, lost: 0.12 }; // tries: 차례마다 시험할 고유 수
   function adapt(r) {
     const G = GROW.get(r);
     if (!G || !r.uq || !opt.uniques || r.o.imN) return r;
@@ -3901,17 +3920,22 @@ function makeEngine(D, ASC, SPI, M) {
       if (s > top.s + 1e-3) top = { s, z: save() };
       load(top.z);
     }
-    let L = near();
-    for (let n = 0; n < ADAPT.tries && L.length; n++) {
-      const z = L.shift();
-      seen.add(z.u);
-      const s = again({ ...r.uq.uni, [z.s.id]: z.u });
-      log.push([z.u.n, +z.d.toFixed(3), +(s - top.s).toFixed(3)]);
-      const ok = s > top.s + 1e-3;
-      if (ok) top = { s, z: save() };
+    // 차례마다 가능성이 큰 고유를 모두 재 본 뒤 가장 좋은 것 하나를 낀다. 좋아지는 대로 끼면 이득이 거의 없는 고유가 부위를 먼저 차지한다
+    for (const tries of ADAPT.tries) {
+      let best = null;
+      for (const z of near().slice(0, tries)) {
+        const s = again({ ...r.uq.uni, [z.s.id]: z.u }),
+          up = s > top.s + 1e-3;
+        log.push([z.u.n, +z.d.toFixed(3), +(s - top.s).toFixed(3)]);
+        if (!up) seen.add(z.u);
+        else if (!best || s > best.s) best = { s, z: save() };
+        load(top.z);
+      }
+      if (!best) break;
+      top = best;
       load(top.z);
-      L = (ok ? near() : L).filter(q => !seen.has(q.u));
     }
+    trim(r);
     refitSup(r);
     delete r.fu;
     r.ad9 = { from, to: score(), log };

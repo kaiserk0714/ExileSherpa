@@ -40,3 +40,11 @@ test('고유를 낀 빌드는 그 고유에 맞춰 다시 짠 것이고, 다시 
   assert.ok(q.ad9 && q.ad9.to >= q.ad9.from - 1e-6);
   for (const id in q.uq.uni) assert.ok(!q.uq.un?.[id]?.some(l => X.harm(l, q)), id);
 });
+test('이득이 거의 없는 고유가 부위를 먼저 차지하지 않는다 (차례마다 가장 좋은 것 하나를 낀다)', () => {
+  const X = require('../../engine/load.js').boot(require('path').resolve(__dirname, '../../../dist')), D = X.D, E = X.E;
+  const cls = D.C.findIndex(c => c.as_.some(a => a[0] === 'Gemling Legionnaire')), g = D.G0.find(z => z.n === 'Voltaic Grenade');
+  const r = E.make({ cls, asc: 'Gemling Legionnaire', main: D.G.indexOf(g), lv: 95, style: 'bal', weapon: 'crossbow', boost: [], uni: 1, qp: 1 });
+  const L = r.ad9.log.slice(0, 5), top = L.reduce((a, b) => (b[2] > a[2] ? b : a));
+  assert.ok(top[2] > 0.05, JSON.stringify(L));
+  assert.ok(Object.values(r.uq.uni).some(u => u.n === top[0]), top[0]);
+});

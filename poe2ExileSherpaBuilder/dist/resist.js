@@ -11,9 +11,12 @@ function makeRes(D, E) {
   const RL = /^\+\d+% to (Fire|Cold|Lightning|Chaos) Resistance$/,
     KEEP = /Level of all|Critical|to (Strength|Dexterity|Intelligence)$|increased (Attack|Cast) Speed|^Leech(es)? .*Damage as Life$/,
     FL = /Flask Charges/;
-  const PXS = new Set(D.PX || []);
+  const PXS = new Set(D.PX || []),
+    PXM = new Map(); // 문구마다 한 번만 확인한다
   function line(t, A, F, body) {
-    if (PXS.has(String(t).toLowerCase().replace(/[+-]?\d+(?:\.\d+)?/g, '#'))) return; // PoB가 읽지 않는 문구
+    let px = PXM.get(t);
+    if (px === undefined) PXM.set(t, (px = PXS.has(String(t).toLowerCase().replace(/[+-]?\d+(?:\.\d+)?/g, '#'))));
+    if (px) return; // PoB가 읽지 않는 문구
     let m;
     if (/immune to chaos damage/i.test(t)) {
       F.imm = 1;

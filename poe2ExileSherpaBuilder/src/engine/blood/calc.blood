@@ -85,7 +85,13 @@ priv const K_RMAXM: u64 = 79
 priv const K_REFF: u64 = 80
 priv const K_REFFM: u64 = 81
 priv const K_ONS: u64 = 82
-priv const K_NONE: u64 = 83
+priv const K_TWC: u64 = 83
+priv const K_BLT: u64 = 84
+priv const K_BLTM: u64 = 85
+priv const K_NOCON: u64 = 86
+priv const K_RLSM: u64 = 87
+priv const K_REP: u64 = 88
+priv const K_NONE: u64 = 89
 
 priv const M_K: u64 = 0
 priv const M_V: u64 = 1
@@ -284,7 +290,7 @@ priv const O_BOTH: u64 = 37
 priv const O_SHK: u64 = 38
 priv const O_HN: u64 = 39
 priv const O_SFIN: u64 = 40
-priv const NK: u64 = 84
+priv const NK: u64 = 90
 priv const W: u64 = 17
 
 /// 종류별 옵션 위치. st[k]..st[k+1]이 ls에서 종류 k가 있는 자리 (넣은 차례 그대로)
@@ -453,7 +459,13 @@ fn tick(s: f64, us: f64) -> f64 {
 }
 
 fn reload(m: [f64], st: [u32], ls: [u32], c: [f64]) -> f64 {
-    c[C_RL] / max(0.1, 1.0 + (sum(m, st, ls, K_SPD, 9) + sum(m, st, ls, K_RLS, 9)) / 100.0) / c[C_REL_K] / mul(m, st, ls, K_SPDM) * (1.0 - min(100.0, sum(m, st, ls, K_IRL, 9)) / 100.0)
+    c[C_RL] / max(0.1, 1.0 + (sum(m, st, ls, K_SPD, 9) + sum(m, st, ls, K_RLS, 9)) / 100.0) / c[C_REL_K] / mul(m, st, ls, K_RLSM) / mul(m, st, ls, K_SPDM) * (1.0 - min(100.0, sum(m, st, ls, K_IRL, 9)) / 100.0)
+}
+
+/// 한 번 재장전해서 쏘는 횟수. 볼트를 안 쓸 확률은 그만큼 더 쏘는 것으로 본다
+fn bolts(m: [f64], st: [u32], ls: [u32], base: f64) -> f64 {
+    let n: f64 = floor((base + sum(m, st, ls, K_BLT, 9)) * (1.0 + sum(m, st, ls, K_BLTM, 9) / 100.0) + 1e-9)
+    n / (1.0 - min(90.0, sum(m, st, ls, K_NOCON, 9)) / 100.0)
 }
 
 fn speed(m: [f64], st: [u32], ls: [u32], c: [f64], bolt: f64) -> f64 {
@@ -462,7 +474,10 @@ fn speed(m: [f64], st: [u32], ls: [u32], c: [f64], bolt: f64) -> f64 {
     x *= floor((1.0 + sum(m, st, ls, K_SPD, 9) / 100.0) * mul(m, st, ls, K_SPDM) * (if c[C_EV] > 0.0 { 12.0 / (1.0 + 12.0 / 5.8) } else { 1.0 }) * 100.0 + 0.5) / 100.0
     let tct: f64 = sum(m, st, ls, K_TCT, 9)
     if tct != 0.0 { x = 1.0 / (1.0 / x + tct) }
-    if c[C_RL] > 0.0 { x = bolt / (bolt / x + reload(m, st, ls, c)) }
+    if c[C_RL] > 0.0 {
+        let b: f64 = bolts(m, st, ls, bolt)
+        x = b / (b / x + reload(m, st, ls, c))
+    }
     if c[C_HR] != 0.0 { x *= c[C_HR] }
     x
 }
@@ -781,7 +796,7 @@ pub fn poe_run(mut m: [f64], n0: u32, c: [f64], l: [f64], mut st: [u32], mut ls:
     let rate: f64 = speed(m, st, ls, c, l[L_BOLT])
     if c[C_RL] > 0.0 {
         o[O_LIM] = 1.0
-        o[O_BOLT_N] = l[L_BOLT]
+        o[O_BOLT_N] = bolts(m, st, ls, l[L_BOLT])
         o[O_RT] = reload(m, st, ls, c)
     }
     let spd: f64 = rate
@@ -808,6 +823,11 @@ pub fn poe_run(mut m: [f64], n0: u32, c: [f64], l: [f64], mut st: [u32], mut ls:
         sl *= 1.0 + 2.0 * 0.55 * (1.0 / (1.0 + cdp + 0.7 * spd))
     }
     if c[C_HAZ] > 0.0 { sl *= 1.0 + (sum(m, st, ls, K_REARM, 9) + c[C_HAZ_Q]) / 100.0 }
+    // 유탄이 한 번 더 폭발할 확률 (해당 스킬일 때만 옵션이 들어온다)
+    sl *= 1.0 + min(100.0, sum(m, st, ls, K_TWC, 9)) / 100.0
+    // 반복: 한 번 더 나가고, 반복할 때마다 스킬 시간이 5% 길어진다
+    let rep: f64 = sum(m, st, ls, K_REP, 9) / 100.0
+    if rep > 0.0 { sl *= (1.0 + rep) / (1.0 + 0.05 * rep) }
     sl *= c[C_DW2]
     let nh: bool = c[C_NH] > 0.0
     let grd: bool = c[C_GRD] > 0.0

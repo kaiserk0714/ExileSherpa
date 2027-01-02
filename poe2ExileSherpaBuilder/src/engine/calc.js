@@ -161,7 +161,9 @@ function makeCalc(D, E) {
   };
   // PoB가 읽지 않는 문구(ModCache nil, data.json PX)는 계산에 넣지 않는다
   const PXS = new Set(D.PX || []),
-    pxNo = t => PXS.has(String(t).toLowerCase().replace(/[+-]?\d+(?:\.\d+)?/g, '#'));
+    // PoB는 안 읽지만 기제 데이터에 규칙이 적혀 있어 계산하는 문구: 반복(terms의 Repeatable), 볼트 장전 수 증가 (자체 규칙)
+    OWNT = /^(repeatable (attacks|spells)|ammunition skills load) /i,
+    pxNo = t => !OWNT.test(t) && PXS.has(String(t).toLowerCase().replace(/[+-]?\d+(?:\.\d+)?/g, '#'));
   const parse = (txt, P) => {
     if (pxNo(txt)) return [];
     const L = parse0(txt, P);
@@ -182,6 +184,7 @@ function makeCalc(D, E) {
     }
     return L;
   };
+  const repOk = (P, atk) => !P.minion && !!(atk ? P.k.attack : P.k.spell) && (P.g.lt || []).includes('repeatable');
   function parse0(txt, P) {
     if (P.ci) txt = txt.replace(/ (when|while) on Full Life$/i, '');
     if (/^(bonded|overgrown totems|first trap|second trap|third trap|red|green|blue): /i.test(txt)) return [];
@@ -231,6 +234,29 @@ function makeCalc(D, E) {
       }
       if ((m = t.match(/^(hazards|traps) have ([\d.]+)% surpassing chance to rearm$/))) {
         if (P.g.st.includes(m[1] === 'traps' ? 'ThrowsTrap' : 'Hazard')) out.push({ k: 'rearm', v: +m[2], c: 0 });
+        return out;
+      }
+      // 유탄이 한 번 더 폭발할 확률
+      if ((m = t.match(/^grenades have ([\d.]+)% chance to activate a second time$/))) {
+        if (P.g.st.includes('Grenade')) out.push({ k: 'twc', v: +m[1], c: 0 });
+        return out;
+      }
+      // 석궁 볼트 추가 장전
+      if ((m = t.match(/^loads (an|\d+) additional bolts?$/))) {
+        if (P.weapon === 'crossbow') out.push({ k: 'blt', v: m[1] === 'an' ? 1 : +m[1], c: 0 });
+        return out;
+      }
+      if ((m = t.match(/^ammunition skills load ([\d.]+)% increased number of bolts$/))) {
+        if (P.weapon === 'crossbow') out.push({ k: 'bltm', v: +m[1], c: 0 });
+        return out;
+      }
+      // 반복: 기제 데이터에 '반복 가능' 태그가 있는 스킬만
+      if ((m = t.match(/^repeatable (attacks|spells) have ([\d.]+)% chance to repeat an additional time$/))) {
+        if (repOk(P, m[1] === 'attacks')) out.push({ k: 'rep', v: +m[2], c: 0 });
+        return out;
+      }
+      if ((m = t.match(/^repeatable attacks with this bow repeat \+(\d+) times( if no enemies are in your presence)?$/))) {
+        if (P.weapon === 'bow' && repOk(P, true)) out.push({ k: 'rep', v: 100 * m[1], c: m[2] ? 1 : 0 });
         return out;
       }
       if (/^slam skills you use yourself cause an additional aftershock/.test(t)) {
@@ -536,6 +562,12 @@ function makeCalc(D, E) {
         o.push({ k: 'noig', v: 1, c: 0 });
       else if (x === 'cannot_cause_bleeding') o.push({ k: 'nobl', v: 1, c: 0 });
       else if (x === 'slam_aftershock_chance_%' && P.k.slam) o.push({ k: 'aft', v, c: 0 });
+      else if (x === 'grenade_skill_%_chance_to_explode_twice') P.g.st.includes('Grenade') && o.push({ k: 'twc', v, c: 0 });
+      else if (x === 'support_double_barrel_number_of_crossbow_bolts_+') o.push({ k: 'blt', v, c: 0 });
+      else if (x === 'crossbow_attack_%_chance_to_not_consume_ammo') o.push({ k: 'nocon', v, c: 0 });
+      else if (x === 'reload_speed_+%') o.push({ k: 'rls', v, c: 0 });
+      else if (x === 'support_double_barrel_crossbow_reload_speed_-%_final') o.push({ k: 'rlsm', v: -v, c: 0 });
+      else if (/^support_\w+_reload_speed_\+%_final$/.test(x)) o.push({ k: 'rlsm', v, c: 0 });
       else if (x === 'ancestral_slam_interval_duration' && P.k.slam) o.push({ k: 'bcd', v: v / 1000, c: 0 });
       else if (x === 'double_ancestral_boost_effect') o.push({ k: 'beff', v: 1, c: 0 });
       else if (x === 'support_charged_shots_%_damage_to_gain_as_lightning') G(['lightning'], v / 3, 0);
@@ -1342,7 +1374,7 @@ function makeCalc(D, E) {
   }
   // Blood 계산(engine/blood/calc.blood)에 넘기는 칸의 차례. calc.blood의 번호와 같아야 한다
   const BLOOD = {
-    kind: 'flat flatLC inc more gain gainLC conv zero mx lky mm lvl spd spdm tct rls irl cdr cdrm acc acci cc ccb ccm ccset ccw cd cdb cdm cdx cdset inev nocrit hit crs etk pen inv nores ignA wie canw wch critres einc binc bup bcd cry aft brg rearm proj ps2d psp pst pst2 chp chb noig nobl flam flamm shc shm shmc adur adum mag magm fast dcy dotm nodot cull ccull culli rsrc rmax rmaxm reff reffm ons none',
+    kind: 'flat flatLC inc more gain gainLC conv zero mx lky mm lvl spd spdm tct rls irl cdr cdrm acc acci cc ccb ccm ccset ccw cd cdb cdm cdx cdset inev nocrit hit crs etk pen inv nores ignA wie canw wch critres einc binc bup bcd cry aft brg rearm proj ps2d psp pst pst2 chp chb noig nobl flam flamm shc shm shmc adur adum mag magm fast dcy dotm nodot cull ccull culli rsrc rmax rmaxm reff reffm ons twc blt bltm nocon rlsm rep none',
     col: 'k v lo hi mask tid f a fl ag rp gain cnt cyc t0 bv mv',
     ctx: 'rate cc wpn mini cv0 cv1 cv2 cv3 cv4 cvf cvk ct rageCap rageAtk ev isf aa rl relK hr cdT cdUs slam wmx det fin sg0 sgd both cf wlo nomin accB accW prc spell ev2 alwaysHit noc hh r1 r2 r3 r4 foeA foeDt wStk canw cond quake hf hm aftOn aftQ brgOk haz hazQ dw2 nh grd cloud burst fk poiE poiAll poiB bleE bleAll bleB infPst dualPst noIgn igK atv boss curse lcost dotOn dcyOn inf',
     lv: 'A0 A1 A2 A3 A4 b C0 C1 C2 C3 C4 mm ma0 ma1 ma2 ma3 ma4 mb0 mb1 mb2 mb3 mb4 mc0 mc1 mc2 mc3 mc4 md0 md1 md2 md3 md4 qa0 qa1 qa2 qa3 qa4 qb0 qb1 qb2 qb3 qb4 lq0 lq1 lq2 lq3 lq4 bolt yc yd dot0 dot1 dot2 dot3 dot4 cnt',
@@ -1695,7 +1727,7 @@ function makeCalc(D, E) {
         spd: v('spd'),
         hc: v('hc'),
         glv,
-        lim: lim === 1 ? ['볼트', v('boltN'), v('rt').toFixed(2)] : lim === 2 ? '재사용 대기시간' : lim === 3 ? '균열 개수 제한' : '',
+        lim: lim === 1 ? ['볼트', +v('boltN').toFixed(1), v('rt').toFixed(2)] : lim === 2 ? '재사용 대기시간' : lim === 3 ? '균열 개수 제한' : '',
         by: Object.fromEntries(TY.map((t, i) => [t, O[OI.by0 + i]])),
         sh: v('sh'),
         cnt: level(glv)[LI.cnt],
@@ -1947,6 +1979,8 @@ function makeCalc(D, E) {
       ? { hit: x.a.hit * x.a.hc, cd: G.c.cd || 0, by: x.a.by, b: x.b.hit * x.b.hc, sl: x.a.sl, glv: x.a.glv, ...(fk ? { fk: 1, ig: x.a.x?.ignite || 0, igb: x.b.x?.ignite || 0 } : {}) }
       : null;
   }
+  // 어림 점수가 낮아 후보에서 밀리지만 DPS로 잴 수 있는 효과: 유탄 두 번째 폭발, 볼트 추가, 볼트 소모 안 함, 재장전 속도
+  const SUPX = new Set(['twc', 'blt', 'nocon', 'rls']);
   // 보조 젬을 실제 DPS 증가량으로 다시 고른다
   function pickSup(r) {
     const ps = parts(r.P.g);
@@ -1966,10 +2000,11 @@ function makeCalc(D, E) {
     const C = D.P.filter(s => !s.L && s.T > 0 && E.fits(r.P.g, s))
         .map(s => ({ s, v: E.supScore(s, r.P, r.P.g), M: supMods(s, r.P) }))
         .map(z => ({ ...z, cd: z.M.some(m => m.c) && !z.M.some(m => !m.c && m.v > 0) }))
-        .filter(z => z.v > 3)
+        .map(z => ({ ...z, own: z.M.some(m => SUPX.has(m.k)) }))
+        .filter(z => z.v > 3 || z.own)
         .sort((a, b) => b.v - a.v)
         .filter((z, i, A) => can(z.s, []) || A.some(q => q !== z && can(z.s, [q]))) // 혼자 되거나, 다른 보조젬 하나가 조건을 만들어 주는 것
-        .slice(0, 26),
+        .filter((z, i) => i < 26 || z.own),
       F = new Set(),
       out = [];
     let L = base;

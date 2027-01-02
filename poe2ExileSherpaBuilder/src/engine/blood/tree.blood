@@ -1,0 +1,253 @@
+/// 추천 패시브 나무 짜기. engine.js treeG가 노드 값을 정해 넘기면 어느 노드를 찍을지 고른다
+/// 고치면 tools/blood.sh로 engine/tree-wasm.js를 다시 만든다 (사이트와 node 도구가 같은 파일을 쓴다)
+namespace poetree
+
+/// 패시브 연결. t: 노드 종류, uc: 못 찍는 노드, adj[off[i]..off[i+1]]: i와 이어진 노드
+pub struct Graph {
+    pub n: u64
+    pub t: Vec<u8>
+    pub uc: Vec<u8>
+    pub off: Vec<u64>
+    pub adj: Vec<u64>
+}
+
+pub struct Case {
+    pub its: u64
+    pub pts: i64
+    pub start: u64
+    pub from: Vec<u64>
+    pub val: Vec<f64>
+}
+
+/// 나무를 짜는 동안 되풀이해 쓰는 칸들
+pub struct Work {
+    pub dist: Vec<i64>
+    pub gain: Vec<f64>
+    pub prev: Vec<u64>
+    pub q: Vec<u64>
+    pub path: Vec<u64>
+}
+
+fn grow(g: Graph, mut w: Work, mut s: Vec<u64>, mut ins: Vec<u8>, left0: i64, val: Vec<f64>, use_allow: bool, allow: Vec<u8>) -> () {
+    let left: i64 = left0
+    while left > 0 {
+        let i: u64 = 0
+        while i < g.n {
+            w.dist[i] = -1
+            i += 1
+        }
+        w.q.clear()
+        for k in 0..s.len() {
+            let x: u64 = s[k]
+            w.dist[x] = 0
+            w.gain[x] = 0.0
+            w.q.push(x)
+        }
+        let n0: u64 = w.q.len()
+        let lim: i64 = if left < 11 { left } else { 11 }
+        let h: u64 = 0
+        while h < w.q.len() {
+            let u: u64 = w.q[h]
+            h += 1
+            let d: i64 = w.dist[u]
+            if d > lim { break }
+            let gu: f64 = w.gain[u]
+            let k: u64 = g.off[u]
+            let e: u64 = g.off[u + 1]
+            while k < e {
+                let v: u64 = g.adj[k]
+                k += 1
+                let vv: f64 = val[v]
+                let bad: bool = g.uc[v] != 0 || g.t[v] == 5 || (g.t[v] == 2 && vv < 0.0) || ins[v] != 0 || (use_allow && allow[v] == 0)
+                if !bad {
+                    let ng: f64 = gu + vv
+                    let dv: i64 = w.dist[v]
+                    if dv < 0 {
+                        w.dist[v] = d + 1
+                        w.gain[v] = ng
+                        w.prev[v] = u
+                        w.q.push(v)
+                    } else if dv == d + 1 && ng > w.gain[v] {
+                        w.gain[v] = ng
+                        w.prev[v] = u
+                    }
+                }
+            }
+        }
+        let best: u64 = g.n
+        let br: f64 = -1.0
+        let j: u64 = n0
+        while j < w.q.len() {
+            let v: u64 = w.q[j]
+            j += 1
+            let d: i64 = w.dist[v]
+            let y: u8 = g.t[v]
+            let skip: bool = d > left || (!use_allow && y != 1 && y != 2 && y != 4 && left > 3)
+            if !skip {
+                let r: f64 = w.gain[v] / (d.to_f64() + 0.6)
+                if r > br {
+                    br = r
+                    best = v
+                }
+            }
+        }
+        if best == g.n || (!use_allow && br <= 0.05) { break }
+        w.path.clear()
+        let c: u64 = best
+        while ins[c] == 0 {
+            w.path.push(c)
+            c = w.prev[c]
+        }
+        let p: u64 = w.path.len()
+        left -= p.to_i64()
+        while p > 0 {
+            p -= 1
+            s.push(w.path[p])
+            ins[w.path[p]] = 1
+        }
+    }
+}
+
+fn total(s: Vec<u64>, val: Vec<f64>) -> f64 {
+    let x: f64 = 0.0
+    for k in 0..s.len() {
+        x += val[s[k]]
+    }
+    x
+}
+
+fn has(x: Vec<u64>, v: u64) -> bool {
+    for k in 0..x.len() {
+        if x[k] == v { return true }
+    }
+    false
+}
+
+fn deg(g: Graph, v: u64, ins: Vec<u8>, x: Vec<u64>) -> u64 {
+    let q: u64 = 0
+    let k: u64 = g.off[v]
+    while k < g.off[v + 1] {
+        let a: u64 = g.adj[k]
+        if ins[a] != 0 && !has(x, a) { q += 1 }
+        k += 1
+    }
+    q
+}
+
+fn flags(n: u64, s: Vec<u64>) -> Vec<u8> {
+    let f: Vec<u8> = Vec.filled(n, 0)
+    for k in 0..s.len() {
+        f[s[k]] = 1
+    }
+    f
+}
+
+fn solve(g: Graph, mut w: Work, c: Case) -> Vec<u64> {
+    let none: Vec<u8> = []
+    let best: Vec<u64> = [c.start]
+    for k in 0..c.from.len() {
+        best.push(c.from[k])
+    }
+    let ins: Vec<u8> = flags(g.n, best)
+    grow(g, mut w, mut best, mut ins, c.pts - (best.len().to_i64() - 1), c.val, false, none)
+    let bs: f64 = total(best, c.val)
+    let none2: Vec<u64> = []
+    for it in 0..c.its {
+        let t: Vec<u64> = best.clone()
+        let f: Vec<u8> = flags(g.n, t)
+        for r in 0..(6 + (it % 3) * 5) {
+            let cut: Vec<u64> = []
+            let wr: f64 = 1000000000.0
+            for k in 0..t.len() {
+                let v: u64 = t[k]
+                if v != c.start && deg(g, v, f, none2) <= 1 {
+                    let br: Vec<u64> = []
+                    let x: u64 = v
+                    let sum: f64 = 0.0
+                    while x != c.start && deg(g, x, f, br) <= 1 {
+                        br.push(x)
+                        sum += c.val[x]
+                        let nx: u64 = g.n
+                        let j: u64 = g.off[x]
+                        while j < g.off[x + 1] {
+                            let a: u64 = g.adj[j]
+                            if f[a] != 0 && !has(br, a) {
+                                nx = a
+                                break
+                            }
+                            j += 1
+                        }
+                        if nx == g.n { break }
+                        x = nx
+                        if br.len() > 12 { break }
+                    }
+                    let rate: f64 = sum / br.len().to_f64()
+                    if rate < wr {
+                        wr = rate
+                        cut = br
+                    }
+                }
+            }
+            if cut.len() == 0 { break }
+            for k in 0..cut.len() {
+                f[cut[k]] = 0
+            }
+            let t2: Vec<u64> = []
+            for k in 0..t.len() {
+                if f[t[k]] != 0 { t2.push(t[k]) }
+            }
+            t = t2
+        }
+        grow(g, mut w, mut t, mut f, c.pts - (t.len().to_i64() - 1), c.val, false, none)
+        let s: f64 = total(t, c.val)
+        if s > bs + 0.01 {
+            bs = s
+            best = t
+        }
+    }
+    let allow: Vec<u8> = flags(g.n, best)
+    let o: Vec<u64> = [c.start]
+    let i2: Vec<u8> = flags(g.n, o)
+    grow(g, mut w, mut o, mut i2, c.pts, c.val, true, allow)
+    for k in 0..best.len() {
+        if i2[best[k]] == 0 { o.push(best[k]) }
+    }
+    o
+}
+
+fn wide(x: [u32]) -> Vec<u64> {
+    let v: Vec<u64> = Vec.with_capacity<u64>(x.len())
+    for k in 0..x.len() {
+        v.push(x[k].to_u64())
+    }
+    v
+}
+
+/// 찍을 차례대로 out에 적고 개수를 돌려준다
+@export("poe_tree")
+pub fn poe_tree(t: [u8], uc: [u8], off: [u32], adj: [u32], val: [f64], from: [u32], start: u32, pts: i32, its: u32, mut out: [u32]) -> u32 {
+    let n: u64 = t.len()
+    let g: Graph = Graph { n: n, t: t.to_vec(), uc: uc.to_vec(), off: wide(off), adj: wide(adj) }
+    let c: Case = Case { its: its.to_u64(), pts: pts.to_i64(), start: start.to_u64(), from: wide(from), val: val.to_vec() }
+    let w: Work = Work { dist: Vec.filled(n, 0), gain: Vec.filled(n, 0.0), prev: Vec.filled(n, 0), q: Vec.with_capacity<u64>(n), path: [] }
+    let o: Vec<u64> = solve(g, mut w, c)
+    let k: u64 = 1
+    while k < o.len() {
+        out[k - 1] = o[k].to_u32()
+        k += 1
+    }
+    (o.len() - 1).to_u32()
+}
+
+@export("poe_root")
+pub fn root(flag: u32) -> u32 {
+    if flag == 1 {
+        let a: [u8; 1] = [0]
+        let b: [u32; 2] = [0, 0]
+        let v: [f64; 1] = [0.0]
+        let o: [u32; 1] = [0]
+        let z: u32 = poe_tree(a, a, b, b, v, b, 0, 0, 0, mut o)
+        return z
+    }
+    0
+}

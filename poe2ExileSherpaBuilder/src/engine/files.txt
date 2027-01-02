@@ -2,6 +2,7 @@
 # 메카닉 자료(mechanics/mechanics-data-*.js)는 이 파일들보다 먼저 읽는다
 weapons
 mech
+tree-wasm
 engine
 calc
 sets

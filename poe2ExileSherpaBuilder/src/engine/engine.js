@@ -1968,6 +1968,34 @@ function makeEngine(D, ASC, SPI, M) {
     return z.value;
   };
   const tree = (...a) => drain(treeG(...a));
+  // 노드 값을 정한 뒤 어느 노드를 찍을지 고르는 계산은 Blood로 쓴 웹어셈블리가 한다 (engine/blood/tree.blood, tools/blood.sh)
+  let TW = null;
+  function growTree(val, start, pts, its, from) {
+    if (!TW) {
+      const x = new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob(TREE_WASM), c => c.charCodeAt(0)))).exports,
+        ids = [...N.keys()],
+        ix = new Map(ids.map((k, i) => [k, i])),
+        A = ids.map(k => N.get(k).a.filter(v => ix.has(v)).map(v => ix.get(v))),
+        n = ids.length,
+        m = A.reduce((s, a) => s + a.length, 0),
+        // 웹어셈블리 메모리에 자리를 잡는다: [종류, 막힘, 시작칸, 이웃, 값, 이미 찍은 것, 결과]
+        at = [n, n, 4 * (n + 1), 4 * m, 8 * n, 4 * n, 4 * n].map(b => x.blood_alloc(b, 16) >>> 0),
+        u32 = (p, q) => new Uint32Array(x.memory.buffer, p, q);
+      new Uint8Array(x.memory.buffer, at[0], n).set(ids.map(k => N.get(k).t));
+      new Uint8Array(x.memory.buffer, at[1], n).set(ids.map(k => (N.get(k).e.uc ? 1 : 0)));
+      let k = 0;
+      u32(at[2], n + 1).set([...A.map(a => (k += a.length) - a.length), m]);
+      u32(at[3], m).set(A.flat());
+      TW = { x, ids, ix, at, n, m, u32 };
+    }
+    const { x, ids, ix, at, n, m, u32 } = TW,
+      V = new Float64Array(x.memory.buffer, at[4], n),
+      F = from ? [...from].map(v => ix.get(v)) : [];
+    for (let i = 0; i < n; i++) V[i] = val.get(ids[i]);
+    u32(at[5], F.length).set(F);
+    const c = x.poe_tree(at[0], n, at[1], n, at[2], n + 1, at[3], m, at[4], n, at[5], F.length, ix.get(start), pts, its, at[6], n);
+    return Array.from(u32(at[6], c), i => ids[i]);
+  }
   // 추천 트리. yield마다 멈췄다 이어 갈 수 있다
   // from: 이미 찍은 노드 번호들. 주면 거기서부터 남은 점수만 더 찍는다
   function* treeG(P, o, dv, its = 14, from = null) {
@@ -2019,121 +2047,7 @@ function makeEngine(D, ASC, SPI, M) {
       val.set(n.id, v);
     }
     if (its < 0) return { order: o.imN.filter(i => N.has(i)), val, pts, start };
-    const S = new Set([start, ...(from || [])]);
-    let left = pts - (S.size - 1);
-    const small = n => Math.max(0, val.get(n));
-    const grow = (S, left, allow) => {
-      const seq = [];
-      while (left > 0) {
-        const dist = new Map(),
-          gain = new Map(),
-          prev = new Map(),
-          buckets = [[]];
-        for (const s of S) {
-          dist.set(s, 0);
-          gain.set(s, 0);
-          buckets[0].push(s);
-        }
-        const lim = Math.min(left, 11);
-        for (let d = 0; d <= lim; d++) {
-          const nx = [];
-          for (const u of buckets[d] || [])
-            for (const v of N.get(u).a) {
-              const nv = N.get(v);
-              if (!nv || nv.e.uc || nv.t === 5 || (nv.t === 2 && val.get(v) < 0) || S.has(v) || (allow && !allow.has(v))) continue;
-              const ng = gain.get(u) + val.get(v);
-              const dv = dist.get(v);
-              if (dv === undefined) {
-                dist.set(v, d + 1);
-                gain.set(v, ng);
-                prev.set(v, u);
-                nx.push(v);
-              } else if (dv === d + 1 && ng > gain.get(v)) {
-                gain.set(v, ng);
-                prev.set(v, u);
-              }
-            }
-          buckets[d + 1] = nx;
-        }
-        let best = null,
-          br = -1;
-        for (const [v, d] of dist) {
-          if (!d || d > left) continue;
-          const t = N.get(v).t;
-          if (!allow && t !== 1 && t !== 2 && t !== 4 && left > 3) continue;
-          const r = gain.get(v) / (d + 0.6);
-          if (r > br) {
-            br = r;
-            best = v;
-          }
-        }
-        if (best === null || (!allow && br <= 0.05)) break;
-        const path = [];
-        for (let v = best; !S.has(v); v = prev.get(v)) path.unshift(v);
-        for (const v of path) {
-          S.add(v);
-          seq.push(v);
-        }
-        left -= path.length;
-      }
-      return seq;
-    };
-    const connectedWithout = (S, x) => {
-      const q = [start],
-        seen = new Set(q);
-      while (q.length)
-        for (const v of N.get(q.pop()).a)
-          if (S.has(v) && v !== x && !seen.has(v)) {
-            seen.add(v);
-            q.push(v);
-          }
-      return seen.size === S.size - 1;
-    };
-    let seq = grow(S, left);
-    // 가치가 낮은 잎 가지를 잘라내고 더 좋은 곳에 재투자
-    const total = S => [...S].reduce((a, v) => a + val.get(v), 0);
-    let best = new Set(S),
-      bs = total(S);
-    for (let it = 0; it < its; it++) {
-      yield;
-      const T = new Set(best);
-      let cut = 0;
-      for (let r = 0; r < 6 + (it % 3) * 5; r++) {
-        let w = null,
-          wr = 1e9;
-        for (const v of T) {
-          if (v === start) continue;
-          if (N.get(v).a.filter(z => T.has(z)).length > 1) continue;
-          const br = [];
-          let c = v,
-            sum = 0;
-          while (c !== start && N.get(c).a.filter(z => T.has(z) && !br.includes(z)).length <= 1) {
-            br.push(c);
-            sum += val.get(c);
-            const nx = N.get(c).a.find(z => T.has(z) && !br.includes(z));
-            if (nx === undefined) break;
-            c = nx;
-            if (br.length > 12) break;
-          }
-          const rate = sum / br.length;
-          if (rate < wr) {
-            wr = rate;
-            w = br;
-          }
-        }
-        if (!w) break;
-        w.forEach(z => T.delete(z));
-        cut += w.length;
-      }
-      grow(T, pts - (T.size - 1));
-      const s = total(T);
-      if (s > bs + 0.01) {
-        bs = s;
-        best = T;
-      }
-    }
-    const order = grow(new Set([start]), pts, best);
-    for (const v of best) if (v !== start && !order.includes(v)) order.push(v);
+    const order = growTree(val, start, pts, its, from);
     return { order, val, pts, start };
   }
 

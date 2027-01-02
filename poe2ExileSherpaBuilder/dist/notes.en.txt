@@ -1,3 +1,6 @@
+# 1.77.4 | 2027-01-02 | Fix
+## Builds
+- Fixed build calculation stopping at 0% while another tab or window is in front
 # 1.77.3 | 2027-01-02 | Change
 ## Build recommendations
 - Three passive trees with different starting weights are now compared for each defence type

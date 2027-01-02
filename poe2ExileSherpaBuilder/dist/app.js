@@ -541,6 +541,16 @@ const bpDraw = () => {
   BP.top = Math.max(BP.top, b ? Math.min(99, Math.floor((a / b) * 100)) : 0);
   $('bzp').textContent = BP.top + '%';
 };
+// 화면을 한 번 그린 뒤에 이어서 한다. 창이 가려져 있으면 그리기가 멈추므로 0.2초 안에 안 그려지면 그냥 이어 간다
+const painted = f => {
+  let on = 0;
+  const go = () => {
+    if (!on) setTimeout(f, 0);
+    on = 1;
+  };
+  requestAnimationFrame(go);
+  setTimeout(go, 200);
+};
 // '계산 중 n%' 표시. 여러 계산이 겹쳐도 모두 끝나야 사라진다
 const busy = n => {
   if (!bzN && n > 0) bpSet([]);
@@ -4304,7 +4314,7 @@ document.body.append(swDlg);
 async function swRun(id, f) {
   if (swDlg.open) return;
   const key = 'poe2sw-' + id,
-    frame = () => new Promise(ok => requestAnimationFrame(() => setTimeout(ok)));
+    frame = () => new Promise(painted);
   let ms = 0;
   try {
     ms = +localStorage.getItem(key);
@@ -17426,7 +17436,7 @@ async function gyState(q0) {
     };
   gyB = 1;
   busy(1);
-  await new Promise(f => requestAnimationFrame(() => setTimeout(f, 0)));
+  await new Promise(painted);
   try {
     for (const k in S) delete S[k];
     Object.assign(S, JSON.parse(S0), q0, { lang, tab });
@@ -23086,16 +23096,14 @@ nbFill = function (k) {
 // pre: 먼저 기다릴 계산 (가이드)
 const later = (f, pre) => {
   busy(1);
-  requestAnimationFrame(() =>
-    setTimeout(async () => {
-      try {
-        if (pre) await pre();
-        f();
-      } finally {
-        busy(-1);
-      }
-    }, 0)
-  );
+  painted(async () => {
+    try {
+      if (pre) await pre();
+      f();
+    } finally {
+      busy(-1);
+    }
+  });
 };
 const pickEl = (id, f) =>
   $(id).addEventListener('click', e => {
@@ -25972,7 +25980,7 @@ function jcAsk(g, keep) {
     busy(-1);
     jcShow(g, keep, now, L);
   };
-  requestAnimationFrame(() => setTimeout(step, 0));
+  painted(step);
 }
 function jcShow(g, keep, now, L) {
   L.sort((a, b) => (b.x?.[0] || 0) - (a.x?.[0] || 0));

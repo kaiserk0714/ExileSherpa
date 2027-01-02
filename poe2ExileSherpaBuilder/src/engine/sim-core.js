@@ -45,7 +45,7 @@
 
   // 몬스터 스킬 ID를 읽기 쉽게: MPSTwilightSorcerorFireball → Twilight Sorceror Fireball
   function skillName(id) {
-    return String(id).replace(/^(?:MPS|GS|EAS|MAS|EGS|GPS|MMS|CGE|GT|SSM|EA|EG|MDS|TC|DTT|AS)(?=[A-Z])/, '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_+/g, ' ').trim() || String(id);
+    return String(id).replace(/^(?:MPS|GS|EAS|EDS|MAS|EGS|GPS|MMS|CGE|GT|SSM|EA|EG|MDS|TC|DTT|AS)(?=[A-Z])/, '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_+/g, ' ').trim() || String(id);
   }
   function foeStats(m, L) {
     const v = m.variants.find(x => x.sample_level) || m.variants[0];
@@ -218,7 +218,7 @@
     const fire = (kind, name, source, sec = 0) => { const k = kind + '|' + name; const o = trig.get(k) || { kind, name, source, count: 0, sec: 0 }; o.count++; o.sec += sec; trig.set(k, o); };
     const log = [];
     const mm = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-    const say = (cls, text) => log.push({ t: mm(st.t), cls, text });
+    const say = (cls, text, ev) => log.push({ t: mm(st.t), cls, text, ...(ev ? { ev } : {}) }); // ev: 사이트 화면이 읽는 값 (문구 대신 숫자와 이름만)
     let biggest = { v: 0, src: '' };
     const charms = (B.charms || []).map(c => ({ ...c, charge: c.max || 40 }));
 
@@ -257,7 +257,7 @@
         c.charge -= c.used;
         c.until = st.t + c.duration;
         fire('mine', c.name, '호신부', c.duration);
-        say('ev-mine', `${c.name} 발동 (${label}) → ${c.buff} ${c.duration}초`);
+        say('ev-mine', `${c.name} 발동 (${label}) → ${c.buff} ${c.duration}초`, { k: 'charm', name: c.name, t: c.duration });
       }
     };
     const gainCharges = rar => { for (const c of charms) c.charge = Math.min(c.max, c.charge + ASSUME.chargePerKill[rar]); };
@@ -274,13 +274,13 @@
     const travelTotal = (ASSUME.travelAt100 * (0.6 + (0.4 * cnt.normal) / 1750));
     const seg = travelTotal / (packs.length + 1);
 
-    say('', `${actArea ? `${actArea.act}장 지역 입장 · ${map.name || map.base_name}` : `맵 입장 · ${map.base_name} (${tier}티어`}, 지역 레벨 ${lv}) · 일반 ${cnt.normal} / 마법 ${cnt.magic} / 희귀 ${cnt.rare} / 맵 보스 ${bossPool.length ? 1 : 0}`);
+    say('', `${actArea ? `${actArea.act}장 지역 입장 · ${map.name || map.base_name}` : `맵 입장 · ${map.base_name} (${tier}티어`}, 지역 레벨 ${lv}) · 일반 ${cnt.normal} / 마법 ${cnt.magic} / 희귀 ${cnt.rare} / 맵 보스 ${bossPool.length ? 1 : 0}`, { k: 'in', boss: bossPool.length ? 1 : 0, ...cnt });
     if (st.t === 0 && B.charms && B.charms.length) say('ev-mine', `호신부: ${B.charms.map(c => c.name).join(', ')}`);
     const groundSeen = {};
     let normalLogged = 0, normalBatch = { packs: 0, n: 0, t: 0 };
     const flushNormal = force => {
       if (normalBatch.packs && (force || normalBatch.packs >= 25)) {
-        say('', `일반 팩 ${normalBatch.packs}개 처치 · ${normalBatch.n}마리 (${normalBatch.t.toFixed(1)}초) · 누적 일반 ${stats.normal.n}마리`);
+        say('', `일반 팩 ${normalBatch.packs}개 처치 · ${normalBatch.n}마리 (${normalBatch.t.toFixed(1)}초) · 누적 일반 ${stats.normal.n}마리`, { k: 'normal', ...normalBatch, all: stats.normal.n });
         normalBatch = { packs: 0, n: 0, t: 0 };
       }
     };
@@ -300,10 +300,10 @@
         const { one, types } = hitOn(h, m.mul);
         const n = (time * ASSUME.attackersShare * hitChance(m.fx)) / h.every;
         taken += one * n;
-        if (n >= 0.5) {
+        if (n >= 0.5 || R() < n) { // 짧은 싸움은 기대 횟수가 1보다 작다. 그만큼의 확률로 한 번 맞는다
           st.lastHit = st.t + time * 0.5;
-          if (one > biggest.v) biggest = { v: one, src: `${m.label || m.fx.name} · ${h.label}` };
-          if (one > pool0 * 0.25) say('ev-hit', `${m.label || m.fx.name}의 ${h.label}: ${Math.round(one).toLocaleString()} 피해 (풀의 ${Math.round((one / pool0) * 100)}%)`);
+          if (one > biggest.v) biggest = { v: one, src: `${m.label || m.fx.name} · ${h.label}`, rar, name: m.fx.name, skill: h.label };
+          if (one > pool0 * 0.25) say('ev-hit', `${m.label || m.fx.name}의 ${h.label}: ${Math.round(one).toLocaleString()} 피해 (풀의 ${Math.round((one / pool0) * 100)}%)`, { k: 'hit', name: m.fx.name, skill: h.label, v: one, pct: one / pool0 });
           for (const tp of types) if (tp !== 'physical') charmEvent('HitBy' + tp[0].toUpperCase() + tp.slice(1), `${tp === 'fire' ? '화염' : tp === 'cold' ? '냉기' : tp === 'lightning' ? '번개' : '카오스'} 명중`);
           for (const a of h.ail) {
             const ev = { ignite: 'Ignited', freeze: 'Frozen', shock: 'Shocked', poison: 'Poisoned', bleed: 'Bleeding', stun: 'Stunned', slow: 'Slowed', curse: 'Cursed' }[a];
@@ -351,7 +351,7 @@
         const dur = (s.values.duration || 45) * sAtl;
         st.shrines.push({ name: s.name, until: st.t + dur, dps, ms: msB });
         fire('map', s.name, '성소', dur);
-        say('ev-map', `${s.name} · ${s.text.join(', ')} (${Math.round(dur)}초${actArea ? '' : ', 아틀라스 효과 +50%'})`);
+        say('ev-map', `${s.name} · ${s.text.join(', ')} (${Math.round(dur)}초${actArea ? '' : ', 아틀라스 효과 +50%'})`, { k: 'shrine', name: s.name, text: s.text, t: dur });
       }
       const p = packs[i];
       const normalLife = () => pick(foes);
@@ -360,7 +360,7 @@
         const r = fight('normal', list);
         stats.normal.n += p.n; gainCharges('normal');
         normalBatch.packs++; normalBatch.n += p.n; normalBatch.t += r.time;
-        if (normalLogged < 2) { normalLogged++; say('', `일반 팩 ${p.n}마리 처치 (${r.time.toFixed(1)}초)${B.gains.some(e => stateOf(e) === 'killedRecently') ? ' · 최근 처치 켜짐' : ''}`); normalBatch = { packs: 0, n: 0, t: 0 }; }
+        if (normalLogged < 2) { normalLogged++; say('', `일반 팩 ${p.n}마리 처치 (${r.time.toFixed(1)}초)${B.gains.some(e => stateOf(e) === 'killedRecently') ? ' · 최근 처치 켜짐' : ''}`, { k: 'normal', packs: 1, n: p.n, t: r.time, all: stats.normal.n }); normalBatch = { packs: 0, n: 0, t: 0 }; }
         flushNormal(false);
         continue;
       }
@@ -374,13 +374,13 @@
         const r = fight('magic', list);
         stats.magic.n += p.n; stats.normal.n += p.escort; gainCharges('magic');
         for (const m of mods) fire('foe', m, '마법 수정자');
-        say('', `마법 팩 ${p.n}마리${p.escort ? ` + 일반 ${p.escort}` : ''} 처치 (${r.time.toFixed(1)}초) · <span class="ev-foe">수정자: ${[...new Set(mods)].join(', ')}</span>`);
+        say('', `마법 팩 ${p.n}마리${p.escort ? ` + 일반 ${p.escort}` : ''} 처치 (${r.time.toFixed(1)}초) · <span class="ev-foe">수정자: ${[...new Set(mods)].join(', ')}</span>`, { k: 'magic', n: p.n, esc: p.escort, t: r.time, mods: [...new Set(mods)] });
         continue;
       }
       // 희귀
       const rm = rollRare(P, 6 + W.rareMods, R);
       const fx = normalLife();
-      say('', `희귀 ${fx.name} 조우 · <span class="ev-foe">수정자: ${rm.names.join(', ')}</span>`);
+      say('', `희귀 ${fx.name} 조우 · <span class="ev-foe">수정자: ${rm.names.join(', ')}</span>`, { k: 'rare', name: fx.name, mods: [...rm.names] });
       for (const m of rm.names) fire('foe', m, '희귀 수정자');
       const rareLife = fx.life * lifeMul * (1 + (P.rarity.rare['monster_life_+%_final_from_rarity'] || 700) / 100) * (1 + rm.life / 100);
       const list = [
@@ -391,7 +391,7 @@
       stats.rare.n += 1; stats.normal.n += p.escort; gainCharges('rare');
       charmEvent('KilledRareOrUnique', '희귀 처치');
       if (B.gains.some(e => stateOf(e) === 'rareUnique')) fire('mine', '희귀·고유 적 상대 효과', '조건부 효과', r.time);
-      say('', `희귀 처치 (${r.time.toFixed(1)}초)`);
+      say('', `희귀 처치 (${r.time.toFixed(1)}초)`, { k: 'rareEnd', name: fx.name, t: r.time });
     }
     flushNormal(true);
     // 맵 보스
@@ -402,11 +402,11 @@
       const life = actArea ? bf.life * (1 + (P.rarity.unique['monster_life_+%_final_from_rarity'] || 0) / 100) : bf.life * P.calibration * lifeMul;
       st.t += seg / msNow();
       addUp('moving', seg / msNow());
-      say('', `${actArea ? '지역 보스' : '맵 보스'} ${bm.name} 조우 · 생명력 ${(life / 1e6).toFixed(2)}M · 패턴 회피로 공격 시간 ${Math.round(ASSUME.bossUptime * 100)}%`);
+      say('', `${actArea ? '지역 보스' : '맵 보스'} ${bm.name} 조우 · 생명력 ${(life / 1e6).toFixed(2)}M · 패턴 회피로 공격 시간 ${Math.round(ASSUME.bossUptime * 100)}%`, { k: 'boss', name: bm.name, life });
       const r = fight('unique', [{ fx: bf, life, mul: dmgMul * (1 + (P.rarity.unique['monster_rarity_damage_+%_final'] || -35) / 100), label: bm.name }]);
       stats.unique.n = 1; gainCharges('unique');
       charmEvent('KilledRareOrUnique', '맵 보스 처치');
-      say('', `맵 보스 처치 (${r.time.toFixed(1)}초) · 클리어 ${mm(st.t)}`);
+      say('', `맵 보스 처치 (${r.time.toFixed(1)}초) · 클리어 ${mm(st.t)}`, { k: 'bossEnd', name: bm.name, t: r.time });
     } else say('', `맵 보스 없음 · 클리어 ${mm(st.t)}`);
 
     // 상태 유지 비율과 발동 집계
@@ -444,7 +444,7 @@
     return [...groups.values()].filter(e => e.gain > 0.001);
   }
 
-  const api = { ASSUME, prepare, run, conditionGains, stateOf, STATE_KO };
+  const api = { ASSUME, prepare, run, conditionGains, stateOf, STATE_KO, skillName };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SimCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

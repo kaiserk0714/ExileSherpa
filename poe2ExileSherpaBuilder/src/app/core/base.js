@@ -525,7 +525,7 @@ const save = () => {
     localStorage.setItem('poe2gen', JSON.stringify(S));
   } catch (e) {}
 };
-const TGP = { asc: '빌드 보기', gin: '가이드 제작', help: '도움말' },
+const TGP = { asc: '빌드 보기', gin: '가이드 제작', sim: T('시뮬레이션', 'Simulation'), help: '도움말' },
   TABS = [
     ['news', '패치 노트'],
     ['asc', '전직'],
@@ -547,5 +547,7 @@ const TGP = { asc: '빌드 보기', gin: '가이드 제작', help: '도움말' }
     ['gdef', '생존 분석'],
     ['gchk', '빌드 분석'],
     ['lvl', '다음 목표'],
+    ['sim', '맵 시뮬레이션'],
+    ['lab', '분석'],
     ['help', '사용방법']
   ];

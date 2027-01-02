@@ -22,6 +22,8 @@ for f in ["app.js", "app.en.js"]:
     assert n >= 10, n
     assert s.count("AT + 'engine-worker.js'") == 1, f
     s = s.replace("AT + 'engine-worker.js'", f"AT + 'engine-worker.js?v={h['engine-worker.js']}'")
+    assert s.count("AT + 'mechanics/mechanics-data-monster.js'") == 1, f
+    s = s.replace("mechanics/mechanics-data-monster.js'", f"mechanics/mechanics-data-monster.js?v={h['mechanics/mechanics-data-monster.js']}'")
     assert s.count("'__DATA_SIZE__'") == 1, f
     s = s.replace("__DATA_SIZE__", str(os.path.getsize(DIST + "data.json")))
     V = json.load(open(DIST + "data.json", encoding="utf-8"))[0]["V"]

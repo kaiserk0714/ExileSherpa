@@ -115,3 +115,5 @@ skill/mobile-skill.js
 gear/mobile-gear.js
 stats/mobile-analysis.js
 core/screen-keep.js
+sim/map-sim.js
+sim/lab.js

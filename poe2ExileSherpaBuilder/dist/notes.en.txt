@@ -1,3 +1,9 @@
+# 1.77.6 | 2027-01-02 | Change
+## Build recommendations
+- Recommended passives are now planned from the finished level 95 tree
+- Lower levels only pick from that tree, so nothing has to be refunded while levelling up
+- Default target level changed from 90 to 95
+- Fixed passive points being left unspent
 # 1.77.5 | 2027-01-02 | Change
 ## Build recommendations
 - Added a step that looks 12 moves ahead when choosing the passive tree

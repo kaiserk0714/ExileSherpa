@@ -62,7 +62,7 @@ let D,
     main: -1,
     style: 'bal',
     sv: '', // 생존 방식: 빈 글자면 추천
-    lv: 90,
+    lv: 95, // 기본 목표 레벨 (엔진의 GOAL과 같다)
     weapon: '',
     boss: 1,
     q: 0.75,
@@ -348,7 +348,7 @@ async function boot() {
   // 게임 패치·자료 날짜는 빌드 때 채워서 자료를 받기 전부터 같은 자리에 보인다
   $('ver').innerHTML = `게임 패치 ${'1.0.1'}<br>자료 ${'2026-12-24'}`;
   const early = Promise.all([loadRF().catch(() => {}), loadJD().catch(() => {})]),
-    pre = fetch(AT + 'made.json?v=fbb66481')
+    pre = fetch(AT + 'made.json?v=f7886556')
       .then(q => q.json())
       .catch(() => []);
   try {

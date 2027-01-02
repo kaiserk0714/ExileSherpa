@@ -33,7 +33,8 @@
       rareMods: src.modPool.filter(m => m.record_type === 'rare_monster_mod').map(m => ({ ...m, name: m.name || (m.text[0] || '').replace(/\s*\[.*$/, '') })).filter(m => m.name),
       shrines: src.players.filter(p => p.source_kind === 'shrine' && p.group === 'normal'),
       charmBases: src.players.filter(p => p.source_kind === 'charm_base'),
-      calibration: src.calibration || 15
+      calibration: src.calibration || 15,
+      pinnacle: src.pinnacle || []
     };
   }
 
@@ -145,21 +146,27 @@
       const near = all.filter(a => !opt.level || Math.abs(a.level - opt.level) <= 3);
       return (near.length ? near : all).length ? pick(near.length ? near : all) : null;
     };
-    const actArea = opt.area || (opt.act ? actPick() : null);
-    const tier = actArea ? 0 : opt.tier || 15;
-    const lv = actArea ? actArea.level : 64 + tier;
+    // 최종 보스(opt.boss): 맵 없이 보스 하나와 싸운다
+    const pin = opt.boss ? P.pinnacle.find(b => b.id === opt.boss) : null;
+    const actArea = pin ? null : opt.area || (opt.act ? actPick() : null);
+    const tier = actArea || pin ? 0 : opt.tier || 15;
+    const lv = pin ? pin.levels.repeat || pin.levels.full_power || 82 : actArea ? actArea.level : 64 + tier;
     const L = P.LV.get(lv);
     const mode = opt.mode || 'avg';
     const map = actArea || (opt.mapId ? P.maps.find(m => m.id === opt.mapId) || pick(P.maps) : pick(P.maps));
     const pool = map.monster_ids.map(id => P.monsters.get(id)).filter(m => m && m.kind === 'monster');
     const bossPool = map.monster_ids.map(id => P.monsters.get(id)).filter(m => m && m.kind !== 'monster');
-    const foes = (pool.length ? pool : [...P.monsters.values()].filter(m => m.kind === 'monster').slice(0, 20)).map(m => foeStats(m, L));
-    const W = actArea ? noWaystone() : rollWaystone(P, lv, R);
+    const foes = pin ? [foeStats(P.monsters.get(pin.monster_id), L)] : (pool.length ? pool : [...P.monsters.values()].filter(m => m.kind === 'monster').slice(0, 20)).map(m => foeStats(m, L));
+    const W = actArea || pin ? noWaystone() : rollWaystone(P, lv, R);
     const sAtl = actArea ? 1 : ASSUME.shrineAtlas;
     const q = mode === 'max' ? 0.8 : rnd(0.4, 0.6);
     const f = Math.min(1, q / 0.8 + (W.pack + W.magicRare) / 200) * (mode === 'max' ? 1 : 0.5);
     const AC = ASSUME.actCount;
-    const cnt = actArea
+    const cnt = pin
+      ? { normal: 0, magic: 0, rare: 0 }
+      : mode === 'low'
+      ? { normal: Math.round(rnd(800, 1000)), magic: Math.round(rnd(12, 14)), rare: 5 }
+      : actArea
       ? { normal: Math.round(rnd(...AC.normal)), magic: Math.round(rnd(...AC.magic)), rare: Math.round(rnd(...AC.rare)) }
       : {
           normal: Math.round(rnd(1500, 2000) + (rnd(3000, 4000) - 1750) * f),
@@ -262,6 +269,45 @@
     };
     const gainCharges = rar => { for (const c of charms) c.charge = Math.min(c.max, c.charge + ASSUME.chargePerKill[rar]); };
 
+    const track = []; // 화면의 이동 경로가 쓰는 값: 싸움마다 시작·끝 시각
+    const result = () => {
+      const total = st.t;
+      const uptime = {};
+      for (const s of new Set([...B.gains.map(stateOf), 'moving', 'killedRecently'])) uptime[s] = Math.min(1, (up[s] || 0) / total);
+      for (const e of B.gains) fire('mine', STATE_KO[stateOf(e)] || stateOf(e), `조건부 효과 (DPS +${Math.round(e.gain * 100)}%)`, (uptime[stateOf(e)] || 0) * total);
+      return {
+        map: pin ? pin.name : map.name || map.base_name, act: actArea ? actArea.act : null, tier, level: lv, mode, waystone: W.text, cnt, total,
+        travel: up.travel || 0, fight: up.fight || 0,
+        stats, biggest, pool: pool0, uptime, stateKo: STATE_KO,
+        triggers: [...trig.values()].sort((a, b) => (a.kind > b.kind ? 1 : a.kind < b.kind ? -1 : b.count - a.count)),
+        log, mainUses: Math.round((up.fight || 0) * (B.rate || 1)),
+        shrines: [...trig.values()].filter(t => t.source === '성소').map(t => t.name),
+        track, boss: !!pin
+      };
+    };
+    if (pin) {
+      const bf = foes[0];
+      const known = pin.life_known[opt.diff || 0];
+      const life = known ? known.life : pin.life_estimate;
+      say('', `${pin.name} 조우`, { k: 'boss', name: pin.name, life });
+      const mul = 1 + (P.rarity.unique['monster_rarity_damage_+%_final'] || -35) / 100;
+      const parts = 20; // 보스전을 나눠 계산해 공격이 여러 번 섞이게 한다
+      let phase = 1;
+      for (let i = 0; i < parts; i++) {
+        const left100 = 100 - (i * 100) / parts;
+        for (const ph of pin.phases || [])
+          if (ph.trigger === 'life' && ph.phase > phase && left100 <= ph.from_pct) {
+            phase = ph.phase;
+            say('', `${phase}페이즈`, { k: 'phase', n: phase, names: ph.abilities.map(a => a.name) });
+          }
+        fight('unique', [{ fx: bf, life: life / parts, mul, label: pin.name }]);
+      }
+      stats.unique.n = 1;
+      track.push({ k: 'unique', t0: 0, t: st.t });
+      say('', `보스 처치`, { k: 'bossEnd', name: pin.name, t: st.t });
+      return result();
+    }
+
     // 팩 목록
     const packs = [];
     let left = cnt.normal, magicLeft = cnt.magic;
@@ -355,9 +401,13 @@
       }
       const p = packs[i];
       const normalLife = () => pick(foes);
+      const t0 = st.t;
+      track.push({ k: p.kind, n: p.n, esc: p.escort || 0, t0, t: t0 });
+      const done = () => (track[track.length - 1].t = st.t);
       if (p.kind === 'normal') {
         const list = Array.from({ length: p.n }, () => { const fx = normalLife(); return { fx, life: fx.life * lifeMul, mul: dmgMul }; });
         const r = fight('normal', list);
+        done();
         stats.normal.n += p.n; gainCharges('normal');
         normalBatch.packs++; normalBatch.n += p.n; normalBatch.t += r.time;
         if (normalLogged < 2) { normalLogged++; say('', `일반 팩 ${p.n}마리 처치 (${r.time.toFixed(1)}초)${B.gains.some(e => stateOf(e) === 'killedRecently') ? ' · 최근 처치 켜짐' : ''}`, { k: 'normal', packs: 1, n: p.n, t: r.time, all: stats.normal.n }); normalBatch = { packs: 0, n: 0, t: 0 }; }
@@ -372,6 +422,7 @@
           ...Array.from({ length: p.escort }, () => { const fx = normalLife(); return { fx, life: fx.life * lifeMul, mul: dmgMul }; })
         ];
         const r = fight('magic', list);
+        done();
         stats.magic.n += p.n; stats.normal.n += p.escort; gainCharges('magic');
         for (const m of mods) fire('foe', m, '마법 수정자');
         say('', `마법 팩 ${p.n}마리${p.escort ? ` + 일반 ${p.escort}` : ''} 처치 (${r.time.toFixed(1)}초) · <span class="ev-foe">수정자: ${[...new Set(mods)].join(', ')}</span>`, { k: 'magic', n: p.n, esc: p.escort, t: r.time, mods: [...new Set(mods)] });
@@ -388,6 +439,7 @@
         ...Array.from({ length: p.escort }, () => { const e = normalLife(); return { fx: e, life: e.life * lifeMul, mul: dmgMul }; })
       ];
       const r = fight('rare', list, { res: rm.res });
+      done();
       stats.rare.n += 1; stats.normal.n += p.escort; gainCharges('rare');
       charmEvent('KilledRareOrUnique', '희귀 처치');
       if (B.gains.some(e => stateOf(e) === 'rareUnique')) fire('mine', '희귀·고유 적 상대 효과', '조건부 효과', r.time);
@@ -403,25 +455,15 @@
       st.t += seg / msNow();
       addUp('moving', seg / msNow());
       say('', `${actArea ? '지역 보스' : '맵 보스'} ${bm.name} 조우 · 생명력 ${(life / 1e6).toFixed(2)}M · 패턴 회피로 공격 시간 ${Math.round(ASSUME.bossUptime * 100)}%`, { k: 'boss', name: bm.name, life });
+      const b0 = st.t;
       const r = fight('unique', [{ fx: bf, life, mul: dmgMul * (1 + (P.rarity.unique['monster_rarity_damage_+%_final'] || -35) / 100), label: bm.name }]);
+      track.push({ k: 'unique', t0: b0, t: st.t });
       stats.unique.n = 1; gainCharges('unique');
       charmEvent('KilledRareOrUnique', '맵 보스 처치');
       say('', `맵 보스 처치 (${r.time.toFixed(1)}초) · 클리어 ${mm(st.t)}`, { k: 'bossEnd', name: bm.name, t: r.time });
     } else say('', `맵 보스 없음 · 클리어 ${mm(st.t)}`);
 
-    // 상태 유지 비율과 발동 집계
-    const total = st.t;
-    const uptime = {};
-    for (const s of new Set([...B.gains.map(stateOf), 'moving', 'killedRecently'])) uptime[s] = Math.min(1, (up[s] || 0) / total);
-    for (const e of B.gains) fire('mine', STATE_KO[stateOf(e)] || stateOf(e), `조건부 효과 (DPS +${Math.round(e.gain * 100)}%)`, (uptime[stateOf(e)] || 0) * total);
-    return {
-      map: map.name || map.base_name, act: actArea ? actArea.act : null, tier, level: lv, mode, waystone: W.text, cnt, total,
-      travel: up.travel || 0, fight: up.fight || 0,
-      stats, biggest, pool: pool0, uptime, stateKo: STATE_KO,
-      triggers: [...trig.values()].sort((a, b) => (a.kind > b.kind ? 1 : a.kind < b.kind ? -1 : b.count - a.count)),
-      log, mainUses: Math.round((up.fight || 0) * (B.rate || 1)),
-      shrines: [...trig.values()].filter(t => t.source === '성소').map(t => t.name)
-    };
+    return result();
   }
 
   // 엔진 결과에서 조건 묶음별 DPS 이득

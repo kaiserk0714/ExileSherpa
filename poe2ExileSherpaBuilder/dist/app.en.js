@@ -30967,6 +30967,445 @@ for (const ev of ['click', 'input', 'change'])
 }
 // 화면이 바뀌면 다 그린 뒤 저장한다
 new MutationObserver(scSave).observe($('main'), { childList: true, subtree: true });
+// ---- 맵 시뮬레이션의 이동 경로: 실행마다 가상 맵(동굴형·광장형·통로형)을 만들고 계산한 시각대로 따라간다. 게임의 실제 지형이 아니다
+function sxMapGen(seed, type) {
+  const W = 100,
+    H = 64;
+  let s = seed >>> 0;
+  const R = () => {
+      s = (s + 0x6d2b79f5) >>> 0;
+      let x = Math.imul(s ^ (s >>> 15), s | 1);
+      x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+      return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+    },
+    int = (a, b) => a + Math.floor(R() * (b - a + 1)),
+    floor = new Uint8Array(W * H),
+    F = (x, y) => x >= 0 && x < W && y >= 0 && y < H && floor[y * W + x] === 1,
+    set = (x, y, v) => {
+      if (x > 0 && x < W - 1 && y > 0 && y < H - 1) floor[y * W + x] = v;
+    },
+    disc = (x, y, r, v = 1) => {
+      for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) if (i * i + j * j <= r * r + 1) set(x + i, y + j, v);
+    },
+    rect = (x, y, w, h) => {
+      for (let i = x - w; i <= x + w; i++) for (let j = y - h; j <= y + h; j++) set(i, j, 1);
+    },
+    wander = (a, b, r) => {
+      let [x, y] = a;
+      while (x !== b[0] || y !== b[1]) {
+        const dx = Math.sign(b[0] - x),
+          dy = Math.sign(b[1] - y);
+        if (dx && (!dy || R() < Math.abs(b[0] - x) / (Math.abs(b[0] - x) + Math.abs(b[1] - y)))) x += dx;
+        else y += dy;
+        disc(x, y, r);
+        if (R() < 0.3) disc(x + int(-2, 2), y + int(-2, 2), 1);
+      }
+    },
+    elbow = (a, b) => {
+      const c = R() < 0.5 ? [b[0], a[1]] : [a[0], b[1]];
+      let [x, y] = a;
+      for (const g of [c, b])
+        while (x !== g[0] || y !== g[1]) {
+          x += Math.sign(g[0] - x);
+          y += Math.sign(g[1] - y);
+          rect(x, y, 1, 1);
+        }
+    },
+    clampY = v => Math.max(9, Math.min(H - 10, v)),
+    stops = [],
+    optional = [],
+    branchTo = (p, len, make) => {
+      const tip = [Math.max(8, Math.min(72, p[0] + int(-8, 8))), p[1] < H / 2 ? Math.min(H - 9, p[1] + len) : Math.max(8, p[1] - len)];
+      make(tip);
+      optional.push(tip);
+      return tip;
+    };
+  let last;
+  if (type === 0) {
+    const main = [];
+    let y = int(20, 44);
+    for (let i = 0; i < 8; i++) {
+      main.push([7 + i * 10, y]);
+      y = clampY(y + int(-17, 17));
+    }
+    main.forEach((p, i) => {
+      for (let n = int(1, 3); n > 0; n--) disc(p[0] + int(-4, 4), p[1] + int(-4, 4), int(2, 5));
+      if (i) wander(main[i - 1], p, int(1, 2));
+    });
+    for (let n = 0; n < 3; n++) {
+      const i = int(0, 5),
+        m = [main[i][0] + 10, clampY(main[i + 1][1] + (R() < 0.5 ? -1 : 1) * int(12, 18))];
+      wander(main[i], m, 1);
+      wander(m, main[i + 2], 1);
+      disc(m[0], m[1], int(3, 5));
+    }
+    const at = [int(1, 3), int(4, 6)];
+    main.forEach((p, i) => {
+      stops.push(p);
+      if (!at.includes(i)) return;
+      const t = branchTo(p, int(18, 24), q => {
+        wander(p, q, 1);
+        disc(q[0], q[1], 4);
+      });
+      stops.push(t, p);
+    });
+    for (let n = 0; n < 2; n++) {
+      const add = [];
+      for (let j = 1; j < H - 1; j++)
+        for (let i = 1; i < W - 1; i++) if (!F(i, j) && (F(i - 1, j) || F(i + 1, j) || F(i, j - 1) || F(i, j + 1)) && R() < 0.22) add.push(j * W + i);
+      add.forEach(k => (floor[k] = 1));
+    }
+    last = main[7];
+  } else if (type === 1) {
+    const a = int(12, 18),
+      b = int(60, 70),
+      top = int(10, 16),
+      bot = int(46, 54);
+    rect((a + b) >> 1, (top + bot) >> 1, (b - a) >> 1, (bot - top) >> 1);
+    for (let n = int(2, 3); n > 0; n--) {
+      const x = int(a + 6, b - 6),
+        up = R() < 0.5;
+      rect(x, up ? top - 3 : bot + 3, int(4, 9), int(3, 5));
+    }
+    const start = [5, int(20, 44)];
+    elbow(start, [a + 2, start[1]]);
+    disc(start[0], start[1], 3);
+    for (let n = int(6, 9); n > 0; n--) {
+      const x = int(a + 8, b - 8),
+        y = int(top + 8, bot - 8);
+      for (let m = int(2, 5); m > 0; m--) disc(x + int(-3, 3), y + int(-3, 3), int(1, 3), 0);
+    }
+    stops.push(start);
+    for (let i = 0; i < 4; i++) {
+      const x = Math.round(a + 3 + (i * (b - a - 6)) / 3),
+        ys = i % 2 ? [bot - 3, top + 3] : [top + 3, bot - 3];
+      for (const y of ys) {
+        disc(x, y, 2);
+        stops.push([x, y]);
+      }
+    }
+    for (const x of [int(a + 10, a + 18), int(b - 20, b - 8)]) {
+      const up = stops.length % 2 === 0 ? x < 40 : x > 40,
+        from = [x, up ? top + 2 : bot - 2],
+        tip = [Math.min(74, x + int(4, 10)), up ? 5 : H - 6];
+      elbow(from, tip);
+      disc(tip[0], tip[1], 3);
+      disc(from[0], from[1], 2);
+      optional.push(tip);
+      let i = 1;
+      stops.forEach((p, j) => {
+        if (j && Math.hypot(p[0] - from[0], p[1] - from[1]) < Math.hypot(stops[i][0] - from[0], stops[i][1] - from[1])) i = j;
+      });
+      stops.splice(i + 1, 0, from, tip, from);
+    }
+    last = stops[stops.length - 1];
+  } else {
+    const main = [];
+    let y = int(18, 46);
+    for (let i = 0; i < 10; i++) {
+      main.push([6 + i * 8 + int(-1, 1), y]);
+      y = clampY(y + (R() < 0.5 ? -1 : 1) * int(6, 14));
+    }
+    main.forEach((p, i) => {
+      rect(p[0], p[1], int(2, 4), int(2, 4));
+      if (i) elbow(main[i - 1], p);
+    });
+    const at = [int(1, 2), int(3, 5), int(6, 8)];
+    main.forEach((p, i) => {
+      stops.push(p);
+      if (!at.includes(i)) return;
+      const t = branchTo(p, int(13, 19), q => {
+        elbow(p, q);
+        rect(q[0], q[1], int(2, 4), int(2, 4));
+      });
+      stops.push(t, p);
+    });
+    last = main[9];
+  }
+  const boss = [91, clampY(last[1] + int(-10, 10))];
+  elbow(last, [boss[0] - 6, boss[1]]);
+  if (type === 0) disc(boss[0], boss[1], 7);
+  else rect(boss[0], boss[1], 6, 6);
+  stops.push(boss);
+  const D8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  for (const p of stops) disc(p[0], p[1], 1);
+  // 벽에서 떨어진 길을 우선하는 최단 경로
+  const path = (a, b) => {
+    const cost = new Float64Array(W * H).fill(1e9),
+      prev = new Int32Array(W * H).fill(-1),
+      heap = [],
+      push = (c, k) => {
+        let i = heap.push([c, k]) - 1;
+        while (i) {
+          const p = (i - 1) >> 1;
+          if (heap[p][0] <= heap[i][0]) break;
+          [heap[p], heap[i]] = [heap[i], heap[p]];
+          i = p;
+        }
+      },
+      pop = () => {
+        const top = heap[0],
+          end = heap.pop();
+        if (heap.length) {
+          heap[0] = end;
+          for (let i = 0; ; ) {
+            let m = i;
+            for (const j of [2 * i + 1, 2 * i + 2]) if (j < heap.length && heap[j][0] < heap[m][0]) m = j;
+            if (m === i) break;
+            [heap[m], heap[i]] = [heap[i], heap[m]];
+            i = m;
+          }
+        }
+        return top;
+      },
+      A = a[1] * W + a[0],
+      B = b[1] * W + b[0];
+    cost[A] = 0;
+    push(0, A);
+    while (heap.length) {
+      const [c, k] = pop();
+      if (k === B) break;
+      if (c > cost[k]) continue;
+      const x = k % W,
+        y = Math.floor(k / W);
+      for (const [dx, dy] of D8) {
+        if (!F(x + dx, y + dy) || (dx && dy && !(F(x + dx, y) && F(x, y + dy)))) continue;
+        const nk = (y + dy) * W + x + dx,
+          near = D8.some(e => !F(x + dx + e[0], y + dy + e[1])),
+          v = c + (dx && dy ? 1.41 : 1) + (near ? 3 : 0);
+        if (v < cost[nk]) {
+          cost[nk] = v;
+          prev[nk] = k;
+          push(v, nk);
+        }
+      }
+    }
+    const p = [];
+    for (let k = B; k >= 0; k = prev[k]) {
+      p.unshift([k % W, Math.floor(k / W)]);
+      if (k === A) break;
+    }
+    return p;
+  };
+  const clear = (a, b) => {
+    const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 2);
+    for (let i = 0; i <= n; i++) if (!F(Math.round(a[0] + ((b[0] - a[0]) * i) / n), Math.round(a[1] + ((b[1] - a[1]) * i) / n))) return false;
+    return true;
+  };
+  const route = [stops[0]];
+  for (let i = 1; i < stops.length; i++) {
+    const p = path(stops[i - 1], stops[i]);
+    for (let j = 0; j < p.length - 1; ) {
+      let k = p.length - 1;
+      while (k > j + 1 && !clear(p[j], p[k])) k--;
+      route.push(p[k]);
+      j = k;
+    }
+  }
+  // 게임 지도처럼 비스듬히 돌려 1000×600에 맞춘다
+  const ang = (R() < 0.5 ? -1 : 1) * (0.5 + R() * 0.12),
+    cos = Math.cos(ang),
+    sin = Math.sin(ang),
+    mirror = R() < 0.5 ? -1 : 1,
+    rot = (x, y) => [mirror * (x * cos - y * sin), x * sin + y * cos];
+  let minX = 1e9,
+    minY = 1e9,
+    maxX = -1e9,
+    maxY = -1e9;
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++)
+      if (F(x, y)) {
+        const [u, v] = rot(x + 0.5, y + 0.5);
+        minX = Math.min(minX, u);
+        maxX = Math.max(maxX, u);
+        minY = Math.min(minY, v);
+        maxY = Math.max(maxY, v);
+      }
+  const Z = Math.min(940 / (maxX - minX), 550 / (maxY - minY)),
+    ox = (1000 - Z * (maxX + minX)) / 2,
+    oy = (600 - Z * (maxY + minY)) / 2,
+    px = (x, y) => {
+      const [u, v] = rot(x, y);
+      return [Math.round((ox + Z * u) * 10) / 10, Math.round((oy + Z * v) * 10) / 10];
+    },
+    mid = c => px(c[0] + 0.5, c[1] + 0.5),
+    raw = route.map(mid),
+    pt = [raw[0]];
+  for (let i = 1; i < raw.length; i++) {
+    const a = raw[i - 1],
+      b = raw[i],
+      n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 6));
+    for (let j = 1; j <= n; j++) pt.push([Math.round(a[0] + ((b[0] - a[0]) * j) / n), Math.round(a[1] + ((b[1] - a[1]) * j) / n)]);
+  }
+  const next = new Map(),
+    edge = (a, b) => {
+      const k = a.join();
+      if (!next.has(k)) next.set(k, []);
+      next.get(k).push(b);
+    };
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++)
+      if (F(x, y)) {
+        if (!F(x, y - 1)) edge([x, y], [x + 1, y]);
+        if (!F(x + 1, y)) edge([x + 1, y], [x + 1, y + 1]);
+        if (!F(x, y + 1)) edge([x + 1, y + 1], [x, y + 1]);
+        if (!F(x - 1, y)) edge([x, y + 1], [x, y]);
+      }
+  let shape = '';
+  for (const [start, outs] of next)
+    while (outs.length) {
+      let loop = [start.split(',').map(Number)],
+        q = outs.pop();
+      while (q.join() !== start) {
+        loop.push(q);
+        q = next.get(q.join()).pop();
+      }
+      for (let n = 0; n < (type === 0 ? 3 : 0); n++)
+        loop = loop.flatMap((a, i) => {
+          const b = loop[(i + 1) % loop.length];
+          return [
+            [a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25],
+            [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]
+          ];
+        });
+      shape += 'M' + loop.map(p => px(p[0], p[1]).join(' ')).join('L') + 'Z';
+    }
+  const list = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (F(x, y) && (Math.abs(x - boss[0]) > 9 || Math.abs(y - boss[1]) > 9)) list.push([x, y]);
+  const spot = (c, rad) => {
+      for (let n = 0; n < 60; n++) {
+        const x = c[0] + (R() * 2 - 1) * rad,
+          y = c[1] + (R() * 2 - 1) * rad;
+        if (F(Math.floor(x), Math.floor(y))) return [x, y];
+      }
+      return c;
+    },
+    show = p => px(p[0], p[1]).map(Math.round);
+  // 무리 자리를 경로 순서로 놓고, 계산한 무리를 그 순서대로 채운다
+  const place = packs => {
+    const spots = packs
+      .map(() => {
+        const c = list[int(0, list.length - 1)],
+          centre = spot([c[0] + 0.5, c[1] + 0.5], 0.5),
+          sc = show(centre);
+        let i = 0,
+          d = 1e9;
+        pt.forEach((p, j) => {
+          const v = (p[0] - sc[0]) ** 2 + (p[1] - sc[1]) ** 2;
+          if (v < d) {
+            d = v;
+            i = j;
+          }
+        });
+        return { i, centre };
+      })
+      .sort((a, b) => a.i - b.i);
+    return packs.map((p, j) => {
+      const { i, centre } = spots[j],
+        big = p.k === 'normal' ? 0 : p.n,
+        small = p.k === 'normal' ? p.n : p.esc;
+      return { ...p, i, big: Array.from({ length: big }, () => show(spot(centre, 0.8))), small: Array.from({ length: small }, () => show(spot(centre, 1.1))) };
+    });
+  };
+  const b = mid(boss);
+  return { pt, shape, start: mid(stops[0]), optional: optional.map(mid), room: [b[0], b[1], Math.round(8.5 * Z)], place };
+}
+const SX_MT = () => [T('Cave', 'Cave'), T('Field', 'Field'), T('Corridor', 'Corridor')];
+// 지금 결과에 맞는 맵. 결과가 바뀔 때만 새로 만든다
+let sxMM = null;
+function sxMap() {
+  const R = SX.R;
+  if (sxMM?.R !== R) {
+    const m = sxMapGen(R.seed, SX.mt),
+      packs = m.place(R.track.filter(p => p.k !== 'unique')),
+      N = m.pt.length - 1,
+      boss = R.track.find(p => p.k === 'unique'),
+      at = [[0, 0]];
+    for (const p of packs) at.push([p.t0, p.i], [p.t, p.i]);
+    if (boss) at.push([boss.t0, N], [R.total, N]);
+    sxMM = { R, m, packs, boss, at };
+    SX.t = 0;
+  }
+  return sxMM;
+}
+const sxStop = () => {
+  clearInterval(SX.timer);
+  SX.timer = 0;
+};
+const SX_DOT = [
+  ['normal', 1.8],
+  ['magic', 3.4],
+  ['rare', 5.5]
+];
+function sxRouteSvg() {
+  const { m } = sxMap(),
+    label = (p, t) => `<text x="${p[0]}" y="${p[1] - 14}" class="sx-tag">${t}</text>`,
+    [bx, by, br] = m.room;
+  return `<svg viewBox="0 0 1000 600" class="sx-map" role="img" aria-label="${'Virtual map and route'}"><path d="${m.shape}" fill="#14566f" fill-rule="evenodd" stroke="#2b93b3" stroke-width="1.5"/><polyline points="${m.pt.join(' ')}" fill="none" stroke="#ef8a3a" stroke-width="2"/>${SX_DOT.map(([k, r]) => `<path data-d="${k}x" stroke="${SX_COL[k === 'rare' ? 'rare' : k]}" stroke-width="${r * 2}" stroke-linecap="round" fill="none" opacity=".18"/>`).join('')}${SX_DOT.map(([k, r]) => `<path data-d="${k}" stroke="${SX_COL[k]}" stroke-width="${r * 2}" stroke-linecap="round" fill="none"/>`).join('')}<polyline data-walk fill="none" stroke="#2fbf71" stroke-width="3"/><path d="M${m.start[0] - 7} ${m.start[1] + 9}v-12l7 -8l7 8v12z" fill="#ef8a3a"/><circle cx="${bx}" cy="${by}" r="${br}" fill="none" stroke="#ef6a3a" stroke-width="2" stroke-dasharray="8 5"/><text x="${bx}" y="${by - br < 24 ? by + br + 18 : by - br - 7}" class="sx-tag boss">${'Boss room'}</text><circle data-boss cx="${bx}" cy="${by}" r="17" fill="${SX_COL.unique}"/>${label(m.start, 'Start')}${m.optional.map(p => label(p, 'Side area')).join('')}<circle data-me r="10" fill="#fff" stroke="#2fbf71" stroke-width="4"/></svg>`;
+}
+// 시각 SX.t에 맞게 그림과 처치 수를 고친다
+function sxSeek(t) {
+  const R = SX.R,
+    el = $('t-sim').querySelector('.sx-map');
+  if (!el || !R) return;
+  const { m, packs, at } = sxMap(),
+    N = m.pt.length - 1;
+  SX.t = Math.max(0, Math.min(R.total, t));
+  let j = 1;
+  while (j < at.length - 1 && at[j][0] < SX.t) j++;
+  const [t0, i0] = at[j - 1],
+    [t1, i1] = at[j],
+    f = i0 + (i1 - i0) * (t1 > t0 ? Math.max(0, Math.min(1, (SX.t - t0) / (t1 - t0))) : 1),
+    i = Math.min(N, Math.floor(f)),
+    a = m.pt[i],
+    b = m.pt[Math.min(N, i + 1)],
+    me = [a[0] + (b[0] - a[0]) * (f - i), a[1] + (b[1] - a[1]) * (f - i)];
+  const d = {},
+    dead = { normal: 0, magic: 0, rare: 0 },
+    all = { normal: 0, magic: 0, rare: 0 },
+    put = (k, L) => {
+      for (const p of L) d[k] = (d[k] || '') + `M${p[0]} ${p[1]}h0`;
+    };
+  for (const p of packs) {
+    const x = p.t <= SX.t ? 'x' : '';
+    put('normal' + x, p.small);
+    if (p.big.length) put(p.k + x, p.big);
+    all.normal += p.small.length;
+    if (p.big.length) all[p.k] += p.big.length;
+    if (x) {
+      dead.normal += p.small.length;
+      if (p.big.length) dead[p.k] += p.big.length;
+    }
+  }
+  for (const [k] of SX_DOT) for (const x of ['', 'x']) el.querySelector(`[data-d="${k}${x}"]`).setAttribute('d', d[k + x] || '');
+  el.querySelector('[data-walk]').setAttribute('points', [...m.pt.slice(0, i + 1), me.map(Math.round)].join(' '));
+  const dot = el.querySelector('[data-me]');
+  dot.setAttribute('cx', me[0]);
+  dot.setAttribute('cy', me[1]);
+  const done = SX.t >= R.total;
+  el.querySelector('[data-boss]').setAttribute('opacity', done ? 0.25 : 1);
+  const page = $('t-sim');
+  page.querySelector('[data-rt]').value = SX.t;
+  page.querySelector('[data-rc]').textContent = sxClock(SX.t);
+  const n = v => v.toLocaleString();
+  page.querySelector('[data-rk]').textContent =
+    `Killed: normal ${n(dead.normal)} / ${n(all.normal)} · magic ${dead.magic} / ${all.magic} · rare ${dead.rare} / ${all.rare} · boss ${done && sxMM.boss ? 1 : 0} / ${sxMM.boss ? 1 : 0}`;
+}
+function sxPlay() {
+  const btn = () => $('t-sim').querySelector('[data-sx=play]');
+  if (SX.timer) {
+    sxStop();
+    if (btn()) btn().textContent = 'Play';
+    return;
+  }
+  if (SX.t >= SX.R.total) SX.t = 0;
+  btn().textContent = 'Pause';
+  SX.timer = setInterval(() => {
+    if (S.tab !== 'sim' || !btn()) return sxStop();
+    sxSeek(SX.t + 2);
+    if (SX.t >= SX.R.total) sxPlay();
+  }, 100);
+}
 /* global SimCore, Companion */
 // ---- 맵 시뮬레이션: 직업·전직·주력 스킬을 검색해 고르고, 사이트 추천 빌드 그대로 맵 한 판을 돌린다 (계산은 engine/sim-core.js)
 // 빌드 보기에서 보고 있는 빌드(S, r)는 건드리지 않는다. 고른 것과 결과는 SX에만 둔다
@@ -30984,13 +31423,21 @@ const SX = {
   R: null, // 결과
   view: 'sum',
   f: 'all', // 주요 장면 거르기
-  err: ''
+  err: '',
+  kind: 'tier', // 지역 종류: act, tier, boss
+  boss: '', // 최종 보스 id
+  diff: 0, // 보스 난이도(생명력 자료 순서)
+  mt: 0, // 맵 구조(실행마다 바뀐다)
+  t: 0, // 이동 경로에서 보고 있는 시각
+  timer: 0,
+  gs: '' // 장비 화면에서 고른 칸
 };
-const SX_KEEP = ['asc', 'main', 'lv', 'tier', 'map', 'mode', 'ch'];
+const SX_KEEP = ['asc', 'main', 'lv', 'tier', 'map', 'mode', 'ch', 'kind', 'boss', 'diff'];
 try {
   const o = JSON.parse(localStorage.getItem('poe2sim') || '{}');
   for (const k of SX_KEEP) if (o[k] !== undefined) SX[k] = o[k];
 } catch (e) {}
+if (SX.tier[0] === 'a' && SX.kind === 'tier') SX.kind = 'act';
 const sxSave = () => {
   try {
     localStorage.setItem('poe2sim', JSON.stringify(Object.fromEntries(SX_KEEP.map(k => [k, SX[k]]))));
@@ -31023,7 +31470,8 @@ const sxLoad = () =>
         waystone: M.waystoneMods,
         modPool: M.monsterModPool,
         players: M.playerSources,
-        calibration: M.manifest.counts?.pinnacle_life_calibration
+        calibration: M.manifest.counts?.pinnacle_life_calibration,
+        pinnacle: M.pinnacleBosses
       });
     })
     .catch(e => {
@@ -31115,35 +31563,80 @@ const SX_ACT = [
   ['a6', '61~64']
 ];
 const sxArea = v => (v[0] === 'a' ? `Act ${v.slice(1)} area (level ${SX_ACT.find(z => z[0] === v)[1]})` : `Tier ${v} map (area level ${64 + +v})`);
+// 화면 한 칸: 제목 줄과 따로 스크롤되는 본문
+const sxBox = (t, body, cls = '', tool = '') => `<section class="sx-box ${cls}"><div class="sx-bh"><h3>${t}</h3>${tool}</div><div class="sx-bb">${body}</div></section>`;
+// 남은 화면 높이를 다 쓴다
+const sxPage = html => {
+  const el = $('t-sim');
+  el.innerHTML = `<div class="sx-page">${html}</div>`;
+  const page = el.firstElementChild;
+  page.style.height = `${Math.max(700, innerHeight - page.getBoundingClientRect().top - scrollY)}px`;
+};
+const SX_LIFE = l => {
+    const n = l.match(/difficulty (\d)/),
+      s = l.match(/(\d+) splinters/);
+    return n ? `Difficulty ${+n[1] + 1}` : s ? `${s[1]} splinters` : l === 'uber' ? 'Uber' : 'Normal';
+  },
+  sxMil = v => `${(v / 1e6).toFixed(2)}M`,
+  sxBossOf = () => sxP?.pinnacle.find(b => b.id === SX.boss) || null;
+function sxArea9() {
+  const kinds = [
+      ['act', 'Act areas'],
+      ['tier', 'Tier maps'],
+      ['boss', 'Pinnacle bosses']
+    ],
+    seg = `<div class="sx-kind">${kinds.map(([k, t]) => `<button type="button" class="btn${SX.kind === k ? ' on' : ''}" aria-pressed="${SX.kind === k}" data-sx="kind" data-v="${k}">${t}</button>`).join('')}</div>`,
+    item = (on, k, v, a, b) => `<button type="button" class="sx-it${on ? ' on' : ''}" aria-pressed="${on}" data-sx="${k}" data-v="${esc(v)}"><b>${esc(a)}</b><small>${esc(b)}</small></button>`;
+  let list = '';
+  if (SX.kind === 'act') list = SX_ACT.map(([v, l]) => item(SX.tier === v, 'tier', v, `Act ${v.slice(1)} area`, `Level ${l}`)).join('');
+  else if (SX.kind === 'tier')
+    list = `<div class="sx-grid3">${Array.from({ length: 15 }, (_, i) => String(15 - i))
+      .map(v => item(SX.tier === v, 'tier', v, `Tier ${v}`, `Area level ${64 + +v}`))
+      .join('')}</div>`;
+  else
+    list = sxP
+      ? sxP.pinnacle
+          .map(b =>
+            item(
+              SX.boss === b.id,
+              'boss',
+              b.id,
+              b.name,
+              `Level ${b.levels.repeat || b.levels.full_power} · ` + (b.life_known.length ? b.life_known.map(k => `${SX_LIFE(k.label)} ${sxMil(k.life)}`).join(' / ') : `Life ${sxMil(b.life_estimate)} (estimated)`)
+            )
+          )
+          .join('')
+      : `<p class="dim">${'Loading'}</p>`;
+  return seg + list;
+}
+const SX_MODE = () => [
+  ['max', 'High'],
+  ['avg', 'Mid'],
+  ['low', 'Low']
+];
 function sxPick() {
   const g = sxGem(),
     slot = (on, t, v, k) =>
       `<div class="sx-slot${on ? ' on' : ''}"><div><small>${t}</small><b>${on ? esc(v) : 'Not picked yet'}</b></div>${on ? `<button type="button" class="btn" data-sx="clear" data-v="${k}">${'Change'}</button>` : ''}</div>`,
-    ready = SX.asc && g,
+    ready = SX.asc && g && (SX.kind !== 'boss' || sxBossOf()),
     maps = sxP ? [...sxP.maps].sort((a, b) => a.base_name.localeCompare(b.base_name)).map(m => [m.id, m.base_name]) : [],
-    charms = [['', 'None'], ...CHB.map(c => [c[0], `${chBn(c[0])}: ${T(c[7], c[1])}`])];
-  return `<div class="sx-bar"><h2>${'Map Simulation'}</h2><p class="dim">${'Run one map with the chosen character to see how fast it clears and how hard it gets hit.'}</p></div>
-<div class="sx-in sx-two"><section class="sx-card"><div class="sx-hd"><h3>${'Player'}</h3><button type="button" class="btn" data-sx="mine"${!r || S.nw ? ' disabled' : ''}>${'Use the build I have open'}</button></div>
-<div class="sx-slots">${slot(!!SX.asc, 'Class · Ascendancy', SX.asc ? `${cn(D.C[SX.asc.cls].n)} · ${cn(SX.asc.a)}` : '', 'asc')}${slot(!!g, 'Main skill', g ? gn(g) : '', 'main')}</div>
-<label for="sxq">${'Search class, ascendancy or main skill'}</label><input type="search" id="sxq" autocomplete="off" placeholder="${'Type a name, e.g. deadeye lightning'}" value="${esc(SX.q)}"><p class="dim sx-tip">${'Type both together to pick them in one go.'}</p>
-<div id="sxl" aria-live="polite">${sxList()}</div></section>
-<section class="sx-card"><div class="sx-hd"><h3>${'Map setup'}</h3></div><div class="sx-set">
-<label>${'Area'}<select data-sxs="tier">${sxOpt([...Array.from({ length: 15 }, (_, i) => String(15 - i)), ...SX_ACT.map(z => z[0]).reverse()].map(v => [v, sxArea(v)]), SX.tier)}</select></label>
+    charms = [['', 'None'], ...CHB.map(c => [c[0], `${chBn(c[0])}: ${T(c[7], c[1])}`])],
+    pin = sxBossOf(),
+    player = `<div class="sx-slots">${slot(!!SX.asc, 'Class · Ascendancy', SX.asc ? `${cn(D.C[SX.asc.cls].n)} · ${cn(SX.asc.a)}` : '', 'asc')}${slot(!!g, 'Main skill', g ? gn(g) : '', 'main')}</div>
+<button type="button" class="btn sx-mine" data-sx="mine"${!r || S.nw ? ' disabled' : ''}>${'Use the build I have open'}</button>
+<label for="sxq">${'Search class, ascendancy or main skill'}</label><input type="search" id="sxq" autocomplete="off" placeholder="${'Type a name, e.g. deadeye lightning'}" value="${esc(SX.q)}"><div id="sxl" aria-live="polite">${sxList()}</div>`,
+    cond = `<div class="sx-set">
+${SX.kind === 'boss' && pin && pin.life_known.length > 1 ? `<label>${'Difficulty'}<select data-sxs="diff">${sxOpt(pin.life_known.map((k, i) => [i, `${SX_LIFE(k.label)} (${sxMil(k.life)})`]), SX.diff)}</select></label>` : ''}
 <label>${'Character level'}<select data-sxs="lv"${SX.mine ? ' disabled' : ''}>${sxOpt(
-    Array.from({ length: 81 }, (_, i) => [100 - i, 100 - i]),
-    SX.lv
-  )}</select></label>
-<label>${'Maps'}<select data-sxs="map"${SX.tier[0] === 'a' ? ' disabled' : ''}>${sxOpt([['', `Random (${maps.length} maps)`], ...maps], SX.map)}</select></label>
-<label>${'Monster count'}<select data-sxs="mode">${sxOpt(
-    [
-      ['avg', 'Average (1,500 to 2,000 Normal)'],
-      ['max', 'Maximum (3,000 to 4,000 Normal)']
-    ],
-    SX.mode
-  )}</select></label></div>
+      Array.from({ length: 81 }, (_, i) => [100 - i, 100 - i]),
+      SX.lv
+    )}</select></label>
+${SX.kind === 'tier' ? `<label>${'Maps'}<select data-sxs="map">${sxOpt([['', `Random (${maps.length} maps)`], ...maps], SX.map)}</select></label>` : ''}
+${SX.kind !== 'boss' ? `<label>${'Monster count'}<select data-sxs="mode">${sxOpt(SX_MODE(), SX.mode)}</select></label>` : ''}</div>
 <h4>${'Charm'}</h4>${[0, 1, 2].map(i => `<label class="sx-ch"><span>${i + 1}</span><select data-sxc="${i}">${sxOpt(charms, SX.ch[i])}</select></label>`).join('')}
-<p class="dim sx-tip">${'Waystone modifiers and shrines are random on every run.'}</p>
-<div class="sx-go">${SX.err ? `<p class="sx-err" role="alert">${esc(SX.err)}</p>` : ''}<button type="button" class="btn sx-run" data-sx="run"${ready ? '' : ' disabled'}>${ready ? 'Start simulation' : SX.asc ? 'Pick a main skill' : g ? 'Pick a class and ascendancy' : 'Pick a player first'}</button></div></section></div>`;
+<div class="sx-go">${SX.err ? `<p class="sx-err" role="alert">${esc(SX.err)}</p>` : ''}<button type="button" class="btn sx-run" data-sx="run"${ready ? '' : ' disabled'}>${ready ? 'Start simulation' : !SX.asc || !g ? 'Pick a player first' : 'Pick a pinnacle boss'}</button></div>`;
+  return `<div class="sx-bar"><h2>${'Map Simulation'}</h2><p class="dim">${'Run a map or a pinnacle boss with the chosen character.'}</p></div>
+<div class="sx-body sx-pick">${sxBox('① Player', player)}${sxBox('② Area · Pinnacle boss', sxArea9())}${sxBox('③ Conditions', cond)}</div>`;
 }
 // ---- 돌리기
 // 빌드 q를 시뮬레이션이 읽는 값으로. 조건부 효과는 모두 끈 DPS를 기본으로 두고, 켜졌을 때의 이득은 묶음마다 따로 잰다
@@ -31161,9 +31654,33 @@ function sxChar(q, L, uni, name) {
     const gains = SimCore.conditionGains(K, z, o, L, x),
       sq = Companion.companionDps(sqCtx(), z, z.E);
     if (sq) x = Companion.merge(x, sq);
-    return { ...name, x, d, gains, tags: z.P.g.st || [], rate: x.a.rate || 1, sup: (z.U?.main || []).map(s => s.s.n), uq: Object.values(uni || {}).map(u => u.n), pts: L.length };
+    return { ...name, gear: sxGear(z, L, uni), x, d, gains, tags: z.P.g.st || [], rate: x.a.rate || 1, sup: (z.U?.main || []).map(s => s.s.n), uq: Object.values(uni || {}).map(u => u.n), pts: L.length };
   } finally {
     Object.assign(K.ON, on);
+  }
+}
+// 착용 장비: 장비 화면과 같은 방식으로 읽어 이름과 옵션만 담는다
+const SX_SLOT = ['Weapon 1', 'Helmet', 'Weapon 2', 'Body Armour', 'Gloves', 'Boots', 'Ring 1', 'Belt', 'Amulet', 'Ring 2'];
+function sxGear(q, L, uni) {
+  const keep = [r, nodes, WU];
+  try {
+    [r, nodes, WU] = [q, L, { ...uni }];
+    return SX_SLOT.map(k => {
+      const s = q.E.find(e => e.id === k);
+      let z = null;
+      try {
+        z = s && gIt(k, s);
+      } catch (e) {
+        console.error(e);
+      }
+      return {
+        k,
+        kn: gKn(k),
+        z: z && { rar: z.rar, n1: z.n1, n2: z.n2, pic: gPic(z.u, z.b, z.n1), lines: [...z.fx.map(y => y.t), ...z.rn.filter(y => !y.e).map(y => y.d || y.t), ...z.rows.filter(y => !y.e).map(y => y.t)].filter(Boolean) }
+      };
+    }).filter(x => x.z || q.E.some(e => e.id === x.k));
+  } finally {
+    [r, nodes, WU] = keep;
   }
 }
 const sxCharms = () =>
@@ -31212,9 +31729,22 @@ async function sxGo(again) {
     if (!SX.B) SX.err = 'This skill\'s damage can\'t be calculated, so it can\'t be run. Pick another main skill.';
     else {
       SX.B.charms = sxCharms();
-      const a = SX.tier[0] === 'a';
-      SX.R = SimCore.run(SX.B, sxP, { ...(a ? { act: +SX.tier.slice(1), level: SX.B.lv } : { tier: +SX.tier, mapId: SX.map || null }), mode: SX.mode, seed: (Math.random() * 1e9) | 0 });
+      const a = SX.kind === 'act',
+        seed = (Math.random() * 1e9) | 0;
+      sxStop();
+      SX.mt = (SX.mt + 1) % 3;
+      SX.R = SimCore.run(
+        SX.B,
+        sxP,
+        {
+          ...(SX.kind === 'boss' ? { boss: SX.boss, diff: +SX.diff } : a ? { act: +SX.tier.slice(1), level: SX.B.lv } : { tier: +SX.tier, mapId: SX.map || null }),
+          mode: SX.mode,
+          seed
+        }
+      );
+      SX.R.seed = seed;
       SX.view = again ? SX.view : 'sum';
+      if (SX.R.boss && SX.view === 'map') SX.view = 'sum';
     }
   } catch (e) {
     console.error(e);
@@ -31223,7 +31753,6 @@ async function sxGo(again) {
     busy(-1);
   }
   sxDraw();
-  $('t-sim').scrollTop = 0;
 }
 // ---- 결과 화면
 const SX_RAR = () => ({ normal: T('Normal', 'Normal'), magic: T('Magic', 'Magic'), rare: T('Rare', 'Rare'), unique: T('map boss', 'Map boss') }),
@@ -31262,9 +31791,11 @@ function sxLine(e) {
     case 'rareEnd':
       return ['rare', 'Rare monster killed', `Took ${e.t.toFixed(1)}s`, 'big'];
     case 'boss':
-      return ['unique', `Map boss met: ${e.name}`, `Life ${fm(e.life)}`, 'big'];
+      return ['unique', SX.R.boss ? `Boss: ${e.name}` : `Map boss met: ${e.name}`, `Life ${fm(e.life)}`, 'big'];
     case 'bossEnd':
-      return ['unique', 'Map boss killed', `Took ${e.t.toFixed(1)}s`, 'big'];
+      return ['unique', SX.R.boss ? 'Boss killed' : 'Map boss killed', `Took ${e.t.toFixed(1)}s`, 'big'];
+    case 'phase':
+      return ['unique', `Phase ${e.n}`, e.names.join(', '), 'big'];
     case 'hit':
       return ['hit', `Big hit: ${Math.round(e.v).toLocaleString()}`, `${e.name}: ${e.skill === '기본 공격' ? T('Base attack', 'Basic attack') : e.skill}. ${sxPct(e.pct)} of your pool`, 'hit'];
     case 'shrine':
@@ -31308,33 +31839,50 @@ function sxSum() {
       ['all', 'All'],
       ['big', 'Rares and boss'],
       ['hit', 'Big hits']
-    ];
-  return `<div class="sx-cols"><div><section class="sx-card"><h3>${'Monsters killed'}</h3>${sxTable(
-    ['Rarity', 'Kills', 'Time fighting', 'Each', 'Damage taken'],
-    st.map(([k, s]) => [N[k], s.n.toLocaleString(), sxSec(s.t), (s.t / s.n).toFixed(2) + T('s', 's'), fm(s.dmg)])
-  )}</section><section class="sx-card"><h3>${'Uptime of conditional effects'}</h3>${
-    [...G]
-      .sort((a, b) => b[1] - a[1])
-      .map(([k, v]) => {
-        const p = R.uptime[k] || 0;
-        return `<div class="sx-m"><div><span>${ST[k]}</span><b>${sxPct(p)}</b></div><i><u style="width:${sxPct(p)}"></u></i><small>${`${sxPct(v)} more DPS while active`}</small></div>`;
-      })
-      .join('') || `<p class="dim">${'This build has no conditional damage effects.'}</p>`
-  }</section></div>
-<section class="sx-card"><div class="sx-hd"><h3>${'Key moments'}</h3><div class="sx-f" role="group" aria-label="${'Filter moments'}">${F.map(([k, t]) => `<button type="button" class="btn${SX.f === k ? ' on' : ''}" aria-pressed="${SX.f === k}" data-sx="filter" data-v="${k}">${t}</button>`).join('')}</div></div><div class="sx-sc">${sxLog(L) || ''}</div></section>
-<div><section class="sx-card"><h3>${'Modifiers on this map'}</h3>${sxWay()}</section><section class="sx-card"><h3>${'Most dangerous hit'}</h3>${
-    R.biggest.v
+    ],
+    fight =
+      sxTable(
+        ['Rarity', 'Kills', 'Time fighting', 'Each', 'Damage taken'],
+        st.map(([k, s]) => [N[k], s.n.toLocaleString(), sxSec(s.t), (s.t / s.n).toFixed(2) + T('s', 's'), fm(s.dmg)])
+      ) +
+      `<h4>${'Uptime of conditional effects'}</h4>` +
+      ([...G]
+        .sort((a, b) => b[1] - a[1])
+        .map(([k, v]) => {
+          const p = R.uptime[k] || 0;
+          return `<div class="sx-m"><div><span>${ST[k]}</span><b>${sxPct(p)}</b></div><i><u style="width:${sxPct(p)}"></u></i><small>${`${sxPct(v)} more DPS while active`}</small></div>`;
+        })
+        .join('') || `<p class="dim">${'This build has no conditional damage effects.'}</p>`),
+    danger = R.biggest.v
       ? `<p><b>${esc(`${N[R.biggest.rar]} · ${R.biggest.name}`)}</b></p><p class="dim">${esc(R.biggest.skill === '기본 공격' ? T('Base attack', 'Basic attack') : R.biggest.skill)}</p><p>${`${Math.round(R.biggest.v).toLocaleString()} damage at once, ${sxPct(R.biggest.v / R.pool)} of your Life and Energy Shield combined.`}</p>`
-      : `<p class="dim">${'Nothing hit you.'}</p>`
-  }</section></div></div>`;
+      : `<p class="dim">${'Nothing hit you.'}</p>`,
+    filters = `<div class="sx-f" role="group" aria-label="${'Filter moments'}">${F.map(([k, t]) => `<button type="button" class="btn${SX.f === k ? ' on' : ''}" aria-pressed="${SX.f === k}" data-sx="filter" data-v="${k}">${t}</button>`).join('')}</div>`;
+  return `<div class="sx-body sx-3">${sxBox('① Combat results', fight)}${sxBox('② Key moments', sxLog(L), '', filters)}<div class="sx-col">${sxBox(R.boss ? '③ Boss info' : '③ Map modifiers', R.boss ? sxBossInfo() : sxWay(), 'grow')}${sxBox('④ Most dangerous hit', danger)}</div></div>`;
+}
+function sxBossInfo() {
+  const b = sxP.pinnacle.find(x => x.name === SX.R.map),
+    k = b.life_known[SX.diff];
+  return `<ul class="sx-ul"><li><small>${'a boss'}</small>${esc(b.name)}</li><li><small>${'Area level'}</small>${SX.R.level}</li><li><small>${'Life'}</small>${k ? `${SX_LIFE(k.label)} ${sxMil(k.life)}` : `${sxMil(b.life_estimate)} (estimated)`}</li></ul><p class="dim sx-tip">${'Dodging and invulnerable phases are assumptions not calibrated with real runs.'}</p>`;
+}
+function sxRoute() {
+  const R = SX.R,
+    logs = sxScenes().filter(z => z[4] === 'big' || z[1] === 'magic' || z[1] === 'rare' || z[1] === 'unique'),
+    sec = t => t.split(':').reduce((a, v) => a * 60 + +v, 0),
+    list = `<ol class="sx-log">${logs.map(([t, c, a, b]) => `<li><button type="button" data-sx="jump" data-v="${sec(t)}"><time>${t}</time><i class="${c}"></i><div><b>${esc(a)}</b>${b ? `<small>${esc(b)}</small>` : ''}</div></button></li>`).join('')}</ol>`;
+  if (R.boss) return `<div class="sx-body">${sxBox('Timeline', sxLog(sxScenes()))}</div>`;
+  const lv = `<div class="sx-f" role="group" aria-label="${'Monster count'}"><span class="dim">${'Monster count'}</span>${SX_MODE()
+      .map(([k, t]) => `<button type="button" class="btn${SX.mode === k ? ' on' : ''}" aria-pressed="${SX.mode === k}" data-sx="mode" data-v="${k}">${t}</button>`)
+      .join('')}</div><div class="sx-lg">${['normal', 'magic', 'rare', 'unique'].map(k => `<span><i style="background:${SX_COL[k]}"></i>${SX_RAR()[k]}</span>`).join('')}</div>`,
+    map = `${sxRouteSvg()}<div class="sx-ctl"><button type="button" class="btn sx-run" data-sx="play">${'Play'}</button><input type="range" data-rt min="0" max="${R.total}" step="0.1" aria-label="${'Time'}"><b data-rc></b></div><p class="dim" data-rk></p><p class="dim sx-tip">${`${SX_MT()[SX.mt]} virtual map. Not the real terrain or route from the game.`}</p>`;
+  return `<div class="sx-body sx-route">${sxBox('① Route', map, '', lv)}${sxBox('② Run log (click to jump)', list)}</div>`;
 }
 const sxWay = () => (SX.R.waystone.length ? `<ul class="sx-ul">${SX.R.waystone.map(t => `<li>${esc(sxT(t))}</li>`).join('')}</ul>` : `<p class="dim">${'This area has no modifiers.'}</p>`);
 function sxTrig() {
   const R = SX.R,
     sec = t => (t.sec ? `${Math.round(t.sec)}${T('s', 's')}` : '-'),
     of = f => R.triggers.filter(f),
-    box = (t, L, H = ['Name', 'Count', 'Time active']) => `<section class="sx-card"><h3>${t}</h3>${L.length ? sxTable(H, L) : `<p class="dim">${'None'}</p>`}</section>`;
-  return `<div class="sx-cols sx-c3">${box(
+    box = (t, L, H = ['Name', 'Count', 'Time active']) => sxBox(t, L.length ? sxTable(H, L) : `<p class="dim">${'None'}</p>`);
+  return `<div class="sx-body sx-eq">${box(
     'Your charms',
     of(t => t.source === '호신부').map(t => [esc(chBn(t.name)), t.count, sec(t)])
   )}${box(
@@ -31349,28 +31897,34 @@ function sxTrig() {
 function sxUse() {
   const B = SX.B,
     gem = n => D.P.find(p => p.n === n),
-    un = n => D.U.find(u => u.n === n),
     d = B.d,
-    f = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`;
-  return `<div class="sx-cols sx-c2"><section class="sx-card"><h3>${'Attributes'}</h3><dl class="sx-dl">${f('DPS against Normal monsters', fm(B.x.a.dps))}${f('Uses per second', (B.rate || 0).toFixed(2))}${f('Life', fm(d.life))}${f('Energy Shield', fm(d.es))}${f('Armour', fm(d.ar))}${f('Evasion', fm(d.ev))}${f('Movement speed', sxPct(d.ms))}${f('Resistances', d.res.map(v => Math.round(v) + '%').join(' / '))}${f('Passives', `${B.pts} points`)}</dl></section>
-<section class="sx-card"><h3>${'Main skill and gear'}</h3><ul class="sx-ul"><li><small>${'Main skill'}</small>${esc(gn(D.G0.find(g => g.n === B.main) || { n: B.main }))} <span class="dim">${`Used ${SX.R.mainUses.toLocaleString()} times this run`}</span></li><li><small>${'Support gems'}</small>${
-    B.sup
-      .map(gem)
-      .filter(Boolean)
-      .map(g => esc(gn(g)))
-      .join(', ') || 'None'
-  }</li><li><small>${'Unique items'}</small>${
-    B.uq
-      .map(un)
-      .filter(Boolean)
-      .map(u => esc(gn(u)))
-      .join(', ') || 'None'
-  }</li><li><small>${'Charm'}</small>${B.charms.map(c => esc(chBn(c.name))).join(', ') || 'None'}</li></ul></section></div>`;
+    f = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`,
+    sel = B.gear.find(x => x.k === SX.gs && x.z) || B.gear.find(x => x.z),
+    grid = `<div class="sx-gear">${B.gear
+      .map(
+        x =>
+          `<button type="button" class="sx-g g-${x.z ? x.z.rar : 'em'}${sel === x ? ' on' : ''}" style="grid-area:${GAREA[x.k]}" data-sx="gear" data-v="${esc(x.k)}"><small>${esc(T(x.kn, x.k))}</small>${x.z ? `<span class="sx-pic">${x.z.pic}</span><b>${esc(x.z.n1)}</b>` : `<b class="dim">${'Empty'}</b>`}</button>`
+      )
+      .join('')}</div><h4>${'Charm'}</h4><p>${B.charms.map(c => esc(chBn(c.name))).join(', ') || 'None'}</p>`,
+    det = sel
+      ? `<p class="sx-gn g-${sel.z.rar}"><b>${esc(sel.z.n1)}</b></p><p class="dim">${esc(sel.z.n2)}</p><ul class="sx-ul">${sel.z.lines.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`
+      : `<p class="dim">${'No gear equipped.'}</p>`,
+    stats = `<dl class="sx-dl">${f('DPS against Normal monsters', fm(B.x.a.dps))}${f('Uses per second', (B.rate || 0).toFixed(2))}${f('Life', fm(d.life))}${f('Energy Shield', fm(d.es))}${f('Armour', fm(d.ar))}${f('Evasion', fm(d.ev))}${f('Movement speed', sxPct(d.ms))}${f('Resistances', d.res.map(v => Math.round(v) + '%').join(' / '))}${f('Passives', `${B.pts} points`)}</dl><ul class="sx-ul"><li><small>${'Main skill'}</small>${esc(gn(D.G0.find(g => g.n === B.main) || { n: B.main }))} <span class="dim">${`Used ${SX.R.mainUses.toLocaleString()} times this run`}</span></li><li><small>${'Support gems'}</small>${
+      B.sup
+        .map(gem)
+        .filter(Boolean)
+        .map(g => esc(gn(g)))
+        .join(', ') || 'None'
+    }</li></ul>`;
+  return `<div class="sx-body sx-eq">${sxBox('① Equipped gear', grid)}${sxBox('② Item modifiers', det)}${sxBox('③ Stats · Skills', stats)}</div>`;
 }
 function sxMapV() {
   const R = SX.R;
-  return `<div class="sx-cols sx-c2"><section class="sx-card"><h3>${'Modifiers on this map'}</h3>${sxWay()}</section><section class="sx-card"><h3>${'Map info'}</h3><ul class="sx-ul"><li><small>${'Area level'}</small>${R.level}</li><li><small>${'Monster count'}</small>${`Normal ${R.cnt.normal.toLocaleString()} · Magic ${R.cnt.magic} · Rare ${R.cnt.rare}`}</li><li><small>${'Shrines'}</small>${R.shrines.map(n => esc(sxT(n))).join(', ') || 'None'}</li></ul>
-<p class="dim sx-tip">${'Travel time, monsters hit at once and boss uptime are assumptions that have not been matched to real runs. Use the result to compare builds and treat the times as a rough guide.'}</p></section></div>`;
+  return `<div class="sx-body sx-2c">${sxBox('Modifiers on this map', sxWay())}${sxBox(
+    'Map info',
+    `<ul class="sx-ul"><li><small>${'Area level'}</small>${R.level}</li><li><small>${'Monster count'}</small>${`Normal ${R.cnt.normal.toLocaleString()} · Magic ${R.cnt.magic} · Rare ${R.cnt.rare}`}</li><li><small>${'Shrines'}</small>${R.shrines.map(n => esc(sxT(n))).join(', ') || 'None'}</li></ul>
+<p class="dim sx-tip">${'Travel time, monsters hit at once and boss uptime are assumptions that have not been matched to real runs. Use the result to compare builds and treat the times as a rough guide.'}</p>`
+  )}</div>`;
 }
 function sxRes() {
   const R = SX.R,
@@ -31379,28 +31933,40 @@ function sxRes() {
     seg = [['move', 'Travel', Math.max(0, R.total - R.fight)], ...Object.entries(R.stats).map(([k, s]) => [k, N[k], s.t])].filter(z => z[2] > 0.05),
     V = [
       ['sum', 'Overview'],
-      ['log', 'Timeline'],
+      ['log', R.boss ? 'Timeline' : 'Run log · Route'],
       ['trig', 'Triggered effects'],
-      ['use', 'Skills and gear used'],
-      ['map', 'Map modifiers']
+      ['use', 'Skills and gear'],
+      ...(R.boss ? [] : [['map', 'Map modifiers']])
     ],
-    stat = (a, b, c) => `<div><small>${a}</small><b>${b}</b><small>${c}</small></div>`;
-  return `<div class="sx-bar sx-rb"><div><h2>${esc(`${cn(D.C[B.asc.cls].n)} · ${cn(B.asc.a)}, ${gn(D.G0.find(g => g.n === B.main) || { n: B.main })}`)}</h2><p class="dim">${esc([`Level ${B.lv}`, R.map.replace(/ \(Map\)$/, ''), sxArea(SX.tier), SX.mode === 'max' ? 'Maximum monsters' : 'Average monsters'].join(' · '))}</p></div><div class="sx-btn"><button type="button" class="btn" data-sx="back">${'Change player or map'}</button><button type="button" class="btn sx-run" data-sx="again">${'Run again with the same setup'}</button></div></div>
-<div class="sx-in"><section class="sx-card sx-top"><div class="sx-time"><small>${'Clear time'}</small><b>${sxClock(R.total)}</b></div><div class="sx-seg"><div class="sx-sb" role="img" aria-label="${esc(seg.map(z => `${z[1]} ${sxSec(z[2])}`).join(', '))}">${seg.map(([k, , v]) => `<i style="flex-grow:${v.toFixed(2)};background:${SX_COL[k]}"></i>`).join('')}</div><div class="sx-lg">${seg.map(([k, t, v]) => `<span><i style="background:${SX_COL[k]}"></i>${t} <b>${sxSec(v)}</b></span>`).join('')}</div></div>
-<div class="sx-st">${stat('DPS', fm(B.x.a.dps), 'Against Normal monsters')}${stat('Life', fm(B.d.life), B.d.es > 0 ? `Energy Shield ${fm(B.d.es)}` : 'No Energy Shield')}${stat('Biggest hit', fm(R.biggest.v), `${sxPct(R.biggest.v / R.pool)} of Life + ES`)}</div></section>
+    stat = (a, b, c) => `<div><small>${a}</small><b>${b}</b><small>${c}</small></div>`,
+    area = R.boss ? 'Pinnacle bosses' : sxArea(SX.tier),
+    mode = R.boss ? '' : `Monsters ${SX_MODE().find(m => m[0] === R.mode)?.[1] || ''}`;
+  return `<div class="sx-bar sx-rb"><div><h2>${esc(`${cn(D.C[B.asc.cls].n)} · ${cn(B.asc.a)}, ${gn(D.G0.find(g => g.n === B.main) || { n: B.main })}`)}</h2><p class="dim">${esc([`Level ${B.lv}`, R.map.replace(/ \(Map\)$/, ''), area, mode].filter(Boolean).join(' · '))}</p></div><div class="sx-btn"><button type="button" class="btn" data-sx="back">${'Change player or map'}</button><button type="button" class="btn sx-run" data-sx="again">${'Run again with the same setup'}</button></div></div>
+${
+  SX.view === 'sum'
+    ? `<section class="sx-card sx-top"><div class="sx-time"><small>${R.boss ? 'Boss kill time' : 'Clear time'}</small><b>${sxClock(R.total)}</b></div><div class="sx-seg"><div class="sx-sb" role="img" aria-label="${esc(seg.map(z => `${z[1]} ${sxSec(z[2])}`).join(', '))}">${seg.map(([k, , v]) => `<i style="flex-grow:${v.toFixed(2)};background:${SX_COL[k]}"></i>`).join('')}</div><div class="sx-lg">${seg.map(([k, t, v]) => `<span><i style="background:${SX_COL[k]}"></i>${t} <b>${sxSec(v)}</b></span>`).join('')}</div></div>
+<div class="sx-st">${stat('DPS', fm(B.x.a.dps), 'Against Normal monsters')}${stat('Life', fm(B.d.life), B.d.es > 0 ? `Energy Shield ${fm(B.d.es)}` : 'No Energy Shield')}${stat('Biggest hit', fm(R.biggest.v), `${sxPct(R.biggest.v / R.pool)} of Life + ES`)}</div></section>`
+    : ''
+}
 <div class="sx-tabs" role="group" aria-label="${'Results'}">${V.map(([k, t]) => `<button type="button" aria-pressed="${SX.view === k}" data-sx="view" data-v="${k}">${t}</button>`).join('')}</div>
-${{ sum: sxSum, log: () => `<section class="sx-card">${sxLog(sxScenes())}</section>`, trig: sxTrig, use: sxUse, map: sxMapV }[SX.view]()}</div>`;
+${{ sum: sxSum, log: sxRoute, trig: sxTrig, use: sxUse, map: sxMapV }[SX.view]()}`;
 }
 function sxDraw() {
   const el = $('t-sim');
   if (S.tab !== 'sim' || !D || !E) return;
-  el.innerHTML = SX.R ? sxRes() : sxPick();
+  sxStop();
+  sxPage(SX.R ? sxRes() : sxPick());
+  if (SX.R && SX.view === 'log' && !SX.R.boss) sxSeek(sxMM?.R === SX.R ? SX.t : 0);
   if (!sxP)
     sxLoad()
       .then(() => S.tab === 'sim' && !SX.R && document.activeElement?.id !== 'sxq' && sxDraw())
       .catch(() => {});
 }
 $('t-sim').addEventListener('input', e => {
+  if (e.target.dataset.rt !== undefined) {
+    if (SX.timer) sxPlay();
+    return sxSeek(+e.target.value);
+  }
   if (e.target.id !== 'sxq') return;
   SX.q = e.target.value;
   $('sxl').innerHTML = sxList();
@@ -31417,10 +31983,6 @@ $('t-sim').addEventListener('change', e => {
   else SX.ch[sxc] = e.target.value;
   if (sxs === 'lv') SX.B = null;
   sxSave();
-  if (sxs === 'tier') {
-    sxDraw();
-    $('t-sim').querySelector('[data-sxs=tier]').focus();
-  }
 });
 $('t-sim').addEventListener('click', e => {
   const b = e.target.closest('[data-sx]');
@@ -31466,6 +32028,33 @@ $('t-sim').addEventListener('click', e => {
       return void sxGo(1);
     case 'back':
       SX.R = null;
+      return sxDraw();
+    case 'kind':
+      SX.kind = v;
+      if (v === 'act' && SX.tier[0] !== 'a') SX.tier = 'a6';
+      if (v === 'tier' && SX.tier[0] === 'a') SX.tier = '15';
+      sxSave();
+      return sxDraw();
+    case 'tier':
+      SX.tier = v;
+      sxSave();
+      return sxDraw();
+    case 'boss':
+      SX.boss = v;
+      SX.diff = 0;
+      sxSave();
+      return sxDraw();
+    case 'mode':
+      SX.mode = v;
+      sxSave();
+      return void sxGo(1);
+    case 'play':
+      return sxPlay();
+    case 'jump':
+      if (SX.timer) sxPlay();
+      return sxSeek(+v);
+    case 'gear':
+      SX.gs = v;
       return sxDraw();
     case 'view':
       SX.view = v;

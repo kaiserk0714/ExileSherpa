@@ -1,3 +1,10 @@
+# 1.77.11 | 2027-01-02 | New
+## Simulation
+- Added pinnacle and uber boss selection and boss fight calculation
+- Added a virtual map generated on every run (cave, field, corridor) with route, time seeking and playback
+- Added equipped gear and item modifiers
+- Changed monster count to High, Mid and Low
+- Changed the layout into separate areas that scroll on their own
 # 1.77.10 | 2027-01-02 | New
 ## Simulation
 - Added the Simulation menu

@@ -1,3 +1,12 @@
+# 1.77.1 | 2027-01-02 | Change
+## Unique recommendations
+- Reworked how uniques are chosen (helpful lines are no longer treated as drawbacks, the limit of two is removed)
+- Uniques are now compared after re-fitting the other gear, supports and passives around them
+- Added effects that were not read before: damage based on maximum Life or Mana, fixed critical values, Deflection, damage avoidance, maximum resistances and more
+## Builds
+- Fixed the Energy Shield type not keeping Energy Shield at or above Life
+## PoB
+- Fixed DPS dropping after export and import because the enemy setting was missing
 # 1.77.0 | 2027-01-02 | New
 ## Defence type
 - Added a Defence type menu next to Style (Standard, Hybrid, Energy Shield, Chaos Immune)

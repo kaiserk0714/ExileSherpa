@@ -469,7 +469,13 @@ function makeCalc(D, E) {
         if (m[3].includes(a) || /^(damaging )?ailments/.test(m[3])) add('mag', v, { a: a === 'bleeding' ? 'bleed' : a });
       // 감전 강도. 치명타로 건 감전만 해당하면 따로 센다. 화면 DPS에는 안 들어가고 추천 점수(shocked)에서만 쓴다
       if (/^shock\b|^(non-damaging |elemental )?ailments/.test(m[3]) && !/on you/.test(m[3])) add(/with critical hits/.test(m[3]) ? 'shmc' : 'shm', v);
-    } else if ((m = t.match(/\+?([\d.]+)% to critical hit chance/))) add('ccb', +m[1]);
+    } else if ((m = t.match(/^your critical damage bonus is ([\d.]+)%$/))) out.push({ k: 'cdset', v: +m[1], c: 0 }); // PoB CritMultiplier OVERRIDE
+    else if ((m = t.match(/^base critical hit chance for attacks with weapons is ([\d.]+)%$/))) {
+      if (P.k.attack && !P.minion) out.push({ k: 'ccw', v: +m[1], c: 0 }); // PoB WeaponBaseCritChance OVERRIDE
+    } else if (/^always hits$/.test(t)) {
+      if (P.k.attack && !P.minion) out.push({ k: 'hit', v: 1 });
+    } else if ((m = t.match(/^-([\d.]+) to accuracy rating$/))) add('acc', -m[1]);
+    else if ((m = t.match(/\+?([\d.]+)% to critical hit chance/))) add('ccb', +m[1]);
     else if ((m = t.match(/\+([\d.]+)% to critical damage bonus/))) add('cdb', +m[1]);
     else if (/critical/.test(t) && (m = t.match(/([\d.]+)% (increased|reduced) (.*)/))) {
       const v = m[2] === 'reduced' ? -m[1] : +m[1];
@@ -893,6 +899,15 @@ function makeCalc(D, E) {
       .replace(/\((-?[\d.]+)-(-?[\d.]+)\)/g, (q, a, b) => String((+a + +b) / 2))
       .replace(/\d+(?:\.\d+)?/g, q => String(+Math.min(cap, q * n).toFixed(2)));
   }
+  // "최대 생명력의 N%만큼 공격에 추가 피해"처럼 생명력·마나에 비례하는 공격 피해를 실제 수치로 바꾼다 (PoB PercentStat)
+  function ofStat(t, r) {
+    const m = / of maximum /i.test(t) && t.match(/^Attacks (?:with this Weapon )?have added (maximum )?(\w+) damage equal to \(?([\d.]+)(?:-([\d.]+)\))?%(?: to \(?([\d.]+)(?:-([\d.]+)\))?%)? of maximum (Life|Mana)$/i);
+    if (!m) return t;
+    const S = (r.at3 && r.at3[m[7].toLowerCase()]) || (m[7] === 'Life' ? 1800 : 600),
+      a = (S * (+m[3] + +(m[4] || m[3]))) / 200,
+      b = m[5] ? (S * (+m[5] + +(m[6] || m[5]))) / 200 : a;
+    return `Adds ${m[1] ? 0 : Math.round(a)} to ${Math.round(b)} ${m[2]} Damage to Attacks`;
+  }
   function weap(s, u, im, L, q, wb) {
     const b = wb;
     const w = {
@@ -944,6 +959,10 @@ function makeCalc(D, E) {
         w.cc *= 1 + m[1] / 100;
         return false;
       }
+      if ((m = t.match(/^this weapon's critical hit chance is ([\d.]+)%$/))) {
+        w.cset = +m[1];
+        return false;
+      }
       // 무기의 치명타 피해 보너스는 그 손으로 공격할 때만 (PoB Item.lua MainHandAttack/OffHandAttack). 쌍수일 때 run()에서 손마다 더한다
       if ((m = t.match(/^\+([\d.]+)% to critical damage bonus$/))) w.cdb = (w.cdb || 0) + m[1] * q;
       return true;
@@ -952,7 +971,7 @@ function makeCalc(D, E) {
     w.r = Math.floor(w.r * (1 + w.is / 100) * 100 + 0.5) / 100;
     if (w.rl) w.rl = Math.floor((w.rl / (1 + w.is / 100)) * 100 + 0.5) / 100; // 무기 자체 공격 속도는 재장전도 빠르게 한다 (PoB Item.lua 2757)
     w.is = 0;
-    w.cc = Math.floor(w.cc * 100 + 0.5) / 100;
+    w.cc = w.cset ?? Math.floor(w.cc * 100 + 0.5) / 100;
     // PoB Item.lua: 물리 최소·최대에 증가·퀄리티를 곱해 각각 반올림
     const pq = (1 + w.ip / 100) * (im ? 1 + im.qual / 100 : 1.2);
     w.rg.physical = w.rg.physical.map(v => Math.floor(v * pq + 0.5));
@@ -991,7 +1010,19 @@ function makeCalc(D, E) {
         const L = PS0(t);
         return L.some(m => m.c) ? L.map(m => (m.c ? { ...m, tx: t, xk: xkOf(t) } : m)) : L;
       },
+      // "주문 피해 증가가 공격에도 적용", "소환수 피해 증가가 나에게도 적용" (PoB SpellDamageAppliesToAttacks, MinionDamageAppliesToPlayer)
+      also = new Set(
+        txt(r, o, nodes, r.E, o.uni).flatMap(l => {
+          const m = l.match(/^Increases and Reductions to (Spell|Minion) damage also (?:apply to Attacks|affect you)$/i);
+          return m ? [m[1].toLowerCase()] : [];
+        })
+      ),
       PS0 = t => {
+        if (also.size && !P.minion) {
+          if (also.has('spell') && P.k.attack && !P.k.spell && /increased (?:\w+ )?spell damage$/i.test(t)) t = t.replace(/spell damage/i, 'Damage');
+          if (also.has('minion')) t = t.replace(/^Minions deal (.*increased (?:\w+ )?damage)$/i, '$1');
+        }
+        t = ofStat(t, r);
         // 마나에 비례하는 옵션은 mg(마나 몇 당)로 남겨 두고 run()에서 실제 마나로 계산한다
         if (r.nch && /active charm/i.test(t)) return [];
         if (MN) {
@@ -1632,6 +1663,7 @@ function makeCalc(D, E) {
       for (const k in BK) if (BK[k].some(m => m.ag)) BK[k] = BK[k].map(m => (m.ag ? { ...m, v: m.v * Math.floor(ac / m.ag + 1e-4) } : m));
     }
     if (!!BK.ccset && P.k.spell) cc = Math.max(cc, 15);
+    if (BK.ccw && wpn) cc = BK.ccw[0].v;
     let hc = 1;
     if (wpn) {
       // PoB: 명중 = 6×(레벨-1) + 민첩×6 + 추가 명중, 증가·정밀(보조 젬 버프) 적용 후 내림. 명중률은 % 단위 반올림(CalcDefence.lua 33)
@@ -1644,6 +1676,7 @@ function makeCalc(D, E) {
     // PoB CalcOffence 4152~4163: 치명타 확률은 둘째 자리 반올림 후 상한, 치명타도 명중 판정을 한 번 더 하므로 명중률을 곱한다
     let cch = no ? 0 : (Math.min(100, Math.floor((cc + sum('ccb')) * (1 + sum('cc') / 100) * mul('ccm') * 100 + 0.5) / 100) / 100) * hc,
       cb = ((100 + sum('cdb') + (W && W.hh ? W.cdb || 0 : 0)) * (1 + sum('cd') / 100) * mul('cdm')) / 100 + sum('cdx') / 100;
+    if (BK.cdset) cb = Math.max(...BK.cdset.map(m => m.v)) / 100 + sum('cdx') / 100;
     if (cch > 0 && !!BK.inev) {
       let q = 0;
       for (let i = 0; i < 100; i++) {

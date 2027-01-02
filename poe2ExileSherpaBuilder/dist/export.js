@@ -181,7 +181,12 @@ function pobXML(D, r, E, nodes, uni, ws, ws3, tt) {
   const rk = z => (z.g === ws?.c.g ? 2 : z.g === ws3?.c.g ? 1 : 0),
     sF = [...r.F].sort((a, b) => rk(b) - rk(a));
   const pen = !r.IM && lv < 65 ? -10 * [15, 32, 45, 54, 60, 65].filter(v => lv > v).length : null,
-    cf = `${pen === null ? '' : `<Input name="resistancePenalty" number="${pen}"/>`}${tb && r.bl ? `<CustomModifierBlock title="Companion: ${xe(tb.tb.n)}" enabled="true">${xe(r.bl.join('\n'))}</CustomModifierBlock>` : ''}`;
+    // 전투 대상(r.foe): 안 적으면 PoB는 피나클 보스(저항 50%)로 보아 DPS가 낮게 나온다. 15티어 맵 보스는 PoB의 일반 보스와 저항이 같다(30%)
+    foe = r.foe && !r.foe.pob ? { none: 'None', boss: 'Boss', pinnacle: 'Pinnacle' }[r.foe.tier] : '',
+    fo = foe
+      ? `<Input name="enemyIsBoss" string="${foe}"/>${foe === 'Pinnacle' ? ['Fire', 'Cold', 'Lightning', 'Chaos'].map((n, i) => `<Input name="enemy${n}Resist" number="${r.foe.r[i]}"/>`).join('') : ''}`
+      : '',
+    cf = `${fo}${pen === null ? '' : `<Input name="resistancePenalty" number="${pen}"/>`}${tb && r.bl ? `<CustomModifierBlock title="Companion: ${xe(tb.tb.n)}" enabled="true">${xe(r.bl.join('\n'))}</CustomModifierBlock>` : ''}`;
   return `<?xml version="1.0" encoding="UTF-8"?>\n<PathOfBuilding2>\n<Build level="${lv}" targetVersion="0_1" className="${c.n}" ascendClassName="${xe(aName)}" mainSocketGroup="1" viewMode="TREE" characterLevelAutoMode="false"${r.pk && r.pk.g === r.P.g.n ? ` esScale="${r.pk.k.toFixed(6)}" esCond="${r.pk.c}" esQ="1"` : ''}${tb ? `><BeastCompanion id="${xe(tb.tb.id)}"/></Build>` : '/>'}\n<Skills activeSkillSet="1" defaultGemQuality="0"><SkillSet id="1" title="Main">${grp(r.P.g, r.U.main)}${r.S.use.map(z => (z.tb ? tbg(z) : grp(z.g, full(z), 1, kd(z)))).join('')}${sF.filter(
     z => !z.par || z.px
   )

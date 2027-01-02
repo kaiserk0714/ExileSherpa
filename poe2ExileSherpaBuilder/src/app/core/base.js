@@ -61,7 +61,7 @@ let D,
     main: -1,
     style: 'bal',
     sv: '', // 생존 방식: 빈 글자면 추천
-    lv: 90,
+    lv: 95, // 기본 목표 레벨 (엔진의 GOAL과 같다)
     weapon: '',
     boss: 1,
     q: 0.75,

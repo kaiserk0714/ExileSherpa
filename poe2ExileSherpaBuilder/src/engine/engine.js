@@ -2015,6 +2015,7 @@ function makeEngine(D, ASC, SPI, M) {
     return L;
   }
   // 추천 트리. yield마다 멈췄다 이어 갈 수 있다
+  const OUT = -1e6;
   // from: 이미 찍은 노드 번호들. 주면 거기서부터 남은 점수만 더 찍는다
   function* treeG(P, o, dv, its = 14, from = null) {
     const C = D.C[o.cls],
@@ -2062,6 +2063,7 @@ function makeEngine(D, ASC, SPI, M) {
                   ? k[1]
                   : -60;
       }
+      if (o.within && !o.within.has(n.id)) v = OUT; // 95레벨 나무 밖은 찍지 않는다 (toLevel)
       val.set(n.id, v);
     }
     if (its < 0) return { order: o.imN.filter(i => N.has(i)), val, pts, start };
@@ -3730,6 +3732,7 @@ function makeEngine(D, ASC, SPI, M) {
   const TILT = [1, 0.8, 1.25];
   // 방식 하나로 만들어 본다. 출발점마다 짜서 점수가 가장 높은 것을 쓴다. 가정한 방식대로 안 만들어지면 null
   function attempt(o, mode, tilts = TILT) {
+    o = goal(o);
     const seen = new Set();
     let top = null;
     for (const tilt of tilts) {
@@ -4006,25 +4009,54 @@ function makeEngine(D, ASC, SPI, M) {
   function build(o) {
     if (o.imN || !opt.rate) return generate(o);
     if (o.fast) return done(dress(generate(o.want ? { ...o, surv: o.want } : o)), o);
-    const z = o.surv ? null : survive(o),
-      q = z ? { ...o, surv: z.sv.mode } : o,
+    const g = goal(o),
+      z = g.surv ? null : survive(g),
+      q = z ? { ...g, surv: z.sv.mode } : g,
       r = /^(off|def)$/.test(o.style) ? styled(q) : z ? z.r : generate(q);
     if (z) r.sv = z.sv;
-    settle(dress(r)); // 뽑힌 빌드만 끝까지 다듬는다
-    adapt(r);
-    refitSup(lookAhead(r));
-    return done(r, o);
+    return done(toLevel(refine(dress(r)), o), o);
   }
   // 나눠서 계산할 때의 마무리: attempt로 만든 것 가운데 뽑힌 r을 다듬어 결과로 남긴다. tries는 네 방식의 점수 (make와 같은 결과)
   function finish(o, r, tries) {
     return kept(keyOf(o), o, () => {
       const sv = svRow(o, tries);
-      if (/^(off|def)$/.test(o.style)) r = dress(styled({ ...o, surv: sv.mode }));
+      if (/^(off|def)$/.test(o.style)) r = dress(styled({ ...goal(o), surv: sv.mode }));
       r.sv = sv;
-      adapt(settle(r));
-      refitSup(lookAhead(r));
-      return done(r, o);
+      return done(toLevel(refine(r), o), o);
     });
+  }
+  // 뽑힌 빌드만 끝까지 다듬는다
+  function refine(r) {
+    adapt(settle(r));
+    refitSup(lookAhead(r));
+    return r;
+  }
+  // 추천 패시브는 늘 95레벨(꾸준히 하는 유저가 보통 닿는 레벨)에서 가장 좋은 나무를 목표로 삼는다. 레벨마다 따로 짜면 90에서 95로 갈 때 평균 32개를 되돌려야 했다
+  // 가이드 구간(qp)과 불러온 캐릭터(imN)는 그 레벨 그대로 만든다
+  const GOAL = 95;
+  const goal = o => (o.qp || o.imN || o.lv === GOAL ? o : { ...o, lv: GOAL });
+  // 95레벨 나무 r을 목표 레벨에 맞춘다. 낮으면 그 나무 안에서만 골라 찍고(장비와 젬은 그 레벨에 맞게 다시), 높으면 남는 점수를 더 찍는다
+  function toLevel(r, o) {
+    if (r.o.lv === o.lv) return r;
+    const sv = r.sv;
+    if (o.lv > r.o.lv) {
+      const G = GROW.get(r), v = opt.nodeVal(r, lineScore, { boss: 1, q: 0.75, uni: r.uq?.uni || false });
+      r.o = { ...r.o, lv: o.lv };
+      if (!v) return r;
+      r.T = tree(r.P, { ...r.o, fk: G.fk }, v, 0, Object.assign(new Set(r.T.order), { val: r.T.val }));
+      G.attrs();
+      refitSup(r);
+      return r;
+    }
+    const q = { ...o, surv: sv?.mode ?? o.surv, within: new Set(r.T.order) };
+    const mk = q => refine(dress(/^(off|def)$/.test(o.style) ? styled(q) : generate(q)));
+    let z = mk(q);
+    // 레벨이 낮아 카오스 면역 노드까지 못 가면 보호막형으로 만든다
+    if (q.surv === 'ci' && !z.T.order.some(i => N.get(i).n === CI)) z = mk({ ...q, surv: 'es' });
+    z.o = { ...z.o };
+    delete z.o.within;
+    if (sv) z.sv = sv;
+    return z;
   }
   const keyOf = o =>
     JSON.stringify([
@@ -4161,6 +4193,7 @@ function makeEngine(D, ASC, SPI, M) {
     SCORE,
     MODES,
     TILT,
+    GOAL,
     lookAhead,
     LOOK,
     wasm,

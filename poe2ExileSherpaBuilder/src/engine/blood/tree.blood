@@ -75,6 +75,8 @@ fn spread(g: Graph, mut w: Work, s: Vec<u64>, ins: Vec<u8>, lim: i64, val: Vec<f
 
 fn grow(g: Graph, mut w: Work, mut s: Vec<u64>, mut ins: Vec<u8>, left0: i64, val: Vec<f64>, use_allow: bool, allow: Vec<u8>) -> () {
     let left: i64 = left0
+    // 갈 만한 주요 노드가 더 없으면 점수를 남기지 않고 작은 노드도 목적지로 본다
+    let small: bool = use_allow
     while left > 0 {
         spread(g, mut w, s, ins, if left < 11 { left } else { 11 }, val, use_allow, allow)
         let n0: u64 = s.len()
@@ -86,7 +88,7 @@ fn grow(g: Graph, mut w: Work, mut s: Vec<u64>, mut ins: Vec<u8>, left0: i64, va
             j += 1
             let d: i64 = w.dist[v]
             let y: u8 = g.t[v]
-            let skip: bool = d > left || (!use_allow && y != 1 && y != 2 && y != 4 && left > 3)
+            let skip: bool = d > left || (!small && y != 1 && y != 2 && y != 4 && left > 3)
             if !skip {
                 let r: f64 = w.gain[v] / (d.to_f64() + 0.6)
                 if r > br {
@@ -95,7 +97,11 @@ fn grow(g: Graph, mut w: Work, mut s: Vec<u64>, mut ins: Vec<u8>, left0: i64, va
                 }
             }
         }
-        if best == g.n || (!use_allow && br <= 0.05) { break }
+        if best == g.n || (!use_allow && br <= 0.05) {
+            if small || left <= 3 { break }
+            small = true
+            continue
+        }
         w.path.clear()
         let c: u64 = best
         while ins[c] == 0 {
